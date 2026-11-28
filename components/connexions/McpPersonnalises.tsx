@@ -17,6 +17,7 @@ import { ErreurApi, messageErreur } from "@/lib/erreurs";
 import { useOuvrirChatAvecTexte } from "@/lib/contexteChat";
 import { invaliderRegistreOutils } from "@/lib/outils";
 import { memoriserRetourConnexion } from "@/lib/retourApresConnexion";
+import { ADRESSE_MCP_PERSONNALISES } from "@/lib/ongletsMcp";
 import { obtenirLocale } from "@/lib/i18n/locale";
 import { traduireTexteInterface } from "@/lib/i18n/interface";
 import { CTACompteRequis } from "@/components/CTACompteRequis";
@@ -178,7 +179,7 @@ export function McpPersonnalises() {
     setEnCours(serveur.id);
     try {
       const resultat = await demarrerConnexionMcpPersonnalise(serveur.id);
-      memoriserRetourConnexion({ href: "/applications-connectees", libelle: "à tes applications connectées" });
+      memoriserRetourConnexion({ href: ADRESSE_MCP_PERSONNALISES, libelle: "à tes applications MCP" });
       window.location.assign(resultat.url);
     } catch (e) {
       gererErreur(e);

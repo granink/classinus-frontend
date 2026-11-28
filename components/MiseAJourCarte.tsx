@@ -32,7 +32,9 @@ type PluginMiseAJour = {
   ouvrirTelechargement(options: { urlTelechargement: string }): Promise<void>;
 };
 
-export function MiseAJourCarte() {
+// `seulementDansLAppli` : n'affiche rien hors de l'application installée (page d'accueil des
+// Paramètres), au lieu d'expliquer que la mise à jour ne concerne que le téléphone.
+export function MiseAJourCarte({ seulementDansLAppli = false }: { seulementDansLAppli?: boolean } = {}) {
   const { natif, plugin } = usePluginNatif<PluginMiseAJour>("MiseAJour");
 
   const [chargement, setChargement] = useState(true);
@@ -87,6 +89,8 @@ export function MiseAJourCarte() {
       setErreur(messageErreurPlugin(e));
     }
   }
+
+  if (seulementDansLAppli && !natif) return null;
 
   if (natif === null || chargement) {
     return (

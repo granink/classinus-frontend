@@ -2,22 +2,25 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { PAGES_FILLES_BIBLIOTHEQUE } from "@/lib/routesBibliotheque";
-import { PAGES_FILLES_BUREAU } from "@/lib/routesBureau";
-import { PAGES_FILLES_CONCENTRATION } from "@/lib/routesConcentration";
+import { ROUTES_BIBLIOTHEQUE } from "@/lib/routesBibliotheque";
+import { ROUTES_BUREAU } from "@/lib/routesBureau";
+import { ROUTES_COMMUNAUTE } from "@/lib/routesCommunaute";
+import { PAGES_FILLES_CONCENTRATION, ROUTES_CONCENTRATION } from "@/lib/routesConcentration";
+import { ROUTES_PERSONNALISER } from "@/lib/routesPersonnaliser";
+import { MASQUAGE } from "@/lib/sectionsMasquees";
 import { usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useFenetres } from "@/lib/contexteFenetres";
 import { MenuGroupe } from "@/components/MenuGroupeRail";
-import { GROUPE_BIBLIOTHEQUE, GROUPE_BUREAU, GROUPE_CONCENTRATION, GROUPE_HIGGSFIELD, GROUPE_PERSONNALISER, GROUPES_RAIL } from "@/lib/groupesRail";
+import { GROUPE_CONCENTRATION, GROUPES_RAIL, groupeContient } from "@/lib/groupesRail";
 import { Logo } from "@/components/Logo";
 import {
   UserRound,
   Home,
-  Briefcase,
+  Code,
+  Users,
+  FolderLock,
   ScrollText,
-  Download,
-  Library,
   Brain,
   MoreHorizontal,
   Share2,
@@ -106,38 +109,33 @@ type FilConversation = {
 };
 
 export type OngletId =
-  | "bureau"
+  | "editeur"
+  | "communaute"
+  | "documents"
   | "comportements"
-  | "skills-publics"
-  | "bibliotheque"
   | "memoire"
   | "claude"
   | "thonny"
   | "controle-session";
 
-// `routesFilles` (19/09/2026, demande Bourama : la Bibliothèque fonctionne
-// comme Personnaliser Clovis) : pages filles d'une section, pour que son
-// bouton reste en surbrillance quand on est sur l'une d'elles et pas
-// seulement sur la page d'accueil de la section.
+// Raccourcis vers les sections, lus par le tableau de bord (EcranAccueil.tsx), la palette de
+// commandes (PaletteCommandes.tsx) et le menu "Plus" ci-dessous.
+// `routesFilles` : pages filles d'une section, pour que son bouton reste en surbrillance quand on
+// est sur l'une d'elles et pas seulement sur la page d'accueil de la section.
 export const ONGLETS: {
   id: OngletId;
   href: string;
   label: string;
-  Icone: typeof Briefcase;
+  Icone: typeof Code;
   routesFilles?: readonly string[];
 }[] = [
-  { id: "bureau", href: "/bureau", label: "Bureau", Icone: Briefcase, routesFilles: PAGES_FILLES_BUREAU },
-  // Texte affiché "Mes skills" (21/08/2026, demande Bourama) : en
-  // interne (route, code, BDD, outils MCP) ça reste "comportement",
-  // voir la note dans lib/api.ts. Seul le mot vu par l'utilisateur change.
-  { id: "comportements", href: "/comportements", label: "Mes skills", Icone: ScrollText },
-  // Ajouté le 19/09/2026 (ancien onglet "Public" de Mes skills, devenu sa
-  // propre page /skills-publics, voir lib/sectionsPersonnaliser.tsx) --
-  // membre du groupe "Personnaliser Classinus" (lib/groupesRail.ts), pas
-  // un bouton direct du rail (même traitement que "comportements"/"memoire").
-  { id: "skills-publics", href: "/skills-publics", label: "Skills publics", Icone: Download },
-  { id: "bibliotheque", href: "/bibliotheque", label: "Bibliothèque", Icone: Library, routesFilles: PAGES_FILLES_BIBLIOTHEQUE },
-  { id: "memoire", href: "/memoire", label: "Ma mémoire", Icone: Brain },
+  { id: "editeur", href: ROUTES_BUREAU.editeur, label: "Éditeur", Icone: Code },
+  { id: "communaute", href: ROUTES_COMMUNAUTE.accueil, label: "Communauté", Icone: Users },
+  { id: "documents", href: ROUTES_BIBLIOTHEQUE.perso, label: "Documents", Icone: FolderLock },
+  // Texte affiché "Skills" : en interne (route, code, BDD, outils MCP) ça
+  // reste "comportement", voir la note dans lib/api.ts.
+  { id: "comportements", href: ROUTES_PERSONNALISER.comportements, label: "Skills", Icone: ScrollText },
+  { id: "memoire", href: ROUTES_PERSONNALISER.memoire, label: "Mémoire", Icone: Brain },
   // Guide "Utiliser Classinus dans Claude" (18/08, demande Bourama) :
   // icône Plug ("branchement", demande explicite Bourama) plutôt que le
   // logo Claude, propriété d'Anthropic.
@@ -145,13 +143,9 @@ export const ONGLETS: {
   // Guide "Utiliser Classinus dans Thonny" (19/10/2026, demande Bourama), placé
   // juste à côté de celui pour Claude et ouvert de la même façon.
   { id: "thonny", href: "/connecter-thonny", label: "Utiliser Classinus dans Thonny", Icone: Code2 },
-  // 30/08/2026, audit navigation web mobile vs natif, étape 2 : Concentration
-  // (Contrôle de session + Temps d'écran, voir EspaceConcentration.tsx)
-  // était un onglet direct côté natif et web mobile mais totalement
-  // inatteignable sur PC (signalé par Bourama comme écran orphelin).
-  // Ajouté ici pour que le PC ait, au minimum, le même accès de
-  // consultation que les deux autres plateformes.
-  { id: "controle-session", href: "/controle-session", label: "Concentration", Icone: Hourglass, routesFilles: PAGES_FILLES_CONCENTRATION },
+  ...(MASQUAGE.concentration
+    ? []
+    : [{ id: "controle-session" as const, href: ROUTES_CONCENTRATION.accueil, label: "Concentration", Icone: Hourglass, routesFilles: PAGES_FILLES_CONCENTRATION }]),
 ];
 
 // Rotation des mouvements pour les icônes de nav (Accueil + les 7
@@ -471,7 +465,7 @@ export function AppSidebar({
     mobile = false,
     actifSupplementaire = false,
   }: {
-    onglet: { id?: OngletId; href: string; label: string; Icone: typeof Briefcase; routesFilles?: readonly string[] };
+    onglet: { id?: OngletId; href: string; label: string; Icone: typeof Code; routesFilles?: readonly string[] };
     mouvement: string;
     mobile?: boolean;
     /** Pour les liens de groupe (Personnaliser Classinus, Scolarité) : reste
@@ -526,33 +520,20 @@ export function AppSidebar({
     );
   }
 
-  // Accès direct sur le rail : Bureau, Bibliothèque, Concentration (usage
-  // quotidien). Mes skills, Ma mémoire et Plugins vivent sous le groupe
-  // "Personnaliser Classinus" ; Mon programme et Audits sous "Scolarité"
-  // (voir lib/groupesRail.ts). "Utiliser Classinus dans Claude" vit dans le
-  // menu "Plus". En contexte chat plein écran, Bureau et Concentration
-  // descendent aussi dans "Plus" (place prise par Nouvelle conversation +
-  // Historique, élargi le 22/08/2026, demande Bourama) : même traitement
-  // pour Concentration (30/08/2026, audit navigation, étape 2) que pour
-  // Bureau, ajouté ce jour-là au rail desktop.
-  // Bureau, Bibliothèque, Concentration et Personnaliser Classinus ne sont
-  // plus des liens simples : ce sont des groupes (MenuGroupeRail.tsx) qui
-  // ouvrent leurs sous-sections en accordéon quand la barre est dépliée, et
-  // dans un panneau au survol quand elle est repliée. Dans le chat, Bureau
-  // est dans le rail comme les autres ; Concentration reste dans "Plus", avec
-  // sa liste sur le côté.
+  // Les entrées du menu principal (lib/groupesRail.ts) ne sont pas des liens
+  // simples : ce sont des groupes (MenuGroupeRail.tsx) qui ouvrent leurs
+  // sous-sections en accordéon quand la barre est dépliée, et dans un panneau au
+  // survol quand elle est repliée. "Utiliser Classinus dans Claude" et celui
+  // pour Thonny vivent dans le menu "Plus", comme Concentration dans le chat
+  // quand elle n'est pas masquée.
   const idsPlusFlat: OngletId[] = ["claude", "thonny"];
   const ongletsDansActions = ONGLETS.filter((o) => idsPlusFlat.includes(o.id));
-  const groupesDuRail = contexteChat ? [GROUPE_BUREAU, GROUPE_BIBLIOTHEQUE, GROUPE_HIGGSFIELD, GROUPE_PERSONNALISER] : GROUPES_RAIL;
+  const groupesDuRail = contexteChat ? GROUPES_RAIL.filter((g) => g.id !== "controle-session") : GROUPES_RAIL;
   const navComplete = [{ href: ROUTES_APP.tableauDeBord, label: "Tableau de bord", Icone: Home }];
 
-  // Tiroir mobile du chat : les groupes de la barre d'onglets mobile,
-  // dans l'ordre Bibliothèque, Concentration, Bureau, Personnaliser Classinus,
-  // Higgsfield, chacun avec ses sous-sections (MenuGroupe, variante mobile). Sans Accueil
-  // (rejoint le "Plus" unifié) ni Chat (on y est déjà). Mobile uniquement :
-  // ne touche pas navComplete/groupesDuRail ci-dessus, qui restent la version
-  // ordinateur.
-  const groupesTiroirMobile = [GROUPE_BIBLIOTHEQUE, GROUPE_CONCENTRATION, GROUPE_HIGGSFIELD, GROUPE_BUREAU, GROUPE_PERSONNALISER];
+  // Tiroir mobile du chat : les mêmes entrées, dans le même ordre, que la barre
+  // d'onglets mobile, chacune avec ses sous-sections (MenuGroupe, variante
+  // mobile). Sans Accueil (rejoint le "Plus" unifié) ni Chat (on y est déjà).
 
   // Navigation depuis le "Plus" unifié du tiroir mobile (BlocsMenuPlus
   // + SECTIONS_BASE, voir plus bas) : "Connecter Claude" a un vrai id
@@ -872,7 +853,7 @@ export function AppSidebar({
                       </Link>
                     );
                   })}
-                {estDesktop && contexteChat && (
+                {!MASQUAGE.concentration && estDesktop && contexteChat && (
                   <MenuGroupe
                     variante="plus"
                     groupe={GROUPE_CONCENTRATION}
@@ -1074,7 +1055,7 @@ export function AppSidebar({
               </>
             )}
 
-            {groupesTiroirMobile.map((g) =>
+            {GROUPES_RAIL.map((g) =>
               contexteChat ? (
                 <MenuGroupe
                   key={g.id}
@@ -1102,7 +1083,7 @@ export function AppSidebar({
                   onglet: { href: g.href, label: g.label, Icone: g.Icone },
                   mouvement: MOUVEMENT_NAV,
                   mobile: true,
-                  actifSupplementaire: g.sections.some((sec) => pathname === sec.href),
+                  actifSupplementaire: groupeContient(g, pathname),
                 })
               )
             )}

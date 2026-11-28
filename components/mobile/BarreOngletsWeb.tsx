@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Library, Hourglass, Briefcase, Wand2, type LucideIcon } from "lucide-react";
-import { IconeHiggsfield } from "@/components/icons/IconeHiggsfield";
-import { correspondARoute, estPageChat } from "@/lib/routesApp";
+import { estPageChat } from "@/lib/routesApp";
+import { GROUPES_RAIL, groupeContient } from "@/lib/groupesRail";
 import { useClavierOuvert } from "@/lib/useClavierOuvert";
 // Créé le 28/08/2026, Bourama : chantier "web mobile façon appli",
 // remplace le menu hamburger + tiroir (AppSidebar en mode mobile, masqué
@@ -12,24 +11,6 @@ import { useClavierOuvert } from "@/lib/useClavierOuvert";
 // une vraie barre d'onglets fixe en bas, pour le SITE/PWA dans le
 // navigateur uniquement (jamais dans l'appli native Capacitor, qui a sa
 // propre barre système, voir components/mobile/BarreOngletsNative.tsx).
-//
-// 30/08/2026, audit navigation web mobile vs natif, étape 1 (demande
-// Bourama : faire converger vers le natif partout où c'est possible) :
-// les 5 onglets sont désormais identiques à BarreOngletsNative.tsx, même
-// ordre, mêmes icônes (Bibliothèque, Concentration, Chat, Bureau,
-// Personnaliser Classinus). Accueil et Plus, qui occupaient deux onglets
-// directs ici mais n'existaient pas côté natif, rejoignent le menu Plus
-// unifié (voir MenuHamburgerWeb.tsx, nouveau, même mécanique que le
-// natif, remplace l'ancienne page /plus, désormais une redirection).
-// Concentration pointe vers /controle-session, resté inatteignable côté
-// web jusqu'ici (écran orphelin signalé par Bourama).
-//
-// Icônes reprises à l'identique des tracés utilisés côté natif
-// (ICONES_SVG dans BarreOngletsNative.tsx, qui doivent rester du SVG brut
-// pour le plugin Capacitor), ici en composants Lucide directs
-// (Hourglass = même tracé que "controleSession", MessageCircle = même
-// tracé que "chat"), pour un rendu visuel identique sans dupliquer le SVG
-// à la main.
 //
 // Rendu en CSS/React pur, jamais visible au-delà du point de rupture md
 // (768px, rail desktop prend le relais) -- voir --dj-barre-onglets-web
@@ -44,15 +25,10 @@ import { useClavierOuvert } from "@/lib/useClavierOuvert";
 // mécanisme que les autres onglets, y compris l'état actif visuel.
 // 20/10/2026, demande Bourama : l'onglet Chat n'est plus dans cette barre. Le
 // chat devient la bulle oiseau flottante en bas à droite (voir
-// ChatFlottant.tsx). 31/10/2026 : Higgsfield au milieu de la barre mobile,
-// toujours visible comme dans le rail ordinateur.
-const ONGLETS_WEB: { href: string; label: string; Icone: LucideIcon }[] = [
-  { href: "/bibliotheque", label: "Bibliothèque", Icone: Library },
-  { href: "/controle-session", label: "Concentration", Icone: Hourglass },
-  { href: "/higgsfield", label: "Higgsfield", Icone: IconeHiggsfield as unknown as LucideIcon },
-  { href: "/bureau", label: "Bureau", Icone: Briefcase },
-  { href: "/personnaliser", label: "Personnaliser", Icone: Wand2 },
-];
+// ChatFlottant.tsx).
+// 28/11/2026, demande de Bourama : les onglets sont les entrées du menu
+// principal (Éditeur, Communauté, Higgsfield, Perso), lues dans
+// lib/groupesRail.ts pour ne jamais diverger de la barre latérale.
 
 export function BarreOngletsWeb() {
   const pathname = usePathname();
@@ -81,8 +57,8 @@ export function BarreOngletsWeb() {
       aria-hidden={clavierOuvert}
       data-agent-zone="Barre du bas"
     >
-      {ONGLETS_WEB.map((o) => {
-        const actif = correspondARoute(pathname, o.href);
+      {GROUPES_RAIL.map((o) => {
+        const actif = groupeContient(o, pathname);
         return (
           <Link
             key={o.href}

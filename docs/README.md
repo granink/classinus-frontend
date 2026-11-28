@@ -19,6 +19,10 @@ Central entry point for all Classinus frontend documentation. English is the def
 - [Sidebar: history in the sidebar, chat pushed to the right](./BARRE_LATERALE_HISTORIQUE.md)
 - [Reader beside the chat](./LECTEUR_LATERAL.md)
 
+## Workstreams
+
+- [Hidden sections, Community and Perso](./chantiers/sections-communaute-perso/README.md)
+
 ## Project history and specifications
 
 - [Branch consolidation, 31 October 2026](./project-history/BRANCHES-CONSOLIDATION-2026-10-31.md)

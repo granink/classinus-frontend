@@ -1,6 +1,7 @@
 import { UserRound, SlidersHorizontal, Lock, HelpCircle, Info, Smartphone, Accessibility } from "lucide-react";
 import { ROUTES_PARAMETRES } from "./routesParametres";
 import { construireGroupe, type SectionDeGroupe } from "./groupeSections";
+import { MASQUAGE } from "./sectionsMasquees";
 
 // 19/09/2026, demande Bourama : Paramètres fonctionne comme Personnaliser
 // Clovis/Bibliothèque/Bureau/Concentration (voir lib/routesParametres.ts et
@@ -17,7 +18,9 @@ export const SECTIONS_PARAMETRES: SectionDeGroupe[] = [
   {
     href: ROUTES_PARAMETRES.preferences,
     label: "Préférences",
-    description: "Thème, relances proactives, réglage prof/pas prof et démarrage avec Windows",
+    description: MASQUAGE.bureau
+      ? "Thème, relances proactives et démarrage avec Windows"
+      : "Thème, relances proactives, réglage prof/pas prof et démarrage avec Windows",
     Icone: SlidersHorizontal,
   },
   {
@@ -38,20 +41,28 @@ export const SECTIONS_PARAMETRES: SectionDeGroupe[] = [
     description: "CGU, droit d'auteur, politique de confidentialité",
     Icone: Info,
   },
-  {
-    href: ROUTES_PARAMETRES.capacitesTelephone,
-    label: "Capacités du téléphone",
-    description: "Connecteur Notion, mise à jour, nom de l'appareil",
-    Icone: Smartphone,
-    masqueSurPc: true,
-  },
-  {
-    href: ROUTES_PARAMETRES.accessibilite,
-    label: "Accessibilité",
-    description: "Autoriser Classinus à lire et agir dans les apps choisies",
-    Icone: Accessibility,
-    masqueSurPc: true,
-  },
+  ...(MASQUAGE.telephone
+    ? []
+    : [
+        {
+          href: ROUTES_PARAMETRES.capacitesTelephone,
+          label: "Capacités du téléphone",
+          description: "Connecteur Notion, mise à jour, nom de l'appareil",
+          Icone: Smartphone,
+          masqueSurPc: true,
+        },
+      ]),
+  ...(MASQUAGE.accessibilite
+    ? []
+    : [
+        {
+          href: ROUTES_PARAMETRES.accessibilite,
+          label: "Accessibilité",
+          description: "Autoriser Classinus à lire et agir dans les apps choisies",
+          Icone: Accessibility,
+          masqueSurPc: true,
+        },
+      ]),
 ];
 
 // Valeur à passer au prop `groupe` de SectionPage sur chaque page fille.

@@ -18,6 +18,7 @@ import { BarreOngletsWeb } from "@/components/mobile/BarreOngletsWeb";
 import { MenuHamburgerNatif } from "@/components/mobile/MenuHamburgerNatif";
 import { MenuHamburgerWeb } from "@/components/mobile/MenuHamburgerWeb";
 import { TransitionPage } from "@/components/TransitionPage";
+import { GardeSectionsMasquees } from "@/components/GardeSectionsMasquees";
 import { BoutonNotifications } from "@/components/BoutonNotifications";
 import { MasquerSiLecteurOuvert } from "@/components/MasquerSiLecteurOuvert";
 import { BoutonDecouvrir } from "@/components/BoutonDecouvrir";
@@ -307,7 +308,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 paddingBottom: estPageChat(pathname) ? "0px" : "var(--dj-barre-onglets-web, 0px)",
               }}
             >
-              <TransitionPage>{children}</TransitionPage>
+              <TransitionPage>
+                <GardeSectionsMasquees>{children}</GardeSectionsMasquees>
+              </TransitionPage>
             </main>
           </div>
           <ChatFlottant

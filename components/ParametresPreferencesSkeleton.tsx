@@ -1,9 +1,11 @@
 import { Skeleton } from "./Skeleton";
+import { MASQUAGE } from "@/lib/sectionsMasquees";
 
 // Skeleton de la page Préférences (ParametresPreferences.tsx). Il suit la forme réelle
 // de la carte, bloc après bloc et dans le même ordre : thème (3 boutons), langue de
-// l'interface (texte et liste), les trois réglages à interrupteur (relances,
-// ouverture automatique du lecteur, je suis prof), langue de traduction des erreurs
+// l'interface (texte et liste), les réglages à interrupteur (relances, ouverture
+// automatique du lecteur, et « je suis prof » seulement si Bureau n'est pas masqué),
+// langue de traduction des erreurs
 // (pastilles), traduction automatique des erreurs (interrupteur).
 //
 // RÈGLE PERMANENTE (demande de Bourama, 28/11/2026) : dès qu'un réglage est ajouté,
@@ -46,7 +48,7 @@ export function ParametresPreferencesSkeleton() {
 
       <LigneInterrupteur />
       <LigneInterrupteur lignesDeTexte={2} />
-      <LigneInterrupteur />
+      {!MASQUAGE.bureau && <LigneInterrupteur />}
 
       <div className={SEPARATEUR}>
         <Skeleton className="h-4 w-56 rounded" />

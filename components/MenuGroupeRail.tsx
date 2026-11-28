@@ -6,7 +6,8 @@ import { ChevronRight } from "lucide-react";
 import { ContexteStatutUtilisateur } from "@/lib/contexteStatutUtilisateur";
 import { estCleSection } from "@/lib/cleSections";
 import type { CleFenetre } from "@/lib/contexteFenetres";
-import { sectionsVisiblesDuGroupe, type GroupeRail } from "@/lib/groupesRail";
+import { groupeContient, sectionsVisiblesDuGroupe, type GroupeRail } from "@/lib/groupesRail";
+import { MentionBientot, MessageBientot, useMessageBientot } from "@/components/SectionBientot";
 import { FlottantAncre } from "@/components/FlottantAncre";
 import type { CoteFlottant } from "@/lib/placementFlottant";
 import {
@@ -19,8 +20,8 @@ import {
   TRAIT_ICONE_RAIL,
 } from "@/lib/styleBarreLaterale";
 
-// Bouton de groupe de la barre latérale (Bureau, Bibliothèque, Higgsfield,
-// Concentration, Personnaliser Classinus) : UN bouton, ses sous-sections
+// Bouton de groupe de la barre latérale (Éditeur, Communauté, Higgsfield,
+// Perso) : UN bouton, ses sous-sections
 // viennent toujours de lib/groupesRail.ts. Contrôlé depuis AppSidebar (via
 // `ouvert` / `onOuvrir` / `onFermer`) pour le panneau flottant.
 //
@@ -94,7 +95,8 @@ export function MenuGroupe({
   const panneauRef = useRef<HTMLDivElement | null>(null);
   const { estProfesseur } = useContext(ContexteStatutUtilisateur);
   const sections = sectionsVisiblesDuGroupe(groupe, estProfesseur);
-  const actif = groupe.sections.some((s) => pathname === s.href) || pathname === groupe.href;
+  const actif = groupeContient(groupe, pathname);
+  const { visible: messageBientotVisible, montrer: montrerMessageBientot } = useMessageBientot();
 
   const sansSousSection = sections.length === 0;
 
@@ -187,6 +189,12 @@ export function MenuGroupe({
   function entrerDansGroupe() {
     onNaviguer?.();
     onFermer();
+    // Une entrée seule (Éditeur) qui est elle même une sous-section s'ouvre, dans le chat sur
+    // ordinateur, en fenêtre flottante comme les sous-sections des autres groupes.
+    if (contexteChat && !mobile && sansSousSection && estCleSection(groupe.href)) {
+      ouvrirFenetre(groupe.href);
+      return;
+    }
     naviguerVersSection(groupe.href);
   }
 
@@ -333,6 +341,25 @@ export function MenuGroupe({
             <div className={`mb-1 mt-0.5 border-l border-dj-bordure pl-2 ${mobile ? "ml-6" : "ml-5"}`}>
               {sections.map((s) => {
                 const estActif = pathname === s.href;
+                if (s.bientot) {
+                  return (
+                    <button
+                      key={s.href}
+                      type="button"
+                      tabIndex={accordeonOuvert ? 0 : -1}
+                      onClick={montrerMessageBientot}
+                      className={`flex w-full items-center rounded-lg text-left font-medium text-dj-texte-muet transition-colors hover:bg-dj-surface-haute ${
+                        mobile ? "gap-2.5 px-2.5 py-2 text-sm" : "gap-2 px-2 py-1.5 text-[13px]"
+                      }`}
+                    >
+                      <s.Icone size={TAILLE_ICONE_RAIL} strokeWidth={TRAIT_ICONE_RAIL} className="flex-shrink-0 opacity-60" />
+                      <span className="truncate opacity-60">{s.label}</span>
+                      <span className="ml-auto flex">
+                        <MentionBientot />
+                      </span>
+                    </button>
+                  );
+                }
                 return (
                   <Link
                     key={s.href}
@@ -349,6 +376,7 @@ export function MenuGroupe({
                   </Link>
                 );
               })}
+              <MessageBientot visible={messageBientotVisible} className={mobile ? "px-2.5 py-1.5" : "px-2 py-1"} />
             </div>
           </div>
         </div>
@@ -378,6 +406,23 @@ export function MenuGroupe({
               <div className="mx-1 mb-1 h-px bg-dj-bordure" />
               {sections.map((s) => {
                 const estActif = pathname === s.href;
+                if (s.bientot) {
+                  return (
+                    <button
+                      key={s.href}
+                      type="button"
+                      role="menuitem"
+                      onClick={montrerMessageBientot}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-semibold text-dj-texte-muet transition-colors hover:bg-dj-surface-haute"
+                    >
+                      <s.Icone size={16} strokeWidth={TRAIT_ICONE_RAIL} className="flex-shrink-0 opacity-60" />
+                      <span className="truncate opacity-60">{s.label}</span>
+                      <span className="ml-auto flex pl-2">
+                        <MentionBientot />
+                      </span>
+                    </button>
+                  );
+                }
                 return (
                   <Link
                     key={s.href}
@@ -394,6 +439,7 @@ export function MenuGroupe({
                   </Link>
                 );
               })}
+              <MessageBientot visible={messageBientotVisible} className="px-2.5 py-1.5" />
             </div>
           </div>
         </FlottantAncre>

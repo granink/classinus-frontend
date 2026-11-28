@@ -3,6 +3,7 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { appelerApi, appelerApiStream, lireEtatTourEnCours, signalerPedagogique, suivreTourEnCours } from "@/lib/api";
+import { MASQUAGE } from "@/lib/sectionsMasquees";
 import { RAISON_DEMONTAGE, demontageDemande } from "@/lib/repriseFluxChat";
 import { dernierIdEnregistre, versionsAvecActiveMiseAJour, versionsExistantesPour } from "@/lib/versionsConversation";
 import { useNotificationsPush, proposerNotificationsPushUneFois } from "@/lib/useNotificationsPush";
@@ -2444,8 +2445,10 @@ export function ChatIA({
                         : alert("Connecte-toi pour noter Classinus.")
                   : undefined
               }
+              // 28/11/2026 : le signalement envoyé à l'enseignant part
+              // avec le Bureau (voir lib/sectionsMasquees.ts).
               onSignalerCorrection={
-                message.role === "assistant" && message.id
+                !MASQUAGE.bureau && message.role === "assistant" && message.id
                   ? (choix) =>
                       signalerPedagogique({
                         agent_id: agentId,

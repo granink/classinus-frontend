@@ -13,6 +13,7 @@ import { useLocale } from "@/lib/i18n/useLocale";
 import type { Locale } from "@/lib/i18n/locale";
 import { SelectPersonnalise } from "./SelectPersonnalise";
 import { ecrireOuvertureAuto, useOuvertureAuto } from "@/lib/lecteurLateral";
+import { MASQUAGE } from "@/lib/sectionsMasquees";
 
 // 19/09/2026, demande Bourama : ancien écran "preferences" d'EspaceParametres.tsx.
 const ORDRE_THEME: ChoixTheme[] = ["systeme", "clair", "sombre"];
@@ -251,30 +252,35 @@ export function ParametresPreferences() {
       </div>
       {messageOuverture && <span className="text-sm text-dj-texte-muet">{messageOuverture}</span>}
 
-      <div className="flex items-center justify-between gap-4 border-t border-dj-bordure pt-4">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium text-dj-texte">Je suis prof</span>
-          <span className="text-xs text-dj-texte-muet">
-            Désactive pour retirer Audit hebdomadaire, Programme et Signalements de Bureau.
-          </span>
-        </div>
-        <button
-          role="switch"
-          aria-checked={estProfesseur}
-          onClick={basculerProf}
-          disabled={enregistrementProf}
-          className={`relative h-6 w-11 flex-shrink-0 rounded-full transition-colors disabled:opacity-50 ${
-            estProfesseur ? "bg-dj-accent-1" : "bg-dj-inactif"
-          }`}
-        >
-          <span
-            className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
-              estProfesseur ? "translate-x-5" : "translate-x-0"
-            }`}
-          />
-        </button>
-      </div>
-      {messageProf && <span className="text-sm text-dj-texte-muet">{messageProf}</span>}
+      {/* Ce réglage ne sert qu'aux sections de Bureau : masqué avec elles (lib/sectionsMasquees.ts). */}
+      {!MASQUAGE.bureau && (
+        <>
+          <div className="flex items-center justify-between gap-4 border-t border-dj-bordure pt-4">
+            <div className="flex flex-col gap-0.5">
+              <span className="text-sm font-medium text-dj-texte">Je suis prof</span>
+              <span className="text-xs text-dj-texte-muet">
+                Désactive pour retirer Audit hebdomadaire, Programme et Signalements de Bureau.
+              </span>
+            </div>
+            <button
+              role="switch"
+              aria-checked={estProfesseur}
+              onClick={basculerProf}
+              disabled={enregistrementProf}
+              className={`relative h-6 w-11 flex-shrink-0 rounded-full transition-colors disabled:opacity-50 ${
+                estProfesseur ? "bg-dj-accent-1" : "bg-dj-inactif"
+              }`}
+            >
+              <span
+                className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
+                  estProfesseur ? "translate-x-5" : "translate-x-0"
+                }`}
+              />
+            </button>
+          </div>
+          {messageProf && <span className="text-sm text-dj-texte-muet">{messageProf}</span>}
+        </>
+      )}
 
       <div className="flex flex-col gap-2 border-t border-dj-bordure pt-4">
         <span className="text-sm font-medium text-dj-texte">Langue de traduction des erreurs</span>

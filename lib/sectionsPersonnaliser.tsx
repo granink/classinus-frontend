@@ -1,30 +1,33 @@
-import { ScrollText, Download, Brain, Cable, ClipboardList } from "lucide-react";
+import { FolderLock, ScrollText, Brain, Cable, ClipboardList } from "lucide-react";
 import { ROUTES_PERSONNALISER } from "./routesPersonnaliser";
+import { ROUTES_BIBLIOTHEQUE } from "./routesBibliotheque";
 import { construireGroupe, type SectionDeGroupe } from "./groupeSections";
+import { SECTION_DOSSIERS_TELEPHONE } from "./sectionsBibliotheque";
+import { MASQUAGE } from "./sectionsMasquees";
 
-// 19/09/2026, demande Bourama : Personnaliser Classinus fonctionne
-// maintenant comme Bureau/Bibliothèque/Concentration (voir
-// lib/routesPersonnaliser.ts et lib/groupeSections.tsx). L'ancien onglet
-// "Public" de Mes skills (OngletsSegment dans MesComportements.tsx)
-// devient sa propre ligne ici. Icône Download reprise de celle déjà
-// utilisée pour désigner "vient du public" ailleurs dans le même écran
-// (filtre d'origine des skills, voir MesComportements.tsx).
+// 19/09/2026, demande Bourama : cette section fonctionne comme les autres
+// sections en groupe (voir lib/routesPersonnaliser.ts et lib/groupeSections.tsx).
+// 28/11/2026, demande de Bourama : « Personnaliser Classinus » devient « Perso ».
+// Les documents personnels (ancienne Bibliothèque Perso) y entrent, « Mes skills »
+// devient « Skills », « Ma mémoire » devient « Mémoire », « Applications connectées »
+// devient « Appli MCP », et les skills publics partent dans la Communauté.
 export const SECTIONS_PERSONNALISER: SectionDeGroupe[] = [
   {
+    href: ROUTES_BIBLIOTHEQUE.perso,
+    label: "Documents",
+    description: "Tes documents personnels, que Classinus peut consulter dans le chat",
+    Icone: FolderLock,
+  },
+  ...(MASQUAGE.telephone ? [] : [SECTION_DOSSIERS_TELEPHONE]),
+  {
     href: ROUTES_PERSONNALISER.comportements,
-    label: "Mes skills",
+    label: "Skills",
     description: "Des instructions personnalisées que Classinus suit dans le chat",
     Icone: ScrollText,
   },
   {
-    href: ROUTES_PERSONNALISER.skillsPublics,
-    label: "Skills publics",
-    description: "Le catalogue de skills partagées par la communauté",
-    Icone: Download,
-  },
-  {
     href: ROUTES_PERSONNALISER.memoire,
-    label: "Ma mémoire",
+    label: "Mémoire",
     description: "Ce que Classinus retient de toi entre les conversations",
     Icone: Brain,
   },
@@ -36,13 +39,13 @@ export const SECTIONS_PERSONNALISER: SectionDeGroupe[] = [
   },
   {
     href: ROUTES_PERSONNALISER.connexions,
-    label: "Applications connectées",
-    description: "Relie tes comptes externes à Classinus, consulte leur état et retire leurs autorisations quand tu le souhaites.",
+    label: "Appli MCP",
+    description: "Relie tes applications et tes serveurs MCP à Classinus",
     Icone: Cable,
   },
 ];
 
 // Valeur à passer au prop `groupe` de SectionPage sur chaque page fille.
 export function groupePersonnaliser() {
-  return construireGroupe("Personnaliser Classinus", ROUTES_PERSONNALISER.accueil, SECTIONS_PERSONNALISER);
+  return construireGroupe("Perso", ROUTES_PERSONNALISER.accueil, SECTIONS_PERSONNALISER);
 }

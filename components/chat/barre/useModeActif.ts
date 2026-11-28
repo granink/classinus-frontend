@@ -9,6 +9,7 @@ import {
   obtenirMonStatut,
   type RattachementCode,
 } from "@/lib/api";
+import { MASQUAGE } from "@/lib/sectionsMasquees";
 
 /**
  * Code enseignant actif sur une conversation (Partie 6, plan confiance
@@ -58,7 +59,10 @@ export function useModeActif(
   const [enCours, setEnCours] = useState(false);
 
   useEffect(() => {
-    if (!conversationId) {
+    // 28/11/2026, demande Bourama : les codes sont masqués (voir
+    // lib/sectionsMasquees.ts). Rien n'est chargé : aucun code actif, et
+    // aucun blocage pour un mineur, qui ne pourrait plus en saisir.
+    if (MASQUAGE.codes || !conversationId) {
       setChargement(false);
       return;
     }

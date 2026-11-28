@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import { useSurAppliPc } from "@/lib/useSurAppliPc";
 import { useEnTeteApp } from "@/lib/contexteEnTete";
+import { MentionBientot, MessageBientot, useMessageBientot } from "@/components/SectionBientot";
 
 const ContexteInfoSection = createContext<(id: string | null) => void>(() => {});
 
@@ -28,13 +29,14 @@ export function SectionPage({
   groupe?: {
     label: string;
     href: string;
-    soeurs: { href: string; label: string; icone: React.ReactNode; masqueSurPc?: boolean }[];
+    soeurs: { href: string; label: string; icone: React.ReactNode; masqueSurPc?: boolean; bientot?: boolean }[];
   };
 }) {
   const pathname = usePathname();
   const surAppliPc = useSurAppliPc();
   const { definir } = useEnTeteApp();
   const [infoRubriqueId, setInfoRubriqueId] = useState<string | null>(null);
+  const { visible: messageBientotVisible, montrer: montrerMessageBientot } = useMessageBientot();
 
   const titreHaut = groupe ? groupe.label : title;
   const retourHaut = groupe ? groupe.href : retour;
@@ -60,6 +62,19 @@ export function SectionPage({
             .filter((s) => !(surAppliPc && s.masqueSurPc))
             .map((s) => {
               const actif = pathname === s.href;
+              if (s.bientot) {
+                return (
+                  <button
+                    key={s.href}
+                    type="button"
+                    onClick={montrerMessageBientot}
+                    className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-dj-bordure bg-dj-surface py-1 pl-3 pr-1.5 text-xs font-semibold text-dj-texte-muet"
+                  >
+                    <span className="opacity-60">{s.label}</span>
+                    <MentionBientot />
+                  </button>
+                );
+              }
               return (
                 <Link
                   key={s.href}
@@ -74,6 +89,7 @@ export function SectionPage({
               );
             })}
         </nav>
+        <MessageBientot visible={messageBientotVisible} className="pt-1 md:hidden" />
         {/* Ordi : plus de colonne de pages voisines à côté du contenu (27/11/2026,
             demande de Bourama). La barre latérale montre déjà les sous-sections
             du groupe, en accordéon quand elle est dépliée. */}
