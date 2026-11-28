@@ -8,6 +8,31 @@ import { EN_POSITIONNEMENT_DECOUVRIR } from "@/lib/i18n/positionnementDecouvrir"
  * l'IA ne sont pas traduits par cette couche.
  */
 const EN: Record<string, string> = {
+  // Sections masquées, Communauté et Perso (28/11/2026).
+  "Communauté": "Community",
+  "Produits": "Products",
+  "Appli MCP": "MCP apps",
+  "Personnalisés": "Custom",
+  "Cette section arrive bientôt": "This section is coming soon",
+  "Écris et lance du code, avec tes fichiers sous la main": "Write and run code, with your files at hand",
+  "Les articles de la communauté": "Articles from the community",
+  "Les produits de la communauté": "Products from the community",
+  "Relie tes applications et tes serveurs MCP à Classinus": "Connect your apps and your MCP servers to Classinus",
+  "Thème, relances proactives et démarrage avec Windows": "Theme, proactive reminders, and startup with Windows",
+  "à tes applications MCP": "to your MCP apps",
+  "On te ramène à tes applications MCP.": "Taking you back to your MCP apps.",
+  "Connecte-toi ou crée un compte pour gérer tes applications MCP.": "Sign in or create an account to manage your MCP apps.",
+  "Crée des procédures, règles, comportements et styles pour guider les réponses de Classinus. Chaque type a son propre format ; active les éléments utiles.": "Create procedures, rules, behaviors, and styles to guide Classinus answers. Each type has its own format; enable the items you need.",
+  "La Configuration regroupe quatre types d'éléments : une procédure décrit une suite d'étapes ; une règle formule une consigne courte ; un comportement décrit comment Classinus doit réagir dans une situation précise ; un style définit le ton ou la manière d'écrire à reproduire. Tu peux créer ou modifier ces éléments et activer ceux dont tu as besoin.": "Configuration brings together four types of items: a procedure describes a series of steps; a rule states a short instruction; a behavior describes how Classinus should react in a specific situation; a style sets the tone or writing manner to reproduce. You can create or edit these items and enable the ones you need.",
+  "Crée et modifie tes consignes personnelles pour adapter les réponses de Classinus.": "Create and edit your personal instructions to tailor Classinus answers.",
+  "Tes consignes perso pour Classinus. Tu peux en ajouter plusieurs, clique sur l'une d'elles pour l'ouvrir en grand et la modifier tranquillement.": "Your personal instructions for Classinus. You can add several, click one of them to open it full size and edit it at your own pace.",
+  "Aller à Éditeur": "Go to Editor",
+  "Aller à Communauté": "Go to Community",
+  "Aller à Documents": "Go to Documents",
+  "Aller à Skills": "Go to Skills",
+  "Aller à Mémoire": "Go to Memory",
+  "Aller à Utiliser Classinus dans Claude": "Go to Use Classinus in Claude",
+  "Aller à Utiliser Classinus dans Thonny": "Go to Use Classinus in Thonny",
   // Flèches des barres de défilement (27/11/2026).
   "Défiler vers le haut": "Scroll up",
   "Défiler vers le bas": "Scroll down",
