@@ -17,4 +17,5 @@ Demande du 28 novembre 2026. Sur ordinateur, la page du chat plein écran a sa p
 - `components/chat/EnTeteChatPleinEcran.tsx` : la ligne (titre, trois points, renommage, confirmation de suppression, emplacement du modèle). Montée seulement sur ordinateur.
 - `components/chat/ChatSection.tsx` : monte la ligne au-dessus du chat et du lecteur et passe `enteteReservee` et l'emplacement du modèle à `ChatIA`.
 - `components/chat/ChatIA.tsx` : avec `enteteReservee`, plus de rangée flottante du modèle, plus de fondu du haut, plus de marge en plus en haut.
+- `components/MasquerSiLecteurOuvert.tsx` : masque la cloche et les minuteurs tant que le lecteur est ouvert, sauf sur la page du chat.
 - `components/chat/ListeHistorique.tsx` : exporte `MenuFil` (le menu des trois points) et ses constantes, réutilisés par la ligne. Ses libellés existent maintenant en anglais.

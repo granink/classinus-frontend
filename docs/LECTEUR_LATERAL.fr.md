@@ -35,7 +35,7 @@ Demande du 28 novembre 2026. Sur les pages de l'app, le chat est collé à droit
 - Une flèche de retour en haut à gauche ramène à la page. Le menu « ... » de l'en-tête reprend les actions de la carte du fichier (Discuter avec l'IA, Partager, Ranger dans un dossier, etc.). Le plein écran marche comme dans le chat.
 - La largeur est celle de la page : on la règle en tirant la barre du chat, pas celle du lecteur.
 - Le lecteur se ferme quand on change de page. Quand on change de conversation, il se ferme aussi, sauf pour un fichier de la bibliothèque.
-- La cloche des notifications et les minuteurs sont masqués tant que le lecteur est ouvert (`MasquerSiLecteurOuvert.tsx`).
+- La cloche des notifications et les minuteurs sont masqués tant que le lecteur est ouvert sur ces pages (`MasquerSiLecteurOuvert.tsx`), parce que le lecteur recouvre toute la colonne de la page, en-tête compris. Sur la page du chat ils ne sont jamais masqués : le lecteur y s'ouvre sous la ligne réservée du haut.
 - Téléphone, page de moins de 480 px de large, paramètres et abonnements : le lecteur n'est pas disponible, l'ancienne fenêtre centrée de la bibliothèque s'affiche comme avant.
 
 ## Où est le code

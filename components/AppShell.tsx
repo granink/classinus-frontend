@@ -8,6 +8,7 @@ import { AppSidebar } from "@/components/AppSidebar";
 import { ChatFlottant } from "@/components/chat/ChatFlottant";
 import { FenetresSections } from "@/components/chat/FenetresSections";
 import { LecteurPage } from "@/components/chat/LecteurPage";
+import { MasquerSiLecteurOuvert } from "@/components/MasquerSiLecteurOuvert";
 import { CatalogueClovis } from "@/components/CatalogueClovis";
 import { PaletteCommandes } from "@/components/PaletteCommandes";
 import { ContexteChat } from "@/lib/contexteChat";
@@ -229,12 +230,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               visible mobile ET desktop -- pas de barre du haut dédiée
               dans cette appli, voir commentaire dans
               BoutonNotifications.tsx. */}
-          <BoutonNotifications connecte={connecte} />
+          <MasquerSiLecteurOuvert>
+            <BoutonNotifications connecte={connecte} />
+          </MasquerSiLecteurOuvert>
           {/* 03/10/2026, demande Bourama : minuteurs (cartes, pastilles) et
               bouton horloge sur tous les écrans, à gauche de la cloche. Une
               seule copie ici, plus une par chat. Réservé aux comptes connectés
               (un minuteur est enregistré sur le compte). */}
-          {connecte && <DockMinuteurs />}
+          {connecte && (
+            <MasquerSiLecteurOuvert>
+              <DockMinuteurs />
+            </MasquerSiLecteurOuvert>
+          )}
           {/* 18/10/2026, demande Bourama : bouton vers la page générale
               /decouvrir, à gauche de l'horloge des minuteurs, masqué dans le
               chat (voir BoutonDecouvrir.tsx). */}

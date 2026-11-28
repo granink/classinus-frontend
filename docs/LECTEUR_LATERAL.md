@@ -35,7 +35,7 @@ Request of 28 November 2026. On the app pages, the chat is docked to the right o
 - A back arrow at the top left returns to the page. The "..." menu in the header carries the file card's actions (Chat with AI, Share, Move into a folder, etc.). Full screen works as in the chat.
 - The width is the page's width: it is set by dragging the chat bar, not the reader's.
 - The reader closes when the page changes. It also closes when the conversation changes, except for a library file.
-- The notification bell and the timers are hidden while the reader is open (`MasquerSiLecteurOuvert.tsx`).
+- The notification bell and the timers are hidden while the reader is open on these pages (`MasquerSiLecteurOuvert.tsx`), because the reader covers the whole page column, header included. On the chat page they are never hidden: the reader opens below the reserved top line there.
 - Phone, page narrower than 480 px, settings and subscriptions: the reader is not available, the library's old centred window shows as before.
 
 ## Where the code lives

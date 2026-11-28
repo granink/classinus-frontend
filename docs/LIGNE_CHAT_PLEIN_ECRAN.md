@@ -17,4 +17,5 @@ Request of 28 November 2026. On a computer, the full screen chat page has its ow
 - `components/chat/EnTeteChatPleinEcran.tsx`: the line (title, three dots, rename, delete confirmation, model slot). Mounted only on a computer.
 - `components/chat/ChatSection.tsx`: mounts the line above the chat and the reader and passes `enteteReservee` and the model slot to `ChatIA`.
 - `components/chat/ChatIA.tsx`: with `enteteReservee`, no floating model row, no top fade, no extra top padding.
+- `components/MasquerSiLecteurOuvert.tsx`: hides the bell and the timers while the reader is open, except on the chat page.
 - `components/chat/ListeHistorique.tsx`: exports `MenuFil` (the three dots menu) and its constants, reused by the line. Its labels now exist in English.
