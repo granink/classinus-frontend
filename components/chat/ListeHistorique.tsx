@@ -18,14 +18,14 @@ import type { Locale } from "@/lib/i18n/locale";
 import { dateBulleFil, dateCourteFil } from "@/lib/datesHistorique";
 import { BulleFil, useBulleSurvolFil } from "@/components/chat/BulleFil";
 
-const LONGUEUR_MAX_TITRE = 80;
+export const LONGUEUR_MAX_TITRE = 80;
 // Distance (px) avant la fin de la liste a laquelle on charge deja la suite,
 // pour que le defilement ne bute jamais sur un vide.
 const MARGE_CHARGEMENT_PX = 160;
 // Rythme de mise a jour des "il y a X min" tant que la liste est affichee.
 const RAFRAICHISSEMENT_DATES_MS = 60_000;
-const LARGEUR_MENU_PX = 192;
-const HAUTEUR_MENU_PX = 140;
+export const LARGEUR_MENU_PX = 192;
+export const HAUTEUR_MENU_PX = 140;
 
 function cleFil(fil: FilConversation): string {
   return fil.conversation_id ?? "legacy";
@@ -564,7 +564,10 @@ type PropsMenu = {
 
 // Menu des trois points. Rendu dans document.body : la liste est dans un
 // conteneur qui defile et qui rognerait un menu positionne a l'interieur.
-function MenuFil({ position, enSortie, epingle, onFermer, onEpingler, onRenommer, onSupprimer }: PropsMenu) {
+// Exporté (28/11/2026) : la ligne du haut du chat plein écran (EnTeteChatPleinEcran.tsx)
+// réutilise exactement ce menu pour le titre de la conversation ouverte.
+export function MenuFil({ position, enSortie, epingle, onFermer, onEpingler, onRenommer, onSupprimer }: PropsMenu) {
+  const locale = useLocale();
   const menuRef = useRef<HTMLDivElement>(null);
   const [monte, setMonte] = useState(false);
   useLayoutEffect(() => setMonte(true), []);
@@ -609,15 +612,15 @@ function MenuFil({ position, enSortie, epingle, onFermer, onEpingler, onRenommer
     >
       <button role="menuitem" onClick={onEpingler} className={`${classeItem} text-dj-texte`}>
         {epingle ? <PinOff size={16} /> : <Pin size={16} />}
-        {epingle ? "Désépingler" : "Épingler"}
+        {locale === "en" ? (epingle ? "Unpin" : "Pin") : epingle ? "Désépingler" : "Épingler"}
       </button>
       <button role="menuitem" onClick={onRenommer} className={`${classeItem} text-dj-texte`}>
         <Pencil size={16} />
-        Renommer
+        {locale === "en" ? "Rename" : "Renommer"}
       </button>
       <button role="menuitem" onClick={onSupprimer} className={`${classeItem} text-red-500`}>
         <Trash2 size={16} />
-        Supprimer
+        {locale === "en" ? "Delete" : "Supprimer"}
       </button>
     </div>,
     document.body
