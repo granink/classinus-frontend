@@ -26,10 +26,23 @@ Demande du 28 novembre 2026. Quand une réponse se termine, le premier fichier q
 - Seuls les fichiers de notre propre stockage s'ouvrent d'eux-mêmes (générés ou enregistrés ici). Un fichier hébergé ailleurs, ou une image d'illustration trouvée sur le web, reste une carte à cliquer : l'ouvrir demanderait le relais du serveur et parfois une connexion.
 - Réglage : Paramètres > Préférences > « Ouverture automatique du lecteur ». Actif par défaut, mémorisé par appareil (`lib/lecteurLateral.ts`, `useOuvertureAuto`).
 
+## Sur les autres pages (bibliothèque, etc.)
+
+Demande du 28 novembre 2026. Sur les pages de l'app, le chat est collé à droite de la page (voir `docs/CHAT_LATERAL.fr.md`). Le lecteur y prend la place de la page, juste à gauche du chat : la page reste montée dessous, donc en fermant le lecteur on la retrouve exactement comme on l'avait laissée (dossier ouvert, défilement).
+
+- Concerne les fichiers de la bibliothèque (perso, publique, dossiers) et les fichiers générés dans le chat collé. Les images, l'audio et la vidéo de la bibliothèque s'ouvrent aussi dans le lecteur.
+- Une flèche de retour en haut à gauche ramène à la page. Le menu « ... » de l'en-tête reprend les actions de la carte du fichier (Discuter avec l'IA, Partager, Ranger dans un dossier, etc.). Le plein écran marche comme dans le chat.
+- La largeur est celle de la page : on la règle en tirant la barre du chat, pas celle du lecteur.
+- Le lecteur se ferme quand on change de page. Quand on change de conversation, il se ferme aussi, sauf pour un fichier de la bibliothèque.
+- La cloche des notifications et les minuteurs sont masqués tant que le lecteur est ouvert (`MasquerSiLecteurOuvert.tsx`).
+- Téléphone, page de moins de 480 px de large, paramètres et abonnements : le lecteur n'est pas disponible, l'ancienne fenêtre centrée de la bibliothèque s'affiche comme avant.
+
 ## Où est le code
 
 - `lib/lecteurLateral.ts` : la seule source de vérité (ce qui est ouvert, la largeur mémorisée, le seuil des deux colonnes). Tout ce qui veut ouvrir un fichier appelle `ouvrirDansLecteur()`. Elle renvoie `false` quand aucun volet n'est monté, et l'appelant garde alors son ancien comportement.
-- `components/chat/VoletLecteur.tsx` : le volet lui-même (en-tête, barre à tirer, plein écran, calque téléphone). Monté seulement par `ChatSection.tsx`, la page du chat.
+- `components/chat/VoletLecteur.tsx` : le lecteur lui-même (en-tête, menu d'actions, barre à tirer, plein écran, calque téléphone). Deux emplacements : à droite du chat, monté par `ChatSection.tsx` (la page du chat), ou à la place de la page (`emplacement="page"`), monté par `LecteurPage.tsx`.
+- `components/chat/LecteurPage.tsx` : monte le lecteur sur les pages de l'app, dans la colonne de la page (`AppShell.tsx`). Il mesure cette colonne, ne se déclare disponible que si elle fait au moins 480 px, et ferme le lecteur quand on change de page (ou de conversation, sauf pour un fichier de la bibliothèque).
+- `components/useFichierBibliothequeDansLecteur.tsx` : appelé par `VisionneuseBibliotheque.tsx`, il envoie le fichier de la bibliothèque dans le lecteur quand il est disponible. Tous les écrans de la bibliothèque (perso, publique, dossiers) passent par cette fenêtre, donc aucun n'a changé.
 - `components/chat/ContenuFichierApercu.tsx` : choisit l'aperçu selon le type du fichier. Partagé par le volet et par la fenêtre des sources citées (`VisionneurPositionGlobal.tsx`).
 - `components/chat/ContenuImagesLecteur.tsx` : le contenu image (zoom, vignettes, flèches).
 - `components/chat/ContenuCode.tsx` : le contenu code source (même coloration que `FichierCode.tsx`).
@@ -40,8 +53,8 @@ Demande du 28 novembre 2026. Quand une réponse se termine, le premier fichier q
 
 ## Ce qui n'a pas changé
 
-Là où le volet n'est pas monté (le chat flottant sur les autres pages, la fenêtre de superposition du PC), l'ancien comportement reste : le bloc dépliable dans le fil, la fenêtre d'image, la fenêtre média, la fenêtre des sources. Les fichiers en cours de jointure dans la barre de saisie s'ouvrent toujours dans leur propre fenêtre.
+Là où le lecteur n'est pas disponible (téléphone, page de moins de 480 px de large, chat flottant des paramètres et des abonnements), l'ancien comportement reste : le bloc dépliable dans le fil, la fenêtre d'image, la fenêtre média, la fenêtre des sources. Les fichiers en cours de jointure dans la barre de saisie s'ouvrent toujours dans leur propre fenêtre.
 
 ## Couches
 
-Le calque du volet utilise `z-[160]`, sous la couche de l'agent (`lib/couchesAgent.ts`).
+Le calque du volet utilise `z-[160]`, sous la couche de l'agent (`lib/couchesAgent.ts`). Sur une page de l'app, le lecteur est un calque `z-[45]` posé sur la colonne de la page : au dessus des boutons fixés de la page (`z-40`), sous les fenêtres (`z-50` et plus).

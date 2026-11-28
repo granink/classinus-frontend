@@ -7,6 +7,7 @@ import { lireMonProfil, mettreAJourMonProfil } from "@/lib/api";
 import { AppSidebar } from "@/components/AppSidebar";
 import { ChatFlottant } from "@/components/chat/ChatFlottant";
 import { FenetresSections } from "@/components/chat/FenetresSections";
+import { LecteurPage } from "@/components/chat/LecteurPage";
 import { CatalogueClovis } from "@/components/CatalogueClovis";
 import { PaletteCommandes } from "@/components/PaletteCommandes";
 import { ContexteChat } from "@/lib/contexteChat";
@@ -297,7 +298,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               Avant l'en-tête vivait DANS le scroll (sticky bricolé) -> les
               cartes passaient dessous avec leur bord carré visible. Maintenant
               l'en-tête est AU-DESSUS du scroll, il ne bouge jamais. */}
-          <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+          {/* 28/11/2026, demande Bourama : "relative" pour que le lecteur
+              (LecteurPage) se pose sur toute cette colonne et prenne la place de
+              la page, le chat collé à droite restant à côté. */}
+          <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
             {!estPageChat(pathname) && <EnTeteApp />}
             <main
               data-agent-zone="Page"
@@ -309,6 +313,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               <TransitionPage>{children}</TransitionPage>
             </main>
+            {!estPageChat(pathname) && <LecteurPage />}
           </div>
           <ChatFlottant
             connecte={connecte}

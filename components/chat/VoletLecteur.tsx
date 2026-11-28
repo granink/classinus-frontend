@@ -36,6 +36,7 @@ import { copierVersBibliothequePersonnelle } from "@/lib/api";
 import { IconeTelechargement, classeEtatTelechargement } from "@/components/EtatTelechargement";
 import { useEtatTelechargement } from "@/lib/etatTelechargements";
 import { TelechargerCopierModal } from "@/components/TelechargerCopierModal";
+import { MenuActionsCarte } from "@/components/MenuActionsCarte";
 import { estFichierMarkdown } from "@/components/VisionneuseBibliotheque";
 import { BoutonCopierLien } from "./BoutonCopierLien";
 import { LecteurMedia } from "./LecteurMedia";
@@ -56,6 +57,13 @@ import { ContenuImagesLecteur } from "./ContenuImagesLecteur";
 //   3. téléphone ou fenêtre étroite (moins de 1024 px) : pas la place pour deux
 //      colonnes, calque plein écran avec une flèche de retour vers le chat (le
 //      bouton retour du téléphone aussi).
+//
+// Deuxième emplacement (28/11/2026, demande de Bourama) : sur les autres pages
+// de l'app, où le chat est collé à droite de la page, le même lecteur prend la
+// place de la page (calque posé sur la colonne de la page, le chat reste à
+// droite). La page dessous reste montée : en fermant le lecteur, on la retrouve
+// telle qu'on l'a laissée. Pas de barre à tirer : la largeur est celle de la page,
+// que l'on règle en tirant la barre du chat. Voir LecteurPage.tsx, qui le monte.
 //
 // Le calque est monté par un portail dans <body>, comme PleinEcranApercu.tsx :
 // un parent animé (transform) recadrerait sinon un "position: fixed".
@@ -109,12 +117,24 @@ function estMarkdown(c: ContenuLecteur): boolean {
   return c.genre === "fichier" && c.typeMime !== "text/uri-list" && estFichierMarkdown(c.titre, c.typeMime || "");
 }
 
-export function VoletLecteur() {
+export function VoletLecteur({
+  emplacement = "chat",
+  hote = true,
+}: {
+  /** "chat" : colonne à droite du chat (page du chat). "page" : prend la place de la page. */
+  emplacement?: "chat" | "page";
+  /** Faux : le lecteur ne se déclare pas, ouvrirDansLecteur() renvoie false (page trop étroite). */
+  hote?: boolean;
+}) {
   // Se déclare comme hôte : tant que ce composant est monté, ouvrirDansLecteur() réussit.
-  useEffect(() => enregistrerHoteLecteur(), []);
+  useEffect(() => (hote ? enregistrerHoteLecteur() : undefined), [hote]);
 
+  const surPage = emplacement === "page";
   const contenu = useContenuLecteur();
-  const deuxColonnes = useDeuxColonnes();
+  const largeFenetre = useDeuxColonnes();
+  // Sur la page, le lecteur n'a pas besoin de deux colonnes de 1024 px : c'est
+  // LecteurPage qui ne le déclare que si la colonne de la page est assez large.
+  const deuxColonnes = surPage || largeFenetre;
 
   // `rendu` est ce qui est affiché : il garde le dernier contenu le temps de la
   // transition de sortie, alors que `contenu` (le store) est déjà revenu à null.
@@ -168,6 +188,7 @@ export function VoletLecteur() {
   // largeur mémorisée sur un grand écran peut être trop large ici) et quand la
   // fenêtre rétrécit. La largeur du volet recule du dépassement.
   useEffect(() => {
+    if (surPage) return;
     function ajusterAuChat() {
       const volet = racineRef.current;
       const chat = volet?.previousElementSibling as HTMLElement | null;
@@ -182,7 +203,7 @@ export function VoletLecteur() {
       window.removeEventListener("resize", ajusterAuChat);
       if (minuteur) clearTimeout(minuteur);
     };
-  }, [deploye]);
+  }, [deploye, surPage]);
 
   const fermer = useCallback(() => fermerLecteur(), []);
 
@@ -283,8 +304,14 @@ export function VoletLecteur() {
 
   const entete = (
     <div className="flex shrink-0 items-center gap-2 border-b border-dj-bordure px-3 py-2.5">
-      {surcouche && !deuxColonnes && (
-        <button type="button" onClick={fermer} aria-label="Retour à la conversation" title="Retour à la conversation" className={classeBouton}>
+      {(surPage || (surcouche && !deuxColonnes)) && (
+        <button
+          type="button"
+          onClick={fermer}
+          aria-label={surPage ? "Retour" : "Retour à la conversation"}
+          title={surPage ? "Retour" : "Retour à la conversation"}
+          className={classeBouton}
+        >
           <ArrowLeft size={16} />
         </button>
       )}
@@ -344,6 +371,9 @@ export function VoletLecteur() {
           >
             <IconeTelechargement href={cibleTelechargement.url} size={16} />
           </button>
+        )}
+        {rendu.actions && rendu.actions.length > 0 && (
+          <MenuActionsCarte ariaLabel="Actions" actions={rendu.actions} />
         )}
         {deuxColonnes && (
           <button
@@ -417,6 +447,29 @@ export function VoletLecteur() {
         {modaleTelechargement}
       </div>,
       document.body
+    );
+  }
+
+  if (surPage) {
+    // Calque posé sur la colonne de la page (qui est en position relative) : la
+    // page reste montée dessous. Au dessus des boutons fixés de la bibliothèque
+    // (z-40), sous les fenêtres (z-50 et plus). La modale de téléchargement est
+    // posée à côté, pas dedans, pour ne pas rester enfermée sous ce niveau.
+    return (
+      <>
+        <div
+          role="region"
+          aria-label={titre}
+          data-contenant-flottant=""
+          className={`absolute inset-0 z-[45] flex flex-col bg-dj-surface text-dj-texte transition-opacity duration-200 ease-out ${
+            deploye ? "opacity-100" : "pointer-events-none opacity-0"
+          }`}
+        >
+          {entete}
+          {corps}
+        </div>
+        {modaleTelechargement}
+      </>
     );
   }
 
