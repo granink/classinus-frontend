@@ -26,32 +26,28 @@ Une nouvelle section où les gens publient leur produit (site, appli ou platefor
 - « Et autre » de sa demande interprété comme : type, étiquettes (5 maximum), créateur, date, lien. À lui confirmer.
 - Limites par défaut (modifiables) : 20 produits par compte, 8 images par produit, 8 Mo par image, 12 captures par heure.
 
-## Fait (poussé tel quel, la branche ne compile peut-être pas encore)
+## Fait (branche qui compile : `tsc`, `next build` web et `next build` natif passent, le 29/11)
 
-- Adresses (`lib/routesProduits.ts`), sections du menu (`lib/sectionsProduits.tsx`), groupe « Produits » ajouté au rail PC, au chat et au tiroir mobile (`lib/groupesRail.ts`, `components/AppSidebar.tsx`).
-- Client d'API (`lib/apiProduits.ts`), types de produit bilingues (`lib/typesProduit.ts`).
-- Codes d'erreur français et anglais (`lib/erreurs.ts`), type de signalement `produit_public` (`lib/api.ts`).
-- Composants dans `components/produits/` : `CarteProduit`, `VignetteLogoProduit`, `SkeletonProduits`, `ListeProduits`, `GalerieProduit`, `SignalerProduitModal`.
-- Backend complet sur staging : table, routes, envoi d'images, capture, signalement, retrait, purge, export, tests (voir le dépôt backend).
+- Adresses (`lib/routesProduits.ts`), menu (`lib/sectionsProduits.tsx`, `lib/groupesRail.ts`, `components/AppSidebar.tsx`), client d'API (`lib/apiProduits.ts`), types, codes d'erreur.
+- Les trois pages : `/produits` (liste rendue côté serveur), `/produits/[id]` (page publique serveur : métadonnées, JSON-LD, canonique, vraie 404, skeleton `loading.tsx`), `/produits/mes-produits` (jamais indexée).
+- Composants dans `components/produits/` : cartes, galerie, liste, signalement, `PageProduitPublique`, `BoutonSignalerProduit`, `MesProduits`, `FormulaireProduit` (+ `ChampImagesProduit`, `ChampLogoProduit`, `ChampEtiquettesProduit`, aperçu de la carte en direct).
+- Lectures serveur sans erreur : `lib/serveurProduits.ts` (rafraîchissement toutes les 5 minutes).
+- Anglais : `lib/i18n/textesProduits.ts` fusionné dans `INDEX_EN`.
+- Google : produits et `/produits` dans `app/sitemap.ts` ; page `/decouvrir/produits` (liste des sections, bouton d'ouverture, FAQ) ; rubriques d'aide `produits` et `mes-produits` (`lib/aideSections.tsx`).
+- Documentation : `docs/chantiers/produits-publics/` (anglais et français) + index.
+- Retrait par l'administrateur : passe par la file `/admin/signalements` existante (le backend gère `produit_public`). Pas de bouton Retirer séparé sur la page produit, car la page serveur ne connaît pas le compte.
 
 ## Reste à faire (dans l'ordre)
 
-1. Pages (rien n'existe encore, donc les adresses `/produits...` donnent 404) :
-   - `app/(app)/produits/page.tsx` : liste, rendue côté serveur avec revalidation, dans `SectionPage` avec `groupeProduits()`. Si la lecture du serveur échoue : liste vide, jamais une erreur.
-   - `app/(app)/produits/[id]/page.tsx` : page publique serveur. `generateMetadata` (titre, description, image Open Graph, canonique), balisage JSON-LD (SoftwareApplication pour appli et plateforme, WebSite pour site, avec `<` échappé), `generateStaticParams` avec id factice « placeholder » (jamais un tableau vide, voir le commentaire de `app/(app)/skills/[id]/page.tsx`), 404 propre si retiré. Prévoir la variante de l'export mobile (Capacitor) comme pour `/bibliotheque/[id]`.
-   - `app/(app)/produits/mes-produits/page.tsx` : mes produits + formulaire.
-2. Composants à écrire : `PageProduitPublique` (serveur), `BoutonsProduit` (Signaler, et Retirer pour l'administrateur via `retirerProduitParAdmin`), `MesProduits`, `FormulaireProduit` (nom, accroche, type, adresse, description, étiquettes, logo, images envoyées, bouton de capture automatique, ordre et suppression des images, aperçu, erreurs lisibles, skeleton). Utiliser `CaseACocher`, `SelectPersonnalise`, `FlottantAncre` selon `CLAUDE.md`.
-3. Textes anglais : créer `lib/i18n/textesProduits.ts` (clés françaises exactes des composants) et le fusionner dans `lib/i18n/interface.ts` (`INDEX_EN`). Vérifier qu'aucune clé n'en écrase une existante avec un autre sens (l'index exact ne lit que `EN`).
-4. Google : ajouter `/produits` et chaque produit à `app/sitemap.ts` (même rythme d'une heure) ; page `/decouvrir` pour la section Produits (`lib/sectionsDecouvrir.tsx`, `lib/routesDecouvrir.ts`, `lib/ctaDecouvrir.ts`), mise à jour de la FAQ et des usages pour les IA.
-5. Aide : rubrique dans `lib/aideSections.tsx`, `DefinirInfoSection`.
-6. Les trois versions (web PC, web mobile, natif) : vérifier le groupe dans le tiroir mobile et dans l'appli native, boutons de retour, rien qui déborde ni caché par la barre du bas, zones sûres. La barre du bas mobile (4 onglets) n'a PAS été touchée, le groupe est dans le tiroir.
-7. Vérifier : `npm ci` n'a pas pu être terminé dans la session, donc ni `tsc` ni `next build` n'ont été lancés. Les lancer avant tout passage dans `main`.
-8. Documentation du dépôt (anglais et français) : `docs/` + index, comme les autres chantiers.
-9. Backend avant `main` : appliquer `migrations/2026_11_28_produits_publics.sql` sur la base de production, tester la capture avec le vrai navigateur du serveur (Coolify), vérifier que le dossier R2 des images est lisible publiquement.
-10. Test de bout en bout en production de staging (Bourama ne teste jamais en local) : publier un produit, envoyer une image, capturer un site, signaler, retirer, supprimer son compte.
+1. Appli native : la page `/produits/[id]` n'existe que pour l'id factice dans l'export statique, donc toucher une carte dans l'appli native mène à une page introuvable. À régler (ouvrir le produit dans le navigateur, ou une ouverture par adresse comme `lib/ouvertureParUrl.ts`). À valider avec Bourama.
+2. Vérifier à l'écran sur staging : mobile (tiroir, bouton retour, rien caché par la barre du bas, zones sûres), natif, formulaire avec envoi d'images et capture.
+3. Backend avant `main` : appliquer `migrations/2026_11_28_produits_publics.sql` sur la base de production, tester la capture avec le vrai navigateur du serveur (Coolify), vérifier que le dossier R2 des images est lisible publiquement, vérifier les colonnes de signalement sur la production.
+4. Test de bout en bout sur staging : publier, envoyer une image, capturer, signaler, retirer, supprimer son compte.
+5. Texte alternatif des images (champ `alt` non saisi par le créateur pour l'instant).
 
 ## Points ouverts à lui poser
 
+- Confirmer les décisions de conception ci-dessus (type, étiquettes, créateur, date, limites 20 produits et 8 images).
 - Le visuel plaît-il (cartes, cadre de navigateur) ? Lui montrer une fois les pages en ligne sur staging.
 - Faut-il compter les clics sur « Visiter » ou des étoiles ? Non demandé, non fait.
 - Faut-il des catégories (en plus du type et des étiquettes) ? Non demandé, non fait.

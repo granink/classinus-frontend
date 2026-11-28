@@ -18,6 +18,8 @@ export const LIMITES_PRODUIT = {
   etiquettesMax: 5,
   etiquetteMax: 24,
   imagesMax: 8,
+  // Même valeur que le serveur (core/config_produits_publics.py) : sert seulement à prévenir avant l'envoi.
+  imageMaxOctets: 8 * 1024 * 1024,
 } as const;
 
 export type ImageProduit = { chemin: string; alt: string; url: string | null };

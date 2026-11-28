@@ -14,6 +14,8 @@ import {
   SOUS_PAGES_DECOUVRIR_BUREAU,
 } from "@/lib/sectionsDecouvrir";
 import { USAGES_DECOUVRIR } from "@/lib/usagesDecouvrir";
+import { adresseProduit } from "@/lib/routesProduits";
+import { lireTousLesProduitsServeur } from "@/lib/serveurProduits";
 
 const URL_BASE = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
@@ -86,6 +88,16 @@ async function urlsDossiers(): Promise<MetadataRoute.Sitemap> {
   }
 }
 
+// 28/11/2026, demande de Bourama : chaque produit publié a sa page publique. Un produit retiré ou supprimé
+// disparaît du plan au prochain rafraîchissement (même rythme d'une heure). Aucune erreur ne remonte.
+async function urlsProduits(): Promise<MetadataRoute.Sitemap> {
+  const produits = await lireTousLesProduitsServeur();
+  return produits.map((p) => ({
+    url: `${URL_BASE}${adresseProduit(p.id)}`,
+    lastModified: dateModification(p.modifie_le ?? p.publie_le),
+  }));
+}
+
 // Toutes les pages /decouvrir sont dérivées des registres qui alimentent
 // directement le guide public : une nouvelle section ou sous-page n'a donc
 // plus besoin d'être ajoutée manuellement au sitemap.
@@ -107,11 +119,12 @@ function urlsDecouvrir(): MetadataRoute.Sitemap {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [bibliotheque, skills, etablissements, dossiers] = await Promise.all([
+  const [bibliotheque, skills, etablissements, dossiers, produits] = await Promise.all([
     urlsBibliothequePublique(),
     urlsSkillsPubliques(),
     urlsEtablissements(),
     urlsDossiers(),
+    urlsProduits(),
   ]);
 
   const urlsStatiques: MetadataRoute.Sitemap = [
@@ -120,6 +133,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${URL_BASE}/comportements` },
     { url: `${URL_BASE}/etablissements` },
     { url: `${URL_BASE}/abonnements` },
+    { url: `${URL_BASE}/produits` },
     ...urlsDecouvrir(),
   ];
 
@@ -131,6 +145,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...skills,
     ...etablissements,
     ...dossiers,
+    ...produits,
   ];
   const uniques = new Map<string, MetadataRoute.Sitemap[number]>();
   for (const entree of toutesLesUrls) {

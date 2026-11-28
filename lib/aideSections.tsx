@@ -254,6 +254,23 @@ export const RUBRIQUES_AIDE: RubriqueAide[] = [
     lienDecouvrir: ROUTES_DECOUVRIR.bibliotheque.telephone,
   },
   {
+    // Ajoutée le 28/11/2026 (section Produits, demande de Bourama).
+    id: "produits",
+    titre: "Produits",
+    texteCourt: "Parcours les sites, applis et plateformes publiés par la communauté. Cherche un nom, filtre par type, puis ouvre une page pour voir les images et visiter le produit.",
+    texteComplet:
+      "La liste est publique : tu peux la parcourir sans compte. Chaque produit a sa propre page, avec une galerie d'images, une description et un lien pour le visiter. Tu peux signaler un produit qui pose problème avec le bouton Signaler de sa page.",
+    lienDecouvrir: ROUTES_DECOUVRIR.produits,
+  },
+  {
+    id: "mes-produits",
+    titre: "Mes produits",
+    texteCourt: "Publie ton site, ton appli ou ta plateforme, modifie-le ou supprime-le. Il est visible tout de suite par tout le monde.",
+    texteComplet:
+      "Ajoute un nom, une accroche, une description, l'adresse du produit, des étiquettes, un logo et jusqu'à 8 images : les tiennes ou une capture automatique de ton site. Tu peux publier jusqu'à 20 produits. Supprimer un produit retire aussitôt sa page publique.",
+    lienDecouvrir: ROUTES_DECOUVRIR.produits,
+  },
+  {
     id: "mes-skills",
     titre: "Mes skills",
     texteCourt: "Crée et modifie tes consignes personnelles pour adapter les réponses de Classinus. Elles complètent les consignes définies par ton enseignant.",

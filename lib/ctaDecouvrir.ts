@@ -5,6 +5,7 @@ import { ROUTES_BUREAU } from "./routesBureau";
 import { ROUTES_CONCENTRATION } from "./routesConcentration";
 import { ROUTES_DECOUVRIR } from "./routesDecouvrir";
 import { ROUTES_PERSONNALISER } from "./routesPersonnaliser";
+import { ROUTES_PRODUITS } from "./routesProduits";
 import { GROUPES_RAIL, trouverSection } from "./groupesRail";
 
 // Chantier SEO/AEO de Classinus (18/10/2026, demande Bourama). Les pages
@@ -38,6 +39,7 @@ export type CtaSectionDecouvrir = { href: string; libelle: string; Icone: Lucide
 
 // Page /decouvrir -> adresse de la section de l'appli dont elle parle.
 const APPLI_PAR_PAGE_DECOUVRIR: Record<string, string> = {
+  [ROUTES_DECOUVRIR.produits]: ROUTES_PRODUITS.accueil,
   [ROUTES_DECOUVRIR.bibliotheque.accueil]: ROUTES_BIBLIOTHEQUE.accueil,
   [ROUTES_DECOUVRIR.bibliotheque.perso]: ROUTES_BIBLIOTHEQUE.perso,
   [ROUTES_DECOUVRIR.bibliotheque.publique]: ROUTES_BIBLIOTHEQUE.publique,

@@ -1,0 +1,29 @@
+# Produits publics (frontend)
+
+[English version](README.md) · [Français]
+
+Une section où les personnes connectées publient leur produit (site, appli ou plateforme). Chaque produit a une page publique que les moteurs de recherche indexent. Demandé par Bourama le 28 novembre 2026. Côté serveur : voir `docs/chantiers/produits-publics/` dans le dépôt classinus-backend.
+
+## Pages
+
+| Adresse | Ce que c'est | Fichier |
+| --- | --- | --- |
+| `/produits` | Liste publique, première page rendue par le serveur, recherche et filtre par type dans le navigateur | `app/(app)/produits/page.tsx`, `components/produits/ListeProduits.tsx` |
+| `/produits/[id]` | Page publique d'un produit, rendue côté serveur (nom, texte et images dans le HTML), JSON-LD, adresse canonique, Open Graph, vraie 404 si retiré | `app/(app)/produits/[id]/page.tsx`, `components/produits/PageProduitPublique.tsx` |
+| `/produits/mes-produits` | Les produits du compte et le formulaire de publication et de modification. Jamais indexée | `app/(app)/produits/mes-produits/page.tsx`, `components/produits/MesProduits.tsx`, `FormulaireProduit.tsx` |
+| `/decouvrir/produits` | Page de présentation avec questions et réponses pour les moteurs de recherche et les IA | `app/decouvrir/produits/page.tsx` |
+
+Les adresses ne sont écrites que dans `lib/routesProduits.ts`. Entrées du menu dans `lib/sectionsProduits.tsx` (groupe « Produits » du rail, du chat et du tiroir mobile).
+
+## Règles à connaître
+
+- Les pages se rafraîchissent toutes les 5 minutes (`REVALIDATION_PRODUITS_SECONDES` dans `lib/serveurProduits.ts`) : un produit retiré disparaît du web dans ce délai. Si le serveur d'API ne répond pas, la liste est vide et la page d'un produit renvoie vers la liste (jamais une page vide, jamais une fausse 404).
+- Le lien vers le produit porte `rel="nofollow ugc noopener noreferrer"` : il ne peut pas servir au spam de référencement.
+- Le nom du créateur n'apparaît que s'il a un profil public (décidé par le serveur).
+- Limites (valeurs du serveur, `core/config_produits_publics.py`) : 20 produits par compte, 8 images par produit, 8 Mo par image, 5 étiquettes.
+- Images : envoyées par le créateur et/ou capture automatique du site (une image ordinateur, une image téléphone). La première image est celle de la carte.
+- Signalement : chaque page produit a un bouton Signaler (sans compte). Le retrait par un administrateur passe par la file des signalements existante (`/admin/signalements`).
+- Plan du site : `/produits` et chaque produit, rafraîchis toutes les heures (`app/sitemap.ts`).
+- Appli native : `/produits/[id]` utilise le même paramètre statique `placeholder` que `/bibliotheque/[id]` (export statique).
+- Anglais : `lib/i18n/textesProduits.ts` pour les écrans ; les pages serveur écrivent les deux langues dans le texte.
+- Skeletons à garder synchronisés : `SkeletonProduits.tsx` (grille de cartes et lignes de « Mes produits »), `app/(app)/produits/[id]/loading.tsx`.

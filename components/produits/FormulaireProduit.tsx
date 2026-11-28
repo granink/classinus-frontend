@@ -1,0 +1,174 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Loader2 } from "lucide-react";
+import {
+  LIMITES_PRODUIT,
+  TYPES_PRODUIT,
+  modifierProduit,
+  publierProduit,
+  type DonneesProduit,
+  type ProduitPublic,
+  type TypeProduit,
+} from "@/lib/apiProduits";
+import { messageErreur } from "@/lib/erreurs";
+import { useLocale } from "@/lib/i18n/useLocale";
+import { INFOS_TYPE_PRODUIT } from "@/lib/typesProduit";
+import { SelectPersonnalise } from "@/components/SelectPersonnalise";
+import { CarteProduit } from "@/components/produits/CarteProduit";
+import { ChampEtiquettesProduit } from "@/components/produits/ChampEtiquettesProduit";
+import { ChampImagesProduit, type ImageEdition } from "@/components/produits/ChampImagesProduit";
+import { ChampLogoProduit, type LogoEdition } from "@/components/produits/ChampLogoProduit";
+import { CLASSE_BOUTON_PRIMAIRE, CLASSE_BOUTON_SECONDAIRE, CLASSE_CHAMP, CLASSE_LIBELLE } from "@/components/produits/champsProduit";
+
+// Adresse saisie : sans « http » devant, on ajoute « https:// ». Renvoie une adresse complète ou "" si invalide.
+export function normaliserAdresse(saisie: string): string {
+  const t = saisie.trim();
+  if (!t) return "";
+  const complete = /^https?:\/\//i.test(t) ? t : `https://${t}`;
+  try {
+    const u = new URL(complete);
+    return u.hostname.includes(".") ? u.toString() : "";
+  } catch {
+    return "";
+  }
+}
+
+// Formulaire de publication et de modification d'un produit (28/11/2026). L'aperçu montre la carte telle
+// qu'elle sera dans la liste. Les erreurs du serveur sont affichées en clair, jamais en JSON brut.
+export function FormulaireProduit({
+  produit,
+  onTermine,
+  onAnnuler,
+}: {
+  produit: ProduitPublic | null;
+  onTermine: (p: ProduitPublic) => void;
+  onAnnuler: () => void;
+}) {
+  const locale = useLocale();
+  const [nom, setNom] = useState(produit?.nom ?? "");
+  const [accroche, setAccroche] = useState(produit?.accroche ?? "");
+  const [type, setType] = useState<TypeProduit>(produit?.type_produit ?? "site");
+  const [adresse, setAdresse] = useState(produit?.url ?? "");
+  const [description, setDescription] = useState(produit?.description ?? "");
+  const [etiquettes, setEtiquettes] = useState<string[]>(produit?.etiquettes ?? []);
+  const [logo, setLogo] = useState<LogoEdition>(produit?.logo_chemin ? { chemin: produit.logo_chemin, url: produit.logo_url } : null);
+  const [images, setImages] = useState<ImageEdition[]>((produit?.images ?? []).map((i) => ({ chemin: i.chemin, url: i.url, alt: i.alt })));
+  const [envoi, setEnvoi] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+
+  const url = normaliserAdresse(adresse);
+  const lang = locale === "en" ? "en" : "fr";
+  const L = LIMITES_PRODUIT;
+  const raison = !nom.trim() || nom.trim().length < L.nomMin ? "nom" : accroche.trim().length < L.accrocheMin ? "accroche" : !url ? "adresse" : null;
+
+  const apercu = useMemo<ProduitPublic>(
+    () => ({
+      id: "apercu",
+      nom: nom.trim() || "Nom du produit",
+      accroche: accroche.trim() || "Ton accroche apparaît ici.",
+      description,
+      type_produit: type,
+      url: url || "https://exemple.com",
+      logo_chemin: logo?.chemin ?? null,
+      logo_url: logo?.url ?? null,
+      images: images.map((i) => ({ chemin: i.chemin, alt: i.alt, url: i.url })),
+      etiquettes,
+      createur_nom: null,
+      publie_le: null,
+      modifie_le: null,
+      est_a_moi: true,
+    }),
+    [nom, accroche, description, type, url, logo, images, etiquettes]
+  );
+
+  async function enregistrer() {
+    if (raison || envoi) return;
+    setEnvoi(true);
+    setErreur(null);
+    const donnees: DonneesProduit = {
+      nom: nom.trim(),
+      accroche: accroche.trim(),
+      description: description.trim(),
+      type_produit: type,
+      url,
+      logo_chemin: logo?.chemin ?? null,
+      images: images.map((i) => ({ chemin: i.chemin, alt: i.alt })),
+      etiquettes,
+    };
+    try {
+      const resultat = produit ? await modifierProduit(produit.id, donnees) : await publierProduit(donnees);
+      onTermine(resultat);
+    } catch (e) {
+      setErreur(messageErreur(e));
+      setEnvoi(false);
+    }
+  }
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <div className="min-w-0 space-y-5">
+        <label className={CLASSE_LIBELLE}>
+          Nom du produit
+          <input value={nom} maxLength={L.nomMax} onChange={(e) => setNom(e.target.value)} className={CLASSE_CHAMP} />
+        </label>
+        <label className={CLASSE_LIBELLE}>
+          Accroche (une phrase qui donne envie)
+          <input value={accroche} maxLength={L.accrocheMax} onChange={(e) => setAccroche(e.target.value)} className={CLASSE_CHAMP} />
+        </label>
+        <div className={CLASSE_LIBELLE}>
+          Type
+          <SelectPersonnalise
+            options={TYPES_PRODUIT.map((t) => ({ id: t, label: INFOS_TYPE_PRODUIT[t][lang] }))}
+            valeur={type}
+            onChange={(v) => setType(v as TypeProduit)}
+          />
+        </div>
+        <label className={CLASSE_LIBELLE}>
+          Adresse du produit
+          <input value={adresse} inputMode="url" autoCapitalize="none" onChange={(e) => setAdresse(e.target.value)} placeholder="monsite.com" className={CLASSE_CHAMP} />
+          {adresse.trim() && !url ? <span className="text-[var(--dj-erreur)]">Cette adresse n&apos;est pas valide.</span> : null}
+        </label>
+        <label className={CLASSE_LIBELLE}>
+          Description
+          <textarea value={description} maxLength={L.descriptionMax} rows={7} onChange={(e) => setDescription(e.target.value)} className={`${CLASSE_CHAMP} resize-y`} />
+        </label>
+        <div className={CLASSE_LIBELLE}>
+          Étiquettes (5 au maximum)
+          <ChampEtiquettesProduit valeur={etiquettes} onChange={setEtiquettes} />
+        </div>
+        <div className={CLASSE_LIBELLE}>
+          Logo
+          <ChampLogoProduit valeur={logo} onChange={setLogo} nom={nom} />
+        </div>
+        <div className={CLASSE_LIBELLE}>
+          Images
+          <ChampImagesProduit images={images} onChange={setImages} urlSite={url} />
+        </div>
+
+        {erreur ? <p className="text-sm text-[var(--dj-erreur)]">{erreur}</p> : null}
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          <button type="button" disabled={!!raison || envoi} onClick={enregistrer} className={CLASSE_BOUTON_PRIMAIRE}>
+            {envoi ? <Loader2 size={15} aria-hidden className="animate-spin" /> : null}
+            {produit ? "Enregistrer les modifications" : "Publier mon produit"}
+          </button>
+          <button type="button" disabled={envoi} onClick={onAnnuler} className={CLASSE_BOUTON_SECONDAIRE}>
+            Annuler
+          </button>
+          {raison ? (
+            <span className="text-xs text-dj-texte-muet">
+              {raison === "nom" ? "Il manque le nom." : raison === "accroche" ? "L'accroche est trop courte." : "Il manque une adresse valide."}
+            </span>
+          ) : null}
+        </div>
+      </div>
+
+      <aside className="space-y-2 lg:sticky lg:top-4 lg:self-start" aria-label="Aperçu">
+        <p className="text-xs text-dj-texte-muet">Aperçu dans la liste</p>
+        <div className="pointer-events-none" onClickCapture={(e) => e.preventDefault()}>
+          <CarteProduit produit={apercu} />
+        </div>
+      </aside>
+    </div>
+  );
+}

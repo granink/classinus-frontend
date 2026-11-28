@@ -36,6 +36,12 @@ export const SECTIONS_DECOUVRIR: CarteDecouvrir[] = [
     description: "Crée tes propres consignes, découvre les skills partagées et gère les informations conservées dans la mémoire.",
   },
   {
+    slug: "produits",
+    href: ROUTES_DECOUVRIR.produits,
+    titre: "Produits publiés par la communauté",
+    description: "Publie ton site, ton appli ou ta plateforme avec des images et une description, et découvre ceux des autres.",
+  },
+  {
     slug: "bibliotheque",
     href: ROUTES_DECOUVRIR.bibliotheque.accueil,
     titre: "Bibliothèque",

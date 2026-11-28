@@ -16,6 +16,8 @@ export const ROUTES_DECOUVRIR = {
   // ci dessus, qui est la racine de toute la famille /decouvrir.
   accueilClassinus: "/decouvrir/usages",
   thonny: "/decouvrir/thonny",
+  // Section Produits (28/11/2026) : présentation de la publication d'un site, d'une appli ou d'une plateforme.
+  produits: "/decouvrir/produits",
   // Page de présentation du plugin Classinus intégré à l'éditeur Thonny.
   bibliotheque: {
     accueil: "/decouvrir/bibliotheque",

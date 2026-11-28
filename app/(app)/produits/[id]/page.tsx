@@ -1,0 +1,91 @@
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
+import { cache } from "react";
+import { DonneesStructurees } from "@/components/DonneesStructurees";
+import { PageProduitPublique } from "@/components/produits/PageProduitPublique";
+import { SectionPage } from "@/components/SectionPage";
+import { ROUTES_PRODUITS, adresseProduit } from "@/lib/routesProduits";
+import {
+  REVALIDATION_PRODUITS_SECONDES,
+  URL_BASE_SITE,
+  lireListeProduitsServeur,
+  lireProduitServeur,
+} from "@/lib/serveurProduits";
+import type { ProduitPublic } from "@/lib/apiProduits";
+
+// 28/11/2026, demande de Bourama : page publique d'un produit, rendue côté serveur pour que Google voie le
+// nom, le texte et les images sans exécuter de code (comme /bibliotheque/[id]). Un produit retiré ou supprimé
+// répond par une vraie page 404. Si le serveur d'API ne répond pas, on renvoie vers la liste plutôt que
+// d'afficher une page vide ou de dire à Google que le produit n'existe pas.
+//
+// generateStaticParams renvoie un id factice ("placeholder") : requis par Next.js pour une route dynamique sous
+// `output: "export"` (build:capacitor), un tableau vide déclenchant un bug connu (vercel/next.js#61213 et
+// #71862). L'id factice n'est jamais atteint pour de vrai : aucun appel réseau n'est fait pour lui.
+export const revalidate = REVALIDATION_PRODUITS_SECONDES;
+
+export async function generateStaticParams() {
+  return [{ id: "placeholder" }];
+}
+
+// Une seule lecture par affichage : generateMetadata et la page partagent le même résultat.
+const lire = cache(lireProduitServeur);
+
+function donneesStructurees(p: ProduitPublic) {
+  const images = p.images.map((i) => i.url).filter((u): u is string => !!u);
+  const commun = {
+    "@context": "https://schema.org",
+    name: p.nom,
+    description: p.accroche,
+    url: p.url,
+    mainEntityOfPage: `${URL_BASE_SITE}${adresseProduit(p.id)}`,
+    ...(images.length > 0 ? { image: images } : {}),
+    ...(p.createur_nom ? { author: { "@type": "Person", name: p.createur_nom } } : {}),
+    ...(p.publie_le ? { datePublished: p.publie_le } : {}),
+    ...(p.modifie_le ? { dateModified: p.modifie_le } : {}),
+  };
+  if (p.type_produit === "site") return { ...commun, "@type": "WebSite" };
+  return {
+    ...commun,
+    "@type": "SoftwareApplication",
+    applicationCategory: p.type_produit === "appli" ? "MobileApplication" : "WebApplication",
+  };
+}
+
+export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
+  if (params.id === "placeholder") return {};
+  const lecture = await lire(params.id);
+  if (lecture.etat !== "ok") return { robots: { index: false } };
+  const p = lecture.produit;
+  const titre = `${p.nom} | Classinus`;
+  const premiere = p.images.find((i) => i.url)?.url ?? p.logo_url ?? undefined;
+  return {
+    title: titre,
+    description: p.accroche,
+    alternates: { canonical: adresseProduit(p.id) },
+    openGraph: {
+      title: titre,
+      description: p.accroche,
+      siteName: "Classinus",
+      locale: "fr_FR",
+      type: "website",
+      ...(premiere ? { images: [{ url: premiere }] } : {}),
+    },
+    twitter: { card: premiere ? "summary_large_image" : "summary", title: titre, description: p.accroche, ...(premiere ? { images: [premiere] } : {}) },
+  };
+}
+
+export default async function PageProduit({ params }: { params: { id: string } }) {
+  if (params.id === "placeholder") return null;
+  const lecture = await lire(params.id);
+  if (lecture.etat === "introuvable") notFound();
+  if (lecture.etat === "indisponible") redirect(ROUTES_PRODUITS.accueil);
+  const produit = lecture.produit;
+  // Quelques autres produits sous la page (liens internes pour Google et pour les visiteurs).
+  const autres = (await lireListeProduitsServeur(5)).filter((p) => p.id !== produit.id).slice(0, 4);
+  return (
+    <SectionPage title={produit.nom} retour={ROUTES_PRODUITS.accueil}>
+      <DonneesStructurees donnees={donneesStructurees(produit)} />
+      <PageProduitPublique produit={produit} autres={autres} />
+    </SectionPage>
+  );
+}

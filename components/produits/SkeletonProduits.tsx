@@ -34,3 +34,22 @@ export function SkeletonGrilleProduits({ nombre = 6 }: { nombre?: number }) {
     </div>
   );
 }
+
+// Même structure que les lignes de components/produits/MesProduits.tsx : logo, nom et adresse, boutons.
+// À garder synchronisé avec cette liste.
+export function SkeletonMesProduits({ nombre = 3 }: { nombre?: number }) {
+  return (
+    <div className="space-y-3" aria-busy="true">
+      {Array.from({ length: nombre }, (_, i) => (
+        <div key={i} className="flex items-center gap-4 rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4">
+          <Skeleton className="h-12 w-12 flex-shrink-0 rounded-xl" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-4 w-1/3 rounded" style={{ animationDelay: `${i * 60}ms` }} />
+            <Skeleton className="h-3 w-1/4 rounded" style={{ animationDelay: `${i * 60 + 60}ms` }} />
+          </div>
+          <Skeleton className="h-8 w-24 rounded-full" />
+        </div>
+      ))}
+    </div>
+  );
+}

@@ -24,6 +24,7 @@ Point d'entrée central de toute la documentation du frontend Classinus. L'angla
 - [Consolidation des branches, 31 octobre 2026](./project-history/BRANCHES-CONSOLIDATION-2026-10-31.fr.md)
 - [État du catalogue Higgsfield](./status/HIGGSFIELD_TODO.fr.md)
 - [Parrainage et crédits d'images gratuits, étape 5](./chantiers/parrainage-credits-images.fr.md)
+- [Produits publics (liste, page produit, Mes produits)](./chantiers/produits-publics/README.fr.md)
 - [Skills publics (catalogue et Mes skills)](./chantiers/skills-publics/README.fr.md)
 - [Messages et questions pendant que Classinus travaille (chat)](./chantiers/messages-et-questions-en-cours.fr.md)
 - [Désactivation de la fonctionnalité Programme](./archive/PROGRAMME_DESACTIVE.fr.md)

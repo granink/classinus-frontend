@@ -1,0 +1,18 @@
+import type { Metadata } from "next";
+import { DefinirInfoSection } from "@/components/DefinirInfoSection";
+import { SectionPage } from "@/components/SectionPage";
+import { MesProduits } from "@/components/produits/MesProduits";
+import { groupeProduits } from "@/lib/sectionsProduits";
+
+// 28/11/2026, demande de Bourama : espace du compte pour publier, modifier et supprimer ses produits.
+// Page privée : jamais indexée.
+export const metadata: Metadata = { title: "Mes produits | Classinus", robots: { index: false, follow: false } };
+
+export default function PageMesProduits() {
+  return (
+    <SectionPage title="Mes produits" groupe={groupeProduits()}>
+      <DefinirInfoSection id="mes-produits" />
+      <MesProduits />
+    </SectionPage>
+  );
+}
