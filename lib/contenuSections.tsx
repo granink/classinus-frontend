@@ -5,6 +5,7 @@ import { ROUTES_CONCENTRATION } from "./routesConcentration";
 import { ROUTES_PERSONNALISER } from "./routesPersonnaliser";
 import { trouverSection } from "./groupesRail";
 import type { CleSection } from "./cleSections";
+import type { AmorceCatalogue } from "./amorceCatalogue";
 import { DefinirInfoSection } from "@/components/DefinirInfoSection";
 import { MesCodes } from "@/components/MesCodes";
 import { EspaceEntrerCode } from "@/components/EspaceEntrerCode";
@@ -37,7 +38,7 @@ import { EspaceConnexions } from "@/components/connexions/EspaceConnexions";
 // Ajouter une sous-section sans décrire son contenu ici fait échouer la
 // vérification de types, donc impossible de l'oublier côté fenêtre.
 
-const CONTENU_SECTIONS: Record<CleSection, () => ReactNode> = {
+const CONTENU_SECTIONS: Record<CleSection, (amorce?: AmorceCatalogue) => ReactNode> = {
   [ROUTES_BUREAU.audit]: () => (
     <>
       <DefinirInfoSection id="audit-complet-code" />
@@ -81,11 +82,11 @@ const CONTENU_SECTIONS: Record<CleSection, () => ReactNode> = {
   ),
 
   [ROUTES_BIBLIOTHEQUE.perso]: () => <EspaceBibliotheque sansOnglets />,
-  [ROUTES_BIBLIOTHEQUE.publique]: () => (
+  [ROUTES_BIBLIOTHEQUE.publique]: (amorce) => (
     <>
       <DefinirInfoSection id="bibliotheque-publique" />
       <Suspense fallback={null}>
-        <BibliothequePublique />
+        <BibliothequePublique dossiersInitiaux={amorce?.dossiers} />
       </Suspense>
     </>
   ),
@@ -105,10 +106,10 @@ const CONTENU_SECTIONS: Record<CleSection, () => ReactNode> = {
   ),
 
   [ROUTES_PERSONNALISER.comportements]: () => <SkillsIndependants />,
-  [ROUTES_PERSONNALISER.skillsPublics]: () => (
+  [ROUTES_PERSONNALISER.skillsPublics]: (amorce) => (
     <>
       <DefinirInfoSection id="skills-publics" />
-      <SkillsPublics />
+      <SkillsPublics listeInitiale={amorce?.skills} />
     </>
   ),
   [ROUTES_PERSONNALISER.memoire]: () => <MaMemoire />,
@@ -121,9 +122,13 @@ const CONTENU_SECTIONS: Record<CleSection, () => ReactNode> = {
   [ROUTES_PERSONNALISER.connexions]: () => <EspaceConnexions />,
 };
 
-/** Le contenu d'une sous-section, identique en vraie page et en fenêtre flottante. */
-export function contenuSection(cle: CleSection): ReactNode {
-  return CONTENU_SECTIONS[cle]();
+/**
+ * Le contenu d'une sous-section, identique en vraie page et en fenêtre flottante. `amorce` : liste déjà lue côté
+ * serveur par la vraie page (lib/amorceCatalogue.ts) pour que le catalogue soit présent dans le HTML initial ; la
+ * fenêtre flottante n'en passe pas et charge son catalogue comme avant.
+ */
+export function contenuSection(cle: CleSection, amorce?: AmorceCatalogue): ReactNode {
+  return CONTENU_SECTIONS[cle](amorce);
 }
 
 /** Le titre d'une sous-section, tiré de la même liste que les menus. */

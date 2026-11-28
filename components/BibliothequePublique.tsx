@@ -504,7 +504,7 @@ function typeDe(entree: EntreeBibliothequePublique): TypeBiblioPublique {
 // fichiers -> nom auto par fichier, pas de description, même choix que
 // EspaceBibliotheque.tsx pour le cas multi (ajouterFichiersABibliothequePublique
 // dans lib/api.ts, boucle séquentielle).
-export function BibliothequePublique() {
+export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: DossierCataloguePublic[] } = {}) {
   const searchParams = useSearchParams();
   const ouvrirChatAvecTexte = useOuvrirChatAvecTexte();
   const [liste, setListe] = useState<EntreeBibliothequePublique[] | undefined>(undefined);
@@ -528,8 +528,13 @@ export function BibliothequePublique() {
   // est plus seul propriétaire, il ne fait plus que les lire et déclencher
   // un rafraîchissement (silencieux, jamais de nouveau skeleton) à son
   // propre montage et après ses propres actions.
-  const { dossiers, setDossiers, dossiersAttachesIds, setDossiersAttachesIds, rafraichirDossiers, rafraichirDossiersAttaches } =
+  const { dossiers: dossiersContexte, setDossiers, dossiersAttachesIds, setDossiersAttachesIds, rafraichirDossiers, rafraichirDossiersAttaches } =
     useDossiersCataloguePublic();
+  // 28/11/2026, demande Bourama (correction de l'audit SEO) : tant que la liste du contexte n'est pas arrivée,
+  // on affiche celle que la page a déjà lue côté serveur (lib/amorceCatalogue.ts), pour que les dossiers soient
+  // présents dans le HTML initial. Dès que le contexte a sa liste, c'est elle qui prime : même remplacement en
+  // douceur qu'avant, et jamais de skeleton quand l'amorce existe.
+  const dossiers = dossiersContexte ?? dossiersInitiaux;
   const [attacheEnCours, setAttacheEnCours] = useState<string | null>(null);
   // Navigation par dossier avec fil d'ariane (corrigé 01/09/2026, bug
   // signalé par Bourama : "dans ses dossier on ne peut ajouter des

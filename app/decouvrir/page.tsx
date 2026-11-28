@@ -4,6 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { SECTIONS_DECOUVRIR, type CarteDecouvrir } from "@/lib/sectionsDecouvrir";
 import { QUESTIONS_DECOUVRIR_GENERAL } from "@/lib/questionsDecouvrir";
 import { AccordeonQuestionsDecouvrir } from "@/components/AccordeonQuestionsDecouvrir";
+import { ROUTES_DECOUVRIR } from "@/lib/routesDecouvrir";
 
 export const metadata: Metadata = {
   title: "Découvrir Classinus : modèles d'IA, agents et applications connectées",
@@ -60,6 +61,18 @@ export default function PageDecouvrir() {
       </section>
 
       <AccordeonQuestionsDecouvrir groupes={QUESTIONS_DECOUVRIR_GENERAL} />
+
+      <p className="mt-10 text-sm leading-relaxed text-dj-texte-muet">
+        Tu utilises une IA pour te renseigner ? Elle peut lire{" "}
+        <a href={ROUTES_DECOUVRIR.versionTexteIA} className="underline hover:text-dj-texte">
+          la version texte de cette présentation
+        </a>
+        . / Using an AI assistant? It can read{" "}
+        <a href={ROUTES_DECOUVRIR.versionTexteIA} className="underline hover:text-dj-texte">
+          the plain-text version of this overview
+        </a>
+        .
+      </p>
     </main>
   );
 }

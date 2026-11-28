@@ -1000,8 +1000,10 @@ export function filtresDossierDepuis(d: DossierCataloguePublic): FiltresDossierC
   };
 }
 
-export async function listerDossiersCataloguePublic() {
-  return appelerApi("/api/bibliotheque-publique/dossiers") as Promise<DossierCataloguePublic[]>;
+// `options` : réservé aux lectures faites côté serveur (par exemple `{ next: { revalidate } }` pour la page du
+// catalogue), les appels de l'appli n'en passent aucun.
+export async function listerDossiersCataloguePublic(options?: RequestInit) {
+  return appelerApi("/api/bibliotheque-publique/dossiers", options) as Promise<DossierCataloguePublic[]>;
 }
 
 // 10/09/2026, chantier "Classinus ouvert" -- détail public d'un seul dossier
@@ -1824,9 +1826,10 @@ export type ComportementPublic = {
   mon_etoile?: boolean;
 };
 
-export async function rechercherComportementsPublics(q?: string) {
+// `options` : voir listerDossiersCataloguePublic (lectures faites côté serveur uniquement).
+export async function rechercherComportementsPublics(q?: string, options?: RequestInit) {
   const suffixe = q?.trim() ? `?q=${encodeURIComponent(q.trim())}` : "";
-  const resultat = await appelerApi(`/api/comportements-publics${suffixe}`);
+  const resultat = await appelerApi(`/api/comportements-publics${suffixe}`, options);
   return resultat as ComportementPublic[];
 }
 

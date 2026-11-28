@@ -8,6 +8,7 @@ import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import { voirSkillRecu } from "@/lib/api";
 import { messageErreur } from "@/lib/erreurs";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
+import { extraireCorpsSkill } from "@/lib/corpsSkill";
 import { ButtonPartager } from "@/components/ButtonPartager";
 import { BoutonAvecIA } from "@/components/BoutonAvecIA";
 import type { TypeElementCataloguePublic } from "@/lib/api";
@@ -29,10 +30,7 @@ import type { TypeElementCataloguePublic } from "@/lib/api";
  * comportement inchangé (fetch via `comportementId`, sous-titre "Reçu
  * de..."). `sousTitre` permet d'adapter ce texte au contexte public.
  */
-export function extraireCorpsSkill(skillMd: string): string {
-  const correspondance = skillMd.match(/^---\r?\n[\s\S]*?\r?\n---\r?\n([\s\S]*)$/);
-  return correspondance ? correspondance[1].trim() : skillMd;
-}
+export { extraireCorpsSkill };
 
 export function VoirSkillRecuModal({
   comportementId,
