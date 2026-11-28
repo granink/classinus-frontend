@@ -4,6 +4,12 @@
 
 [Back to the workstream](README.md)
 
+## 0. Bring the branch up to date with `main` (do this first)
+
+At push time, `main` was 15 commits ahead of the branch starting point (`ce9d8c3`, `main` at `c79f2f8`): tool wheel, waiting message, chat docked to the right, model in the header, tables. Nothing was merged or rewritten.
+
+A trial merge gives two conflicts, `components/AppSidebar.tsx` and `components/MenuGroupeRail.tsx`. `components/EspaceBibliotheque.tsx`, `components/chat/ChatIA.tsx` and both documentation indexes merge on their own and need a read through. Keep both pieces of work, then run the checks again and verify that the hidden menu still holds in the new sidebar.
+
 ## 1. English translations (mandatory)
 
 Add to `lib/i18n/interface.ts` (exact French key), list taken on 28 November 2026, to be checked again:

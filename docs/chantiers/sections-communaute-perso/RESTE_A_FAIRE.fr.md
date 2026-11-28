@@ -4,6 +4,12 @@
 
 [Retour au chantier](README.fr.md)
 
+## 0. Mettre la branche à niveau avec `main` (à faire en premier)
+
+Au moment de l'envoi, `main` avait 15 commits de plus que le départ de la branche (`ce9d8c3`, `main` à `c79f2f8`) : roue des outils, message d'attente, chat collé à droite, modèle dans l'en-tête, tableaux. Rien n'a été fusionné ni réécrit.
+
+Un essai de fusion donne deux conflits, `components/AppSidebar.tsx` et `components/MenuGroupeRail.tsx`. `components/EspaceBibliotheque.tsx`, `components/chat/ChatIA.tsx` et les deux index de documentation se fusionnent seuls, à relire. Garder les deux travaux, puis relancer les contrôles et vérifier que le menu masqué reste en place dans la nouvelle barre latérale.
+
 ## 1. Traductions anglaises (obligatoire)
 
 Ajouter dans `lib/i18n/interface.ts` (clé française exacte), liste relevée le 28 novembre 2026, à revérifier :
