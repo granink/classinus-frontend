@@ -130,6 +130,7 @@ export function ChatIA({
   natif = false,
   raccourcis = false,
   emplacementModele = null,
+  enteteReservee = false,
 }: {
   agentId: string;
   nomAgent: string;
@@ -215,6 +216,11 @@ export function ChatIA({
   // afficher le bouton du modèle, à côté du titre et des boutons. Quand il est donné, la rangée du
   // modèle en haut au milieu du chat n'est pas affichée. null : comportement d'avant.
   emplacementModele?: HTMLElement | null;
+  // Chat plein écran sur PC (28/11/2026, demande Bourama) : la page réserve une vraie ligne en haut
+  // (EnTeteChatPleinEcran.tsx, montée par ChatSection.tsx) avec le bouton du modèle dedans. Le chat n'a
+  // alors plus rien à poser en haut : ni rangée flottante du modèle, ni voile, ni marge en plus au dessus
+  // des messages. Faux (téléphone, chat collé, mini chat) : comportement d'avant.
+  enteteReservee?: boolean;
 }) {
   // Modèle actif (15/10/2026, demande Bourama, plus de choix "Auto") : le dernier choix de
   // l'élève, sinon DeepSeek Flash, sinon le premier de la liste (lib/modeleActif.ts). Le choix
@@ -2199,6 +2205,9 @@ export function ChatIA({
   // l'envoi du premier message, messages.length > 0 et on retombe sur la
   // mise en page normale (liste défilante + barre fixée en bas) plus
   // bas dans ce fichier.
+  // Le bouton du modèle vit dans une ligne posée par la page (chat collé ou ligne réservée du plein écran) :
+  // tant que l'emplacement n'est pas encore monté, rien n'est affiché à la place (pas de bouton qui saute).
+  const modeleDansLigneExterne = Boolean(emplacementModele) || enteteReservee;
   // Chat collé : le bouton du modèle va dans l'en-tête (emplacementModele), pas en haut au milieu.
   const modeleDansEntete =
     emplacementModele && modelesDisponibles.length > 0
@@ -2221,14 +2230,14 @@ export function ChatIA({
           "relative mx-auto flex h-full w-full max-w-3xl flex-col items-center px-4 [padding-bottom:calc(var(--safe-bottom)+0.75rem)] md:pb-0" +
           // Le chat plein écran va jusqu'au bord haut de l'écran (voir AppShell.tsx) :
           // l'écran d'accueil garde ici la place qu'il avait avant, pour rester centré pareil.
-          (pleinEcran ? " pt-[calc(var(--safe-top)+var(--dj-hamburger-espace))]" : "")
+          (pleinEcran && !enteteReservee ? " pt-[calc(var(--safe-top)+var(--dj-hamburger-espace))]" : "")
         }>
         {/* Sur téléphone, le bouton du modèle reste sous le voile du tiroir (z-30) et le tiroir
             lui même (z-40, AppSidebar.tsx) : à z-40 il restait visible par dessus le tiroir ouvert.
             14/10/2026, demande Bourama : bouton du modèle en haut au milieu du chat.
             15/10/2026 : sur téléphone (chat plein écran), il est posé tout en haut de l'écran,
             sur la ligne du bouton hamburger (même décalage, voir AppSidebar.tsx). */}
-        {emplacementModele ? (
+        {modeleDansLigneExterne ? (
           modeleDansEntete
         ) : (
           <div
@@ -2360,8 +2369,8 @@ export function ChatIA({
           liste (plus de ligne à part) : le texte des messages passe derrière, adouci par le
           voile du haut (voir plus bas). Elle laisse passer les clics et la molette, seul le
           bouton du modèle les reçoit. */}
-      {emplacementModele && modeleDansEntete}
-      {!emplacementModele && modelesDisponibles.length > 0 && (
+      {modeleDansLigneExterne && modeleDansEntete}
+      {!modeleDansLigneExterne && modelesDisponibles.length > 0 && (
         <div
           className={
             pleinEcran
@@ -2386,7 +2395,7 @@ export function ChatIA({
           "flex-1 space-y-5 overflow-y-auto [padding-inline:max(1rem,calc((100%_-_48rem)/2_+_1rem))] " +
           // Chat plein écran : la liste va jusqu'au bord haut, le premier message démarre sous la
           // rangée du modèle (même position qu'avant, via --dj-chat-haut).
-          (pleinEcran ? "pb-6 pt-[calc(var(--dj-chat-haut)+1.5rem)]" : "py-6")
+          (pleinEcran && !enteteReservee ? "pb-6 pt-[calc(var(--dj-chat-haut)+1.5rem)]" : "py-6")
         }>
         {messages.map((message, index) => {
           const estDernier = index === messages.length - 1;
@@ -2556,7 +2565,7 @@ export function ChatIA({
           rangée du modèle, le hamburger, la cloche et le minuteur, sur PC comme sur téléphone.
           Posé après la liste pour passer par-dessus, sous la rangée du modèle (z-20) et sous
           les boutons globaux (z-40). Il ne reçoit aucun clic. */}
-      {pleinEcran && <div aria-hidden className="voile-chat-haut absolute inset-x-0 top-0 z-10" />}
+      {pleinEcran && !enteteReservee && <div aria-hidden className="voile-chat-haut absolute inset-x-0 top-0 z-10" />}
 
       {/* Voile du bas (19/10/2026, demande Bourama) : sur téléphone, le texte s'estompe
           doucement en descendant vers la barre de saisie, sans aucun flou. Posé juste avant

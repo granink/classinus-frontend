@@ -20,6 +20,7 @@ import { useEtatTelechargement } from "@/lib/etatTelechargements";
 import { ouvrirSiteExterieur } from "@/lib/liensSortants";
 import { copierMarkdownFormate } from "@/lib/copierMarkdown";
 import { TelechargerCopierModal } from "./TelechargerCopierModal";
+import { useFichierBibliothequeDansLecteur } from "./useFichierBibliothequeDansLecteur";
 
 // Chargé dynamiquement, ssr:false (01/09) : ce fichier-ci est importé
 // STATIQUEMENT par EspaceBibliotheque.tsx / BibliothequePublique.tsx
@@ -479,6 +480,19 @@ export function VisionneuseBibliotheque({
   // plante à l'ouverture d'un aperçu). Ne jamais le redescendre sous un return.
   const f = fichier ?? dernierFichier;
   const etatTelechargementFichier = useEtatTelechargement(f?.url_publique);
+  // 28/11/2026, demande Bourama : quand le lecteur est disponible (à côté du chat),
+  // le fichier s'y ouvre et cette fenêtre centrée ne s'affiche pas. Sinon (téléphone,
+  // page étroite), rien ne change. Même règle de hooks que ci-dessus : avant tout retour.
+  const dansLecteur = useFichierBibliothequeDansLecteur({
+    fichier,
+    titre: fichier ? nomAffichageFichier(fichier) : "",
+    estMarkdown: fichier ? estFichierMarkdown(fichier.nom_fichier, fichier.type_mime) : false,
+    onFermer,
+    onRanger,
+    onCopierVersBibliotheque,
+    actions,
+  });
+  if (dansLecteur) return null;
   if (!fichier && !enSortie) return null;
   if (!f) return null;
 
