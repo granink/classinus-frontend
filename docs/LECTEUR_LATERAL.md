@@ -35,6 +35,8 @@ Request of 28 November 2026. On the app pages, the chat is docked to the right o
 - The width is the page's width: it is set by dragging the chat bar, not the reader's.
 - The reader closes when the page changes. It also closes when the conversation changes, except for a library file.
 - The notification bell and the timers are hidden while the reader is open (`MasquerSiLecteurOuvert.tsx`).
+- If the chat is closed when a file opens, the chat opens too, docked to the right of the reader (`LecteurPage.tsx`), on large screens only. Once per opened file: if the chat is closed afterwards, it does not reopen on its own.
+- The reader header has the same height and the same bottom line as the page headers and the docked chat header, so the three lines continue each other.
 - Phone, page narrower than 480 px, settings and subscriptions: the reader is not available, the library's old centred window shows as before.
 
 ## Where the code lives
@@ -57,4 +59,4 @@ Where the reader is not available (phone, page narrower than 480 px, the floatin
 
 ## Layers
 
-The pane layer uses `z-[160]`, below the agent overlay layer (`lib/couchesAgent.ts`). On an app page, the reader is a `z-[45]` layer laid over the page column: above the page's fixed buttons (`z-40`), below the windows (`z-50` and above).
+The pane layer uses `z-[160]`, below the agent overlay layer (`lib/couchesAgent.ts`). On an app page, the reader is a `z-[45]` layer laid over the page column: above the page's fixed buttons (`z-40`), below the windows (`z-50` and above). The sidebar rail (`AppSidebar.tsx`) is `z-[46]`: when unfolded it passes over the reader, along with its menus (profile, settings).

@@ -610,6 +610,10 @@ export function AppSidebar({
         </button>
       )}
 
+      {/* Couche du rail : z-[46], juste au dessus du lecteur posé sur la page
+          (z-[45], voir VoletLecteur.tsx) et sous les fenêtres (z-50). Avant, le
+          rail déplié et ses menus (profil, réglages) passaient derrière le
+          lecteur (28/11/2026, demande de Bourama). */}
       <div
         // Cette boite reserve la place du rail replie : la page ne bouge pas, le
         // rail deplie passe par-dessus. Pareil partout (28/11/2026, demande
@@ -628,7 +632,7 @@ export function AppSidebar({
           sourisSurRail.current = false;
           if (!(actionsDeplie || groupeOuvertId || profilDeplie || listeHistoriqueOccupee)) setSurvolRail(false);
         }}
-        className={`absolute inset-y-0 left-0 z-40 hidden flex-shrink-0 flex-col border-r border-dj-bordure bg-dj-rail px-2 pb-3 pt-[calc(0.125rem_+_var(--safe-top,0px))] transition-[width,box-shadow] duration-300 ease-out [--dj-surface-haute:var(--dj-rail-survol)] [--dj-texte-muet:var(--dj-rail-texte)] md:flex ${
+        className={`absolute inset-y-0 left-0 z-[46] hidden flex-shrink-0 flex-col border-r border-dj-bordure bg-dj-rail px-2 pb-3 pt-[calc(0.125rem_+_var(--safe-top,0px))] transition-[width,box-shadow] duration-300 ease-out [--dj-surface-haute:var(--dj-rail-survol)] [--dj-texte-muet:var(--dj-rail-texte)] md:flex ${
           railOuvert ? "shadow-xl" : ""
         } ${
           actionsDeplie || profilDeplie ? "overflow-visible" : "overflow-y-auto overflow-x-hidden"

@@ -4,6 +4,7 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { VoletLecteur } from "@/components/chat/VoletLecteur";
 import { ContexteChat } from "@/lib/contexteChat";
+import { pageAccepteChatLateral, useGrandEcranChat } from "@/lib/chatLateral";
 import { fermerLecteur, useContenuLecteur } from "@/lib/lecteurLateral";
 
 // Lecteur sur les pages de l'app (28/11/2026, demande de Bourama) : un fichier de
@@ -23,8 +24,10 @@ const LARGEUR_PAGE_LECTEUR_MIN = 480;
 
 export function LecteurPage() {
   const pathname = usePathname();
-  const cleConversation = useContext(ContexteChat)?.cle;
+  const contexteChat = useContext(ContexteChat);
+  const cleConversation = contexteChat?.cle;
   const ouvert = useContenuLecteur();
+  const grandEcran = useGrandEcranChat();
   const sentinelleRef = useRef<HTMLDivElement | null>(null);
   const [assezLarge, setAssezLarge] = useState(false);
 
@@ -59,6 +62,22 @@ export function LecteurPage() {
     premiereCleRef.current = cleConversation;
     if (origineRef.current !== "bibliotheque") fermerLecteur();
   }, [cleConversation]);
+
+  // Le lecteur s'ouvre à gauche du chat : si le chat est fermé quand un fichier
+  // s'ouvre, il s'ouvre aussi, collé à droite (28/11/2026, demande de Bourama),
+  // au lieu de laisser le lecteur seul sur toute la page. Une seule fois par
+  // fichier ouvert : si la personne ferme ensuite le chat, il ne se rouvre pas
+  // tout seul. Sur téléphone ou fenêtre étroite, le chat ne se colle pas : rien ne change.
+  const etatChatRef = useRef(contexteChat?.etat);
+  etatChatRef.current = contexteChat?.etat;
+  const definirEtatChatRef = useRef(contexteChat?.setEtat);
+  definirEtatChatRef.current = contexteChat?.setEtat;
+  const idOuvert = ouvert?.id ?? null;
+  useEffect(() => {
+    if (idOuvert === null || !grandEcran || !pageAccepteChatLateral(pathname)) return;
+    if (etatChatRef.current === "fermee") definirEtatChatRef.current?.("mini");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idOuvert]);
 
   return (
     <>

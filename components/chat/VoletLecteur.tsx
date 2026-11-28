@@ -302,8 +302,20 @@ export function VoletLecteur({
   const avecCopierLien =
     rendu.genre === "fichier" && !rendu.telechargeable && rendu.typeMime !== "text/uri-list" && !!(rendu.typeMime || rendu.positionType);
 
+  // Sur une page de l'app (28/11/2026, demande de Bourama), le lecteur prend la
+  // place de la page : son en-tête a la même hauteur et le même trait du bas que
+  // l'en-tête des pages (EnTeteApp.tsx) et que celui du chat collé à droite
+  // (ChatFlottant.tsx), pour que les trois lignes se prolongent.
+  const enteteAligne = surPage && !surcouche;
+
   const entete = (
-    <div className="flex shrink-0 items-center gap-2 border-b border-dj-bordure px-3 py-2.5">
+    <div
+      className={
+        enteteAligne
+          ? "flex h-[calc(2.5rem_+_var(--safe-top,0px))] shrink-0 items-center gap-2 border-b border-dj-bordure px-3 pt-[var(--safe-top,0px)]"
+          : "flex shrink-0 items-center gap-2 border-b border-dj-bordure px-3 py-2.5"
+      }
+    >
       {(surPage || (surcouche && !deuxColonnes)) && (
         <button
           type="button"
@@ -315,7 +327,7 @@ export function VoletLecteur({
           <ArrowLeft size={16} />
         </button>
       )}
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-dj-accent-1/15 text-dj-accent-1-texte">
+      <span className={`flex shrink-0 items-center justify-center rounded-[10px] bg-dj-accent-1/15 text-dj-accent-1-texte ${enteteAligne ? "h-7 w-7" : "h-9 w-9"}`}>
         <IconeDe contenu={rendu} />
       </span>
       <div className="min-w-0 flex-1">

@@ -35,6 +35,8 @@ Demande du 28 novembre 2026. Sur les pages de l'app, le chat est collé à droit
 - La largeur est celle de la page : on la règle en tirant la barre du chat, pas celle du lecteur.
 - Le lecteur se ferme quand on change de page. Quand on change de conversation, il se ferme aussi, sauf pour un fichier de la bibliothèque.
 - La cloche des notifications et les minuteurs sont masqués tant que le lecteur est ouvert (`MasquerSiLecteurOuvert.tsx`).
+- Si le chat est fermé quand un fichier s'ouvre, le chat s'ouvre aussi, collé à droite du lecteur (`LecteurPage.tsx`), sur grand écran seulement. Une fois par fichier ouvert : si on ferme ensuite le chat, il ne se rouvre pas tout seul.
+- L'en-tête du lecteur a la même hauteur et le même trait du bas que l'en-tête des pages et celui du chat collé, pour que les trois lignes se prolongent.
 - Téléphone, page de moins de 480 px de large, paramètres et abonnements : le lecteur n'est pas disponible, l'ancienne fenêtre centrée de la bibliothèque s'affiche comme avant.
 
 ## Où est le code
@@ -57,4 +59,4 @@ Là où le lecteur n'est pas disponible (téléphone, page de moins de 480 px de
 
 ## Couches
 
-Le calque du volet utilise `z-[160]`, sous la couche de l'agent (`lib/couchesAgent.ts`). Sur une page de l'app, le lecteur est un calque `z-[45]` posé sur la colonne de la page : au dessus des boutons fixés de la page (`z-40`), sous les fenêtres (`z-50` et plus).
+Le calque du volet utilise `z-[160]`, sous la couche de l'agent (`lib/couchesAgent.ts`). Sur une page de l'app, le lecteur est un calque `z-[45]` posé sur la colonne de la page : au dessus des boutons fixés de la page (`z-40`), sous les fenêtres (`z-50` et plus). Le rail de la barre latérale (`AppSidebar.tsx`) est en `z-[46]` : déplié, il passe au dessus du lecteur, avec ses menus (profil, réglages).
