@@ -9,6 +9,7 @@ Demande du 27 novembre 2026. Comme Claude, ChatGPT et Gemini, un fichier ouvert 
 - Un seul volet pour tous les contenus : PDF, livres numériques (EPUB, MOBI), Word, Excel, PowerPoint, texte, Markdown (vue formatée ou brute), code source (avec coloration et bouton Copier), notes de la bibliothèque, images, audio et vidéo.
 - Cliquer sur un autre fichier remplace celui qui est déjà ouvert. Pas d'onglets.
 - Sur ordinateur (fenêtre d'au moins 1024 px de large) : le volet est à droite du chat. Tirer la barre entre les deux l'élargit ou le rétrécit (les flèches du clavier marchent aussi, un double clic remet la largeur d'origine). La largeur choisie est mémorisée. Le chat ne descend jamais sous 340 px, le volet jamais sous 360 px.
+- Le volet s'ouvre sous la ligne réservée du haut de la page du chat (voir [Ligne réservée du haut du chat plein écran](./LIGNE_CHAT_PLEIN_ECRAN.fr.md)) : il ne recouvre donc jamais la cloche des notifications ni les minuteurs, qui restent visibles et ne sont plus masqués tant que le lecteur est ouvert (28/11/2026).
 - Le bouton plein écran transforme le volet en calque sur toute la fenêtre. Échap quitte le plein écran.
 - Sur téléphone, ou dans une fenêtre de moins de 1024 px : le lecteur s'ouvre en plein écran avec une flèche de retour vers la conversation. Le bouton retour du téléphone le ferme.
 - Images : les miniatures restent dans le chat, celle qu'on regarde est entourée de doré. Dans le volet, les flèches et une rangée de vignettes passent d'une image à l'autre de la même rangée ou galerie. Le balayage marche sur téléphone.

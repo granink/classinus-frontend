@@ -226,20 +226,7 @@ export function ChatSection() {
           }}
         />
 
-        <div
-          onMouseDownCapture={fermerFenetresAuClic}
-          // Telephone : un glissement vers la droite sur cette zone ouvre le menu.
-          data-zone-glissement-menu=""
-          // 18/09/2026 : "@container" (voir le même correctif sur la
-          // popup, ChatFlottant.tsx) -- nécessaire pour que les classes
-          // "@[360px]:" de BarreDeSaisie.tsx (via ChatIA.tsx) aient une
-          // largeur de référence ici aussi ; cette page occupe toujours
-          // largement plus de 360px, donc la version desktop reste
-          // affichée comme avant, aucun changement de comportement ici.
-          // min-w-0 (27/11/2026) : sans lui, la colonne du chat ne peut pas
-          // rétrécir sous la largeur de son contenu quand le lecteur s'ouvre à côté.
-          className="@container relative flex min-h-0 min-w-0 flex-1 flex-col"
-        >
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           {estDesktop && (
             <EnTeteChatPleinEcran
               fil={filActif}
@@ -249,83 +236,98 @@ export function ChatSection() {
               }}
             />
           )}
-          <div className="relative min-h-0 flex-1">
-            {chargementFilConversation && (
-              <div className="absolute inset-0 z-10 overflow-hidden bg-dj-fond">
-                <div
-                  className="mx-auto flex h-full w-full max-w-3xl flex-col gap-5 px-4 pb-6 pt-[calc(var(--dj-chat-haut)+1.5rem)] md:pt-6"
-                  aria-hidden
-                >
-                  <div className="flex flex-col items-end">
-                    <Skeleton className="h-9 w-2/5 rounded-cgpt-carte" />
-                  </div>
-                  <div className="flex flex-col items-start gap-2">
-                    <Skeleton className="h-4 w-11/12 rounded" style={{ animationDelay: "80ms" }} />
-                    <Skeleton className="h-4 w-4/5 rounded" style={{ animationDelay: "160ms" }} />
-                    <Skeleton className="h-4 w-3/5 rounded" style={{ animationDelay: "240ms" }} />
-                  </div>
-                  <div className="flex flex-col items-end">
-                    <Skeleton className="h-9 w-1/3 rounded-cgpt-carte" style={{ animationDelay: "320ms" }} />
-                  </div>
-                  <div className="flex flex-col items-start gap-2">
-                    <Skeleton className="h-4 w-4/5 rounded" style={{ animationDelay: "400ms" }} />
-                    <Skeleton className="h-4 w-2/3 rounded" style={{ animationDelay: "480ms" }} />
+          <div className="flex min-h-0 flex-1">
+            <div
+              onMouseDownCapture={fermerFenetresAuClic}
+              // Telephone : un glissement vers la droite sur cette zone ouvre le menu.
+              data-zone-glissement-menu=""
+              // 18/09/2026 : "@container" (voir le même correctif sur la
+              // popup, ChatFlottant.tsx) -- nécessaire pour que les classes
+              // "@[360px]:" de BarreDeSaisie.tsx (via ChatIA.tsx) aient une
+              // largeur de référence ici aussi ; cette page occupe toujours
+              // largement plus de 360px, donc la version desktop reste
+              // affichée comme avant, aucun changement de comportement ici.
+              // min-w-0 (27/11/2026) : sans lui, la colonne du chat ne peut pas
+              // rétrécir sous la largeur de son contenu quand le lecteur s'ouvre à côté.
+              className="@container relative min-h-0 min-w-0 flex-1"
+            >
+              {chargementFilConversation && (
+                <div className="absolute inset-0 z-10 overflow-hidden bg-dj-fond">
+                  <div
+                    className="mx-auto flex h-full w-full max-w-3xl flex-col gap-5 px-4 pb-6 pt-[calc(var(--dj-chat-haut)+1.5rem)] md:pt-6"
+                    aria-hidden
+                  >
+                    <div className="flex flex-col items-end">
+                      <Skeleton className="h-9 w-2/5 rounded-cgpt-carte" />
+                    </div>
+                    <div className="flex flex-col items-start gap-2">
+                      <Skeleton className="h-4 w-11/12 rounded" style={{ animationDelay: "80ms" }} />
+                      <Skeleton className="h-4 w-4/5 rounded" style={{ animationDelay: "160ms" }} />
+                      <Skeleton className="h-4 w-3/5 rounded" style={{ animationDelay: "240ms" }} />
+                    </div>
+                    <div className="flex flex-col items-end">
+                      <Skeleton className="h-9 w-1/3 rounded-cgpt-carte" style={{ animationDelay: "320ms" }} />
+                    </div>
+                    <div className="flex flex-col items-start gap-2">
+                      <Skeleton className="h-4 w-4/5 rounded" style={{ animationDelay: "400ms" }} />
+                      <Skeleton className="h-4 w-2/3 rounded" style={{ animationDelay: "480ms" }} />
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {chargement === "chargement" && (
-              <div className="flex h-full items-center justify-center pt-[calc(var(--safe-top)+var(--dj-hamburger-espace))] md:pt-0">
-                <div className="h-6 w-6 animate-spin rounded-full border-2 border-dj-bordure border-t-dj-texte-muet" />
-              </div>
-            )}
+              {chargement === "chargement" && (
+                <div className="flex h-full items-center justify-center pt-[calc(var(--safe-top)+var(--dj-hamburger-espace))] md:pt-0">
+                  <div className="h-6 w-6 animate-spin rounded-full border-2 border-dj-bordure border-t-dj-texte-muet" />
+                </div>
+              )}
 
-            {chargement === "erreur" && (
-              <div className="flex h-full flex-col items-center justify-center gap-3 px-4 pt-[calc(var(--safe-top)+var(--dj-hamburger-espace))] text-center md:pt-0">
-                <p className="text-sm text-dj-texte">{erreur ?? "Une erreur est survenue."}</p>
-                <button
-                  onClick={() => window.location.reload()}
-                  className="rounded-lg bg-dj-accent-1 px-4 py-2 text-sm font-bold text-[#1A0D02]"
-                >
-                  Réessayer
-                </button>
-              </div>
-            )}
+              {chargement === "erreur" && (
+                <div className="flex h-full flex-col items-center justify-center gap-3 px-4 pt-[calc(var(--safe-top)+var(--dj-hamburger-espace))] text-center md:pt-0">
+                  <p className="text-sm text-dj-texte">{erreur ?? "Une erreur est survenue."}</p>
+                  <button
+                    onClick={() => window.location.reload()}
+                    className="rounded-lg bg-dj-accent-1 px-4 py-2 text-sm font-bold text-[#1A0D02]"
+                  >
+                    Réessayer
+                  </button>
+                </div>
+              )}
 
-            {chargement === "pret" && agent && (
-              <ChatIA
-                key={cle}
-                agentId={agent.id}
-                nomAgent="Classinus"
-                titreAccueil={texteAccueilSelonHeure(locale)}
-                sousTitreAccueil={SOUS_TITRE_ACCUEIL_CLOVIS}
-                iconePersonnalisee={<Logo taille={40} sansFond />}
-                conversationId={cle}
-                messagesInitiaux={messagesInitiaux}
-                texteInitial={texteInitialConversation ?? undefined}
-                onMessagesChange={setNbMessages}
-                modelesDisponibles={agent.modeles_disponibles}
-                modelesBientot={agent.modeles_bientot}
-                outilsActifsAgent={outilsActifsAgent}
-                boutonSansEnseignant={false}
-                avantEnvoi={verifierLimiteInvite}
-                onMessagesSync={setMessagesInitiaux}
-                onNouvelleConversationDemarree={ajouterConversationHistorique}
-                pleinEcran
-                natif={natif}
-                raccourcis
-                enteteReservee={estDesktop}
-                emplacementModele={estDesktop ? emplacementModele : null}
-              />
-            )}
+              {chargement === "pret" && agent && (
+                <ChatIA
+                  key={cle}
+                  agentId={agent.id}
+                  nomAgent="Classinus"
+                  titreAccueil={texteAccueilSelonHeure(locale)}
+                  sousTitreAccueil={SOUS_TITRE_ACCUEIL_CLOVIS}
+                  iconePersonnalisee={<Logo taille={40} sansFond />}
+                  conversationId={cle}
+                  messagesInitiaux={messagesInitiaux}
+                  texteInitial={texteInitialConversation ?? undefined}
+                  onMessagesChange={setNbMessages}
+                  modelesDisponibles={agent.modeles_disponibles}
+                  modelesBientot={agent.modeles_bientot}
+                  outilsActifsAgent={outilsActifsAgent}
+                  boutonSansEnseignant={false}
+                  avantEnvoi={verifierLimiteInvite}
+                  onMessagesSync={setMessagesInitiaux}
+                  onNouvelleConversationDemarree={ajouterConversationHistorique}
+                  pleinEcran
+                  natif={natif}
+                  raccourcis
+                  enteteReservee={estDesktop}
+                  emplacementModele={estDesktop ? emplacementModele : null}
+                />
+              )}
+            </div>
+
+            {/* Lecteur à côté du chat (27/11/2026) : s'ouvre quand on clique un fichier,
+                une image ou un média de la conversation, pousse le chat, et se ferme
+                quand on change de conversation (voir plus haut). */}
+            <VoletLecteur />
           </div>
         </div>
-
-        {/* Lecteur à côté du chat (27/11/2026) : s'ouvre quand on clique un fichier,
-            une image ou un média de la conversation, pousse le chat, et se ferme
-            quand on change de conversation (voir plus haut). */}
-        <VoletLecteur />
       </div>
 
       {compteRequis && (

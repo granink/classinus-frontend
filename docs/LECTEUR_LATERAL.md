@@ -9,6 +9,7 @@ Request of 27 November 2026. Like Claude, ChatGPT and Gemini, a file opened from
 - One pane for every kind of content: PDF, e-books (EPUB, MOBI), Word, Excel, PowerPoint, text, Markdown (formatted or raw view), source code (with syntax colouring and a Copy button), library notes, images, audio and video.
 - Clicking another file replaces the one already open. There are no tabs.
 - On a computer (window at least 1024 px wide): the pane sits to the right of the chat. Dragging the bar between them widens or narrows it (arrow keys also work, a double click restores the default width). The chosen width is remembered. The chat never goes below 340 px, the pane never below 360 px.
+- The pane opens below the reserved top line of the chat page (see [Reserved top line of the full screen chat](./LIGNE_CHAT_PLEIN_ECRAN.md)), so it never covers the notification bell or the timers: they stay visible and are no longer hidden while the reader is open (28 November 2026).
 - The full screen button turns the pane into a layer over the whole window. Escape leaves full screen.
 - On a phone, or in a window narrower than 1024 px: the reader opens full screen with an arrow back to the conversation. The phone back button closes it.
 - Images: thumbnails stay in the chat, the one being viewed is outlined in gold. In the pane, the arrows and a row of thumbnails switch between the images of the same row or gallery. Swiping works on a phone.

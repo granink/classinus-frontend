@@ -6,7 +6,6 @@ import { Check, MoreVertical, X } from "lucide-react";
 import { ContexteChat, type FilConversation } from "@/lib/contexteChat";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { useLocale } from "@/lib/i18n/useLocale";
-import { useContenuLecteur } from "@/lib/lecteurLateral";
 import { HAUTEUR_MENU_PX, LARGEUR_MENU_PX, LONGUEUR_MAX_TITRE, MenuFil } from "./ListeHistorique";
 
 // Ligne réservée du haut du chat plein écran, sur PC (28/11/2026, demande de Bourama).
@@ -40,9 +39,6 @@ export function EnTeteChatPleinEcran({
   const locale = useLocale();
   const en = locale === "en";
   const ctx = useContext(ContexteChat);
-  // Tant que le lecteur est ouvert, la cloche et le minuteur sont masqués (MasquerSiLecteurOuvert.tsx) :
-  // on ne garde plus leur place à droite.
-  const lecteurOuvert = useContenuLecteur() !== null;
   const [mode, setMode] = useState<Mode>("normal");
   const [titreSaisi, setTitreSaisi] = useState("");
   const [menu, setMenu] = useState<{ haut: number; gauche: number } | null>(null);
@@ -113,11 +109,7 @@ export function EnTeteChatPleinEcran({
   const titre = fil?.titre ?? "";
 
   return (
-    <header
-      className={`relative hidden h-[calc(2.5rem_+_var(--safe-top,0px))] shrink-0 items-center gap-1 border-b border-dj-bordure bg-dj-fond px-4 pb-1 pt-[calc(0.5rem_+_var(--safe-top,0px))] transition-[padding] duration-200 md:flex ${
-        lecteurOuvert ? "pr-4" : "pr-20"
-      }`}
-    >
+    <header className="relative hidden h-[calc(2.5rem_+_var(--safe-top,0px))] shrink-0 items-center gap-1 border-b border-dj-bordure bg-dj-fond px-4 pb-1 pt-[calc(0.5rem_+_var(--safe-top,0px))] pr-20 md:flex">
       {fil && titre && mode === "renommer" && (
         <div className="flex min-w-0 max-w-[30%] flex-1 items-center gap-1">
           <input
