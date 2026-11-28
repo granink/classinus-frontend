@@ -35,4 +35,4 @@ Use `right-[calc(<distance>+var(--dj-chat-lateral,0px))]` and the `dj-decale-cha
 
 ## Layers
 
-The docked chat is part of the page layout (no z-index). The drag veil uses `z-[160]`, below the agent overlay layer (`lib/couchesAgent.ts`).
+The docked chat column is `z-[47]`: above the reader laid over the page (`z-[45]`) and the sidebar rail (`z-[46]`), below the windows (`z-50` and above). It clips overflow only while it slides, not once in place, so the chat's panels and menus are not cut off. The drag veil uses `z-[160]`, below the agent overlay layer (`lib/couchesAgent.ts`).

@@ -301,7 +301,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {/* 28/11/2026, demande Bourama : "relative" pour que le lecteur
               (LecteurPage) se pose sur toute cette colonne et prenne la place de
               la page, le chat collé à droite restant à côté. */}
-          <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
+          <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden transition-[padding-right] duration-[280ms] ease-[cubic-bezier(.25,.8,.35,1)]">
             {!estPageChat(pathname) && <EnTeteApp />}
             <main
               data-agent-zone="Page"

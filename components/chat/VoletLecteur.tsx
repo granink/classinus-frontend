@@ -91,6 +91,8 @@ const LARGEUR_ZONE_TIREE = 8;
 // Le chat garde toujours au moins cette largeur quand on élargit le volet.
 const LARGEUR_CHAT_MIN = 340;
 const PAS_CLAVIER = 24;
+// Lecteur en colonne à droite de la page (chat fermé) : la page garde au moins cette largeur.
+const LARGEUR_PAGE_DROITE_MIN = 320;
 
 const classeBouton =
   "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-dj-texte-muet transition-colors hover:text-dj-texte";
@@ -120,11 +122,17 @@ function estMarkdown(c: ContenuLecteur): boolean {
 export function VoletLecteur({
   emplacement = "chat",
   hote = true,
+  colonneDroite = false,
 }: {
   /** "chat" : colonne à droite du chat (page du chat). "page" : prend la place de la page. */
   emplacement?: "chat" | "page";
   /** Faux : le lecteur ne se déclare pas, ouvrirDansLecteur() renvoie false (page trop étroite). */
   hote?: boolean;
+  /**
+   * Seulement avec emplacement "page" : le chat est fermé, le lecteur s'ouvre à
+   * droite en colonne qui pousse la page, au lieu de la recouvrir en entier.
+   */
+  colonneDroite?: boolean;
 }) {
   // Se déclare comme hôte : tant que ce composant est monté, ouvrirDansLecteur() réussit.
   useEffect(() => (hote ? enregistrerHoteLecteur() : undefined), [hote]);
@@ -210,6 +218,51 @@ export function VoletLecteur({
   // Calque sur toute la fenêtre : téléphone, fenêtre étroite, ou plein écran demandé sur ordinateur.
   const surcouche = !deuxColonnes || pleinEcran;
 
+  // Chat fermé, sur une page de l'app (28/11/2026, demande de Bourama) : le lecteur
+  // s'ouvre à droite, en colonne qui pousse la page, au lieu de la recouvrir en
+  // entier. La page reste montée à gauche.
+  const surDroite = surPage && !surcouche && colonneDroite;
+  const regionDroiteRef = useRef<HTMLDivElement | null>(null);
+  const colonnePageRef = useRef<HTMLElement | null>(null);
+  const maximumDroite = useCallback(
+    () =>
+      Math.max(
+        LARGEUR_LECTEUR_MIN,
+        (colonnePageRef.current?.clientWidth ?? 0) - LARGEUR_PAGE_DROITE_MIN - LARGEUR_POIGNEE
+      ),
+    []
+  );
+  // La page se rétrécit de la largeur du lecteur (padding de sa colonne, qui glisse
+  // avec le lecteur) et retrouve toute sa largeur à la fermeture.
+  useEffect(() => {
+    if (!surDroite) return;
+    const colonne = regionDroiteRef.current?.parentElement;
+    if (!colonne) return;
+    colonnePageRef.current = colonne;
+    colonne.style.transition = glisse ? "none" : "";
+    colonne.style.paddingRight = deploye ? `${largeur + LARGEUR_POIGNEE}px` : "0px";
+  }, [surDroite, deploye, largeur, glisse]);
+  useEffect(() => {
+    if (!surDroite) return;
+    const colonne = regionDroiteRef.current?.parentElement;
+    return () => {
+      if (!colonne) return;
+      colonne.style.paddingRight = "";
+      colonne.style.transition = "";
+    };
+  }, [surDroite]);
+  // La page ne descend jamais sous sa largeur minimale, même si la fenêtre rétrécit.
+  useEffect(() => {
+    if (!surDroite) return;
+    const colonne = regionDroiteRef.current?.parentElement;
+    if (!colonne) return;
+    const ajuster = () => setLargeur((l) => Math.min(l, maximumDroite()));
+    ajuster();
+    const observateur = new ResizeObserver(ajuster);
+    observateur.observe(colonne);
+    return () => observateur.disconnect();
+  }, [surDroite, maximumDroite]);
+
   // Bouton retour du téléphone, du navigateur et d'Android : ferme le lecteur au
   // lieu de quitter la page (même pile que PanneauFlottant.tsx).
   useFermetureAuRetour(surcouche && !!contenu, fermer);
@@ -253,15 +306,15 @@ export function VoletLecteur({
   function demarrerRedimensionnement(e: React.PointerEvent) {
     const volet = racineRef.current;
     const chat = volet?.previousElementSibling as HTMLElement | null;
-    if (!volet || !chat) return;
+    if (!surDroite && (!volet || !chat)) return;
     e.preventDefault();
     const departX = e.clientX;
     const departLargeur = largeurRef.current;
-    // Largeur maximale : tout l'espace du chat, sauf son minimum.
-    const maximum = Math.max(
-      LARGEUR_LECTEUR_MIN,
-      chat.offsetWidth + volet.offsetWidth - LARGEUR_CHAT_MIN - LARGEUR_POIGNEE
-    );
+    // Largeur maximale : tout l'espace du chat, sauf son minimum (en colonne à
+    // droite de la page : tout l'espace de la page, sauf son minimum).
+    const maximum = surDroite
+      ? maximumDroite()
+      : Math.max(LARGEUR_LECTEUR_MIN, chat!.offsetWidth + volet!.offsetWidth - LARGEUR_CHAT_MIN - LARGEUR_POIGNEE);
     setGlisse(true);
     function bouger(ev: PointerEvent) {
       const prochaine = Math.min(maximum, Math.max(LARGEUR_LECTEUR_MIN, departLargeur + (departX - ev.clientX)));
@@ -287,9 +340,11 @@ export function VoletLecteur({
     const sens = e.key === "ArrowLeft" ? 1 : -1;
     const volet = racineRef.current;
     const chat = volet?.previousElementSibling as HTMLElement | null;
-    const maximum = volet && chat
-      ? Math.max(LARGEUR_LECTEUR_MIN, chat.offsetWidth + volet.offsetWidth - LARGEUR_CHAT_MIN - LARGEUR_POIGNEE)
-      : LARGEUR_LECTEUR_DEFAUT;
+    const maximum = surDroite
+      ? maximumDroite()
+      : volet && chat
+        ? Math.max(LARGEUR_LECTEUR_MIN, chat.offsetWidth + volet.offsetWidth - LARGEUR_CHAT_MIN - LARGEUR_POIGNEE)
+        : LARGEUR_LECTEUR_DEFAUT;
     const prochaine = Math.min(maximum, Math.max(LARGEUR_LECTEUR_MIN, largeurRef.current + sens * PAS_CLAVIER));
     setLargeur(prochaine);
     ecrireLargeurLecteur(prochaine);
@@ -316,7 +371,7 @@ export function VoletLecteur({
           : "flex shrink-0 items-center gap-2 border-b border-dj-bordure px-3 py-2.5"
       }
     >
-      {(surPage || (surcouche && !deuxColonnes)) && (
+      {((surPage && !surDroite) || (surcouche && !deuxColonnes)) && (
         <button
           type="button"
           onClick={fermer}
@@ -459,6 +514,52 @@ export function VoletLecteur({
         {modaleTelechargement}
       </div>,
       document.body
+    );
+  }
+
+  if (surDroite) {
+    // Chat fermé : colonne à droite, collée au bord de la page, qui se rétrécit
+    // d'autant (voir l'effet du padding plus haut). Même couche que le calque
+    // ci-dessous : au dessus des boutons fixés de la page, sous les fenêtres.
+    return (
+      <>
+        <div
+          ref={regionDroiteRef}
+          role="region"
+          aria-label={titre}
+          data-contenant-flottant=""
+          className="absolute inset-y-0 right-0 z-[45] flex overflow-hidden bg-dj-surface text-dj-texte"
+          style={{
+            width: deploye ? largeur + LARGEUR_POIGNEE : 0,
+            transition: glisse ? "none" : `width ${DUREE_TRANSITION_MS}ms cubic-bezier(.25,.8,.35,1)`,
+          }}
+        >
+          {/* Barre à tirer pour élargir ou rétrécir. Un double clic remet la largeur d'origine. */}
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Redimensionner le lecteur"
+            aria-valuenow={largeur}
+            aria-valuemin={LARGEUR_LECTEUR_MIN}
+            tabIndex={0}
+            onPointerDown={demarrerRedimensionnement}
+            onKeyDown={surToucheRedimensionnement}
+            onDoubleClick={() => {
+              setLargeur(LARGEUR_LECTEUR_DEFAUT);
+              ecrireLargeurLecteur(LARGEUR_LECTEUR_DEFAUT);
+            }}
+            className="absolute inset-y-0 left-0 z-10 cursor-col-resize outline-none"
+            style={{ width: LARGEUR_ZONE_TIREE, touchAction: "none" }}
+          />
+          {/* Largeur fixe à l'intérieur : le contenu ne se recalcule pas pendant que le volet glisse. */}
+          <div className="flex min-h-0 shrink-0 flex-col border-l border-dj-bordure bg-dj-surface" style={{ width: largeur }}>
+            {entete}
+            {corps}
+          </div>
+          {glisse && <div className="fixed inset-0 z-[160] cursor-col-resize" />}
+        </div>
+        {modaleTelechargement}
+      </>
     );
   }
 

@@ -31,11 +31,11 @@ Demande du 28 novembre 2026. Quand une réponse se termine, le premier fichier q
 Demande du 28 novembre 2026. Sur les pages de l'app, le chat est collé à droite de la page (voir `docs/CHAT_LATERAL.fr.md`). Le lecteur y prend la place de la page, juste à gauche du chat : la page reste montée dessous, donc en fermant le lecteur on la retrouve exactement comme on l'avait laissée (dossier ouvert, défilement).
 
 - Concerne les fichiers de la bibliothèque (perso, publique, dossiers) et les fichiers générés dans le chat collé. Les images, l'audio et la vidéo de la bibliothèque s'ouvrent aussi dans le lecteur.
-- Une flèche de retour en haut à gauche ramène à la page. Le menu « ... » de l'en-tête reprend les actions de la carte du fichier (Discuter avec l'IA, Partager, Ranger dans un dossier, etc.). Le plein écran marche comme dans le chat.
-- La largeur est celle de la page : on la règle en tirant la barre du chat, pas celle du lecteur.
+- Quand le lecteur prend la place de la page (chat collé), une flèche de retour en haut à gauche ramène à la page ; en colonne à droite (chat fermé), la croix le ferme. Le menu « ... » de l'en-tête reprend les actions de la carte du fichier (Discuter avec l'IA, Partager, Ranger dans un dossier, etc.). Le plein écran marche comme dans le chat.
+- Chat collé : la largeur du lecteur est celle de la page, on la règle en tirant la barre du chat. Chat fermé : on la règle en tirant la barre du lecteur.
 - Le lecteur se ferme quand on change de page. Quand on change de conversation, il se ferme aussi, sauf pour un fichier de la bibliothèque.
 - La cloche des notifications et les minuteurs sont masqués tant que le lecteur est ouvert (`MasquerSiLecteurOuvert.tsx`).
-- Si le chat est fermé quand un fichier s'ouvre, le chat s'ouvre aussi, collé à droite du lecteur (`LecteurPage.tsx`), sur grand écran seulement. Une fois par fichier ouvert : si on ferme ensuite le chat, il ne se rouvre pas tout seul.
+- Chat fermé : le fichier s'ouvre à droite, en colonne qui pousse la page, au lieu de prendre toute la page. La page reste à gauche et on règle la largeur en tirant la barre du lecteur (les flèches du clavier et un double clic marchent aussi, la page garde au moins 320 px). Chat collé à droite : le lecteur reste à sa gauche, à la place de la page. Si la colonne de la page fait moins de 640 px, le lecteur prend toute la page comme avant.
 - L'en-tête du lecteur a la même hauteur et le même trait du bas que l'en-tête des pages et celui du chat collé, pour que les trois lignes se prolongent.
 - Téléphone, page de moins de 480 px de large, paramètres et abonnements : le lecteur n'est pas disponible, l'ancienne fenêtre centrée de la bibliothèque s'affiche comme avant.
 
@@ -59,4 +59,4 @@ Là où le lecteur n'est pas disponible (téléphone, page de moins de 480 px de
 
 ## Couches
 
-Le calque du volet utilise `z-[160]`, sous la couche de l'agent (`lib/couchesAgent.ts`). Sur une page de l'app, le lecteur est un calque `z-[45]` posé sur la colonne de la page : au dessus des boutons fixés de la page (`z-40`), sous les fenêtres (`z-50` et plus). Le rail de la barre latérale (`AppSidebar.tsx`) est en `z-[46]` : déplié, il passe au dessus du lecteur, avec ses menus (profil, réglages).
+Le calque du volet utilise `z-[160]`, sous la couche de l'agent (`lib/couchesAgent.ts`). Sur une page de l'app, le lecteur est un calque `z-[45]` posé sur la colonne de la page : au dessus des boutons fixés de la page (`z-40`), sous les fenêtres (`z-50` et plus). Le rail de la barre latérale (`AppSidebar.tsx`) est en `z-[46]` : déplié, il passe au dessus du lecteur, avec ses menus (profil, réglages). La colonne du chat collé (`CadreChatLateral.tsx`) est en `z-[47]` et ne coupe plus ce qui dépasse une fois en place : ses boutons, panneaux de réglages et menus passent au dessus du lecteur et de la page.
