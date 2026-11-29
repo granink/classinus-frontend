@@ -1,4 +1,4 @@
-import { FolderLock, ScrollText, Brain, Cable, ClipboardList } from "lucide-react";
+import { Library, ScrollText, Brain, Cable, ClipboardList } from "lucide-react";
 import { ROUTES_PERSONNALISER } from "./routesPersonnaliser";
 import { ROUTES_BIBLIOTHEQUE } from "./routesBibliotheque";
 import { construireGroupe, type SectionDeGroupe } from "./groupeSections";
@@ -14,9 +14,9 @@ import { MASQUAGE } from "./sectionsMasquees";
 export const SECTIONS_PERSONNALISER: SectionDeGroupe[] = [
   {
     href: ROUTES_BIBLIOTHEQUE.perso,
-    label: "Documents",
+    label: "Bibliothèque",
     description: "Tes documents personnels, que Classinus peut consulter dans le chat",
-    Icone: FolderLock,
+    Icone: Library,
   },
   ...(MASQUAGE.telephone ? [] : [SECTION_DOSSIERS_TELEPHONE]),
   {
