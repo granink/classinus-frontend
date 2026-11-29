@@ -1,4 +1,4 @@
-import { Briefcase, Code, Hourglass, Users, Wand2, type LucideIcon } from "lucide-react";
+import { Briefcase, Code, Hourglass, Users, UserRound, type LucideIcon } from "lucide-react";
 import { IconeHiggsfield } from "@/components/icons/IconeHiggsfield";
 import { ROUTES_BUREAU } from "./routesBureau";
 import { ROUTES_COMMUNAUTE } from "./routesCommunaute";
@@ -83,7 +83,7 @@ export const GROUPE_PERSONNALISER: GroupeRail = {
   id: "personnaliser",
   href: ROUTES_PERSONNALISER.accueil,
   label: "Perso",
-  Icone: Wand2,
+  Icone: UserRound,
   sections: SECTIONS_PERSONNALISER,
 };
 
