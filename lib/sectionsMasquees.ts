@@ -37,7 +37,8 @@ const RENVOIS: readonly {
   { adresse: "/skills-publics", vers: "/communaute/skills", actif: true },
   // La page d'accueil Bibliothèque n'existe plus depuis la nouvelle organisation du menu.
   { adresse: "/bibliotheque", vers: "/perso/bibliotheque", actif: true },
-  { adresse: "/bureau", vers: "/bureau/editeur", actif: MASQUAGE.bureau },
+  { adresse: "/bureau/editeur", vers: "/editeur", actif: true },
+  { adresse: "/bureau", vers: "/editeur", actif: MASQUAGE.bureau },
   { adresse: "/bureau/audit", avecFilles: true, vers: "/", actif: MASQUAGE.bureau },
   { adresse: "/bureau/codes", avecFilles: true, vers: "/", actif: MASQUAGE.bureau },
   { adresse: "/bureau/programme", avecFilles: true, vers: "/", actif: MASQUAGE.bureau },
