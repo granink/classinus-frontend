@@ -67,10 +67,8 @@ const redirectionsWeb =
             { source: "/memoire", destination: "/perso/memoire", permanent: true },
             { source: "/configuration", destination: "/perso/configuration", permanent: true },
             { source: "/applications-connectees", destination: "/perso/appli-mcp", permanent: true },
-            { source: "/perso/bibliotheque", destination: "/perso/documents", permanent: true },
-            { source: "/perso/bibliotheque/:id", destination: "/perso/documents/:id", permanent: true },
-            { source: "/bibliotheque/perso", destination: "/perso/documents", permanent: true },
-            { source: "/bibliotheque/perso/:id", destination: "/perso/documents/:id", permanent: true },
+            { source: "/bibliotheque/perso", destination: "/perso/bibliotheque", permanent: true },
+            { source: "/bibliotheque/perso/:id", destination: "/perso/bibliotheque/:id", permanent: true },
           ];
         },
       };

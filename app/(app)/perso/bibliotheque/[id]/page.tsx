@@ -1,5 +1,12 @@
-import { redirect } from "next/navigation";
+import { ConsultationFichierBibliothequePerso } from "@/components/ConsultationFichierBibliothequePerso";
 
-export default function AncienFichierBibliothequePerso({ params }: { params: { id: string } }) {
-  redirect(`/perso/documents/${encodeURIComponent(params.id)}`);
+// Voir generateStaticParams dans app/(app)/bibliotheque/[id]/page.tsx :
+// même contrainte de build:capacitor (output: "export"), même id
+// "placeholder" jamais réellement atteint (voir ConsultationFichierBibliothequePerso).
+export async function generateStaticParams() {
+  return [{ id: "placeholder" }];
+}
+
+export default function PageFichierBibliothequePerso({ params }: { params: { id: string } }) {
+  return <ConsultationFichierBibliothequePerso id={params.id} />;
 }

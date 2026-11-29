@@ -53,7 +53,8 @@ try {
   attendu('https://classinus.com/communaute/bibliotheque?fichier=abc', '/communaute/bibliotheque?fichier=abc');
   // Ancienne adresse : reçue telle quelle, c'est le garde de renvois (lib/sectionsMasquees.ts) qui la redirige.
   attendu('https://classinus.com/bibliotheque/publique?fichier=abc', '/bibliotheque/publique?fichier=abc');
-  attendu('https://CLASSINUS.com/memoire', '/memoire');
+  attendu('https://CLASSINUS.com/perso/memoire', '/perso/memoire');
+  attendu('https://classinus.com/editeur', '/editeur');
   attendu(
     'https://classinus.com/reinitialiser-mot-de-passe#access_token=a&refresh_token=b&type=recovery',
     '/reinitialiser-mot-de-passe',

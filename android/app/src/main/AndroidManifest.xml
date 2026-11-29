@@ -73,6 +73,7 @@
                 <data android:pathPrefix="/copyright" />
                 <data android:pathPrefix="/decouvrir" />
                 <data android:pathPrefix="/dossiers" />
+                <data android:pathPrefix="/editeur" />
                 <data android:pathPrefix="/etablissements" />
                 <data android:pathPrefix="/higgsfield" />
                 <data android:pathPrefix="/inscription" />
