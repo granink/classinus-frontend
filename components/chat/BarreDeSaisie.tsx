@@ -327,8 +327,7 @@ export function BarreDeSaisie({
   const menuAppliMobileRef = useRef<HTMLDivElement>(null);
   const boutonAppliRef = useRef<HTMLButtonElement>(null);
   const boutonAppliMobileRef = useRef<HTMLButtonElement>(null);
-  // Mode vocal du menu des utilitaires : conversation vocale Gemini Live
-  // liée à la conversation du chat affichée.
+  // Mode vocal du menu "+" : conversation vocale Gemini Live liée au chat.
   // Depuis le 02/10/2026, la voix est une pièce partagée montée dans InteractionGlobale
   // (lib/contexteVoixDirecte.tsx) : cette barre ne fait que la piloter.
   const voixDirecte = useContext(ContexteVoixDirecte);
@@ -1644,13 +1643,9 @@ export function BarreDeSaisie({
 
         <div className="mt-2 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3">
-            {/* Bouton "+" (01/10/2026, refonte de la barre de saisie) : un
-                seul bouton à gauche. Son menu contient Joindre un fichier,
-                Prendre une photo, Mode vocal, Canal en direct et
-                Application (voir barre/MenuPlus.tsx). Joindre un fichier
-                n'a aucun filtre de type dans le sélecteur : un format
-                refusé par le serveur s'affiche en erreur sur sa pièce
-                après l'envoi. */}
+            {/* Bouton "+" à gauche : fichiers, photo, mode vocal et les trois
+                actions déplacées (dessin, recherche web forcée, localisation).
+                Le canal et les applications n'y figurent plus. */}
             <MenuPlus
               variante="bureau"
               entrees={entreesMenuPlus()}
@@ -1830,10 +1825,8 @@ export function BarreDeSaisie({
         </div>
       </div>
 
-      {/* Composeur mobile (2026-07-28, refonte demandée par Bourama) --
-          une seule ligne : "+" (regroupe Joindre un fichier / Outils /
-          Applications) / champ de texte / 2 boutons (Dictée + 1 slot
-          variable "dernier outil utilisé"). Ref de textarea séparée
+      {/* Composeur mobile : "+" à gauche, champ de texte, puis Effort et
+          Applications à droite, avant la dictée ou l'envoi. Ref de textarea séparée
           (zoneTexteMobileRef) mais MÊME état `texte` que la version
           desktop -- les deux restent synchronisés même si un seul est
           visible à la fois (l'autre est juste caché en CSS, pas
@@ -2003,25 +1996,6 @@ export function BarreDeSaisie({
         </div>
       )}
 
-      {/* Panneau Utilitaires mobile (2026-08-01) -- sans onglets (liste
-          plate). Panneau Outils mobile équivalent retiré le 2026-08-20
-          (mort, kill-switch AFFICHER_BOUTON_OUTILS du 13/08 jamais
-          réactivé).
-          bottom-[calc(6rem+var(--safe-bottom))]
-          (26/08/2026, correctif "boutons qui se cachent derrière" en app
-          native) : ces 4 panneaux (celui-ci + les 3 qui suivent) étaient
-          ancrés à 6rem du bas de la WebView, juste au-dessus de la
-          barre de saisie en web, mais sous la barre d'onglets native
-          (calque par-dessus la WebView, voir BarreOngletsNative.tsx) en
-          app installée, qui les recouvrait partiellement.
-          Correctif (05/09/2026, Bourama : "l'appli deborde en haut et en
-          bas") : ces panneaux ne vivent que dans le chat, toujours plein
-          écran sur natif (BarreOngletsNative.tsx masque alors la barre
-          d'onglets) -- l'ancienne variable --cap-native-navigation-bottom
-          y valait donc toujours 0px (voir explication complète dans
-          app/globals.css), le besoin réel ici est juste la barre système/
-          de gestes du bas, couverte par --safe-bottom. Vaut 0px sur le
-          web (hors encoche/île), donc purement additif ailleurs. */}
       {/* Panneau Applications mobile (2026-07-28) -- même principe,
           même état `menuAppliOuvert` que l'icône desktop. */}
       {menuAppliOuvert && appliButtonVisible && (
