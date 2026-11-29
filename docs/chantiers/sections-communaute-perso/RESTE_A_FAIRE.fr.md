@@ -4,38 +4,7 @@
 
 [Retour au chantier](README.fr.md)
 
-## 0. Mettre la branche à niveau avec `main` (à faire en premier)
-
-Au moment de l'envoi, `main` avait 15 commits de plus que le départ de la branche (`ce9d8c3`, `main` à `c79f2f8`) : roue des outils, message d'attente, chat collé à droite, modèle dans l'en-tête, tableaux. Rien n'a été fusionné ni réécrit.
-
-Un essai de fusion donne deux conflits, `components/AppSidebar.tsx` et `components/MenuGroupeRail.tsx`. `components/EspaceBibliotheque.tsx`, `components/chat/ChatIA.tsx` et les deux index de documentation se fusionnent seuls, à relire. Garder les deux travaux, puis relancer les contrôles et vérifier que le menu masqué reste en place dans la nouvelle barre latérale.
-
-## 1. Traductions anglaises (obligatoire)
-
-Ajouter dans `lib/i18n/interface.ts` (clé française exacte), liste relevée le 28 novembre 2026, à revérifier :
-
-* Éditeur
-* Communauté
-* Documents
-* Skills
-* Appli MCP
-* Personnalisés
-* Articles
-* Produits
-* Bientôt
-* Cette section arrive bientôt
-* Relie tes applications et tes serveurs MCP à Classinus
-* Thème, relances proactives et démarrage avec Windows
-* à tes applications MCP
-* Écris et lance du code, avec tes fichiers sous la main
-* Les articles de la communauté
-* Les produits de la communauté
-* Crée des procédures, règles, comportements et styles pour guider les réponses de Classinus. Chaque type a son propre format ; active les éléments utiles.
-* La Configuration regroupe quatre types d'éléments [...] Tu peux créer ou modifier ces éléments et activer ceux dont tu as besoin. (texte complet dans `lib/aideSections.tsx`)
-* Crée et modifie tes consignes personnelles pour adapter les réponses de Classinus.
-* Tes consignes perso pour Classinus. Tu peux en ajouter plusieurs, clique sur l'une d'elles pour l'ouvrir en grand et la modifier tranquillement.
-
-Vérifier aussi les textes composés, que le relevé ne couvre pas : « Connecte-toi ou crée un compte pour gérer tes applications MCP. » et les libellés « Aller à ... » de la palette de commandes.
+Les étapes « rattraper `main` », « traductions anglaises » et « serveur » sont faites (29 novembre 2026). Refaire `git fetch` et fusionner `main` s'il a encore avancé.
 
 ## 2. Pages Découvrir et référencement (rien n'est commencé)
 
@@ -50,12 +19,13 @@ Proposition de Claude (non validée par Bourama) :
 * `robots.ts` : ajouter `/communaute` aux pages privées.
 * `ctaDecouvrir` : vérifier les libellés « Ouvrir X dans Y » avec les nouveaux groupes.
 
-## 3. Serveur (rien n'est désactivé)
+## 3. Base de connaissances (à la mise en ligne)
 
-Voir le dossier du même nom dans `classinus-backend`. Tant que ce n'est pas fait, l'IA peut encore programmer des rappels, utiliser les codes et les outils masqués, et les fichiers reçus par code apparaissent encore dans l'activité récente du tableau de bord.
+Voir « À prévoir à la mise en ligne » dans le dossier du même nom de `classinus-backend`.
 
 ## 4. Vérifications
 
+* Relancer `npm run build`.
 * Captures et essais sur téléphone et ordinateur : débordements, clics, bouton retour, barre du bas, fenêtres flottantes du chat, tiroir, anciennes adresses, thèmes clair et sombre, interface en anglais.
 * Vérifier l'application PC et l'application mobile (export statique).
 * Relecture indépendante.

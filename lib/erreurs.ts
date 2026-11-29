@@ -95,6 +95,7 @@ export const MESSAGES: Record<Locale, Record<string, string>> = {
     ECHEC_DE_L_UPLOAD_REESSAIE: "Échec de l'upload, réessaie.",
     ECHEC_DU_DESABONNEMENT: "Échec du désabonnement.",
     ERREUR_INCONNUE: "Une erreur est survenue, réessaie dans un instant.",
+    FONCTION_INDISPONIBLE: "Cette fonction n'est pas disponible pour le moment.",
     // Higgsfield (07/11/2026) : codes gardés synchronisés avec core/erreurs.py côté backend.
     HIGGSFIELD_NON_CONFIGURE: "Higgsfield n'est pas disponible pour le moment. Réessaie plus tard.",
     HIGGSFIELD_REQUETE_INVALIDE: "{detail}",
@@ -362,6 +363,7 @@ export const MESSAGES: Record<Locale, Record<string, string>> = {
     ECHEC_DE_L_UPLOAD_REESSAIE: "Upload failed, try again.",
     ECHEC_DU_DESABONNEMENT: "Failed to unsubscribe.",
     ERREUR_INCONNUE: "Something went wrong, try again in a moment.",
+    FONCTION_INDISPONIBLE: "This feature isn't available right now.",
     // Higgsfield (07/11/2026) : codes gardés synchronisés avec core/erreurs.py côté backend.
     HIGGSFIELD_NON_CONFIGURE: "Higgsfield is not available right now. Try again later.",
     HIGGSFIELD_REQUETE_INVALIDE: "{detail_en}",

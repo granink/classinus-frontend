@@ -60,27 +60,24 @@ Les lignes Articles et Produits sont grisées avec l'étiquette « Bientôt » ;
 * La vision de l'écran sur Android.
 * Le signalement de contenu dans la bibliothèque publique (`api/signalements`), qui est un autre système.
 
-## État au 28 novembre 2026
+## État au 29 novembre 2026
 
 | Partie | État |
 | --- | --- |
 | Nouveau menu, Communauté, Perso, Appli MCP | Fait |
 | Masquage dans l'application (Bureau, codes, Concentration, téléphone, rappels) | Fait pour les points repérés |
-| Textes d'aide | Fait en français |
-| Traductions anglaises | **Pas fait** |
+| Textes d'aide et traductions anglaises | Fait |
+| Branche à niveau avec `main` | Fait le 29 novembre (à revérifier avant mise en ligne) |
+| Serveur | Écrit, voir `classinus-backend` |
 | Pages Découvrir et référencement | **Pas fait** |
-| Serveur | **Pas fait** (rien n'est désactivé) |
 | Vérification visuelle sur téléphone et ordinateur | **Pas fait** |
 | Relecture indépendante | **Pas fait** |
 
-## Contrôles lancés le 28 novembre 2026
+## Contrôles lancés le 29 novembre 2026
 
 | Contrôle | Résultat |
 | --- | --- |
-| Vérification des types (`tsc --noEmit`) | Réussie |
-| `npm run build` avec des réglages factices | Réussi |
-| Composants natifs, couleurs du thème, connexions, i18n | Réussis |
-| `tests/verifier-mcp-personnalises.mjs` | Échoue (« le formulaire doit offrir OAuth »), **échoue aussi sur la version de départ** `ce9d8c3` |
-| Autres scripts de `tests/` | Non lancés |
-
-Le contrôle i18n réussit alors que des traductions manquent : il ne les détecte pas.
+| Vérification des types (`tsc --noEmit`) après la dernière fusion | Réussie |
+| `npm run build` avec des réglages factices | Réussi avant la dernière fusion de `main`, **non relancé depuis** |
+| Tous les `tests/verifier-*.mjs` | 7 échecs (canal PC, montants, liens entrants, MCP personnalisés, pointage, pont Electron, UIA Windows), **les mêmes que sur `main`** |
+| `tests/auditer-i18n.mjs` | Aucun texte manquant en plus de ceux de `main` |

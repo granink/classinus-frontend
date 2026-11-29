@@ -60,27 +60,24 @@ The Articles and Products rows are greyed out with a "Bientôt" tag; tapping the
 * Android screen vision.
 * Content reporting in the public library (`api/signalements`), which is a different system.
 
-## Status on 28 November 2026
+## Status on 29 November 2026
 
 | Part | Status |
 | --- | --- |
 | New menu, Community, Perso, MCP apps | Done |
 | Hiding in the app (Bureau, codes, Concentration, phone, reminders) | Done for the places identified |
-| Help texts | Done in French |
-| English translations | **Not done** |
+| Help texts and English translations | Done |
+| Branch up to date with `main` | Done on 29 November (check again before deployment) |
+| Server | Written, see `classinus-backend` |
 | Découvrir pages and SEO | **Not done** |
-| Server | **Not done** (nothing is disabled) |
 | Visual check on phone and desktop | **Not done** |
 | Independent review | **Not done** |
 
-## Checks run on 28 November 2026
+## Checks run on 29 November 2026
 
 | Check | Result |
 | --- | --- |
-| Type check (`tsc --noEmit`) | Passed |
-| `npm run build` with dummy settings | Passed |
-| Native controls, theme colors, connections, i18n | Passed |
-| `tests/verifier-mcp-personnalises.mjs` | Fails ("le formulaire doit offrir OAuth"), **also fails on the starting version** `ce9d8c3` |
-| Other scripts in `tests/` | Not run |
-
-The i18n check passes although translations are missing: it does not detect them.
+| Type check (`tsc --noEmit`) after the last merge | Passed |
+| `npm run build` with dummy settings | Passed before the last merge of `main`, **not run since** |
+| All `tests/verifier-*.mjs` | 7 failures (PC channel, amounts, incoming links, custom MCP, pointing, Electron bridge, Windows UIA), **the same as on `main`** |
+| `tests/auditer-i18n.mjs` | No missing text beyond those of `main` |
