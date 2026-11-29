@@ -130,7 +130,6 @@ export function BarreDeSaisie({
   agentId,
   modelesDisponibles = [],
   modeleSelectionne = null,
-  boutonSansEnseignant: _boutonSansEnseignant = false,
   outilsActifsAgent = null,
   texteInitial,
   conversationId,
