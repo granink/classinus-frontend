@@ -73,3 +73,7 @@ Une nouvelle section où les gens publient leur produit (site, appli ou platefor
 - Backend : `core/produits_publics.py` (`slug_du_nom`, `_slug_libre`, lecture par nom ou par identifiant), migration `2026_11_29_produits_publics_slug.sql` (remplit aussi les produits déjà publiés). 27 tests passent, `tsc` passe.
 - Migration appliquée sur la base de STAGING (prchrczmcoqngesbzzfi). À appliquer sur la production en même temps que la migration de la table, avant `main`.
 - Noms réservés (jamais un slug) : mes-produits, placeholder, filtres, images, capture, apercu-site.
+
+## 29/11/2026, aperçu du lien partagé (demande de Bourama)
+- Image de l'aperçu : la première image du produit (le logo à défaut), déjà en place, adresse absolue.
+- Texte de l'aperçu (et description pour Google) : la description longue du produit, coupée à 200 caractères au mot près avec « … » ; l'accroche seulement si la description est vide (`texteDuLien` dans `app/(app)/produits/[id]/page.tsx`).
