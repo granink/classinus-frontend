@@ -1,7 +1,7 @@
 "use client";
 
 import { useContext, useEffect, useRef, useState } from "react";
-import { Pin, Mic, Square, AudioLines, ArrowUp, X, MapPin, FileText, ArrowUpRight, Minimize2, Search, Code, PenLine, Wrench, FileSearch, Globe, Map, FileType, FileSpreadsheet, Presentation, FolderSearch, Package, Archive, Download, Image as IconImage, Bell, FolderTree, FileCode, Edit3, Sigma, Check, LayoutGrid, SlidersHorizontal, UserX, Radio } from "lucide-react";
+import { Pin, Mic, Square, AudioLines, ArrowUp, X, MapPin, FileText, ArrowUpRight, Minimize2, Code, PenLine, Wrench, FileSearch, Map, FileType, FileSpreadsheet, Presentation, FolderSearch, Package, Archive, Download, Image as IconImage, Bell, FolderTree, FileCode, Edit3, Sigma, Check, LayoutGrid } from "lucide-react";
 import { transcrireAudioChat, statutConnexion, demarrerConnexion, deconnecterPlateformeMcp, depotsGithub, pagesNotion, lignesBaseNotion, creerPageNotion, extraireFormuleImage, lireOutilsChatAgent, demarrerZipChat } from "@/lib/api";
 import { APPLIS_DISPONIBLES, SERVICES_MCP_OAUTH, useOutilsRegistre } from "@/lib/outils";
 import { LecteurMedia } from "./LecteurMedia";
@@ -54,8 +54,7 @@ const EditeurFormule = dynamic(() => import("./EditeurFormule").then((m) => m.Ed
   ssr: false,
 });
 
-// Le type et les listes de réglages de réponse (longueur, modèles, modes) vivent
-// dans barre/reglagesReponse.ts, source unique partagée avec BoutonReglages.
+// Les types de réponse et d'effort vivent dans barre/reglagesReponse.ts.
 export type { LongueurReponse } from "./barre/reglagesReponse";
 export type LocalisationJointe = { latitude: number; longitude: number } | null;
 
