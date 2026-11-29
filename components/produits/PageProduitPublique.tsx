@@ -103,7 +103,7 @@ export function PageProduitPublique({ produit, autres }: { produit: ProduitPubli
       </section>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <BoutonSignalerProduit produitId={produit.id} nomProduit={produit.nom} adressePage={adresseProduit(produit.id)} />
+        <BoutonSignalerProduit produitId={produit.id} nomProduit={produit.nom} adressePage={adresseProduit(produit)} />
         <Link href={ROUTES_PRODUITS.mesProduits} className="text-sm text-dj-texte-muet underline-offset-2 hover:text-dj-texte hover:underline">
           Publier mon produit
         </Link>

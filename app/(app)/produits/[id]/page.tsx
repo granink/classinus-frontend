@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { cache } from "react";
 import { DonneesStructurees } from "@/components/DonneesStructurees";
 import { PageProduitPublique } from "@/components/produits/PageProduitPublique";
@@ -38,7 +38,7 @@ function donneesStructurees(p: ProduitPublic) {
     name: p.nom,
     description: p.accroche,
     url: p.url,
-    mainEntityOfPage: `${URL_BASE_SITE}${adresseProduit(p.id)}`,
+    mainEntityOfPage: `${URL_BASE_SITE}${adresseProduit(p)}`,
     ...(images.length > 0 ? { image: images } : {}),
     ...(p.createur_nom ? { author: { "@type": "Person", name: p.createur_nom } } : {}),
     ...(p.publie_le ? { datePublished: p.publie_le } : {}),
@@ -62,7 +62,7 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
   return {
     title: titre,
     description: p.accroche,
-    alternates: { canonical: adresseProduit(p.id) },
+    alternates: { canonical: adresseProduit(p) },
     openGraph: {
       title: titre,
       description: p.accroche,
@@ -81,6 +81,9 @@ export default async function PageProduit({ params }: { params: { id: string } }
   if (lecture.etat === "introuvable") notFound();
   if (lecture.etat === "indisponible") redirect(ROUTES_PRODUITS.accueil);
   const produit = lecture.produit;
+  // Ancien lien par identifiant (ou nom écrit autrement) : renvoi définitif vers l'adresse au nom du produit, pour que
+  // Google et les visiteurs n'aient qu'une seule adresse.
+  if (produit.slug && params.id !== produit.slug) permanentRedirect(adresseProduit(produit));
   // Quelques autres produits sous la page (liens internes pour Google et pour les visiteurs).
   const autres = (await lireListeProduitsServeur(5)).filter((p) => p.id !== produit.id).slice(0, 4);
   return (

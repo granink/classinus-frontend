@@ -28,6 +28,8 @@ export type ImageProduit = { chemin: string; alt: string; url: string | null };
 
 export type ProduitPublic = {
   id: string;
+  /** Nom d'adresse du produit (ex. mon-produit), fixé à la publication. Vide seulement pour un produit qui n'en a pas encore. */
+  slug: string | null;
   nom: string;
   accroche: string;
   description: string;

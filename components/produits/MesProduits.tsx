@@ -125,7 +125,7 @@ export function MesProduits() {
                   </a>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Link href={adresseProduit(p.id)} className={CLASSE_BOUTON_SECONDAIRE}>
+                  <Link href={adresseProduit(p)} className={CLASSE_BOUTON_SECONDAIRE}>
                     Voir la page
                   </Link>
                   <button

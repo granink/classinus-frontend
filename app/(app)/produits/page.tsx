@@ -40,7 +40,7 @@ export default async function PageProduits() {
         "@type": "ListItem",
         position: i + 1,
         name: p.nom,
-        url: `${URL_BASE_SITE}${adresseProduit(p.id)}`,
+        url: `${URL_BASE_SITE}${adresseProduit(p)}`,
       })),
     },
   };

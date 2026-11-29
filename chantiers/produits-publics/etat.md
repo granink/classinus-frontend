@@ -64,3 +64,12 @@ Une nouvelle section où les gens publient leur produit (site, appli ou platefor
 - Fait : textes en français seulement sur les pages serveur (plus de « Site web / Website »), traduits par le traducteur global ; compteur de caractères sur l'accroche (140) ; page produit lue à chaque visite ; adresses d'images relatives rendues absolues côté client ; logo et image Open Graph récupérés tout seuls à la saisie de l'adresse (route backend `apercu-site`), modifiables et retirables.
 - À faire côté serveur : poser `R2_PUBLIC_BASE_URL` (adresse publique du backend) sur Coolify staging. Sans elle, le backend renvoie des adresses d'images relatives ; le client les corrige, mais la variable reste le bon réglage.
 - Vérifié : tsc, build web, build natif (export statique), test i18n. Non vérifié : parcours complet dans un navigateur avec un vrai site.
+
+## 29/11/2026, nom du produit dans l'adresse (demande de Bourama)
+- Demande : le lien d'une page produit porte le nom du produit (`/produits/mon-produit`) et non l'identifiant en chiffres.
+- Fait : nouvelle colonne `slug` (unique), fixée à la publication à partir du nom (accents retirés, tirets, 60 caractères au plus ; si le nom est déjà pris : `-2`, `-3`). Elle ne change plus quand on renomme le produit, pour que les liens déjà partagés et l'adresse connue de Google restent valables.
+- Les anciens liens par identifiant marchent toujours : la page les renvoie définitivement (redirection permanente) vers l'adresse au nom. Une seule adresse par produit pour Google (canonique, plan du site, cartes, Mes produits, signalement).
+- Fichiers frontend : `lib/routesProduits.ts` (`adresseProduit(produit)` prend le produit entier), `lib/apiProduits.ts` (champ `slug`), `app/(app)/produits/[id]/page.tsx` (redirection), cartes, liste, plan du site.
+- Backend : `core/produits_publics.py` (`slug_du_nom`, `_slug_libre`, lecture par nom ou par identifiant), migration `2026_11_29_produits_publics_slug.sql` (remplit aussi les produits déjà publiés). 27 tests passent, `tsc` passe.
+- Migration appliquée sur la base de STAGING (prchrczmcoqngesbzzfi). À appliquer sur la production en même temps que la migration de la table, avant `main`.
+- Noms réservés (jamais un slug) : mes-produits, placeholder, filtres, images, capture, apercu-site.

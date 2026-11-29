@@ -5,7 +5,11 @@ export const ROUTES_PRODUITS = {
   mesProduits: "/produits/mes-produits",
 } as const;
 
-/** Page publique d'un produit, rendue côté serveur et indexée par Google. */
-export function adresseProduit(id: string): string {
-  return `${ROUTES_PRODUITS.accueil}/${encodeURIComponent(id)}`;
+/**
+ * Page publique d'un produit, rendue côté serveur et indexée par Google. L'adresse porte le nom du produit
+ * (/produits/mon-produit), jamais des chiffres (29/11/2026, demande de Bourama). Le repli sur l'identifiant ne sert
+ * qu'à un produit sans nom d'adresse ; les anciens liens par identifiant sont renvoyés vers le nom par la page.
+ */
+export function adresseProduit(produit: { id: string; slug?: string | null }): string {
+  return `${ROUTES_PRODUITS.accueil}/${encodeURIComponent(produit.slug || produit.id)}`;
 }
