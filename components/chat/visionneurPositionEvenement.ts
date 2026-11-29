@@ -30,6 +30,11 @@ export type DetailOuverturePosition = {
   descriptionLien?: string;
   /** Extension connue par ailleurs (epub, py...), quand le type MIME est générique ou manque. */
   extension?: string | null;
+  /**
+   * 29/11/2026 : vrai pour un lien cliqué (site ou page). Il s'ouvre dans la fenêtre
+   * d'aperçu d'avant le 27/11 et jamais dans le lecteur à côté du chat.
+   */
+  horsLecteur?: boolean;
 };
 
 export const EVENEMENT_OUVRIR_POSITION = "clovis:ouvrir-position";

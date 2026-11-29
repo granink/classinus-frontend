@@ -86,6 +86,7 @@ export function traiterLienSortant(
     typeMime: null,
     titreDuModele: options.titreDuModele,
     descriptionLien: options.descriptionLien,
+    horsLecteur: true,
   });
 }
 

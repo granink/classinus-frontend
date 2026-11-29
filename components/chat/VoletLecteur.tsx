@@ -635,7 +635,7 @@ export function VoletLecteur({
           role="region"
           aria-label={titre}
           data-contenant-flottant=""
-          className="absolute inset-y-0 right-0 z-[45] flex overflow-hidden bg-dj-surface text-dj-texte"
+          className="absolute inset-y-0 right-0 z-[45] flex overflow-hidden bg-dj-fond text-dj-texte"
           style={{
             width: deploye ? largeurColonne + LARGEUR_POIGNEE : 0,
             transition: transitionLargeur,
@@ -663,7 +663,7 @@ export function VoletLecteur({
           {/* Largeur fixe à l'intérieur : le contenu ne se recalcule pas pendant que le volet glisse
               (sauf à l'étirement, où il suit la colonne, comme le chat collé). */}
           <div
-            className="flex min-h-0 shrink-0 flex-col border-l border-dj-bordure bg-dj-surface"
+            className="flex min-h-0 shrink-0 flex-col border-l border-dj-bordure bg-dj-fond"
             style={{ width: largeurColonne, transition: transitionLargeur }}
           >
             {entete}
@@ -687,7 +687,7 @@ export function VoletLecteur({
           role="region"
           aria-label={titre}
           data-contenant-flottant=""
-          className={`absolute inset-0 z-[45] flex flex-col bg-dj-surface text-dj-texte transition-opacity duration-200 ease-out ${
+          className={`absolute inset-0 z-[45] flex flex-col bg-dj-fond text-dj-texte transition-opacity duration-200 ease-out ${
             deploye ? "opacity-100" : "pointer-events-none opacity-0"
           }`}
         >
@@ -733,7 +733,7 @@ export function VoletLecteur({
       {/* Largeur fixe à l'intérieur : le contenu ne se recalcule pas pendant que le volet glisse
           (sauf à l'étirement, où il suit la colonne, comme le chat collé). */}
       <div
-        className="flex min-h-0 shrink-0 flex-col border-l border-dj-bordure bg-dj-surface"
+        className="flex min-h-0 shrink-0 flex-col border-l border-dj-bordure bg-dj-fond"
         style={{ width: largeurColonne, transition: transitionLargeur }}
       >
         {entete}

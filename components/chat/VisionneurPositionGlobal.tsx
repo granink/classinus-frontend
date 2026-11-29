@@ -50,7 +50,8 @@ export function VisionneurPositionGlobal() {
       const demande = (e as CustomEvent<DetailOuverturePosition>).detail;
       // Page du chat : le volet à côté de la conversation affiche le fichier.
       const identifiant = `${demande.url}#${demande.positionType ?? ""}${demande.positionValeur ?? ""}`;
-      if (ouvrirDansLecteur({ genre: "fichier", id: identifiant, ...demande })) return;
+      // Un lien cliqué garde la fenêtre d'aperçu d'avant le 27/11 : jamais dans le lecteur.
+      if (!demande.horsLecteur && ouvrirDansLecteur({ genre: "fichier", id: identifiant, ...demande })) return;
       setPleinEcran(false);
       setDetail(demande);
     }
