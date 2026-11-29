@@ -4,6 +4,7 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { VoletLecteur } from "@/components/chat/VoletLecteur";
 import { ContexteChat } from "@/lib/contexteChat";
+import { pageAccepteChatLateral, useGrandEcranChat } from "@/lib/chatLateral";
 import { fermerLecteur, useContenuLecteur } from "@/lib/lecteurLateral";
 
 // Lecteur sur les pages de l'app (28/11/2026, demande de Bourama) : un fichier de
@@ -20,19 +21,28 @@ import { fermerLecteur, useContenuLecteur } from "@/lib/lecteurLateral";
 
 // En dessous, une page lisible n'existe plus : le lecteur ne s'annonce pas.
 const LARGEUR_PAGE_LECTEUR_MIN = 480;
+// Chat fermé : le lecteur s'ouvre à droite en colonne et la page reste à gauche.
+// Il faut la place des deux, sinon il prend toute la page comme avant.
+const LARGEUR_COLONNE_DROITE_MIN = 640;
 
 export function LecteurPage() {
   const pathname = usePathname();
-  const cleConversation = useContext(ContexteChat)?.cle;
+  const contexteChat = useContext(ContexteChat);
+  const cleConversation = contexteChat?.cle;
   const ouvert = useContenuLecteur();
+  const grandEcran = useGrandEcranChat();
   const sentinelleRef = useRef<HTMLDivElement | null>(null);
   const [assezLarge, setAssezLarge] = useState(false);
+  const [largeColonne, setLargeColonne] = useState(false);
 
   // Mesure la colonne de la page (le parent de ce composant) et la suit quand elle change.
   useEffect(() => {
     const colonne = sentinelleRef.current?.parentElement;
     if (!colonne) return;
-    const mesurer = () => setAssezLarge(colonne.clientWidth >= LARGEUR_PAGE_LECTEUR_MIN);
+    const mesurer = () => {
+      setAssezLarge(colonne.clientWidth >= LARGEUR_PAGE_LECTEUR_MIN);
+      setLargeColonne(colonne.clientWidth >= LARGEUR_COLONNE_DROITE_MIN);
+    };
     mesurer();
     const observateur = new ResizeObserver(mesurer);
     observateur.observe(colonne);
@@ -60,10 +70,17 @@ export function LecteurPage() {
     if (origineRef.current !== "bibliotheque") fermerLecteur();
   }, [cleConversation]);
 
+  // Chat fermé (28/11/2026, demande de Bourama) : le fichier s'ouvre à droite, en
+  // colonne qui pousse la page, au lieu de prendre toute la page. Chat collé à
+  // droite : le lecteur reste à sa gauche, à la place de la page. Même règle que
+  // `docke` dans ChatFlottant.tsx.
+  const chatColle = contexteChat?.etat === "mini" && grandEcran && pageAccepteChatLateral(pathname);
+  const colonneDroite = !chatColle && grandEcran && pageAccepteChatLateral(pathname) && largeColonne;
+
   return (
     <>
       <div ref={sentinelleRef} className="hidden" aria-hidden="true" />
-      <VoletLecteur emplacement="page" hote={assezLarge || ouvert !== null} />
+      <VoletLecteur emplacement="page" hote={assezLarge || ouvert !== null} colonneDroite={colonneDroite} />
     </>
   );
 }

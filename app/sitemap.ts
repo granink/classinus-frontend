@@ -6,6 +6,8 @@ import {
   listerDossiersCataloguePublic,
 } from "@/lib/api";
 import { ROUTES_DECOUVRIR } from "@/lib/routesDecouvrir";
+import { ROUTES_BIBLIOTHEQUE } from "@/lib/routesBibliotheque";
+import { ROUTES_PERSONNALISER } from "@/lib/routesPersonnaliser";
 import {
   SECTIONS_DECOUVRIR,
   SOUS_PAGES_DECOUVRIR_BIBLIOTHEQUE,
@@ -14,6 +16,7 @@ import {
   SOUS_PAGES_DECOUVRIR_BUREAU,
 } from "@/lib/sectionsDecouvrir";
 import { USAGES_DECOUVRIR } from "@/lib/usagesDecouvrir";
+import { MASQUAGE } from "@/lib/sectionsMasquees";
 
 const URL_BASE = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
@@ -63,6 +66,8 @@ async function urlsSkillsPubliques(): Promise<MetadataRoute.Sitemap> {
 }
 
 async function urlsEtablissements(): Promise<MetadataRoute.Sitemap> {
+  // Section masquée (lib/sectionsMasquees.ts) : ces adresses renvoient ailleurs, elles sortent du plan du site.
+  if (MASQUAGE.bureau) return [];
   try {
     const etablissements = await listerEtablissementsPublics();
     return etablissements.map((etablissement) => ({
@@ -116,10 +121,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const urlsStatiques: MetadataRoute.Sitemap = [
     { url: URL_BASE, priority: 1 },
-    { url: `${URL_BASE}/bibliotheque` },
-    { url: `${URL_BASE}/comportements` },
-    { url: `${URL_BASE}/etablissements` },
+    { url: `${URL_BASE}${ROUTES_BIBLIOTHEQUE.publique}` },
+    { url: `${URL_BASE}${ROUTES_PERSONNALISER.skillsPublics}` },
+    ...(MASQUAGE.bureau ? [] : [{ url: `${URL_BASE}/etablissements` }]),
     { url: `${URL_BASE}/abonnements` },
+    { url: `${URL_BASE}${ROUTES_DECOUVRIR.versionTexteIA}` },
     ...urlsDecouvrir(),
   ];
 

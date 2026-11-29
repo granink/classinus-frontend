@@ -10,7 +10,7 @@ Request of 27 November 2026. Like Claude, ChatGPT and Gemini, a file opened from
 - Clicking another file replaces the one already open. There are no tabs.
 - On a computer (window at least 1024 px wide): the pane sits to the right of the chat. Dragging the bar between them widens or narrows it (arrow keys also work, a double click restores the default width). The chosen width is remembered. The chat never goes below 340 px, the pane never below 360 px.
 - The pane opens below the reserved top line of the chat page (see [Reserved top line of the full screen chat](./LIGNE_CHAT_PLEIN_ECRAN.md)), so it never covers the notification bell or the timers: they stay visible and are no longer hidden while the reader is open (28 November 2026).
-- The full screen button turns the pane into a layer over the whole window. Escape leaves full screen.
+- The button with a left arrow (like the docked chat's) stretches the same column to the left over all the available space, sliding, and on the chat page the chat fades out: nothing is remounted, the file does not reload. The same button with a right arrow brings the reader back to its width. Escape does the same. The resizing bar is removed while stretched. When the reader takes the page's place (docked chat), full screen stays a layer over the window.
 - On a phone, or in a window narrower than 1024 px: the reader opens full screen with an arrow back to the conversation. The phone back button closes it.
 - Images: thumbnails stay in the chat, the one being viewed is outlined in gold. In the pane, the arrows and a row of thumbnails switch between the images of the same row or gallery. Swiping works on a phone.
 - The pane closes when the conversation changes.
@@ -32,16 +32,18 @@ Request of 28 November 2026. When an answer ends, the first file it contains ope
 Request of 28 November 2026. On the app pages, the chat is docked to the right of the page (see `docs/CHAT_LATERAL.md`). The reader takes the place of the page, right next to the chat: the page stays mounted underneath, so closing the reader brings it back exactly as it was left (open folder, scroll position).
 
 - Covers library files (personal, public, folders) and files generated in the docked chat. Library images, audio and video also open in the reader.
-- A back arrow at the top left returns to the page. The "..." menu in the header carries the file card's actions (Chat with AI, Share, Move into a folder, etc.). Full screen works as in the chat.
-- The width is the page's width: it is set by dragging the chat bar, not the reader's.
+- When the reader takes the page's place (docked chat), a back arrow at the top left returns to the page; as a column on the right (chat closed), the cross closes it. The "..." menu in the header carries the file card's actions (Chat with AI, Share, Move into a folder, etc.). Full screen works as in the chat.
+- Docked chat: the reader's width is the page's, set by dragging the chat bar. Chat closed: it is set by dragging the reader's bar.
 - The reader closes when the page changes. It also closes when the conversation changes, except for a library file.
 - The notification bell and the timers are hidden while the reader is open on these pages (`MasquerSiLecteurOuvert.tsx`), because the reader covers the whole page column, header included. On the chat page they are never hidden: the reader opens below the reserved top line there.
+- Chat closed: the file opens on the right, as a column that pushes the page, instead of taking the whole page. The page stays on the left and the width is set by dragging the reader's bar (keyboard arrows and a double click work too, the page keeps at least 320 px). Chat docked on the right: the reader stays on its left, in place of the page. If the page column is narrower than 640 px, the reader takes the whole page as before.
+- The reader header has the same height and the same bottom line as the page headers and the docked chat header, so the three lines continue each other.
 - Phone, page narrower than 480 px, settings and subscriptions: the reader is not available, the library's old centred window shows as before.
 
 ## Where the code lives
 
 - `lib/lecteurLateral.ts`: the single source of truth (what is open, the remembered width, the two-column breakpoint). Anything that wants to open a file calls `ouvrirDansLecteur()`. It returns `false` when no pane is mounted, and the caller then keeps its old behaviour.
-- `components/chat/VoletLecteur.tsx`: the reader itself (header, actions menu, resizing bar, full screen, phone layer). Two places: to the right of the chat, mounted by `ChatSection.tsx` (the chat page), or in place of the page (`emplacement="page"`), mounted by `LecteurPage.tsx`.
+- `components/chat/VoletLecteur.tsx`: the reader itself (header, actions menu, resizing bar, stretch to the left, full screen when it takes the page's place, phone layer). Two places: to the right of the chat, mounted by `ChatSection.tsx` (the chat page), or in place of the page (`emplacement="page"`), mounted by `LecteurPage.tsx`.
 - `components/chat/LecteurPage.tsx`: mounts the reader on the app pages, inside the page column (`AppShell.tsx`). It measures that column, only declares itself available when it is at least 480 px wide, and closes the reader when the page changes (or the conversation, except for a library file).
 - `components/useFichierBibliothequeDansLecteur.tsx`: called by `VisionneuseBibliotheque.tsx`, it sends the library file to the reader when it is available. Every library screen (personal, public, folders) goes through that window, so none of them changed.
 - `components/chat/ContenuFichierApercu.tsx`: chooses the preview for a file type. Shared by the pane and by the window of cited sources (`VisionneurPositionGlobal.tsx`).
@@ -58,4 +60,4 @@ Where the reader is not available (phone, page narrower than 480 px, the floatin
 
 ## Layers
 
-The pane layer uses `z-[160]`, below the agent overlay layer (`lib/couchesAgent.ts`). On an app page, the reader is a `z-[45]` layer laid over the page column: above the page's fixed buttons (`z-40`), below the windows (`z-50` and above).
+The pane layer uses `z-[160]`, below the agent overlay layer (`lib/couchesAgent.ts`). On an app page, the reader is a `z-[45]` layer laid over the page column: above the page's fixed buttons (`z-40`), below the windows (`z-50` and above). The sidebar rail (`AppSidebar.tsx`) is `z-[46]`: when unfolded it passes over the reader, along with its menus (profile, settings). The docked chat column (`CadreChatLateral.tsx`) is `z-[47]` and no longer clips what overflows once in place: its buttons, settings panels and menus pass over the reader and the page.

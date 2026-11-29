@@ -1,7 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { LARGEUR_CHAT_LATERAL_MIN } from "@/lib/chatLateral";
+import { useEffect, useState, type ReactNode } from "react";
+import { DUREE_OUVERTURE_CHAT_MS, LARGEUR_CHAT_LATERAL_MIN } from "@/lib/chatLateral";
 import type { EtatChatLateral } from "@/lib/useChatLateral";
 
 // Cadre du chat dans ChatFlottant.tsx (28/11/2026, demande de Bourama : le chat
@@ -22,6 +22,13 @@ import type { EtatChatLateral } from "@/lib/useChatLateral";
 // (aucune bande visible).
 const LARGEUR_ZONE_TIREE = 8;
 
+// Couche de la colonne (28/11/2026, demande de Bourama : les boutons et panneaux
+// de réglages du chat passaient derrière le lecteur et la page). Au dessus du
+// lecteur posé sur la page (z-[45], VoletLecteur.tsx) et du rail de la barre
+// latérale (z-[46], AppSidebar.tsx), sous les fenêtres (z-50 et plus). Tout ce qui
+// s'ouvre dans le chat (réglages, modèle, menus) hérite de ce niveau.
+const COUCHE_COLONNE = "z-[47]";
+
 export function CadreChatLateral({
   docke,
   lateral,
@@ -31,11 +38,28 @@ export function CadreChatLateral({
   lateral: EtatChatLateral;
   children: ReactNode;
 }) {
+  // La colonne coupe ce qui dépasse tant qu'elle glisse (le chat garde sa largeur
+  // pendant l'animation), mais plus une fois en place : sinon les panneaux et les
+  // sous-menus qui s'ouvrent vers la gauche, par-dessus la page, seraient rognés.
+  const [enPlace, setEnPlace] = useState(false);
+  useEffect(() => {
+    if (!docke || !lateral.deploye || lateral.etire || lateral.glisse) {
+      setEnPlace(false);
+      return;
+    }
+    const minuteur = setTimeout(() => setEnPlace(true), DUREE_OUVERTURE_CHAT_MS + 40);
+    return () => clearTimeout(minuteur);
+  }, [docke, lateral.deploye, lateral.etire, lateral.glisse, lateral.largeurColonne]);
+
   return (
     <div
       ref={lateral.racineRef}
       data-contenant-flottant={docke ? "" : undefined}
-      className={docke ? "relative flex min-h-0 shrink-0 overflow-hidden bg-dj-fond" : "contents"}
+      className={
+        docke
+          ? `relative ${COUCHE_COLONNE} flex min-h-0 shrink-0 bg-dj-fond ${enPlace ? "" : "overflow-hidden"}`
+          : "contents"
+      }
       style={
         docke
           ? {

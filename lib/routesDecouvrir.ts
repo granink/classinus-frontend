@@ -11,6 +11,10 @@
 // propres entrées ici au fil des prochains chantiers.
 export const ROUTES_DECOUVRIR = {
   accueil: "/decouvrir",
+  // Version texte brut de la présentation de Classinus, lisible directement par une IA (app/llms.txt/route.ts).
+  // Déclarée dans le plan du site et liée depuis la page /decouvrir pour que moteurs et IA la découvrent
+  // (28/11/2026, demande Bourama, correction de l'audit SEO).
+  versionTexteIA: "/llms.txt",
   // Page de présentation de la section Accueil de l'appli elle même (le
   // chat + tableau de bord) -- à ne pas confondre avec `accueil`
   // ci dessus, qui est la racine de toute la famille /decouvrir.

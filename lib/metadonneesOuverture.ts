@@ -34,6 +34,26 @@ function exportStatiqueMobile(): boolean {
   return process.env.CAPACITOR_BUILD === "true";
 }
 
+// 28/11/2026, demande de Bourama (correction de l'audit SEO) : sans élément ouvert, les écrans d'arrivée
+// /bibliotheque/publique et /skills-publics n'avaient aucun titre ni description à eux et reprenaient ceux de
+// l'accueil du site. Ce sont maintenant ceux du catalogue lui-même (textes alignés sur les pages /decouvrir
+// correspondantes). Renvoyés aussi quand la lecture de l'élément échoue, plutôt que les textes de l'accueil.
+const TITRE_CATALOGUE_BIBLIOTHEQUE = "Bibliothèque publique · Classinus";
+const DESCRIPTION_CATALOGUE_BIBLIOTHEQUE =
+  "Catalogue de ressources partagées par la communauté Classinus : recherche un document, parcours les dossiers, consulte les informations associées et note les ressources.";
+const TITRE_CATALOGUE_SKILLS = "Skills publics · Classinus";
+const DESCRIPTION_CATALOGUE_SKILLS =
+  "Skills partagées par la communauté Classinus : consulte leur contenu avant de les activer et ajoute une copie à tes skills personnelles.";
+
+function metadonneesCatalogue(titre: string, description: string): Metadata {
+  return {
+    title: titre,
+    description,
+    openGraph: { title: titre, description, type: "website" },
+    twitter: { title: titre, description },
+  };
+}
+
 export async function metadonneesBibliothequePublique(parametres: ParametresPage): Promise<Metadata> {
   if (exportStatiqueMobile()) return {};
   const idFichier = premiereValeur(parametres[PARAMETRES_OUVERTURE.fichier]);
@@ -63,13 +83,13 @@ export async function metadonneesBibliothequePublique(parametres: ParametresPage
       return { title: `${idFichier ? "Document" : "Dossier"} introuvable · Bibliothèque Classinus` };
     }
   }
-  return {};
+  return metadonneesCatalogue(TITRE_CATALOGUE_BIBLIOTHEQUE, DESCRIPTION_CATALOGUE_BIBLIOTHEQUE);
 }
 
 export async function metadonneesSkillsPublics(parametres: ParametresPage): Promise<Metadata> {
   if (exportStatiqueMobile()) return {};
   const idSkill = premiereValeur(parametres[PARAMETRES_OUVERTURE.skill]);
-  if (!idSkill) return {};
+  if (!idSkill) return metadonneesCatalogue(TITRE_CATALOGUE_SKILLS, DESCRIPTION_CATALOGUE_SKILLS);
 
   try {
     const skill = await obtenirComportementPublic(idSkill);
@@ -84,5 +104,5 @@ export async function metadonneesSkillsPublics(parametres: ParametresPage): Prom
       return { title: "Skill introuvable · Skills Classinus" };
     }
   }
-  return {};
+  return metadonneesCatalogue(TITRE_CATALOGUE_SKILLS, DESCRIPTION_CATALOGUE_SKILLS);
 }

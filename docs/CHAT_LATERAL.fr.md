@@ -35,4 +35,4 @@ Utiliser `right-[calc(<distance>+var(--dj-chat-lateral,0px))]` et la classe `dj-
 
 ## Couches
 
-Le chat collé fait partie de la mise en page (pas de z-index). Le voile pendant le tirage utilise `z-[160]`, sous la couche de superposition de l'agent (`lib/couchesAgent.ts`).
+La colonne du chat collé est en `z-[47]` : au dessus du lecteur posé sur la page (`z-[45]`) et du rail de la barre latérale (`z-[46]`), sous les fenêtres (`z-50` et plus). Elle coupe ce qui dépasse seulement pendant qu'elle glisse, pas une fois en place, pour que les panneaux et menus du chat ne soient pas rognés. Le voile pendant le tirage utilise `z-[160]`, sous la couche de superposition de l'agent (`lib/couchesAgent.ts`).

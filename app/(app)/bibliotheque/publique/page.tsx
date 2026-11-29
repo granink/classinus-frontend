@@ -4,6 +4,7 @@ import { contenuSection, titreSection } from "@/lib/contenuSections";
 import { ROUTES_BIBLIOTHEQUE } from "@/lib/routesBibliotheque";
 import { groupeCommunaute } from "@/lib/sectionsCommunaute";
 import { metadonneesBibliothequePublique } from "@/lib/metadonneesOuverture";
+import { amorceBibliothequePublique } from "@/lib/amorceCatalogue";
 
 // 19/09/2026, demande Bourama : ancien onglet Publique de la Bibliothèque,
 // devenu une vraie page. Elle affiche BibliothequePublique directement,
@@ -30,11 +31,18 @@ export async function generateMetadata({
   return metadonneesBibliothequePublique(searchParams);
 }
 
-export default function PageBibliothequePublique() {
+// 28/11/2026, demande Bourama (correction de l'audit SEO) : les dossiers du catalogue sont lus côté serveur pour
+// être présents dans le HTML initial, voir lib/amorceCatalogue.ts (rien quand l'adresse ouvre un élément précis).
+export default async function PageBibliothequePublique({
+  searchParams,
+}: {
+  searchParams: Record<string, string | string[] | undefined>;
+}) {
   const cle = ROUTES_BIBLIOTHEQUE.publique;
+  const amorce = await amorceBibliothequePublique(searchParams);
   return (
     <SectionPage title={titreSection(cle)} groupe={groupeCommunaute()}>
-      {contenuSection(cle)}
+      {contenuSection(cle, amorce)}
     </SectionPage>
   );
 }
