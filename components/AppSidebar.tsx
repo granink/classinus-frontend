@@ -18,7 +18,6 @@ import {
   Home,
   Code,
   Users,
-  FolderLock,
   Library,
   ScrollText,
   Brain,
