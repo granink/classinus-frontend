@@ -113,6 +113,9 @@ export const EN_PRODUITS: Record<string, string> = {
   "Publie ton site, ton appli ou ta plateforme, modifie-le ou supprime-le. Il est visible tout de suite par tout le monde.": "Publish your website, app or platform, edit it or delete it. It is visible to everyone right away.",
   "Ajoute un nom, une accroche, une description, l'adresse du produit, des étiquettes, un logo et jusqu'à 8 images : les tiennes, une capture automatique de ton site, ou le logo et l'image de ton site récupérés tout seuls. Tu peux publier jusqu'à 20 produits. Supprimer un produit retire aussitôt sa page publique.": "Add a name, a tagline, a description, the product address, tags, a logo and up to 8 images: your own, an automatic capture of your website, or the logo and image of your site taken automatically. You can publish up to 20 products. Deleting a product removes its public page right away.",
   // Page de présentation et libellés de navigation (29/11/2026).
+  "Ouvre Perso, puis Produits, et choisis Publier un produit.": "Open Personal, then Products, and choose Publish a product.",
+  "images. La première s'affiche en grand en premier sur la page du produit. La capture prend une image ordinateur et une image téléphone.": "images. The first one appears prominently at the top of the product page. The capture takes one desktop image and one mobile image.",
+  "Produits publiés par la communauté": "Products published by the community",
   "Ajoute des images : les tiennes, ou une capture automatique de ton site.": "Add images: your own or an automatic capture of your website.",
   "Découvrir les produits des autres": "Discover other people's products",
   "Donne un nom, une accroche, un type (site, application ou plateforme) et l'adresse de ton produit.": "Add a name, a tagline, a type (website, application or platform), and your product URL.",
