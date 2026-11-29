@@ -7,14 +7,14 @@
 // adresses existantes (pas de route imbriquée sous /personnaliser) pour
 // ne rien casser de ce qui pointe déjà vers elles.
 export const ROUTES_PERSONNALISER = {
-  accueil: "/personnaliser",
-  comportements: "/comportements",
+  accueil: "/perso",
+  comportements: "/perso/skills",
   // 29/11/2026, demande de Bourama : le catalogue de skills publics est dans Communauté (ancienne adresse
   // /skills-publics, qui renvoie ici). La page détail partageable /skills/[id] ne change pas.
   skillsPublics: "/communaute/skills",
-  memoire: "/memoire",
-  connexions: "/applications-connectees",
+  memoire: "/perso/memoire",
+  connexions: "/perso/appli-mcp",
   // 28/10/2026, demande Bourama : la Configuration quitte Bureau et rejoint Personnaliser.
   // Adresse à la racine, comme /comportements et /memoire.
-  configuration: "/configuration",
+  configuration: "/perso/configuration",
 } as const;
