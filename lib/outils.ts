@@ -317,6 +317,9 @@ export function iconePrincipalePour(
     const appli = nomAppli ? APPLIS_DISPONIBLES.find((a) => a.nom === nomAppli) : undefined;
     if (appli) return { Icone: appli.Icone, appli: appli.nom };
   }
+  // Recherche web forcée : même icône globe dans les résultats d'outils,
+  // même si le registre serveur conserve encore l'ancienne icône loupe.
+  if (nomOutil === "ui_recherche") return { Icone: Globe, appli: entree?.appli };
   return { Icone: entree?.Icone ?? Wrench, appli: entree?.appli };
 }
 
@@ -403,7 +406,7 @@ export const OUTILS_DISPONIBLES: { nom: string; label: string; Icone: typeof Sea
   // vrai document TipTap mélangeant texte et plusieurs formules live à la
   // suite, voir components/chat/EditeurMathsRiche.tsx.
   { nom: "ui_editeur_maths", label: "Éditeur maths live (texte + formules)", Icone: Calculator, onglet: "utilitaires" },
-  { nom: "ui_recherche", label: "Forcer une recherche web", Icone: Search, onglet: "utilitaires" },
+  { nom: "ui_recherche", label: "Forcer une recherche web", Icone: Globe, onglet: "utilitaires" },
   { nom: "ui_dessin", label: "Dessiner (géométrie, graphe, croquis)", Icone: PenLine, onglet: "utilitaires" },
   // Retiré de la barre comme bouton dédié le 28/07 (Bourama) : n'était
   // pas branché ("Pas disponible pour le moment" au clic), déplacé ici
