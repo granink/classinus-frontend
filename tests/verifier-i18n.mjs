@@ -18,10 +18,12 @@ function charger(chemin, dependances = {}) {
   return module;
 }
 
-// interface.ts fusionne la table du repositionnement : le test charge les deux fichiers.
+// interface.ts fusionne les tables du repositionnement et des produits publics : le test charge les trois fichiers.
 const positionnement = charger("lib/i18n/positionnementDecouvrir.ts");
+const produits = charger("lib/i18n/textesProduits.ts");
 const module = charger("lib/i18n/interface.ts", {
   "@/lib/i18n/positionnementDecouvrir": positionnement.exports,
+  "@/lib/i18n/textesProduits": produits.exports,
 });
 
 const { traduireTexteInterface } = module.exports;
@@ -36,6 +38,12 @@ assert.equal(traduireTexteInterface("Installer Classinus sur Android", "en"), "I
 assert.equal(traduireTexteInterface("Accéder à l'application Classinus", "en"), "Open the Classinus app");
 assert.equal(traduireTexteInterface("« Windows a protégé votre ordinateur »", "en"), "“Windows protected your PC”");
 assert.equal(traduireTexteInterface("Bibliothèque", "fr"), "Bibliothèque");
+
+// Produits publics : étiquettes, pays et filtres (29/11/2026).
+assert.equal(traduireTexteInterface("Filtres", "en"), "Filters");
+assert.equal(traduireTexteInterface("Effacer les filtres", "en"), "Clear filters");
+assert.equal(traduireTexteInterface("Appuie sur Entrée pour enregistrer l'étiquette.", "en"), "Press Enter to save the tag.");
+assert.equal(traduireTexteInterface("Pays (facultatif, 5 au maximum)", "en"), "Country (optional, 5 at most)");
 
 // Textes du repositionnement (plateforme d'accès aux grands modèles d'IA).
 assert.equal(traduireTexteInterface("Outils facultatifs", "en"), "Optional tools");
