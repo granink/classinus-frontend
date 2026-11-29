@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { connecter } from "@/lib/authFallback";
 import { ROUTE_MOT_DE_PASSE_OUBLIE } from "@/lib/reinitialisationMotDePasse";
-import { EcranAutonome } from "@/components/EcranAutonome";
 import { Logo } from "@/components/Logo";
 import { Skeleton } from "@/components/Skeleton";
 import { Bouton } from "@/components/Bouton";
@@ -13,24 +12,9 @@ import { ChampMotDePasse } from "@/components/ChampMotDePasse";
 import { ChampTelephone } from "@/components/ChampTelephone";
 import { BoutonGoogle } from "@/components/BoutonGoogle";
 import { messageErreurAuthentification } from "@/lib/erreurs";
+import { adresseAvecRetour, cheminRetourSur } from "@/lib/cheminRetour";
 
 type MethodeConnexion = "email" | "telephone";
-
-/**
- * Ajouté pour l'écran de consentement OAuth (app/oauth/consent), qui a
- * besoin de renvoyer l'utilisateur non connecté ici puis de le ramener
- * exactement où il était (avec son authorization_id) une fois connecté.
- *
- * Anti-redirection-ouverte : on n'accepte QUE un chemin interne
- * (commence par "/", jamais par "//" ni par un schéma "http(s)://" --
- * "//evil.com" est une URL absolue valide en JS malgré les apparences).
- * Toute valeur qui ne respecte pas ça retombe sur "/".
- */
-function cheminRetourSur(valeur: string | null): string {
-  if (!valeur) return "/";
-  if (!valeur.startsWith("/") || valeur.startsWith("//")) return "/";
-  return valeur;
-}
 
 // useSearchParams() oblige Next.js à traiter la page en rendu client --
 // doit être isolé dans un composant séparé, enveloppé de <Suspense>,
@@ -39,7 +23,7 @@ export default function PageConnexion() {
   return (
     <Suspense
       fallback={
-        <EcranAutonome className="flex min-h-screen items-center justify-center px-4">
+        <div className="flex justify-center px-4 py-10 sm:py-16">
           <div className="w-full max-w-sm" aria-hidden>
             <div className="mb-8 flex items-center justify-center gap-2.5">
               <Logo taille={32} sansFond />
@@ -68,7 +52,7 @@ export default function PageConnexion() {
 
             <Skeleton className="mx-auto mt-5 h-3.5 w-48 rounded" style={{ animationDelay: "360ms" }} />
           </div>
-        </EcranAutonome>
+        </div>
       }
     >
       <FormulaireConnexion />
@@ -115,7 +99,7 @@ function FormulaireConnexion() {
   }
 
   return (
-    <EcranAutonome className="flex min-h-screen items-center justify-center px-4">
+    <div className="flex justify-center px-4 py-10 sm:py-16">
       <div className="w-full max-w-sm animate-dj-fade-up">
         <div className="mb-8 flex items-center justify-center gap-2.5">
           <Logo taille={32} sansFond />
@@ -207,11 +191,11 @@ function FormulaireConnexion() {
 
         <p className="mt-5 text-center text-sm text-dj-texte-muet">
           Pas encore de compte ?{" "}
-          <Link href="/inscription" className="text-dj-texte-muet hover:text-dj-texte hover:underline">
+          <Link href={adresseAvecRetour("/inscription", retour)} className="text-dj-texte-muet hover:text-dj-texte hover:underline">
             S&apos;inscrire
           </Link>
         </p>
       </div>
-    </EcranAutonome>
+    </div>
   );
 }

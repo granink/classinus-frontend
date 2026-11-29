@@ -19,6 +19,7 @@ Central entry point for all Classinus frontend documentation. English is the def
 - [Sidebar: history in the sidebar, chat pushed to the right](./BARRE_LATERALE_HISTORIQUE.md)
 - [Reader beside the chat](./LECTEUR_LATERAL.md)
 - [Chat docked on the right of the pages](./CHAT_LATERAL.md)
+- [Sign up and sign in as pages, not a panel](./CONNEXION_EN_PAGE.md)
 - [Reserved top line of the full screen chat](./LIGNE_CHAT_PLEIN_ECRAN.md)
 
 ## Workstreams

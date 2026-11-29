@@ -19,7 +19,7 @@ export type ResultatAuth = {
  * SEULE la page inscription a un repli (compte existant -> connexion).
  * La page connexion n'a PAS de repli inverse (identifiants inconnus ->
  * création de compte) : ce module attribue un rôle + un nom_affiche
- * obligatoires à la création du compte (voir app/inscription/page.tsx),
+ * obligatoires à la création du compte (voir app/(app)/inscription/page.tsx),
  * une création silencieuse depuis l'écran de connexion produirait un
  * compte sans nom ni rôle.
  */

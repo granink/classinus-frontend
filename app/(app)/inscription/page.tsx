@@ -9,7 +9,7 @@ import { mettreAJourMonProfil, enregistrerMonProfil } from "@/lib/api";
 import { definirLocale } from "@/lib/i18n/locale";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { messageErreur, messageErreurAuthentification } from "@/lib/erreurs";
-import { EcranAutonome } from "@/components/EcranAutonome";
+import { adresseAvecRetour, cheminRetourSur } from "@/lib/cheminRetour";
 import { Logo } from "@/components/Logo";
 import { Bouton } from "@/components/Bouton";
 import { Skeleton } from "@/components/Skeleton";
@@ -50,13 +50,19 @@ export default function PageInscription() {
   // pastille FR/EN flottante est supprimée). Le choix s'applique tout de suite
   // à la page, puis est enregistré sur le compte une fois créé.
   const langue = useLocale();
+  // Chemin où revenir une fois le compte créé (?retour=, posé par CompteRequisModal ou la page de
+  // connexion). Lu après le montage : la page n'a pas accès à l'adresse pendant le rendu serveur.
+  const [retour, setRetour] = useState("/");
+  useEffect(() => {
+    setRetour(cheminRetourSur(new URLSearchParams(window.location.search).get("retour")));
+  }, []);
 
   useEffect(() => {
     let annule = false;
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (annule) return;
       if (session) {
-        router.push("/");
+        router.push(cheminRetourSur(new URLSearchParams(window.location.search).get("retour")));
         return;
       }
       setVerificationSession(false);
@@ -116,12 +122,12 @@ export default function PageInscription() {
     }
 
     setEnCours(false);
-    router.push("/");
+    router.push(retour);
   }
 
   if (verificationSession) {
     return (
-      <EcranAutonome className="flex min-h-screen items-center justify-center px-4">
+      <div className="flex justify-center px-4 py-10 sm:py-16">
         <div className="w-full max-w-sm" aria-hidden>
           <div className="mb-8 flex items-center justify-center gap-2.5">
             <Logo taille={32} sansFond />
@@ -154,12 +160,12 @@ export default function PageInscription() {
 
           <Skeleton className="mx-auto mt-5 h-3.5 w-48 rounded" style={{ animationDelay: "440ms" }} />
         </div>
-      </EcranAutonome>
+      </div>
     );
   }
 
   return (
-    <EcranAutonome className="flex min-h-screen items-center justify-center px-4">
+    <div className="flex justify-center px-4 py-10 sm:py-16">
       <div className="w-full max-w-sm animate-dj-fade-up">
         <div className="mb-8 flex items-center justify-center gap-2.5">
           <Logo taille={32} sansFond />
@@ -172,7 +178,7 @@ export default function PageInscription() {
           <h1 className="font-display text-xl font-bold text-dj-texte">Créer un compte</h1>
 
           <div className="mt-4">
-            <BoutonGoogle retour="/" />
+            <BoutonGoogle retour={retour} />
           </div>
 
           <div className="my-4 flex items-center gap-3">
@@ -272,11 +278,11 @@ export default function PageInscription() {
 
         <p className="mt-5 text-center text-sm text-dj-texte-muet">
           Déjà un compte ?{" "}
-          <Link href="/connexion" className="text-dj-texte-muet hover:text-dj-texte hover:underline">
+          <Link href={adresseAvecRetour("/connexion", retour)} className="text-dj-texte-muet hover:text-dj-texte hover:underline">
             Se connecter
           </Link>
         </p>
       </div>
-    </EcranAutonome>
+    </div>
   );
 }
