@@ -57,7 +57,7 @@ Une nouvelle section où les gens publient leur produit (site, appli ou platefor
 
 - Confirmer les décisions de conception ci-dessus (type, étiquettes, créateur, date, limites 20 produits et 8 images).
 - Le nouvel affichage (lignes nues, galerie sans cadre, formulaire) est poussé sur staging le 29/11/2026 : attendre son retour après qu'il l'a vu en ligne.
-- Faut-il compter les clics sur « Visiter » ou des étoiles ? Non demandé, non fait.
+- Faut-il compter des étoiles ? Non demandé, non fait. (Les clics sont faits, voir plus bas.)
 - Faut-il des catégories (en plus du type et des étiquettes) ? Non demandé, non fait.
 
 ## 29/11/2026, suite (demande de Bourama)
@@ -77,3 +77,11 @@ Une nouvelle section où les gens publient leur produit (site, appli ou platefor
 ## 29/11/2026, aperçu du lien partagé (demande de Bourama)
 - Image de l'aperçu : la première image du produit (le logo à défaut), déjà en place, adresse absolue.
 - Texte de l'aperçu (et description pour Google) : la description longue du produit, coupée à 200 caractères au mot près avec « … » ; l'accroche seulement si la description est vide (`texteDuLien` dans `app/(app)/produits/[id]/page.tsx`).
+
+## 29/11/2026, clics (demande de Bourama)
+- Demande : mesurer le nombre de clics sur un produit et le nombre de clics vers le site de la personne ; les chiffres sont visibles par tout le monde sur la page du produit.
+- Fait : deux lignes « Clics sur le produit » et « Clics vers le site » dans le tableau d'informations de la page produit ; la page compte une ouverture à l'affichage (dans le navigateur, pour ne pas compter les robots) et un clic à chaque clic sur « Visiter » (y compris le clic du milieu), puis met le total à jour avec un fondu. Chaque clic compte, sans dédoublonnage par personne, y compris les ouvertures du créateur lui-même et les rechargements de la page. Un échec du comptage reste invisible.
+- Fichiers : `components/produits/ClicsProduit.tsx` (fournisseur d'état, bouton Visiter, lignes de totaux), `components/produits/PageProduitPublique.tsx`, `lib/apiProduits.ts` (`compterClicProduit`, champs `ouvertures` et `visites_site`), `lib/i18n/textesProduits.ts` (textes anglais), `app/(app)/produits/[id]/loading.tsx` (squelette à 5 lignes).
+- Backend : branche `feat/produits-publics`, voir `chantiers/produits-publics/README.fr.md` du dépôt classinus-backend. Migration appliquée sur la base de STAGING seulement ; à appliquer sur la production avant `main`.
+- Vérifié : tsc, test i18n. Non vérifié : un clic réel sur staging, affichage mobile et natif.
+- Non fait, non demandé : chiffres dans la liste et dans Mes produits.

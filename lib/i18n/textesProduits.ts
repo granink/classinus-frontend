@@ -21,6 +21,8 @@ export const EN_PRODUITS: Record<string, string> = {
   "Voir plus de produits": "See more products",
   // Page d'un produit, types et galerie (29/11/2026) : un seul texte français, plus de double langue à l'écran
   "Visiter": "Visit",
+  "Clics sur le produit": "Product clicks",
+  "Clics vers le site": "Clicks to the website",
   "Adresse": "Address",
   "Créateur": "Creator",
   "Publié le": "Published",

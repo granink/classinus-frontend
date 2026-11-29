@@ -40,6 +40,9 @@ assert.equal(traduireTexteInterface("« Windows a protégé votre ordinateur »"
 assert.equal(traduireTexteInterface("Bibliothèque", "fr"), "Bibliothèque");
 assert.equal(traduireTexteInterface("Tous les produits", "en"), "All products");
 assert.equal(traduireTexteInterface("Publier mon produit", "en"), "Publish my product");
+// Clics d'un produit (29/11/2026).
+assert.equal(traduireTexteInterface("Clics sur le produit", "en"), "Product clicks");
+assert.equal(traduireTexteInterface("Clics vers le site", "en"), "Clicks to the website");
 
 // Textes du repositionnement (plateforme d'accès aux grands modèles d'IA).
 assert.equal(traduireTexteInterface("Outils facultatifs", "en"), "Optional tools");

@@ -164,6 +164,8 @@ export function FormulaireProduit({
       createur_nom: null,
       publie_le: null,
       modifie_le: null,
+      ouvertures: 0,
+      visites_site: 0,
       est_a_moi: true,
     }),
     [nom, accroche, description, type, url, logo, images, etiquettes, pays]

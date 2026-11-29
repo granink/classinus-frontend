@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ExternalLink } from "lucide-react";
 import { domaineDe, type ProduitPublic } from "@/lib/apiProduits";
 import { ROUTES_PRODUITS, adresseProduit } from "@/lib/routesProduits";
 import { INFOS_TYPE_PRODUIT } from "@/lib/typesProduit";
@@ -7,7 +6,7 @@ import { GalerieProduit } from "@/components/produits/GalerieProduit";
 import { BoutonSignalerProduit } from "@/components/produits/BoutonSignalerProduit";
 import { LigneProduit } from "@/components/produits/LigneProduit";
 import { VignetteLogoProduit } from "@/components/produits/VignetteLogoProduit";
-import { CLASSE_BOUTON_PRIMAIRE } from "@/components/produits/champsProduit";
+import { FournisseurClicsProduit, LienVisiterProduit, LignesClicsProduit } from "@/components/produits/ClicsProduit";
 
 // Page publique d'un produit (28/11/2026, demande de Bourama), rendue côté serveur : un moteur de recherche
 // ou une IA y lit le nom, l'accroche, la description et les images sans exécuter de JavaScript.
@@ -15,17 +14,20 @@ import { CLASSE_BOUTON_PRIMAIRE } from "@/components/produits/champsProduit";
 // Le conteneur (largeur, marges) vient de SectionPage. À garder synchronisé avec app/(app)/produits/[id]/loading.tsx.
 //
 // Le lien vers le produit porte nofollow, ugc : le contenu est écrit par les comptes, et ce lien ne doit pas
-// servir à faire gagner du référencement à un site (spam).
+// servir à faire gagner du référencement à un site (spam). Il vit dans ClicsProduit.tsx avec le comptage des clics
+// (29/11/2026) : la page reste rendue côté serveur, seuls le bouton Visiter et les deux totaux sont côté navigateur.
 export function PageProduitPublique({ produit, autres }: { produit: ProduitPublic; autres: ProduitPublic[] }) {
+  return (
+    <FournisseurClicsProduit produitId={produit.id} totauxInitiaux={{ ouvertures: produit.ouvertures ?? 0, visites_site: produit.visites_site ?? 0 }}>
+      <ContenuProduit produit={produit} autres={autres} />
+    </FournisseurClicsProduit>
+  );
+}
+
+function ContenuProduit({ produit, autres }: { produit: ProduitPublic; autres: ProduitPublic[] }) {
   const info = INFOS_TYPE_PRODUIT[produit.type_produit];
   const domaine = domaineDe(produit.url);
   const date = produit.publie_le ? produit.publie_le.slice(0, 10) : null;
-  const lienVisiter = (
-    <a href={produit.url} target="_blank" rel="nofollow ugc noopener noreferrer" className={CLASSE_BOUTON_PRIMAIRE}>
-      <span>Visiter</span> {domaine}
-      <ExternalLink size={14} aria-hidden />
-    </a>
-  );
 
   return (
     <article className="space-y-8 pt-4">
@@ -43,7 +45,9 @@ export function PageProduitPublique({ produit, autres }: { produit: ProduitPubli
             <p className="mt-1 break-words text-sm text-dj-texte-muet">{produit.accroche}</p>
           </div>
         </div>
-        <div className="flex-shrink-0">{lienVisiter}</div>
+        <div className="flex-shrink-0">
+          <LienVisiterProduit url={produit.url} domaine={domaine} />
+        </div>
       </header>
 
       <GalerieProduit images={produit.images} nomProduit={produit.nom} />
@@ -94,6 +98,7 @@ export function PageProduitPublique({ produit, autres }: { produit: ProduitPubli
               <dd className="min-w-0 break-words text-right text-dj-texte">{produit.etiquettes.join(", ")}</dd>
             </div>
           ) : null}
+          <LignesClicsProduit />
         </dl>
       </section>
 

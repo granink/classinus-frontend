@@ -43,8 +43,32 @@ export type ProduitPublic = {
   createur_nom: string | null;
   publie_le: string | null;
   modifie_le: string | null;
+  /** Nombre d'ouvertures de la page du produit. */
+  ouvertures: number;
+  /** Nombre de clics sur « Visiter », vers le site du créateur. */
+  visites_site: number;
   est_a_moi: boolean;
 };
+
+export type TypeClicProduit = "ouverture" | "site";
+export type TotauxClicsProduit = { ouvertures: number; visites_site: number };
+
+/**
+ * Compte un clic sur un produit (29/11/2026, demande de Bourama). Accessible sans compte. Jamais bloquant pour
+ * le visiteur : en cas d'échec on renvoie null et rien ne s'affiche. keepalive laisse la requête partir même si
+ * la page se ferme juste après le clic.
+ */
+export async function compterClicProduit(id: string, type: TypeClicProduit): Promise<TotauxClicsProduit | null> {
+  try {
+    return (await appelerApi(`/api/produits-publics/${encodeURIComponent(id)}/clic`, {
+      method: "POST",
+      body: JSON.stringify({ type }),
+      keepalive: true,
+    })) as TotauxClicsProduit;
+  } catch {
+    return null;
+  }
+}
 
 export type DonneesProduit = {
   nom: string;
