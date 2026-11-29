@@ -1,9 +1,9 @@
 // Double confirmation pour tout effacement de mémoire (29/09/2026, demande
-// Bourama : oublier une catégorie ou tout oublier demandent la même chose,
+// Bourama : oublier un fichier ou tout oublier demandent la même chose,
 // deux confirmations). Même mécanique que la suppression de compte
 // (components/ParametresAccueil.tsx) : un window.confirm, puis la saisie
 // d'un mot. Un seul endroit pour cette règle, appelé par l'écran Ma mémoire
-// (une catégorie) et par Paramètres (toute la mémoire).
+// (un fichier) et par Paramètres (toute la mémoire).
 
 export const MOT_CONFIRMATION_OUBLI = "OUBLIER";
 

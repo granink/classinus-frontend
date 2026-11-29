@@ -298,9 +298,9 @@ const TOUTES_LES_RUBRIQUES: RubriqueAide[] = [
   {
     id: "memoire",
     titre: "Mémoire",
-    texteCourt: "Consulte les informations que Classinus retient au fil des échanges, classées en quatre catégories. Tu peux supprimer une catégorie ou vider la mémoire depuis les commandes prévues.",
+    texteCourt: "Consulte les informations que Classinus retient au fil des échanges, rangées en fichiers par rubrique : Vous, Sujets, Domaines et Projets. Tu peux modifier ou supprimer un fichier, ou vider la mémoire depuis les commandes prévues.",
     texteComplet:
-      "Ce que Classinus retient de toi pour personnaliser vos échanges, classé en quatre catégories : identité, scolarité, apprentissage et préférences. Ça se construit tout seul au fil de tes conversations. Tu peux tout consulter ici et oublier une catégorie. Les Paramètres te permettent aussi d'oublier une catégorie ou de tout effacer d'un coup.",
+      "Ce que Classinus retient de toi pour personnaliser vos échanges, rangé en fichiers, par rubrique : Vous (ton profil et tes préférences), Sujets, Domaines et Projets. Chaque fichier a un résumé et une liste de lignes courtes. Ça se construit tout seul au fil de tes conversations. Tu peux ouvrir un fichier pour le lire, corriger ses lignes une par une, ou le supprimer. Les Paramètres te permettent aussi de tout effacer d'un coup.",
     lienDecouvrir: ROUTES_DECOUVRIR.personnaliser.memoire,
   },
 ];
