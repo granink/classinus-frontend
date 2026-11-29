@@ -22,20 +22,12 @@ import { PleinEcranApercu } from "./PleinEcranApercu";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { BoutonRetour } from "@/components/BoutonRetour";
 import { ouvrirPosition } from "./visionneurPositionEvenement";
-import { BoutonReglages } from "./barre/BoutonReglages";
+import { BoutonEffort } from "./barre/BoutonEffort";
 import { MenuPlus, type EntreeMenuPlus } from "./barre/MenuPlus";
 import { BandeauAccesBloque } from "./barre/BandeauAccesBloque";
-import { useModeActif } from "./barre/useModeActif";
-import { useReglagesPedagogiques } from "./barre/useReglagesPedagogiques";
 import type { LongueurReponse, ModeleDisponible } from "./barre/reglagesReponse";
 import { useReglagesProchainMessage } from "@/lib/useReglagesProchainMessage";
-import {
-  definirEffortProchainMessage,
-  definirLongueurProchainMessage,
-  definirSansEnseignantProchainMessage,
-  lireReglagesProchainMessage,
-} from "@/lib/reglagesProchainMessage";
-import { ContexteCanalEnDirect } from "@/lib/contexteCanalEnDirect";
+import { definirEffortProchainMessage } from "@/lib/reglagesProchainMessage";
 import { ContexteChat } from "@/lib/contexteChat";
 import { detecterLangageCode, type TexteColle } from "@/lib/texteColle";
 import { ContexteVoixDirecte } from "@/lib/contexteVoixDirecte";
@@ -221,11 +213,7 @@ export function BarreDeSaisie({
   // Longueur et « Sans enseignant » vivent dans lib/reglagesProchainMessage.ts (03/10/2026,
   // demande Bourama) : le canal en direct les modifie aussi, ils doivent rester communs.
   const { longueur, effort, sansEnseignant } = useReglagesProchainMessage();
-  const setLongueur = definirLongueurProchainMessage;
-  // Effort de réflexion de DeepSeek (04/10/2026) : lu à l'envoi par ChatIA.tsx, pas via onEnvoyer.
   const setEffort = definirEffortProchainMessage;
-  const setSansEnseignant = (valeur: boolean | ((v: boolean) => boolean)) =>
-    definirSansEnseignantProchainMessage(typeof valeur === "function" ? valeur(lireReglagesProchainMessage().sansEnseignant) : valeur);
   // Devenu un TABLEAU le 17/08 (demande Bourama : "permet l'upload de
   // plusieurs fichiers dans le chat" -- avant, un seul fichier possible
   // par message). Chaque entrée garde son propre aperçu (image only, même
@@ -299,16 +287,9 @@ export function BarreDeSaisie({
   // Google Drive reste masqué ici selon la décision du 19/09/2026.
   const applisPourAgent = APPLIS_DISPONIBLES.filter((a) => a.visibleDansBoutonApplications);
 
-  // Bouton "Utilitaires" (2026-08-01, demande Bourama : "seront un autre
-  // bouton à part, plus dans outils") -- ex-onglet "utilitaires" du menu
-  // Outils, sorti dans son propre bouton dédié. Même liste/filtre agent
-  // que les autres (outilAutorisePourAgent), juste un sous-ensemble de
-  // outilsPourAgent au lieu d'un onglet parmi d'autres.
-  const outilsUtilitairesPourAgent = outilsPourAgent.filter((o) => o.onglet === "utilitaires");
-  // Prendre une photo et Mode vocal vivent dans le menu du "+" (01/10/2026),
-  // la liste du bouton Utilitaires ne les répète pas.
-  const OUTILS_DU_MENU_PLUS = ["ui_photo", "ui_mode_vocal"];
-  const utilitairesBouton = outilsUtilitairesPourAgent.filter((o) => !OUTILS_DU_MENU_PLUS.includes(o.nom));
+  // Le menu "+" accueille les trois actions déplacées depuis Utilitaires,
+  // sans déplacer les autres outils.
+  const OUTILS_DU_MENU_PLUS = ["ui_photo", "ui_mode_vocal", "ui_dessin", "ui_recherche", "ui_localisation"];
 
   // Interrupteur (13/08/2026, demande Bourama) -- désactive l'AFFICHAGE du
   // bouton "Applications" (menu complet, application seule, raccourci "dernier
@@ -329,7 +310,6 @@ export function BarreDeSaisie({
   const AFFICHER_BOUTON_APPLICATIONS = true;
 
   const appliButtonVisible = AFFICHER_BOUTON_APPLICATIONS && applisPourAgent.length > 1;
-  const appliSlotUnique = AFFICHER_BOUTON_APPLICATIONS && applisPourAgent.length === 1 ? applisPourAgent[0] : null;
   // Booléens stables (contrairement à applisPourAgent, un nouveau tableau
   // à chaque rendu) pour les deps des useEffect de statut plus bas --
   // équivalent de appliSlotUnique?.nom === "x" mais qui reste vrai aussi
@@ -342,27 +322,11 @@ export function BarreDeSaisie({
   const cleServicesMcpDisponibles = AFFICHER_BOUTON_APPLICATIONS
     ? applisPourAgent.filter((a) => SERVICES_MCP_OAUTH.includes(a.nom)).map((a) => a.nom).join(",")
     : "";
-  // Les réglages de réponse (modèle, longueur, mode pédagogique, modes
-  // ressources, code enseignant) vivent dans le bouton Réglages
-  // (barre/BoutonReglages.tsx). Leurs données sont chargées une seule fois
-  // ici, les deux instances du bouton (PC et mobile) les partagent.
-  const pedagogie = useReglagesPedagogiques(conversationId);
-  const modeActif = useModeActif(conversationId, onAccesBloqueChange);
-  // Menu du bouton "Utilitaires" (2026-08-01) -- multi-sélection cumulative
-  // via estOutilActif/executerActionOutil déjà génériques, pas d'onglets :
-  // une seule liste plate (utilitairesBouton).
-  const [menuUtilitairesOuvert, setMenuUtilitairesOuvert] = useState(false);
-  const menuUtilitairesRef = useRef<HTMLDivElement>(null);
-  const menuUtilitairesMobileRef = useRef<HTMLDivElement>(null);
-  const boutonUtilitairesRef = useRef<HTMLButtonElement>(null);
-  const boutonUtilitairesMobileRef = useRef<HTMLButtonElement>(null);
   const [menuAppliOuvert, setMenuAppliOuvert] = useState(false);
   const menuAppliRef = useRef<HTMLDivElement>(null);
   const menuAppliMobileRef = useRef<HTMLDivElement>(null);
-  // Canal en direct, chantier L (19/09/2026) : point d'entrée depuis le chat,
-  // dans le menu du "+", en plus du bouton flottant (masqué sur /chat).
-  // Contexte nullable : la barre de saisie peut être montée hors AppShell.
-  const canalEnDirect = useContext(ContexteCanalEnDirect);
+  const boutonAppliRef = useRef<HTMLButtonElement>(null);
+  const boutonAppliMobileRef = useRef<HTMLButtonElement>(null);
   // Mode vocal du menu des utilitaires : conversation vocale Gemini Live
   // liée à la conversation du chat affichée.
   // Depuis le 02/10/2026, la voix est une pièce partagée montée dans InteractionGlobale
@@ -387,6 +351,8 @@ export function BarreDeSaisie({
       const cible = e.target as Node;
       if (menuAppliRef.current?.contains(cible)) return;
       if (menuAppliMobileRef.current?.contains(cible)) return;
+      if (boutonAppliRef.current?.contains(cible)) return;
+      if (boutonAppliMobileRef.current?.contains(cible)) return;
       setMenuAppliOuvert(false);
     }
     document.addEventListener("mousedown", gererClicExterieur);
@@ -397,25 +363,6 @@ export function BarreDeSaisie({
   // outils backend forcés mais d'anciennes icônes autonomes de la barre --
   // ces deux fonctions font le routage, que l'entrée soit cliquée depuis le
   // menu "Outils" ou depuis un raccourci de la rangée du "+" (même comportement).
-  function estOutilActif(nom: string): boolean {
-    switch (nom) {
-      case "ui_localisation":
-        return !!localisation;
-      case "ui_recherche":
-        return rechercheForcee;
-      case "ui_formule":
-        return editeurFormuleOuvert;
-      case "ui_editeur_maths":
-        return editeurMathsRicheOuvert;
-      case "ui_dessin":
-        return canvasOuvert;
-      case "ui_mode_vocal":
-        return geminiLive.etat !== "inactif" && geminiLive.etat !== "erreur";
-      default:
-        return false;
-    }
-  }
-
   function executerActionOutil(nom: string) {
     switch (nom) {
       case "ui_localisation":
@@ -464,19 +411,6 @@ export function BarreDeSaisie({
     }
   }
 
-  useEffect(() => {
-    if (!menuUtilitairesOuvert) return;
-    function gererClicExterieur(e: MouseEvent) {
-      const cible = e.target as Node;
-      if (menuUtilitairesRef.current?.contains(cible)) return;
-      if (boutonUtilitairesRef.current?.contains(cible)) return;
-      if (boutonUtilitairesMobileRef.current?.contains(cible)) return;
-      if (menuUtilitairesMobileRef.current?.contains(cible)) return;
-      setMenuUtilitairesOuvert(false);
-    }
-    document.addEventListener("mousedown", gererClicExterieur);
-    return () => document.removeEventListener("mousedown", gererClicExterieur);
-  }, [menuUtilitairesOuvert]);
   // Collage long -> pièce jointe texte (2026-07-23, demande de Bourama :
   // comportement Claude -- coller un gros pavé de texte ne l'insère pas
   // tel quel dans le champ, ça devient une pièce jointe séparée qu'on
@@ -1474,64 +1408,15 @@ export function BarreDeSaisie({
     );
   }
 
-  // Entrées du menu "+" (01/10/2026), dans l'ordre : Joindre un fichier,
-  // Prendre une photo, Mode vocal, Canal en direct, Application. Dicter et
-  // Utilitaires ont leur bouton permanent à droite, Longueur / Mode
-  // pédagogique sont dans Réglages et Plein écran est collé au coin de la
-  // barre : aucun doublon ici. Photo et Mode vocal sont des entrées du
-  // registre des utilitaires (lib/outils.ts) : elles ne sont proposées que si
-  // l'agent les autorise, et ne figurent plus dans la liste d'Utilitaires.
+  // Les trois actions demandées sont proposées dans le menu "+". Le canal
+  // en direct et les applications n'y figurent plus.
   function entreesMenuPlus(): EntreeMenuPlus[] {
     const entrees: EntreeMenuPlus[] = [
-      {
-        cle: "fichier",
-        Icone: Pin,
-        libelle: "Joindre un fichier",
-        onClick: () => inputFichierRef.current?.click(),
-      },
+      { cle: "fichier", Icone: Pin, libelle: "Joindre un fichier", onClick: () => inputFichierRef.current?.click() },
     ];
     for (const nom of OUTILS_DU_MENU_PLUS) {
-      const outil = outilsUtilitairesPourAgent.find((o) => o.nom === nom);
-      if (!outil) continue;
-      entrees.push({ cle: nom, Icone: outil.Icone, libelle: outil.label, onClick: () => executerActionOutil(nom) });
-    }
-    // Guide/Démo retirés du chat (25/09/2026, demande Bourama). Canal en
-    // direct (chantier L, 19/09/2026) : contexte nullable, la barre peut être
-    // montée hors AppShell.
-    if (canalEnDirect) {
-      entrees.push({
-        cle: "canal",
-        Icone: Radio,
-        libelle: canalEnDirect.actif ? "Désactiver le canal en direct" : "Activer le canal en direct",
-        onClick: () => {
-          if (canalEnDirect.actif) canalEnDirect.desactiver();
-          else canalEnDirect.activer();
-        },
-      });
-    }
-    // Plusieurs applications : une entrée qui ouvre leur liste. Une seule :
-    // une entrée directe vers cette application.
-    if (appliButtonVisible) {
-      entrees.push({
-        cle: "applications",
-        Icone: LayoutGrid,
-        libelle: "Applications",
-        onClick: () => setMenuAppliOuvert(true),
-      });
-    }
-    if (appliSlotUnique) {
-      entrees.push({
-        cle: "application",
-        Icone: appliSlotUnique.Icone,
-        libelle: appliSlotUnique.label,
-        onClick: () => executerActionAppli(appliSlotUnique.nom),
-        // Mêmes protections que l'ancien bouton dédié : dépôts GitHub en
-        // cours de chargement, Google Drive en cours de connexion ou déjà
-        // connecté (aucun choix à faire dans ce cas).
-        desactive:
-          (appliSlotUnique.nom === "github" && githubEnCours) ||
-          (appliSlotUnique.nom === "google_drive" && (driveEnCours || !!driveConnecte)),
-      });
+      const outil = outilsPourAgent.find((o) => o.nom === nom);
+      if (outil) entrees.push({ cle: nom, Icone: outil.Icone, libelle: outil.label, onClick: () => executerActionOutil(nom) });
     }
     return entrees;
   }
@@ -1771,36 +1656,6 @@ export function BarreDeSaisie({
               entrees={entreesMenuPlus()}
               enfantsAncres={
                 <>
-                  {/* Liste des applications (plusieurs applis actives),
-                      ouverte depuis l'entrée "Applications" du menu "+". */}
-                  {appliButtonVisible && (
-                    <div
-                      ref={menuAppliRef}
-                      className={
-                        "absolute bottom-full left-0 z-30 mb-2 max-h-72 w-56 origin-bottom-left overflow-y-auto rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-1 shadow-lg transition-all duration-150 ease-cgpt-doux " +
-                        (menuAppliOuvert
-                          ? "visible translate-y-0 scale-100 opacity-100"
-                          : "invisible translate-y-1 scale-95 opacity-0")
-                      }
-                    >
-                      {[...applisPourAgent]
-                        .sort((a, b) => a.label.localeCompare(b.label, "fr"))
-                        .map(({ nom, label, Icone }) => (
-                          <button
-                            key={nom}
-                            onClick={() => {
-                              executerActionAppli(nom);
-                              setMenuAppliOuvert(false);
-                            }}
-                            className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs text-dj-texte transition-colors hover:bg-dj-surface-haute"
-                          >
-                            <Icone size={14} />
-                            <span className="flex-1">{label}</span>
-                            {etiquetteConnexionMcp(nom) && <span className="text-xs text-dj-texte-muet">{etiquetteConnexionMcp(nom)}</span>}
-                          </button>
-                        ))}
-                    </div>
-                  )}
                   {/* Sélecteur de pages Notion : ouvert par cliquerNotion()
                       (via executerActionAppli), que Notion soit l'application
                       seule ou l'une de plusieurs. Le panneau mobile
@@ -1888,102 +1743,47 @@ export function BarreDeSaisie({
               }}
             />
 
-            {/* Bouton "Sans enseignant" (06/08/2026, demande Bourama) --
-                uniquement pour les agents à contenu dynamique par matière
-                (Classinus) : force le prompt généraliste pour le prochain
-                message, sans utiliser le contenu d'aucun enseignant même
-                si l'étudiant a des matières débloquées. Même pattern
-                d'icône que rechercheForcee juste au-dessus. */}
-            {boutonSansEnseignant && (
-              <button
-                onClick={() => setSansEnseignant((v) => !v)}
-                aria-label="Répondre sans utiliser le contenu d'un enseignant"
-                title="Répondre sans utiliser le contenu d'un enseignant"
-                className={
-                  "relative rounded-cgpt-bouton p-1 transition-colors " +
-                  (sansEnseignant
-                    ? "bg-dj-accent-1/10 text-dj-accent-1-texte"
-                    : "text-dj-texte-muet hover:text-dj-texte")
-                }
-              >
-                <UserX size={18} strokeWidth={TRAIT_ICONE_SECTION} />
-              </button>
-            )}
           </div>
 
           <div className="flex items-center gap-3">
-            <BoutonReglages
+            <BoutonEffort
               variante="bureau"
-              afficherChoixModele={false}
-              modelesDisponibles={modelesDisponibles}
-              modeleSelectionne={modeleSelectionne}
-              onModeleChange={onModeleChange}
-              longueur={longueur}
-              onLongueurChange={setLongueur}
               effort={effort}
               onEffortChange={setEffort}
-              eleveChoisitMode={modeActif.eleveChoisitMode}
-              pedagogie={pedagogie}
-              modeActif={modeActif}
+              modelesDisponibles={modelesDisponibles}
+              modeleSelectionne={modeleSelectionne}
             />
-            {/* Bouton Utilitaires (2026-08-01, demande Bourama : "seront
-                un autre bouton à part, plus dans outils") -- ex-onglet
-                "utilitaires" du menu Outils, sorti dans son propre bouton
-                dédié. MÊME logique de multi-sélection cumulative que le
-                bouton Outils (estOutilActif/executerActionOutil déjà
-                génériques, y compris pour les entrées "ui_" locales) --
-                juste pas d'onglets ici, une seule liste plate. Masqué si
-                l'agent n'a aucune entrée utilitaire autorisée. */}
-            {utilitairesBouton.length > 0 && (
-            <div className="relative">
-              <button
-                ref={boutonUtilitairesRef}
-                onClick={() => setMenuUtilitairesOuvert((v) => !v)}
-                aria-label="Choisir un ou plusieurs utilitaires"
-                title="Choisir un ou plusieurs utilitaires"
-                className={
-                  "relative rounded-cgpt-bouton p-1 transition-colors " +
-                  (menuUtilitairesOuvert || utilitairesBouton.some((o) => estOutilActif(o.nom))
-                    ? "bg-dj-accent-1/10 text-dj-accent-1-texte"
-                    : "text-dj-texte-muet hover:text-dj-texte")
-                }
-              >
-                <SlidersHorizontal size={18} strokeWidth={TRAIT_ICONE_SECTION} />
-              </button>
-              <div
-                ref={menuUtilitairesRef}
-                className={
-                  "absolute bottom-full right-0 z-20 mb-2 max-h-64 w-56 max-w-[calc(100vw-2rem)] origin-bottom-right overflow-y-auto rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-1 shadow-lg transition-all duration-150 ease-cgpt-doux " +
-                  (menuUtilitairesOuvert
-                    ? "translate-y-0 scale-100 opacity-100"
-                    : "pointer-events-none translate-y-1 scale-95 opacity-0")
-                }
-              >
-                {[...utilitairesBouton]
-                  .sort((a, b) => a.label.localeCompare(b.label, "fr"))
-                  .map(({ nom, label, Icone }) => {
-                    const actif = estOutilActif(nom);
-                    return (
-                      <button
-                        key={nom}
-                        onClick={() => executerActionOutil(nom)}
-                        disabled={nom === "ui_localisation" && localisationEnCours}
-                        className={
-                          "flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-left text-xs transition-colors " +
-                          (actif ? "bg-dj-accent-1/10 text-dj-accent-1-texte" : "text-dj-texte hover:bg-dj-surface-haute")
-                        }
-                      >
+            {AFFICHER_BOUTON_APPLICATIONS && applisPourAgent.length > 0 && (
+              <div className="relative">
+                <button
+                  ref={boutonAppliRef}
+                  type="button"
+                  onClick={() => {
+                    if (appliButtonVisible) setMenuAppliOuvert((v) => !v);
+                    else executerActionAppli(applisPourAgent[0].nom);
+                  }}
+                  aria-label="Applications"
+                  title="Applications"
+                  className={"relative rounded-cgpt-bouton p-1 transition-colors " + (menuAppliOuvert ? "bg-dj-accent-1/10 text-dj-accent-1-texte" : "text-dj-texte-muet hover:text-dj-texte")}
+                >
+                  <LayoutGrid size={18} strokeWidth={TRAIT_ICONE_SECTION} />
+                </button>
+                {appliButtonVisible && (
+                  <div
+                    ref={menuAppliRef}
+                    className={"absolute bottom-full right-0 z-30 mb-2 max-h-72 w-56 origin-bottom-right overflow-y-auto rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-1 shadow-lg transition-all duration-150 ease-cgpt-doux " + (menuAppliOuvert ? "visible translate-y-0 scale-100 opacity-100" : "invisible translate-y-1 scale-95 opacity-0")}
+                  >
+                    {[...applisPourAgent].sort((a, b) => a.label.localeCompare(b.label, "fr")).map(({ nom, label, Icone }) => (
+                      <button key={nom} type="button" onClick={() => { executerActionAppli(nom); setMenuAppliOuvert(false); }} className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs text-dj-texte transition-colors hover:bg-dj-surface-haute">
                         <Icone size={14} />
                         <span className="flex-1">{label}</span>
                         {etiquetteConnexionMcp(nom) && <span className="text-xs text-dj-texte-muet">{etiquetteConnexionMcp(nom)}</span>}
-                        {actif && <Check size={13} />}
                       </button>
-                    );
-                  })}
+                    ))}
+                  </div>
+                )}
               </div>
-            </div>
             )}
-
             {dictant ? (
               <button
                 onClick={arreterDictee}
@@ -2119,35 +1919,26 @@ export function BarreDeSaisie({
           <MenuPlus variante="mobile" entrees={entreesMenuPlus()} />
 
         <div className="flex items-center gap-1">
-        <BoutonReglages
+        <BoutonEffort
           variante="mobile"
-          afficherChoixModele={false}
-          modelesDisponibles={modelesDisponibles}
-          modeleSelectionne={modeleSelectionne}
-          onModeleChange={onModeleChange}
-          longueur={longueur}
-          onLongueurChange={setLongueur}
           effort={effort}
           onEffortChange={setEffort}
-          eleveChoisitMode={modeActif.eleveChoisitMode}
-          pedagogie={pedagogie}
-          modeActif={modeActif}
+          modelesDisponibles={modelesDisponibles}
+          modeleSelectionne={modeleSelectionne}
         />
-        {utilitairesBouton.length > 0 && (
+        {AFFICHER_BOUTON_APPLICATIONS && applisPourAgent.length > 0 && (
           <button
-            ref={boutonUtilitairesMobileRef}
+            ref={boutonAppliMobileRef}
             type="button"
-            onClick={() => setMenuUtilitairesOuvert((v) => !v)}
-            aria-label="Choisir un ou plusieurs utilitaires"
-            title="Utilitaires"
-            className={
-              "flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-cgpt-bouton transition-colors " +
-              (menuUtilitairesOuvert || utilitairesBouton.some((o) => estOutilActif(o.nom))
-                ? "bg-dj-accent-1/10 text-dj-accent-1-texte"
-                : "text-dj-texte-muet hover:bg-dj-surface hover:text-dj-texte")
-            }
+            onClick={() => {
+              if (appliButtonVisible) setMenuAppliOuvert((v) => !v);
+              else executerActionAppli(applisPourAgent[0].nom);
+            }}
+            aria-label="Applications"
+            title="Applications"
+            className={"flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-cgpt-bouton transition-colors " + (menuAppliOuvert ? "bg-dj-accent-1/10 text-dj-accent-1-texte" : "text-dj-texte-muet hover:bg-dj-surface hover:text-dj-texte")}
           >
-            <SlidersHorizontal size={18} strokeWidth={TRAIT_ICONE_SECTION} />
+            <LayoutGrid size={18} strokeWidth={TRAIT_ICONE_SECTION} />
           </button>
         )}
         {dictant ? (
@@ -2231,51 +2022,9 @@ export function BarreDeSaisie({
           app/globals.css), le besoin réel ici est juste la barre système/
           de gestes du bas, couverte par --safe-bottom. Vaut 0px sur le
           web (hors encoche/île), donc purement additif ailleurs. */}
-      {menuUtilitairesOuvert && (
-        <div
-          ref={menuUtilitairesMobileRef}
-          data-sans-glissement=""
-          className="fixed bottom-[calc(6rem+var(--safe-bottom))] right-4 z-40 flex max-h-[45vh] w-64 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-dj-bordure bg-dj-surface shadow-xl md:hidden"
-        >
-          <div className="flex items-center justify-between border-b border-dj-bordure px-3 py-1.5">
-            <span className="text-xs font-medium text-dj-texte-muet">Utilitaires</span>
-            <button
-              onClick={() => setMenuUtilitairesOuvert(false)}
-              aria-label="Fermer"
-              className="flex-shrink-0 text-dj-texte-muet hover:text-dj-texte"
-            >
-              <X size={16} />
-            </button>
-          </div>
-          <div className="overflow-y-auto p-1">
-            {[...utilitairesBouton]
-              .sort((a, b) => a.label.localeCompare(b.label, "fr"))
-              .map(({ nom, label, Icone }) => {
-                const actif = estOutilActif(nom);
-                return (
-                  <button
-                    key={nom}
-                    onClick={() => executerActionOutil(nom)}
-                    disabled={nom === "ui_localisation" && localisationEnCours}
-                    className={
-                      "flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors " +
-                      (actif ? "bg-dj-accent-1/10 text-dj-accent-1-texte" : "text-dj-texte hover:bg-dj-surface-haute")
-                    }
-                  >
-                    <Icone size={15} />
-                    <span className="flex-1">{label}</span>
-                    {etiquetteConnexionMcp(nom) && <span className="text-xs text-dj-texte-muet">{etiquetteConnexionMcp(nom)}</span>}
-                    {actif && <Check size={14} />}
-                  </button>
-                );
-              })}
-          </div>
-        </div>
-      )}
-
       {/* Panneau Applications mobile (2026-07-28) -- même principe,
           même état `menuAppliOuvert` que l'icône desktop. */}
-      {menuAppliOuvert && (
+      {menuAppliOuvert && appliButtonVisible && (
         <div
           ref={menuAppliMobileRef}
           data-sans-glissement=""
