@@ -6,7 +6,6 @@ import { PageProduitPublique } from "@/components/produits/PageProduitPublique";
 import { SectionPage } from "@/components/SectionPage";
 import { ROUTES_PRODUITS, adresseProduit } from "@/lib/routesProduits";
 import {
-  REVALIDATION_PRODUITS_SECONDES,
   URL_BASE_SITE,
   lireListeProduitsServeur,
   lireProduitServeur,
@@ -21,7 +20,9 @@ import type { ProduitPublic } from "@/lib/apiProduits";
 // generateStaticParams renvoie un id factice ("placeholder") : requis par Next.js pour une route dynamique sous
 // `output: "export"` (build:capacitor), un tableau vide déclenchant un bug connu (vercel/next.js#61213 et
 // #71862). L'id factice n'est jamais atteint pour de vrai : aucun appel réseau n'est fait pour lui.
-export const revalidate = REVALIDATION_PRODUITS_SECONDES;
+// 0 : la page est lue à chaque visite (29/11/2026, demande de Bourama). Avant, elle restait en cache 5 minutes et une
+// modification ou un retrait mettait ce temps à apparaître. Next.js exige ici une valeur écrite en toutes lettres.
+export const revalidate = 0;
 
 export async function generateStaticParams() {
   return [{ id: "placeholder" }];

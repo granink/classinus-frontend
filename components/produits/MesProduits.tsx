@@ -62,6 +62,8 @@ export function MesProduits() {
         onAnnuler={() => setEdition(null)}
         onTermine={() => {
           queryClient.invalidateQueries({ queryKey: cle });
+          // Vide la mémoire de navigation de Next.js : la page publique du produit se recharge au prochain affichage.
+          router.refresh();
           setEdition(null);
           setMessage(edition.produit ? "Modifications enregistrées." : "Ton produit est publié.");
         }}
@@ -76,6 +78,7 @@ export function MesProduits() {
       await supprimerProduit(id);
       queryClient.setQueryData<ProduitPublic[]>(cle, (l) => (l ?? []).filter((p) => p.id !== id));
       setASupprimer(null);
+      router.refresh();
       setMessage("Produit supprimé.");
     } catch (e) {
       setErreur(messageErreur(e));

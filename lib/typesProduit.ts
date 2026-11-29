@@ -1,16 +1,11 @@
 import { Globe, LayoutGrid, Smartphone, type LucideIcon } from "lucide-react";
 import type { TypeProduit } from "./apiProduits";
 
-// Libellés des trois types de produit, dans les deux langues. Les composants d'écran choisissent la langue
-// avec useLocale ; les pages rendues côté serveur (qui ne connaissent pas la langue du visiteur) écrivent les
-// deux, comme components/PagePubliqueBibliotheque.tsx.
-export const INFOS_TYPE_PRODUIT: Record<TypeProduit, { fr: string; en: string; Icone: LucideIcon }> = {
-  site: { fr: "Site web", en: "Website", Icone: Globe },
-  appli: { fr: "Application", en: "App", Icone: Smartphone },
-  plateforme: { fr: "Plateforme", en: "Platform", Icone: LayoutGrid },
+// Libellés des trois types de produit. Un seul texte, en français : la version anglaise est dans
+// lib/i18n/textesProduits.ts et le traducteur global (components/InternationalisationGlobale.tsx) l'applique
+// selon la langue choisie par la personne, comme pour tout le reste de l'appli.
+export const INFOS_TYPE_PRODUIT: Record<TypeProduit, { libelle: string; Icone: LucideIcon }> = {
+  site: { libelle: "Site web", Icone: Globe },
+  appli: { libelle: "Application", Icone: Smartphone },
+  plateforme: { libelle: "Plateforme", Icone: LayoutGrid },
 };
-
-export function libelleTypeBilingue(type: TypeProduit): string {
-  const info = INFOS_TYPE_PRODUIT[type];
-  return `${info.fr} / ${info.en}`;
-}

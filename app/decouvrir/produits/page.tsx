@@ -24,7 +24,7 @@ const QUESTIONS_PRODUITS: QuestionReponse[] = [
   {
     question: "Quels produits puis-je publier ?",
     reponse:
-      "Un site web, une application ou une plateforme. Tu renseignes le nom, une accroche, une description, l'adresse du produit, jusqu'à 5 étiquettes, un logo facultatif et jusqu'à 8 images.",
+      "Un site web, une application ou une plateforme. Tu renseignes le nom, une accroche, une description, l'adresse du produit, jusqu'à 5 étiquettes, un logo facultatif et jusqu'à 8 images. Le logo et l'image de partage de ton site sont récupérés tout seuls, et tu peux toujours les changer.",
   },
   {
     question: "Comment ajouter des images à mon produit ?",

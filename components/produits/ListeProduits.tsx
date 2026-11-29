@@ -13,7 +13,6 @@ import {
   type TypeProduit,
 } from "@/lib/apiProduits";
 import { messageErreur } from "@/lib/erreurs";
-import { useLocale } from "@/lib/i18n/useLocale";
 import { ROUTES_PRODUITS } from "@/lib/routesProduits";
 import { INFOS_TYPE_PRODUIT } from "@/lib/typesProduit";
 import { CarteProduit } from "@/components/produits/CarteProduit";
@@ -25,7 +24,6 @@ import { SkeletonGrilleProduits } from "@/components/produits/SkeletonProduits";
 // passent par l'API. Un changement de recherche ou de filtre ne coupe jamais la grille d'un coup : elle
 // s'estompe pendant le chargement puis se remplit.
 export function ListeProduits({ produitsInitiaux }: { produitsInitiaux: ProduitPublic[] }) {
-  const locale = useLocale();
   const [recherche, setRecherche] = useState("");
   const [type, setType] = useState<TypeProduit | "">("");
   const [etiquettes, setEtiquettes] = useState<string[]>([]);
@@ -127,7 +125,7 @@ export function ListeProduits({ produitsInitiaux }: { produitsInitiaux: ProduitP
       </div>
 
       <div role="group" aria-label="Filtrer par type" className="flex flex-wrap gap-2">
-        {[{ id: "" as const, libelle: locale === "en" ? "All" : "Tous" }, ...TYPES_PRODUIT.map((t) => ({ id: t, libelle: INFOS_TYPE_PRODUIT[t][locale === "en" ? "en" : "fr"] }))].map((o) => (
+        {[{ id: "" as const, libelle: "Tous" }, ...TYPES_PRODUIT.map((t) => ({ id: t, libelle: INFOS_TYPE_PRODUIT[t].libelle }))].map((o) => (
           <button
             key={o.id || "tous"}
             type="button"

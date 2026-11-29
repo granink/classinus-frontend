@@ -7,7 +7,7 @@ import { VignetteLogoProduit } from "@/components/produits/VignetteLogoProduit";
 
 // Carte d'un produit dans la liste. Sans état ni appel réseau : rendue côté serveur avec la liste,
 // pour que Google voie chaque nom, accroche et image sans exécuter de code.
-// Le type s'écrit dans les deux langues, la langue du visiteur n'étant pas connue côté serveur.
+// Les textes sont écrits en français : le traducteur global les passe en anglais selon la langue choisie.
 export function CarteProduit({ produit }: { produit: ProduitPublic }) {
   const premiere = produit.images[0];
   const info = INFOS_TYPE_PRODUIT[produit.type_produit];
@@ -21,7 +21,7 @@ export function CarteProduit({ produit }: { produit: ProduitPublic }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={premiere.url}
-            alt={premiere.alt || `${produit.nom}, ${info.fr}`}
+            alt={premiere.alt || `${produit.nom}, ${info.libelle}`}
             width={1440}
             height={900}
             loading="lazy"
@@ -46,7 +46,7 @@ export function CarteProduit({ produit }: { produit: ProduitPublic }) {
         <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
           <span className="inline-flex items-center gap-1 rounded-full bg-dj-surface-haute px-2.5 py-1 text-xs text-dj-texte">
             <info.Icone size={12} aria-hidden />
-            {info.fr} / {info.en}
+            {info.libelle}
           </span>
           {produit.etiquettes.slice(0, 2).map((e) => (
             <span key={e} className="rounded-full border border-dj-bordure px-2.5 py-1 text-xs text-dj-texte-muet">

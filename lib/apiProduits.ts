@@ -65,6 +65,28 @@ export type FiltresProduits = { etiquettes: ValeurFiltreProduit[]; pays: ValeurF
 
 export const PRODUITS_PAR_PAGE = 24;
 
+/**
+ * Le serveur renvoie une adresse d'image relative (/fichiers/r2/...) quand son adresse publique n'est pas réglée
+ * (variable R2_PUBLIC_BASE_URL). Le navigateur la chercherait alors sur le domaine du site, où elle n'existe pas :
+ * on la rend absolue avec l'adresse de l'API, ce qui reste sans effet quand le serveur renvoie déjà une adresse complète.
+ */
+export function adresseImageAbsolue(url: string | null): string | null {
+  if (!url) return url;
+  return url.startsWith("/") && !url.startsWith("//") ? `${API_URL}${url}` : url;
+}
+
+function normaliserProduit(produit: ProduitPublic): ProduitPublic {
+  return {
+    ...produit,
+    logo_url: adresseImageAbsolue(produit.logo_url),
+    images: produit.images.map((image) => ({ ...image, url: adresseImageAbsolue(image.url) })),
+  };
+}
+
+function normaliserImageEnvoyee(image: ImageEnvoyee): ImageEnvoyee {
+  return { ...image, url: adresseImageAbsolue(image.url) };
+}
+
 export async function listerProduitsPublics(
   options: {
     q?: string;
@@ -86,7 +108,7 @@ export async function listerProduitsPublics(
   for (const p of options.pays ?? []) parametres.append("pays", p);
   parametres.set("decalage", String(options.decalage ?? 0));
   parametres.set("limite", String(options.limite ?? PRODUITS_PAR_PAGE));
-  return (await appelerApi(`/api/produits-publics?${parametres.toString()}`)) as ProduitPublic[];
+  return ((await appelerApi(`/api/produits-publics?${parametres.toString()}`)) as ProduitPublic[]).map(normaliserProduit);
 }
 
 export async function lireFiltresProduits(): Promise<FiltresProduits> {
@@ -95,19 +117,21 @@ export async function lireFiltresProduits(): Promise<FiltresProduits> {
 
 /** Lance une ErreurApi(404) si le produit n'existe pas ou a été retiré. */
 export async function obtenirProduitPublic(id: string): Promise<ProduitPublic> {
-  return (await appelerApi(`/api/produits-publics/${encodeURIComponent(id)}`)) as ProduitPublic;
+  return normaliserProduit((await appelerApi(`/api/produits-publics/${encodeURIComponent(id)}`)) as ProduitPublic);
 }
 
 export async function listerMesProduits(): Promise<ProduitPublic[]> {
-  return (await appelerApi("/api/produits-publics/mes-produits")) as ProduitPublic[];
+  return ((await appelerApi("/api/produits-publics/mes-produits")) as ProduitPublic[]).map(normaliserProduit);
 }
 
 export async function publierProduit(donnees: DonneesProduit): Promise<ProduitPublic> {
-  return (await appelerApi("/api/produits-publics", { method: "POST", body: JSON.stringify(donnees) })) as ProduitPublic;
+  return normaliserProduit((await appelerApi("/api/produits-publics", { method: "POST", body: JSON.stringify(donnees) })) as ProduitPublic);
 }
 
 export async function modifierProduit(id: string, donnees: DonneesProduit): Promise<ProduitPublic> {
-  return (await appelerApi(`/api/produits-publics/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(donnees) })) as ProduitPublic;
+  return normaliserProduit(
+    (await appelerApi(`/api/produits-publics/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(donnees) })) as ProduitPublic
+  );
 }
 
 export async function supprimerProduit(id: string): Promise<void> {
@@ -123,7 +147,15 @@ export async function retirerProduitParAdmin(id: string, motif: string): Promise
 
 /** Capture automatique du site : une image bureau et une image téléphone, rangées pour ce compte. */
 export async function capturerSiteProduit(url: string): Promise<ImageEnvoyee[]> {
-  return (await appelerApi("/api/produits-publics/capture", { method: "POST", body: JSON.stringify({ url }) })) as ImageEnvoyee[];
+  return ((await appelerApi("/api/produits-publics/capture", { method: "POST", body: JSON.stringify({ url }) })) as ImageEnvoyee[]).map(normaliserImageEnvoyee);
+}
+
+export type ApercuSite = { logo: ImageEnvoyee | null; image: ImageEnvoyee | null };
+
+/** Logo et image Open Graph du site, rangés pour ce compte. Chaque élément peut être null si le site n'en offre pas. */
+export async function apercuSiteProduit(url: string): Promise<ApercuSite> {
+  const apercu = (await appelerApi("/api/produits-publics/apercu-site", { method: "POST", body: JSON.stringify({ url }) })) as ApercuSite;
+  return { logo: apercu.logo ? normaliserImageEnvoyee(apercu.logo) : null, image: apercu.image ? normaliserImageEnvoyee(apercu.image) : null };
 }
 
 /** Envoie une image (ou le logo) du produit. Le Content-Type multipart est posé par le navigateur, jamais à la main. */
@@ -144,7 +176,7 @@ export async function envoyerImageProduit(fichier: File, logo = false): Promise<
     body: corps,
   });
   if (!reponse.ok) throw await construireErreurApi(reponse, chemin);
-  return (await reponse.json()) as ImageEnvoyee;
+  return normaliserImageEnvoyee((await reponse.json()) as ImageEnvoyee);
 }
 
 /** Nom de domaine affiché dans le cadre d'une capture : "https://www.monsite.com/page" donne "monsite.com". */

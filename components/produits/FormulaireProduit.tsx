@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import {
   LIMITES_PRODUIT,
   TYPES_PRODUIT,
+  apercuSiteProduit,
   lireFiltresProduits,
   modifierProduit,
   publierProduit,
@@ -14,7 +15,6 @@ import {
   type TypeProduit,
 } from "@/lib/apiProduits";
 import { messageErreur } from "@/lib/erreurs";
-import { useLocale } from "@/lib/i18n/useLocale";
 import { INFOS_TYPE_PRODUIT } from "@/lib/typesProduit";
 import { SelectPersonnalise } from "@/components/SelectPersonnalise";
 import { CarteProduit } from "@/components/produits/CarteProduit";
@@ -37,6 +37,19 @@ export function normaliserAdresse(saisie: string): string {
   }
 }
 
+// Attente après la dernière frappe avant de chercher le logo et l'image du site, pour ne pas chercher à chaque lettre.
+const DELAI_APERCU_MS = 900;
+type RechercheSite = "aucune" | "encours" | "logo_image" | "logo" | "image";
+
+// Évite de chercher pour une adresse encore en cours de frappe (« monsite.c » a un point mais pas de vrai domaine).
+function adresseComplete(url: string): boolean {
+  try {
+    return /\.[a-z]{2,}$/i.test(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+}
+
 // Formulaire de publication et de modification d'un produit (28/11/2026). L'aperçu montre la carte telle
 // qu'elle sera dans la liste. Les erreurs du serveur sont affichées en clair, jamais en JSON brut.
 export function FormulaireProduit({
@@ -48,7 +61,6 @@ export function FormulaireProduit({
   onTermine: (p: ProduitPublic) => void;
   onAnnuler: () => void;
 }) {
-  const locale = useLocale();
   const [nom, setNom] = useState(produit?.nom ?? "");
   const [accroche, setAccroche] = useState(produit?.accroche ?? "");
   const [type, setType] = useState<TypeProduit>(produit?.type_produit ?? "site");
@@ -61,6 +73,18 @@ export function FormulaireProduit({
   const [images, setImages] = useState<ImageEdition[]>((produit?.images ?? []).map((i) => ({ chemin: i.chemin, url: i.url, alt: i.alt })));
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [recherche, setRecherche] = useState<RechercheSite>("aucune");
+
+  // Logo et image de partage (Open Graph) du site, récupérés tout seuls quand l'adresse est saisie (29/11/2026).
+  // Le créateur garde la main : on ne remplace jamais un logo qu'il a choisi, et ce qui est ajouté peut être changé
+  // ou retiré comme n'importe quelle image. En modification, rien n'est cherché tant que l'adresse reste la même.
+  const logoCourant = useRef(logo);
+  logoCourant.current = logo;
+  const imagesCourantes = useRef(images);
+  imagesCourantes.current = images;
+  const dernierApercu = useRef<string | null>(produit?.url ? normaliserAdresse(produit.url) : null);
+  const logoAuto = useRef<string | null>(null);
+  const imageAuto = useRef<string | null>(null);
 
   // Suggestions : étiquettes déjà utilisées par les autres, pays de la liste commune et pays déjà utilisés.
   // Si le serveur ne répond pas, le formulaire reste utilisable : on écrit simplement sa valeur.
@@ -85,9 +109,43 @@ export function FormulaireProduit({
   }, [filtres]);
 
   const url = normaliserAdresse(adresse);
-  const lang = locale === "en" ? "en" : "fr";
   const L = LIMITES_PRODUIT;
   const raison = !nom.trim() || nom.trim().length < L.nomMin ? "nom" : accroche.trim().length < L.accrocheMin ? "accroche" : !url ? "adresse" : null;
+
+  useEffect(() => {
+    if (!url || url === dernierApercu.current || !adresseComplete(url)) return;
+    let actif = true;
+    const minuteur = setTimeout(async () => {
+      dernierApercu.current = url;
+      setRecherche("encours");
+      try {
+        const trouve = await apercuSiteProduit(url);
+        if (!actif) return;
+        let aLogo = false;
+        let aImage = false;
+        const logoActuel = logoCourant.current;
+        if (trouve.logo && (!logoActuel || logoActuel.chemin === logoAuto.current)) {
+          setLogo({ chemin: trouve.logo.chemin, url: trouve.logo.url });
+          logoAuto.current = trouve.logo.chemin;
+          aLogo = true;
+        }
+        const autres = imagesCourantes.current.filter((i) => i.chemin !== imageAuto.current);
+        if (trouve.image && autres.length < LIMITES_PRODUIT.imagesMax) {
+          setImages([{ chemin: trouve.image.chemin, url: trouve.image.url, alt: "" }, ...autres]);
+          imageAuto.current = trouve.image.chemin;
+          aImage = true;
+        }
+        setRecherche(aLogo && aImage ? "logo_image" : aLogo ? "logo" : aImage ? "image" : "aucune");
+      } catch {
+        // Le site n'a rien d'exploitable ou ne répond pas : le créateur envoie ses propres images.
+        if (actif) setRecherche("aucune");
+      }
+    }, DELAI_APERCU_MS);
+    return () => {
+      actif = false;
+      clearTimeout(minuteur);
+    };
+  }, [url]);
 
   const apercu = useMemo<ProduitPublic>(
     () => ({
@@ -142,13 +200,18 @@ export function FormulaireProduit({
           <input value={nom} maxLength={L.nomMax} onChange={(e) => setNom(e.target.value)} className={CLASSE_CHAMP} />
         </label>
         <label className={CLASSE_LIBELLE}>
-          Accroche (une phrase qui donne envie)
+          <span className="flex items-baseline justify-between gap-3">
+            <span>Accroche (une phrase qui donne envie)</span>
+            <span className={accroche.length >= L.accrocheMax ? "text-[var(--dj-erreur)]" : ""}>
+              {accroche.length}/{L.accrocheMax}
+            </span>
+          </span>
           <input value={accroche} maxLength={L.accrocheMax} onChange={(e) => setAccroche(e.target.value)} className={CLASSE_CHAMP} />
         </label>
         <div className={CLASSE_LIBELLE}>
           Type
           <SelectPersonnalise
-            options={TYPES_PRODUIT.map((t) => ({ id: t, label: INFOS_TYPE_PRODUIT[t][lang] }))}
+            options={TYPES_PRODUIT.map((t) => ({ id: t, label: INFOS_TYPE_PRODUIT[t].libelle }))}
             valeur={type}
             onChange={(v) => setType(v as TypeProduit)}
           />
@@ -157,6 +220,15 @@ export function FormulaireProduit({
           Adresse du produit
           <input value={adresse} inputMode="url" autoCapitalize="none" onChange={(e) => setAdresse(e.target.value)} placeholder="monsite.com" className={CLASSE_CHAMP} />
           {adresse.trim() && !url ? <span className="text-[var(--dj-erreur)]">Cette adresse n&apos;est pas valide.</span> : null}
+          {recherche === "encours" ? (
+            <span className="flex animate-dj-fade-in-rapide items-center gap-1.5">
+              <Loader2 size={12} aria-hidden className="animate-spin" />
+              Recherche du logo et de l&apos;image de ton site...
+            </span>
+          ) : null}
+          {recherche === "logo_image" ? <span className="animate-dj-fade-in-rapide">Logo et image récupérés depuis ton site. Tu peux les changer ou les retirer.</span> : null}
+          {recherche === "logo" ? <span className="animate-dj-fade-in-rapide">Logo récupéré depuis ton site. Tu peux le changer ou le retirer.</span> : null}
+          {recherche === "image" ? <span className="animate-dj-fade-in-rapide">Image récupérée depuis ton site. Tu peux la changer ou la retirer.</span> : null}
         </label>
         <label className={CLASSE_LIBELLE}>
           Description

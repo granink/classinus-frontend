@@ -31,7 +31,7 @@ Une nouvelle section où les gens publient leur produit (site, appli ou platefor
 - Adresses (`lib/routesProduits.ts`), menu (`lib/sectionsProduits.tsx`, `lib/groupesRail.ts`, `components/AppSidebar.tsx`), client d'API (`lib/apiProduits.ts`), types, codes d'erreur.
 - Les trois pages : `/produits` (liste rendue côté serveur), `/produits/[id]` (page publique serveur : métadonnées, JSON-LD, canonique, vraie 404, skeleton `loading.tsx`), `/produits/mes-produits` (jamais indexée).
 - Composants dans `components/produits/` : cartes, galerie, liste, signalement, `PageProduitPublique`, `BoutonSignalerProduit`, `MesProduits`, `FormulaireProduit` (+ `ChampImagesProduit`, `ChampLogoProduit`, `ChampEtiquettesProduit`, aperçu de la carte en direct).
-- Lectures serveur sans erreur : `lib/serveurProduits.ts` (rafraîchissement toutes les 5 minutes).
+- Lectures serveur sans erreur : `lib/serveurProduits.ts` (page produit lue à chaque visite, liste rafraîchie toutes les minutes).
 - Anglais : `lib/i18n/textesProduits.ts` fusionné dans `INDEX_EN`.
 - Google : produits et `/produits` dans `app/sitemap.ts` ; page `/decouvrir/produits` (liste des sections, bouton d'ouverture, FAQ) ; rubriques d'aide `produits` et `mes-produits` (`lib/aideSections.tsx`).
 - Documentation : `docs/chantiers/produits-publics/` (anglais et français) + index.
@@ -59,3 +59,8 @@ Une nouvelle section où les gens publient leur produit (site, appli ou platefor
 - Le visuel plaît-il (cartes, cadre de navigateur) ? Lui montrer une fois les pages en ligne sur staging.
 - Faut-il compter les clics sur « Visiter » ou des étoiles ? Non demandé, non fait.
 - Faut-il des catégories (en plus du type et des étiquettes) ? Non demandé, non fait.
+
+## 29/11/2026, suite (demande de Bourama)
+- Fait : textes en français seulement sur les pages serveur (plus de « Site web / Website »), traduits par le traducteur global ; compteur de caractères sur l'accroche (140) ; page produit lue à chaque visite ; adresses d'images relatives rendues absolues côté client ; logo et image Open Graph récupérés tout seuls à la saisie de l'adresse (route backend `apercu-site`), modifiables et retirables.
+- À faire côté serveur : poser `R2_PUBLIC_BASE_URL` (adresse publique du backend) sur Coolify staging. Sans elle, le backend renvoie des adresses d'images relatives ; le client les corrige, mais la variable reste le bon réglage.
+- Vérifié : tsc, build web, build natif (export statique), test i18n. Non vérifié : parcours complet dans un navigateur avec un vrai site.

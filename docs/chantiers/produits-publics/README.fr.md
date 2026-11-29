@@ -17,7 +17,7 @@ Les adresses ne sont écrites que dans `lib/routesProduits.ts`. Entrées du menu
 
 ## Règles à connaître
 
-- Les pages se rafraîchissent toutes les 5 minutes (`REVALIDATION_PRODUITS_SECONDES` dans `lib/serveurProduits.ts`) : un produit retiré disparaît du web dans ce délai. Si le serveur d'API ne répond pas, la liste est vide et la page d'un produit renvoie vers la liste (jamais une page vide, jamais une fausse 404).
+- La page d'un produit est lue à chaque visite (`revalidate = 0` dans `app/(app)/produits/[id]/page.tsx`) : une modification ou un retrait se voit tout de suite ; la liste se rafraîchit au plus toutes les minutes (`revalidate = 60`). Après un enregistrement ou une suppression dans Mes produits, `router.refresh()` vide la mémoire de navigation de Next.js. Si le serveur d'API ne répond pas, la liste est vide et la page d'un produit renvoie vers la liste (jamais une page vide, jamais une fausse 404).
 - Le lien vers le produit porte `rel="nofollow ugc noopener noreferrer"` : il ne peut pas servir au spam de référencement.
 - Le nom du créateur n'apparaît que s'il a un profil public (décidé par le serveur).
 - Limites (valeurs du serveur, `core/config_produits_publics.py`) : 20 produits par compte, 8 images par produit, 8 Mo par image, 5 étiquettes.
@@ -25,7 +25,7 @@ Les adresses ne sont écrites que dans `lib/routesProduits.ts`. Entrées du menu
 - Signalement : chaque page produit a un bouton Signaler (sans compte). Le retrait par un administrateur passe par la file des signalements existante (`/admin/signalements`).
 - Plan du site : `/produits` et chaque produit, rafraîchis toutes les heures (`app/sitemap.ts`).
 - Appli native : `/produits/[id]` utilise le même paramètre statique `placeholder` que `/bibliotheque/[id]` (export statique).
-- Anglais : `lib/i18n/textesProduits.ts` pour les écrans ; les pages serveur écrivent les deux langues dans le texte.
+- Anglais : `lib/i18n/textesProduits.ts` pour les écrans ; les pages serveur écrivent le français seulement : le traducteur global (`components/InternationalisationGlobale.tsx`) affiche l'anglais selon la langue choisie par la personne, comme dans le reste de l'appli. Les types de produit n'ont qu'un libellé (`lib/typesProduit.ts`), leur anglais est dans `textesProduits.ts`.
 - Skeletons à garder synchronisés : `SkeletonProduits.tsx` (grille de cartes et lignes de « Mes produits »), `app/(app)/produits/[id]/loading.tsx`.
 
 ## Étiquettes, pays et filtres (29/11/2026)

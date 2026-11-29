@@ -7,9 +7,6 @@ import { listerProduitsPublics, obtenirProduitPublic, type ProduitPublic } from 
 
 export const URL_BASE_SITE = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
-/** Délai de rafraîchissement des pages produits : un produit retiré disparaît au plus tard après ce délai. */
-export const REVALIDATION_PRODUITS_SECONDES = 300;
-
 export async function lireListeProduitsServeur(limite?: number): Promise<ProduitPublic[]> {
   try {
     return await listerProduitsPublics({ limite });

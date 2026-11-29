@@ -5,13 +5,14 @@ import { DonneesStructurees } from "@/components/DonneesStructurees";
 import { ListeProduits } from "@/components/produits/ListeProduits";
 import { groupeProduits } from "@/lib/sectionsProduits";
 import { adresseProduit } from "@/lib/routesProduits";
-import { URL_BASE_SITE, REVALIDATION_PRODUITS_SECONDES, lireListeProduitsServeur } from "@/lib/serveurProduits";
+import { URL_BASE_SITE, lireListeProduitsServeur } from "@/lib/serveurProduits";
 
 // 28/11/2026, demande de Bourama : liste publique des produits (sites, applis, plateformes) publiés par les
 // comptes. La première page de la liste est lue par le serveur et envoyée dans le HTML : un moteur de
 // recherche ou une IA y voit chaque nom, accroche et image sans exécuter de JavaScript. Si le serveur d'API
 // ne répond pas, la liste est vide et la page reste utilisable (jamais une erreur).
-export const revalidate = REVALIDATION_PRODUITS_SECONDES;
+// Liste rafraîchie au plus tard après une minute (29/11/2026). Next.js exige ici une valeur écrite en toutes lettres.
+export const revalidate = 60;
 
 const TITRE = "Produits publiés par la communauté | Classinus";
 const DESCRIPTION =

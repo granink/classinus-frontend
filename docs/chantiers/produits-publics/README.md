@@ -17,7 +17,7 @@ Addresses live only in `lib/routesProduits.ts`. Menu entries in `lib/sectionsPro
 
 ## Rules worth knowing
 
-- Pages are refreshed every 5 minutes (`REVALIDATION_PRODUITS_SECONDES` in `lib/serveurProduits.ts`): a removed product disappears from the web within that delay. If the API server is down, the list is empty and a product page redirects to the list (never a blank page, never a false 404).
+- A product page is read on every visit (`revalidate = 0` in `app/(app)/produits/[id]/page.tsx`), so an edit or a removal shows at once; the list is refreshed at most every minute (`revalidate = 60`). After saving or deleting in My products, `router.refresh()` clears Next.js's navigation cache. If the API server is down, the list is empty and a product page redirects to the list (never a blank page, never a false 404).
 - The link to the product carries `rel="nofollow ugc noopener noreferrer"`, so it cannot be used for referencing spam.
 - The creator name is shown only when the creator has a public profile (decided by the server).
 - Limits (server values, `core/config_produits_publics.py`): 20 products per account, 8 images per product, 8 MB per image, 5 tags.
@@ -25,7 +25,7 @@ Addresses live only in `lib/routesProduits.ts`. Menu entries in `lib/sectionsPro
 - Report: every product page has a Report button (no account needed). Removal by an administrator goes through the existing reports queue (`/admin/signalements`).
 - Sitemap: `/produits` and every product, refreshed hourly (`app/sitemap.ts`).
 - Native app: `/produits/[id]` uses the same `placeholder` static parameter as `/bibliotheque/[id]` (static export).
-- English: `lib/i18n/textesProduits.ts` for the screens; server pages write both languages in the text.
+- English: `lib/i18n/textesProduits.ts` for the screens; server pages write French only: the global translator (`components/InternationalisationGlobale.tsx`) shows English according to the language the person chose, like the rest of the app. Product types have one label (`lib/typesProduit.ts`) and their English is in `textesProduits.ts`.
 - Skeletons to keep in sync: `SkeletonProduits.tsx` (card grid and "My products" rows), `app/(app)/produits/[id]/loading.tsx`.
 
 ## Tags, countries and filters (29/11/2026)

@@ -1,8 +1,8 @@
 // Traductions anglaises de la section Produits (28/11/2026, demande de Bourama) : publier un site, une appli
 // ou une plateforme, liste publique, page d'un produit, Mes produits. Même principe que la table EN de
 // lib/i18n/interface.ts : la clé est le texte français exact affiché à l'écran, la valeur sa version anglaise.
-// Fusionnée dans INDEX_EN (voir interface.ts). Les pages rendues côté serveur (page d'un produit, Découvrir)
-// écrivent déjà les deux langues dans le texte et n'en dépendent pas.
+// Fusionnée dans INDEX_EN (voir interface.ts). Les pages rendues côté serveur (page d'un produit, carte)
+// écrivent leurs textes en français seulement : le traducteur global les passe en anglais selon la langue choisie.
 export const EN_PRODUITS: Record<string, string> = {
   // Menu
   "Produits": "Products",
@@ -19,6 +19,22 @@ export const EN_PRODUITS: Record<string, string> = {
   "Essaie un autre mot ou un autre type.": "Try another word or another type.",
   "Sois le premier à présenter ton site, ton appli ou ta plateforme.": "Be the first to present your website, app or platform.",
   "Voir plus de produits": "See more products",
+  // Page d'un produit, types et galerie (29/11/2026) : un seul texte français, plus de double langue à l'écran
+  "Visiter": "Visit",
+  "Adresse": "Address",
+  "Créateur": "Creator",
+  "Publié le": "Published",
+  "Autres produits": "More products",
+  "Site web": "Website",
+  "Application": "App",
+  "Plateforme": "Platform",
+  "Images du produit": "Product images",
+  "Tous": "All",
+  // Logo et image récupérés depuis le site (29/11/2026)
+  "Recherche du logo et de l'image de ton site...": "Looking for your site's logo and image...",
+  "Logo et image récupérés depuis ton site. Tu peux les changer ou les retirer.": "Logo and image taken from your site. You can change or remove them.",
+  "Logo récupéré depuis ton site. Tu peux le changer ou le retirer.": "Logo taken from your site. You can change or remove it.",
+  "Image récupérée depuis ton site. Tu peux la changer ou la retirer.": "Image taken from your site. You can change or remove it.",
   // Étiquettes, pays et filtres (29/11/2026)
   "Écris une étiquette ou choisis-en une": "Write a tag or pick one",
   "Appuie sur Entrée pour enregistrer l'étiquette.": "Press Enter to save the tag.",
@@ -95,5 +111,5 @@ export const EN_PRODUITS: Record<string, string> = {
   "Parcours les sites, applis et plateformes publiés par la communauté. Cherche un nom, filtre par type, puis ouvre une page pour voir les images et visiter le produit.": "Browse the websites, apps and platforms published by the community. Search for a name, filter by type, then open a page to see the images and visit the product.",
   "La liste est publique : tu peux la parcourir sans compte. Chaque produit a sa propre page, avec une galerie d'images, une description et un lien pour le visiter. Tu peux signaler un produit qui pose problème avec le bouton Signaler de sa page.": "The list is public: you can browse it without an account. Each product has its own page, with an image gallery, a description and a link to visit it. You can report a product that causes a problem with the Report button on its page.",
   "Publie ton site, ton appli ou ta plateforme, modifie-le ou supprime-le. Il est visible tout de suite par tout le monde.": "Publish your website, app or platform, edit it or delete it. It is visible to everyone right away.",
-  "Ajoute un nom, une accroche, une description, l'adresse du produit, des étiquettes, un logo et jusqu'à 8 images : les tiennes ou une capture automatique de ton site. Tu peux publier jusqu'à 20 produits. Supprimer un produit retire aussitôt sa page publique.": "Add a name, a tagline, a description, the product address, tags, a logo and up to 8 images: your own or an automatic capture of your website. You can publish up to 20 products. Deleting a product removes its public page right away.",
+  "Ajoute un nom, une accroche, une description, l'adresse du produit, des étiquettes, un logo et jusqu'à 8 images : les tiennes, une capture automatique de ton site, ou le logo et l'image de ton site récupérés tout seuls. Tu peux publier jusqu'à 20 produits. Supprimer un produit retire aussitôt sa page publique.": "Add a name, a tagline, a description, the product address, tags, a logo and up to 8 images: your own, an automatic capture of your website, or the logo and image of your site taken automatically. You can publish up to 20 products. Deleting a product removes its public page right away.",
 };
