@@ -10,7 +10,7 @@ Request of 27 November 2026. Like Claude, ChatGPT and Gemini, a file opened from
 - Clicking another file replaces the one already open. There are no tabs.
 - On a computer (window at least 1024 px wide): the pane sits to the right of the chat. Dragging the bar between them widens or narrows it (arrow keys also work, a double click restores the default width). The chosen width is remembered. The chat never goes below 340 px, the pane never below 360 px.
 - The pane opens below the reserved top line of the chat page (see [Reserved top line of the full screen chat](./LIGNE_CHAT_PLEIN_ECRAN.md)), so it never covers the notification bell or the timers: they stay visible and are no longer hidden while the reader is open (28 November 2026).
-- The full screen button turns the pane into a layer over the whole window. Escape leaves full screen.
+- The button with a left arrow (like the docked chat's) stretches the same column to the left over all the available space, sliding, and on the chat page the chat fades out: nothing is remounted, the file does not reload. The same button with a right arrow brings the reader back to its width. Escape does the same. The resizing bar is removed while stretched. When the reader takes the page's place (docked chat), full screen stays a layer over the window.
 - On a phone, or in a window narrower than 1024 px: the reader opens full screen with an arrow back to the conversation. The phone back button closes it.
 - Images: thumbnails stay in the chat, the one being viewed is outlined in gold. In the pane, the arrows and a row of thumbnails switch between the images of the same row or gallery. Swiping works on a phone.
 - The pane closes when the conversation changes.
@@ -43,7 +43,7 @@ Request of 28 November 2026. On the app pages, the chat is docked to the right o
 ## Where the code lives
 
 - `lib/lecteurLateral.ts`: the single source of truth (what is open, the remembered width, the two-column breakpoint). Anything that wants to open a file calls `ouvrirDansLecteur()`. It returns `false` when no pane is mounted, and the caller then keeps its old behaviour.
-- `components/chat/VoletLecteur.tsx`: the reader itself (header, actions menu, resizing bar, full screen, phone layer). Two places: to the right of the chat, mounted by `ChatSection.tsx` (the chat page), or in place of the page (`emplacement="page"`), mounted by `LecteurPage.tsx`.
+- `components/chat/VoletLecteur.tsx`: the reader itself (header, actions menu, resizing bar, stretch to the left, full screen when it takes the page's place, phone layer). Two places: to the right of the chat, mounted by `ChatSection.tsx` (the chat page), or in place of the page (`emplacement="page"`), mounted by `LecteurPage.tsx`.
 - `components/chat/LecteurPage.tsx`: mounts the reader on the app pages, inside the page column (`AppShell.tsx`). It measures that column, only declares itself available when it is at least 480 px wide, and closes the reader when the page changes (or the conversation, except for a library file).
 - `components/useFichierBibliothequeDansLecteur.tsx`: called by `VisionneuseBibliotheque.tsx`, it sends the library file to the reader when it is available. Every library screen (personal, public, folders) goes through that window, so none of them changed.
 - `components/chat/ContenuFichierApercu.tsx`: chooses the preview for a file type. Shared by the pane and by the window of cited sources (`VisionneurPositionGlobal.tsx`).
