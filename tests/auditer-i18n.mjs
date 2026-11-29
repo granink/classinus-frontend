@@ -74,22 +74,28 @@ function sousContenuProtege(node) {
   return false;
 }
 
-const contenuDictionnaire = readFileSync("lib/i18n/interface.ts", "utf8");
-const sourceDictionnaire = ts.createSourceFile("lib/i18n/interface.ts", contenuDictionnaire, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
 const cles = new Set();
-function trouverDictionnaire(node) {
-  if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.name.text === "EN" && node.initializer && ts.isObjectLiteralExpression(node.initializer)) {
-    for (const propriete of node.initializer.properties) {
-      if (!ts.isPropertyAssignment(propriete) || !ts.isStringLiteral(propriete.initializer)) continue;
-      const cle = ts.isStringLiteral(propriete.name) || ts.isNoSubstitutionTemplateLiteral(propriete.name)
-        ? propriete.name.text
-        : ts.isIdentifier(propriete.name) ? propriete.name.text : null;
-      if (cle !== null) cles.add(normaliser(cle));
+function ajouterClesDictionnaire(chemin, nomVariable) {
+  const contenu = readFileSync(chemin, "utf8");
+  const source = ts.createSourceFile(chemin, contenu, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  function trouverDictionnaire(node) {
+    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.name.text === nomVariable && node.initializer && ts.isObjectLiteralExpression(node.initializer)) {
+      for (const propriete of node.initializer.properties) {
+        if (!ts.isPropertyAssignment(propriete) || !ts.isStringLiteral(propriete.initializer)) continue;
+        const cle = ts.isStringLiteral(propriete.name) || ts.isNoSubstitutionTemplateLiteral(propriete.name)
+          ? propriete.name.text
+          : ts.isIdentifier(propriete.name) ? propriete.name.text : null;
+        if (cle !== null) cles.add(normaliser(cle));
+      }
     }
+    ts.forEachChild(node, trouverDictionnaire);
   }
-  ts.forEachChild(node, trouverDictionnaire);
+  trouverDictionnaire(source);
 }
-trouverDictionnaire(sourceDictionnaire);
+
+// Les traductions sont réparties par domaine pour éviter un dictionnaire monolithique.
+ajouterClesDictionnaire("lib/i18n/interface.ts", "EN");
+ajouterClesDictionnaire("lib/i18n/textesProduits.ts", "EN_PRODUITS");
 
 const textes = new Map();
 function ajouter(texte, fichier, source) {

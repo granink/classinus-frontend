@@ -279,6 +279,23 @@ const TOUTES_LES_RUBRIQUES: RubriqueAide[] = [
     lienDecouvrir: ROUTES_DECOUVRIR.personnaliser.skillsPublics,
   },
   {
+    // Ajoutée le 28/11/2026 (section Produits).
+    id: "produits",
+    titre: "Produits",
+    texteCourt: "Parcours les sites, applis et plateformes publiés par la communauté. Cherche un nom, filtre par type, puis ouvre une page pour voir les images et visiter le produit.",
+    texteComplet:
+      "La liste est publique : tu peux la parcourir sans compte. Chaque produit a sa propre page, avec une galerie d'images, une description et un lien pour le visiter. Tu peux signaler un produit qui pose problème avec le bouton Signaler de sa page.",
+    lienDecouvrir: ROUTES_DECOUVRIR.produits,
+  },
+  {
+    id: "mes-produits",
+    titre: "Produits",
+    texteCourt: "Publie ton site, ton appli ou ta plateforme, modifie-le ou supprime-le. Il est visible tout de suite par tout le monde.",
+    texteComplet:
+      "Ajoute un nom, une accroche, une description, l'adresse du produit, des étiquettes, un logo et jusqu'à 8 images : les tiennes, une capture automatique de ton site, ou le logo et l'image de ton site récupérés tout seuls. Tu peux publier jusqu'à 20 produits. Supprimer un produit retire aussitôt sa page publique.",
+    lienDecouvrir: ROUTES_DECOUVRIR.produits,
+  },
+  {
     id: "connecter-claude",
     titre: "Utiliser Classinus dans Claude",
     texteCourt:
@@ -298,9 +315,9 @@ const TOUTES_LES_RUBRIQUES: RubriqueAide[] = [
   {
     id: "memoire",
     titre: "Mémoire",
-    texteCourt: "Consulte les informations que Classinus retient au fil des échanges, classées en quatre catégories. Tu peux supprimer une catégorie ou vider la mémoire depuis les commandes prévues.",
+    texteCourt: "Consulte les informations que Classinus retient au fil des échanges, rangées en fichiers par rubrique : Vous, Sujets, Domaines et Projets. Tu peux modifier ou supprimer un fichier, ou vider la mémoire depuis les commandes prévues.",
     texteComplet:
-      "Ce que Classinus retient de toi pour personnaliser vos échanges, classé en quatre catégories : identité, scolarité, apprentissage et préférences. Ça se construit tout seul au fil de tes conversations. Tu peux tout consulter ici et oublier une catégorie. Les Paramètres te permettent aussi d'oublier une catégorie ou de tout effacer d'un coup.",
+      "Ce que Classinus retient de toi pour personnaliser vos échanges, rangé en fichiers, par rubrique : Vous (ton profil et tes préférences), Sujets, Domaines et Projets. Chaque fichier a un résumé et une liste de lignes courtes. Ça se construit tout seul au fil de tes conversations. Tu peux ouvrir un fichier pour le lire, corriger ses lignes une par une, ou le supprimer. Les Paramètres te permettent aussi de tout effacer d'un coup.",
     lienDecouvrir: ROUTES_DECOUVRIR.personnaliser.memoire,
   },
 ];

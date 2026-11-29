@@ -2715,12 +2715,14 @@ export async function retirerFichierDuDossier(dossierId: string, fichierId: stri
 // copyright), 22/08, chantier "rendre la bibliothèque plus sérieuse"
 // (guide Notion "Guide pour droit d'auteur").
 
-export type TypeSignalement = "bibliotheque_publique";
+// "produit_public" : signalement des pages de produits publics.
+export type TypeSignalement = "bibliotheque_publique" | "produit_public";
 
 export type Signalement = {
   id: string;
   type_signalement: TypeSignalement;
   bibliotheque_publique_id: string | null;
+  produit_public_id?: string | null;
   lien_document: string;
   motif: string;
   plaignant_nom: string;
@@ -2737,6 +2739,7 @@ export type Signalement = {
 export type NouveauSignalement = {
   type_signalement: TypeSignalement;
   bibliotheque_publique_id?: string;
+  produit_public_id?: string;
   lien_document: string;
   motif: string;
   plaignant_nom: string;

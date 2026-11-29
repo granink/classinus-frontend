@@ -1,5 +1,6 @@
 import type { Locale } from "./locale";
 import { EN_POSITIONNEMENT_DECOUVRIR } from "@/lib/i18n/positionnementDecouvrir";
+import { EN_PRODUITS } from "@/lib/i18n/textesProduits";
 
 /**
  * Dictionnaire de l'interface Classinus.
@@ -795,7 +796,7 @@ const EN: Record<string, string> = {
   "À quoi sert la mémoire de Classinus ?": "What is Classinus memory for?",
   "La mémoire regroupe certaines informations retenues au fil des conversations afin de mieux adapter les échanges, notamment sur ton parcours, ta façon de travailler et tes préférences.": "Memory keeps selected information from conversations to better tailor interactions, especially to your background, way of working, and preferences.",
   "Puis-je consulter ou supprimer les informations de la mémoire ?": "Can I view or delete information in memory?",
-  "Oui. Depuis la page Mémoire ou les paramètres prévus à cet effet, tu peux consulter les informations enregistrées, effacer une catégorie ou vider la mémoire. Lis les éléments affichés avant de confirmer une suppression.": "Yes. From the Memory page or the relevant settings, you can review saved information, clear a category, or clear memory. Review the displayed items before confirming deletion.",
+  "Oui. Depuis la page Mémoire ou les paramètres prévus à cet effet, tu peux consulter les informations enregistrées, modifier ou supprimer un fichier ou vider la mémoire. Lis les éléments affichés avant de confirmer une suppression.": "Yes. From the Memory page or the relevant settings, you can review saved information, edit or delete a file, or clear memory. Review the displayed items before confirming deletion.",
   "Que fait le contrôle de session ?": "What does session control do?",
   "Pendant la durée que tu choisis, le contrôle de session active Ne pas déranger et limite les sonneries et notifications. Pour l'utiliser, tu dois d'abord autoriser l'accès nécessaire dans les réglages système du téléphone.": "For the duration you choose, session control enables Do Not Disturb and limits calls and notifications. You must first grant the required permission in your phone's system settings.",
   "Le contrôle de session bloque-t-il les applications distrayantes ?": "Does session control block distracting apps?",
@@ -1470,11 +1471,11 @@ const EN: Record<string, string> = {
   "Classinus réunit dans un même espace un assistant d'étude, une bibliothèque de documents et des outils pour apprendre, réviser et programmer. Explore les guides ci-dessous pour comprendre à quoi sert chaque fonction, comment l'utiliser et sur quels appareils elle est disponible.": "Classinus brings together a study assistant, a document library, and tools for learning, revision, and programming. Explore the guides below to learn what each feature does, how to use it, and which devices support it.",
   "Explorer les fonctionnalités": "Explore features",
   "Découvrir Classinus : outils d'étude, IA et programmation": "Discover Classinus: study tools, AI, and programming",
-  "La mémoire aide Classinus à tenir compte de certains éléments déjà évoqués dans vos conversations, plutôt que de repartir de zéro à chaque échange. Les informations sont organisées en quatre catégories : identité, scolarité, apprentissage et préférences.": "Memory helps Classinus take previously discussed details into account instead of starting from scratch in every conversation. Information is organized into four categories: identity, education, learning, and preferences.",
-  "Tu peux parcourir les catégories pour voir les informations conservées, notamment les éléments liés à ton parcours, à tes projets et à tes préférences de travail. Prends le temps de les vérifier si elles ne correspondent plus à ta situation.": "Browse the categories to review saved information, including details about your background, your projects, and work preferences. Check these details if they no longer reflect your situation.",
-  "Depuis la page Mémoire ou les paramètres prévus à cet effet, tu peux supprimer une catégorie ou vider l'ensemble de la mémoire. Une confirmation supplémentaire est demandée avant l'effacement.": "From the Memory page or the relevant settings, you can delete a category or clear all memory. You will be asked to confirm before the information is erased.",
+  "La mémoire aide Classinus à tenir compte de certains éléments déjà évoqués dans vos conversations, plutôt que de repartir de zéro à chaque échange. Les informations sont rangées en fichiers, par rubrique : Vous, Sujets, Domaines et Projets.": "Memory helps Classinus take previously discussed details into account instead of starting from scratch in every conversation. Information is organized into files by section: You, Topics, Areas and Projects.",
+  "Tu peux ouvrir chaque fichier pour voir son résumé et les informations conservées, notamment les éléments liés à ton parcours, à tes projets et à tes préférences de travail. Tu peux corriger les lignes une par une si elles ne correspondent plus à ta situation.": "Open each file to see its summary and the saved information, including details about your background, your projects, and work preferences. You can correct the lines one by one if they no longer reflect your situation.",
+  "Depuis la page Mémoire ou les paramètres prévus à cet effet, tu peux supprimer un fichier ou vider l'ensemble de la mémoire. Une confirmation supplémentaire est demandée avant l'effacement.": "From the Memory page or the relevant settings, you can delete a file or clear all memory. You will be asked to confirm before the information is erased.",
   "Mémoire Classinus : consulter et gérer les informations retenues": "Classinus memory: review and manage saved information",
-  "Consulte les informations que Classinus retient au fil des conversations, réparties en catégories, puis supprime celles que tu ne souhaites plus conserver selon les options disponibles.": "Review information Classinus remembers across conversations, organized into categories, and delete anything you no longer want to keep using the available options.",
+  "Consulte les informations que Classinus retient au fil des conversations, rangées en fichiers par rubrique, puis modifie ou supprime celles que tu ne souhaites plus conserver selon les options disponibles.": "Review information Classinus remembers across conversations, organized into files by section, and edit or delete anything you no longer want to keep using the available options.",
   "Une skill est un ensemble de consignes personnelles qui aide Classinus à répondre d'une manière adaptée à ton travail. Tu peux, par exemple, demander des explications progressives, des exemples avant une définition formelle ou une correction qui commence par des indices.": "A skill is a set of personal instructions that helps Classinus respond in a way that suits your work. For example, you can request step-by-step explanations, examples before a formal definition, or hints before a correction.",
   "Créer et faire évoluer une skill": "Create and refine a skill",
   "Tu peux créer une skill ou modifier une consigne existante, avec l'aide de l'IA si tu le souhaites. Ajuste-la lorsque tes besoins changent et désactive-la lorsqu'elle n'est pas utile. Les skills personnelles complètent les consignes de ton enseignant ; elles ne les remplacent pas.": "You can create a skill or edit an existing instruction, with AI assistance if you choose. Adapt it as your needs change and disable it when you no longer need it. Personal skills complement your teacher's instructions; they do not replace them.",
@@ -1858,6 +1859,23 @@ const EN: Record<string, string> = {
   "Un élément par ligne.": "One item per line.",
   "Rien de retenu pour l'instant. Ta mémoire se construit toute seule au fil de tes conversations.": "Nothing has been saved yet. Your memory builds automatically as you chat.",
   "Modifications enregistrées.": "Changes saved.",
+  "Vous": "You",
+  "Sujets": "Topics",
+  "Domaines": "Areas",
+  "Projets": "Projects",
+  "Mis à jour le": "Updated on",
+  "Dernière mise à jour": "Last updated",
+  "Résumé": "Summary",
+  "Oublier": "Forget",
+  "Supprimer": "Delete",
+  "Suppression…": "Deleting…",
+  "Enregistrer": "Save",
+  "Enregistrement…": "Saving…",
+  "Ajouter une ligne": "Add a line",
+  "Retirer la ligne": "Remove the line",
+  "Ligne": "Line",
+  "Garde au moins une ligne, ou supprime le fichier.": "Keep at least one line, or delete the file.",
+  "Ce que Classinus retient de toi pour personnaliser vos échanges, rangé en fichiers, par rubrique : Vous (ton profil et tes préférences), Sujets, Domaines et Projets. Chaque fichier a un résumé et une liste de lignes courtes. Ça se construit tout seul au fil de tes conversations. Tu peux ouvrir un fichier pour le lire, corriger ses lignes une par une, ou le supprimer. Les Paramètres te permettent aussi de tout effacer d'un coup.": "What Classinus remembers about you to personalize your conversations, kept in files by section: You (your profile and preferences), Topics, Areas and Projects. Each file has a summary and a list of short lines. It builds itself as you chat. You can open a file to read it, correct its lines one by one, or delete it. Settings also let you erase everything at once.",
   "Crée un compte pour que Classinus se souvienne de toi.": "Create an account so Classinus can remember you.",
   "Déplier": "Expand",
   "Éditer": "Edit",
@@ -1902,7 +1920,7 @@ const EN: Record<string, string> = {
   "Télécharger une copie de toutes tes données Classinus ?": "Download a copy of all your Classinus data?",
   "Se déconnecter de Classinus ?": "Sign out of Classinus?",
   "Effacer toute ta mémoire ? Classinus oubliera tout ce qu'il a retenu de toi.": "Clear all your memory? Classinus will forget everything it has remembered about you.",
-  "Ton identité, ta scolarité, ce que tu apprends et tes préférences seront effacés.": "Your identity, education, learning details, and preferences will be erased.",
+  "Tous les fichiers de ta mémoire seront effacés.": "All the files in your memory will be erased.",
   "Mémoire effacée.": "Memory cleared.",
   "Supprimer définitivement ton compte Classinus ?": "Permanently delete your Classinus account?",
   "Crée un compte pour gérer ton profil et tes préférences.": "Create an account to manage your profile and preferences.",
@@ -2127,7 +2145,7 @@ const EN: Record<string, string> = {
   "Parcours les skills que d'autres élèves ont publiées. Consulte leur contenu avant de les activer : Classinus ajoute alors une copie à tes skills personnelles, que tu peux ensuite adapter.": "Browse skills published by other students. Review a skill before enabling it; Classinus adds a copy to your personal skills, which you can then adapt.",
   "Connecte ton compte Classinus à Claude pour que Claude puisse utiliser ce que tu as dans Classinus (ta mémoire, tes skills, ta bibliothèque) directement dans vos conversations. Ça se fait une seule fois.": "Connect your Classinus account to Claude so Claude can use your Classinus memory, skills, and library directly in your conversations. You only need to connect once.",
   "Ajoute le plugin Classinus à Thonny pour demander de l'aide sur ton code Python dans un panneau à côté de ton éditeur. L'installation se fait une seule fois.": "Add the Classinus plugin to Thonny to get help with your Python code in a panel beside the editor. Install it only once.",
-  "Consulte les informations que Classinus retient au fil des échanges, classées en quatre catégories. Tu peux supprimer une catégorie ou vider la mémoire depuis les commandes prévues.": "Review information Classinus remembers across conversations, organized into four categories. You can delete a category or clear memory using the available controls.",
+  "Consulte les informations que Classinus retient au fil des échanges, rangées en fichiers par rubrique : Vous, Sujets, Domaines et Projets. Tu peux modifier ou supprimer un fichier, ou vider la mémoire depuis les commandes prévues.": "Review information Classinus remembers across conversations, organized into files by section: You, Topics, Areas and Projects. You can edit or delete a file, or clear memory using the available controls.",
   "Cet élément est masqué par une fenêtre, un menu ou une popup ouverte : un clic tomberait dessus, pas sur lui. Ferme d'abord ce qui le recouvre (bouton fermer, annuler ou retour visible dans ta liste), puis réessaie.": "This item is covered by an open window, menu, or popup: a click would hit that overlay instead. Close what is covering it (using a visible close, cancel, or back button), then try again.",
   "Cet élément est affiché mais désactivé : il ne répond pas au clic pour le moment. Regarde ce qui le débloque (un champ à remplir, une étape à finir, une option à choisir) avant de réessayer.": "This item is visible but disabled, so it cannot be clicked right now. Check what would enable it (a field to fill, a step to complete, or an option to choose), then try again.",
   "L'élément a disparu juste avant le clic.": "The item disappeared just before the click.",
@@ -2941,7 +2959,7 @@ function normaliser(texte: string): string {
 const INDEX_EN_EXACT = new Map(
   Object.entries(EN).map(([fr, en]) => [normaliserCasse(fr), en])
 );
-const INDEX_EN = new Map(Object.entries({ ...EN, ...EN_POSITIONNEMENT_DECOUVRIR }).map(([fr, en]) => [normaliser(fr), en]));
+const INDEX_EN = new Map(Object.entries({ ...EN, ...EN_POSITIONNEMENT_DECOUVRIR, ...EN_PRODUITS }).map(([fr, en]) => [normaliser(fr), en]));
 
 export function traduireTexteInterface(texte: string, locale: Locale): string {
   if (locale !== "en") return texte;

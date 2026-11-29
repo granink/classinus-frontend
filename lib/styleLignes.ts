@@ -21,5 +21,9 @@ export const LIGNE_TRAIT_ICONE_16 =
 export const LIGNE_TRAIT_ICONE_28 =
   "relative after:absolute after:bottom-0 after:left-[52px] after:right-0 after:h-px after:bg-dj-bordure last:after:hidden";
 
+/** Ligne avec un logo de 40 px et un espace de 12 px avant le texte (liste des produits publics). */
+export const LIGNE_TRAIT_LOGO_40 =
+  "relative after:absolute after:bottom-0 after:left-[68px] after:right-0 after:h-px after:bg-dj-bordure last:after:hidden";
+
 /** Épaisseur du trait des icônes des sections et sous-sections (2 par défaut dans lucide). */
 export const TRAIT_ICONE_SECTION = 2.5;

@@ -20,8 +20,10 @@ function charger(chemin, dependances = {}) {
 
 // interface.ts fusionne la table du repositionnement : le test charge les deux fichiers.
 const positionnement = charger("lib/i18n/positionnementDecouvrir.ts");
+const produits = charger("lib/i18n/textesProduits.ts");
 const module = charger("lib/i18n/interface.ts", {
   "@/lib/i18n/positionnementDecouvrir": positionnement.exports,
+  "@/lib/i18n/textesProduits": produits.exports,
 });
 
 const { traduireTexteInterface } = module.exports;
@@ -36,6 +38,8 @@ assert.equal(traduireTexteInterface("Installer Classinus sur Android", "en"), "I
 assert.equal(traduireTexteInterface("Accéder à l'application Classinus", "en"), "Open the Classinus app");
 assert.equal(traduireTexteInterface("« Windows a protégé votre ordinateur »", "en"), "“Windows protected your PC”");
 assert.equal(traduireTexteInterface("Bibliothèque", "fr"), "Bibliothèque");
+assert.equal(traduireTexteInterface("Tous les produits", "en"), "All products");
+assert.equal(traduireTexteInterface("Publier mon produit", "en"), "Publish my product");
 
 // Textes du repositionnement (plateforme d'accès aux grands modèles d'IA).
 assert.equal(traduireTexteInterface("Outils facultatifs", "en"), "Optional tools");
