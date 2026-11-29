@@ -72,7 +72,7 @@ export default function PageDecouvrirProduits() {
       <section className="mt-8">
         <h2 className="font-display text-lg font-semibold text-dj-texte">Publier en quelques minutes</h2>
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-dj-texte-muet">
-          <li>Ouvre Produits, puis Mes produits, et choisis Publier un produit.</li>
+          <li>Ouvre Perso, puis Produits, et choisis Publier un produit.</li>
           <li>Donne un nom, une accroche, un type (site, application ou plateforme) et l&apos;adresse de ton produit.</li>
           <li>Ajoute des images : les tiennes, ou une capture automatique de ton site.</li>
           <li>Vérifie l&apos;aperçu de la carte, puis publie.</li>
