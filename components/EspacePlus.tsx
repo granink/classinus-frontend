@@ -8,6 +8,7 @@ import { CommentairesAgent } from "@/components/CommentairesAgent";
 import { useOuvrirCatalogue } from "@/lib/contexteCatalogue";
 import { LIGNE_TRAIT_ICONE_18, TRAIT_ICONE_SECTION } from "@/lib/styleLignes";
 import { ROUTES_APP } from "@/lib/routesApp";
+import { MASQUAGE } from "@/lib/sectionsMasquees";
 import {
   CELLULE_ICONE_TACTILE,
   ECART_ELEMENTS_TIROIR,
@@ -65,7 +66,7 @@ export const SECTIONS_BASE: { icone: LucideIcon; titre: string; sousTitre?: stri
   { icone: Home, titre: "Tableau de bord", sousTitre: "Mon espace", href: ROUTES_APP.tableauDeBord },
   { icone: Plug, titre: "Connecter Claude", sousTitre: "Utiliser Classinus dans Claude", href: "/connecter-claude" },
   { icone: Code2, titre: "Connecter Thonny", sousTitre: "Utiliser Classinus dans Thonny", href: "/connecter-thonny" },
-  { icone: Bell, titre: "Rappels", sousTitre: "Notifications programmées", href: "/rappels" },
+  ...(MASQUAGE.rappels ? [] : [{ icone: Bell, titre: "Rappels", sousTitre: "Notifications programmées", href: "/rappels" }]),
 ];
 
 // Un groupe de lignes du panneau Plus est enfermé dans un cadre arrondi ; les

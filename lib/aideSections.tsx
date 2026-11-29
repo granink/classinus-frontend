@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ROUTES_DECOUVRIR } from "./routesDecouvrir";
+import { MASQUAGE } from "./sectionsMasquees";
 
 // Créé le 01/09/2026, correctif (Bourama : "les descriptions de section,
 // c'est pas la norme mobile, trouve où ça doit aller").
@@ -39,7 +40,7 @@ export type RubriqueAide = {
   lienDecouvrir?: string;
 };
 
-export const RUBRIQUES_AIDE: RubriqueAide[] = [
+const TOUTES_LES_RUBRIQUES: RubriqueAide[] = [
   {
     id: "accessibilite",
     titre: "Accessibilité",
@@ -50,9 +51,12 @@ export const RUBRIQUES_AIDE: RubriqueAide[] = [
   {
     id: "configuration-bureau",
     titre: "Configuration",
-    texteCourt: "Crée des procédures, règles, comportements et styles pour guider les réponses de Classinus. Chaque type a son propre format ; active les éléments utiles et partage-les selon les options disponibles.",
-    texteComplet:
-      "La Configuration regroupe quatre types d'éléments : une procédure décrit une suite d'étapes ; une règle formule une consigne courte ; un comportement décrit comment Classinus doit réagir dans une situation précise ; un style définit le ton ou la manière d'écrire à reproduire. Tu peux créer ou modifier ces éléments, activer ceux dont tu as besoin et, selon les options disponibles, les partager avec un code ou les publier dans le catalogue public.",
+    texteCourt: MASQUAGE.codes
+      ? "Crée des procédures, règles, comportements et styles pour guider les réponses de Classinus. Chaque type a son propre format ; active les éléments utiles."
+      : "Crée des procédures, règles, comportements et styles pour guider les réponses de Classinus. Chaque type a son propre format ; active les éléments utiles et partage-les selon les options disponibles.",
+    texteComplet: MASQUAGE.codes
+      ? "La Configuration regroupe quatre types d'éléments : une procédure décrit une suite d'étapes ; une règle formule une consigne courte ; un comportement décrit comment Classinus doit réagir dans une situation précise ; un style définit le ton ou la manière d'écrire à reproduire. Tu peux créer ou modifier ces éléments et activer ceux dont tu as besoin."
+      : "La Configuration regroupe quatre types d'éléments : une procédure décrit une suite d'étapes ; une règle formule une consigne courte ; un comportement décrit comment Classinus doit réagir dans une situation précise ; un style définit le ton ou la manière d'écrire à reproduire. Tu peux créer ou modifier ces éléments, activer ceux dont tu as besoin et, selon les options disponibles, les partager avec un code ou les publier dans le catalogue public.",
     lienDecouvrir: ROUTES_DECOUVRIR.personnaliser.configuration,
   },
   {
@@ -207,7 +211,7 @@ export const RUBRIQUES_AIDE: RubriqueAide[] = [
   // quels des paragraphes fixes qu'ils remplacent, sans reformulation.
   {
     id: "bibliotheque-perso",
-    titre: "Bibliothèque",
+    titre: "Documents",
     texteCourt: "Ajoute et classe tes fichiers, liens et textes dans une bibliothèque privée. Classinus peut consulter ces ressources pendant tes conversations ; les archives ZIP prises en charge peuvent être décompressées.",
     texteComplet:
       "Les documents ajoutés ici sont personnels : toi seul y as accès, et Classinus peut les consulter pendant une conversation. Un .zip envoyé est automatiquement déplié : chaque fichier à l'intérieur est ajouté individuellement, dans un dossier créé pour l'occasion.",
@@ -255,10 +259,13 @@ export const RUBRIQUES_AIDE: RubriqueAide[] = [
   },
   {
     id: "mes-skills",
-    titre: "Mes skills",
-    texteCourt: "Crée et modifie tes consignes personnelles pour adapter les réponses de Classinus. Elles complètent les consignes définies par ton enseignant.",
-    texteComplet:
-      "Tes consignes perso pour Classinus, en plus de ce que ton enseignant a déjà mis en place. Tu peux en ajouter plusieurs, clique sur l'une d'elles pour l'ouvrir en grand et la modifier tranquillement.",
+    titre: "Skills",
+    texteCourt: MASQUAGE.codes
+      ? "Crée et modifie tes consignes personnelles pour adapter les réponses de Classinus."
+      : "Crée et modifie tes consignes personnelles pour adapter les réponses de Classinus. Elles complètent les consignes définies par ton enseignant.",
+    texteComplet: MASQUAGE.codes
+      ? "Tes consignes perso pour Classinus. Tu peux en ajouter plusieurs, clique sur l'une d'elles pour l'ouvrir en grand et la modifier tranquillement."
+      : "Tes consignes perso pour Classinus, en plus de ce que ton enseignant a déjà mis en place. Tu peux en ajouter plusieurs, clique sur l'une d'elles pour l'ouvrir en grand et la modifier tranquillement.",
     lienDecouvrir: ROUTES_DECOUVRIR.personnaliser.mesSkills,
   },
   {
@@ -290,13 +297,33 @@ export const RUBRIQUES_AIDE: RubriqueAide[] = [
   },
   {
     id: "memoire",
-    titre: "Ma mémoire",
+    titre: "Mémoire",
     texteCourt: "Consulte les informations que Classinus retient au fil des échanges, classées en quatre catégories. Tu peux supprimer une catégorie ou vider la mémoire depuis les commandes prévues.",
     texteComplet:
       "Ce que Classinus retient de toi pour personnaliser vos échanges, classé en quatre catégories : identité, scolarité, apprentissage et préférences. Ça se construit tout seul au fil de tes conversations. Tu peux tout consulter ici et oublier une catégorie. Les Paramètres te permettent aussi d'oublier une catégorie ou de tout effacer d'un coup.",
     lienDecouvrir: ROUTES_DECOUVRIR.personnaliser.memoire,
   },
 ];
+
+// 28/11/2026, demande Bourama : les rubriques des parties masquées ne sont plus
+// listées (voir sectionsMasquees.ts). Elles restent écrites ci-dessus pour
+// revenir telles quelles quand on réaffiche la partie concernée.
+const RUBRIQUES_PAR_PARTIE: Record<keyof typeof MASQUAGE, string[]> = {
+  bureau: ["audit-corrections", "audit-complet-code", "corrections-elve", "corrections-prof", "programme-notions", "signalements-prof"],
+  codes: ["diffuser", "entrer-code", "ecrire-matiere", "mes-codes"],
+  concentration: ["controle-session", "temps-ecran"],
+  telephone: ["bibliotheque-telephone"],
+  accessibilite: ["accessibilite"],
+  rappels: ["rappels"],
+};
+
+const RUBRIQUES_RETIREES = new Set(
+  (Object.keys(RUBRIQUES_PAR_PARTIE) as (keyof typeof MASQUAGE)[]).flatMap((partie) =>
+    MASQUAGE[partie] ? RUBRIQUES_PAR_PARTIE[partie] : [],
+  ),
+);
+
+export const RUBRIQUES_AIDE: RubriqueAide[] = TOUTES_LES_RUBRIQUES.filter((r) => !RUBRIQUES_RETIREES.has(r.id));
 
 export function trouverRubriqueAide(id: string): RubriqueAide | undefined {
   return RUBRIQUES_AIDE.find((r) => r.id === id);

@@ -27,6 +27,7 @@ import { BulleSurvol } from "./BulleSurvol";
 import { ButtonPartager, lienPartage } from "./ButtonPartager";
 import { BoutonAvecIA } from "./BoutonAvecIA";
 import { SelecteurCodesPartage } from "./SelecteurCodesPartage";
+import { MASQUAGE } from "@/lib/sectionsMasquees";
 import { PopupProposerProfilPublic } from "./PopupProposerProfilPublic";
 import { usePremierePublicationCatalogue } from "@/lib/usePremierePublicationCatalogue";
 
@@ -396,13 +397,14 @@ export function EditeurComportement({
               : [
                   { valeur: "texte", libelle: "Texte" },
                   { valeur: "skill", libelle: categoriePreset ? "Voir le contenu généré" : "Voir le skill généré", icone: FileCode2 },
-                  { valeur: "codes", libelle: "Codes", icone: Link2 },
+                  // 28/11/2026 : codes masqués (voir lib/sectionsMasquees.ts).
+                  ...(MASQUAGE.codes ? [] : [{ valeur: "codes", libelle: "Codes", icone: Link2 }]),
                 ]
           }
         />
       </div>
 
-      {onglet === "codes" && !estCreation && comportementActuel && (
+      {!MASQUAGE.codes && onglet === "codes" && !estCreation && comportementActuel && (
         <SelecteurCodesPartage type="comportement" id={comportementActuel.id} />
       )}
 

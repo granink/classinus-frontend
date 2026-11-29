@@ -8,7 +8,7 @@ import { PARAMETRES_OUVERTURE } from "@/lib/ouvertureParUrl";
 
 // 28/11/2026, demande de Bourama (correction de l'audit SEO) : les catalogues publics (dossiers de la bibliothèque
 // et skills) ne commençaient à se remplir qu'après le chargement de la page dans le navigateur, donc le HTML envoyé
-// par le serveur n'en contenait rien. Les pages /bibliotheque/publique et /skills-publics lisent maintenant la
+// par le serveur n'en contenait rien. Les pages /communaute/bibliotheque et /communaute/skills lisent maintenant la
 // première liste côté serveur et la passent aux composants, qui l'affichent dès le premier rendu puis la remplacent
 // en douceur par la version à jour, comme avant (aucun skeleton de plus, aucun changement visible).
 //

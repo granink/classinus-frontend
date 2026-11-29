@@ -9,7 +9,9 @@
 export const ROUTES_PERSONNALISER = {
   accueil: "/personnaliser",
   comportements: "/comportements",
-  skillsPublics: "/skills-publics",
+  // 29/11/2026, demande de Bourama : le catalogue de skills publics est dans Communauté (ancienne adresse
+  // /skills-publics, qui renvoie ici). La page détail partageable /skills/[id] ne change pas.
+  skillsPublics: "/communaute/skills",
   memoire: "/memoire",
   connexions: "/applications-connectees",
   // 28/10/2026, demande Bourama : la Configuration quitte Bureau et rejoint Personnaliser.

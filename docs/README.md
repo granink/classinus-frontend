@@ -21,6 +21,10 @@ Central entry point for all Classinus frontend documentation. English is the def
 - [Chat docked on the right of the pages](./CHAT_LATERAL.md)
 - [Reserved top line of the full screen chat](./LIGNE_CHAT_PLEIN_ECRAN.md)
 
+## Workstreams
+
+- [Hidden sections, Community and Perso](./chantiers/sections-communaute-perso/README.md)
+
 ## Project history and specifications
 
 - [Branch consolidation, 31 October 2026](./project-history/BRANCHES-CONSOLIDATION-2026-10-31.md)

@@ -9,7 +9,7 @@ import { PARAMETRES_OUVERTURE } from "@/lib/ouvertureParUrl";
 
 // 18/10/2026, demande Bourama : un lien de partage d'un élément public
 // ouvre l'appli sur l'aperçu de l'élément (voir lib/ouvertureParUrl.ts).
-// Les écrans d'arrivée (/bibliotheque/publique et /skills-publics) sont
+// Les écrans d'arrivée (/communaute/bibliotheque et /communaute/skills) sont
 // des écrans de l'appli, pas des pages dédiées : ce fichier leur donne
 // le titre et la description de l'élément ouvert pour que l'aperçu du lien
 // partagé (WhatsApp, Google...) reste aussi parlant qu'avec les anciennes
@@ -35,7 +35,7 @@ function exportStatiqueMobile(): boolean {
 }
 
 // 28/11/2026, demande de Bourama (correction de l'audit SEO) : sans élément ouvert, les écrans d'arrivée
-// /bibliotheque/publique et /skills-publics n'avaient aucun titre ni description à eux et reprenaient ceux de
+// /communaute/bibliotheque et /communaute/skills n'avaient aucun titre ni description à eux et reprenaient ceux de
 // l'accueil du site. Ce sont maintenant ceux du catalogue lui-même (textes alignés sur les pages /decouvrir
 // correspondantes). Renvoyés aussi quand la lecture de l'élément échoue, plutôt que les textes de l'accueil.
 const TITRE_CATALOGUE_BIBLIOTHEQUE = "Bibliothèque publique · Classinus";

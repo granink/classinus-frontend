@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SectionPage } from "@/components/SectionPage";
 import { contenuSection, titreSection } from "@/lib/contenuSections";
 import { ROUTES_BIBLIOTHEQUE } from "@/lib/routesBibliotheque";
-import { groupeBibliotheque } from "@/lib/sectionsBibliotheque";
+import { groupeCommunaute } from "@/lib/sectionsCommunaute";
 import { metadonneesBibliothequePublique } from "@/lib/metadonneesOuverture";
 import { amorceBibliothequePublique } from "@/lib/amorceCatalogue";
 
@@ -41,7 +41,7 @@ export default async function PageBibliothequePublique({
   const cle = ROUTES_BIBLIOTHEQUE.publique;
   const amorce = await amorceBibliothequePublique(searchParams);
   return (
-    <SectionPage title={titreSection(cle)} groupe={groupeBibliotheque()}>
+    <SectionPage title={titreSection(cle)} groupe={groupeCommunaute()}>
       {contenuSection(cle, amorce)}
     </SectionPage>
   );

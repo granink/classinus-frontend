@@ -3,6 +3,7 @@ import { ROUTES_BIBLIOTHEQUE } from "@/lib/routesBibliotheque";
 import { ROUTES_BUREAU } from "@/lib/routesBureau";
 import { ROUTES_CONCENTRATION } from "@/lib/routesConcentration";
 import { ROUTES_PERSONNALISER } from "@/lib/routesPersonnaliser";
+import { MASQUAGE } from "@/lib/sectionsMasquees";
 
 // 01/10/2026, demande Bourama : raccourcis directs vers des sous-sections
 // utiles, affichés autour de la barre de saisie sur l'écran vide du chat
@@ -10,8 +11,8 @@ import { ROUTES_PERSONNALISER } from "@/lib/routesPersonnaliser";
 // fichiers de routes de chaque section, jamais écrites en dur ici.
 //
 // Deux listes, car les deux appareils n'ont pas les mêmes besoins (demande
-// de Bourama) : "Temps d'écran" et "Dossier du phone" n'ont pas d'intérêt
-// sur PC, et sur mobile "Configuration" prend la place de "Perso".
+// de Bourama). "Temps d'écran" et "Dossier du phone", propres au téléphone,
+// sont masqués depuis le 28/11/2026 (lib/sectionsMasquees.ts).
 export type RaccourciChat = {
   id: string;
   label: string;
@@ -21,18 +22,22 @@ export type RaccourciChat = {
 
 // PC : une seule ligne de petits rectangles arrondis sous la barre de saisie.
 export const RACCOURCIS_CHAT_BUREAU: readonly RaccourciChat[] = [
-  { id: "perso", label: "Perso", href: ROUTES_BIBLIOTHEQUE.perso, Icone: Library },
+  { id: "documents", label: "Documents", href: ROUTES_BIBLIOTHEQUE.perso, Icone: Library },
   { id: "editeur", label: "Éditeur", href: ROUTES_BUREAU.editeur, Icone: Code },
-  { id: "memoire", label: "Ma mémoire", href: ROUTES_PERSONNALISER.memoire, Icone: Brain },
+  { id: "memoire", label: "Mémoire", href: ROUTES_PERSONNALISER.memoire, Icone: Brain },
   { id: "configuration", label: "Configuration", href: ROUTES_PERSONNALISER.configuration, Icone: ClipboardList },
-  { id: "mes-skills", label: "Mes skills", href: ROUTES_PERSONNALISER.comportements, Icone: ScrollText },
+  { id: "mes-skills", label: "Skills", href: ROUTES_PERSONNALISER.comportements, Icone: ScrollText },
 ];
 
 // Mobile : liste au-dessus de la barre de saisie.
 export const RACCOURCIS_CHAT_MOBILE: readonly RaccourciChat[] = [
   { id: "configuration", label: "Configuration", href: ROUTES_PERSONNALISER.configuration, Icone: ClipboardList },
-  { id: "dossier-phone", label: "Dossier du phone", href: ROUTES_BIBLIOTHEQUE.telephone, Icone: Smartphone },
-  { id: "temps-ecran", label: "Temps d'écran", href: ROUTES_CONCENTRATION.tempsEcran, Icone: Hourglass },
+  ...(MASQUAGE.telephone
+    ? []
+    : [{ id: "dossier-phone", label: "Dossier du phone", href: ROUTES_BIBLIOTHEQUE.telephone, Icone: Smartphone }]),
+  ...(MASQUAGE.concentration
+    ? []
+    : [{ id: "temps-ecran", label: "Temps d'écran", href: ROUTES_CONCENTRATION.tempsEcran, Icone: Hourglass }]),
   { id: "editeur", label: "Éditeur", href: ROUTES_BUREAU.editeur, Icone: Code },
-  { id: "memoire", label: "Ma mémoire", href: ROUTES_PERSONNALISER.memoire, Icone: Brain },
+  { id: "memoire", label: "Mémoire", href: ROUTES_PERSONNALISER.memoire, Icone: Brain },
 ];

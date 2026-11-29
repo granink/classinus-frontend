@@ -21,6 +21,10 @@ Point d'entrée central de toute la documentation du frontend Classinus. L'angla
 - [Chat collé à droite des pages](./CHAT_LATERAL.fr.md)
 - [Ligne réservée du haut du chat plein écran](./LIGNE_CHAT_PLEIN_ECRAN.fr.md)
 
+## Chantiers
+
+- [Sections masquées, Communauté et Perso](./chantiers/sections-communaute-perso/README.fr.md)
+
 ## Historique et spécifications du projet
 
 - [Consolidation des branches, 31 octobre 2026](./project-history/BRANCHES-CONSOLIDATION-2026-10-31.fr.md)

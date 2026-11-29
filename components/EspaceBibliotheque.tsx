@@ -64,6 +64,7 @@ import { BarreActionsSelection, type ActionSelection } from "./BarreActionsSelec
 import { useSelectionMultiple } from "@/lib/useSelectionMultiple";
 import { nomAffichageFichier } from "@/lib/nomFichierBibliotheque";
 import { SelecteurCodesPartage } from "./SelecteurCodesPartage";
+import { MASQUAGE } from "@/lib/sectionsMasquees";
 import { useOuvrirChatAvecTexte } from "@/lib/contexteChat";
 
 // Onglet "Bibliothèque" de Mon espace, porté de
@@ -134,13 +135,17 @@ function typeDe(f: FichierBiblio): SousOngletBiblio {
 // "publique", "code_partage") plus "ia_generee" forment ces 5 onglets.
 type OrigineOnglet = "privee" | "publique" | "code_partage" | "chat" | "ia_generee";
 
-const ORIGINE_ONGLETS: { id: OrigineOnglet; label: string }[] = [
-  { id: "privee", label: "Bibliothèque privée" },
-  { id: "publique", label: "Depuis public" },
-  { id: "code_partage", label: "Depuis un code" },
-  { id: "chat", label: "Uploadé dans un chat" },
-  { id: "ia_generee", label: "Généré par l'IA" },
-];
+// 28/11/2026, demande Bourama : les codes sont masqués (voir
+// lib/sectionsMasquees.ts). L'onglet "Depuis un code" disparaît avec eux.
+const ORIGINE_ONGLETS: { id: OrigineOnglet; label: string }[] = (
+  [
+    { id: "privee", label: "Bibliothèque privée" },
+    { id: "publique", label: "Depuis public" },
+    { id: "code_partage", label: "Depuis un code" },
+    { id: "chat", label: "Uploadé dans un chat" },
+    { id: "ia_generee", label: "Généré par l'IA" },
+  ] satisfies { id: OrigineOnglet; label: string }[]
+).filter((o) => !(MASQUAGE.codes && o.id === "code_partage"));
 
 function origineDe(f: FichierBiblio): OrigineOnglet {
   if (f.origine === "publique") return "publique";
@@ -151,7 +156,7 @@ function origineDe(f: FichierBiblio): OrigineOnglet {
 }
 
 // `sansOnglets` (19/09/2026, demande Bourama : la Bibliothèque fonctionne
-// comme Personnaliser Clovis) : sur la vraie page /bibliotheque/perso, le
+// comme Personnaliser Clovis) : sur la vraie page /perso/bibliotheque, le
 // choix entre Perso, Publique et Dossiers du téléphone se fait désormais
 // par de vraies pages voisines (voir lib/sectionsBibliotheque.tsx), donc
 // la rangée d'onglets interne n'a plus à s'afficher et le composant reste
@@ -1093,7 +1098,7 @@ async function envoyerFichiersDirect(fichiersChoisis: FileList | File[]) {
               <ChevronLeft size={14} className="flex-shrink-0" />
               <span className="truncate">{pileDossiers[pileDossiers.length - 1]?.nom}</span>
             </button>
-            <CodesDossierCourant dossierId={dossierCourantId} />
+            {!MASQUAGE.codes && <CodesDossierCourant dossierId={dossierCourantId} />}
           </div>
           <BoutonAvecIA
             variante="icone"

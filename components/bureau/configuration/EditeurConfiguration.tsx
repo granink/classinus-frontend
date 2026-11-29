@@ -16,6 +16,7 @@ import { OngletsSegment } from "@/components/OngletsSegment";
 import { CaseACocher } from "@/components/CaseACocher";
 import { BoutonAvecIA } from "@/components/BoutonAvecIA";
 import { SelecteurCodesPartage } from "@/components/SelecteurCodesPartage";
+import { MASQUAGE } from "@/lib/sectionsMasquees";
 import {
   FormulaireProcedure,
   FormulaireRegle,
@@ -157,7 +158,9 @@ export function EditeurConfiguration({
         </button>
       </div>
 
-      {!estCreation && (
+      {/* 28/11/2026 : codes masqués, il ne reste que le contenu, donc plus
+          de rangée d'onglets (voir lib/sectionsMasquees.ts). */}
+      {!MASQUAGE.codes && !estCreation && (
         <div className="mb-3 flex-shrink-0">
           <OngletsSegment
             ariaLabel={texteConfiguration("editeur.ariaOnglets")}
@@ -171,7 +174,7 @@ export function EditeurConfiguration({
         </div>
       )}
 
-      {onglet === "codes" && !estCreation && comportement && <SelecteurCodesPartage type="comportement" id={comportement.id} />}
+      {!MASQUAGE.codes && onglet === "codes" && !estCreation && comportement && <SelecteurCodesPartage type="comportement" id={comportement.id} />}
 
       {onglet === "contenu" && (
         <div className="flex min-h-0 flex-1 animate-dj-fade-in-rapide flex-col">

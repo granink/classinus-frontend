@@ -21,6 +21,7 @@ import { MenuActionsCarte } from "@/components/MenuActionsCarte";
 import { lienPartage, partagerOuCopierLien } from "@/components/ButtonPartager";
 import { PanneauFlottant } from "@/components/PanneauFlottant";
 import { SelecteurCodesPartage } from "@/components/SelecteurCodesPartage";
+import { MASQUAGE } from "@/lib/sectionsMasquees";
 import { PopupProposerProfilPublic } from "@/components/PopupProposerProfilPublic";
 
 // 02/10/2026, demande Bourama : après création, les cartes des 4 onglets
@@ -138,8 +139,12 @@ export function MenuElementConfiguration({
     });
 
   const actions = [
-    { cle: "code", label: texteConfiguration("action.lierCode"), icone: <Link2 size={14} />, onClick: () => setCodesOuvert(true) },
-    ...(lie
+    // 28/11/2026 : codes masqués (voir lib/sectionsMasquees.ts), donc ni
+    // liaison à un code ni choix du destinataire.
+    ...(MASQUAGE.codes
+      ? []
+      : [{ cle: "code", label: texteConfiguration("action.lierCode"), icone: <Link2 size={14} />, onClick: () => setCodesOuvert(true) }]),
+    ...(!MASQUAGE.codes && lie
       ? [
           {
             cle: "destinataire",
@@ -180,7 +185,7 @@ export function MenuElementConfiguration({
 
   return (
     <span onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} className="flex flex-shrink-0 items-center">
-      {lie && portee === "destinataires" && (
+      {!MASQUAGE.codes && lie && portee === "destinataires" && (
         <span
           title={texteConfiguration("destinataire.badge")}
           aria-label={texteConfiguration("destinataire.badge")}

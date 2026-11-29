@@ -1,18 +1,22 @@
 import Link from "next/link";
-import type { LucideIcon } from "lucide-react";
 import { LIGNE_TRAIT_ICONE_18, TRAIT_ICONE_SECTION } from "@/lib/styleLignes";
+import { LigneBientot } from "@/components/SectionBientot";
+import type { SectionDeGroupe } from "@/lib/groupeSections";
 
-// Liste des sous-sections d'une section (Bureau, Bibliothèque, Concentration,
-// Personnaliser Classinus). Lignes à nu, sans carte ni flèche, séparées par un
+// Liste des sous-sections d'une section (Communauté, Perso, Paramètres...). Lignes à nu, sans carte ni flèche, séparées par un
 // trait qui commence après l'icône (voir lib/styleLignes.ts).
-export function ListeSections({
-  sections,
-}: {
-  sections: { href: string; label: string; description: string; Icone: LucideIcon }[];
-}) {
+export function ListeSections({ sections }: { sections: SectionDeGroupe[] }) {
   return (
     <div className="flex flex-col">
-      {sections.map((s) => (
+      {sections.map((s) =>
+        s.bientot ? (
+          <LigneBientot
+            key={s.href}
+            label={s.label}
+            description={s.description}
+            icone={<s.Icone size={18} strokeWidth={TRAIT_ICONE_SECTION} />}
+          />
+        ) : (
         <Link
           key={s.href}
           href={s.href}
@@ -24,7 +28,8 @@ export function ListeSections({
             <div className="truncate text-xs text-dj-texte-muet">{s.description}</div>
           </div>
         </Link>
-      ))}
+        ),
+      )}
     </div>
   );
 }

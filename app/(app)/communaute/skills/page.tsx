@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SectionPage } from "@/components/SectionPage";
 import { contenuSection, titreSection } from "@/lib/contenuSections";
 import { ROUTES_PERSONNALISER } from "@/lib/routesPersonnaliser";
-import { groupePersonnaliser } from "@/lib/sectionsPersonnaliser";
+import { groupeCommunaute } from "@/lib/sectionsCommunaute";
 import { metadonneesSkillsPublics } from "@/lib/metadonneesOuverture";
 import { amorceSkillsPublics } from "@/lib/amorceCatalogue";
 
@@ -30,7 +30,7 @@ export default async function PageSkillsPublics({
   const cle = ROUTES_PERSONNALISER.skillsPublics;
   const amorce = await amorceSkillsPublics(searchParams);
   return (
-    <SectionPage title={titreSection(cle)} groupe={groupePersonnaliser()}>
+    <SectionPage title={titreSection(cle)} groupe={groupeCommunaute()}>
       {contenuSection(cle, amorce)}
     </SectionPage>
   );

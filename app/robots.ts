@@ -16,6 +16,8 @@ const PAGES_PRIVEES = [
   "/bureau",
   "/parametres",
   "/personnaliser",
+  // 29/11/2026 : documents personnels (ancienne adresse /bibliotheque/perso).
+  "/perso",
   "/plus",
   "/rappels",
   "/memoire",
