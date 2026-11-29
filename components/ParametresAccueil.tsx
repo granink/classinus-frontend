@@ -9,7 +9,6 @@ import { supabase } from "@/lib/supabase";
 import { lireMonProfil, supprimerMonCompte, exporterMesDonnees, appelerApi } from "@/lib/api";
 import { clesRequetes } from "@/lib/clesRequetes";
 import { demanderDoubleConfirmationOubli } from "@/lib/confirmationOubliMemoire";
-import { CATEGORIES_MEMOIRE, oublierCategorieMemoire, titreCategorieMemoire } from "@/lib/categoriesMemoire";
 import { messageErreur, ErreurApi } from "@/lib/erreurs";
 import { Skeleton } from "./Skeleton";
 import { CTACompteRequis } from "./CTACompteRequis";
@@ -114,7 +113,7 @@ export function ParametresAccueil() {
   const [exportEnCours, setExportEnCours] = useState(false);
   const [erreurExport, setErreurExport] = useState<string | null>(null);
   const [erreurSuppression, setErreurSuppression] = useState<string | null>(null);
-  // Ce qui est en cours d'effacement : une catégorie, "tout", ou null.
+  // Effacement de toute la mémoire en cours, ou non.
   const [memoireEnCours, setMemoireEnCours] = useState<string | null>(null);
   const [erreurMemoire, setErreurMemoire] = useState<string | null>(null);
   const [messageMemoire, setMessageMemoire] = useState<string | null>(null);
@@ -157,32 +156,15 @@ export function ParametresAccueil() {
     router.push("/connexion");
   }
 
-  async function oublierUneCategorie(categorie: string) {
-    // Même effacement, même double confirmation que le bouton "Oublier" de
-    // l'écran Ma mémoire : voir lib/categoriesMemoire.ts.
-    if (memoireEnCours !== null) return;
-    setMemoireEnCours(categorie);
-    setErreurMemoire(null);
-    setMessageMemoire(null);
-    try {
-      const confirmation = await oublierCategorieMemoire(categorie, queryClient);
-      if (confirmation) setMessageMemoire(confirmation);
-    } catch (e) {
-      setErreurMemoire(messageErreur(e));
-    } finally {
-      setMemoireEnCours(null);
-    }
-  }
-
   async function confirmerEffacementMemoire() {
     if (memoireEnCours !== null) return;
     // Double confirmation (29/09/2026, demande Bourama), même règle que
-    // "Oublier" une catégorie sur l'écran Ma mémoire : voir
+    // "Oublier" un fichier sur l'écran Ma mémoire : voir
     // lib/confirmationOubliMemoire.ts.
     if (
       !demanderDoubleConfirmationOubli(
         "Effacer toute ta mémoire ? Classinus oubliera tout ce qu'il a retenu de toi.",
-        "Ton identité, ta scolarité, ce que tu apprends et tes préférences seront effacés."
+        "Tous les fichiers de ta mémoire seront effacés."
       )
     )
       return;

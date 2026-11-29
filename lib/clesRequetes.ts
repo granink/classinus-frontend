@@ -31,6 +31,8 @@ export const clesRequetes = {
   etablissementsMesRattachements: ["etablissements", "mes-rattachements"] as const,
   correctionsProf: (onglet: string) => ["corrections-prof", onglet] as const,
   memoire: ["memoire-eleve"] as const,
+  // Un fichier de la mémoire avec ses lignes (29/11/2026), sous la même racine que la liste.
+  memoireFichier: (id: string) => ["memoire-eleve", "fichier", id] as const,
   // Produits publiés par le compte (28/11/2026) : rangés par compte, le cache ne se vide pas à la déconnexion.
   mesProduits: (userId: string) => ["produits", "mes-produits", userId] as const,
   adminSignalements: ["admin-signalements"] as const,

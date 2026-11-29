@@ -148,7 +148,7 @@ export const QUESTIONS_DECOUVRIR_PERSONNALISER: GroupeQuestionsDecouvrir[] = [
       {
         question: "Puis-je consulter ou supprimer les informations de la mémoire ?",
         reponse:
-          "Oui. Depuis la page Mémoire ou les paramètres prévus à cet effet, tu peux consulter les informations enregistrées, effacer une catégorie ou vider la mémoire. Lis les éléments affichés avant de confirmer une suppression.",
+          "Oui. Depuis la page Mémoire ou les paramètres prévus à cet effet, tu peux consulter les informations enregistrées, modifier ou supprimer un fichier, ou vider la mémoire. Lis les éléments affichés avant de confirmer une suppression.",
       },
       {
         question: "Puis-je importer ma mémoire, mes skills ou ma configuration depuis une autre IA ?",
