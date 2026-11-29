@@ -56,6 +56,13 @@ const redirectionsWeb =
             // 28/10/2026, demande Bourama : la Configuration passe de Bureau à Personnaliser.
             { source: "/bureau/configuration", destination: "/configuration", permanent: true },
             { source: "/decouvrir/bureau/configuration", destination: "/decouvrir/personnaliser/configuration", permanent: true },
+            // 29/11/2026, demande Bourama : nouvelles adresses Perso et Communauté. Les paramètres
+            // (?fichier=, ?dossier=, ?skill=) sont gardés par Next.js. Sans ces lignes,
+            // /bibliotheque/perso serait lu comme un fichier public d'identifiant « perso ».
+            { source: "/bibliotheque/perso", destination: "/perso/bibliotheque", permanent: true },
+            { source: "/bibliotheque/perso/:id", destination: "/perso/bibliotheque/:id", permanent: true },
+            { source: "/bibliotheque/publique", destination: "/communaute/bibliotheque", permanent: true },
+            { source: "/skills-publics", destination: "/communaute/skills", permanent: true },
           ];
         },
       };

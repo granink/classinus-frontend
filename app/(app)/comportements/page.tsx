@@ -7,7 +7,7 @@ import { groupePersonnaliser } from "@/lib/sectionsPersonnaliser";
 // Bureau/Bibliothèque/Concentration -- le groupe vient de
 // lib/sectionsPersonnaliser.tsx. sansOnglets : l'onglet "Public" que
 // MesComportements affichait en interne devient sa propre page
-// (/skills-publics), donc plus besoin de la barre d'onglets ici. Le
+// (/communaute/skills), donc plus besoin de la barre d'onglets ici. Le
 // contenu vient de lib/contenuSections.tsx, le même que la fenêtre
 // flottante du chat.
 export default function PageComportements() {

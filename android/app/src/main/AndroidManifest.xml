@@ -62,6 +62,7 @@
                 <data android:pathPrefix="/bambara" />
                 <data android:pathPrefix="/bureau" />
                 <data android:pathPrefix="/cgu" />
+                <data android:pathPrefix="/communaute" />
                 <data android:pathPrefix="/comportements" />
                 <data android:pathPrefix="/confidentialite" />
                 <data android:pathPrefix="/configuration" />
@@ -79,6 +80,7 @@
                 <data android:pathPrefix="/mon-espace" />
                 <data android:pathPrefix="/mot-de-passe-oublie" />
                 <data android:pathPrefix="/parametres" />
+                <data android:pathPrefix="/perso" />
                 <data android:pathPrefix="/personnaliser" />
                 <data android:pathPrefix="/plus" />
                 <data android:pathPrefix="/rappels" />

@@ -10,13 +10,31 @@
 
 | Old address | Redirect |
 | --- | --- |
-| `/bibliotheque` | `/bibliotheque/perso` (always) |
+| `/bibliotheque` | `/perso/bibliotheque` (always) |
 | `/bureau` | `/bureau/editeur` |
 | Other `/bureau` pages, `/etablissements`, `/signalements`, `/controle-session`, `/rappels` | `/` |
-| `/bibliotheque/telephone` | `/bibliotheque/perso` |
+| `/bibliotheque/telephone` | `/perso/bibliotheque` |
 | `/parametres/capacites-telephone`, `/parametres/accessibilite` | `/parametres` |
 
 The renames (Perso, Documents, Skills, Mémoire, Appli MCP) do not depend on the switch.
+
+## New addresses (29 November 2026)
+
+Bourama's request: the library and public skills pages take the addresses of their section.
+
+| Page | New address | Old address (redirects to the new one) |
+| --- | --- | --- |
+| Documents (personal library) | `/perso/bibliotheque` | `/bibliotheque/perso` |
+| One personal file | `/perso/bibliotheque/[id]` | `/bibliotheque/perso/[id]` |
+| Public library | `/communaute/bibliotheque` | `/bibliotheque/publique` |
+| Public skills (catalogue) | `/communaute/skills` | `/skills-publics` |
+
+* Single source: `lib/routesBibliotheque.ts` and `lib/routesPersonnaliser.ts` (`skillsPublics`). Personal file share links (`ButtonPartager`) and a folder's file list (`ConsultationDossierBibliothequePerso`) now use them instead of a hard-coded address.
+* Old addresses redirect with their parameters (`?fichier=`, `?dossier=`, `?skill=`) kept: `next.config.mjs` on the website, `lib/sectionsMasquees.ts` in the installed apps (static export). Without the website redirect, `/bibliotheque/perso` would be read as a public file with id "perso".
+* Unchanged: `/skills/[id]`, `/bibliotheque/[id]` and `/dossiers/[id]` (shareable public pages read by search engines), `/personnaliser`, `/memoire`, `/configuration`, `/comportements`, `/applications-connectees`.
+* `AndroidManifest.xml`: `/communaute` and `/perso` added, `/skills-publics` kept for links already shared; `tests/verifier-liens-entrants.mjs` knows it.
+* `app/robots.ts`: `/perso` added to the private pages. `/communaute` is not: its catalogue is public and in the sitemap.
+* Sitemap: `/communaute/bibliotheque` and `/communaute/skills` replace the old addresses.
 
 ## Menu and new sections
 

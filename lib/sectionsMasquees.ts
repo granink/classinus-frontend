@@ -22,9 +22,21 @@ export const MASQUAGE: Readonly<Record<
 
 // Adresses qui n'ont plus d'écran : chacune renvoie ailleurs (voir
 // components/GardeSectionsMasquees.tsx). `avecFilles` couvre aussi les adresses sous celle là.
-const RENVOIS: readonly { adresse: string; avecFilles?: boolean; vers: string; actif: boolean }[] = [
+// `garderSuite` ajoute à `vers` ce qui suit l'adresse (ex. /bibliotheque/perso/ID donne /perso/bibliotheque/ID).
+const RENVOIS: readonly {
+  adresse: string;
+  avecFilles?: boolean;
+  garderSuite?: boolean;
+  vers: string;
+  actif: boolean;
+}[] = [
+  // 29/11/2026, demande de Bourama : nouvelles adresses perso/bibliotheque, communaute/bibliotheque et
+  // communaute/skills. Les anciennes (liens partagés, marque pages, liens reçus) renvoient vers elles.
+  { adresse: "/bibliotheque/perso", avecFilles: true, garderSuite: true, vers: "/perso/bibliotheque", actif: true },
+  { adresse: "/bibliotheque/publique", vers: "/communaute/bibliotheque", actif: true },
+  { adresse: "/skills-publics", vers: "/communaute/skills", actif: true },
   // La page d'accueil Bibliothèque n'existe plus depuis la nouvelle organisation du menu.
-  { adresse: "/bibliotheque", vers: "/bibliotheque/perso", actif: true },
+  { adresse: "/bibliotheque", vers: "/perso/bibliotheque", actif: true },
   { adresse: "/bureau", vers: "/bureau/editeur", actif: MASQUAGE.bureau },
   { adresse: "/bureau/audit", avecFilles: true, vers: "/", actif: MASQUAGE.bureau },
   { adresse: "/bureau/codes", avecFilles: true, vers: "/", actif: MASQUAGE.bureau },
@@ -35,7 +47,7 @@ const RENVOIS: readonly { adresse: string; avecFilles?: boolean; vers: string; a
   { adresse: "/etablissements", avecFilles: true, vers: "/", actif: MASQUAGE.bureau },
   { adresse: "/signalements", avecFilles: true, vers: "/", actif: MASQUAGE.bureau },
   { adresse: "/controle-session", avecFilles: true, vers: "/", actif: MASQUAGE.concentration },
-  { adresse: "/bibliotheque/telephone", avecFilles: true, vers: "/bibliotheque/perso", actif: MASQUAGE.telephone },
+  { adresse: "/bibliotheque/telephone", avecFilles: true, vers: "/perso/bibliotheque", actif: MASQUAGE.telephone },
   { adresse: "/parametres/capacites-telephone", avecFilles: true, vers: "/parametres", actif: MASQUAGE.telephone },
   { adresse: "/parametres/accessibilite", avecFilles: true, vers: "/parametres", actif: MASQUAGE.accessibilite },
   { adresse: "/rappels", avecFilles: true, vers: "/", actif: MASQUAGE.rappels },
@@ -48,5 +60,6 @@ export function renvoiSectionMasquee(pathname: string): string | null {
   const renvoi = RENVOIS.find(
     (r) => r.actif && (chemin === r.adresse || (r.avecFilles && chemin.startsWith(r.adresse + "/"))),
   );
-  return renvoi ? renvoi.vers : null;
+  if (!renvoi) return null;
+  return renvoi.garderSuite ? renvoi.vers + chemin.slice(renvoi.adresse.length) : renvoi.vers;
 }

@@ -35,7 +35,7 @@ import { ModifierSkillPublicModal } from "@/components/ModifierSkillPublicModal"
 // gatée par un compte (crée une copie perso dans "Mes comportements",
 // voir api/comportements_publics.py::activer_comportement_public).
 // `listeInitiale` (28/11/2026, demande Bourama, correction de l'audit SEO) : la liste déjà lue côté serveur par la
-// page /skills-publics (lib/amorceCatalogue.ts), affichée dès le premier rendu pour que le catalogue soit présent
+// page /communaute/skills (lib/amorceCatalogue.ts), affichée dès le premier rendu pour que le catalogue soit présent
 // dans le HTML initial. La requête habituelle part quand même au montage et remplace cette liste en douceur.
 export function ComportementsPublics({ onActive, listeInitiale }: { onActive: () => void; listeInitiale?: ComportementPublic[] }) {
   const [liste, setListe] = useState<ComportementPublic[] | undefined>(listeInitiale);

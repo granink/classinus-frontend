@@ -15,8 +15,9 @@ Proposition de Claude (non validée par Bourama) :
 * Les pages qui ne décrivent que des parties masquées (Bureau sauf l'éditeur, les trois pages Concentration, `/decouvrir/bibliotheque/telephone`) sortent de toutes les listes et renvoient ailleurs avec `redirect()` (comme `app/mon-espace`), sous condition de `MASQUAGE`, sans suppression.
 * La page `/decouvrir/bureau/editeur` reste, présentée comme l'éditeur seul (adresse inchangée).
 * Retirer ou conditionner toute mention des parties masquées ; appliquer les nouveaux noms et chemins ; présenter Communauté.
-* Plan du site : établissements et `/bibliotheque` déjà retirés ; vérifier que `/bibliotheque/publique` y figure s'il le faut.
-* `robots.ts` : ajouter `/communaute` aux pages privées.
+* Plan du site : établissements et `/bibliotheque` déjà retirés ; `/communaute/bibliotheque` et `/communaute/skills` y figurent (29 novembre).
+* `robots.ts` : `/perso` ajouté (29 novembre). `/communaute` reste autorisé, son catalogue est public.
+* Pages Découvrir : leurs adresses (`/decouvrir/bibliotheque/perso`, `/decouvrir/bibliotheque/publique`, `/decouvrir/personnaliser/skills-publics`) n'ont pas changé, à décider.
 * `ctaDecouvrir` : vérifier les libellés « Ouvrir X dans Y » avec les nouveaux groupes.
 
 ## 3. Base de connaissances (à la mise en ligne)

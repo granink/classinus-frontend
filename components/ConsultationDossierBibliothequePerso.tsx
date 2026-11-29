@@ -140,7 +140,7 @@ export function ConsultationDossierBibliothequePerso({ id }: { id: string }) {
               {dossier.fichiers.map((fichier) => (
                 <li key={fichier.id}>
                   <Link
-                    href={`/bibliotheque/perso/${fichier.id}`}
+                    href={`${ROUTES_BIBLIOTHEQUE.perso}/${fichier.id}`}
                     className="flex items-center gap-2.5 px-5 py-3 transition-colors duration-200 ease-cgpt-doux hover:bg-dj-surface-haute"
                   >
                     {fichier.type_mime === "text/uri-list" ? (

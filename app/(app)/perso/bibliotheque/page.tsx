@@ -5,7 +5,7 @@ import { groupePersonnaliser } from "@/lib/sectionsPersonnaliser";
 
 // 19/09/2026, demande Bourama : ancien onglet Perso de la Bibliothèque,
 // devenu une vraie page. Cette adresse cohabite avec
-// bibliotheque/perso/[id] (fichier perso partagé) sans conflit : la page
+// perso/bibliotheque/[id] (fichier perso partagé) sans conflit : la page
 // de liste n'a pas d'identifiant.
 export default function PageBibliothequePerso() {
   const cle = ROUTES_BIBLIOTHEQUE.perso;

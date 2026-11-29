@@ -15,8 +15,9 @@ Claude's proposal (not approved by Bourama):
 * Pages that only describe hidden parts (Bureau except the editor, the three Concentration pages, `/decouvrir/bibliotheque/telephone`) leave every list and redirect elsewhere with `redirect()` (as `app/mon-espace` does), conditional on `MASQUAGE`, with no deletion.
 * The `/decouvrir/bureau/editeur` page stays, presented as the standalone editor (same address).
 * Remove or condition every mention of hidden parts; apply the new names and paths; introduce Community.
-* Sitemap: schools and `/bibliotheque` already removed; check whether `/bibliotheque/publique` should be listed.
-* `robots.ts`: add `/communaute` to the private pages.
+* Sitemap: schools and `/bibliotheque` already removed; `/communaute/bibliotheque` and `/communaute/skills` are listed (29 November).
+* `robots.ts`: `/perso` added (29 November). `/communaute` stays allowed, its catalogue is public.
+* Discover pages: their addresses (`/decouvrir/bibliotheque/perso`, `/decouvrir/bibliotheque/publique`, `/decouvrir/personnaliser/skills-publics`) did not change, to be decided.
 * `ctaDecouvrir`: check the "Open X in Y" labels with the new groups.
 
 ## 3. Knowledge base (at deployment)

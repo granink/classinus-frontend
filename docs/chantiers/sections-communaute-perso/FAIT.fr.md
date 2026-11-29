@@ -10,13 +10,31 @@
 
 | Ancienne adresse | Renvoi |
 | --- | --- |
-| `/bibliotheque` | `/bibliotheque/perso` (toujours) |
+| `/bibliotheque` | `/perso/bibliotheque` (toujours) |
 | `/bureau` | `/bureau/editeur` |
 | Autres pages de `/bureau`, `/etablissements`, `/signalements`, `/controle-session`, `/rappels` | `/` |
-| `/bibliotheque/telephone` | `/bibliotheque/perso` |
+| `/bibliotheque/telephone` | `/perso/bibliotheque` |
 | `/parametres/capacites-telephone`, `/parametres/accessibilite` | `/parametres` |
 
 Les renommages (Perso, Documents, Skills, Mémoire, Appli MCP) ne dépendent pas de l'interrupteur.
+
+## Nouvelles adresses (29 novembre 2026)
+
+Demande de Bourama : les pages de la bibliothèque et des skills publics prennent les adresses de leur section.
+
+| Page | Nouvelle adresse | Ancienne adresse (renvoie vers la nouvelle) |
+| --- | --- | --- |
+| Documents (bibliothèque perso) | `/perso/bibliotheque` | `/bibliotheque/perso` |
+| Un fichier perso | `/perso/bibliotheque/[id]` | `/bibliotheque/perso/[id]` |
+| Bibliothèque publique | `/communaute/bibliotheque` | `/bibliotheque/publique` |
+| Skills publics (catalogue) | `/communaute/skills` | `/skills-publics` |
+
+* Source unique : `lib/routesBibliotheque.ts` et `lib/routesPersonnaliser.ts` (`skillsPublics`). Les liens de partage d'un fichier perso (`ButtonPartager`) et la liste d'un dossier (`ConsultationDossierBibliothequePerso`) les utilisent maintenant au lieu d'une adresse écrite en dur.
+* Renvois des anciennes adresses, paramètres (`?fichier=`, `?dossier=`, `?skill=`) gardés : `next.config.mjs` sur le site, `lib/sectionsMasquees.ts` dans les applis installées (export statique). Sans le renvoi du site, `/bibliotheque/perso` serait lu comme un fichier public d'identifiant « perso ».
+* Inchangés : `/skills/[id]`, `/bibliotheque/[id]` et `/dossiers/[id]` (pages publiques partageables lues par les moteurs de recherche), `/personnaliser`, `/memoire`, `/configuration`, `/comportements`, `/applications-connectees`.
+* `AndroidManifest.xml` : `/communaute` et `/perso` ajoutés, `/skills-publics` gardé pour les liens déjà partagés ; le test `tests/verifier-liens-entrants.mjs` le sait.
+* `app/robots.ts` : `/perso` ajouté aux pages privées. `/communaute` n'y est pas : son catalogue est public et dans le plan du site.
+* Plan du site : `/communaute/bibliotheque` et `/communaute/skills` remplacent les anciennes adresses.
 
 ## Menu et nouvelles sections
 
