@@ -19,6 +19,7 @@ import {
   Code,
   Users,
   FolderLock,
+  Library,
   ScrollText,
   Brain,
   MoreHorizontal,
@@ -131,7 +132,7 @@ export const ONGLETS: {
 }[] = [
   { id: "editeur", href: ROUTES_BUREAU.editeur, label: "Éditeur", Icone: Code },
   { id: "communaute", href: ROUTES_COMMUNAUTE.accueil, label: "Communauté", Icone: Users },
-  { id: "documents", href: ROUTES_BIBLIOTHEQUE.perso, label: "Documents", Icone: FolderLock },
+  { id: "documents", href: ROUTES_BIBLIOTHEQUE.perso, label: "Bibliothèque", Icone: Library },
   // Texte affiché "Skills" : en interne (route, code, BDD, outils MCP) ça
   // reste "comportement", voir la note dans lib/api.ts.
   { id: "comportements", href: ROUTES_PERSONNALISER.comportements, label: "Skills", Icone: ScrollText },
