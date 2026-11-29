@@ -319,7 +319,7 @@ export function iconePrincipalePour(
   }
   // Recherche web forcée : même icône globe dans les résultats d'outils,
   // même si le registre serveur conserve encore l'ancienne icône loupe.
-  if (nomOutil === "ui_recherche") return { Icone: Globe, appli: entree?.appli };
+  if (nomOutil === "ui_recherche" || nomOutil === "tavily_search") return { Icone: Globe, appli: entree?.appli };
   return { Icone: entree?.Icone ?? Wrench, appli: entree?.appli };
 }
 
@@ -335,7 +335,7 @@ export const OUTILS_DISPONIBLES: { nom: string; label: string; Icone: typeof Sea
   { nom: "detourer_objet_image", label: "Détourer un objet (SAM)", Icone: Scissors, onglet: "generer" },
   { nom: "calculer_symbolique", label: "Calcul symbolique (résoudre, dériver, intégrer)", Icone: Divide, onglet: "generer" },
 
-  { nom: "tavily_search", label: "Recherche web", Icone: Search, onglet: "rechercher" },
+  { nom: "tavily_search", label: "Recherche web", Icone: Globe, onglet: "rechercher" },
   { nom: "tavily_extract", label: "Extraire une page", Icone: FileSearch, onglet: "rechercher" },
   { nom: "tavily_crawl", label: "Explorer un site", Icone: Globe, onglet: "rechercher" },
   { nom: "tavily_map", label: "Cartographier un site", Icone: Map, onglet: "rechercher" },
