@@ -93,7 +93,7 @@ async function urlsDossiers(): Promise<MetadataRoute.Sitemap> {
 async function urlsProduits(): Promise<MetadataRoute.Sitemap> {
   const produits = await lireTousLesProduitsServeur();
   return produits.map((p) => ({
-    url: `${URL_BASE}${adresseProduit(p.id)}`,
+    url: `${URL_BASE}${adresseProduit(p)}`,
     lastModified: dateModification(p.modifie_le ?? p.publie_le),
   }));
 }

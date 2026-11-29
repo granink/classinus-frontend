@@ -150,6 +150,7 @@ export function FormulaireProduit({
   const apercu = useMemo<ProduitPublic>(
     () => ({
       id: "apercu",
+      slug: null,
       nom: nom.trim() || "Nom du produit",
       accroche: accroche.trim() || "Ton accroche apparaît ici.",
       description,

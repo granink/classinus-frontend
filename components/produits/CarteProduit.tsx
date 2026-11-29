@@ -13,7 +13,7 @@ export function CarteProduit({ produit }: { produit: ProduitPublic }) {
   const info = INFOS_TYPE_PRODUIT[produit.type_produit];
   return (
     <Link
-      href={adresseProduit(produit.id)}
+      href={adresseProduit(produit)}
       className="group flex flex-col overflow-hidden rounded-cgpt-carte border border-dj-bordure bg-dj-surface transition-colors duration-200 hover:border-dj-bordure-forte"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-dj-surface-haute">

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { cache } from "react";
 import { DonneesStructurees } from "@/components/DonneesStructurees";
 import { PageProduitPublique } from "@/components/produits/PageProduitPublique";
@@ -31,14 +31,28 @@ export async function generateStaticParams() {
 // Une seule lecture par affichage : generateMetadata et la page partagent le même résultat.
 const lire = cache(lireProduitServeur);
 
+// 29/11/2026, demande de Bourama : le texte du lien partagé (WhatsApp, réseaux, Google) est la description longue du
+// produit, coupée proprement ; l'accroche sert seulement si la description est vide. L'image du lien est la première
+// image du produit (le logo à défaut).
+const LONGUEUR_TEXTE_LIEN = 200;
+
+function texteDuLien(p: ProduitPublic): string {
+  const texte = (p.description || "").replace(/\s+/g, " ").trim();
+  if (!texte) return p.accroche;
+  if (texte.length <= LONGUEUR_TEXTE_LIEN) return texte;
+  const coupe = texte.slice(0, LONGUEUR_TEXTE_LIEN);
+  const espace = coupe.lastIndexOf(" ");
+  return `${(espace > 120 ? coupe.slice(0, espace) : coupe).replace(/[\s,;:.!?-]+$/, "")}…`;
+}
+
 function donneesStructurees(p: ProduitPublic) {
   const images = p.images.map((i) => i.url).filter((u): u is string => !!u);
   const commun = {
     "@context": "https://schema.org",
     name: p.nom,
-    description: p.accroche,
+    description: texteDuLien(p),
     url: p.url,
-    mainEntityOfPage: `${URL_BASE_SITE}${adresseProduit(p.id)}`,
+    mainEntityOfPage: `${URL_BASE_SITE}${adresseProduit(p)}`,
     ...(images.length > 0 ? { image: images } : {}),
     ...(p.createur_nom ? { author: { "@type": "Person", name: p.createur_nom } } : {}),
     ...(p.publie_le ? { datePublished: p.publie_le } : {}),
@@ -58,20 +72,21 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
   if (lecture.etat !== "ok") return { robots: { index: false } };
   const p = lecture.produit;
   const titre = `${p.nom} | Classinus`;
+  const texte = texteDuLien(p);
   const premiere = p.images.find((i) => i.url)?.url ?? p.logo_url ?? undefined;
   return {
     title: titre,
-    description: p.accroche,
-    alternates: { canonical: adresseProduit(p.id) },
+    description: texte,
+    alternates: { canonical: adresseProduit(p) },
     openGraph: {
       title: titre,
-      description: p.accroche,
+      description: texte,
       siteName: "Classinus",
       locale: "fr_FR",
       type: "website",
       ...(premiere ? { images: [{ url: premiere }] } : {}),
     },
-    twitter: { card: premiere ? "summary_large_image" : "summary", title: titre, description: p.accroche, ...(premiere ? { images: [premiere] } : {}) },
+    twitter: { card: premiere ? "summary_large_image" : "summary", title: titre, description: texte, ...(premiere ? { images: [premiere] } : {}) },
   };
 }
 
@@ -81,6 +96,9 @@ export default async function PageProduit({ params }: { params: { id: string } }
   if (lecture.etat === "introuvable") notFound();
   if (lecture.etat === "indisponible") redirect(ROUTES_PRODUITS.accueil);
   const produit = lecture.produit;
+  // Ancien lien par identifiant (ou nom écrit autrement) : renvoi définitif vers l'adresse au nom du produit, pour que
+  // Google et les visiteurs n'aient qu'une seule adresse.
+  if (produit.slug && params.id !== produit.slug) permanentRedirect(adresseProduit(produit));
   // Quelques autres produits sous la page (liens internes pour Google et pour les visiteurs).
   const autres = (await lireListeProduitsServeur(5)).filter((p) => p.id !== produit.id).slice(0, 4);
   return (
