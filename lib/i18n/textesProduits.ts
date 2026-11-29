@@ -1,7 +1,7 @@
 // Traductions anglaises de la section Produits (28/11/2026, demande de Bourama) : publier un site, une appli
 // ou une plateforme, liste publique, page d'un produit, Mes produits. Même principe que la table EN de
 // lib/i18n/interface.ts : la clé est le texte français exact affiché à l'écran, la valeur sa version anglaise.
-// Fusionnée dans INDEX_EN (voir interface.ts). Les pages rendues côté serveur (page d'un produit, carte)
+// Fusionnée dans INDEX_EN (voir interface.ts). Les pages rendues côté serveur (page d'un produit, ligne de la liste)
 // écrivent leurs textes en français seulement : le traducteur global les passe en anglais selon la langue choisie.
 export const EN_PRODUITS: Record<string, string> = {
   // Menu

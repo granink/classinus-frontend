@@ -15,14 +15,15 @@ import {
 import { messageErreur } from "@/lib/erreurs";
 import { ROUTES_PRODUITS } from "@/lib/routesProduits";
 import { INFOS_TYPE_PRODUIT } from "@/lib/typesProduit";
-import { CarteProduit } from "@/components/produits/CarteProduit";
+import { LigneProduit } from "@/components/produits/LigneProduit";
 import { PanneauFiltresProduits, classeBoutonFiltre } from "@/components/produits/PanneauFiltresProduits";
-import { SkeletonGrilleProduits } from "@/components/produits/SkeletonProduits";
+import { SkeletonListeProduits } from "@/components/produits/SkeletonProduits";
+import { CLASSE_BOUTON_PRIMAIRE, CLASSE_BOUTON_SECONDAIRE } from "@/components/produits/champsProduit";
 
 // Liste publique des produits : recherche, filtre par type, bouton Filtres (étiquettes et pays), chargement de la suite.
 // La première page arrive déjà rendue par le serveur (donc lisible par Google) ; les recherches suivantes
-// passent par l'API. Un changement de recherche ou de filtre ne coupe jamais la grille d'un coup : elle
-// s'estompe pendant le chargement puis se remplit.
+// passent par l'API. Un changement de recherche ou de filtre ne coupe jamais la liste d'un coup : elle
+// s'estompe pendant le chargement puis se remplit. Lignes à nu comme la Bibliothèque publique (LigneProduit).
 export function ListeProduits({ produitsInitiaux }: { produitsInitiaux: ProduitPublic[] }) {
   const [recherche, setRecherche] = useState("");
   const [type, setType] = useState<TypeProduit | "">("");
@@ -102,8 +103,8 @@ export function ListeProduits({ produitsInitiaux }: { produitsInitiaux: ProduitP
   const filtreActif = recherche.trim() !== "" || type !== "" || nombreFiltres > 0;
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+    <div className="space-y-4">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <label className="relative block flex-1">
           <span className="sr-only">Rechercher un produit</span>
           <Search size={16} aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-dj-texte-muet" />
@@ -112,44 +113,44 @@ export function ListeProduits({ produitsInitiaux }: { produitsInitiaux: ProduitP
             value={recherche}
             onChange={(e) => setRecherche(e.target.value)}
             placeholder="Rechercher un produit"
-            className="w-full rounded-cgpt-bouton border border-dj-bordure bg-dj-surface py-2.5 pl-9 pr-3 text-sm text-dj-texte outline-none transition-colors placeholder:text-dj-texte-muet focus:border-dj-bordure-forte"
+            className="w-full rounded-cgpt-bouton border border-dj-bordure bg-dj-surface py-2 pl-9 pr-3 text-sm text-dj-texte outline-none transition-colors placeholder:text-dj-texte-muet focus:border-dj-bordure-forte"
           />
         </label>
         <Link
           href={ROUTES_PRODUITS.mesProduits}
-          className="inline-flex items-center justify-center gap-1.5 rounded-full bg-dj-accent-1 px-4 py-2.5 text-sm font-medium text-[#1A0D02] transition-colors hover:bg-dj-accent-2"
+          className={CLASSE_BOUTON_PRIMAIRE}
         >
-          <Plus size={16} aria-hidden />
+          <Plus size={14} aria-hidden />
           Publier mon produit
         </Link>
       </div>
 
-      <div role="group" aria-label="Filtrer par type" className="flex flex-wrap gap-2">
-        {[{ id: "" as const, libelle: "Tous" }, ...TYPES_PRODUIT.map((t) => ({ id: t, libelle: INFOS_TYPE_PRODUIT[t].libelle }))].map((o) => (
-          <button
-            key={o.id || "tous"}
-            type="button"
-            aria-pressed={type === o.id}
-            onClick={() => setType(o.id)}
-            className={`rounded-full border px-3.5 py-1.5 text-sm transition-colors ${
-              type === o.id
-                ? "border-transparent bg-dj-accent-1 text-[#1A0D02]"
-                : "border-dj-bordure text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
-            }`}
-          >
-            {o.libelle}
-          </button>
-        ))}
+      <div className="flex items-center justify-between gap-2 text-xs">
+        <div role="group" aria-label="Filtrer par type" className="flex flex-wrap items-center gap-1">
+          {[{ id: "" as const, libelle: "Tous" }, ...TYPES_PRODUIT.map((t) => ({ id: t, libelle: INFOS_TYPE_PRODUIT[t].libelle }))].map((o) => (
+            <button
+              key={o.id || "tous"}
+              type="button"
+              aria-pressed={type === o.id}
+              onClick={() => setType(o.id)}
+              className={`rounded-cgpt-bouton px-2 py-1 font-semibold transition-colors ${
+                type === o.id ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet hover:text-dj-texte"
+              }`}
+            >
+              {o.libelle}
+            </button>
+          ))}
+        </div>
         <button
           type="button"
           aria-expanded={panneauOuvert}
           aria-controls="panneau-filtres-produits"
           onClick={basculerPanneau}
-          className={`${classeBoutonFiltre(panneauOuvert || nombreFiltres > 0)} sm:ml-auto`}
+          className={classeBoutonFiltre(panneauOuvert || nombreFiltres > 0)}
         >
-          <SlidersHorizontal size={14} aria-hidden />
+          <SlidersHorizontal size={13} aria-hidden />
           Filtres
-          {nombreFiltres > 0 ? <span className="rounded-full bg-[#1A0D02]/15 px-1.5 text-xs">{nombreFiltres}</span> : null}
+          {nombreFiltres > 0 ? <span className="rounded-full bg-dj-accent-1 px-1.5 py-0.5 text-[10px] leading-none text-[#1A0D02]">{nombreFiltres}</span> : null}
         </button>
       </div>
 
@@ -189,18 +190,18 @@ export function ListeProduits({ produitsInitiaux }: { produitsInitiaux: ProduitP
       {erreur ? <p className="text-sm text-[var(--dj-erreur)]">{erreur}</p> : null}
 
       {chargement && produits.length === 0 ? (
-        <SkeletonGrilleProduits />
+        <SkeletonListeProduits />
       ) : produits.length === 0 && !erreur ? (
-        <div className="rounded-cgpt-carte border border-dashed border-dj-bordure p-8 text-center">
-          <p className="text-sm font-medium text-dj-texte">{filtreActif ? "Aucun produit ne correspond" : "Aucun produit publié pour le moment"}</p>
+        <div className="px-4 py-10 text-center">
+          <p className="text-sm font-semibold text-dj-texte">{filtreActif ? "Aucun produit ne correspond" : "Aucun produit publié pour le moment"}</p>
           <p className="mt-1 text-sm text-dj-texte-muet">
             {filtreActif ? "Essaie un autre mot, un autre type ou retire un filtre." : "Sois le premier à présenter ton site, ton appli ou ta plateforme."}
           </p>
         </div>
       ) : (
-        <div className={`grid gap-4 transition-opacity duration-200 sm:grid-cols-2 xl:grid-cols-3 ${chargement ? "opacity-50" : "opacity-100"}`}>
+        <div className={`flex flex-col transition-opacity duration-200 ${chargement ? "opacity-50" : "opacity-100"}`}>
           {produits.map((p) => (
-            <CarteProduit key={p.id} produit={p} />
+            <LigneProduit key={p.id} produit={p} />
           ))}
         </div>
       )}
@@ -211,7 +212,7 @@ export function ListeProduits({ produitsInitiaux }: { produitsInitiaux: ProduitP
             type="button"
             onClick={chargerLaSuite}
             disabled={chargementSuite}
-            className="rounded-full border border-dj-bordure px-5 py-2 text-sm text-dj-texte transition-colors hover:bg-dj-surface-haute disabled:opacity-50"
+            className={CLASSE_BOUTON_SECONDAIRE}
           >
             {chargementSuite ? "Chargement..." : "Voir plus de produits"}
           </button>

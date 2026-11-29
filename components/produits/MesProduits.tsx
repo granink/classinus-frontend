@@ -12,6 +12,7 @@ import { useIdentifiantCompte } from "@/lib/useIdentifiantCompte";
 import { adresseProduit } from "@/lib/routesProduits";
 import { FormulaireProduit } from "@/components/produits/FormulaireProduit";
 import { SkeletonMesProduits } from "@/components/produits/SkeletonProduits";
+import { LIGNE_TRAIT_LOGO_40 } from "@/lib/styleLignes";
 import { VignetteLogoProduit } from "@/components/produits/VignetteLogoProduit";
 import { CLASSE_BOUTON_PRIMAIRE, CLASSE_BOUTON_SECONDAIRE } from "@/components/produits/champsProduit";
 
@@ -38,8 +39,8 @@ export function MesProduits() {
 
   if (compte === null) {
     return (
-      <div className="rounded-cgpt-carte border border-dashed border-dj-bordure p-8 text-center">
-        <p className="text-sm font-medium text-dj-texte">Crée un compte pour publier ton produit</p>
+      <div className="px-4 py-10 text-center">
+        <p className="text-sm font-semibold text-dj-texte">Crée un compte pour publier ton produit</p>
         <p className="mt-1 text-sm text-dj-texte-muet">C&apos;est gratuit, et ton produit est visible tout de suite.</p>
         <div className="mt-4 flex flex-wrap justify-center gap-3">
           <button type="button" onClick={() => router.push("/inscription")} className={CLASSE_BOUTON_PRIMAIRE}>
@@ -99,7 +100,7 @@ export function MesProduits() {
           }}
           className={CLASSE_BOUTON_PRIMAIRE}
         >
-          <Plus size={16} aria-hidden /> Publier un produit
+          <Plus size={14} aria-hidden /> Publier un produit
         </button>
       </div>
       {message ? <p className="text-sm text-dj-texte">{message}</p> : null}
@@ -108,16 +109,16 @@ export function MesProduits() {
       {produits === undefined && !erreurLecture ? (
         <SkeletonMesProduits />
       ) : produits && produits.length === 0 ? (
-        <div className="rounded-cgpt-carte border border-dashed border-dj-bordure p-8 text-center">
-          <p className="text-sm font-medium text-dj-texte">Tu n&apos;as pas encore publié de produit</p>
+        <div className="px-4 py-10 text-center">
+          <p className="text-sm font-semibold text-dj-texte">Tu n&apos;as pas encore publié de produit</p>
           <p className="mt-1 text-sm text-dj-texte-muet">Présente ton site, ton appli ou ta plateforme avec des images et une description.</p>
         </div>
       ) : (
-        <ul className="space-y-3">
+        <ul className="flex flex-col">
           {(produits ?? []).map((p) => (
-            <li key={p.id} className="rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4">
-              <div className="flex flex-wrap items-center gap-4">
-                <VignetteLogoProduit nom={p.nom} logoUrl={p.logo_url} taille={48} />
+            <li key={p.id} className={LIGNE_TRAIT_LOGO_40}>
+              <div className="flex flex-wrap items-center gap-3 px-4 py-4">
+                <VignetteLogoProduit nom={p.nom} logoUrl={p.logo_url} taille={40} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-dj-texte">{p.nom}</p>
                   <a href={p.url} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-1 truncate text-xs text-dj-texte-muet hover:text-dj-texte">
@@ -136,15 +137,15 @@ export function MesProduits() {
                     }}
                     className={CLASSE_BOUTON_SECONDAIRE}
                   >
-                    <Pencil size={14} aria-hidden /> Modifier
+                    <Pencil size={13} aria-hidden /> Modifier
                   </button>
                   <button type="button" aria-label={`Supprimer ${p.nom}`} onClick={() => setASupprimer(p.id)} className={CLASSE_BOUTON_SECONDAIRE}>
-                    <Trash2 size={14} aria-hidden />
+                    <Trash2 size={13} aria-hidden />
                   </button>
                 </div>
               </div>
               {aSupprimer === p.id ? (
-                <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-dj-bordure pt-3">
+                <div className="flex animate-dj-fade-in-rapide flex-wrap items-center gap-3 pb-4 pl-[68px] pr-4">
                   <p className="flex-1 text-sm text-dj-texte">Supprimer ce produit pour toujours ? Sa page publique disparaîtra.</p>
                   <button type="button" disabled={suppressionEnCours} onClick={() => supprimer(p.id)} className={CLASSE_BOUTON_PRIMAIRE}>
                     {suppressionEnCours ? "Suppression..." : "Oui, supprimer"}

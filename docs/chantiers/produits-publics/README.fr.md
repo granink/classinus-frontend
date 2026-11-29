@@ -21,12 +21,12 @@ Les adresses ne sont écrites que dans `lib/routesProduits.ts`. Entrées du menu
 - Le lien vers le produit porte `rel="nofollow ugc noopener noreferrer"` : il ne peut pas servir au spam de référencement.
 - Le nom du créateur n'apparaît que s'il a un profil public (décidé par le serveur).
 - Limites (valeurs du serveur, `core/config_produits_publics.py`) : 20 produits par compte, 8 images par produit, 8 Mo par image, 5 étiquettes.
-- Images : envoyées par le créateur et/ou capture automatique du site (une image ordinateur, une image téléphone). La première image est celle de la carte.
+- Images : envoyées par le créateur et/ou capture automatique du site (une image ordinateur, une image téléphone). La première image est celle qui s'affiche en grand en premier sur la page du produit (la liste n'affiche plus d'image).
 - Signalement : chaque page produit a un bouton Signaler (sans compte). Le retrait par un administrateur passe par la file des signalements existante (`/admin/signalements`).
 - Plan du site : `/produits` et chaque produit, rafraîchis toutes les heures (`app/sitemap.ts`).
 - Appli native : `/produits/[id]` utilise le même paramètre statique `placeholder` que `/bibliotheque/[id]` (export statique).
 - Anglais : `lib/i18n/textesProduits.ts` pour les écrans ; les pages serveur écrivent le français seulement : le traducteur global (`components/InternationalisationGlobale.tsx`) affiche l'anglais selon la langue choisie par la personne, comme dans le reste de l'appli. Les types de produit n'ont qu'un libellé (`lib/typesProduit.ts`), leur anglais est dans `textesProduits.ts`.
-- Skeletons à garder synchronisés : `SkeletonProduits.tsx` (grille de cartes et lignes de « Mes produits »), `app/(app)/produits/[id]/loading.tsx`.
+- Skeletons à garder synchronisés : `SkeletonProduits.tsx` (lignes de la liste et de « Mes produits »), `app/(app)/produits/[id]/loading.tsx`.
 
 ## Étiquettes, pays et filtres (29/11/2026)
 

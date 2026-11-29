@@ -6,6 +6,7 @@ import { creerSignalement } from "@/lib/api";
 import { messageErreur } from "@/lib/erreurs";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { CaseACocher } from "@/components/CaseACocher";
+import { CLASSE_BOUTON_PRIMAIRE } from "@/components/produits/champsProduit";
 
 // Signalement d'un produit public (28/11/2026). Un produit est publié tout de suite, sans validation : ce
 // formulaire est le moyen de faire retirer un contenu trompeur, dangereux ou qui n'a pas sa place ici.
@@ -49,7 +50,7 @@ export function SignalerProduitModal({ produitId, nomProduit, adressePage, onFer
     }
   }
 
-  const classeChamp = "rounded-xl border border-dj-bordure bg-dj-surface-haute px-3 py-2 text-sm text-dj-texte outline-none focus:border-dj-bordure-forte";
+  const classeChamp = "rounded-cgpt-bouton border border-dj-bordure bg-dj-surface-haute px-3 py-2 text-sm text-dj-texte outline-none focus:border-dj-bordure-forte";
 
   return (
     <div
@@ -109,7 +110,7 @@ export function SignalerProduitModal({ produitId, nomProduit, adressePage, onFer
               type="button"
               disabled={envoiEnCours || !pret}
               onClick={envoyer}
-              className="rounded-full bg-dj-accent-1 px-4 py-2 text-sm font-medium text-[#1A0D02] transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
+              className={CLASSE_BOUTON_PRIMAIRE}
             >
               {envoiEnCours ? "Envoi..." : "Envoyer le signalement"}
             </button>

@@ -14,7 +14,7 @@ export function BoutonSignalerProduit({ produitId, nomProduit, adressePage }: { 
       <button
         type="button"
         onClick={() => setOuvert(true)}
-        className="inline-flex items-center gap-1.5 rounded-full border border-dj-bordure px-3.5 py-1.5 text-xs text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
+        className="inline-flex items-center gap-1.5 rounded-cgpt-bouton border border-dj-bordure px-3 py-1.5 text-xs font-semibold text-dj-texte-muet transition-colors hover:text-dj-texte"
       >
         <Flag size={13} aria-hidden />
         Signaler ce produit

@@ -17,12 +17,12 @@ import {
 import { messageErreur } from "@/lib/erreurs";
 import { INFOS_TYPE_PRODUIT } from "@/lib/typesProduit";
 import { SelectPersonnalise } from "@/components/SelectPersonnalise";
-import { CarteProduit } from "@/components/produits/CarteProduit";
+import { LigneProduit } from "@/components/produits/LigneProduit";
 import { ChampEtiquettesProduit } from "@/components/produits/ChampEtiquettesProduit";
 import { ChampPaysProduit } from "@/components/produits/ChampPaysProduit";
 import { ChampImagesProduit, type ImageEdition } from "@/components/produits/ChampImagesProduit";
 import { ChampLogoProduit, type LogoEdition } from "@/components/produits/ChampLogoProduit";
-import { CLASSE_BOUTON_PRIMAIRE, CLASSE_BOUTON_SECONDAIRE, CLASSE_CHAMP, CLASSE_LIBELLE } from "@/components/produits/champsProduit";
+import { CLASSE_BOUTON_PRIMAIRE, CLASSE_BOUTON_SECONDAIRE, CLASSE_CHAMP, CLASSE_LIBELLE, CLASSE_NOM_CHAMP } from "@/components/produits/champsProduit";
 
 // Adresse saisie : sans « http » devant, on ajoute « https:// ». Renvoie une adresse complète ou "" si invalide.
 export function normaliserAdresse(saisie: string): string {
@@ -50,7 +50,7 @@ function adresseComplete(url: string): boolean {
   }
 }
 
-// Formulaire de publication et de modification d'un produit (28/11/2026). L'aperçu montre la carte telle
+// Formulaire de publication et de modification d'un produit (28/11/2026). L'aperçu montre la ligne telle
 // qu'elle sera dans la liste. Les erreurs du serveur sont affichées en clair, jamais en JSON brut.
 export function FormulaireProduit({
   produit,
@@ -197,12 +197,12 @@ export function FormulaireProduit({
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <div className="min-w-0 space-y-5">
         <label className={CLASSE_LIBELLE}>
-          Nom du produit
+          <span className={CLASSE_NOM_CHAMP}>Nom du produit</span>
           <input value={nom} maxLength={L.nomMax} onChange={(e) => setNom(e.target.value)} className={CLASSE_CHAMP} />
         </label>
         <label className={CLASSE_LIBELLE}>
           <span className="flex items-baseline justify-between gap-3">
-            <span>Accroche (une phrase qui donne envie)</span>
+            <span className={CLASSE_NOM_CHAMP}>Accroche (une phrase qui donne envie)</span>
             <span className={accroche.length >= L.accrocheMax ? "text-[var(--dj-erreur)]" : ""}>
               {accroche.length}/{L.accrocheMax}
             </span>
@@ -210,7 +210,7 @@ export function FormulaireProduit({
           <input value={accroche} maxLength={L.accrocheMax} onChange={(e) => setAccroche(e.target.value)} className={CLASSE_CHAMP} />
         </label>
         <div className={CLASSE_LIBELLE}>
-          Type
+          <span className={CLASSE_NOM_CHAMP}>Type</span>
           <SelectPersonnalise
             options={TYPES_PRODUIT.map((t) => ({ id: t, label: INFOS_TYPE_PRODUIT[t].libelle }))}
             valeur={type}
@@ -218,9 +218,9 @@ export function FormulaireProduit({
           />
         </div>
         <label className={CLASSE_LIBELLE}>
-          Adresse du produit
+          <span className={CLASSE_NOM_CHAMP}>Adresse du produit</span>
           <input value={adresse} inputMode="url" autoCapitalize="none" onChange={(e) => setAdresse(e.target.value)} placeholder="monsite.com" className={CLASSE_CHAMP} />
-          {adresse.trim() && !url ? <span className="text-[var(--dj-erreur)]">Cette adresse n&apos;est pas valide.</span> : null}
+          {adresse.trim() && !url ? <span className="font-normal text-[var(--dj-erreur)]">Cette adresse n&apos;est pas valide.</span> : null}
           {recherche === "encours" ? (
             <span className="flex animate-dj-fade-in-rapide items-center gap-1.5">
               <Loader2 size={12} aria-hidden className="animate-spin" />
@@ -232,23 +232,23 @@ export function FormulaireProduit({
           {recherche === "image" ? <span className="animate-dj-fade-in-rapide">Image récupérée depuis ton site. Tu peux la changer ou la retirer.</span> : null}
         </label>
         <label className={CLASSE_LIBELLE}>
-          Description
+          <span className={CLASSE_NOM_CHAMP}>Description</span>
           <textarea value={description} maxLength={L.descriptionMax} rows={7} onChange={(e) => setDescription(e.target.value)} className={`${CLASSE_CHAMP} resize-y`} />
         </label>
         <div className={CLASSE_LIBELLE}>
-          Étiquettes (5 au maximum)
+          <span className={CLASSE_NOM_CHAMP}>Étiquettes (5 au maximum)</span>
           <ChampEtiquettesProduit valeur={etiquettes} onChange={setEtiquettes} suggestions={suggestionsEtiquettes} />
         </div>
         <div className={CLASSE_LIBELLE}>
-          Pays (facultatif, 5 au maximum)
+          <span className={CLASSE_NOM_CHAMP}>Pays (facultatif, 5 au maximum)</span>
           <ChampPaysProduit valeur={pays} onChange={setPays} suggestions={suggestionsPays} />
         </div>
         <div className={CLASSE_LIBELLE}>
-          Logo
+          <span className={CLASSE_NOM_CHAMP}>Logo</span>
           <ChampLogoProduit valeur={logo} onChange={setLogo} nom={nom} />
         </div>
         <div className={CLASSE_LIBELLE}>
-          Images
+          <span className={CLASSE_NOM_CHAMP}>Images</span>
           <ChampImagesProduit images={images} onChange={setImages} urlSite={url} />
         </div>
 
@@ -272,7 +272,7 @@ export function FormulaireProduit({
       <aside className="space-y-2 lg:sticky lg:top-4 lg:self-start" aria-label="Aperçu">
         <p className="text-xs text-dj-texte-muet">Aperçu dans la liste</p>
         <div className="pointer-events-none" onClickCapture={(e) => e.preventDefault()}>
-          <CarteProduit produit={apercu} />
+          <LigneProduit produit={apercu} />
         </div>
       </aside>
     </div>

@@ -8,10 +8,10 @@ import type { FiltresProduits, ValeurFiltreProduit } from "@/lib/apiProduits";
 // réduisent la liste (le produit doit les avoir toutes), plusieurs pays l'élargissent (un seul suffit). Les
 // listes viennent du serveur : une étiquette ou un pays ajouté par quelqu'un apparaît tout seul.
 export function classeBoutonFiltre(actif: boolean): string {
-  return `inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors ${
+  return `inline-flex flex-shrink-0 items-center gap-1 rounded-cgpt-bouton border px-3 py-1.5 text-xs font-semibold transition-colors ${
     actif
-      ? "border-transparent bg-dj-accent-1 text-[#1A0D02]"
-      : "border-dj-bordure text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
+      ? "border-dj-accent-1 bg-dj-accent-1-conteneur text-dj-accent-1-texte"
+      : "border-dj-bordure text-dj-texte-muet hover:text-dj-texte"
   }`;
 }
 
@@ -36,7 +36,7 @@ function Rangee({
 }) {
   return (
     <div className="space-y-2">
-      <p className="text-xs font-medium text-dj-texte-muet">{titre}</p>
+      <p className="text-xs font-semibold text-dj-texte">{titre}</p>
       {valeurs.length === 0 ? (
         <p className="text-sm text-dj-texte-muet">{vide}</p>
       ) : (
@@ -101,7 +101,7 @@ export function PanneauFiltresProduits({
       }`}
     >
       <div className="overflow-hidden">
-        <div className="space-y-5 rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4">
+        <div className="space-y-5 px-1 pb-1 pt-2">
           {filtres === null && chargement ? (
             <SquelettePuces />
           ) : filtres === null && erreur ? (

@@ -9,7 +9,7 @@ import { CLASSE_BOUTON_SECONDAIRE } from "@/components/produits/champsProduit";
 export type ImageEdition = { chemin: string; url: string | null; alt: string };
 
 // Images d'un produit : envoi depuis l'appareil et capture automatique du site (les deux). La première image
-// est celle de la carte dans la liste. Ordre modifiable, suppression, aperçu immédiat.
+// est celle qui s'ouvre en premier sur la page du produit. Ordre modifiable, suppression, aperçu immédiat.
 export function ChampImagesProduit({
   images,
   onChange,
@@ -94,7 +94,7 @@ export function ChampImagesProduit({
         <input ref={entree} type="file" accept="image/*" multiple hidden onChange={(e) => envoyer(e.target.files)} />
       </div>
       <p className="text-xs text-dj-texte-muet">
-        {images.length}/{LIMITES_PRODUIT.imagesMax} images. La première s&apos;affiche sur la carte. La capture prend une image ordinateur et une image téléphone.
+        {images.length}/{LIMITES_PRODUIT.imagesMax} images. La première s&apos;affiche en grand en premier sur la page du produit. La capture prend une image ordinateur et une image téléphone.
         {!urlSite ? " Renseigne l'adresse du site pour activer la capture." : ""}
       </p>
       {erreur ? <p className="text-sm text-[var(--dj-erreur)]">{erreur}</p> : null}

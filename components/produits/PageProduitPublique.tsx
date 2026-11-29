@@ -5,32 +5,30 @@ import { ROUTES_PRODUITS, adresseProduit } from "@/lib/routesProduits";
 import { INFOS_TYPE_PRODUIT } from "@/lib/typesProduit";
 import { GalerieProduit } from "@/components/produits/GalerieProduit";
 import { BoutonSignalerProduit } from "@/components/produits/BoutonSignalerProduit";
-import { CarteProduit } from "@/components/produits/CarteProduit";
+import { LigneProduit } from "@/components/produits/LigneProduit";
 import { VignetteLogoProduit } from "@/components/produits/VignetteLogoProduit";
+import { CLASSE_BOUTON_PRIMAIRE } from "@/components/produits/champsProduit";
 
 // Page publique d'un produit (28/11/2026, demande de Bourama), rendue côté serveur : un moteur de recherche
 // ou une IA y lit le nom, l'accroche, la description et les images sans exécuter de JavaScript.
-// Les textes sont écrits en français et en anglais (la langue du visiteur n'est pas connue côté serveur),
-// comme components/PagePubliqueBibliotheque.tsx. Le conteneur (largeur, marges) vient de SectionPage. À garder synchronisé avec app/(app)/produits/[id]/loading.tsx.
+// Les textes sont écrits en français : le traducteur global les passe en anglais selon la langue choisie.
+// Le conteneur (largeur, marges) vient de SectionPage. À garder synchronisé avec app/(app)/produits/[id]/loading.tsx.
 //
 // Le lien vers le produit porte nofollow, ugc : le contenu est écrit par les comptes, et ce lien ne doit pas
 // servir à faire gagner du référencement à un site (spam).
-const CLASSE_BOUTON =
-  "inline-flex items-center justify-center gap-1.5 rounded-full bg-dj-accent-1 px-5 py-2.5 text-sm font-medium text-[#1A0D02] transition-colors hover:bg-dj-accent-2";
-
 export function PageProduitPublique({ produit, autres }: { produit: ProduitPublic; autres: ProduitPublic[] }) {
   const info = INFOS_TYPE_PRODUIT[produit.type_produit];
   const domaine = domaineDe(produit.url);
   const date = produit.publie_le ? produit.publie_le.slice(0, 10) : null;
   const lienVisiter = (
-    <a href={produit.url} target="_blank" rel="nofollow ugc noopener noreferrer" className={CLASSE_BOUTON}>
+    <a href={produit.url} target="_blank" rel="nofollow ugc noopener noreferrer" className={CLASSE_BOUTON_PRIMAIRE}>
       <span>Visiter</span> {domaine}
-      <ExternalLink size={15} aria-hidden />
+      <ExternalLink size={14} aria-hidden />
     </a>
   );
 
   return (
-    <article className="space-y-6 pt-4">
+    <article className="space-y-8 pt-4">
       <nav className="text-sm text-dj-texte-muet">
         <Link href="/" className="hover:text-dj-texte">Classinus</Link>
         <span aria-hidden> / </span>
@@ -39,67 +37,64 @@ export function PageProduitPublique({ produit, autres }: { produit: ProduitPubli
 
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <div className="flex min-w-0 flex-1 items-center gap-4">
-          <VignetteLogoProduit nom={produit.nom} logoUrl={produit.logo_url} taille={64} />
+          <VignetteLogoProduit nom={produit.nom} logoUrl={produit.logo_url} taille={56} />
           <div className="min-w-0">
-            <h1 className="break-words text-2xl font-semibold text-dj-texte">{produit.nom}</h1>
+            <h1 className="break-words text-2xl font-bold text-dj-texte">{produit.nom}</h1>
             <p className="mt-1 break-words text-sm text-dj-texte-muet">{produit.accroche}</p>
           </div>
         </div>
         <div className="flex-shrink-0">{lienVisiter}</div>
       </header>
 
-      <GalerieProduit images={produit.images} nomProduit={produit.nom} domaine={domaine} />
+      <GalerieProduit images={produit.images} nomProduit={produit.nom} />
 
       {produit.description ? (
         <section aria-label="Description">
-          <h2 className="mb-2 text-sm font-semibold text-dj-texte">À propos</h2>
+          <h2 className="mb-2 text-sm font-bold text-dj-texte">À propos</h2>
           <p className="whitespace-pre-line break-words text-sm leading-relaxed text-dj-texte">{produit.description}</p>
         </section>
       ) : null}
 
-      <section aria-label="Informations" className="rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-5">
-        <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
-          <div>
-            <dt className="text-xs text-dj-texte-muet">Type</dt>
-            <dd className="mt-0.5 inline-flex items-center gap-1.5 text-dj-texte">
-              <info.Icone size={14} aria-hidden />
+      <section aria-label="Informations">
+        <dl className="divide-y divide-dj-bordure text-sm">
+          <div className="flex items-baseline justify-between gap-4 py-3">
+            <dt className="flex-shrink-0 text-xs font-semibold text-dj-texte-muet">Type</dt>
+            <dd className="inline-flex min-w-0 items-center gap-1.5 text-right text-dj-texte">
+              <info.Icone size={14} strokeWidth={2.5} aria-hidden className="flex-shrink-0" />
               {info.libelle}
             </dd>
           </div>
-          <div>
-            <dt className="text-xs text-dj-texte-muet">Adresse</dt>
-            <dd className="mt-0.5 break-all text-dj-texte">{domaine}</dd>
+          <div className="flex items-baseline justify-between gap-4 py-3">
+            <dt className="flex-shrink-0 text-xs font-semibold text-dj-texte-muet">Adresse</dt>
+            <dd className="min-w-0 break-all text-right text-dj-texte">{domaine}</dd>
           </div>
           {produit.createur_nom ? (
-            <div>
-              <dt className="text-xs text-dj-texte-muet">Créateur</dt>
-              <dd className="mt-0.5 break-words text-dj-texte">{produit.createur_nom}</dd>
+            <div className="flex items-baseline justify-between gap-4 py-3">
+              <dt className="flex-shrink-0 text-xs font-semibold text-dj-texte-muet">Créateur</dt>
+              <dd className="min-w-0 break-words text-right text-dj-texte">{produit.createur_nom}</dd>
             </div>
           ) : null}
           {produit.pays.length > 0 ? (
-            <div>
-              <dt className="text-xs text-dj-texte-muet">Pays</dt>
-              <dd className="mt-0.5 break-words text-dj-texte">{produit.pays.join(", ")}</dd>
+            <div className="flex items-baseline justify-between gap-4 py-3">
+              <dt className="flex-shrink-0 text-xs font-semibold text-dj-texte-muet">Pays</dt>
+              <dd className="min-w-0 break-words text-right text-dj-texte">{produit.pays.join(", ")}</dd>
             </div>
           ) : null}
           {date ? (
-            <div>
-              <dt className="text-xs text-dj-texte-muet">Publié le</dt>
-              <dd className="mt-0.5 text-dj-texte">
+            <div className="flex items-baseline justify-between gap-4 py-3">
+              <dt className="flex-shrink-0 text-xs font-semibold text-dj-texte-muet">Publié le</dt>
+              <dd className="text-right text-dj-texte">
                 <time dateTime={date}>{date}</time>
               </dd>
             </div>
           ) : null}
+          {produit.etiquettes.length > 0 ? (
+            <div className="flex items-baseline justify-between gap-4 py-3">
+              <dt className="flex-shrink-0 text-xs font-semibold text-dj-texte-muet">Étiquettes</dt>
+              <dd className="min-w-0 break-words text-right text-dj-texte">{produit.etiquettes.join(", ")}</dd>
+            </div>
+          ) : null}
         </dl>
-        {produit.etiquettes.length > 0 ? (
-          <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Étiquettes">
-            {produit.etiquettes.map((e) => (
-              <li key={e} className="rounded-full border border-dj-bordure px-2.5 py-1 text-xs text-dj-texte-muet">
-                {e}
-              </li>
-            ))}
-          </ul>
-        ) : null}
       </section>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -110,11 +105,11 @@ export function PageProduitPublique({ produit, autres }: { produit: ProduitPubli
       </div>
 
       {autres.length > 0 ? (
-        <section aria-label="Autres produits" className="space-y-3 pt-2">
-          <h2 className="text-sm font-semibold text-dj-texte">Autres produits</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
+        <section aria-label="Autres produits" className="space-y-1 pt-2">
+          <h2 className="px-4 text-sm font-bold text-dj-texte">Autres produits</h2>
+          <div className="flex flex-col">
             {autres.map((p) => (
-              <CarteProduit key={p.id} produit={p} />
+              <LigneProduit key={p.id} produit={p} />
             ))}
           </div>
         </section>

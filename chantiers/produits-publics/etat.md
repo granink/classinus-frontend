@@ -18,8 +18,8 @@ Une nouvelle section où les gens publient leur produit (site, appli ou platefor
 
 ## Choix de conception (miens, à lui faire confirmer visuellement)
 
-- Références regardées : Product Hunt, Peerlist Launchpad, Uneed. Retenu : grille de cartes avec grande image, galerie en grand sur la page produit.
-- Page produit : logo, nom, accroche, bouton Visiter, galerie dans un cadre de navigateur qui affiche l'adresse réelle, description, infos (type, date, créateur), autres produits.
+- Références regardées : Product Hunt, Peerlist Launchpad, Uneed. Première version : grille de cartes avec grande image et cadre de navigateur. Refaite le 29/11/2026 après son retour (fonctionnement parfait, affichage « ridicule ») : lignes nues séparées par un trait comme la Bibliothèque publique (logo, nom en gras, accroche, type et adresse), sans cartes ni image dans la liste ; onglets de type, bouton Filtres et boutons en petit gras comme la Bibliothèque publique ; formulaire avec noms de champs en gras.
+- Page produit : logo, nom, accroche, bouton Visiter, galerie sans cadre (image en grand, vignettes atténuées), description, infos en lignes séparées par un trait (type, adresse, créateur, pays, date, étiquettes), autres produits en lignes.
 - Seules les couleurs du thème (`dj-*`) sont utilisées. Pas de nouvelle couleur.
 - Nom du créateur affiché seulement s'il a un profil public.
 - Liens sortants vers les produits : `rel="nofollow ugc noopener noreferrer"` (contenu écrit par les gens, évite le spam de référencement).
@@ -56,7 +56,7 @@ Une nouvelle section où les gens publient leur produit (site, appli ou platefor
 ## Points ouverts à lui poser
 
 - Confirmer les décisions de conception ci-dessus (type, étiquettes, créateur, date, limites 20 produits et 8 images).
-- Le visuel plaît-il (cartes, cadre de navigateur) ? Lui montrer une fois les pages en ligne sur staging.
+- Le nouvel affichage (lignes nues, galerie sans cadre, formulaire) est poussé sur staging le 29/11/2026 : attendre son retour après qu'il l'a vu en ligne.
 - Faut-il compter les clics sur « Visiter » ou des étoiles ? Non demandé, non fait.
 - Faut-il des catégories (en plus du type et des étiquettes) ? Non demandé, non fait.
 

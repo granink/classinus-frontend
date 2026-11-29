@@ -21,12 +21,12 @@ Addresses live only in `lib/routesProduits.ts`. Menu entries in `lib/sectionsPro
 - The link to the product carries `rel="nofollow ugc noopener noreferrer"`, so it cannot be used for referencing spam.
 - The creator name is shown only when the creator has a public profile (decided by the server).
 - Limits (server values, `core/config_produits_publics.py`): 20 products per account, 8 images per product, 8 MB per image, 5 tags.
-- Images: uploaded by the creator and/or automatic capture of the site (one desktop image, one phone image). The first image is the card image.
+- Images: uploaded by the creator and/or automatic capture of the site (one desktop image, one phone image). The first image is the one shown large first on the product page (the list no longer shows images).
 - Report: every product page has a Report button (no account needed). Removal by an administrator goes through the existing reports queue (`/admin/signalements`).
 - Sitemap: `/produits` and every product, refreshed hourly (`app/sitemap.ts`).
 - Native app: `/produits/[id]` uses the same `placeholder` static parameter as `/bibliotheque/[id]` (static export).
 - English: `lib/i18n/textesProduits.ts` for the screens; server pages write French only: the global translator (`components/InternationalisationGlobale.tsx`) shows English according to the language the person chose, like the rest of the app. Product types have one label (`lib/typesProduit.ts`) and their English is in `textesProduits.ts`.
-- Skeletons to keep in sync: `SkeletonProduits.tsx` (card grid and "My products" rows), `app/(app)/produits/[id]/loading.tsx`.
+- Skeletons to keep in sync: `SkeletonProduits.tsx` (list rows and "My products" rows), `app/(app)/produits/[id]/loading.tsx`.
 
 ## Tags, countries and filters (29/11/2026)
 

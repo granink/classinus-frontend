@@ -83,7 +83,7 @@ export default function PageDecouvrirProduits() {
         <h2 className="font-display text-lg font-semibold text-dj-texte">Découvrir les produits des autres</h2>
         <p className="mt-2 text-sm leading-relaxed text-dj-texte-muet">
           La liste se parcourt sans compte. Cherche un nom, filtre par type, puis ouvre une page pour voir la galerie d&apos;images
-          dans un cadre de navigateur et visiter le produit. Pour voir la liste, ouvre{" "}
+          et visiter le produit. Pour voir la liste, ouvre{" "}
           <Link href={ROUTES_PRODUITS.accueil} className="font-medium text-dj-texte underline underline-offset-4">
             les produits publiés
           </Link>
