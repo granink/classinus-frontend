@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, Gauge } from "lucide-react";
+import { Check, Gauge } from "lucide-react";
 import {
   LABELS_EFFORT,
   type EffortReflexion,
@@ -63,7 +63,6 @@ export function BoutonEffort({
       >
         <Gauge size={variante === "mobile" ? 17 : 16} />
         <span>Effort</span>
-        <ChevronDown size={13} className={`transition-transform ${ouvert ? "rotate-180" : ""}`} />
       </button>
 
       <div

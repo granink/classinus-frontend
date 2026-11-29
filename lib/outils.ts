@@ -317,9 +317,6 @@ export function iconePrincipalePour(
     const appli = nomAppli ? APPLIS_DISPONIBLES.find((a) => a.nom === nomAppli) : undefined;
     if (appli) return { Icone: appli.Icone, appli: appli.nom };
   }
-  // Recherche web forcée : même icône globe dans les résultats d'outils,
-  // même si le registre serveur conserve encore l'ancienne icône loupe.
-  if (nomOutil === "ui_recherche" || nomOutil === "tavily_search") return { Icone: Globe, appli: entree?.appli };
   return { Icone: entree?.Icone ?? Wrench, appli: entree?.appli };
 }
 
