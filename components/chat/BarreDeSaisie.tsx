@@ -27,7 +27,7 @@ import { MenuPlus, type EntreeMenuPlus } from "./barre/MenuPlus";
 import { BandeauAccesBloque } from "./barre/BandeauAccesBloque";
 import type { LongueurReponse, ModeleDisponible } from "./barre/reglagesReponse";
 import { useReglagesProchainMessage } from "@/lib/useReglagesProchainMessage";
-import { definirEffortProchainMessage } from "@/lib/reglagesProchainMessage";
+import { definirEffortProchainMessage, definirSansEnseignantProchainMessage } from "@/lib/reglagesProchainMessage";
 import { ContexteChat } from "@/lib/contexteChat";
 import { detecterLangageCode, type TexteColle } from "@/lib/texteColle";
 import { ContexteVoixDirecte } from "@/lib/contexteVoixDirecte";
@@ -214,6 +214,7 @@ export function BarreDeSaisie({
   // demande Bourama) : le canal en direct les modifie aussi, ils doivent rester communs.
   const { longueur, effort, sansEnseignant } = useReglagesProchainMessage();
   const setEffort = definirEffortProchainMessage;
+  const setSansEnseignant = definirSansEnseignantProchainMessage;
   // Devenu un TABLEAU le 17/08 (demande Bourama : "permet l'upload de
   // plusieurs fichiers dans le chat" -- avant, un seul fichier possible
   // par message). Chaque entrée garde son propre aperçu (image only, même
