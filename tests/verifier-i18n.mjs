@@ -44,6 +44,9 @@ assert.equal(traduireTexteInterface("Filtres", "en"), "Filters");
 assert.equal(traduireTexteInterface("Effacer les filtres", "en"), "Clear filters");
 assert.equal(traduireTexteInterface("Appuie sur Entrée pour enregistrer l'étiquette.", "en"), "Press Enter to save the tag.");
 assert.equal(traduireTexteInterface("Pays (facultatif, 5 au maximum)", "en"), "Country (optional, 5 at most)");
+// Clics d'un produit (29/11/2026).
+assert.equal(traduireTexteInterface("Clics sur le produit", "en"), "Product clicks");
+assert.equal(traduireTexteInterface("Clics vers le site", "en"), "Clicks to the website");
 
 // Textes du repositionnement (plateforme d'accès aux grands modèles d'IA).
 assert.equal(traduireTexteInterface("Outils facultatifs", "en"), "Optional tools");

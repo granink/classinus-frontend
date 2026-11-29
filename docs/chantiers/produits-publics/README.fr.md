@@ -31,3 +31,7 @@ Les adresses ne sont écrites que dans `lib/routesProduits.ts`. Entrées du menu
 ## Étiquettes, pays et filtres (29/11/2026)
 
 Le champ d'étiquettes propose celles déjà utilisées par les autres et accepte aussi les tiennes (Entrée pour enregistrer ; sur téléphone, la touche OK du clavier ou le bouton Ajouter). Un produit peut aussi indiquer jusqu'à 5 pays (facultatif, liste commune avec la bibliothèque publique). La page de la liste a un bouton « Filtres » avec les étiquettes et les pays utilisés : plusieurs étiquettes réduisent la liste (le produit doit les avoir toutes), plusieurs pays l'élargissent (un seul suffit). Les listes se mettent à jour quand quelqu'un publie.
+
+## Clics (29/11/2026)
+
+La page d'un produit affiche à tout le monde deux totaux : « Clics sur le produit » (ouvertures de la page) et « Clics vers le site » (clics sur « Visiter »). Le comptage part du navigateur (`components/produits/ClicsProduit.tsx`) : les robots qui lisent la page côté serveur ne sont donc pas comptés. Chaque clic compte, sans dédoublonnage par personne. Si le comptage échoue, le visiteur ne voit rien. Les chiffres lus côté serveur arrivent avec le produit (`ouvertures`, `visites_site`) puis se mettent à jour avec la réponse de `POST /api/produits-publics/{id}/clic`.

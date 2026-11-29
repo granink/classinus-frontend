@@ -31,3 +31,7 @@ Addresses live only in `lib/routesProduits.ts`. Menu entries in `lib/sectionsPro
 ## Tags, countries and filters (29/11/2026)
 
 The tag field suggests the tags already used by other people and also accepts your own (Enter to save; on a phone, the OK key of the keyboard or the Add button). A product can also list up to 5 countries (optional, shared list with the public library). The list page has a "Filters" button with the tags and the countries in use: several tags narrow the list (all must match), several countries widen it (any of them). The lists update as people publish.
+
+## Clicks (29/11/2026)
+
+A product page shows everyone two totals: "Clics sur le produit" (page opens) and "Clics vers le site" (clicks on "Visit"). Counting starts from the browser (`components/produits/ClicsProduit.tsx`), so crawlers that read the page on the server are not counted. Every click counts, with no de-duplication per person. If counting fails, the visitor sees nothing. The totals read on the server arrive with the product (`ouvertures`, `visites_site`) and then update with the response of `POST /api/produits-publics/{id}/clic`.
