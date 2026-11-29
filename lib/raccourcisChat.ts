@@ -22,7 +22,7 @@ export type RaccourciChat = {
 
 // PC : une seule ligne de petits rectangles arrondis sous la barre de saisie.
 export const RACCOURCIS_CHAT_BUREAU: readonly RaccourciChat[] = [
-  { id: "documents", label: "Documents", href: ROUTES_BIBLIOTHEQUE.perso, Icone: Library },
+  { id: "documents", label: "Bibliothèque", href: ROUTES_BIBLIOTHEQUE.perso, Icone: Library },
   { id: "editeur", label: "Éditeur", href: ROUTES_BUREAU.editeur, Icone: Code },
   { id: "memoire", label: "Mémoire", href: ROUTES_PERSONNALISER.memoire, Icone: Brain },
   { id: "configuration", label: "Configuration", href: ROUTES_PERSONNALISER.configuration, Icone: ClipboardList },

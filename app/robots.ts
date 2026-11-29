@@ -14,6 +14,7 @@ const URL_BASE = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 const PAGES_PRIVEES = [
   "/tableau-de-bord",
   "/bureau",
+  "/editeur",
   "/parametres",
   "/personnaliser",
   // 29/11/2026 : documents personnels (ancienne adresse /bibliotheque/perso).

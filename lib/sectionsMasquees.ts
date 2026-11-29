@@ -33,11 +33,18 @@ const RENVOIS: readonly {
   // 29/11/2026, demande de Bourama : nouvelles adresses perso/bibliotheque, communaute/bibliotheque et
   // communaute/skills. Les anciennes (liens partagés, marque pages, liens reçus) renvoient vers elles.
   { adresse: "/bibliotheque/perso", avecFilles: true, garderSuite: true, vers: "/perso/bibliotheque", actif: true },
+  { adresse: "/personnaliser", vers: "/perso", actif: true },
+  { adresse: "/produits/mes-produits", vers: "/perso/produits", actif: true },
+  { adresse: "/comportements", vers: "/perso/skills", actif: true },
+  { adresse: "/memoire", vers: "/perso/memoire", actif: true },
+  { adresse: "/configuration", vers: "/perso/configuration", actif: true },
+  { adresse: "/applications-connectees", vers: "/perso/appli-mcp", actif: true },
   { adresse: "/bibliotheque/publique", vers: "/communaute/bibliotheque", actif: true },
   { adresse: "/skills-publics", vers: "/communaute/skills", actif: true },
   // La page d'accueil Bibliothèque n'existe plus depuis la nouvelle organisation du menu.
   { adresse: "/bibliotheque", vers: "/perso/bibliotheque", actif: true },
-  { adresse: "/bureau", vers: "/bureau/editeur", actif: MASQUAGE.bureau },
+  { adresse: "/bureau/editeur", vers: "/editeur", actif: true },
+  { adresse: "/bureau", vers: "/editeur", actif: MASQUAGE.bureau },
   { adresse: "/bureau/audit", avecFilles: true, vers: "/", actif: MASQUAGE.bureau },
   { adresse: "/bureau/codes", avecFilles: true, vers: "/", actif: MASQUAGE.bureau },
   { adresse: "/bureau/programme", avecFilles: true, vers: "/", actif: MASQUAGE.bureau },

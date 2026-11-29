@@ -10,7 +10,7 @@ A section where signed-in people publish their product (website, app or platform
 | --- | --- | --- |
 | `/produits` | Public list, first page rendered on the server, search and type filter in the browser | `app/(app)/produits/page.tsx`, `components/produits/ListeProduits.tsx` |
 | `/produits/[id]` | Public product page, rendered on the server (name, text and images in the HTML), JSON-LD, canonical, Open Graph, real 404 if removed | `app/(app)/produits/[id]/page.tsx`, `components/produits/PageProduitPublique.tsx` |
-| `/produits/mes-produits` | The account's products and the publish/edit form. Never indexed | `app/(app)/produits/mes-produits/page.tsx`, `components/produits/MesProduits.tsx`, `FormulaireProduit.tsx` |
+| `/perso/produits` | The account's products and the publish/edit form. Never indexed | `app/(app)/perso/produits/page.tsx`, `components/produits/MesProduits.tsx`, `FormulaireProduit.tsx` |
 | `/decouvrir/produits` | Presentation page with questions and answers for search engines and AIs | `app/decouvrir/produits/page.tsx` |
 
 Addresses live only in `lib/routesProduits.ts`. Menu entries in `lib/sectionsProduits.tsx` (group "Products" of the rail, chat and mobile drawer).

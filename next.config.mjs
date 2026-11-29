@@ -59,10 +59,17 @@ const redirectionsWeb =
             // 29/11/2026, demande Bourama : nouvelles adresses Perso et Communauté. Les paramètres
             // (?fichier=, ?dossier=, ?skill=) sont gardés par Next.js. Sans ces lignes,
             // /bibliotheque/perso serait lu comme un fichier public d'identifiant « perso ».
-            { source: "/bibliotheque/perso", destination: "/perso/bibliotheque", permanent: true },
-            { source: "/bibliotheque/perso/:id", destination: "/perso/bibliotheque/:id", permanent: true },
             { source: "/bibliotheque/publique", destination: "/communaute/bibliotheque", permanent: true },
             { source: "/skills-publics", destination: "/communaute/skills", permanent: true },
+            { source: "/personnaliser", destination: "/perso", permanent: true },
+            { source: "/personnaliser/:path*", destination: "/perso/:path*", permanent: true },
+            { source: "/comportements", destination: "/perso/skills", permanent: true },
+            { source: "/memoire", destination: "/perso/memoire", permanent: true },
+            { source: "/configuration", destination: "/perso/configuration", permanent: true },
+            { source: "/applications-connectees", destination: "/perso/appli-mcp", permanent: true },
+            { source: "/bibliotheque/perso", destination: "/perso/bibliotheque", permanent: true },
+            { source: "/produits/mes-produits", destination: "/perso/produits", permanent: true },
+            { source: "/bibliotheque/perso/:id", destination: "/perso/bibliotheque/:id", permanent: true },
           ];
         },
       };

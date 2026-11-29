@@ -66,3 +66,11 @@ Demande de Bourama : les pages de la bibliothèque et des skills publics prennen
 
 * `lib/aideSections.tsx` : rubriques des parties masquées retirées de la liste ; textes « Documents », « Skills », « Mémoire » et Configuration mis à jour.
 * `components/CatalogueClovis.tsx` : « Partage en un code » et « Rappels programmés » retirés.
+
+## Adresses alignées sur les noms (29/11/2026, demande de Bourama)
+
+* Les adresses de Perso suivent les noms affichés : `/perso`, `/perso/bibliotheque`, `/perso/skills`, `/perso/memoire`, `/perso/configuration`, `/perso/appli-mcp`. L'Éditeur est à `/editeur`. La page s'appelle « Bibliothèque » (et non « Documents »), son adresse reste `/perso/bibliotheque`.
+* Les anciennes adresses (`/personnaliser`, `/comportements`, `/memoire`, `/configuration`, `/applications-connectees`, `/bibliotheque/perso`, `/bureau/editeur`) renvoient vers les nouvelles : site (`next.config.mjs`) et applis installées (`lib/sectionsMasquees.ts`).
+* `/editeur` ajouté au manifeste Android (liens ouverts dans l'appli) et aux pages privées de `robots.ts`. La page d'un document personnel garde `generateStaticParams`, nécessaire à la fabrication des applis installées.
+* Perso, Produits est à `/perso/produits` (ancienne adresse `/produits/mes-produits` renvoyée). Les sections masquées (Bureau, Concentration, Dossiers du téléphone) gardent leurs adresses tant qu'elles restent masquées.
+* **Test des liens entrants en échec sur `main` (avant ce changement)** : le manifeste Android déclare `/bambara` (aucune page dans `app/`) et ne déclare pas `/produits`.
