@@ -15,7 +15,7 @@ Proposition de Claude (non validée par Bourama) :
 * Les pages qui ne décrivent que des parties masquées (Bureau sauf l'éditeur, les trois pages Concentration, `/decouvrir/bibliotheque/telephone`) sortent de toutes les listes et renvoient ailleurs avec `redirect()` (comme `app/mon-espace`), sous condition de `MASQUAGE`, sans suppression.
 * La page `/decouvrir/bureau/editeur` reste, présentée comme l'éditeur seul (adresse inchangée).
 * Retirer ou conditionner toute mention des parties masquées ; appliquer les nouveaux noms et chemins ; présenter Communauté.
-* Plan du site : retirer les établissements, remplacer `/bibliotheque` par `/bibliotheque/publique`.
+* Plan du site : établissements et `/bibliotheque` déjà retirés ; vérifier que `/bibliotheque/publique` y figure s'il le faut.
 * `robots.ts` : ajouter `/communaute` aux pages privées.
 * `ctaDecouvrir` : vérifier les libellés « Ouvrir X dans Y » avec les nouveaux groupes.
 
@@ -25,11 +25,21 @@ Voir « À prévoir à la mise en ligne » dans le dossier du même nom de `clas
 
 ## 4. Vérifications
 
-* Relancer `npm run build`.
-* Captures et essais sur téléphone et ordinateur : débordements, clics, bouton retour, barre du bas, fenêtres flottantes du chat, tiroir, anciennes adresses, thèmes clair et sombre, interface en anglais.
+Fait le 29 novembre 2026, après fusion de `main` :
+
+* `npm run build` et vérification des types réussis. Les 7 scripts `tests/verifier-*.mjs` déjà en échec sur `main` le restent.
+* Essais avec un compte factice (réponses du serveur simulées), ordinateur et téléphone : nouvelles pages, anciennes adresses, clics, retour, tiroir, fenêtre du chat, thème sombre, interface en anglais.
+* Corrigé : sur téléphone, l'onglet ouvert reste visible dans la rangée d'onglets ; l'accent d'« Éditeur » n'est plus rogné dans la barre du bas.
+* Plan du site : les établissements et `/bibliotheque` en sont retirés.
+
+À faire :
+
+* Relecture indépendante (lancée deux fois, interrompue avant tout résultat).
+* Essais avec un vrai compte et le vrai serveur.
 * Vérifier l'application PC et l'application mobile (export statique).
-* Relecture indépendante.
 * Mettre à jour la documentation générale (`docs/ARCHITECTURE`, `docs/CARTOGRAPHIE_TECHNIQUE`, README) en français et en anglais.
+
+Remarqué pendant les essais, sans correction : sur téléphone, le bouton « Télécharger l'appli » recouvre le bouton « + » du chat ; en anglais, le champ du chat affiche encore « Pose ta question... ». Vérifier si `main` fait de même.
 
 ## 5. Points à confirmer avec Bourama
 

@@ -15,7 +15,7 @@ Claude's proposal (not approved by Bourama):
 * Pages that only describe hidden parts (Bureau except the editor, the three Concentration pages, `/decouvrir/bibliotheque/telephone`) leave every list and redirect elsewhere with `redirect()` (as `app/mon-espace` does), conditional on `MASQUAGE`, with no deletion.
 * The `/decouvrir/bureau/editeur` page stays, presented as the standalone editor (same address).
 * Remove or condition every mention of hidden parts; apply the new names and paths; introduce Community.
-* Sitemap: drop schools, replace `/bibliotheque` with `/bibliotheque/publique`.
+* Sitemap: schools and `/bibliotheque` already removed; check whether `/bibliotheque/publique` should be listed.
 * `robots.ts`: add `/communaute` to the private pages.
 * `ctaDecouvrir`: check the "Open X in Y" labels with the new groups.
 
@@ -25,11 +25,21 @@ See "To plan for deployment" in the folder of the same name in `classinus-backen
 
 ## 4. Verification
 
-* Run `npm run build` again.
-* Screenshots and trials on phone and desktop: overflow, clicks, back button, bottom bar, floating chat windows, drawer, old addresses, light and dark themes, English interface.
+Done on 29 November 2026, after merging `main`:
+
+* `npm run build` and type check pass. The 7 `tests/verifier-*.mjs` scripts already failing on `main` still fail.
+* Trials with a fake account (simulated server answers), desktop and phone: new pages, old addresses, clicks, back, drawer, chat window, dark theme, English interface.
+* Fixed: on phones, the open tab stays visible in the tab row; the accent of "Éditeur" is no longer clipped in the bottom bar.
+* Sitemap: schools and `/bibliotheque` removed.
+
+To do:
+
+* Independent review (started twice, interrupted before any result).
+* Trials with a real account and the real server.
 * Check the PC app and the mobile app (static export).
-* Independent review.
 * Update the general documentation (`docs/ARCHITECTURE`, `docs/CARTOGRAPHIE_TECHNIQUE`, README) in French and English.
+
+Noticed during trials, not fixed: on phones, the "Télécharger l'appli" button covers the chat "+" button; in English, the chat field still shows "Pose ta question...". Check whether `main` does the same.
 
 ## 5. To confirm with Bourama
 

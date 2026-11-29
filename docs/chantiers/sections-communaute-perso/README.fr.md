@@ -70,7 +70,7 @@ Les lignes Articles et Produits sont grisées avec l'étiquette « Bientôt » ;
 | Branche à niveau avec `main` | Fait le 29 novembre (à revérifier avant mise en ligne) |
 | Serveur | Écrit, voir `classinus-backend` |
 | Pages Découvrir et référencement | **Pas fait** |
-| Vérification visuelle sur téléphone et ordinateur | **Pas fait** |
+| Vérification visuelle sur téléphone et ordinateur | Faite avec un compte factice, pas encore avec un vrai compte |
 | Relecture indépendante | **Pas fait** |
 
 ## Contrôles lancés le 29 novembre 2026
@@ -78,6 +78,6 @@ Les lignes Articles et Produits sont grisées avec l'étiquette « Bientôt » ;
 | Contrôle | Résultat |
 | --- | --- |
 | Vérification des types (`tsc --noEmit`) après la dernière fusion | Réussie |
-| `npm run build` avec des réglages factices | Réussi avant la dernière fusion de `main`, **non relancé depuis** |
+| `npm run build` avec des réglages factices | Réussi après la dernière fusion de `main` |
 | Tous les `tests/verifier-*.mjs` | 7 échecs (canal PC, montants, liens entrants, MCP personnalisés, pointage, pont Electron, UIA Windows), **les mêmes que sur `main`** |
 | `tests/auditer-i18n.mjs` | Aucun texte manquant en plus de ceux de `main` |

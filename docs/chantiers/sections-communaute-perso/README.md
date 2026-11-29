@@ -70,7 +70,7 @@ The Articles and Products rows are greyed out with a "Bientôt" tag; tapping the
 | Branch up to date with `main` | Done on 29 November (check again before deployment) |
 | Server | Written, see `classinus-backend` |
 | Découvrir pages and SEO | **Not done** |
-| Visual check on phone and desktop | **Not done** |
+| Visual check on phone and desktop | Done with a fake account, not yet with a real one |
 | Independent review | **Not done** |
 
 ## Checks run on 29 November 2026
@@ -78,6 +78,6 @@ The Articles and Products rows are greyed out with a "Bientôt" tag; tapping the
 | Check | Result |
 | --- | --- |
 | Type check (`tsc --noEmit`) after the last merge | Passed |
-| `npm run build` with dummy settings | Passed before the last merge of `main`, **not run since** |
+| `npm run build` with dummy settings | Passed after the last merge of `main` |
 | All `tests/verifier-*.mjs` | 7 failures (PC channel, amounts, incoming links, custom MCP, pointing, Electron bridge, Windows UIA), **the same as on `main`** |
 | `tests/auditer-i18n.mjs` | No missing text beyond those of `main` |
