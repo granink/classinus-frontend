@@ -1,0 +1,79 @@
+# Chantier : produits publics (frontend)
+
+Branche : `feat/produits-publics` (classinus-frontend et classinus-backend, même nom). Demandé par Bourama le 28/11/2026.
+Détail côté serveur : `chantiers/produits-publics/` du dépôt classinus-backend et `docs/chantiers/produits-publics/`.
+
+## Ce que veut Bourama
+
+Une nouvelle section où les gens publient leur produit (site, appli ou plateforme). Comme les pages publiques des documents, chaque produit a une page publique que Google indexe, avec captures ou images, nom, description et le reste. Il a exigé : « tu ne peux pas me faire un truc nul », donc partir de références visuelles réelles, et que Google puisse rendre et afficher les produits.
+
+## Décisions prises (ne pas les rouvrir sans lui demander)
+
+1. Qui publie : tout compte connecté, publié tout de suite, sans validation.
+2. Images : le créateur les envoie lui-même ET capture automatique du site depuis son lien (les deux).
+3. Place dans l'appli : nouvelle entrée dans le menu principal (groupe « Produits » du rail, comme Higgsfield).
+4. Garde-fou validé : bouton Signaler sur chaque page produit, et retrait possible par lui (administrateur).
+5. Rendu : page de produit rendue côté serveur (Google voit nom, texte et images sans exécuter de code), comme `/bibliotheque/[id]`.
+6. Travail sur la branche de test, pas dans `main`. Il a demandé de pousser « tel quel » sur une branche à part (28/11).
+
+## Choix de conception (miens, à lui faire confirmer visuellement)
+
+- Références regardées : Product Hunt, Peerlist Launchpad, Uneed. Première version : grille de cartes avec grande image et cadre de navigateur. Refaite le 29/11/2026 après son retour (fonctionnement parfait, affichage « ridicule ») : lignes nues séparées par un trait comme la Bibliothèque publique (logo, nom en gras, accroche, type et adresse), sans cartes ni image dans la liste ; onglets de type, bouton Filtres et boutons en petit gras comme la Bibliothèque publique ; formulaire avec noms de champs en gras.
+- Page produit : logo, nom, accroche, bouton Visiter, galerie sans cadre (image en grand, vignettes atténuées), description, infos en lignes séparées par un trait (type, adresse, créateur, pays, date, étiquettes), autres produits en lignes.
+- Seules les couleurs du thème (`dj-*`) sont utilisées. Pas de nouvelle couleur.
+- Nom du créateur affiché seulement s'il a un profil public.
+- Liens sortants vers les produits : `rel="nofollow ugc noopener noreferrer"` (contenu écrit par les gens, évite le spam de référencement).
+- « Et autre » de sa demande interprété comme : type, étiquettes (5 maximum), créateur, date, lien. À lui confirmer.
+- Limites par défaut (modifiables) : 20 produits par compte, 8 images par produit, 8 Mo par image, 12 captures par heure.
+
+## Fait (branche qui compile : `tsc`, `next build` web et `next build` natif passent, le 29/11)
+
+- Adresses (`lib/routesProduits.ts`), menu (`lib/sectionsProduits.tsx`, `lib/groupesRail.ts`, `components/AppSidebar.tsx`), client d'API (`lib/apiProduits.ts`), types, codes d'erreur.
+- Les trois pages : `/produits` (liste rendue côté serveur), `/produits/[id]` (page publique serveur : métadonnées, JSON-LD, canonique, vraie 404, skeleton `loading.tsx`), `/produits/mes-produits` (jamais indexée).
+- Composants dans `components/produits/` : cartes, galerie, liste, signalement, `PageProduitPublique`, `BoutonSignalerProduit`, `MesProduits`, `FormulaireProduit` (+ `ChampImagesProduit`, `ChampLogoProduit`, `ChampEtiquettesProduit`, aperçu de la carte en direct).
+- Lectures serveur sans erreur : `lib/serveurProduits.ts` (page produit lue à chaque visite, liste rafraîchie toutes les minutes).
+- Anglais : `lib/i18n/textesProduits.ts` fusionné dans `INDEX_EN`.
+- Google : produits et `/produits` dans `app/sitemap.ts` ; page `/decouvrir/produits` (liste des sections, bouton d'ouverture, FAQ) ; rubriques d'aide `produits` et `mes-produits` (`lib/aideSections.tsx`).
+- Documentation : `docs/chantiers/produits-publics/` (anglais et français) + index.
+- Retrait par l'administrateur : passe par la file `/admin/signalements` existante (le backend gère `produit_public`). Pas de bouton Retirer séparé sur la page produit, car la page serveur ne connaît pas le compte.
+
+## Étiquettes, pays et filtres (29/11/2026, demande de Bourama)
+
+- Champ d'étiquettes du formulaire : on choisit dans les étiquettes déjà utilisées par les autres (suggestions) ou on écrit la sienne. Indication « Appuie sur Entrée pour enregistrer ». Sur téléphone : touche OK du clavier ou bouton Ajouter (indication propre au téléphone). `ChampValeursProduit.tsx` sert aussi au pays.
+- Pays du produit : facultatif, 5 au maximum, liste commune avec la bibliothèque publique. Interprétation de « filtre pays » : le pays du produit, choisi par son créateur (à lui confirmer).
+- Liste `/produits` : un bouton « Filtres » ouvre un panneau avec les étiquettes et les pays. Plusieurs étiquettes : le produit les a toutes. Plusieurs pays : un seul suffit. Les valeurs viennent de `GET /api/produits-publics/filtres` et se mettent à jour quand quelqu'un publie.
+- Fichiers : `PanneauFiltresProduits.tsx`, `ChampValeursProduit.tsx`, `ChampPaysProduit.tsx`, `ChampEtiquettesProduit.tsx`, `ListeProduits.tsx`, `FormulaireProduit.tsx`, `lib/apiProduits.ts`, `lib/i18n/textesProduits.ts`.
+- Colonne `pays` : migration backend `2026_11_29_produits_publics_pays.sql`.
+
+## Reste à faire (dans l'ordre)
+
+1. Appli native : la page `/produits/[id]` n'existe que pour l'id factice dans l'export statique, donc toucher une carte dans l'appli native mène à une page introuvable. À régler (ouvrir le produit dans le navigateur, ou une ouverture par adresse comme `lib/ouvertureParUrl.ts`). À valider avec Bourama.
+2. Vérifier à l'écran sur staging : mobile (tiroir, bouton retour, rien caché par la barre du bas, zones sûres), natif, formulaire avec envoi d'images et capture.
+3. Backend avant `main` : appliquer `migrations/2026_11_28_produits_publics.sql` sur la base de production, tester la capture avec le vrai navigateur du serveur (Coolify), vérifier que le dossier R2 des images est lisible publiquement, vérifier les colonnes de signalement sur la production.
+4. Test de bout en bout sur staging : publier, envoyer une image, capturer, signaler, retirer, supprimer son compte.
+5. Texte alternatif des images (champ `alt` non saisi par le créateur pour l'instant).
+
+## Points ouverts à lui poser
+
+- Confirmer les décisions de conception ci-dessus (type, étiquettes, créateur, date, limites 20 produits et 8 images).
+- Le nouvel affichage (lignes nues, galerie sans cadre, formulaire) est poussé sur staging le 29/11/2026 : attendre son retour après qu'il l'a vu en ligne.
+- Faut-il compter les clics sur « Visiter » ou des étoiles ? Non demandé, non fait.
+- Faut-il des catégories (en plus du type et des étiquettes) ? Non demandé, non fait.
+
+## 29/11/2026, suite (demande de Bourama)
+- Fait : textes en français seulement sur les pages serveur (plus de « Site web / Website »), traduits par le traducteur global ; compteur de caractères sur l'accroche (140) ; page produit lue à chaque visite ; adresses d'images relatives rendues absolues côté client ; logo et image Open Graph récupérés tout seuls à la saisie de l'adresse (route backend `apercu-site`), modifiables et retirables.
+- À faire côté serveur : poser `R2_PUBLIC_BASE_URL` (adresse publique du backend) sur Coolify staging. Sans elle, le backend renvoie des adresses d'images relatives ; le client les corrige, mais la variable reste le bon réglage.
+- Vérifié : tsc, build web, build natif (export statique), test i18n. Non vérifié : parcours complet dans un navigateur avec un vrai site.
+
+## 29/11/2026, nom du produit dans l'adresse (demande de Bourama)
+- Demande : le lien d'une page produit porte le nom du produit (`/produits/mon-produit`) et non l'identifiant en chiffres.
+- Fait : nouvelle colonne `slug` (unique), fixée à la publication à partir du nom (accents retirés, tirets, 60 caractères au plus ; si le nom est déjà pris : `-2`, `-3`). Elle ne change plus quand on renomme le produit, pour que les liens déjà partagés et l'adresse connue de Google restent valables.
+- Les anciens liens par identifiant marchent toujours : la page les renvoie définitivement (redirection permanente) vers l'adresse au nom. Une seule adresse par produit pour Google (canonique, plan du site, cartes, Mes produits, signalement).
+- Fichiers frontend : `lib/routesProduits.ts` (`adresseProduit(produit)` prend le produit entier), `lib/apiProduits.ts` (champ `slug`), `app/(app)/produits/[id]/page.tsx` (redirection), cartes, liste, plan du site.
+- Backend : `core/produits_publics.py` (`slug_du_nom`, `_slug_libre`, lecture par nom ou par identifiant), migration `2026_11_29_produits_publics_slug.sql` (remplit aussi les produits déjà publiés). 27 tests passent, `tsc` passe.
+- Migration appliquée sur la base de STAGING (prchrczmcoqngesbzzfi). À appliquer sur la production en même temps que la migration de la table, avant `main`.
+- Noms réservés (jamais un slug) : mes-produits, placeholder, filtres, images, capture, apercu-site.
+
+## 29/11/2026, aperçu du lien partagé (demande de Bourama)
+- Image de l'aperçu : la première image du produit (le logo à défaut), déjà en place, adresse absolue.
+- Texte de l'aperçu (et description pour Google) : la description longue du produit, coupée à 200 caractères au mot près avec « … » ; l'accroche seulement si la description est vide (`texteDuLien` dans `app/(app)/produits/[id]/page.tsx`).

@@ -20,6 +20,7 @@ export const ROUTES_DECOUVRIR = {
   // ci dessus, qui est la racine de toute la famille /decouvrir.
   accueilClassinus: "/decouvrir/usages",
   thonny: "/decouvrir/thonny",
+  produits: "/decouvrir/produits",
   // Page de présentation du plugin Classinus intégré à l'éditeur Thonny.
   bibliotheque: {
     accueil: "/decouvrir/bibliotheque",
