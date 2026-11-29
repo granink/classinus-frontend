@@ -17,6 +17,8 @@ export const LIMITES_PRODUIT = {
   descriptionMax: 5000,
   etiquettesMax: 5,
   etiquetteMax: 24,
+  paysMax: 5,
+  paysLongueurMax: 40,
   imagesMax: 8,
   // Même valeur que le serveur (core/config_produits_publics.py) : sert seulement à prévenir avant l'envoi.
   imageMaxOctets: 8 * 1024 * 1024,
@@ -35,6 +37,7 @@ export type ProduitPublic = {
   logo_url: string | null;
   images: ImageProduit[];
   etiquettes: string[];
+  pays: string[];
   createur_nom: string | null;
   publie_le: string | null;
   modifie_le: string | null;
@@ -50,22 +53,44 @@ export type DonneesProduit = {
   logo_chemin: string | null;
   images: { chemin: string; alt: string }[];
   etiquettes: string[];
+  pays: string[];
 };
 
 export type ImageEnvoyee = { chemin: string; url: string | null };
 
+// 29/11/2026 : étiquettes et pays utilisés par les produits publiés (avec leur nombre), pour les boutons de filtre
+// et les suggestions du formulaire. pays_connus = liste commune des pays (la même que la bibliothèque publique).
+export type ValeurFiltreProduit = { nom: string; nombre: number };
+export type FiltresProduits = { etiquettes: ValeurFiltreProduit[]; pays: ValeurFiltreProduit[]; pays_connus: string[] };
+
 export const PRODUITS_PAR_PAGE = 24;
 
 export async function listerProduitsPublics(
-  options: { q?: string; type?: TypeProduit | ""; etiquette?: string; decalage?: number; limite?: number } = {}
+  options: {
+    q?: string;
+    type?: TypeProduit | "";
+    etiquette?: string;
+    /** Le produit doit avoir toutes ces étiquettes. */
+    etiquettes?: string[];
+    /** Le produit doit être dans au moins un de ces pays. */
+    pays?: string[];
+    decalage?: number;
+    limite?: number;
+  } = {}
 ): Promise<ProduitPublic[]> {
   const parametres = new URLSearchParams();
   if (options.q?.trim()) parametres.set("q", options.q.trim());
   if (options.type) parametres.set("type_produit", options.type);
   if (options.etiquette?.trim()) parametres.set("etiquette", options.etiquette.trim());
+  for (const e of options.etiquettes ?? []) parametres.append("etiquettes", e);
+  for (const p of options.pays ?? []) parametres.append("pays", p);
   parametres.set("decalage", String(options.decalage ?? 0));
   parametres.set("limite", String(options.limite ?? PRODUITS_PAR_PAGE));
   return (await appelerApi(`/api/produits-publics?${parametres.toString()}`)) as ProduitPublic[];
+}
+
+export async function lireFiltresProduits(): Promise<FiltresProduits> {
+  return (await appelerApi("/api/produits-publics/filtres")) as FiltresProduits;
 }
 
 /** Lance une ErreurApi(404) si le produit n'existe pas ou a été retiré. */

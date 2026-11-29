@@ -1,13 +1,15 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Loader2 } from "lucide-react";
 import {
   LIMITES_PRODUIT,
   TYPES_PRODUIT,
+  lireFiltresProduits,
   modifierProduit,
   publierProduit,
   type DonneesProduit,
+  type FiltresProduits,
   type ProduitPublic,
   type TypeProduit,
 } from "@/lib/apiProduits";
@@ -17,6 +19,7 @@ import { INFOS_TYPE_PRODUIT } from "@/lib/typesProduit";
 import { SelectPersonnalise } from "@/components/SelectPersonnalise";
 import { CarteProduit } from "@/components/produits/CarteProduit";
 import { ChampEtiquettesProduit } from "@/components/produits/ChampEtiquettesProduit";
+import { ChampPaysProduit } from "@/components/produits/ChampPaysProduit";
 import { ChampImagesProduit, type ImageEdition } from "@/components/produits/ChampImagesProduit";
 import { ChampLogoProduit, type LogoEdition } from "@/components/produits/ChampLogoProduit";
 import { CLASSE_BOUTON_PRIMAIRE, CLASSE_BOUTON_SECONDAIRE, CLASSE_CHAMP, CLASSE_LIBELLE } from "@/components/produits/champsProduit";
@@ -52,10 +55,34 @@ export function FormulaireProduit({
   const [adresse, setAdresse] = useState(produit?.url ?? "");
   const [description, setDescription] = useState(produit?.description ?? "");
   const [etiquettes, setEtiquettes] = useState<string[]>(produit?.etiquettes ?? []);
+  const [pays, setPays] = useState<string[]>(produit?.pays ?? []);
+  const [filtres, setFiltres] = useState<FiltresProduits | null>(null);
   const [logo, setLogo] = useState<LogoEdition>(produit?.logo_chemin ? { chemin: produit.logo_chemin, url: produit.logo_url } : null);
   const [images, setImages] = useState<ImageEdition[]>((produit?.images ?? []).map((i) => ({ chemin: i.chemin, url: i.url, alt: i.alt })));
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+
+  // Suggestions : étiquettes déjà utilisées par les autres, pays de la liste commune et pays déjà utilisés.
+  // Si le serveur ne répond pas, le formulaire reste utilisable : on écrit simplement sa valeur.
+  useEffect(() => {
+    let actif = true;
+    lireFiltresProduits()
+      .then((f) => actif && setFiltres(f))
+      .catch(() => {});
+    return () => {
+      actif = false;
+    };
+  }, []);
+  const suggestionsEtiquettes = useMemo(() => (filtres?.etiquettes ?? []).map((e) => e.nom), [filtres]);
+  const suggestionsPays = useMemo(() => {
+    const vus = new Set<string>();
+    return [...(filtres?.pays_connus ?? []), ...(filtres?.pays ?? []).map((p) => p.nom)].filter((p) => {
+      const cle = p.toLowerCase();
+      if (vus.has(cle)) return false;
+      vus.add(cle);
+      return true;
+    });
+  }, [filtres]);
 
   const url = normaliserAdresse(adresse);
   const lang = locale === "en" ? "en" : "fr";
@@ -74,12 +101,13 @@ export function FormulaireProduit({
       logo_url: logo?.url ?? null,
       images: images.map((i) => ({ chemin: i.chemin, alt: i.alt, url: i.url })),
       etiquettes,
+      pays,
       createur_nom: null,
       publie_le: null,
       modifie_le: null,
       est_a_moi: true,
     }),
-    [nom, accroche, description, type, url, logo, images, etiquettes]
+    [nom, accroche, description, type, url, logo, images, etiquettes, pays]
   );
 
   async function enregistrer() {
@@ -95,6 +123,7 @@ export function FormulaireProduit({
       logo_chemin: logo?.chemin ?? null,
       images: images.map((i) => ({ chemin: i.chemin, alt: i.alt })),
       etiquettes,
+      pays,
     };
     try {
       const resultat = produit ? await modifierProduit(produit.id, donnees) : await publierProduit(donnees);
@@ -135,7 +164,11 @@ export function FormulaireProduit({
         </label>
         <div className={CLASSE_LIBELLE}>
           Étiquettes (5 au maximum)
-          <ChampEtiquettesProduit valeur={etiquettes} onChange={setEtiquettes} />
+          <ChampEtiquettesProduit valeur={etiquettes} onChange={setEtiquettes} suggestions={suggestionsEtiquettes} />
+        </div>
+        <div className={CLASSE_LIBELLE}>
+          Pays (facultatif, 5 au maximum)
+          <ChampPaysProduit valeur={pays} onChange={setPays} suggestions={suggestionsPays} />
         </div>
         <div className={CLASSE_LIBELLE}>
           Logo

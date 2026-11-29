@@ -27,3 +27,7 @@ Addresses live only in `lib/routesProduits.ts`. Menu entries in `lib/sectionsPro
 - Native app: `/produits/[id]` uses the same `placeholder` static parameter as `/bibliotheque/[id]` (static export).
 - English: `lib/i18n/textesProduits.ts` for the screens; server pages write both languages in the text.
 - Skeletons to keep in sync: `SkeletonProduits.tsx` (card grid and "My products" rows), `app/(app)/produits/[id]/loading.tsx`.
+
+## Tags, countries and filters (29/11/2026)
+
+The tag field suggests the tags already used by other people and also accepts your own (Enter to save; on a phone, the OK key of the keyboard or the Add button). A product can also list up to 5 countries (optional, shared list with the public library). The list page has a "Filters" button with the tags and the countries in use: several tags narrow the list (all must match), several countries widen it (any of them). The lists update as people publish.

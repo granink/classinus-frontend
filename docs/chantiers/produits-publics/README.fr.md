@@ -27,3 +27,7 @@ Les adresses ne sont écrites que dans `lib/routesProduits.ts`. Entrées du menu
 - Appli native : `/produits/[id]` utilise le même paramètre statique `placeholder` que `/bibliotheque/[id]` (export statique).
 - Anglais : `lib/i18n/textesProduits.ts` pour les écrans ; les pages serveur écrivent les deux langues dans le texte.
 - Skeletons à garder synchronisés : `SkeletonProduits.tsx` (grille de cartes et lignes de « Mes produits »), `app/(app)/produits/[id]/loading.tsx`.
+
+## Étiquettes, pays et filtres (29/11/2026)
+
+Le champ d'étiquettes propose celles déjà utilisées par les autres et accepte aussi les tiennes (Entrée pour enregistrer ; sur téléphone, la touche OK du clavier ou le bouton Ajouter). Un produit peut aussi indiquer jusqu'à 5 pays (facultatif, liste commune avec la bibliothèque publique). La page de la liste a un bouton « Filtres » avec les étiquettes et les pays utilisés : plusieurs étiquettes réduisent la liste (le produit doit les avoir toutes), plusieurs pays l'élargissent (un seul suffit). Les listes se mettent à jour quand quelqu'un publie.

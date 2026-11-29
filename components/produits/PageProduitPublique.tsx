@@ -76,6 +76,12 @@ export function PageProduitPublique({ produit, autres }: { produit: ProduitPubli
               <dd className="mt-0.5 break-words text-dj-texte">{produit.createur_nom}</dd>
             </div>
           ) : null}
+          {produit.pays.length > 0 ? (
+            <div>
+              <dt className="text-xs text-dj-texte-muet">Pays / Country</dt>
+              <dd className="mt-0.5 break-words text-dj-texte">{produit.pays.join(", ")}</dd>
+            </div>
+          ) : null}
           {date ? (
             <div>
               <dt className="text-xs text-dj-texte-muet">Publié le / Published</dt>

@@ -37,6 +37,14 @@ Une nouvelle section où les gens publient leur produit (site, appli ou platefor
 - Documentation : `docs/chantiers/produits-publics/` (anglais et français) + index.
 - Retrait par l'administrateur : passe par la file `/admin/signalements` existante (le backend gère `produit_public`). Pas de bouton Retirer séparé sur la page produit, car la page serveur ne connaît pas le compte.
 
+## Étiquettes, pays et filtres (29/11/2026, demande de Bourama)
+
+- Champ d'étiquettes du formulaire : on choisit dans les étiquettes déjà utilisées par les autres (suggestions) ou on écrit la sienne. Indication « Appuie sur Entrée pour enregistrer ». Sur téléphone : touche OK du clavier ou bouton Ajouter (indication propre au téléphone). `ChampValeursProduit.tsx` sert aussi au pays.
+- Pays du produit : facultatif, 5 au maximum, liste commune avec la bibliothèque publique. Interprétation de « filtre pays » : le pays du produit, choisi par son créateur (à lui confirmer).
+- Liste `/produits` : un bouton « Filtres » ouvre un panneau avec les étiquettes et les pays. Plusieurs étiquettes : le produit les a toutes. Plusieurs pays : un seul suffit. Les valeurs viennent de `GET /api/produits-publics/filtres` et se mettent à jour quand quelqu'un publie.
+- Fichiers : `PanneauFiltresProduits.tsx`, `ChampValeursProduit.tsx`, `ChampPaysProduit.tsx`, `ChampEtiquettesProduit.tsx`, `ListeProduits.tsx`, `FormulaireProduit.tsx`, `lib/apiProduits.ts`, `lib/i18n/textesProduits.ts`.
+- Colonne `pays` : migration backend `2026_11_29_produits_publics_pays.sql`.
+
 ## Reste à faire (dans l'ordre)
 
 1. Appli native : la page `/produits/[id]` n'existe que pour l'id factice dans l'export statique, donc toucher une carte dans l'appli native mène à une page introuvable. À régler (ouvrir le produit dans le navigateur, ou une ouverture par adresse comme `lib/ouvertureParUrl.ts`). À valider avec Bourama.
