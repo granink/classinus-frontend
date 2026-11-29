@@ -34,6 +34,7 @@ const RENVOIS: readonly {
   // communaute/skills. Les anciennes (liens partagés, marque pages, liens reçus) renvoient vers elles.
   { adresse: "/bibliotheque/perso", avecFilles: true, garderSuite: true, vers: "/perso/bibliotheque", actif: true },
   { adresse: "/personnaliser", vers: "/perso", actif: true },
+  { adresse: "/produits/mes-produits", vers: "/perso/produits", actif: true },
   { adresse: "/comportements", vers: "/perso/skills", actif: true },
   { adresse: "/memoire", vers: "/perso/memoire", actif: true },
   { adresse: "/configuration", vers: "/perso/configuration", actif: true },

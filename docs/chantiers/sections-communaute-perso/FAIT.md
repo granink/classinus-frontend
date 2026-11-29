@@ -72,5 +72,5 @@ Bourama's request: the library and public skills pages take the addresses of the
 * The Perso addresses follow the displayed names: `/perso`, `/perso/bibliotheque`, `/perso/skills`, `/perso/memoire`, `/perso/configuration`, `/perso/appli-mcp`. The editor is at `/editeur`. The page is called "Bibliothèque" (not "Documents") and keeps the address `/perso/bibliotheque`.
 * Old addresses (`/personnaliser`, `/comportements`, `/memoire`, `/configuration`, `/applications-connectees`, `/bibliotheque/perso`, `/bureau/editeur`) redirect to the new ones: website (`next.config.mjs`) and installed apps (`lib/sectionsMasquees.ts`).
 * `/editeur` added to the Android manifest (links opened in the app) and to the private pages of `robots.ts`. The personal document page keeps `generateStaticParams`, required to build the installed apps.
-* **Still mismatched, to decide with Bourama**: Perso, Produits points to `/produits/mes-produits`.
+* Perso, Produits is at `/perso/produits` (old address `/produits/mes-produits` redirects). Hidden sections (Bureau, Concentration, phone folders) keep their addresses while they stay hidden.
 * **Incoming-links test failing on `main` (before this change)**: the Android manifest declares `/bambara` (no page in `app/`) and does not declare `/produits`.

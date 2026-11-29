@@ -29,7 +29,7 @@ Une nouvelle section où les gens publient leur produit (site, appli ou platefor
 ## Fait (branche qui compile : `tsc`, `next build` web et `next build` natif passent, le 29/11)
 
 - Adresses (`lib/routesProduits.ts`), menu (`lib/sectionsProduits.tsx`, `lib/groupesRail.ts`, `components/AppSidebar.tsx`), client d'API (`lib/apiProduits.ts`), types, codes d'erreur.
-- Les trois pages : `/produits` (liste rendue côté serveur), `/produits/[id]` (page publique serveur : métadonnées, JSON-LD, canonique, vraie 404, skeleton `loading.tsx`), `/produits/mes-produits` (jamais indexée).
+- Les trois pages : `/produits` (liste rendue côté serveur), `/produits/[id]` (page publique serveur : métadonnées, JSON-LD, canonique, vraie 404, skeleton `loading.tsx`), `/perso/produits` (jamais indexée).
 - Composants dans `components/produits/` : cartes, galerie, liste, signalement, `PageProduitPublique`, `BoutonSignalerProduit`, `MesProduits`, `FormulaireProduit` (+ `ChampImagesProduit`, `ChampLogoProduit`, `ChampEtiquettesProduit`, aperçu de la carte en direct).
 - Lectures serveur sans erreur : `lib/serveurProduits.ts` (page produit lue à chaque visite, liste rafraîchie toutes les minutes).
 - Anglais : `lib/i18n/textesProduits.ts` fusionné dans `INDEX_EN`.

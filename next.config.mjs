@@ -68,6 +68,7 @@ const redirectionsWeb =
             { source: "/configuration", destination: "/perso/configuration", permanent: true },
             { source: "/applications-connectees", destination: "/perso/appli-mcp", permanent: true },
             { source: "/bibliotheque/perso", destination: "/perso/bibliotheque", permanent: true },
+            { source: "/produits/mes-produits", destination: "/perso/produits", permanent: true },
             { source: "/bibliotheque/perso/:id", destination: "/perso/bibliotheque/:id", permanent: true },
           ];
         },
