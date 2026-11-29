@@ -32,7 +32,13 @@ const RENVOIS: readonly {
 }[] = [
   // 29/11/2026, demande de Bourama : nouvelles adresses perso/bibliotheque, communaute/bibliotheque et
   // communaute/skills. Les anciennes (liens partagés, marque pages, liens reçus) renvoient vers elles.
-  { adresse: "/bibliotheque/perso", avecFilles: true, garderSuite: true, vers: "/perso/bibliotheque", actif: true },
+  { adresse: "/bibliotheque/perso", avecFilles: true, garderSuite: true, vers: "/perso/documents", actif: true },
+  { adresse: "/personnaliser", vers: "/perso", actif: true },
+  { adresse: "/comportements", vers: "/perso/skills", actif: true },
+  { adresse: "/memoire", vers: "/perso/memoire", actif: true },
+  { adresse: "/configuration", vers: "/perso/configuration", actif: true },
+  { adresse: "/applications-connectees", vers: "/perso/appli-mcp", actif: true },
+  { adresse: "/perso/bibliotheque", avecFilles: true, garderSuite: true, vers: "/perso/documents", actif: true },
   { adresse: "/bibliotheque/publique", vers: "/communaute/bibliotheque", actif: true },
   { adresse: "/skills-publics", vers: "/communaute/skills", actif: true },
   // La page d'accueil Bibliothèque n'existe plus depuis la nouvelle organisation du menu.
