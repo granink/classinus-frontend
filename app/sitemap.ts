@@ -8,6 +8,8 @@ import {
 import { ROUTES_DECOUVRIR } from "@/lib/routesDecouvrir";
 import { ROUTES_BIBLIOTHEQUE } from "@/lib/routesBibliotheque";
 import { ROUTES_PERSONNALISER } from "@/lib/routesPersonnaliser";
+import { ROUTES_PRODUITS, adresseProduit } from "@/lib/routesProduits";
+import { lireTousLesProduitsServeur } from "@/lib/serveurProduits";
 import {
   SECTIONS_DECOUVRIR,
   SOUS_PAGES_DECOUVRIR_BIBLIOTHEQUE,
@@ -91,6 +93,19 @@ async function urlsDossiers(): Promise<MetadataRoute.Sitemap> {
   }
 }
 
+// Pages publiques des produits publiés. Les produits retirés ou supprimés disparaissent du plan.
+async function urlsProduits(): Promise<MetadataRoute.Sitemap> {
+  try {
+    const produits = await lireTousLesProduitsServeur();
+    return produits.map((p) => ({
+      url: `${URL_BASE}${adresseProduit(p)}`,
+      lastModified: dateModification(p.modifie_le ?? p.publie_le),
+    }));
+  } catch {
+    return [];
+  }
+}
+
 // Toutes les pages /decouvrir sont dérivées des registres qui alimentent
 // directement le guide public : une nouvelle section ou sous-page n'a donc
 // plus besoin d'être ajoutée manuellement au sitemap.
@@ -112,11 +127,12 @@ function urlsDecouvrir(): MetadataRoute.Sitemap {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [bibliotheque, skills, etablissements, dossiers] = await Promise.all([
+  const [bibliotheque, skills, etablissements, dossiers, produits] = await Promise.all([
     urlsBibliothequePublique(),
     urlsSkillsPubliques(),
     urlsEtablissements(),
     urlsDossiers(),
+    urlsProduits(),
   ]);
 
   const urlsStatiques: MetadataRoute.Sitemap = [
@@ -125,6 +141,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${URL_BASE}${ROUTES_PERSONNALISER.skillsPublics}` },
     ...(MASQUAGE.bureau ? [] : [{ url: `${URL_BASE}/etablissements` }]),
     { url: `${URL_BASE}/abonnements` },
+    { url: `${URL_BASE}${ROUTES_PRODUITS.accueil}` },
     { url: `${URL_BASE}${ROUTES_DECOUVRIR.versionTexteIA}` },
     ...urlsDecouvrir(),
   ];
@@ -137,6 +154,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...skills,
     ...etablissements,
     ...dossiers,
+    ...produits,
   ];
   const uniques = new Map<string, MetadataRoute.Sitemap[number]>();
   for (const entree of toutesLesUrls) {

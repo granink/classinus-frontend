@@ -1,5 +1,6 @@
-import { FolderLock, ScrollText, Brain, Cable, ClipboardList } from "lucide-react";
+import { FolderLock, ScrollText, Brain, Cable, ClipboardList, UserRound } from "lucide-react";
 import { ROUTES_PERSONNALISER } from "./routesPersonnaliser";
+import { ROUTES_PRODUITS } from "./routesProduits";
 import { ROUTES_BIBLIOTHEQUE } from "./routesBibliotheque";
 import { construireGroupe, type SectionDeGroupe } from "./groupeSections";
 import { SECTION_DOSSIERS_TELEPHONE } from "./sectionsBibliotheque";
@@ -19,6 +20,12 @@ export const SECTIONS_PERSONNALISER: SectionDeGroupe[] = [
     Icone: FolderLock,
   },
   ...(MASQUAGE.telephone ? [] : [SECTION_DOSSIERS_TELEPHONE]),
+  {
+    href: ROUTES_PRODUITS.mesProduits,
+    label: "Produits",
+    description: "Publie ton site, ton appli ou ta plateforme, modifie-le ou retire-le",
+    Icone: UserRound,
+  },
   {
     href: ROUTES_PERSONNALISER.comportements,
     label: "Skills",
