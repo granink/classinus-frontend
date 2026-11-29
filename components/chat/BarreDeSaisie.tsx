@@ -25,6 +25,7 @@ import { ouvrirPosition } from "./visionneurPositionEvenement";
 import { BoutonEffort } from "./barre/BoutonEffort";
 import { MenuPlus, type EntreeMenuPlus } from "./barre/MenuPlus";
 import { BandeauAccesBloque } from "./barre/BandeauAccesBloque";
+import { useModeActif } from "./barre/useModeActif";
 import type { LongueurReponse, ModeleDisponible } from "./barre/reglagesReponse";
 import { useReglagesProchainMessage } from "@/lib/useReglagesProchainMessage";
 import { definirEffortProchainMessage, definirSansEnseignantProchainMessage } from "@/lib/reglagesProchainMessage";
@@ -129,8 +130,7 @@ export function BarreDeSaisie({
   agentId,
   modelesDisponibles = [],
   modeleSelectionne = null,
-  onModeleChange,
-  boutonSansEnseignant = false,
+  boutonSansEnseignant: _boutonSansEnseignant = false,
   outilsActifsAgent = null,
   texteInitial,
   conversationId,
@@ -323,6 +323,7 @@ export function BarreDeSaisie({
   const cleServicesMcpDisponibles = AFFICHER_BOUTON_APPLICATIONS
     ? applisPourAgent.filter((a) => SERVICES_MCP_OAUTH.includes(a.nom)).map((a) => a.nom).join(",")
     : "";
+  const modeActif = useModeActif(conversationId, onAccesBloqueChange);
   const [menuAppliOuvert, setMenuAppliOuvert] = useState(false);
   const menuAppliRef = useRef<HTMLDivElement>(null);
   const menuAppliMobileRef = useRef<HTMLDivElement>(null);
