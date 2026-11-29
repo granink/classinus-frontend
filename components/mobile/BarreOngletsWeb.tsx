@@ -69,7 +69,9 @@ export function BarreOngletsWeb() {
             }`}
           >
             <o.Icone size={20} className="flex-shrink-0" />
-            <span className="max-w-full truncate px-0.5 text-[11px] leading-none">{o.label}</span>
+            {/* Interligne de 14px : avec "leading-none", la coupe du texte trop long rognait
+                l'accent du É de « Éditeur ». */}
+            <span className="max-w-full truncate px-0.5 text-[11px] leading-[14px]">{o.label}</span>
           </Link>
         );
       })}

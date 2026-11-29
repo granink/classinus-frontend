@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useSurAppliPc } from "@/lib/useSurAppliPc";
 import { useEnTeteApp } from "@/lib/contexteEnTete";
 import { MentionBientot, MessageBientot, useMessageBientot } from "@/components/SectionBientot";
@@ -41,6 +41,18 @@ export function SectionPage({
   const titreHaut = groupe ? groupe.label : title;
   const retourHaut = groupe ? groupe.href : retour;
 
+  // Téléphone : la rangée des pages sœurs défile de côté, et le dernier onglet (« Appli MCP »,
+  // « Skills » de la Communauté) tombait hors de l'écran quand il était ouvert. On le ramène au
+  // centre, en ne déplaçant que la rangée, jamais la page.
+  const rangeeSoeurs = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const rangee = rangeeSoeurs.current;
+    const onglet = rangee?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!rangee || !onglet) return;
+    const ecart = onglet.getBoundingClientRect().left - rangee.getBoundingClientRect().left;
+    rangee.scrollLeft += ecart - (rangee.clientWidth - onglet.offsetWidth) / 2;
+  }, [pathname, surAppliPc]);
+
   useEffect(() => {
     definir({ titre: titreHaut, retour: retourHaut, infoId: infoRubriqueId });
   }, [titreHaut, retourHaut, infoRubriqueId, definir]);
@@ -57,7 +69,7 @@ export function SectionPage({
     <ContexteInfoSection.Provider value={setInfoRubriqueId}>
       <div className="mx-auto flow-root w-full max-w-3xl px-4 pb-24">
         {/* Téléphone : navigation entre pages soeurs, dans la page (pas fixée en haut) */}
-        <nav className="mt-4 flex flex-nowrap gap-1.5 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden" aria-label={groupe.label}>
+        <nav ref={rangeeSoeurs} className="mt-4 flex flex-nowrap gap-1.5 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden" aria-label={groupe.label}>
           {groupe.soeurs
             .filter((s) => !(surAppliPc && s.masqueSurPc))
             .map((s) => {
@@ -80,6 +92,7 @@ export function SectionPage({
                   key={s.href}
                   href={s.href}
                   replace
+                  aria-current={actif ? "page" : undefined}
                   className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                     actif ? "border-dj-texte bg-dj-texte text-dj-fond" : "border-dj-bordure bg-dj-surface text-dj-texte-muet"
                   }`}
