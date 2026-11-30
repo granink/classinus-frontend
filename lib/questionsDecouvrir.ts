@@ -281,7 +281,7 @@ export const QUESTIONS_PRODUITS: QuestionDecouvrir[] = [
   {
     question: "Quels produits puis-je publier ?",
     reponse:
-      "Un site web, une application ou une plateforme. Tu renseignes le nom, une accroche, une description, l'adresse du produit, jusqu'à 5 étiquettes, un logo facultatif et jusqu'à 8 images. Le logo et l'image de partage de ton site sont récupérés tout seuls, et tu peux toujours les changer.",
+      "Un site web, une application ou une plateforme. Tu renseignes le nom, une accroche, une description, l'adresse du produit, jusqu'à 5 étiquettes, un logo facultatif et jusqu'à 8 images. Le logo et l'image de partage de ton site sont récupérés tout seuls, et tu peux toujours les changer. La description se met en forme avec des boutons ou s'écrit en markdown : gras, italique, liens, titres, listes, citations.",
   },
   {
     question: "Comment ajouter des images à mon produit ?",

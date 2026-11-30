@@ -5,6 +5,7 @@ import { DonneesStructurees } from "@/components/DonneesStructurees";
 import { PageProduitPublique } from "@/components/produits/PageProduitPublique";
 import { SectionPage } from "@/components/SectionPage";
 import { ROUTES_PRODUITS, adresseProduit } from "@/lib/routesProduits";
+import { texteSimpleDepuisMarkdown } from "@/lib/markdownProduit";
 import {
   URL_BASE_SITE,
   lireListeProduitsServeur,
@@ -32,12 +33,12 @@ export async function generateStaticParams() {
 const lire = cache(lireProduitServeur);
 
 // 29/11/2026, demande de Bourama : le texte du lien partagé (WhatsApp, réseaux, Google) est la description longue du
-// produit, coupée proprement ; l'accroche sert seulement si la description est vide. L'image du lien est la première
+// produit, sans les signes markdown (30/11/2026), coupée proprement ; l'accroche sert seulement si la description est vide. L'image du lien est la première
 // image du produit (le logo à défaut).
 const LONGUEUR_TEXTE_LIEN = 200;
 
 function texteDuLien(p: ProduitPublic): string {
-  const texte = (p.description || "").replace(/\s+/g, " ").trim();
+  const texte = texteSimpleDepuisMarkdown(p.description || "");
   if (!texte) return p.accroche;
   if (texte.length <= LONGUEUR_TEXTE_LIEN) return texte;
   const coupe = texte.slice(0, LONGUEUR_TEXTE_LIEN);

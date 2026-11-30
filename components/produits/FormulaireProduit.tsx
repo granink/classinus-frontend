@@ -22,6 +22,7 @@ import { ChampEtiquettesProduit } from "@/components/produits/ChampEtiquettesPro
 import { ChampPaysProduit } from "@/components/produits/ChampPaysProduit";
 import { ChampImagesProduit, type ImageEdition } from "@/components/produits/ChampImagesProduit";
 import { ChampLogoProduit, type LogoEdition } from "@/components/produits/ChampLogoProduit";
+import { EditeurDescriptionProduit } from "@/components/produits/EditeurDescriptionProduit";
 import { CLASSE_BOUTON_PRIMAIRE, CLASSE_BOUTON_SECONDAIRE, CLASSE_CHAMP, CLASSE_LIBELLE, CLASSE_NOM_CHAMP } from "@/components/produits/champsProduit";
 
 // Adresse saisie : sans « http » devant, on ajoute « https:// ». Renvoie une adresse complète ou "" si invalide.
@@ -110,7 +111,7 @@ export function FormulaireProduit({
 
   const url = normaliserAdresse(adresse);
   const L = LIMITES_PRODUIT;
-  const raison = !nom.trim() || nom.trim().length < L.nomMin ? "nom" : accroche.trim().length < L.accrocheMin ? "accroche" : !url ? "adresse" : null;
+  const raison = !nom.trim() || nom.trim().length < L.nomMin ? "nom" : accroche.trim().length < L.accrocheMin ? "accroche" : !url ? "adresse" : description.length > L.descriptionMax ? "description" : null;
 
   useEffect(() => {
     if (!url || url === dernierApercu.current || !adresseComplete(url)) return;
@@ -237,10 +238,10 @@ export function FormulaireProduit({
           {recherche === "logo" ? <span className="animate-dj-fade-in-rapide">Logo récupéré depuis ton site. Tu peux le changer ou le retirer.</span> : null}
           {recherche === "image" ? <span className="animate-dj-fade-in-rapide">Image récupérée depuis ton site. Tu peux la changer ou la retirer.</span> : null}
         </label>
-        <label className={CLASSE_LIBELLE}>
+        <div className={CLASSE_LIBELLE}>
           <span className={CLASSE_NOM_CHAMP}>Description</span>
-          <textarea value={description} maxLength={L.descriptionMax} rows={7} onChange={(e) => setDescription(e.target.value)} className={`${CLASSE_CHAMP} resize-y`} />
-        </label>
+          <EditeurDescriptionProduit valeur={description} onChange={setDescription} maxLength={L.descriptionMax} />
+        </div>
         <div className={CLASSE_LIBELLE}>
           <span className={CLASSE_NOM_CHAMP}>Étiquettes (5 au maximum)</span>
           <ChampEtiquettesProduit valeur={etiquettes} onChange={setEtiquettes} suggestions={suggestionsEtiquettes} />
@@ -269,7 +270,13 @@ export function FormulaireProduit({
           </button>
           {raison ? (
             <span className="text-xs text-dj-texte-muet">
-              {raison === "nom" ? "Il manque le nom." : raison === "accroche" ? "L'accroche est trop courte." : "Il manque une adresse valide."}
+              {raison === "nom"
+                ? "Il manque le nom."
+                : raison === "accroche"
+                  ? "L'accroche est trop courte."
+                  : raison === "description"
+                    ? "La description est trop longue."
+                    : "Il manque une adresse valide."}
             </span>
           ) : null}
         </div>

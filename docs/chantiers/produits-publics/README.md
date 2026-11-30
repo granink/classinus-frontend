@@ -57,3 +57,15 @@ People can react to products. Frontend done; the server side is still to do (see
 - `POST /api/commentaires-catalogue-public/{id}/reaction` (`{valeur: -1|0|1}`, returns likes, dislikes, my reaction) and its table; `likes_count`, `dislikes_count`, `ma_reaction` on comments.
 - Reports of type `commentaire_produit` with `commentaire_id`, and `mon_etoile` on `GET /api/produits-publics/{id}` for signed-in people.
 - Skeletons kept in sync: `SkeletonProduits.tsx` (counters), `app/(app)/produits/[id]/loading.tsx` (star bar and comments).
+
+
+## Description in markdown (30/11/2026)
+
+The long description of a product is written in markdown and shown formatted on the public page. In the form, one editor with two tabs on the same text: **Visual** (opens first; buttons for bold, italic, link, heading, bulleted list, numbered list, quote, code and divider, for people who do not code) and **Markdown** (the raw text, to paste and edit; the same buttons insert the syntax around the selected text). Pasting markdown into the Visual tab formats it automatically. The text stays markdown in both tabs and in the database, so switching tabs loses nothing (tables have no button but are kept).
+
+- Files: `components/produits/EditeurDescriptionProduit.tsx` (tabs, counter), `ChampVisuelDescription.tsx` (Tiptap + `tiptap-markdown`, loaded on demand), `ChampMarkdownDescription.tsx` (textarea), `BarreOutilsDescription.tsx` (buttons), `ChampLienDescription.tsx` (link address row), `lib/markdownProduit.ts` (pure helpers, tested by `npm run test:markdown-produit`).
+- Public page: `components/produits/MarkdownProduit.tsx` (shown inside the "See more" fold of `DescriptionProduit.tsx`), a server component (`react-markdown`, `remark-gfm`, `rehype-sanitize`): raw HTML is never rendered, images are removed (the gallery handles images), dangerous addresses are removed, every outgoing link carries `rel="nofollow ugc noopener noreferrer"`, and headings in the text are rendered as h3 and h4 because the page already has its h1 and h2.
+- The shared link text and the search engine description strip the markdown signs (`texteSimpleDepuisMarkdown`, `app/(app)/produits/[id]/page.tsx`).
+- New packages: `tiptap-markdown` (0.8.x, for Tiptap 2), `@tiptap/extension-link` and the four `@tiptap/extension-table*` packages.
+- Limit: 5000 characters of markdown, counter in the editor. Only the long description uses this editor.
+- Known server limit: `_texte` in the backend (`core/produits_publics.py`) collapses runs of spaces into one, so the indentation of nested lists and of indented code is lost on save. To be fixed on the server side.

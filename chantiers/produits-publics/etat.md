@@ -106,7 +106,7 @@ Une nouvelle section où les gens publient leur produit (site, appli ou platefor
 - Retiré : le fil d'Ariane « Classinus / Produits » en haut de la page produit.
 ## 30/11/2026, étoile à nu et « À propos » replié (demande de Bourama)
 - Étoile : plus de cadre, de pastille ni de trait de séparation, seulement l'étoile et le nombre (`BoutonEtoile.tsx`, donc partout où il sert). Au clic elle change tout de suite, l'enregistrement se fait en arrière-plan ; si le serveur refuse, on revient à l'état d'avant (et un visiteur sans compte est envoyé vers `/connexion`). Un second clic pendant l'enregistrement est ignoré.
-- « À propos » de la page produit : jamais en entier d'office, replié sur 4 lignes avec « Voir plus » / « Voir moins » (`DescriptionProduit.tsx`). Le texte complet reste dans la page pour Google ; le bouton n'apparaît que si le texte dépasse 4 lignes.
+- « À propos » de la page produit : jamais en entier d'office, replié sur 4 lignes avec « Voir plus » / « Voir moins » (`MarkdownProduit.tsx`, dans le repli « Voir plus » de `DescriptionProduit.tsx`). Le texte complet reste dans la page pour Google ; le bouton n'apparaît que si le texte dépasse 4 lignes.
 
 ## 30/11/2026, skeleton de la page produit (demande de Bourama)
 - `app/(app)/produits/[id]/loading.tsx` aligné sur la page réelle : plus de fil d'Ariane, « À propos » avec titre, 4 lignes et « Voir plus ». Le skeleton de la ligne de liste (`SkeletonLigneProduit`) était déjà à jour avec les compteurs.
@@ -120,3 +120,13 @@ Une nouvelle section où les gens publient leur produit (site, appli ou platefor
 - Côté staging : `next.config.mjs` vise encore `classinus-staging.up.railway.app` pour la publication OTA de test, alors que le staging tourne sur Render. À clarifier avec Bourama, non touché.
 - Backend (même jour) : capture de site qui contrôle chaque redirection, republication bloquée après retrait par un administrateur, nettoyage des images orphelines, repli d'adresse publique vers `api.classinus.com`. Détail dans le suivi backend.
 
+
+- ATTENTION doublon : la branche `travail-communaute` (autre session) a son propre `BoutonEtoileProduit`. Sur `main`, l'étoile existe déjà (`BoutonEtoile` partagé + `EtoileProduit`, backend et migration faits, `mon_etoile` inclus). À la fusion de `travail-communaute`, garder ces composants et supprimer le doublon, pour ne pas avoir deux étoiles ni deux compteurs.
+
+## 30/11/2026, description en markdown (demande de Bourama)
+- Demande : le champ de description longue du formulaire accepte et met en forme le markdown automatiquement, avec un mode code (coller et modifier) et un mode visuel avec boutons pour ceux qui ne codent pas.
+- Décisions de Bourama : onglets Visuel et Markdown sur le même texte ; boutons gras, italique, lien, titre, liste à puces, liste numérotée, citation, code, plus ligne de séparation ; s'ouvre en Visuel ; uniquement la description longue ; travail sur `main` seulement.
+- Fait sur `main` : éditeur (`components/produits/EditeurDescriptionProduit.tsx` et fichiers voisins), rendu serveur de la page produit (`MarkdownProduit.tsx`, dans le repli « Voir plus » de `DescriptionProduit.tsx`), texte du lien partagé sans signes markdown, anglais, aide, page Découvrir, docs. Voir `docs/chantiers/produits-publics/README.fr.md`.
+- Vérifié : tsc, build web (variables Supabase factices), tests couleurs, composants natifs, i18n et `test:markdown-produit` (boutons, lien, texte simple, rendu sans HTML brut ni lien dangereux) ; aller-retour markdown de l'éditeur visuel testé hors navigateur (gras, listes imbriquées, tableau, séparateur). Non vérifié : clic réel dans un navigateur, mobile et natif.
+- Point ouvert : le backend réduit les suites d'espaces (`_texte` dans `core/produits_publics.py`), ce qui aplatit les listes imbriquées et le code indenté. Correction à demander à Bourama (dépôt classinus-backend, non touché).
+- Appli native : la page `/produits/[id]` n'y existe pas encore (point 1 de « Reste à faire »), donc le rendu n'y est pas atteignable ; le formulaire, lui, suit le même code.

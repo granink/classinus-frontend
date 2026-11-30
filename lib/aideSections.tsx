@@ -292,7 +292,7 @@ const TOUTES_LES_RUBRIQUES: RubriqueAide[] = [
     titre: "Mes produits",
     texteCourt: "Publie ton site, ton appli ou ta plateforme, modifie-le ou supprime-le. Il est visible tout de suite par tout le monde.",
     texteComplet:
-      "Ajoute un nom, une accroche, une description, l'adresse du produit, des étiquettes, un logo et jusqu'à 8 images : les tiennes, une capture automatique de ton site, ou le logo et l'image de ton site récupérés tout seuls. Tu peux publier jusqu'à 20 produits. Supprimer un produit retire aussitôt sa page publique.",
+      "Ajoute un nom, une accroche, une description, l'adresse du produit, des étiquettes, un logo et jusqu'à 8 images : les tiennes, une capture automatique de ton site, ou le logo et l'image de ton site récupérés tout seuls. Tu peux publier jusqu'à 20 produits. Supprimer un produit retire aussitôt sa page publique. La description se met en forme avec des boutons (gras, italique, lien, titres, listes) ou s'écrit en markdown.",
     lienDecouvrir: ROUTES_DECOUVRIR.produits,
   },
   {

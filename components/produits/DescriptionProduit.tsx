@@ -1,14 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 // Description d'un produit (30/11/2026, demande de Bourama) : jamais affichée en entier d'office, elle est repliée sur
 // quelques lignes avec « Voir plus ». Le texte complet reste dans la page (repli par la mise en forme seulement), donc
 // Google le lit en entier. Le bouton n'apparaît que si le texte dépasse vraiment les lignes visibles.
-export function DescriptionProduit({ texte }: { texte: string }) {
+// 30/11/2026 : le texte est du markdown, rendu côté serveur par MarkdownProduit et reçu ici en enfant. Comme il peut
+// contenir des blocs (listes, titres), le repli se fait sur une hauteur d'environ quatre lignes (et non line-clamp,
+// qui ne suit pas les blocs). `signature` est le texte brut : il relance la mesure quand la description change.
+export function DescriptionProduit({ children, signature }: { children: ReactNode; signature: string }) {
   const [ouvert, setOuvert] = useState(false);
   const [depasse, setDepasse] = useState(false);
-  const ref = useRef<HTMLParagraphElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const mesurer = () => {
@@ -18,13 +21,13 @@ export function DescriptionProduit({ texte }: { texte: string }) {
     mesurer();
     window.addEventListener("resize", mesurer);
     return () => window.removeEventListener("resize", mesurer);
-  }, [texte, ouvert]);
+  }, [signature, ouvert]);
 
   return (
     <div>
-      <p ref={ref} className={`whitespace-pre-line break-words text-sm leading-relaxed text-dj-texte ${ouvert ? "" : "line-clamp-4"}`}>
-        {texte}
-      </p>
+      <div ref={ref} className={ouvert ? "" : "max-h-[5.7rem] overflow-hidden"}>
+        {children}
+      </div>
       {depasse || ouvert ? (
         <button
           type="button"
