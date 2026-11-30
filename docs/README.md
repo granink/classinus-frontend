@@ -25,6 +25,7 @@ Central entry point for all Classinus frontend documentation. English is the def
 ## Workstreams
 
 - [Hidden sections, Community and Perso](./chantiers/sections-communaute-perso/README.md)
+- [Public products](./chantiers/produits-publics/README.md)
 
 ## Project history and specifications
 

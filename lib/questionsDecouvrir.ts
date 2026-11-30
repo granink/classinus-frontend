@@ -269,3 +269,61 @@ export const QUESTIONS_DECOUVRIR_BUREAU: GroupeQuestionsDecouvrir[] = [
     ],
   },
 ];
+
+// 30/11/2026 : les questions de la page /decouvrir/produits vivent ici, pour que la page et /llms.txt
+// lisent la même liste (avant, elles n'étaient que dans la page).
+export const QUESTIONS_PRODUITS: QuestionDecouvrir[] = [
+  {
+    question: "Qui peut publier un produit sur Classinus ?",
+    reponse:
+      "Toute personne connectée à un compte Classinus. Le produit est publié tout de suite, sans validation préalable. Un compte peut publier jusqu'à 20 produits.",
+  },
+  {
+    question: "Quels produits puis-je publier ?",
+    reponse:
+      "Un site web, une application ou une plateforme. Tu renseignes le nom, une accroche, une description, l'adresse du produit, jusqu'à 5 étiquettes, un logo facultatif et jusqu'à 8 images. Le logo et l'image de partage de ton site sont récupérés tout seuls, et tu peux toujours les changer.",
+  },
+  {
+    question: "Comment ajouter des images à mon produit ?",
+    reponse:
+      "De deux façons, qui se combinent : envoie tes propres images (8 Mo maximum chacune), ou lance la capture automatique de ton site, qui prend une image en version ordinateur et une en version téléphone à partir de son adresse.",
+  },
+  {
+    question: "Mon produit apparaît-il sur Google ?",
+    reponse:
+      "Chaque produit a sa propre page publique, lisible par les moteurs de recherche et les IA, avec son nom, sa description et ses images. Le lien vers ton site est marqué pour ne pas servir au référencement, comme tout contenu écrit par les utilisateurs. L'apparition dans les résultats dépend ensuite de chaque moteur de recherche.",
+  },
+  {
+    question: "Mon nom est-il affiché sur la page du produit ?",
+    reponse: "Oui, le nom de ton profil est affiché comme créateur du produit, car tous les profils Classinus sont publics.",
+  },
+  {
+    question: "Comment la communauté peut-elle réagir à un produit ?",
+    reponse:
+      "Avec un compte, chacun peut mettre une étoile (une seule par personne, qu'on peut retirer), partager le produit et laisser un commentaire. Les autres membres peuvent aimer ou ne pas aimer un commentaire. Le créateur peut aussi réagir sur son propre produit.",
+  },
+  {
+    question: "Comment trier les produits ?",
+    reponse:
+      "La liste est triée par défaut du plus récent au plus ancien. Des onglets permettent de la trier par produits les plus likés (le plus d'étoiles), les plus visités ou les plus commentés.",
+  },
+  {
+    question: "Comment sont comptées les visites ?",
+    reponse:
+      "Une visite est comptée à chaque clic sur le bouton Visiter de la page du produit. Les compteurs d'étoiles, de commentaires et de visites sont visibles sur chaque ligne de la liste.",
+  },
+  {
+    question: "Puis-je modifier ou supprimer mon produit ?",
+    reponse:
+      "Oui, à tout moment depuis Perso, puis Produits. La suppression retire aussitôt la page publique. Si tu supprimes ton compte, tes produits sont supprimés avec lui.",
+  },
+  {
+    question: "Que faire si un produit publié pose problème ?",
+    reponse:
+      "Chaque page produit a un bouton Signaler, accessible sans compte, et chaque commentaire peut aussi être signalé. Un administrateur examine le signalement et peut retirer le produit ou le commentaire.",
+  },
+];
+
+export const QUESTIONS_DECOUVRIR_PRODUITS: GroupeQuestionsDecouvrir[] = [
+  { titre: "Produits publiés par la communauté", questions: QUESTIONS_PRODUITS },
+];
