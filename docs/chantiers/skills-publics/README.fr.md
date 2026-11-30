@@ -6,7 +6,7 @@ Chantier du 24 novembre 2026. Le côté backend est décrit dans le dépôt back
 
 ## Ce qui change à l'écran
 
-- **Catalogue des skills** (`components/ComportementsPublics.tsx`) : recherche, ajout à Mes skills, téléchargement, activité, aperçu. La liste ne porte plus le contenu, donc l'aperçu et le téléchargement lisent d'abord le détail. Envoyer un fichier .md crée maintenant un vrai skill dans Mes skills et le publie (description obligatoire, tirée de l'en-tête du fichier ou du champ commun). Si la publication échoue, le skill tout juste créé est supprimé pour ne rien laisser derrière.
+- **Catalogue des skills** : voir la section du 25 au 30 novembre ci-dessous.
 - **Mes skills** (`components/SkillsIndependants.tsx`) : un badge « Public » dans la liste, et un bouton Publier / Retirer dans l'éditeur (enregistrer d'abord pour publier). L'action « Modifier dans Mes skills » du catalogue ouvre `/comportements?skill=ID`.
 - **Supprimés :** `ModifierSkillPublicModal` et `ActionsSkillPublic` (la modification se fait dans l'éditeur personnel).
 - **API :** `lib/api.ts` (`rechercherSkillsPublics`, `obtenirSkillPublic`, `ajouterSkillPublic`, `publierSkill`, `retirerSkillPublic`, `listerMisesAJourSkills`, `mettreAJourCopieSkill`). Codes d'erreur ajoutés dans `lib/erreurs.ts`, textes anglais dans `lib/i18n/interface.ts`.
@@ -15,3 +15,15 @@ Chantier du 24 novembre 2026. Le côté backend est décrit dans le dépôt back
 ## Volontairement pas construit
 
 Pas de bandeau de mise à jour dans l'interface : l'IA prévient la personne et propose la mise à jour dans le chat, comme décidé. `listerMisesAJourSkills` et `mettreAJourCopieSkill` sont prêtes si un bandeau est voulu plus tard.
+
+## 25 au 30 novembre 2026 : un skill public se présente comme un skill privé
+
+Décision de Bourama : un skill public n'est pas un fichier .md.
+
+- **Catalogue en cartes** : nom, description, nombre de fichiers, d'ajouts et d'étoiles.
+- **Page d'un skill** (`components/skills-publics/PageSkillPublic.tsx`) : elle remplace la petite fenêtre d'aperçu. Fichiers et dossiers (`lib/arborescenceFichiers.ts`), contenu Formaté ou Brut, un message pour les fichiers qui ne sont pas du texte. Lecture seule : ajouter, étoile, partager, utiliser avec l'IA, activité et commentaires ; l'auteur a aussi Modifier et Retirer. L'adresse reste `/skills-publics?skill=ID`, donc les liens déjà partagés ouvrent la page. Deux colonnes selon la largeur disponible, empilées sur écran étroit.
+- **Publier** (`components/skills-publics/PublierUnSkill.tsx`) : on choisit un de ses skills, publié en entier. L'envoi et le téléchargement de fichiers .md sont retirés.
+- **API :** `lireFichierSkillPublic`, et `nb_fichiers` sur chaque skill public.
+- **Test :** `npm run test:arborescence-fichiers`.
+- **Corrigé au passage :** le bandeau « Ouvrir dans l'appli Classinus » était décalé vers la droite (son animation écrasait le centrage).
+- **À reporter :** la branche des sections Communauté et Perso part de `main` et modifie l'ancien `ComportementsPublics.tsx`. Au moment de réunir les deux, garder cette version et y reporter l'affichage initial côté serveur et les nouvelles adresses.

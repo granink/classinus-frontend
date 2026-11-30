@@ -102,7 +102,7 @@ export const SOUS_PAGES_DECOUVRIR_PERSONNALISER: CarteDecouvrir[] = [
     slug: "skills-publics",
     href: ROUTES_DECOUVRIR.personnaliser.skillsPublics,
     titre: "Skills publics",
-    description: "Parcours les skills partagées par la communauté, consulte leur contenu et active une copie pour l'adapter à tes besoins.",
+    description: "Parcours les skills partagés par la communauté, lis tous leurs fichiers et ajoute une copie pour l'adapter à tes besoins.",
   },
   {
     slug: "memoire",

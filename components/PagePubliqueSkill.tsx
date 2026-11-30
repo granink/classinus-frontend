@@ -2,7 +2,7 @@ import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
-import type { ComportementPublic } from "@/lib/api";
+import type { SkillPublic } from "@/lib/api";
 import { adresseOuvertureSkillPublic } from "@/lib/ouvertureParUrl";
 import { extraireCorpsSkill } from "@/lib/corpsSkill";
 import { Coquille } from "@/components/PagePubliqueBibliotheque";
@@ -18,8 +18,8 @@ const CLASSE_BOUTON =
   "inline-flex items-center justify-center rounded-full bg-dj-accent-1 px-5 py-2.5 text-sm font-medium text-[#1A0D02] hover:bg-dj-accent-2";
 const CLASSE_CARTE = "rounded-cgpt-carte border border-dj-bordure bg-dj-surface";
 
-export function PagePubliqueSkill({ skill }: { skill: ComportementPublic }) {
-  const corps = extraireCorpsSkill(skill.skill_md || skill.texte || "");
+export function PagePubliqueSkill({ skill }: { skill: SkillPublic }) {
+  const corps = extraireCorpsSkill(skill.skill_md || "");
   return (
     <Coquille
       titre={skill.nom}

@@ -3,7 +3,7 @@ import { MiseEnPageDecouvrirPersonnaliser } from "@/components/EnTeteDecouvrirPe
 
 export const metadata: Metadata = {
   title: "Skills publics Classinus : réutiliser les consignes partagées",
-  description: "Explore les skills partagées par la communauté, consulte leur contenu avant de les activer et ajoute une copie à tes skills personnelles.",
+  description: "Explore les skills partagés par la communauté, lis tous leurs fichiers et ajoute une copie à tes skills personnels.",
 };
 
 export default function PageDecouvrirPersonnaliserSkillsPublics() {
@@ -11,15 +11,15 @@ export default function PageDecouvrirPersonnaliserSkillsPublics() {
     <MiseEnPageDecouvrirPersonnaliser>
       <h1 className="font-display text-2xl font-bold text-dj-texte">Skills publics</h1>
       <p className="mt-4 text-base leading-relaxed text-dj-texte">
-        Le catalogue public rassemble des skills que d'autres utilisateurs ont choisi de partager. Une skill peut proposer une méthode de travail, une façon de présenter les explications ou des consignes utiles pour un type de tâche.
+        Le catalogue public rassemble des skills que d'autres utilisateurs ont choisi de partager. Un skill peut proposer une méthode de travail, une façon de présenter les explications ou des consignes utiles pour un type de tâche.
       </p>
       <section className="mt-6">
-        <h2 className="font-display text-lg font-semibold text-dj-texte">Choisir une skill en connaissance de cause</h2>
-        <p className="mt-2 text-sm leading-relaxed text-dj-texte-muet">Tu peux consulter le contenu complet d'une skill avant de l'activer. Si elle te convient, Classinus en ajoute une copie à tes skills personnelles, que tu peux ensuite adapter. Vérifie toujours les consignes avant de les utiliser et garde celles qui correspondent à tes objectifs.</p>
+        <h2 className="font-display text-lg font-semibold text-dj-texte">Choisir un skill en connaissance de cause</h2>
+        <p className="mt-2 text-sm leading-relaxed text-dj-texte-muet">Dans le catalogue, chaque skill a sa carte. Sa page montre tous ses fichiers et ses dossiers, à lire en version formatée ou brute avant de l'ajouter. Classinus place alors une copie dans tes skills personnels, que tu peux adapter. Vérifie toujours les consignes avant de les utiliser et garde celles qui correspondent à tes objectifs.</p>
       </section>
       <section className="mt-6">
-        <h2 className="font-display text-lg font-semibold text-dj-texte">Publier ta propre skill</h2>
-        <p className="mt-2 text-sm leading-relaxed text-dj-texte-muet">Dans Mes skills, ouvre une skill, ajoute une description, enregistre puis clique sur Publier. Elle apparaît dans le catalogue. Tu peux la retirer à tout moment : les copies déjà ajoutées par d'autres personnes leur restent.</p>
+        <h2 className="font-display text-lg font-semibold text-dj-texte">Publier ton propre skill</h2>
+        <p className="mt-2 text-sm leading-relaxed text-dj-texte-muet">Dans le catalogue, touche Publier un de mes skills et choisis celui à partager. Tu peux aussi le publier depuis Mes skills. Il part en entier, avec ses fichiers et ses dossiers, et il lui faut une description. Tu peux le retirer à tout moment : les copies déjà ajoutées par d'autres personnes leur restent.</p>
       </section>
       <section className="mt-6">
         <h2 className="font-display text-lg font-semibold text-dj-texte">Trouver et mettre à jour avec l'IA</h2>

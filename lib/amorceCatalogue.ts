@@ -1,7 +1,7 @@
 import {
   listerDossiersCataloguePublic,
-  rechercherComportementsPublics,
-  type ComportementPublic,
+  rechercherSkillsPublics,
+  type SkillPublic,
   type DossierCataloguePublic,
 } from "@/lib/api";
 import { PARAMETRES_OUVERTURE } from "@/lib/ouvertureParUrl";
@@ -17,7 +17,7 @@ import { PARAMETRES_OUVERTURE } from "@/lib/ouvertureParUrl";
 
 export type AmorceCatalogue = {
   dossiers?: DossierCataloguePublic[];
-  skills?: ComportementPublic[];
+  skills?: SkillPublic[];
 };
 
 type ParametresPage = Record<string, string | string[] | undefined>;
@@ -59,7 +59,7 @@ export async function amorceSkillsPublics(parametres: ParametresPage): Promise<A
   if (exportStatiqueMobile()) return undefined;
   if (aUnParametre(parametres, [PARAMETRES_OUVERTURE.skill])) return undefined;
   try {
-    const skills = await rechercherComportementsPublics(undefined, { next: { revalidate: RENOUVELLEMENT_SECONDES } });
+    const skills = await rechercherSkillsPublics(undefined, { next: { revalidate: RENOUVELLEMENT_SECONDES } });
     return { skills };
   } catch {
     return undefined;

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { obtenirComportementPublic } from "@/lib/api";
+import { obtenirSkillPublic } from "@/lib/api";
 import { ErreurApi } from "@/lib/erreurs";
 import { PARAMETRES_OUVERTURE, adresseOuvertureSkillPublic } from "@/lib/ouvertureParUrl";
 import { metadonneesSkillsPublics } from "@/lib/metadonneesOuverture";
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
 export default async function PageSkillPublic({ params }: { params: { id: string } }) {
   if (params.id === "placeholder") return null;
   try {
-    const skill = await obtenirComportementPublic(params.id);
+    const skill = await obtenirSkillPublic(params.id);
     return <PagePubliqueSkill skill={skill} />;
   } catch (e) {
     if (e instanceof ErreurApi && e.statusCode === 404) notFound();

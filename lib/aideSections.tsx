@@ -272,9 +272,9 @@ const TOUTES_LES_RUBRIQUES: RubriqueAide[] = [
     id: "skills-publics",
     titre: "Skills publics",
     texteCourt:
-      "Parcours les skills partagées par la communauté. Consulte leur contenu avant de les activer : Classinus ajoute alors une copie à tes skills personnelles, que tu peux ensuite adapter.",
+      "Parcours les skills partagés par la communauté. Chaque skill s'ouvre sur sa propre page, avec tous ses fichiers et ses dossiers, et tu peux l'ajouter à Mes skills.",
     texteComplet:
-      "Le catalogue public rassemble des skills que d'autres utilisateurs ont choisi de partager. Ouvre une skill pour consulter son contenu complet avant de l'activer. Si elle te convient, Classinus en ajoute une copie à tes skills personnelles, que tu peux ensuite modifier. Pour publier une de tes skills, ouvre-la dans Mes skills, ajoute une description, enregistre puis clique sur Publier. Tu peux la retirer du catalogue à tout moment. Si l'auteur met à jour une skill que tu as ajoutée, Classinus te prévient dans le chat et te propose de la remplacer, seulement avec ton accord.",
+      "Le catalogue public présente sous forme de cartes les skills que d'autres personnes ont choisi de partager, avec leur nom, leur description et leur nombre de fichiers, d'ajouts et d'étoiles. Touche une carte pour ouvrir la page du skill et lire chacun de ses fichiers, en version formatée ou brute. En l'ajoutant à Mes skills, tu obtiens une copie que tu peux modifier. Pour publier, touche Publier un de mes skills et choisis celui à partager : il part en entier, avec ses fichiers, et il lui faut une description. Tu peux le retirer à tout moment. Si l'auteur met à jour un skill que tu as ajouté, Classinus te prévient dans le chat et te propose de remplacer ta copie, seulement avec ton accord.",
 
     lienDecouvrir: ROUTES_DECOUVRIR.personnaliser.skillsPublics,
   },

@@ -57,7 +57,7 @@ export function BandeauOuvrirDansAppli() {
     <div
       role="region"
       aria-label="Ouvrir dans l'appli Classinus"
-      className="fixed bottom-4 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 animate-dj-fade-up items-center gap-3 rounded-2xl border border-dj-bordure bg-dj-surface px-4 py-3 shadow-[0_2px_24px_rgba(0,0,0,0.35)]"
+      className="fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-md animate-dj-fade-up items-center gap-3 rounded-2xl border border-dj-bordure bg-dj-surface px-4 py-3 shadow-[0_2px_24px_rgba(0,0,0,0.35)]"
     >
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-dj-texte">Ouvrir dans l&apos;appli Classinus</p>
