@@ -5,8 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { connecter } from "@/lib/authFallback";
 import { ROUTE_MOT_DE_PASSE_OUBLIE } from "@/lib/reinitialisationMotDePasse";
-import { EcranAutonome } from "@/components/EcranAutonome";
-import { Logo } from "@/components/Logo";
 import { Skeleton } from "@/components/Skeleton";
 import { Bouton } from "@/components/Bouton";
 import { ChampMotDePasse } from "@/components/ChampMotDePasse";
@@ -39,16 +37,9 @@ export default function PageConnexion() {
   return (
     <Suspense
       fallback={
-        <EcranAutonome className="flex min-h-screen items-center justify-center px-4">
+        <div className="flex justify-center px-4 py-4 sm:py-6">
           <div className="w-full max-w-sm" aria-hidden>
-            <div className="mb-8 flex items-center justify-center gap-2.5">
-              <Logo taille={32} sansFond />
-              <span className="font-display text-lg font-bold tracking-tight text-dj-texte">
-                <span className="text-dj-accent-1-texte">Classinus</span>
-              </span>
-            </div>
-
-            <div className="rounded-2xl border border-dj-bordure bg-dj-surface p-6 shadow-[0_2px_24px_rgba(0,0,0,0.35)]">
+            <div>
               <Skeleton className="h-6 w-36 rounded-lg" />
 
               <Skeleton className="mt-4 h-9 rounded-cgpt-bouton" style={{ animationDelay: "80ms" }} />
@@ -68,7 +59,7 @@ export default function PageConnexion() {
 
             <Skeleton className="mx-auto mt-5 h-3.5 w-48 rounded" style={{ animationDelay: "360ms" }} />
           </div>
-        </EcranAutonome>
+        </div>
       }
     >
       <FormulaireConnexion />
@@ -115,23 +106,16 @@ function FormulaireConnexion() {
   }
 
   return (
-    <EcranAutonome className="flex min-h-screen items-center justify-center px-4">
+    <div className="flex justify-center px-4 py-4 sm:py-6">
       <div className="w-full max-w-sm animate-dj-fade-up">
-        <div className="mb-8 flex items-center justify-center gap-2.5">
-          <Logo taille={32} sansFond />
-          <span className="font-display text-lg font-bold tracking-tight text-dj-texte">
-            <span className="text-dj-accent-1-texte">Classinus</span>
-          </span>
-        </div>
+        <div>
+          <h1 className="font-display text-xl font-bold text-dj-texte">Bon retour sur Classinus</h1>
 
-        <div className="rounded-2xl border border-dj-bordure bg-dj-surface p-6 shadow-[0_2px_24px_rgba(0,0,0,0.35)]">
-          <h1 className="font-display text-xl font-bold text-dj-texte">Se connecter</h1>
-
-          <div className="mt-4">
+          <div className="mt-3">
             <BoutonGoogle retour={retour} />
           </div>
 
-          <div className="my-4 flex items-center gap-3">
+          <div className="my-3 flex items-center gap-3">
             <div className="h-px flex-1 bg-dj-bordure" />
             <span className="text-xs text-dj-texte-muet">ou</span>
             <div className="h-px flex-1 bg-dj-bordure" />
@@ -162,7 +146,7 @@ function FormulaireConnexion() {
             </button>
           </div>
 
-          <form onSubmit={gererSoumission} className="mt-4 space-y-4">
+          <form onSubmit={gererSoumission} className="mt-3 space-y-3">
             {methode === "email" ? (
               <div>
                 <label htmlFor="email" className="block text-sm font-medium text-dj-texte-muet">
@@ -205,13 +189,13 @@ function FormulaireConnexion() {
           </form>
         </div>
 
-        <p className="mt-5 text-center text-sm text-dj-texte-muet">
+        <p className="mt-3 text-center text-sm text-dj-texte-muet">
           Pas encore de compte ?{" "}
           <Link href="/inscription" className="text-dj-texte-muet hover:text-dj-texte hover:underline">
             S&apos;inscrire
           </Link>
         </p>
       </div>
-    </EcranAutonome>
+    </div>
   );
 }

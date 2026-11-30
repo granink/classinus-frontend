@@ -372,8 +372,8 @@ assert.doesNotMatch(sourceCrayon, /detail:\s*(?:resultat\.erreur|e instanceof Er
 console.log("OK — les diagnostics du pont crayon restent dans la console, pas dans les données transmises");
 
 const pagesAuth = [
-  "../app/connexion/page.tsx",
-  "../app/inscription/page.tsx",
+  "../app/(app)/connexion/page.tsx",
+  "../app/(app)/inscription/page.tsx",
   "../app/oauth/consent/page.tsx",
 ];
 for (const page of pagesAuth) {
@@ -400,9 +400,9 @@ assert.match(sourceErreurGlobale, /import ["']\.\/globals\.css["']/);
 assert.match(sourceErreurGlobale, /var\(--dj-fond,/);
 console.log("OK — l’écran de secours global charge la charte clair/sombre de Classinus");
 
-const sourceConnexion = await readFile(new URL("../app/connexion/page.tsx", import.meta.url), "utf8");
+const sourceConnexion = await readFile(new URL("../app/(app)/connexion/page.tsx", import.meta.url), "utf8");
 assert.match(sourceConnexion, /try\s*\{[\s\S]*await connecter\([\s\S]*catch \(erreurConnexion\)[\s\S]*finally\s*\{\s*setEnCours\(false\)/);
-const sourceInscription = await readFile(new URL("../app/inscription/page.tsx", import.meta.url), "utf8");
+const sourceInscription = await readFile(new URL("../app/(app)/inscription/page.tsx", import.meta.url), "utf8");
 assert.match(sourceInscription, /try\s*\{[\s\S]*await inscrireOuConnecter\([\s\S]*catch \(e\)[\s\S]*erreurInscription = e/);
 const sourceOAuth = await readFile(new URL("../app/oauth/consent/page.tsx", import.meta.url), "utf8");
 assert.match(sourceOAuth, /async function charger\(\)\s*\{\s*try\s*\{[\s\S]*catch \(e\)[\s\S]*setChargement\(false\)/);

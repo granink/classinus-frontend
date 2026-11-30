@@ -151,7 +151,7 @@ export function EcranAccueil() {
   // rendu (ni le contenu, ni un skeleton) -- soit la redirection vers
   // /inscription est déjà en cours (invité), soit ça tranche en un
   // instant (session déjà en cache côté supabase-js), pas besoin d'un
-  // état de chargement visible ici contrairement à app/inscription/page.tsx
+  // état de chargement visible ici contrairement à app/(app)/inscription/page.tsx
   // (formulaire complexe) qui en a un pour éviter un flash de mise en page.
   return (
     // animate-dj-fade-in retiré le 01/09/2026 : voir le même correctif

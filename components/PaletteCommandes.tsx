@@ -104,6 +104,8 @@ export function PaletteCommandes({
   }, [ouverte]);
 
   async function seDeconnecterOuConnecter() {
+    // Le chat reste collé à droite pendant que la page de connexion s'ouvre (30/11/2026).
+    garderLeChatOuvert("/connexion");
     if (!connecte) {
       router.push("/connexion");
       return;

@@ -19,6 +19,7 @@ Point d'entrée central de toute la documentation du frontend Classinus. L'angla
 - [Barre latérale : historique dans la barre, chat poussé vers la droite](./BARRE_LATERALE_HISTORIQUE.fr.md)
 - [Lecteur à côté du chat](./LECTEUR_LATERAL.fr.md)
 - [Chat collé à droite des pages](./CHAT_LATERAL.fr.md)
+- [Inscription et connexion en pages, plus un panneau](./CONNEXION_EN_PAGE.fr.md)
 - [Ligne réservée du haut du chat plein écran](./LIGNE_CHAT_PLEIN_ECRAN.fr.md)
 
 ## Chantiers

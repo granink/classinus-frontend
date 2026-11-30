@@ -95,7 +95,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const statutUtilisateurValeur = useFournirStatutUtilisateur();
   // Ajouté le 21/09/2026 (connexion Google) : un compte cree via "Continuer
   // avec Google" n'a jamais rempli le formulaire d'inscription (qui est ce
-  // qui donne d'habitude nom_affiche, voir app/inscription/page.tsx), donc
+  // qui donne d'habitude nom_affiche, voir app/(app)/inscription/page.tsx), donc
   // sans ca son nom reste vide partout dans l'app. On complete une seule
   // fois avec le nom que Google a fourni. Ne fait rien pour un compte deja
   // nomme (email/telephone ou reconnexion Google), ni si Google n'a donne

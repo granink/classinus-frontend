@@ -22,7 +22,7 @@ import { messageErreurAuthentification } from "@/lib/erreurs";
  * sa décision (approuver/refuser) via l'API JS `supabase.auth.oauth.*`.
  *
  * Sécurité : jamais de mot de passe ni de token manipulés ici -- exactement
- * la même logique que app/connexion/page.tsx (lib/supabase.ts, client
+ * la même logique que app/(app)/connexion/page.tsx (lib/supabase.ts, client
  * unique). Si l'utilisateur n'est pas connecté, on le renvoie vers
  * /connexion avec un retour vers cette page (même `authorization_id`), et
  * on revient ici automatiquement après connexion.

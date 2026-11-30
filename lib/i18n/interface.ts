@@ -9,6 +9,8 @@ import { EN_PRODUITS } from "@/lib/i18n/textesProduits";
  * l'IA ne sont pas traduits par cette couche.
  */
 const EN: Record<string, string> = {
+  // Titres de bienvenue des pages d'inscription et de connexion (30/11/2026).
+  "Bon retour sur Classinus": "Welcome back to Classinus",
   // Sections masquées, Communauté et Perso (28/11/2026).
   "Communauté": "Community",
   "Produits": "Products",
