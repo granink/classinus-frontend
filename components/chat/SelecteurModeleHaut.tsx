@@ -2,13 +2,15 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, ChevronDown, Lock } from "lucide-react";
+import { Check, Lock } from "lucide-react";
 import { IconeFournisseur } from "./IconeFournisseur";
-import { ORDRE_DISTRIBUTEURS_AFFICHAGE, nomDistributeur } from "./barre/reglagesReponse";
+import { LABELS_EFFORT, ORDRE_DISTRIBUTEURS_AFFICHAGE, nomDistributeur } from "./barre/reglagesReponse";
 import { GroupeFournisseur } from "./barre/GroupeFournisseur";
 import { obtenirLocale } from "@/lib/i18n/locale";
 import { useRouter } from "next/navigation";
 import { noterEtapeListeAttente, urlPageAbonnements } from "@/lib/listeAttente";
+import { effortApplique } from "@/lib/effortModele";
+import { useReglagesProchainMessage } from "@/lib/useReglagesProchainMessage";
 
 // libelles_bientot : l'info-bulle du verrou d'un modèle à crédit, par langue (le mot "Bientôt" n'est plus
 // affiché depuis le 17/11/2026). libelles_badge : le badge à droite à la place du verrou, par langue (Max pour les modèles
@@ -20,6 +22,9 @@ type ModeleDisponible = {
   distributeur: string;
   nom_distributeur?: string | null;
   palier: string;
+  // Efforts de réflexion acceptés par le modèle et celui par défaut, envoyés par le backend (lib/effortModele.ts).
+  efforts?: string[];
+  effort_defaut?: string | null;
   libelles_bientot?: Record<string, string>;
   groupe?: number | null;
   libelles_badge?: Record<string, string>;
@@ -46,6 +51,11 @@ function libelleBadge(libelles?: Record<string, string>): string {
  * Au clic il déplie la liste de tous les modèles, groupés par
  * fournisseur dans le même ordre que partout ailleurs (reglagesReponse.ts). Chaque
  * fournisseur est une liste dépliable, dépliée par défaut (GroupeFournisseur.tsx).
+ *
+ * Le niveau d'effort de réflexion du modèle actif suit son nom, en gris et sans chevron (30/11/2026,
+ * demande Bourama, comme le sélecteur de Claude) : c'est l'effort réellement appliqué (lib/effortModele.ts),
+ * donc il change avec le modèle et avec le bouton Effort de la barre de saisie. Rien n'est affiché
+ * quand le modèle n'a aucun réglage d'effort.
  *
  * Il remplace la ligne "Modèle" du bouton Réglages de la barre de saisie. Les données
  * (liste, modèle choisi) et le stockage du choix (lib/reglagesProchainMessage.ts)
@@ -80,6 +90,7 @@ export function SelecteurModeleHaut({
   const router = useRouter();
   const idListe = useId();
   const racineRef = useRef<HTMLDivElement>(null);
+  const { effort } = useReglagesProchainMessage();
 
   useEffect(() => {
     if (!ouvert) return;
@@ -116,6 +127,8 @@ export function SelecteurModeleHaut({
   if (modelesDisponibles.length === 0) return null;
 
   const modeleActif = modelesDisponibles.find((m) => m.modele_id === modeleSelectionne) ?? null;
+  // Le modèle n'a aucun réglage d'effort (null) : pas de niveau à côté du nom.
+  const effortAffiche = effortApplique(modeleActif ?? undefined, effort);
 
   function choisir(modeleId: string) {
     onModeleChange(modeleId);
@@ -136,11 +149,19 @@ export function SelecteurModeleHaut({
         }
       >
         <IconeFournisseur distributeur={modeleActif?.distributeur ?? null} />
-        <span className={dansEntete ? "whitespace-nowrap" : "truncate"}>{modeleActif?.label ?? ""}</span>
-        <ChevronDown
-          size={14}
-          className={"flex-shrink-0 text-dj-texte-muet transition-transform duration-200 " + (ouvert ? "rotate-180" : "")}
-        />
+        <span className="flex min-w-0 items-baseline gap-1.5">
+          <span className={dansEntete ? "whitespace-nowrap" : "truncate"}>{modeleActif?.label ?? ""}</span>
+          {effortAffiche && (
+            <motion.span
+              key={effortAffiche}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.15, ease: "easeOut" }}
+              className="flex-shrink-0 whitespace-nowrap font-normal text-dj-texte-muet">
+              {LABELS_EFFORT[effortAffiche]}
+            </motion.span>
+          )}
+        </span>
       </button>
 
       <AnimatePresence>

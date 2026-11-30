@@ -8,7 +8,7 @@ Request of 28 November 2026. On a computer, the full screen chat page has its ow
 
 - Same height and same bottom line as the page header (`components/EnTeteApp.tsx`), so the chat page looks like the other pages. The messages start right below the line: nothing passes behind it any more, and the soft fade at the top of the messages is gone on a computer.
 - On the left: the title of the open conversation, on a single line (cut with an ellipsis when long), with its three dots. The menu is the same as in the history (Pin, Rename, Delete). Rename happens in the line itself; Delete asks for confirmation in a small card under the three dots. Deleting the open conversation starts a new one. A new conversation has no title yet, so only the model button shows.
-- In the centre: the model button, with its list opening under the line (same component as the docked chat, `SelecteurModeleHaut.tsx` with `dansEntete`).
+- In the centre: the model button, with its list opening under the line (same component as the docked chat, `SelecteurModeleHaut.tsx` with `dansEntete`). It shows the model name followed, in grey, by the applied effort level (for example "Medium"), with no chevron (request of 30 November 2026). A model with no effort setting shows only its name.
 - On the right: room kept for the notification bell and the timers, which stay the global buttons fixed by `AppShell.tsx`, exactly like on the other pages. The line spans the chat and the reader beside it, and the reader opens below the line, so the bell and the timers always stay visible and are never hidden while the reader is open.
 - Phone and narrow window (under 768 px): nothing changes. The model button still floats at the top with the hamburger, the bell and the timers, and the soft fade stays.
 

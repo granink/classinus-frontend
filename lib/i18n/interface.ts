@@ -2173,6 +2173,8 @@ const EN: Record<string, string> = {
   "Connecte-toi pour importer un skill.": "Sign in to import a skill.",
   "Une erreur est survenue ({status}), réessaie dans un instant.": "An error occurred ({status}). Please try again shortly.",
   "Très élevé": "Very high",
+  "Faible": "Low",
+  "Moyen": "Medium",
   "Élevé": "High",
   "Élevée": "High",
   "Cette action est définitive : ton profil, tes IA, tes commentaires et tout ce qui t'appartient sur Classinus seront supprimés. Tape \"SUPPRIMER\" pour confirmer.": "This action is permanent: your profile, AI assistants, comments, and everything you own on Classinus will be deleted. Type \"DELETE\" to confirm.",
