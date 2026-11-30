@@ -32,12 +32,6 @@ function ContenuProduit({ produit, autres }: { produit: ProduitPublic; autres: P
 
   return (
     <article className="space-y-8 pt-4">
-      <nav className="text-sm text-dj-texte-muet">
-        <Link href="/" className="hover:text-dj-texte">Classinus</Link>
-        <span aria-hidden> / </span>
-        <Link href={ROUTES_PRODUITS.accueil} className="hover:text-dj-texte">Produits</Link>
-      </nav>
-
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <div className="flex min-w-0 flex-1 items-center gap-4">
           <VignetteLogoProduit nom={produit.nom} logoUrl={produit.logo_url} taille={56} />

@@ -13,6 +13,7 @@ export function SkeletonLigneProduit({ rang = 0 }: { rang?: number }) {
         <Skeleton className="h-3 w-4/5 rounded" style={{ animationDelay: delai }} />
         <Skeleton className="h-2.5 w-1/4 rounded" style={{ animationDelay: delai }} />
       </div>
+      <Skeleton className="h-7 w-16 flex-shrink-0 rounded-cgpt-bouton" style={{ animationDelay: delai }} />
     </div>
   );
 }

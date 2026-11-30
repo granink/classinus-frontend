@@ -274,7 +274,7 @@ export function FormulaireProduit({
       <aside className="space-y-2 lg:sticky lg:top-4 lg:self-start" aria-label="Aperçu">
         <p className="text-xs text-dj-texte-muet">Aperçu dans la liste</p>
         <div className="pointer-events-none" onClickCapture={(e) => e.preventDefault()}>
-          <LigneProduit produit={apercu} />
+          <LigneProduit produit={apercu} sansEtoile />
         </div>
       </aside>
     </div>

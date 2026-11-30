@@ -100,3 +100,9 @@ Une nouvelle section où les gens publient leur produit (site, appli ou platefor
 - Vérifié : tsc, build web, tests couleurs et natif, 39 tests backend. Non vérifié : parcours dans un navigateur en ligne.
 - Non fait : étoiles dans la liste `/produits`, tri par étoiles.
 - ATTENTION doublon : la branche `travail-communaute` (autre session) a son propre `BoutonEtoileProduit`. Sur `main`, l'étoile existe déjà (`BoutonEtoile` partagé + `EtoileProduit`, backend et migration faits, `mon_etoile` inclus). À la fusion de `travail-communaute`, garder ces composants et supprimer le doublon, pour ne pas avoir deux étoiles ni deux compteurs.
+
+## 30/11/2026, étoile dans la liste et en-tête (demande de Bourama)
+- L'étoile est maintenant dans le coin droit de chaque ligne de la liste `/produits` (`LigneProduit.tsx` : la ligne est un bloc qui contient le lien et l'étoile, pas de bouton dans un lien). Elle reste aussi sur la page produit, à côté de Visiter. Aperçu du formulaire : sans étoile. Skeleton de la ligne mis à jour avec une pastille d'étoile.
+- La liste rendue côté serveur est celle d'un visiteur : si quelqu'un est connecté, `ListeProduits.tsx` la relit une fois avec son compte pour cocher ses étoiles (une requête pour toute la liste).
+- Retiré : le fil d'Ariane « Classinus / Produits » en haut de la page produit.
+- Limite connue : les « autres produits » en bas d'une page produit sont rendus côté serveur, leur étoile apparaît décochée même si le compte l'a déjà mise (un clic donne le bon état).

@@ -13,6 +13,7 @@ import {
   type TypeProduit,
 } from "@/lib/apiProduits";
 import { messageErreur } from "@/lib/erreurs";
+import { supabase } from "@/lib/supabase";
 import { ROUTES_PRODUITS } from "@/lib/routesProduits";
 import { INFOS_TYPE_PRODUIT } from "@/lib/typesProduit";
 import { LigneProduit } from "@/components/produits/LigneProduit";
@@ -40,6 +41,28 @@ export function ListeProduits({ produitsInitiaux }: { produitsInitiaux: ProduitP
   const [erreur, setErreur] = useState<string | null>(null);
   const premierPassage = useRef(true);
   const numeroRequete = useRef(0);
+
+  // La liste reçue du serveur est celle d'un visiteur : si quelqu'un est connecté, on la relit une fois avec son compte
+  // pour cocher les étoiles qu'il a déjà mises (une seule requête pour toute la liste).
+  useEffect(() => {
+    let actif = true;
+    (async () => {
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (!data.session) return;
+        const page = await listerProduitsPublics({ limite: Math.max(produitsInitiaux.length, 1) });
+        if (!actif) return;
+        const miennes = new Map(page.map((p) => [p.id, p]));
+        setProduits((courants) => courants.map((p) => (miennes.has(p.id) ? { ...p, etoiles_count: miennes.get(p.id)!.etoiles_count, mon_etoile: miennes.get(p.id)!.mon_etoile } : p)));
+      } catch {
+        // Les étoiles restent décochées, le reste de la liste n'est pas touché.
+      }
+    })();
+    return () => {
+      actif = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (premierPassage.current) {
