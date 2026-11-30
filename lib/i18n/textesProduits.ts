@@ -164,7 +164,6 @@ export const EN_PRODUITS: Record<string, string> = {
   "Publie ton site, ton appli ou ta plateforme avec des images et une description, et découvre ceux des autres.": "Publish your website, app or platform with images and a description, and discover what others have published.",
   "Publie ton site, ton appli ou ta plateforme, modifie-le ou retire-le": "Publish your website, app or platform, edit it or remove it.",
   // Envoi du signalement et titre de la page de présentation (29/11/2026).
-  "Envoi...": "Sending...",
   "Ouvrir Produits": "Open Products",
   "Produit": "Product",
   "Produits publics": "Public products",
