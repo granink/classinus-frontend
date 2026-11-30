@@ -281,7 +281,7 @@ const TOUTES_LES_RUBRIQUES: RubriqueAide[] = [
   {
     // Ajoutée le 28/11/2026 (section Produits).
     id: "produits",
-    titre: "Produits",
+    titre: "Produits publics",
     texteCourt: "Parcours les sites, applis et plateformes publiés par la communauté. Cherche un nom, filtre par type, puis ouvre une page pour voir les images et visiter le produit.",
     texteComplet:
       "La liste est publique : tu peux la parcourir sans compte. Trie-la par plus récents, plus likés, plus visités ou plus commentés. Chaque produit a sa propre page, avec une galerie d'images, une description et un lien pour le visiter. Avec un compte, tu peux mettre une étoile, partager le produit, commenter et aimer ou ne pas aimer un commentaire. Tu peux signaler un produit ou un commentaire qui pose problème.",
@@ -289,7 +289,7 @@ const TOUTES_LES_RUBRIQUES: RubriqueAide[] = [
   },
   {
     id: "mes-produits",
-    titre: "Produits",
+    titre: "Mes produits",
     texteCourt: "Publie ton site, ton appli ou ta plateforme, modifie-le ou supprime-le. Il est visible tout de suite par tout le monde.",
     texteComplet:
       "Ajoute un nom, une accroche, une description, l'adresse du produit, des étiquettes, un logo et jusqu'à 8 images : les tiennes, une capture automatique de ton site, ou le logo et l'image de ton site récupérés tout seuls. Tu peux publier jusqu'à 20 produits. Supprimer un produit retire aussitôt sa page publique.",

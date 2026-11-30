@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { ChevronLeft } from "lucide-react";
 import { DonneesStructurees } from "@/components/DonneesStructurees";
 import { ListeQuestionsReponses, donneesFaq } from "@/components/PageUsageDecouvrir";
+import { CLASSE_BOUTON_PRIMAIRE } from "@/components/produits/champsProduit";
 import { ROUTES_DECOUVRIR } from "@/lib/routesDecouvrir";
 import { ROUTES_PRODUITS } from "@/lib/routesProduits";
 import type { QuestionReponse } from "@/lib/usagesDecouvrir";
@@ -58,7 +59,7 @@ const QUESTIONS_PRODUITS: QuestionReponse[] = [
   {
     question: "Puis-je modifier ou supprimer mon produit ?",
     reponse:
-      "Oui, à tout moment depuis Mes produits. La suppression retire aussitôt la page publique. Si tu supprimes ton compte, tes produits sont supprimés avec lui.",
+      "Oui, à tout moment depuis Perso, puis Produits. La suppression retire aussitôt la page publique. Si tu supprimes ton compte, tes produits sont supprimés avec lui.",
   },
   {
     question: "Que faire si un produit publié pose problème ?",
@@ -83,6 +84,9 @@ export default function PageDecouvrirProduits() {
         publique avec des images, une description et un lien pour le visiter. Tu peux publier le tien gratuitement : il est en
         ligne tout de suite.
       </p>
+      <Link href={ROUTES_PRODUITS.accueil} className={`mt-5 ${CLASSE_BOUTON_PRIMAIRE}`}>
+        Ouvrir Produits
+      </Link>
 
       <section className="mt-8">
         <h2 className="font-display text-lg font-semibold text-dj-texte">Publier en quelques minutes</h2>

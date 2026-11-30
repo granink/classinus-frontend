@@ -3008,6 +3008,10 @@ export function traduireTexteInterface(texte: string, locale: Locale): string {
     [/^(\d+(?:[.,]\d+)?) mo$/i, "$1 MB"],
     [/^« (.+) » est enregistrée dans ta bibliothèque\.$/i, "“$1” is saved in your library."],
     [/^« (.+) » n'a pas pu être terminée\.$/i, "“$1” could not be completed."],
+    // Section Produits : messages d'envoi d'image et bouton de suppression lu par les lecteurs d'écran (29/11/2026).
+    [/^« (.+) » n'est pas une image\.$/i, "“$1” is not an image."],
+    [/^« (.+) » dépasse 8 mo\.$/i, "“$1” is larger than 8 MB."],
+    [/^supprimer le produit « (.+) »$/i, "Delete the product “$1”"],
   ] as const;
   const texteDynamique = normaliserCasse(texte);
   for (const [motif, remplacement] of dynamique) {
