@@ -6,6 +6,7 @@ import { GalerieProduit } from "@/components/produits/GalerieProduit";
 import { BoutonSignalerProduit } from "@/components/produits/BoutonSignalerProduit";
 import { LigneProduit } from "@/components/produits/LigneProduit";
 import { VignetteLogoProduit } from "@/components/produits/VignetteLogoProduit";
+import { DescriptionProduit } from "@/components/produits/DescriptionProduit";
 import { EtoileProduit } from "@/components/produits/EtoileProduit";
 import { FournisseurClicsProduit, LienVisiterProduit, LignesClicsProduit } from "@/components/produits/ClicsProduit";
 
@@ -51,7 +52,7 @@ function ContenuProduit({ produit, autres }: { produit: ProduitPublic; autres: P
       {produit.description ? (
         <section aria-label="Description">
           <h2 className="mb-2 text-sm font-bold text-dj-texte">À propos</h2>
-          <p className="whitespace-pre-line break-words text-sm leading-relaxed text-dj-texte">{produit.description}</p>
+          <DescriptionProduit texte={produit.description} />
         </section>
       ) : null}
 

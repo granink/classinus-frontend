@@ -106,3 +106,7 @@ Une nouvelle section où les gens publient leur produit (site, appli ou platefor
 - La liste rendue côté serveur est celle d'un visiteur : si quelqu'un est connecté, `ListeProduits.tsx` la relit une fois avec son compte pour cocher ses étoiles (une requête pour toute la liste).
 - Retiré : le fil d'Ariane « Classinus / Produits » en haut de la page produit.
 - Limite connue : les « autres produits » en bas d'une page produit sont rendus côté serveur, leur étoile apparaît décochée même si le compte l'a déjà mise (un clic donne le bon état).
+
+## 30/11/2026, étoile à nu et « À propos » replié (demande de Bourama)
+- Étoile : plus de cadre, de pastille ni de trait de séparation, seulement l'étoile et le nombre (`BoutonEtoile.tsx`, donc partout où il sert). Au clic elle change tout de suite, l'enregistrement se fait en arrière-plan ; si le serveur refuse, on revient à l'état d'avant (et un visiteur sans compte est envoyé vers `/connexion`). Un second clic pendant l'enregistrement est ignoré.
+- « À propos » de la page produit : jamais en entier d'office, replié sur 4 lignes avec « Voir plus » / « Voir moins » (`DescriptionProduit.tsx`). Le texte complet reste dans la page pour Google ; le bouton n'apparaît que si le texte dépasse 4 lignes.

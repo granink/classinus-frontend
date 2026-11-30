@@ -30,43 +30,45 @@ export function BoutonEtoile({
   const [enCours, setEnCours] = useState(false);
   const [pop, setPop] = useState(false);
 
+  // 30/11/2026, demande de Bourama : l'étoile change tout de suite au clic, puis l'enregistrement se fait en arrière-plan.
+  // Si le serveur refuse, on revient à l'état d'avant. Un second clic pendant l'enregistrement est ignoré, pour que
+  // l'état affiché et l'état du serveur ne se désynchronisent pas.
   async function cliquer(e: React.MouseEvent) {
     e.stopPropagation();
     if (enCours) return;
     setEnCours(true);
+    const etaitActive = active;
+    const ancienNombre = count;
+    onBascule(!etaitActive, Math.max(0, ancienNombre + (etaitActive ? -1 : 1)));
+    setPop(true);
+    setTimeout(() => setPop(false), 200);
     try {
       const resultat = await basculerEtoileCatalogue(typeElement, elementId);
       onBascule(resultat.etoile, resultat.etoiles_count);
-      setPop(true);
-      setTimeout(() => setPop(false), 200);
     } catch {
-      // L'état affiché ne bouge pas, l'utilisateur peut simplement recliquer.
-      // Silencieux par défaut, sauf si l'appelant prévoit une réaction.
+      onBascule(etaitActive, ancienNombre);
       surRefus?.();
     } finally {
       setEnCours(false);
     }
   }
 
-  // 29/11/2026, demande de Bourama : bouton avec bordure comme sur GitHub, l'étoile d'un côté et le nombre dans une
-  // pastille séparée, sans le mot « Étoile ». Couleurs du thème seulement.
+  // Étoile et nombre à nu, sans cadre, sans pastille et sans trait de séparation (demande de Bourama, 30/11/2026).
+  // Couleurs du thème seulement.
   return (
     <button
       type="button"
       onClick={cliquer}
-      disabled={enCours}
       title={active ? "Retirer mon étoile" : "Mettre une étoile"}
       aria-pressed={active}
-      className="inline-flex flex-shrink-0 items-stretch overflow-hidden rounded-cgpt-bouton border border-dj-bordure text-xs font-semibold text-dj-texte transition-colors hover:border-dj-bordure-forte disabled:cursor-not-allowed"
+      className={`inline-flex flex-shrink-0 items-center gap-1 rounded-cgpt-bouton px-1.5 py-1 text-xs font-semibold transition-colors hover:bg-dj-surface-haute ${active ? "text-dj-accent-1" : "text-dj-texte-muet hover:text-dj-texte"}`}
     >
-      <span className="flex items-center px-2 py-1 transition-colors hover:bg-dj-surface-haute">
-        <Star
-          className={`h-3.5 w-3.5 transition-transform duration-200 ${pop ? "scale-125" : "scale-100"} ${active ? "text-dj-accent-1" : "text-dj-texte-muet"}`}
-          fill={active ? "currentColor" : "none"}
-          aria-hidden
-        />
-      </span>
-      <span className="flex items-center border-l border-dj-bordure bg-dj-surface-haute px-2 py-1">{count}</span>
+      <Star
+        className={`h-4 w-4 transition-transform duration-200 ${pop ? "scale-125" : "scale-100"}`}
+        fill={active ? "currentColor" : "none"}
+        aria-hidden
+      />
+      <span className="tabular-nums">{count}</span>
     </button>
   );
 }
