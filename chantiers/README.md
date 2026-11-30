@@ -36,4 +36,4 @@ Une ligne par chantier, avec le lien vers son sous-dossier.
 - [Visibilité de Classinus auprès de ChatGPT et des IA : publications](visibilite-ia-publications/RESUME.md) : en cours (le 27/11 publiés : Show HN, X, Facebook, LinkedIn, Indie Hackers, Product Hunt, Hashnode, Dev.to, Threads, Bluesky, Peerlist ; reste e-mail médias, BetaList, DevHunt, annuaires, Telegram et WhatsApp).
 - [Page bambara : images et vidéos façon Google](page-bambara-visuels/RESUME.md) : en cours (effet d'attente, rangées d'images et galerie multi-sources dans staging ; reste à décider du commit « affichage progressif » sur la branche galerie).
 - [Lecteurs en volet à côté du chat](lecteurs-volet-cote-chat/RESUME.md) : fusionné dans `main` et `staging` le 27/11, retours de design appliqués, à revoir à l'écran par Bourama.
-- [Document joint perdu au second message](document-joint-perdu-au-second-message/RESUME.md) : diagnostic fait le 30/11, correctif décidé sur main, pas encore appliqué.
+- [Document joint perdu au second message](document-joint-perdu-au-second-message/RESUME.md) : correctif sur main le 30/11, à tester en réel par Bourama.

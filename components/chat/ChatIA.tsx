@@ -72,6 +72,12 @@ function garderDansHistorique(m: MessageAffiche) {
   return !(m.erreurTour && !m.content.trim());
 }
 
+// Ce qui a été ajouté au texte affiché d'une question avant son envoi (textes collés et blocs
+// des pièces jointes avec leur lien réel). Sert à renvoyer la même question sans perdre ses fichiers.
+function blocsJoints(m: MessageAffiche) {
+  return m.contenuEnvoye?.startsWith(m.content) ? m.contenuEnvoye.slice(m.content.length) : "";
+}
+
 // Ce que le modèle doit revoir d'un message assistant au tour suivant : pour chaque outil, son résultat
 // et, quand ils existent, les arguments de l'appel et le résultat complet (celui qui est affiché à
 // l'écran est coupé). Sans eux, le modèle ne sait plus ce qu'il a lancé et le refait.
@@ -1336,7 +1342,9 @@ export function ChatIA({
     // bulle de l'étudiant, ni maintenant ni au rechargement.
     automatique: boolean = false,
     // Atelier vidéo contextuel : absent pour les messages classiques.
-    contexteVideo?: ContexteVideoMontage
+    contexteVideo?: ContexteVideoMontage,
+    // Question déjà envoyée qu'on renvoie : ses pièces jointes repartent avec elle.
+    questionRenvoyee?: MessageAffiche
   ) {
     // Doit être le tout premier test de la fonction : si le parent
     // bloque (limite invité atteinte), on sort avant de toucher à quoi
@@ -1389,7 +1397,7 @@ export function ChatIA({
                 langage: detecterLangageCode(contenu),
               })),
             ]
-          : null,
+          : questionRenvoyee?.piecesJointes ?? null,
     };
     // Ajouté 15/09/2026 (demande Bourama) : avant, seul le texte final
     // (role/content) partait au backend -- tout résultat d'outil obtenu à
@@ -1475,6 +1483,7 @@ export function ChatIA({
     // plus faire échouer tout le message si une image valide l'accompagne.
     const imageUrls: string[] = [];
     let texteEnrichi = texte + textesColles.map((contenu) => `\n\n[Texte collé joint]\n${contenu}`).join("");
+    if (questionRenvoyee) texteEnrichi += blocsJoints(questionRenvoyee);
 
     if (fichiers.length) {
       // Envoi et préparation de chaque fichier : lib/preparerPiecesJointes.ts (partagé
@@ -1785,14 +1794,22 @@ export function ChatIA({
       content: m.contenuEnvoye ?? m.content,
       outils: outilsPourHistorique(m),
     }));
+    // Seul le texte est modifiable : les pièces jointes de la question restent avec elle.
+    const blocs = blocsJoints(ancienMessage);
+    const texteEnvoye = nouveauTexte + blocs;
+    const questionModifiee: MessageAffiche = {
+      id: null,
+      role: "user",
+      content: nouveauTexte,
+      contenuEnvoye: blocs ? texteEnvoye : undefined,
+      piecesJointes: ancienMessage.piecesJointes,
+    };
 
     majMessages((prec) => [
       ...prec.slice(0, index),
       {
-        id: null,
-        role: "user",
-        content: nouveauTexte,
-        versions: [...versionsExistantes, { message: { id: null, role: "user", content: nouveauTexte }, suite: [] }],
+        ...questionModifiee,
+        versions: [...versionsExistantes, { message: questionModifiee, suite: [] }],
         versionActive: nouvelIndex,
       },
       { id: null, role: "assistant", content: "", segments: [] },
@@ -1806,7 +1823,7 @@ export function ChatIA({
       await lireFluxChat(
         {
           erreurs_typees: true,
-          message: nouveauTexte,
+          message: texteEnvoye,
           agent_id: agentId,
           historique: historiquePourApi,
           conversation_id: conversationId,
@@ -2453,7 +2470,7 @@ export function ChatIA({
                   ? () => regenererDepuis(index)
                   : messages[index + 1]?.role === "assistant"
                     ? () => regenererDepuis(index + 1)
-                    : () => envoyerMessage(message.content, "moyenne", [])
+                    : () => envoyerMessage(message.content, "moyenne", [], null, [], false, false, [], false, undefined, message)
               }
               onEditer={message.role === "user" ? (texte) => editerMessage(index, texte) : undefined}
               onLike={
