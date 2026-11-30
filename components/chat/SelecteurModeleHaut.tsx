@@ -52,8 +52,8 @@ function libelleBadge(libelles?: Record<string, string>): string {
  * fournisseur dans le même ordre que partout ailleurs (reglagesReponse.ts). Chaque
  * fournisseur est une liste dépliable, dépliée par défaut (GroupeFournisseur.tsx).
  *
- * Le niveau d'effort de réflexion du modèle actif suit son nom, en gris et sans chevron (30/11/2026,
- * demande Bourama, comme le sélecteur de Claude) : c'est l'effort réellement appliqué (lib/effortModele.ts),
+ * Le niveau d'effort de réflexion du modèle actif suit son nom, en gris, séparé par un point au milieu,
+ * et sans chevron (30/11/2026, demande Bourama, comme le sélecteur de Claude) : c'est l'effort réellement appliqué (lib/effortModele.ts),
  * donc il change avec le modèle et avec le bouton Effort de la barre de saisie. Rien n'est affiché
  * quand le modèle n'a aucun réglage d'effort.
  *
@@ -157,8 +157,9 @@ export function SelecteurModeleHaut({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.15, ease: "easeOut" }}
-              className="flex-shrink-0 whitespace-nowrap font-normal text-dj-texte-muet">
-              {LABELS_EFFORT[effortAffiche]}
+              className="flex flex-shrink-0 items-baseline gap-1.5 whitespace-nowrap font-normal text-dj-texte-muet">
+              <span aria-hidden="true">·</span>
+              <span>{LABELS_EFFORT[effortAffiche]}</span>
             </motion.span>
           )}
         </span>
