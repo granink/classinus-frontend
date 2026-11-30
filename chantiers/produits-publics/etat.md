@@ -110,3 +110,13 @@ Une nouvelle section où les gens publient leur produit (site, appli ou platefor
 
 ## 30/11/2026, skeleton de la page produit (demande de Bourama)
 - `app/(app)/produits/[id]/loading.tsx` aligné sur la page réelle : plus de fil d'Ariane, « À propos » avec titre, 4 lignes et « Voir plus ». Le skeleton de la ligne de liste (`SkeletonLigneProduit`) était déjà à jour avec les compteurs.
+
+## 30/11/2026, correctifs de l'audit de la fusion (demande de Bourama : tout dans `main`)
+- Fait dans `main` : anglais manquant sur la page Découvrir des produits (titre, 7 questions, « Envoi... », messages d'image, libellé « Supprimer le produit »), bouton « Ouvrir Produits » revenu, étiquette « Produit » sur un signalement de produit, chemin « Perso puis Produits » dans les textes, deux entrées d'aide « Produits » au nom distinct.
+- Les 7 questions de `/decouvrir/produits` vivent dans `lib/questionsDecouvrir.ts` (`QUESTIONS_PRODUITS`, `QUESTIONS_DECOUVRIR_PRODUITS`) : la page et `/llms.txt` lisent la même liste.
+- Documentation : `docs/chantiers/produits-publics/` ajouté au sommaire de `docs/README.md` et `docs/README.fr.md`.
+- Menu « Communauté » et « Perso » allumés ensemble : non reproduit. Sur `/perso/produits` seul « Perso » correspond, sur `/produits` seul « Communauté » (vérifié sur les vraies adresses du code, pas à l'écran). À revoir sur staging si Bourama le voit encore.
+- Volontairement pas fait : liens Android vers `/produits` (la page n'existe pas dans l'appli native, l'ajouter au manifeste enverrait vers une page vide). Ce fichier de suivi reste en français seul, comme tous ceux du dossier « chantiers ».
+- Côté staging : `next.config.mjs` vise encore `classinus-staging.up.railway.app` pour la publication OTA de test, alors que le staging tourne sur Render. À clarifier avec Bourama, non touché.
+- Backend (même jour) : capture de site qui contrôle chaque redirection, republication bloquée après retrait par un administrateur, nettoyage des images orphelines, repli d'adresse publique vers `api.classinus.com`. Détail dans le suivi backend.
+
