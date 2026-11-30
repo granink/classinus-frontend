@@ -259,7 +259,7 @@ export const RUBRIQUES_AIDE: RubriqueAide[] = [
     titre: "Produits",
     texteCourt: "Parcours les sites, applis et plateformes publiés par la communauté. Cherche un nom, filtre par type, puis ouvre une page pour voir les images et visiter le produit.",
     texteComplet:
-      "La liste est publique : tu peux la parcourir sans compte. Chaque produit a sa propre page, avec une galerie d'images, une description et un lien pour le visiter. Tu peux signaler un produit qui pose problème avec le bouton Signaler de sa page.",
+      "La liste est publique : tu peux la parcourir sans compte. Trie-la par plus récents, plus likés, plus visités ou plus commentés. Chaque produit a sa propre page, avec une galerie d'images, une description et un lien pour le visiter. Avec un compte, tu peux mettre une étoile, partager le produit, commenter et aimer ou ne pas aimer un commentaire. Tu peux signaler un produit ou un commentaire qui pose problème.",
     lienDecouvrir: ROUTES_DECOUVRIR.produits,
   },
   {

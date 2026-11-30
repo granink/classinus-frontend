@@ -644,7 +644,8 @@ export type FiltresPublicationBibliothequePublique = {
 // core/commentaires_catalogue_public.py -- pas de CTA/partages pour ce
 // type, hors scope de l'étape 13, core/compteurs_catalogue_public.py
 // n'a pas été touché).
-export type TypeElementCataloguePublic = "fichier" | "dossier" | "skill" | "clovis" | "programme"; // 22/09/2026, catalogue public du Programme
+// 29/11/2026 : "produit" ajouté pour les produits publics (étoile, commentaires, partages), voir components/produits/.
+export type TypeElementCataloguePublic = "fichier" | "dossier" | "skill" | "clovis" | "programme" | "produit"; // 22/09/2026, catalogue public du Programme
 
 // L'unique ligne de clovis_infos (voir api/clovis_infos.py côté
 // backend) -- doit rester synchronisée avec ID_CLOVIS là-bas.
@@ -731,6 +732,11 @@ export type CommentaireCatalogue = {
   utilisateur_id: string;
   auteur_nom: string;
   auteur_avatar_url: string | null;
+  // 29/11/2026 : réactions sur un commentaire (produits publics). ma_reaction : 1 = j'aime, -1 = je n'aime pas, 0 = aucune.
+  // Absents pour les autres types d'éléments du catalogue, qui n'ont pas de réactions.
+  likes_count?: number;
+  dislikes_count?: number;
+  ma_reaction?: -1 | 0 | 1;
 };
 
 export async function listerCommentairesCatalogue(
@@ -2719,8 +2725,8 @@ export async function retirerFichierDuDossier(dossierId: string, fichierId: stri
 // copyright), 22/08, chantier "rendre la bibliothèque plus sérieuse"
 // (guide Notion "Guide pour droit d'auteur").
 
-// "produit_public" ajouté le 28/11/2026 (section Produits).
-export type TypeSignalement = "bibliotheque_publique" | "produit_public";
+// "produit_public" ajouté le 28/11/2026 (section Produits). "commentaire_produit" le 29/11/2026 (signaler un commentaire).
+export type TypeSignalement = "bibliotheque_publique" | "produit_public" | "commentaire_produit";
 
 export type Signalement = {
   id: string;
@@ -2744,6 +2750,8 @@ export type NouveauSignalement = {
   type_signalement: TypeSignalement;
   bibliotheque_publique_id?: string;
   produit_public_id?: string;
+  /** Commentaire signalé (type "commentaire_produit"). */
+  commentaire_id?: string;
   lien_document: string;
   motif: string;
   plaignant_nom: string;

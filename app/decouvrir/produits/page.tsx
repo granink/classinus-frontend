@@ -38,7 +38,22 @@ const QUESTIONS_PRODUITS: QuestionReponse[] = [
   },
   {
     question: "Mon nom est-il affiché sur la page du produit ?",
-    reponse: "Seulement si tu as un profil public. Sans profil public, la page ne montre aucun nom de créateur.",
+    reponse: "Oui, le nom de ton profil est affiché comme créateur du produit, car tous les profils Classinus sont publics.",
+  },
+  {
+    question: "Comment la communauté peut-elle réagir à un produit ?",
+    reponse:
+      "Avec un compte, chacun peut mettre une étoile (une seule par personne, qu'on peut retirer), partager le produit et laisser un commentaire. Les autres membres peuvent aimer ou ne pas aimer un commentaire. Le créateur peut aussi réagir sur son propre produit.",
+  },
+  {
+    question: "Comment trier les produits ?",
+    reponse:
+      "La liste est triée par défaut du plus récent au plus ancien. Des onglets permettent de la trier par produits les plus likés (le plus d'étoiles), les plus visités ou les plus commentés.",
+  },
+  {
+    question: "Comment sont comptées les visites ?",
+    reponse:
+      "Une visite est comptée à chaque clic sur le bouton Visiter de la page du produit. Les compteurs d'étoiles, de commentaires et de visites sont visibles sur chaque ligne de la liste.",
   },
   {
     question: "Puis-je modifier ou supprimer mon produit ?",
@@ -48,7 +63,7 @@ const QUESTIONS_PRODUITS: QuestionReponse[] = [
   {
     question: "Que faire si un produit publié pose problème ?",
     reponse:
-      "Chaque page produit a un bouton Signaler, accessible sans compte. Un administrateur examine le signalement et peut retirer le produit.",
+      "Chaque page produit a un bouton Signaler, accessible sans compte, et chaque commentaire peut aussi être signalé. Un administrateur examine le signalement et peut retirer le produit ou le commentaire.",
   },
 ];
 
@@ -82,8 +97,8 @@ export default function PageDecouvrirProduits() {
       <section className="mt-8">
         <h2 className="font-display text-lg font-semibold text-dj-texte">Découvrir les produits des autres</h2>
         <p className="mt-2 text-sm leading-relaxed text-dj-texte-muet">
-          La liste se parcourt sans compte. Cherche un nom, filtre par type, puis ouvre une page pour voir la galerie d&apos;images
-          et visiter le produit. Pour voir la liste, ouvre{" "}
+          La liste se parcourt sans compte. Cherche un nom, filtre par type, trie par étoiles, visites ou commentaires, puis ouvre une page
+          pour voir la galerie d&apos;images, commenter et visiter le produit. Pour voir la liste, ouvre{" "}
           <Link href={ROUTES_PRODUITS.accueil} className="font-medium text-dj-texte underline underline-offset-4">
             les produits publiés
           </Link>

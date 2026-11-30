@@ -7,6 +7,8 @@ import { BoutonSignalerProduit } from "@/components/produits/BoutonSignalerProdu
 import { LigneProduit } from "@/components/produits/LigneProduit";
 import { VignetteLogoProduit } from "@/components/produits/VignetteLogoProduit";
 import { FournisseurClicsProduit, LienVisiterProduit, LignesClicsProduit } from "@/components/produits/ClicsProduit";
+import { BarreCommunauteProduit } from "@/components/produits/BarreCommunauteProduit";
+import { SectionCommentairesProduit } from "@/components/produits/SectionCommentairesProduit";
 
 // Page publique d'un produit (28/11/2026, demande de Bourama), rendue côté serveur : un moteur de recherche
 // ou une IA y lit le nom, l'accroche, la description et les images sans exécuter de JavaScript.
@@ -16,6 +18,8 @@ import { FournisseurClicsProduit, LienVisiterProduit, LignesClicsProduit } from 
 // Le lien vers le produit porte nofollow, ugc : le contenu est écrit par les comptes, et ce lien ne doit pas
 // servir à faire gagner du référencement à un site (spam). Il vit dans ClicsProduit.tsx avec le comptage des clics
 // (29/11/2026) : la page reste rendue côté serveur, seuls le bouton Visiter et les deux totaux sont côté navigateur.
+// Même jour : la vie de la communauté (étoile, partage, commentaires) est faite de petits composants interactifs
+// (BarreCommunauteProduit, SectionCommentairesProduit) posés dans cette page.
 export function PageProduitPublique({ produit, autres }: { produit: ProduitPublic; autres: ProduitPublic[] }) {
   return (
     <FournisseurClicsProduit produitId={produit.id} totauxInitiaux={{ ouvertures: produit.ouvertures ?? 0, visites_site: produit.visites_site ?? 0 }}>
@@ -28,6 +32,7 @@ function ContenuProduit({ produit, autres }: { produit: ProduitPublic; autres: P
   const info = INFOS_TYPE_PRODUIT[produit.type_produit];
   const domaine = domaineDe(produit.url);
   const date = produit.publie_le ? produit.publie_le.slice(0, 10) : null;
+  const adressePage = adresseProduit(produit);
 
   return (
     <article className="space-y-8 pt-4">
@@ -49,6 +54,13 @@ function ContenuProduit({ produit, autres }: { produit: ProduitPublic; autres: P
           <LienVisiterProduit url={produit.url} domaine={domaine} />
         </div>
       </header>
+
+      <BarreCommunauteProduit
+        produitId={produit.id}
+        nomProduit={produit.nom}
+        adressePage={adressePage}
+        etoiles={produit.etoiles_count}
+      />
 
       <GalerieProduit images={produit.images} nomProduit={produit.nom} />
 
@@ -102,8 +114,15 @@ function ContenuProduit({ produit, autres }: { produit: ProduitPublic; autres: P
         </dl>
       </section>
 
+      <SectionCommentairesProduit
+        produitId={produit.id}
+        nomProduit={produit.nom}
+        adressePage={adressePage}
+        totalInitial={produit.commentaires_count}
+      />
+
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <BoutonSignalerProduit produitId={produit.id} nomProduit={produit.nom} adressePage={adresseProduit(produit)} />
+        <BoutonSignalerProduit produitId={produit.id} nomProduit={produit.nom} adressePage={adressePage} />
         <Link href={ROUTES_PRODUITS.mesProduits} className="text-sm text-dj-texte-muet underline-offset-2 hover:text-dj-texte hover:underline">
           Publier mon produit
         </Link>

@@ -167,6 +167,10 @@ export function FormulaireProduit({
       ouvertures: 0,
       visites_site: 0,
       est_a_moi: true,
+      etoiles_count: 0,
+      commentaires_count: 0,
+      partages_count: 0,
+      mon_etoile: false,
     }),
     [nom, accroche, description, type, url, logo, images, etiquettes, pays]
   );

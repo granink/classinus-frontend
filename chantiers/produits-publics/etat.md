@@ -21,7 +21,7 @@ Une nouvelle section où les gens publient leur produit (site, appli ou platefor
 - Références regardées : Product Hunt, Peerlist Launchpad, Uneed. Première version : grille de cartes avec grande image et cadre de navigateur. Refaite le 29/11/2026 après son retour (fonctionnement parfait, affichage « ridicule ») : lignes nues séparées par un trait comme la Bibliothèque publique (logo, nom en gras, accroche, type et adresse), sans cartes ni image dans la liste ; onglets de type, bouton Filtres et boutons en petit gras comme la Bibliothèque publique ; formulaire avec noms de champs en gras.
 - Page produit : logo, nom, accroche, bouton Visiter, galerie sans cadre (image en grand, vignettes atténuées), description, infos en lignes séparées par un trait (type, adresse, créateur, pays, date, étiquettes), autres produits en lignes.
 - Seules les couleurs du thème (`dj-*`) sont utilisées. Pas de nouvelle couleur.
-- Nom du créateur affiché seulement s'il a un profil public.
+- Nom du créateur affiché (tous les profils sont publics depuis le 29/11/2026).
 - Liens sortants vers les produits : `rel="nofollow ugc noopener noreferrer"` (contenu écrit par les gens, évite le spam de référencement).
 - « Et autre » de sa demande interprété comme : type, étiquettes (5 maximum), créateur, date, lien. À lui confirmer.
 - Limites par défaut (modifiables) : 20 produits par compte, 8 images par produit, 8 Mo par image, 12 captures par heure.
@@ -57,7 +57,7 @@ Une nouvelle section où les gens publient leur produit (site, appli ou platefor
 
 - Confirmer les décisions de conception ci-dessus (type, étiquettes, créateur, date, limites 20 produits et 8 images).
 - Le nouvel affichage (lignes nues, galerie sans cadre, formulaire) est poussé sur staging le 29/11/2026 : attendre son retour après qu'il l'a vu en ligne.
-- Faut-il compter des étoiles ? Non demandé, non fait. (Les clics sont faits, voir plus bas.)
+- Clics sur « Visiter » et étoiles : décidé et fait côté frontend le 29/11/2026 (voir la fin du fichier).
 - Faut-il des catégories (en plus du type et des étiquettes) ? Non demandé, non fait.
 
 ## 29/11/2026, suite (demande de Bourama)
@@ -85,3 +85,9 @@ Une nouvelle section où les gens publient leur produit (site, appli ou platefor
 - Backend : branche `feat/produits-publics`, voir `chantiers/produits-publics/README.fr.md` du dépôt classinus-backend. Migration appliquée sur la base de STAGING seulement ; à appliquer sur la production avant `main`.
 - Vérifié : tsc, test i18n. Non vérifié : un clic réel sur staging, affichage mobile et natif.
 - Non fait, non demandé : chiffres dans la liste et dans Mes produits.
+## 29/11/2026, vie de la communauté (demande de Bourama)
+- Décisions validées : une étoile simple (icône et nombre, sans le mot « Étoile », style des couleurs du thème) ; commentaires simples sans réponses, avec j'aime et je n'aime pas des autres ; bouton Partager ; une visite = un clic sur « Visiter » ; tous les profils publics ; le créateur peut tout faire sur son produit ; signalement étendu aux commentaires ; liste triée par plus récents par défaut avec onglets plus likés, plus visités, plus commentés.
+- Frontend fait sur la branche `travail-communaute` (tsc, test des couleurs et test des composants natifs passent) : `BoutonEtoileProduit`, `BarreCommunauteProduit`, `SectionCommentairesProduit`, `LigneCommentaireProduit`, `CompteursProduit`, `OngletsTriProduits`, `lib/nombreCompact.ts`, skeletons, anglais, aide, page `/decouvrir/produits`, docs.
+- Reste (backend, volontairement non fait : « frontend uniquement ») : compteurs en base, `produit` dans les contraintes, paramètre `tri`, table et route de réaction aux commentaires, signalement de commentaire, `mon_etoile`. Détail dans `docs/chantiers/produits-publics/README.fr.md`.
+- Question ouverte à Bourama : forcer les profils existants en public et retirer le réglage « profil public » ?
+- Rappel : la page `/produits/[id]` n'existe pas dans l'appli native, donc ces interactions n'y sont pas atteignables tant que le point 1 de « Reste à faire » n'est pas réglé.

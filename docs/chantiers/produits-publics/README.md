@@ -19,7 +19,7 @@ Addresses live only in `lib/routesProduits.ts`. Menu entries in `lib/sectionsPro
 
 - A product page is read on every visit (`revalidate = 0` in `app/(app)/produits/[id]/page.tsx`), so an edit or a removal shows at once; the list is refreshed at most every minute (`revalidate = 60`). After saving or deleting in My products, `router.refresh()` clears Next.js's navigation cache. If the API server is down, the list is empty and a product page redirects to the list (never a blank page, never a false 404).
 - The link to the product carries `rel="nofollow ugc noopener noreferrer"`, so it cannot be used for referencing spam.
-- The creator name is shown only when the creator has a public profile (decided by the server).
+- The creator name is shown on the page (all profiles are public since 29/11/2026).
 - Limits (server values, `core/config_produits_publics.py`): 20 products per account, 8 images per product, 8 MB per image, 5 tags.
 - Images: uploaded by the creator and/or automatic capture of the site (one desktop image, one phone image). The first image is the one shown large first on the product page (the list no longer shows images).
 - Report: every product page has a Report button (no account needed). Removal by an administrator goes through the existing reports queue (`/admin/signalements`).
@@ -35,3 +35,25 @@ The tag field suggests the tags already used by other people and also accepts yo
 ## Clicks (29/11/2026)
 
 A product page shows everyone two totals: "Clics sur le produit" (page opens) and "Clics vers le site" (clicks on "Visit"). Counting starts from the browser (`components/produits/ClicsProduit.tsx`), so crawlers that read the page on the server are not counted. Every click counts, with no de-duplication per person. If counting fails, the visitor sees nothing. The totals read on the server arrive with the product (`ouvertures`, `visites_site`) and then update with the response of `POST /api/produits-publics/{id}/clic`.
+## Community layer (29/11/2026)
+
+People can react to products. Frontend done; the server side is still to do (see "Waiting for the backend").
+
+- Star: one per person, toggle, shown as a bordered star icon with its count (no word). Theme colors only. `BoutonEtoileProduit.tsx`. Without an account, the "account required" popup opens.
+- Comments: simple, no replies, newest first, pages of 20 loaded on scroll. Other people can like or dislike a comment (one reaction per person, changeable or removable). Authors can delete their own comment; others can report it. `SectionCommentairesProduit.tsx`, `LigneCommentaireProduit.tsx`.
+- Share: native share sheet on phones, otherwise copies the link; counted per click. `BarreCommunauteProduit.tsx`.
+- Visits: a visit is a click on the "Visit" button, counted by the click system of `ClicsProduit.tsx` (`visites_site`). The list counter and the "most visited" tab use `visites_site`.
+- List: small counters (stars, comments, visits) on each row (`CompteursProduit.tsx`); tabs to sort: most recent (default), most liked, most visited, most commented (`OngletsTriProduits.tsx`, `tri` parameter of `listerProduitsPublics`).
+- The creator may star, comment on and like on their own product.
+- Reports now also cover comments (`SignalerProduitModal.tsx`, type `commentaire_produit`).
+- All profiles are public, so the creator name is always shown. Open point: forcing existing profiles to public and removing the setting is not decided.
+- Reuses the catalogue community routes with `type_element = "produit"` (`lib/api.ts`). Counters are normalised to 0 when the server does not send them, so the screens do not break before the backend ships.
+
+### Waiting for the backend
+
+- Counter columns on products (stars, comments, shares) kept up to date on write, never recounted at display (visits already exist as `visites_site`).
+- `produit` accepted in the `type_element` constraints of the stars and comments tables.
+- `tri` parameter (`recent`, `etoiles`, `visites` = by `visites_site`, `commentaires`) on `GET /api/produits-publics`.
+- `POST /api/commentaires-catalogue-public/{id}/reaction` (`{valeur: -1|0|1}`, returns likes, dislikes, my reaction) and its table; `likes_count`, `dislikes_count`, `ma_reaction` on comments.
+- Reports of type `commentaire_produit` with `commentaire_id`, and `mon_etoile` on `GET /api/produits-publics/{id}` for signed-in people.
+- Skeletons kept in sync: `SkeletonProduits.tsx` (counters), `app/(app)/produits/[id]/loading.tsx` (star bar and comments).
