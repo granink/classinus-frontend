@@ -107,3 +107,6 @@ Une nouvelle section où les gens publient leur produit (site, appli ou platefor
 ## 30/11/2026, étoile à nu et « À propos » replié (demande de Bourama)
 - Étoile : plus de cadre, de pastille ni de trait de séparation, seulement l'étoile et le nombre (`BoutonEtoile.tsx`, donc partout où il sert). Au clic elle change tout de suite, l'enregistrement se fait en arrière-plan ; si le serveur refuse, on revient à l'état d'avant (et un visiteur sans compte est envoyé vers `/connexion`). Un second clic pendant l'enregistrement est ignoré.
 - « À propos » de la page produit : jamais en entier d'office, replié sur 4 lignes avec « Voir plus » / « Voir moins » (`DescriptionProduit.tsx`). Le texte complet reste dans la page pour Google ; le bouton n'apparaît que si le texte dépasse 4 lignes.
+
+## 30/11/2026, skeleton de la page produit (demande de Bourama)
+- `app/(app)/produits/[id]/loading.tsx` aligné sur la page réelle : plus de fil d'Ariane, « À propos » avec titre, 4 lignes et « Voir plus ». Le skeleton de la ligne de liste (`SkeletonLigneProduit`) était déjà à jour avec les compteurs.

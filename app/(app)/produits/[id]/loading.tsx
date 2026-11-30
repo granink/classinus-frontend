@@ -1,12 +1,11 @@
 import { Skeleton } from "@/components/Skeleton";
 
 // Skeleton de la page d'un produit : même forme que components/produits/PageProduitPublique.tsx
-// (fil d'Ariane, logo + nom + bouton, barre étoile et partage, image sans cadre, description, lignes d'informations
-// dont les deux totaux de clics, commentaires). À garder synchronisé.
+// (logo + nom + bouton, barre étoile et partage, image sans cadre, « À propos » replié sur 4 lignes avec « Voir plus »,
+// lignes d'informations dont les deux totaux de clics, commentaires). Plus de fil d'Ariane depuis le 30/11/2026. À garder synchronisé.
 export default function ChargementProduit() {
   return (
     <div className="mx-auto w-full max-w-3xl space-y-8 px-4 pb-24 pt-4" aria-hidden>
-      <Skeleton className="h-4 w-1/3 rounded" />
       <div className="flex items-center gap-4">
         <Skeleton className="h-14 w-14 rounded-xl" />
         <div className="flex-1 space-y-2">
@@ -21,9 +20,12 @@ export default function ChargementProduit() {
       </div>
       <Skeleton className="aspect-[16/10] w-full rounded-xl" style={{ animationDelay: "120ms" }} />
       <div className="space-y-2">
+        <Skeleton className="h-4 w-16 rounded" />
         <Skeleton className="h-3.5 w-full rounded" />
         <Skeleton className="h-3.5 w-full rounded" style={{ animationDelay: "60ms" }} />
-        <Skeleton className="h-3.5 w-2/3 rounded" style={{ animationDelay: "120ms" }} />
+        <Skeleton className="h-3.5 w-full rounded" style={{ animationDelay: "120ms" }} />
+        <Skeleton className="h-3.5 w-2/3 rounded" style={{ animationDelay: "180ms" }} />
+        <Skeleton className="h-3.5 w-16 rounded" style={{ animationDelay: "240ms" }} />
       </div>
       <div className="divide-y divide-dj-bordure">
         {[0, 1, 2, 3, 4].map((i) => (
