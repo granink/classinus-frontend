@@ -2809,8 +2809,6 @@ const EN: Record<string, string> = {
   "Importer depuis une autre IA": "Import from another AI",
   "1. Ouvre l'IA où se trouve ton contenu. Le prompt est déjà prêt.": "1. Open the AI where your content is. The prompt is already ready.",
   "Classinus range tout ce que contient le zip au bon endroit : mémoire, skills, configuration. Les applications connectées sont gardées pour te rappeler de les connecter dans le chat.": "Classinus puts everything in the zip in the right place: memory, skills, configuration. Connected apps are kept to remind you to connect them in the chat.",
-  "Tu viens d'une autre IA ? Retrouve ici ta mémoire, tes skills et ta configuration.": "Coming from another AI? Bring your memory, skills and configuration here.",
-  "Enlever ce bandeau": "Remove this banner",
   // Génération et catalogue Higgsfield (01/11/2026).
   "Aucun effet pour ces filtres": "No effects match these filters",
   "Effacer la recherche": "Clear search",

@@ -30,7 +30,6 @@ import { lireReglagesProchainMessage, consommerReglagesUniquesProchainMessage } 
 import { BandeauReponseInterrompue } from "./BandeauReponseInterrompue";
 import { BandeauErreurReponse } from "./BandeauErreurReponse";
 import { codeDepuisException, codeErreurValide } from "@/lib/erreurTour";
-import { CtaImportIa } from "./CtaImportIa";
 import { BandeauReconnexionFlux } from "./BandeauReconnexionFlux";
 import { MessagesPendantTour, type MessagePendantTourAffiche } from "./MessagesPendantTour";
 import { QuestionEnDirect, type QuestionEnDirectAffichee } from "./QuestionEnDirect";
@@ -2368,7 +2367,6 @@ export function ChatIA({
               }
             }}
           >
-            {!accesBloqueMineur && <CtaImportIa />}
             <BarreDeSaisie
               onEnvoyer={envoyerMessage}
               desactive={(affichageEnCours && !genEnCours) || accesBloqueMineur}
@@ -2684,7 +2682,6 @@ export function ChatIA({
           (pleinEcran ? " max-md:pointer-events-none max-md:absolute max-md:inset-x-0 max-md:bottom-0 max-md:z-10" : "")
         }>
         <div className={pleinEcran ? "max-md:pointer-events-auto" : undefined}>
-          {!accesBloqueMineur && <CtaImportIa />}
           <BarreDeSaisie
             onEnvoyer={envoyerMessage}
             desactive={(affichageEnCours && !genEnCours) || accesBloqueMineur}
