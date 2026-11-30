@@ -9,7 +9,6 @@ import { mettreAJourMonProfil, enregistrerMonProfil } from "@/lib/api";
 import { definirLocale } from "@/lib/i18n/locale";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { messageErreur, messageErreurAuthentification } from "@/lib/erreurs";
-import { adresseAvecRetour, cheminRetourSur } from "@/lib/cheminRetour";
 import { Logo } from "@/components/Logo";
 import { Bouton } from "@/components/Bouton";
 import { Skeleton } from "@/components/Skeleton";
@@ -50,19 +49,13 @@ export default function PageInscription() {
   // pastille FR/EN flottante est supprimée). Le choix s'applique tout de suite
   // à la page, puis est enregistré sur le compte une fois créé.
   const langue = useLocale();
-  // Chemin où revenir une fois le compte créé (?retour=, posé par CompteRequisModal ou la page de
-  // connexion). Lu après le montage : la page n'a pas accès à l'adresse pendant le rendu serveur.
-  const [retour, setRetour] = useState("/");
-  useEffect(() => {
-    setRetour(cheminRetourSur(new URLSearchParams(window.location.search).get("retour")));
-  }, []);
 
   useEffect(() => {
     let annule = false;
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (annule) return;
       if (session) {
-        router.push(cheminRetourSur(new URLSearchParams(window.location.search).get("retour")));
+        router.push("/");
         return;
       }
       setVerificationSession(false);
@@ -122,7 +115,7 @@ export default function PageInscription() {
     }
 
     setEnCours(false);
-    router.push(retour);
+    router.push("/");
   }
 
   if (verificationSession) {
@@ -136,7 +129,7 @@ export default function PageInscription() {
             </span>
           </div>
 
-          <div className="rounded-2xl border border-dj-bordure bg-dj-surface p-6 shadow-[0_2px_24px_rgba(0,0,0,0.35)]">
+          <div>
             <Skeleton className="h-6 w-40 rounded-lg" />
 
             <Skeleton className="mt-4 h-9 rounded-cgpt-bouton" style={{ animationDelay: "80ms" }} />
@@ -174,11 +167,11 @@ export default function PageInscription() {
           </span>
         </div>
 
-        <div className="rounded-2xl border border-dj-bordure bg-dj-surface p-6 shadow-[0_2px_24px_rgba(0,0,0,0.35)]">
+        <div>
           <h1 className="font-display text-xl font-bold text-dj-texte">Créer un compte</h1>
 
           <div className="mt-4">
-            <BoutonGoogle retour={retour} />
+            <BoutonGoogle retour="/" />
           </div>
 
           <div className="my-4 flex items-center gap-3">
@@ -278,7 +271,7 @@ export default function PageInscription() {
 
         <p className="mt-5 text-center text-sm text-dj-texte-muet">
           Déjà un compte ?{" "}
-          <Link href={adresseAvecRetour("/connexion", retour)} className="text-dj-texte-muet hover:text-dj-texte hover:underline">
+          <Link href="/connexion" className="text-dj-texte-muet hover:text-dj-texte hover:underline">
             Se connecter
           </Link>
         </p>

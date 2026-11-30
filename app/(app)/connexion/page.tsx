@@ -12,9 +12,24 @@ import { ChampMotDePasse } from "@/components/ChampMotDePasse";
 import { ChampTelephone } from "@/components/ChampTelephone";
 import { BoutonGoogle } from "@/components/BoutonGoogle";
 import { messageErreurAuthentification } from "@/lib/erreurs";
-import { adresseAvecRetour, cheminRetourSur } from "@/lib/cheminRetour";
 
 type MethodeConnexion = "email" | "telephone";
+
+/**
+ * Ajouté pour l'écran de consentement OAuth (app/oauth/consent), qui a
+ * besoin de renvoyer l'utilisateur non connecté ici puis de le ramener
+ * exactement où il était (avec son authorization_id) une fois connecté.
+ *
+ * Anti-redirection-ouverte : on n'accepte QUE un chemin interne
+ * (commence par "/", jamais par "//" ni par un schéma "http(s)://" --
+ * "//evil.com" est une URL absolue valide en JS malgré les apparences).
+ * Toute valeur qui ne respecte pas ça retombe sur "/".
+ */
+function cheminRetourSur(valeur: string | null): string {
+  if (!valeur) return "/";
+  if (!valeur.startsWith("/") || valeur.startsWith("//")) return "/";
+  return valeur;
+}
 
 // useSearchParams() oblige Next.js à traiter la page en rendu client --
 // doit être isolé dans un composant séparé, enveloppé de <Suspense>,
@@ -32,7 +47,7 @@ export default function PageConnexion() {
               </span>
             </div>
 
-            <div className="rounded-2xl border border-dj-bordure bg-dj-surface p-6 shadow-[0_2px_24px_rgba(0,0,0,0.35)]">
+            <div>
               <Skeleton className="h-6 w-36 rounded-lg" />
 
               <Skeleton className="mt-4 h-9 rounded-cgpt-bouton" style={{ animationDelay: "80ms" }} />
@@ -108,7 +123,7 @@ function FormulaireConnexion() {
           </span>
         </div>
 
-        <div className="rounded-2xl border border-dj-bordure bg-dj-surface p-6 shadow-[0_2px_24px_rgba(0,0,0,0.35)]">
+        <div>
           <h1 className="font-display text-xl font-bold text-dj-texte">Se connecter</h1>
 
           <div className="mt-4">
@@ -191,7 +206,7 @@ function FormulaireConnexion() {
 
         <p className="mt-5 text-center text-sm text-dj-texte-muet">
           Pas encore de compte ?{" "}
-          <Link href={adresseAvecRetour("/inscription", retour)} className="text-dj-texte-muet hover:text-dj-texte hover:underline">
+          <Link href="/inscription" className="text-dj-texte-muet hover:text-dj-texte hover:underline">
             S&apos;inscrire
           </Link>
         </p>

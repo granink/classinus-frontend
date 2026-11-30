@@ -429,6 +429,9 @@ export function AppSidebar({
   // ne pas garder en mémoire celles du compte qui vient de sortir (le
   // rechargement complet qui existait avant n'était pas fiable pour ça).
   async function seDeconnecter() {
+    // 30/11/2026, demande Bourama : la page de connexion s'ouvre à gauche et le chat reste collé à
+    // droite (voir lib/useGarderLeChatOuvert.ts), il ne se ferme pas.
+    garderLeChatOuvert("/connexion");
     if (!connecte) {
       // 19/10/2026 : un visiteur qui touche "Se connecter" passe par la
       // navigation normale de l'appli, plus par un rechargement complet de

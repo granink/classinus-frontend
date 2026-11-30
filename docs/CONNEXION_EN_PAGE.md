@@ -1,26 +1,23 @@
-# Sign up and sign in as pages, not a panel
+# Sign up and sign in as real pages of the app
 
 [English version] · [Français](CONNEXION_EN_PAGE.fr.md)
 
-Request of 29 November 2026. When an action needs an account, Classinus no longer opens a small "Account required" window on top of the page. It opens the real sign up page, inside the app, with the sidebar and the chat docked on the right like on every other page.
+Request of 30 November 2026. The sign up page (`/inscription`) and the sign in page (`/connexion`) are real pages of the app: the sidebar is there, the chat stays docked on the right, and the form is the page itself, not a card or a panel.
 
 ## Behaviour
 
-- `CompteRequisModal` (`components/CompteRequisModal.tsx`) no longer draws anything. When it appears, it sends the person to `/inscription?retour=<current page>` and immediately calls `onFerme`, so the caller's "account required" state goes back to false. The roughly 30 callers keep their current code.
-- `/inscription` is still the default page, as decided before: the default form is account creation. A link on the page leads to `/connexion` ("Already have an account? Sign in"), and `/connexion` has the matching link back.
-- The pages `/inscription` and `/connexion` keep the same addresses but now live in the `(app)` route group (`app/(app)/inscription/page.tsx`, `app/(app)/connexion/page.tsx`). They are therefore shown inside the app shell: sidebar, page header, and the chat docked on the right (`pageAccepteChatLateral` accepts them, see [Chat docked on the right of the pages](./CHAT_LATERAL.md)).
-- Coming back: once the account is created or the person is signed in, the app returns to the page where the account was required (the `retour` parameter, internal paths only, see `lib/cheminRetour.ts`). Without a `retour`, it goes to `/`. The Google button also receives the return path.
-- If the person is already on `/inscription` or `/connexion`, nothing opens (no loop).
-- The text "Create an account to continue." that the old window showed is no longer displayed. The `texte` and `zIndex` properties of `CompteRequisModal` are kept only so the callers do not change.
+- The two pages keep the same addresses but live in the `(app)` route group (`app/(app)/inscription/page.tsx`, `app/(app)/connexion/page.tsx`), so they are shown inside the app shell: sidebar, page header, and the chat docked on the right (`pageAccepteChatLateral` accepts them, see [Chat docked on the right of the pages](./CHAT_LATERAL.md)).
+- The form (Google button, email or phone, password) is laid out directly on the page background. There is no bordered card with a shadow any more, and the loading skeleton follows the same layout.
+- The chat stays open when the person goes to these pages from the full screen chat. Every entry point calls `useGarderLeChatOuvert` (see `lib/useGarderLeChatOuvert.ts`) just before navigating, like the sidebar sections do: the "Sign in" button of the sidebar and of the command palette, the "Sign in" and "Create an account" buttons of the home screen (`BoutonsCompteVisiteur`), and the "Sign in" button of the chat error banner (`BandeauErreurReponse`).
+- The "Account required" window (`CompteRequisModal`) is unchanged.
 
 ## Where the code lives
 
-- `components/CompteRequisModal.tsx`: the redirect.
-- `lib/cheminRetour.ts`: `cheminRetourSur` (internal path check) and `adresseAvecRetour` (page address with its return path).
-- `app/(app)/inscription/page.tsx` and `app/(app)/connexion/page.tsx`: the two pages, now without their own full screen wrapper (the app shell already handles the phone safe areas).
-- `app/(app)/layout.tsx`: comment updated, `/connexion` and `/inscription` are now inside the group.
+- `app/(app)/inscription/page.tsx` and `app/(app)/connexion/page.tsx`: the two pages, without their own full screen wrapper (the app shell already handles the phone safe areas).
+- `app/(app)/layout.tsx`: comment updated, the two pages are now inside the group.
+- `components/AppSidebar.tsx`, `components/PaletteCommandes.tsx`, `components/BoutonsCompteVisiteur.tsx`, `components/chat/BandeauErreurReponse.tsx`: the entry points that keep the chat open.
 
 ## Points to watch
 
-- A guest who reaches the guest message limit in the full screen chat page goes to `/inscription` and comes back to `/chat`. The guest conversation may not be kept; to verify on a real device.
 - Other screens still outside the app shell: terms, copyright, OAuth consent, password reset.
+- On a phone or in a window narrower than 768 px, navigation is unchanged (the chat is not docked there).
