@@ -6,7 +6,7 @@ Chantier of 24 November 2026. The backend side is described in the backend repos
 
 ## What changed on screen
 
-- **Skills catalogue** (`components/ComportementsPublics.tsx`): search, add to My skills, download, activity, preview. The list no longer carries the content, so preview and download read the detail first. Uploading a .md file now creates a real skill in My skills and publishes it (a description is required, from the file header or the shared field). If publishing fails, the new skill is removed so nothing is left behind.
+- **Skills catalogue**: see the 25 to 30 November section below.
 - **My skills** (`components/SkillsIndependants.tsx`): a "Public" badge in the list, and a Publish / Withdraw button in the editor (save first to publish). The catalogue "Edit in My skills" action opens `/comportements?skill=ID`.
 - **Removed:** `ModifierSkillPublicModal` and `ActionsSkillPublic` (editing happens in the personal editor).
 - **API:** `lib/api.ts` (`rechercherSkillsPublics`, `obtenirSkillPublic`, `ajouterSkillPublic`, `publierSkill`, `retirerSkillPublic`, `listerMisesAJourSkills`, `mettreAJourCopieSkill`). Error codes added in `lib/erreurs.ts`, English texts in `lib/i18n/interface.ts`.
@@ -15,3 +15,15 @@ Chantier of 24 November 2026. The backend side is described in the backend repos
 ## Not built on purpose
 
 No update banner in the interface: the AI informs the user and proposes the update in chat, as decided. `listerMisesAJourSkills` and `mettreAJourCopieSkill` are ready if a banner is wanted later.
+
+## 25 to 30 November 2026: a public skill looks like a private skill
+
+Bourama's decision: a public skill is not a .md file.
+
+- **Card catalogue**: name, description, number of files, additions and stars.
+- **Skill page** (`components/skills-publics/PageSkillPublic.tsx`): it replaces the small preview popup. Files and folders (`lib/arborescenceFichiers.ts`), Formatted or Raw content, a message for files that are not text. Read only: add, star, share, use with AI, activity and comments; the author also has Edit and Remove. The address stays `/skills-publics?skill=ID`, so links already shared open the page. Two columns depending on the available width, stacked on narrow screens.
+- **Publishing** (`components/skills-publics/PublierUnSkill.tsx`): you pick one of your own skills, published whole. Uploading and downloading .md files are removed.
+- **API:** `lireFichierSkillPublic`, and `nb_fichiers` on every public skill.
+- **Test:** `npm run test:arborescence-fichiers`.
+- **Fixed along the way:** the "Open in the Classinus app" banner was shifted to the right (its animation overrode the centering).
+- **To carry over:** the Community and Perso sections branch starts from `main` and changes the old `ComportementsPublics.tsx`. When combining the two, keep this version and carry over the server-side initial display and the new addresses.

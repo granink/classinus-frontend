@@ -128,7 +128,7 @@ export const QUESTIONS_DECOUVRIR_PERSONNALISER: GroupeQuestionsDecouvrir[] = [
       {
         question: "Puis-je utiliser une skill partagée par un autre utilisateur ?",
         reponse:
-          "Oui. Parcours le catalogue des skills publiques, consulte celle qui t'intéresse puis active-la. Une copie est ajoutée à tes skills personnelles ; tu peux ainsi l'adapter à tes besoins sans modifier l'original publié par son auteur.",
+          "Oui. Parcours le catalogue des skills publics et ouvre celui qui t'intéresse pour lire ses fichiers. En l'ajoutant, tu obtiens une copie dans tes skills personnels, que tu peux adapter sans modifier l'original publié par son auteur.",
       },
       {
         question: "Les skills remplacent-elles les consignes d'un code de partage ?",

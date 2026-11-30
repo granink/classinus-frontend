@@ -8,26 +8,17 @@ import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import { voirSkillRecu } from "@/lib/api";
 import { messageErreur } from "@/lib/erreurs";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
-import { ButtonPartager } from "@/components/ButtonPartager";
-import { BoutonAvecIA } from "@/components/BoutonAvecIA";
-import type { TypeElementCataloguePublic } from "@/lib/api";
 
 /**
  * 07/09/2026, demande Bourama (bug remonté : un skill reçu via un code
  * n'était consultable QUE par le LLM via consulter_comportement, jamais
- * par l'utilisateur lui-même). Popup en lecture seule -- contrairement à
- * MesComportements.tsx (le sien, éditable), on ne modifie jamais un skill
- * reçu, seul son propriétaire le peut depuis "Mes comportements". Même
- * langage visuel que les autres popups (voir SignalerContenuModal.tsx),
- * même extraction du corps (sans le frontmatter) que
- * MesComportements.tsx::extraireCorpsSkill.
- *
- * Même jour, réutilisé pour l'aperçu au clic du catalogue public de
- * skills (ComportementsPublics.tsx, demande Bourama) : le contenu y est
- * déjà chargé en mémoire (skill_md de la liste), donc `skillMdInitial`
- * évite un appel réseau inutile et saute l'état de chargement. Sans lui,
- * comportement inchangé (fetch via `comportementId`, sous-titre "Reçu
- * de..."). `sousTitre` permet d'adapter ce texte au contexte public.
+ * par l'utilisateur lui-même). Popup en lecture seule : on ne modifie
+ * jamais un skill reçu, seul son propriétaire le peut depuis "Mes
+ * comportements". Même langage visuel que les autres popups (voir
+ * SignalerContenuModal.tsx), même extraction du corps (sans le
+ * frontmatter) que MesComportements.tsx::extraireCorpsSkill.
+ * Le catalogue public n'utilise plus cette fenêtre depuis le 25/11/2026
+ * (voir components/skills-publics/PageSkillPublic.tsx).
  */
 export function extraireCorpsSkill(skillMd: string): string {
   const correspondance = skillMd.match(/^---\r?\n[\s\S]*?\r?\n---\r?\n([\s\S]*)$/);
@@ -38,60 +29,27 @@ export function VoirSkillRecuModal({
   comportementId,
   nom,
   proprietaireNom,
-  skillMdInitial,
-  chargerSkillMd,
-  sousTitre,
-  lienPartage,
-  texteAvecIA,
-  compterCatalogue,
   onFermer,
 }: {
-  comportementId?: string;
+  comportementId: string;
   nom: string;
   proprietaireNom?: string;
-  skillMdInitial?: string;
-  // 24/11/2026 : le catalogue public ne renvoie pas le contenu dans sa liste (il peut contenir
-  // plusieurs fichiers). L'aperçu le charge à l'ouverture avec cette fonction.
-  chargerSkillMd?: () => Promise<string>;
-  sousTitre?: string;
-  // 12/09/2026, demande Bourama : bouton Partager, uniquement pour
-  // l'aperçu d'un skill du catalogue PUBLIC (ComportementsPublics.tsx) --
-  // absent pour un skill reçu via un code (usage historique de ce
-  // modal), qui n'a pas de lien public à partager.
-  lienPartage?: string;
-  // 17/09/2026, demande Bourama : CTA "avec l'IA" -- le message pré-rempli
-  // dépend du contexte (skill reçu vs aperçu du catalogue public, id et
-  // outil différents), construit par l'appelant plutôt que deviné ici.
-  texteAvecIA?: string;
-  // 18/09/2026, chantier "profil contributeur bibliotheque publique",
-  // étape 12 : id du skill PUBLIC pour compter partage/CTA -- fourni
-  // uniquement par ComportementsPublics.tsx (même garde-fou que
-  // lienPartage ci-dessus, un skill reçu via un code n'est pas dans le
-  // catalogue public).
-  compterCatalogue?: { typeElement: TypeElementCataloguePublic; elementId: string };
   onFermer: () => void;
 }) {
-  const [skillMd, setSkillMd] = useState<string | null>(skillMdInitial ?? null);
-  const [chargement, setChargement] = useState(skillMdInitial === undefined && !!(chargerSkillMd || comportementId));
+  const [skillMd, setSkillMd] = useState<string | null>(null);
+  const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState<string | null>(null);
 
   const { enSortie, demarrerFermeture } = useFermetureAnimee();
   const fermer = () => demarrerFermeture(onFermer);
 
   useEffect(() => {
-    if (skillMdInitial !== undefined) return;
-    const lecture = chargerSkillMd ? chargerSkillMd() : comportementId ? voirSkillRecu(comportementId).then((res) => res.skill_md) : null;
-    if (!lecture) {
-      setChargement(false);
-      return;
-    }
     let annule = false;
-    lecture
-      .then((contenu) => { if (!annule) setSkillMd(contenu); })
+    voirSkillRecu(comportementId)
+      .then((res) => { if (!annule) setSkillMd(res.skill_md); })
       .catch((e) => { if (!annule) setErreur(messageErreur(e)); })
       .finally(() => { if (!annule) setChargement(false); });
     return () => { annule = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [comportementId]);
 
   return (
@@ -112,21 +70,11 @@ export function VoirSkillRecuModal({
             <ScrollText size={15} className="flex-shrink-0" />
             <span className="truncate">{nom}</span>
           </h4>
-          <div className="flex flex-shrink-0 items-center gap-2">
-            {texteAvecIA && (
-              <BoutonAvecIA variante="icone" libelle="Utiliser avec l'IA" texte={texteAvecIA} compterCta={compterCatalogue} />
-            )}
-            {lienPartage && (
-              <ButtonPartager lien={lienPartage} titre={nom} variante="icone" compterPartage={compterCatalogue} />
-            )}
-            <button onClick={fermer} className="text-dj-texte-muet hover:text-dj-texte">
-              <X size={16} />
-            </button>
-          </div>
+          <button onClick={fermer} className="flex-shrink-0 text-dj-texte-muet hover:text-dj-texte">
+            <X size={16} />
+          </button>
         </div>
-        <p className="text-xs text-dj-texte-muet">
-          {sousTitre ?? `Reçu de ${proprietaireNom} · lecture seule`}
-        </p>
+        <p className="text-xs text-dj-texte-muet">Reçu de {proprietaireNom} · lecture seule</p>
 
         {chargement ? (
           <div className="flex flex-1 items-center justify-center py-8 text-dj-texte-muet">

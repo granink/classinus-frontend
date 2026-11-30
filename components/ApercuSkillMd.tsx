@@ -56,21 +56,21 @@ export function ApercuSkillMd({ contenu, vide = "Rien à afficher pour l'instant
               {nom && (
                 <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                   <span className={ETIQUETTE}>Nom</span>
-                  <span className="text-base font-semibold text-dj-texte">{nom}</span>
+                  <span data-no-translate className="text-base font-semibold text-dj-texte">{nom}</span>
                 </p>
               )}
               {description && (
                 <div className="flex flex-col gap-1">
                   <span className={ETIQUETTE}>Description</span>
-                  <p className="w-full whitespace-pre-line font-lecture text-sm leading-relaxed text-dj-texte-muet">{description}</p>
+                  <p data-no-translate className="w-full whitespace-pre-line font-lecture text-sm leading-relaxed text-dj-texte-muet">{description}</p>
                 </div>
               )}
             </>
           )}
           {autres.map(c => (
             <div key={c.cle} className="flex flex-col gap-1">
-              <span className={ETIQUETTE}>{c.cle}</span>
-              <p className="w-full whitespace-pre-line font-lecture text-sm leading-relaxed text-dj-texte-muet">{c.valeur}</p>
+              <span data-no-translate className={ETIQUETTE}>{c.cle}</span>
+              <p data-no-translate className="w-full whitespace-pre-line font-lecture text-sm leading-relaxed text-dj-texte-muet">{c.valeur}</p>
             </div>
           ))}
         </div>

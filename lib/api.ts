@@ -1861,6 +1861,7 @@ export type SkillPublic = {
   etoiles_count: number;
   version_publique: number;
   publie_le: string | null;
+  nb_fichiers: number;
   est_a_moi: boolean;
   mon_etoile: boolean;
   // Présents seulement dans le détail (obtenirSkillPublic), jamais dans la liste.
@@ -1874,12 +1875,20 @@ export async function rechercherSkillsPublics(q?: string) {
   return resultat as SkillPublic[];
 }
 
-// Détail d'un seul skill public (page /skills/[id], aperçu, téléchargement). Accepte aussi
+// Détail d'un seul skill public (page d'aperçu, aperçu des liens partagés). Accepte aussi
 // l'ancien identifiant du catalogue, pour que les liens déjà partagés continuent de marcher.
 // Lance une ErreurApi(404) si le skill n'existe pas ou a été retiré par son auteur.
 export async function obtenirSkillPublic(identifiant: string) {
   const resultat = await appelerApi(`/api/skills-publics/${identifiant}`);
   return resultat as SkillPublic & { skill_md: string; fichiers: FichierSkillPublic[] };
+}
+
+// Contenu d'un seul fichier d'un skill public (lecture sans compte). contenu vaut null quand le
+// fichier n'est pas du texte (binaire).
+export type ContenuFichierPublic = { chemin: string; contenu: string | null; binaire: boolean };
+export async function lireFichierSkillPublic(identifiant: string, chemin: string) {
+  const resultat = await appelerApi(`/api/skills-publics/${identifiant}/fichier?chemin=${encodeURIComponent(chemin)}`);
+  return resultat as ContenuFichierPublic;
 }
 
 // Ajoute le skill chez soi : copie indépendante, compte obligatoire (401 sinon).
