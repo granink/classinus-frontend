@@ -20,6 +20,8 @@ export const LIMITES_PRODUIT = {
   paysMax: 5,
   paysLongueurMax: 40,
   imagesMax: 8,
+  // 29/11/2026 : longueur d'un commentaire. Limite posée côté écran pour l'instant, à faire reprendre par le serveur.
+  commentaireMax: 1000,
   // Même valeur que le serveur (core/config_produits_publics.py) : sert seulement à prévenir avant l'envoi.
   imageMaxOctets: 8 * 1024 * 1024,
 } as const;
@@ -47,11 +49,13 @@ export type ProduitPublic = {
   ouvertures: number;
   /** Nombre de clics sur « Visiter », vers le site du créateur. */
   visites_site: number;
-  /** Nombre d'étoiles du produit (une par personne). */
-  etoiles_count?: number;
-  /** Le compte connecté a-t-il mis une étoile ? Toujours faux pour un visiteur sans compte. */
-  mon_etoile?: boolean;
   est_a_moi: boolean;
+  // 29/11/2026 : vie de la communauté. Compteurs tenus à jour par le serveur (jamais recomptés à l'affichage).
+  // mon_etoile : vrai si la personne connectée a mis son étoile ; toujours faux pour un visiteur sans compte.
+  etoiles_count: number;
+  commentaires_count: number;
+  partages_count: number;
+  mon_etoile: boolean;
 };
 
 export type TypeClicProduit = "ouverture" | "site";
@@ -95,6 +99,11 @@ export type FiltresProduits = { etiquettes: ValeurFiltreProduit[]; pays: ValeurF
 
 export const PRODUITS_PAR_PAGE = 24;
 
+// 29/11/2026, demande de Bourama : onglets de tri de la liste. "recent" est le tri par défaut (et ne s'envoie pas au
+// serveur). Les trois autres classent du plus grand au plus petit compteur, le plus récent départageant les égalités.
+export const TRIS_PRODUIT = ["recent", "etoiles", "visites", "commentaires"] as const;
+export type TriProduit = (typeof TRIS_PRODUIT)[number];
+
 /**
  * Le serveur renvoie une adresse d'image relative (/fichiers/r2/...) quand son adresse publique n'est pas réglée
  * (variable R2_PUBLIC_BASE_URL). Le navigateur la chercherait alors sur le domaine du site, où elle n'existe pas :
@@ -108,6 +117,13 @@ export function adresseImageAbsolue(url: string | null): string | null {
 function normaliserProduit(produit: ProduitPublic): ProduitPublic {
   return {
     ...produit,
+    // Un serveur qui n'envoie pas encore les compteurs ne doit jamais faire afficher "undefined" ou "NaN".
+    etoiles_count: produit.etoiles_count ?? 0,
+    commentaires_count: produit.commentaires_count ?? 0,
+    partages_count: produit.partages_count ?? 0,
+    ouvertures: produit.ouvertures ?? 0,
+    visites_site: produit.visites_site ?? 0,
+    mon_etoile: produit.mon_etoile ?? false,
     logo_url: adresseImageAbsolue(produit.logo_url),
     images: produit.images.map((image) => ({ ...image, url: adresseImageAbsolue(image.url) })),
   };
@@ -126,11 +142,14 @@ export async function listerProduitsPublics(
     etiquettes?: string[];
     /** Le produit doit être dans au moins un de ces pays. */
     pays?: string[];
+    /** Tri de la liste ; absent ou "recent" : les plus récents d'abord. */
+    tri?: TriProduit;
     decalage?: number;
     limite?: number;
   } = {}
 ): Promise<ProduitPublic[]> {
   const parametres = new URLSearchParams();
+  if (options.tri && options.tri !== "recent") parametres.set("tri", options.tri);
   if (options.q?.trim()) parametres.set("q", options.q.trim());
   if (options.type) parametres.set("type_produit", options.type);
   if (options.etiquette?.trim()) parametres.set("etiquette", options.etiquette.trim());
@@ -173,6 +192,18 @@ export async function retirerProduitParAdmin(id: string, motif: string): Promise
     method: "POST",
     body: JSON.stringify({ motif }),
   });
+}
+
+/**
+ * J'aime (1), je n'aime pas (-1) ou retrait de ma réaction (0) sur un commentaire. Une réaction par personne et par
+ * commentaire ; le serveur renvoie les compteurs à jour et l'état réel de ma réaction.
+ */
+export async function reagirCommentaire(commentaireId: string, valeur: -1 | 0 | 1) {
+  const resultat = await appelerApi(`/api/commentaires-catalogue-public/${encodeURIComponent(commentaireId)}/reaction`, {
+    method: "POST",
+    body: JSON.stringify({ valeur }),
+  });
+  return resultat as { likes_count: number; dislikes_count: number; ma_reaction: -1 | 0 | 1 };
 }
 
 /** Capture automatique du site : une image bureau et une image téléphone, rangées pour ce compte. */

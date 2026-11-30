@@ -10,23 +10,26 @@ import {
   listerProduitsPublics,
   type FiltresProduits,
   type ProduitPublic,
+  type TriProduit,
   type TypeProduit,
 } from "@/lib/apiProduits";
 import { messageErreur } from "@/lib/erreurs";
-import { supabase } from "@/lib/supabase";
 import { ROUTES_PRODUITS } from "@/lib/routesProduits";
 import { INFOS_TYPE_PRODUIT } from "@/lib/typesProduit";
 import { LigneProduit } from "@/components/produits/LigneProduit";
+import { OngletsTriProduits } from "@/components/produits/OngletsTriProduits";
 import { PanneauFiltresProduits, classeBoutonFiltre } from "@/components/produits/PanneauFiltresProduits";
 import { SkeletonListeProduits } from "@/components/produits/SkeletonProduits";
 import { CLASSE_BOUTON_PRIMAIRE, CLASSE_BOUTON_SECONDAIRE } from "@/components/produits/champsProduit";
 
-// Liste publique des produits : recherche, filtre par type, bouton Filtres (étiquettes et pays), chargement de la suite.
-// La première page arrive déjà rendue par le serveur (donc lisible par Google) ; les recherches suivantes
-// passent par l'API. Un changement de recherche ou de filtre ne coupe jamais la liste d'un coup : elle
+// Liste publique des produits : recherche, onglets de tri (plus récents par défaut, plus likés, plus visités, plus
+// commentés), filtre par type, bouton Filtres (étiquettes et pays), chargement de la suite.
+// La première page arrive déjà rendue par le serveur, triée par les plus récents (donc lisible par Google) ; les
+// recherches et les autres tris passent par l'API. Un changement de recherche ou de filtre ne coupe jamais la liste d'un coup : elle
 // s'estompe pendant le chargement puis se remplit. Lignes à nu comme la Bibliothèque publique (LigneProduit).
 export function ListeProduits({ produitsInitiaux }: { produitsInitiaux: ProduitPublic[] }) {
   const [recherche, setRecherche] = useState("");
+  const [tri, setTri] = useState<TriProduit>("recent");
   const [type, setType] = useState<TypeProduit | "">("");
   const [etiquettes, setEtiquettes] = useState<string[]>([]);
   const [pays, setPays] = useState<string[]>([]);
@@ -42,28 +45,6 @@ export function ListeProduits({ produitsInitiaux }: { produitsInitiaux: ProduitP
   const premierPassage = useRef(true);
   const numeroRequete = useRef(0);
 
-  // La liste reçue du serveur est celle d'un visiteur : si quelqu'un est connecté, on la relit une fois avec son compte
-  // pour cocher les étoiles qu'il a déjà mises (une seule requête pour toute la liste).
-  useEffect(() => {
-    let actif = true;
-    (async () => {
-      try {
-        const { data } = await supabase.auth.getSession();
-        if (!data.session) return;
-        const page = await listerProduitsPublics({ limite: Math.max(produitsInitiaux.length, 1) });
-        if (!actif) return;
-        const miennes = new Map(page.map((p) => [p.id, p]));
-        setProduits((courants) => courants.map((p) => (miennes.has(p.id) ? { ...p, etoiles_count: miennes.get(p.id)!.etoiles_count, mon_etoile: miennes.get(p.id)!.mon_etoile } : p)));
-      } catch {
-        // Les étoiles restent décochées, le reste de la liste n'est pas touché.
-      }
-    })();
-    return () => {
-      actif = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   useEffect(() => {
     if (premierPassage.current) {
       premierPassage.current = false;
@@ -74,7 +55,7 @@ export function ListeProduits({ produitsInitiaux }: { produitsInitiaux: ProduitP
       setChargement(true);
       setErreur(null);
       try {
-        const page = await listerProduitsPublics({ q: recherche, type, etiquettes, pays });
+        const page = await listerProduitsPublics({ q: recherche, type, etiquettes, pays, tri });
         if (numero !== numeroRequete.current) return;
         setProduits(page);
         setReste(page.length >= PRODUITS_PAR_PAGE);
@@ -85,13 +66,13 @@ export function ListeProduits({ produitsInitiaux }: { produitsInitiaux: ProduitP
       }
     }, 300);
     return () => clearTimeout(minuteur);
-  }, [recherche, type, etiquettes, pays]);
+  }, [recherche, tri, type, etiquettes, pays]);
 
   async function chargerLaSuite() {
     setChargementSuite(true);
     setErreur(null);
     try {
-      const page = await listerProduitsPublics({ q: recherche, type, etiquettes, pays, decalage: produits.length });
+      const page = await listerProduitsPublics({ q: recherche, type, etiquettes, pays, tri, decalage: produits.length });
       setProduits((courants) => [...courants, ...page.filter((p) => !courants.some((c) => c.id === p.id))]);
       setReste(page.length >= PRODUITS_PAR_PAGE);
     } catch (e) {
@@ -147,6 +128,8 @@ export function ListeProduits({ produitsInitiaux }: { produitsInitiaux: ProduitP
           Publier mon produit
         </Link>
       </div>
+
+      <OngletsTriProduits tri={tri} onChange={setTri} />
 
       <div className="flex items-center justify-between gap-2 text-xs">
         <div role="group" aria-label="Filtrer par type" className="flex flex-wrap items-center gap-1">

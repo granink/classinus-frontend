@@ -167,6 +167,10 @@ export function FormulaireProduit({
       ouvertures: 0,
       visites_site: 0,
       est_a_moi: true,
+      etoiles_count: 0,
+      commentaires_count: 0,
+      partages_count: 0,
+      mon_etoile: false,
     }),
     [nom, accroche, description, type, url, logo, images, etiquettes, pays]
   );
@@ -274,7 +278,7 @@ export function FormulaireProduit({
       <aside className="space-y-2 lg:sticky lg:top-4 lg:self-start" aria-label="Aperçu">
         <p className="text-xs text-dj-texte-muet">Aperçu dans la liste</p>
         <div className="pointer-events-none" onClickCapture={(e) => e.preventDefault()}>
-          <LigneProduit produit={apercu} sansEtoile />
+          <LigneProduit produit={apercu} />
         </div>
       </aside>
     </div>

@@ -57,7 +57,7 @@ Une nouvelle section où les gens publient leur produit (site, appli ou platefor
 
 - Confirmer les décisions de conception ci-dessus (type, étiquettes, créateur, date, limites 20 produits et 8 images).
 - Le nouvel affichage (lignes nues, galerie sans cadre, formulaire) est poussé sur staging le 29/11/2026 : attendre son retour après qu'il l'a vu en ligne.
-- Clics sur « Visiter » : décidé et fait côté frontend le 29/11/2026 (voir la fin du fichier). Étoiles : faites sur `main` le 29/11/2026 (voir plus bas).
+- Clics sur « Visiter » : décidé et fait côté frontend le 29/11/2026 (voir la fin du fichier). Étoiles et vie de la communauté : voir les sections du 29/11 et du 30/11/2026.
 - Faut-il des catégories (en plus du type et des étiquettes) ? Non demandé, non fait.
 
 ## 29/11/2026, suite (demande de Bourama)
@@ -88,7 +88,7 @@ Une nouvelle section où les gens publient leur produit (site, appli ou platefor
 ## 29/11/2026, vie de la communauté (demande de Bourama)
 - Décisions validées : une étoile simple (icône et nombre, sans le mot « Étoile », style des couleurs du thème) ; commentaires simples sans réponses, avec j'aime et je n'aime pas des autres ; bouton Partager ; une visite = un clic sur « Visiter » ; tous les profils publics ; le créateur peut tout faire sur son produit ; signalement étendu aux commentaires ; liste triée par plus récents par défaut avec onglets plus likés, plus visités, plus commentés.
 - Frontend fait sur la branche `travail-communaute` (tsc, test des couleurs et test des composants natifs passent) : `BoutonEtoileProduit`, `BarreCommunauteProduit`, `SectionCommentairesProduit`, `LigneCommentaireProduit`, `CompteursProduit`, `OngletsTriProduits`, `lib/nombreCompact.ts`, skeletons, anglais, aide, page `/decouvrir/produits`, docs.
-- Reste (backend, volontairement non fait : « frontend uniquement ») : compteurs en base, `produit` dans les contraintes, paramètre `tri`, table et route de réaction aux commentaires, signalement de commentaire, `mon_etoile`. Détail dans `docs/chantiers/produits-publics/README.fr.md`.
+- Backend de la communauté : fait ensuite sur la même branche (compteurs en base, paramètre `tri`, réactions aux commentaires, signalement de commentaire). Détail dans `docs/chantiers/produits-publics/README.fr.md`.
 - Question ouverte à Bourama : forcer les profils existants en public et retirer le réglage « profil public » ?
 - Rappel : la page `/produits/[id]` n'existe pas dans l'appli native, donc ces interactions n'y sont pas atteignables tant que le point 1 de « Reste à faire » n'est pas réglé.
 
@@ -99,14 +99,11 @@ Une nouvelle section où les gens publient leur produit (site, appli ou platefor
 - Backend : type `produit` ajouté dans `core/etoiles_catalogue_public.py`, champs `etoiles_count` et `mon_etoile` dans la réponse des produits, migration `2026_11_29_produits_publics_etoiles.sql` (colonne `etoiles_count` et liste des types). Appliquée sur la production ET sur staging.
 - Vérifié : tsc, build web, tests couleurs et natif, 39 tests backend. Non vérifié : parcours dans un navigateur en ligne.
 - Non fait : étoiles dans la liste `/produits`, tri par étoiles.
-- ATTENTION doublon : la branche `travail-communaute` (autre session) a son propre `BoutonEtoileProduit`. Sur `main`, l'étoile existe déjà (`BoutonEtoile` partagé + `EtoileProduit`, backend et migration faits, `mon_etoile` inclus). À la fusion de `travail-communaute`, garder ces composants et supprimer le doublon, pour ne pas avoir deux étoiles ni deux compteurs.
+- Doublon réglé le 30/11/2026 (décision de Bourama) : à la reprise de `travail-communaute` dans `main`, on garde l'étoile de la branche (`BoutonEtoileProduit`, posée par `BarreCommunauteProduit` sur la page produit). Le composant `EtoileProduit` de `main` est supprimé, ainsi que l'étoile posée dans le coin de chaque ligne de la liste : la liste affiche les compteurs (étoiles, commentaires, visites) au bout de la dernière ligne. Le composant partagé `BoutonEtoile` reste, il sert à la bibliothèque, aux comportements, aux programmes et à la page À propos.
 
 ## 30/11/2026, étoile dans la liste et en-tête (demande de Bourama)
-- L'étoile est maintenant dans le coin droit de chaque ligne de la liste `/produits` (`LigneProduit.tsx` : la ligne est un bloc qui contient le lien et l'étoile, pas de bouton dans un lien). Elle reste aussi sur la page produit, à côté de Visiter. Aperçu du formulaire : sans étoile. Skeleton de la ligne mis à jour avec une pastille d'étoile.
-- La liste rendue côté serveur est celle d'un visiteur : si quelqu'un est connecté, `ListeProduits.tsx` la relit une fois avec son compte pour cocher ses étoiles (une requête pour toute la liste).
+- Remplacé le 30/11/2026 : l'étoile dans le coin de chaque ligne est retirée au profit des compteurs de la branche `travail-communaute` (voir « Doublon réglé » plus haut).
 - Retiré : le fil d'Ariane « Classinus / Produits » en haut de la page produit.
-- Limite connue : les « autres produits » en bas d'une page produit sont rendus côté serveur, leur étoile apparaît décochée même si le compte l'a déjà mise (un clic donne le bon état).
-
 ## 30/11/2026, étoile à nu et « À propos » replié (demande de Bourama)
 - Étoile : plus de cadre, de pastille ni de trait de séparation, seulement l'étoile et le nombre (`BoutonEtoile.tsx`, donc partout où il sert). Au clic elle change tout de suite, l'enregistrement se fait en arrière-plan ; si le serveur refuse, on revient à l'état d'avant (et un visiteur sans compte est envoyé vers `/connexion`). Un second clic pendant l'enregistrement est ignoré.
 - « À propos » de la page produit : jamais en entier d'office, replié sur 4 lignes avec « Voir plus » / « Voir moins » (`DescriptionProduit.tsx`). Le texte complet reste dans la page pour Google ; le bouton n'apparaît que si le texte dépasse 4 lignes.

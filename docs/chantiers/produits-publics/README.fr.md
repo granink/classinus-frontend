@@ -19,7 +19,7 @@ Les adresses ne sont écrites que dans `lib/routesProduits.ts`. Entrées du menu
 
 - La page d'un produit est lue à chaque visite (`revalidate = 0` dans `app/(app)/produits/[id]/page.tsx`) : une modification ou un retrait se voit tout de suite ; la liste se rafraîchit au plus toutes les minutes (`revalidate = 60`). Après un enregistrement ou une suppression dans Mes produits, `router.refresh()` vide la mémoire de navigation de Next.js. Si le serveur d'API ne répond pas, la liste est vide et la page d'un produit renvoie vers la liste (jamais une page vide, jamais une fausse 404).
 - Le lien vers le produit porte `rel="nofollow ugc noopener noreferrer"` : il ne peut pas servir au spam de référencement.
-- Le nom du créateur n'apparaît que s'il a un profil public (décidé par le serveur).
+- Le nom du créateur est affiché sur la page (tous les profils sont publics depuis le 29/11/2026).
 - Limites (valeurs du serveur, `core/config_produits_publics.py`) : 20 produits par compte, 8 images par produit, 8 Mo par image, 5 étiquettes.
 - Images : envoyées par le créateur et/ou capture automatique du site (une image ordinateur, une image téléphone). La première image est celle qui s'affiche en grand en premier sur la page du produit (la liste n'affiche plus d'image).
 - Signalement : chaque page produit a un bouton Signaler (sans compte). Le retrait par un administrateur passe par la file des signalements existante (`/admin/signalements`).
@@ -35,3 +35,25 @@ Le champ d'étiquettes propose celles déjà utilisées par les autres et accept
 ## Clics (29/11/2026)
 
 La page d'un produit affiche à tout le monde deux totaux : « Clics sur le produit » (ouvertures de la page) et « Clics vers le site » (clics sur « Visiter »). Le comptage part du navigateur (`components/produits/ClicsProduit.tsx`) : les robots qui lisent la page côté serveur ne sont donc pas comptés. Chaque clic compte, sans dédoublonnage par personne. Si le comptage échoue, le visiteur ne voit rien. Les chiffres lus côté serveur arrivent avec le produit (`ouvertures`, `visites_site`) puis se mettent à jour avec la réponse de `POST /api/produits-publics/{id}/clic`.
+## Vie de la communauté (29/11/2026)
+
+Les gens peuvent réagir aux produits. Le frontend est fait ; le côté serveur reste à faire (voir « En attente du backend »).
+
+- Étoile : une par personne, on peut la retirer, affichée comme une étoile dans un bouton à bordure avec son nombre (sans mot). Couleurs du thème seulement. `BoutonEtoileProduit.tsx`. Sans compte, la fenêtre « compte requis » s'ouvre.
+- Commentaires : simples, sans réponses, du plus récent au plus ancien, pages de 20 chargées en défilant. Les autres peuvent aimer ou ne pas aimer un commentaire (une réaction par personne, modifiable ou retirable). L'auteur peut supprimer son commentaire ; les autres peuvent le signaler. `SectionCommentairesProduit.tsx`, `LigneCommentaireProduit.tsx`.
+- Partage : feuille de partage native sur téléphone, sinon copie du lien ; compté à chaque clic. `BarreCommunauteProduit.tsx`.
+- Visites : une visite est un clic sur le bouton « Visiter », compté par le système de clics de `ClicsProduit.tsx` (`visites_site`). Le compteur de la liste et l'onglet « plus visités » utilisent `visites_site`.
+- Liste : petits compteurs (étoiles, commentaires, visites) sur chaque ligne (`CompteursProduit.tsx`) ; onglets de tri : plus récents (par défaut), plus likés, plus visités, plus commentés (`OngletsTriProduits.tsx`, paramètre `tri` de `listerProduitsPublics`).
+- Le créateur peut mettre une étoile, commenter et aimer sur son propre produit.
+- Le signalement couvre désormais aussi les commentaires (`SignalerProduitModal.tsx`, type `commentaire_produit`).
+- Tous les profils sont publics, donc le nom du créateur est toujours affiché. Point ouvert : forcer les profils existants en public et retirer le réglage n'est pas décidé.
+- Réutilise les routes de communauté du catalogue avec `type_element = "produit"` (`lib/api.ts`). Les compteurs valent 0 quand le serveur ne les envoie pas, pour que les écrans ne cassent pas avant le backend.
+
+### En attente du backend
+
+- Colonnes de compteurs sur les produits (étoiles, commentaires, partages), tenues à jour à l'écriture, jamais recomptées à l'affichage (les visites existent déjà : `visites_site`).
+- `produit` accepté dans les contraintes `type_element` des tables d'étoiles et de commentaires.
+- Paramètre `tri` (`recent`, `etoiles`, `visites` = par `visites_site`, `commentaires`) sur `GET /api/produits-publics`.
+- `POST /api/commentaires-catalogue-public/{id}/reaction` (`{valeur: -1|0|1}`, renvoie j'aime, je n'aime pas, ma réaction) et sa table ; `likes_count`, `dislikes_count`, `ma_reaction` sur les commentaires.
+- Signalements de type `commentaire_produit` avec `commentaire_id`, et `mon_etoile` sur `GET /api/produits-publics/{id}` pour les personnes connectées.
+- Skeletons synchronisés : `SkeletonProduits.tsx` (compteurs), `app/(app)/produits/[id]/loading.tsx` (barre d'étoile et commentaires).

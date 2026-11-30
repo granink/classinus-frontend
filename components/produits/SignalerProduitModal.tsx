@@ -11,10 +11,13 @@ import { CLASSE_BOUTON_PRIMAIRE } from "@/components/produits/champsProduit";
 // Signalement d'un produit public (28/11/2026). Un produit est publié tout de suite, sans validation : ce
 // formulaire est le moyen de faire retirer un contenu trompeur, dangereux ou qui n'a pas sa place ici.
 // Accessible sans compte (comme SignalerContenuModal) ; un administrateur traite ensuite le signalement.
-export function SignalerProduitModal({ produitId, nomProduit, adressePage, onFermer }: {
+// 29/11/2026 : la même fenêtre sert à signaler un commentaire du produit (prop `commentaire`) : le signalement part
+// alors avec le type "commentaire_produit" et l'identifiant du commentaire, et la fenêtre en cite un extrait.
+export function SignalerProduitModal({ produitId, nomProduit, adressePage, commentaire, onFermer }: {
   produitId: string;
   nomProduit: string;
   adressePage: string;
+  commentaire?: { id: string; extrait: string };
   onFermer: () => void;
 }) {
   const [motif, setMotif] = useState("");
@@ -34,9 +37,10 @@ export function SignalerProduitModal({ produitId, nomProduit, adressePage, onFer
     setErreur(null);
     try {
       await creerSignalement({
-        type_signalement: "produit_public",
+        type_signalement: commentaire ? "commentaire_produit" : "produit_public",
         produit_public_id: produitId,
-        lien_document: adressePage,
+        ...(commentaire ? { commentaire_id: commentaire.id } : {}),
+        lien_document: commentaire ? `${adressePage}#commentaire-${commentaire.id}` : adressePage,
         motif: motif.trim(),
         plaignant_nom: nom.trim(),
         plaignant_email: email.trim(),
@@ -69,7 +73,7 @@ export function SignalerProduitModal({ produitId, nomProduit, adressePage, onFer
       >
         <div className="flex items-center justify-between">
           <h4 className="flex items-center gap-2 text-sm font-semibold text-dj-texte">
-            <Flag size={15} aria-hidden /> Signaler ce produit
+            <Flag size={15} aria-hidden /> {commentaire ? "Signaler ce commentaire" : "Signaler ce produit"}
           </h4>
           <button type="button" onClick={fermer} aria-label="Fermer" className="text-dj-texte-muet hover:text-dj-texte">
             <X size={16} aria-hidden />
@@ -81,7 +85,7 @@ export function SignalerProduitModal({ produitId, nomProduit, adressePage, onFer
         ) : (
           <>
             <p className="text-xs text-dj-texte-muet">
-              Concerne : <span className="text-dj-texte">{nomProduit}</span>
+              Concerne : <span className="text-dj-texte">{commentaire ? commentaire.extrait : nomProduit}</span>
             </p>
             <label className="flex flex-col gap-1 text-xs text-dj-texte-muet">
               Motif du signalement
@@ -89,7 +93,7 @@ export function SignalerProduitModal({ produitId, nomProduit, adressePage, onFer
                 value={motif}
                 onChange={(e) => setMotif(e.target.value)}
                 rows={3}
-                placeholder="Explique ce qui pose problème (trompeur, dangereux, copie d'un autre produit...)"
+                placeholder={commentaire ? "Explique ce qui pose problème (insulte, spam, propos trompeurs...)" : "Explique ce qui pose problème (trompeur, dangereux, copie d'un autre produit...)"}
                 className={classeChamp}
               />
             </label>
