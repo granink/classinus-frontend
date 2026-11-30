@@ -57,7 +57,7 @@ Une nouvelle section où les gens publient leur produit (site, appli ou platefor
 
 - Confirmer les décisions de conception ci-dessus (type, étiquettes, créateur, date, limites 20 produits et 8 images).
 - Le nouvel affichage (lignes nues, galerie sans cadre, formulaire) est poussé sur staging le 29/11/2026 : attendre son retour après qu'il l'a vu en ligne.
-- Clics sur « Visiter » et étoiles : décidé et fait côté frontend le 29/11/2026 (voir la fin du fichier).
+- Clics sur « Visiter » : décidé et fait côté frontend le 29/11/2026 (voir la fin du fichier). Étoiles : faites sur `main` le 29/11/2026 (voir plus bas).
 - Faut-il des catégories (en plus du type et des étiquettes) ? Non demandé, non fait.
 
 ## 29/11/2026, suite (demande de Bourama)
@@ -91,3 +91,12 @@ Une nouvelle section où les gens publient leur produit (site, appli ou platefor
 - Reste (backend, volontairement non fait : « frontend uniquement ») : compteurs en base, `produit` dans les contraintes, paramètre `tri`, table et route de réaction aux commentaires, signalement de commentaire, `mon_etoile`. Détail dans `docs/chantiers/produits-publics/README.fr.md`.
 - Question ouverte à Bourama : forcer les profils existants en public et retirer le réglage « profil public » ?
 - Rappel : la page `/produits/[id]` n'existe pas dans l'appli native, donc ces interactions n'y sont pas atteignables tant que le point 1 de « Reste à faire » n'est pas réglé.
+
+## 29/11/2026, étoiles (demande de Bourama)
+- Demande : des étoiles directement sur la page produit, et refaire l'étoile de la bibliothèque (jugée trop petite et grise).
+- Décision : style GitHub, une étoile par personne (un clic pour la mettre, un clic pour la retirer), le nombre affiche le total, pas de note de 1 à 5. Bouton avec bordure, étoile d'un côté et nombre dans une pastille séparée, sans le mot « Étoile ». Le même bouton partout.
+- Fait : `components/BoutonEtoile.tsx` refait (couleurs du thème, plus d'orange en dur) ; il sert aussi aux dossiers et fichiers de la bibliothèque, aux comportements, aux programmes et à la page À propos, donc leur étoile change aussi. `components/produits/EtoileProduit.tsx` (page produit, à côté de Visiter) ; un visiteur sans compte qui clique est envoyé vers `/connexion`.
+- Backend : type `produit` ajouté dans `core/etoiles_catalogue_public.py`, champs `etoiles_count` et `mon_etoile` dans la réponse des produits, migration `2026_11_29_produits_publics_etoiles.sql` (colonne `etoiles_count` et liste des types). Appliquée sur la production ET sur staging.
+- Vérifié : tsc, build web, tests couleurs et natif, 39 tests backend. Non vérifié : parcours dans un navigateur en ligne.
+- Non fait : étoiles dans la liste `/produits`, tri par étoiles.
+- ATTENTION doublon : la branche `travail-communaute` (autre session) a son propre `BoutonEtoileProduit`. Sur `main`, l'étoile existe déjà (`BoutonEtoile` partagé + `EtoileProduit`, backend et migration faits, `mon_etoile` inclus). À la fusion de `travail-communaute`, garder ces composants et supprimer le doublon, pour ne pas avoir deux étoiles ni deux compteurs.

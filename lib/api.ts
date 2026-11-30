@@ -644,7 +644,7 @@ export type FiltresPublicationBibliothequePublique = {
 // core/commentaires_catalogue_public.py -- pas de CTA/partages pour ce
 // type, hors scope de l'étape 13, core/compteurs_catalogue_public.py
 // n'a pas été touché).
-export type TypeElementCataloguePublic = "fichier" | "dossier" | "skill" | "clovis" | "programme"; // 22/09/2026, catalogue public du Programme
+export type TypeElementCataloguePublic = "fichier" | "dossier" | "skill" | "clovis" | "programme" | "produit"; // 22/09/2026 programme, 29/11/2026 produit
 
 // L'unique ligne de clovis_infos (voir api/clovis_infos.py côté
 // backend) -- doit rester synchronisée avec ID_CLOVIS là-bas.

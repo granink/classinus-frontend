@@ -6,6 +6,7 @@ import { GalerieProduit } from "@/components/produits/GalerieProduit";
 import { BoutonSignalerProduit } from "@/components/produits/BoutonSignalerProduit";
 import { LigneProduit } from "@/components/produits/LigneProduit";
 import { VignetteLogoProduit } from "@/components/produits/VignetteLogoProduit";
+import { EtoileProduit } from "@/components/produits/EtoileProduit";
 import { FournisseurClicsProduit, LienVisiterProduit, LignesClicsProduit } from "@/components/produits/ClicsProduit";
 
 // Page publique d'un produit (28/11/2026, demande de Bourama), rendue côté serveur : un moteur de recherche
@@ -45,7 +46,8 @@ function ContenuProduit({ produit, autres }: { produit: ProduitPublic; autres: P
             <p className="mt-1 break-words text-sm text-dj-texte-muet">{produit.accroche}</p>
           </div>
         </div>
-        <div className="flex-shrink-0">
+        <div className="flex flex-shrink-0 items-center gap-2">
+          <EtoileProduit produitId={produit.id} etoilesInitiales={produit.etoiles_count ?? 0} />
           <LienVisiterProduit url={produit.url} domaine={domaine} />
         </div>
       </header>

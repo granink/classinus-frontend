@@ -47,6 +47,10 @@ export type ProduitPublic = {
   ouvertures: number;
   /** Nombre de clics sur « Visiter », vers le site du créateur. */
   visites_site: number;
+  /** Nombre d'étoiles du produit (une par personne). */
+  etoiles_count?: number;
+  /** Le compte connecté a-t-il mis une étoile ? Toujours faux pour un visiteur sans compte. */
+  mon_etoile?: boolean;
   est_a_moi: boolean;
 };
 
