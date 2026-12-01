@@ -332,6 +332,14 @@ export const MESSAGES: Record<Locale, Record<string, string>> = {
     SKILL_FICHIER_INTROUVABLE: "Le fichier {chemin} n'existe pas dans ce skill.",
     // 28/11/2026 : produits publics (codes gardés synchronisés avec core/erreurs.py côté backend).
     PRODUIT_INTROUVABLE: "Ce produit est introuvable.",
+    // 30/11/2026 : page profil publique.
+    PROFIL_NOM_REQUIS_POUR_PUBLIER: "Ajoute ton nom avant de rendre ton profil public : c'est lui qui forme l'adresse de ta page.",
+    PROFIL_LINKEDIN_INVALIDE: "Donne l'adresse de ton profil LinkedIn, par exemple https://www.linkedin.com/in/ton-nom.",
+    PROFIL_WHATSAPP_INVALIDE: "Écris ton numéro WhatsApp avec l'indicatif du pays, par exemple +216 20 123 456.",
+    PROFIL_EMAIL_INVALIDE: "Cette adresse email n'est pas valide.",
+    PROFIL_PUBLIC_INTROUVABLE: "Ce profil est introuvable, ou il n'est pas public.",
+    GITHUB_PROFIL_INDISPONIBLE: "Impossible de lire ton compte GitHub pour le moment. Réessaie dans un instant.",
+    IMPOSSIBLE_DE_CHARGER_PROFIL_PUBLIC: "Impossible de charger ce profil pour le moment. Réessaie dans un instant.",
     PRODUIT_NOM_INVALIDE: "Le nom du produit doit faire entre 2 et 80 caractères.",
     PRODUIT_ACCROCHE_INVALIDE: "L'accroche doit faire entre 5 et 140 caractères.",
     PRODUIT_DESCRIPTION_INVALIDE: "La description est trop longue (5000 caractères au maximum).",
@@ -778,6 +786,14 @@ export const MESSAGES: Record<Locale, Record<string, string>> = {
     SKILL_FICHIER_INTROUVABLE: "The file {chemin} does not exist in this skill.",
     // 28/11/2026 : public products (codes kept in sync with core/erreurs.py in the backend).
     PRODUIT_INTROUVABLE: "This product could not be found.",
+    // 30/11/2026: public profile page.
+    PROFIL_NOM_REQUIS_POUR_PUBLIER: "Add your name before making your profile public: it forms the address of your page.",
+    PROFIL_LINKEDIN_INVALIDE: "Enter the address of your LinkedIn profile, for example https://www.linkedin.com/in/your-name.",
+    PROFIL_WHATSAPP_INVALIDE: "Enter your WhatsApp number with the country code, for example +216 20 123 456.",
+    PROFIL_EMAIL_INVALIDE: "This email address is not valid.",
+    PROFIL_PUBLIC_INTROUVABLE: "This profile could not be found, or it is not public.",
+    GITHUB_PROFIL_INDISPONIBLE: "Could not read your GitHub account right now. Try again in a moment.",
+    IMPOSSIBLE_DE_CHARGER_PROFIL_PUBLIC: "Could not load this profile right now. Try again in a moment.",
     PRODUIT_NOM_INVALIDE: "The product name must be between 2 and 80 characters.",
     PRODUIT_ACCROCHE_INVALIDE: "The tagline must be between 5 and 140 characters.",
     PRODUIT_DESCRIPTION_INVALIDE: "The description is too long (5000 characters maximum).",
