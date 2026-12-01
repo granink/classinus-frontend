@@ -325,11 +325,10 @@ export function ControlesInteractionCanal({
 
   function ajouterFichiersJoints(nouveaux: File[]) {
     if (nouveaux.length === 0) return;
-    const refuses = piecesJointes.ajouter(nouveaux);
-    if (refuses > 0) setErreur("Les archives zip ne sont pas encore prises en charge dans le canal.");
-    else setErreur(null);
+    piecesJointes.ajouter(nouveaux);
+    setErreur(null);
     // Les aperçus s'affichent dans la zone d'écriture : on l'ouvre si elle est fermée.
-    if (nouveaux.length > refuses) setPanneauOuvert(true);
+    setPanneauOuvert(true);
   }
 
   // Entrées du « + » (même menu et mêmes libellés que la barre de saisie du chat, sans

@@ -543,6 +543,7 @@ export const MESSAGES: Record<Locale, Record<string, string>> = {
     DONNE_AU_MOINS_UNE_DESCRIPTION_OU: "Provide at least a description or a title.",
     FICHIER_TROP_LOURD_50_MO_MAX: "File is too large (50 MB maximum).",
     ZIP_TROP_LOURD_200_MO_MAX: "Archive is too large (200 MB maximum).",
+    ZIP_ILLISIBLE: "This archive cannot be read. It may be damaged or not a valid zip file.",
     FORMAT_NON_SUPPORTE_ZIP: "Unsupported format (ZIP only).",
     HISTOIRE_SANS_COUVERTURE: "A story must have a cover image.",
     HISTOIRE_SANS_TITRE: "A story must have a title.",

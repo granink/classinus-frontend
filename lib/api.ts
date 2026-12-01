@@ -1355,17 +1355,14 @@ export async function ajouterFichiersBibliothequePersonnelle(fichiers: File[]) {
 }
 
 /**
- * Démarre le dézipage en tâche de fond d'une archive .zip jointe à un
- * message de chat -- voir api/uploads.py:demarrer_zip_chat et
- * core/zip_chat.py. Appelé DÈS la sélection du fichier (pas seulement à
- * l'envoi, voir BarreDeSaisie.tsx:ajouterFichiers), pour donner de
- * l'avance au dézipage pendant que l'étudiant finit son message.
- * Renvoie un job_id à transmettre tel quel dans zips_en_attente du
- * payload /api/chat.
+ * Upload d'une archive .zip jointe à un message de chat (30/11/2026, demande Bourama).
+ * Comme un document : l'archive est enregistrée et son lien réel part dans le message,
+ * sans être dézippée ni lue. Le modèle l'ouvre à la demande avec lire_zip_conversation
+ * (voir api/uploads.py:uploader_zip_fichier_chat côté serveur).
  */
-export async function demarrerZipChat(fichier: File) {
-  const resultat = await appelerApiFichier("/api/uploads/zip-chat/demarrer", fichier);
-  return resultat as { job_id: string };
+export async function uploaderZipFichierChat(fichier: File) {
+  const resultat = await appelerApiFichier("/api/uploads/zip-fichier-chat", fichier);
+  return resultat as { url: string; nom: string; taille_octets: number; fichiers: number; resume: string };
 }
 
 /**

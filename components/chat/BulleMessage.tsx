@@ -414,10 +414,8 @@ const MARQUEURS_PIECE_JOINTE: { motif: RegExp; type: "image" | "document" | "vid
   { motif: /\[Audio joint : /, type: "audio" },
   { motif: /\[Vidéo jointe : /, type: "video" },
   { motif: /\[Document joint : /, type: "document" },
-  // Zip (26/09/2026) : contrairement aux autres, ce bloc ne porte QUE le
-  // nom (pas de contenu extrait injecté ici, voir core/zip_chat.py et
-  // core/main.py:chat() -- le sommaire part directement dans le message
-  // envoyé au modèle côté serveur, pas via ce bloc texte visible).
+  // Zip (30/11/2026) : même bloc que les documents (nom, « Contenu non lu » et lien réel),
+  // l'archive n'étant ni dézippée ni lue à l'envoi.
   { motif: /\[Archive jointe : /, type: "zip" },
 ];
 // Repère le début de CHAQUE bloc pièce jointe dans le texte (peu importe
@@ -432,7 +430,7 @@ function extraireUneBloc(bloc: string): { nom: string; type: "image" | "document
   // Nom du fichier : entre "jointe/joint : " et le premier "]" ou " -- ".
   // Cas particulier image : le marqueur ne contient que l'URL, pas de nom
   // -- on prend le dernier segment du chemin en repli.
-  const nomMatch = /(?:Audio joint|Vidéo jointe|Document joint) : ([^\]\n]+?)(?:\]| -- )/.exec(bloc);
+  const nomMatch = /(?:Audio joint|Vidéo jointe|Document joint|Archive jointe) : ([^\]\n]+?)(?:\]| -- )/.exec(bloc);
   let nom = nomMatch ? nomMatch[1].trim() : "fichier";
   if (type === "image") {
     const urlImage = /\[Image jointe : (.+?)\]/.exec(bloc)?.[1] ?? "";

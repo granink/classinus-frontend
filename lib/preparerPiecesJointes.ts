@@ -4,7 +4,7 @@
 // ajoutés au message ([Image jointe : ...], [Document joint : ...], etc.).
 // Le contenu des commentaires est inchangé, seule la place du code a bougé.
 
-import { uploaderImageChat, uploaderDocumentChat, uploaderFichierChat, uploaderMediaChat } from "@/lib/api";
+import { uploaderImageChat, uploaderDocumentChat, uploaderFichierChat, uploaderMediaChat, uploaderZipFichierChat } from "@/lib/api";
 import { ErreurApi } from "@/lib/erreurs";
 
 export type TypeFichierJoint = "image" | "document" | "video" | "audio" | "zip";
@@ -48,17 +48,13 @@ export function traiterFichiersJoints(fichiers: File[]): Promise<PromiseSettledR
         return { texteBloc: `\n\n[${marqueur} : ${fichier.name}]\nContenu non lu (${resume}).\n[Lien réel du fichier : ${url}]` };
       }
       if (type === "zip") {
-        // Rien à uploader ici : le dézipage a déjà démarré dès la
-        // sélection (voir BarreDeSaisie.tsx:ajouterFichiers), et le
-        // job_id correspondant part directement dans zipsEnAttente
-        // (voir plus bas, payload /api/chat) -- core/main.py:chat()
-        // termine lui-même le travail restant et injecte le sommaire
-        // côté serveur (voir core/zip_chat.py). Seul un repère textuel
-        // léger est ajouté ici, pour que le chip pièce jointe survive
-        // au rechargement de la page (voir BulleMessage.tsx,
-        // MARQUEURS_PIECE_JOINTE) -- volontairement AUCUN contenu de
-        // fichier n'est injecté dans le message visible.
-        return { texteBloc: `\n\n[Archive jointe : ${fichier.name}]` };
+        // Une archive n'est ni dézippée ni lue à l'envoi (30/11/2026, demande Bourama) :
+        // comme un document, seules ses informations et son lien réel partent dans le
+        // message, et le modèle l'ouvre avec lire_zip_conversation. Le serveur reconnaît
+        // « [Archive jointe : ... ]\nContenu non lu » pour brancher l'outil
+        // (core/lecture_zip_conversation.py). Le chip lit le nom et le lien (BulleMessage.tsx).
+        const { url, resume } = await uploaderZipFichierChat(fichier);
+        return { texteBloc: `\n\n[Archive jointe : ${fichier.name}]\nContenu non lu (${resume}).\n[Lien réel du fichier : ${url}]` };
       }
       // Document (27/10/2026, demande Bourama) : comme une vidéo ou un audio, il n'est plus
       // lu à l'envoi. Seules ses informations et son lien réel partent dans le message, et

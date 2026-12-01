@@ -2003,7 +2003,6 @@ const EN: Record<string, string> = {
   "Insérer": "Insert",
   "Aucune formule détectée dans cette image.": "No formula was detected in this image.",
   "Échec de l'extraction, réessaie.": "Extraction failed. Try again.",
-  "Démarrage dézipage échoué :": "Failed to start ZIP extraction:",
   "Création...": "Creating...",
   "Créer la page": "Create the page",
   "Formule collée": "Pasted formula",
