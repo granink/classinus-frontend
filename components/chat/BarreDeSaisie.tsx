@@ -2,7 +2,7 @@
 
 import { useContext, useEffect, useRef, useState } from "react";
 import { Pin, Mic, Square, AudioLines, ArrowUp, X, MapPin, FileText, ArrowUpRight, Minimize2, Search, Code, PenLine, Wrench, FileSearch, Globe, Map, FileType, FileSpreadsheet, Presentation, FolderSearch, Package, Archive, Download, Image as IconImage, Bell, FolderTree, FileCode, Edit3, Sigma, Check, LayoutGrid, SlidersHorizontal, UserX, Radio } from "lucide-react";
-import { transcrireAudioChat, statutConnexion, demarrerConnexion, deconnecterPlateformeMcp, depotsGithub, pagesNotion, lignesBaseNotion, creerPageNotion, extraireFormuleImage, lireOutilsChatAgent, demarrerZipChat } from "@/lib/api";
+import { transcrireAudioChat, statutConnexion, demarrerConnexion, deconnecterPlateformeMcp, depotsGithub, pagesNotion, lignesBaseNotion, creerPageNotion, extraireFormuleImage, lireOutilsChatAgent } from "@/lib/api";
 import { APPLIS_DISPONIBLES, SERVICES_MCP_OAUTH, useOutilsRegistre } from "@/lib/outils";
 import { LecteurMedia } from "./LecteurMedia";
 import { CanvasDessin } from "./CanvasDessin";
@@ -154,11 +154,6 @@ export function BarreDeSaisie({
     textesColles: string[],
     rechercheForcee: boolean,
     sansEnseignant: boolean,
-    // Zip(s) en cours/terminé(s) de dézipage (26/09/2026) : job_id(s)
-    // déjà démarrés dès la sélection (voir ajouterFichiers), à transmettre
-    // tels quels à /api/chat (zips_en_attente) -- voir
-    // ChatIA.tsx:envoyerMessage et core/main.py:chat().
-    zipsEnAttente: string[],
     automatique?: boolean,
     contexteVideo?: ContexteVideoMontage
   ) => void;
@@ -236,7 +231,7 @@ export function BarreDeSaisie({
   // par message). Chaque entrée garde son propre aperçu (image only, même
   // logique qu'avant) et un id stable pour la clé React / le retrait
   // individuel.
-  const [fichiers, setFichiers] = useState<{ id: string; fichier: File; apercu: string | null; urlMedia?: string; zipJobId?: string }[]>([]);
+  const [fichiers, setFichiers] = useState<{ id: string; fichier: File; apercu: string | null; urlMedia?: string }[]>([]);
   const [imageAgrandieId, setImageAgrandieId] = useState<string | null>(null);
   const [mediaOuvertId, setMediaOuvertId] = useState<string | null>(null);
   const [videoPourEdition, setVideoPourEdition] = useState<{ id: string; fichier: File; urlMedia?: string } | null>(null);
@@ -609,36 +604,6 @@ export function BarreDeSaisie({
         urlMedia: f.type.startsWith("video/") || f.type.startsWith("audio/") ? URL.createObjectURL(f) : undefined,
       })),
     ]);
-
-    // Zip (26/09/2026, chantier "zip en conversation", demande Bourama :
-    // "le dézipage commence à l'upload, au fond") -- démarré ICI, tout de
-    // suite, sans attendre l'envoi du message. Volontairement AUCUN
-    // indicateur visuel pendant cette attente (la vignette reste un
-    // fichier joint tout à fait normal) : si le dézipage n'est pas fini
-    // au moment d'envoyer, c'est core/main.py:chat() qui affichera une
-    // ligne de statut (voir ChatIA.tsx), jamais avant. Un id est attribué
-    // à chaque fichier AVANT cette boucle (ci-dessus) -- on ne peut donc
-    // relier la réponse à la bonne entrée qu'en comparant l'objet File
-    // lui-même (référence stable, jamais cloné entre les deux boucles).
-    for (const f of nouveaux) {
-      const estZip = f.type === "application/zip" || f.type === "application/x-zip-compressed" || f.name.toLowerCase().endsWith(".zip");
-      if (!estZip) continue;
-      demarrerZipChat(f)
-        .then(({ job_id }) => {
-          setFichiers((prec) => prec.map((entree) => (entree.fichier === f ? { ...entree, zipJobId: job_id } : entree)));
-        })
-        .catch((e) => {
-          // Bug corrigé 27/09/2026 : un échec ici passait inaperçu (le
-          // fichier restait joint sans job_id, le message partait quand
-          // même, le LLM ne recevait donc STRICTEMENT rien sur cette
-          // archive et l'étudiant ne comprenait pas pourquoi). Retiré de
-          // la liste + message clair, plutôt que de laisser envoyer une
-          // pièce jointe qui ne sera jamais lue.
-          console.error("Démarrage dézipage échoué :", e);
-          setFichiers((prec) => prec.filter((entree) => entree.fichier !== f));
-          alert(messageErreur(e));
-        });
-    }
   }
 
   function retirerFichier(id: string) {
@@ -1417,12 +1382,7 @@ export function BarreDeSaisie({
       localisation,
       textesColles.map((t) => t.contenu),
       rechercheForcee,
-      sansEnseignant,
-      // Zip(s) dont le dézipage a démarré dès la sélection (voir
-      // ajouterFichiers) -- transmis tels quels, terminés ou pas :
-      // core/main.py:chat() termine lui-même le travail restant si
-      // besoin (voir zipsEnAttente dans le type onEnvoyer ci-dessus).
-      fichiers.filter((f) => f.zipJobId).map((f) => f.zipJobId as string)
+      sansEnseignant
     );
     setTexte("");
     viderFichiers();
@@ -2451,7 +2411,7 @@ export function BarreDeSaisie({
             // Le fichier est déjà déposé dans l'espace vidéo dédié : on
             // transmet le contexte uniquement, sans repasser par le pipeline
             // transcription + frames de /api/uploads/video-chat.
-            onEnvoyer(demande, longueur, [], null, [], false, sansEnseignant, [], false, contexteVideo);
+            onEnvoyer(demande, longueur, [], null, [], false, sansEnseignant, false, contexteVideo);
             videoEnvoyeeRef.current = videoPourEdition.id;
             // On ne vide que ce qui vient réellement de partir avec la demande :
             // le texte et l'option sans enseignant. Les textes collés, la

@@ -4,8 +4,8 @@
 // pièces jointes en attente d'envoi dans la zone d'écriture du canal, avec leur
 // aperçu : mêmes règles que la barre de saisie du chat (vignette locale pour les
 // images, vidéos et audios, icône et nom pour le reste), libérées au retrait et à
-// l'envoi. Les archives zip ne sont pas prises en charge ici : leur dézipage démarre
-// côté chat dès la sélection et part dans un champ de requête que le canal n'a pas.
+// l'envoi. Les archives zip sont acceptées comme les documents : elles partent avec
+// leur lien réel et le modèle les ouvre à la demande.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { GenrePiece, PieceApercu } from "@/components/chat/LigneApercuPieces";
@@ -30,13 +30,11 @@ export function useFichiersJointsCanal() {
   dernierEtatRef.current = fichiers;
   useEffect(() => () => dernierEtatRef.current.forEach(libererApercus), []);
 
-  // Retourne le nombre d'archives refusées, pour que l'appelant puisse l'expliquer.
-  const ajouter = useCallback((nouveaux: File[]): number => {
-    const acceptes = nouveaux.filter((f) => typeDeFichier(f) !== "zip");
-    if (acceptes.length) {
+  const ajouter = useCallback((nouveaux: File[]) => {
+    if (nouveaux.length) {
       setFichiers((prec) => [
         ...prec,
-        ...acceptes.map((f) => ({
+        ...nouveaux.map((f) => ({
           id: crypto.randomUUID(),
           fichier: f,
           apercu: f.type.startsWith("image/") ? URL.createObjectURL(f) : null,
@@ -44,7 +42,6 @@ export function useFichiersJointsCanal() {
         })),
       ]);
     }
-    return nouveaux.length - acceptes.length;
   }, []);
 
   const retirer = useCallback((id: string) => {
