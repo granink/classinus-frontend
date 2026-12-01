@@ -2463,7 +2463,7 @@ export function ChatIA({
                   ? () => regenererDepuis(index)
                   : messages[index + 1]?.role === "assistant"
                     ? () => regenererDepuis(index + 1)
-                    : () => envoyerMessage(message.content, "moyenne", [], null, [], false, false, [], false, undefined, message)
+                    : () => envoyerMessage(message.content, "moyenne", [], null, [], false, false, false, undefined, message)
               }
               onEditer={message.role === "user" ? (texte) => editerMessage(index, texte) : undefined}
               onLike={
