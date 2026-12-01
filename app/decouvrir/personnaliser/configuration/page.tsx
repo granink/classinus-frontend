@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import { MiseEnPageDecouvrirPersonnaliser } from "@/components/EnTeteDecouvrirPersonnaliser";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = metadonneesDecouvrir({
   title: "Configuration Classinus : créer des règles, procédures et styles",
   description: "Personnalise les réponses de Classinus avec des procédures, des règles, des comportements et des styles, puis active ou partage les éléments utiles.",
-};
+});
 
 export default function PageDecouvrirPersonnaliserConfiguration() {
   return (

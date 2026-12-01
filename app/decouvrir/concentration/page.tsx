@@ -1,16 +1,17 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ROUTES_DECOUVRIR } from "@/lib/routesDecouvrir";
 import { SOUS_PAGES_DECOUVRIR_CONCENTRATION } from "@/lib/sectionsDecouvrir";
 import { QUESTIONS_DECOUVRIR_CONCENTRATION } from "@/lib/questionsDecouvrir";
 import { AccordeonQuestionsDecouvrir } from "@/components/AccordeonQuestionsDecouvrir";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = metadonneesDecouvrir({
   title: "Concentration Classinus : sessions de travail et temps d'écran",
   description:
     "Découvre les outils de concentration de Classinus : activation de Ne pas déranger pendant une session et suivi du temps passé sur les applications Android.",
-};
+});
 
 export default function PageDecouvrirConcentration() {
   return (

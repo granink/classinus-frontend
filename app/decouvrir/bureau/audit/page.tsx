@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import { MiseEnPageDecouvrirBureau } from "@/components/EnTeteDecouvrirBureau";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = metadonneesDecouvrir({
   title: "Audit hebdomadaire Classinus : suivre les signalements et l'activité",
   description: "Consulte le récapitulatif hebdomadaire des signalements, repère ceux qui attendent une correction et ouvre les statistiques d'un code. Réservé aux enseignants.",
-};
+});
 
 export default function PageDecouvrirBureauAudit() {
   return (

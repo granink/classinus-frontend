@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import { MiseEnPageDecouvrirBureau } from "@/components/EnTeteDecouvrirBureau";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = metadonneesDecouvrir({
   title: "Signalements Classinus : examiner les retours sur les réponses",
   description: "Les enseignants peuvent ouvrir un signalement, examiner le problème avec Classinus et décider des suites à donner. Rien n'est corrigé automatiquement.",
-};
+});
 
 export default function PageDecouvrirBureauSignalements() {
   return (

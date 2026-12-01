@@ -1,16 +1,17 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ROUTES_DECOUVRIR } from "@/lib/routesDecouvrir";
 import { SOUS_PAGES_DECOUVRIR_PERSONNALISER } from "@/lib/sectionsDecouvrir";
 import { QUESTIONS_DECOUVRIR_PERSONNALISER } from "@/lib/questionsDecouvrir";
 import { AccordeonQuestionsDecouvrir } from "@/components/AccordeonQuestionsDecouvrir";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = metadonneesDecouvrir({
   title: "Personnaliser Classinus : skills, mémoire et consignes",
   description:
     "Adapte Classinus à ta façon de travailler grâce aux skills personnelles, aux skills partagées par la communauté et à une mémoire que tu peux consulter et gérer.",
-};
+});
 
 export default function PageDecouvrirPersonnaliser() {
   return (

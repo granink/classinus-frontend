@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import { MiseEnPageDecouvrirBibliotheque } from "@/components/EnTeteDecouvrirBibliotheque";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = metadonneesDecouvrir({
   title: "Dossiers du téléphone : donne tes fichiers mobiles à Classinus",
   description: "Dans l'application mobile, désigne des dossiers de ton téléphone pour que Classinus puisse parcourir et organiser les fichiers concernés selon les autorisations accordées.",
-};
+});
 
 export default function PageDecouvrirBibliothequeTelephone() {
   return (

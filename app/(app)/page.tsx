@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import { ChatSection } from "@/components/chat/ChatSection";
 import { ROUTES_DECOUVRIR } from "@/lib/routesDecouvrir";
+import { RESUME_CLASSINUS } from "@/lib/usagesDecouvrir";
+
+// Titre propre à l'accueil : le layout racine ne donne que "Classinus", repris par toutes les pages sans titre.
+// La description, l'aperçu de lien (og:title) et le nom de marque restent ceux du layout racine.
+export const metadata: Metadata = { title: RESUME_CLASSINUS.titreAccueil };
 
 // 30/09/2026, demande Bourama : le chat prend la place de l'ancien
 // écran d'accueil sur l'adresse de départ de l'app ("/"). On arrive donc

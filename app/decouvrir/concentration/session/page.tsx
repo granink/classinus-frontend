@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import { MiseEnPageDecouvrirConcentration } from "@/components/EnTeteDecouvrirConcentration";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = metadonneesDecouvrir({
   title: "Contrôle de session Classinus : limiter les notifications",
   description: "Choisis une durée de travail pour activer Ne pas déranger et limiter les sonneries et notifications. Une autorisation système est nécessaire.",
-};
+});
 
 export default function PageDecouvrirConcentrationSession() {
   return (

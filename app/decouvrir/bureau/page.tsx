@@ -1,16 +1,17 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ROUTES_DECOUVRIR } from "@/lib/routesDecouvrir";
 import { SOUS_PAGES_DECOUVRIR_BUREAU } from "@/lib/sectionsDecouvrir";
 import { QUESTIONS_DECOUVRIR_BUREAU } from "@/lib/questionsDecouvrir";
 import { AccordeonQuestionsDecouvrir } from "@/components/AccordeonQuestionsDecouvrir";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = metadonneesDecouvrir({
   title: "Bureau Classinus : codes de partage, programme et signalements",
   description:
     "Explore les outils du Bureau Classinus : partage par codes, programme pédagogique, signalements, audit hebdomadaire, éditeur de code et configuration de l'assistant.",
-};
+});
 
 export default function PageDecouvrirBureau() {
   return (

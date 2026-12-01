@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import { MiseEnPageDecouvrirPersonnaliser } from "@/components/EnTeteDecouvrirPersonnaliser";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = metadonneesDecouvrir({
   title: "Mémoire Classinus : consulter et gérer les informations retenues",
   description:
     "Consulte les informations que Classinus retient au fil des conversations, rangées en fichiers par rubrique, puis modifie ou supprime celles que tu ne souhaites plus conserver selon les options disponibles.",
-};
+});
 
 export default function PageDecouvrirPersonnaliserMemoire() {
   return (

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import { ChevronLeft } from "lucide-react";
 import { DonneesStructurees } from "@/components/DonneesStructurees";
 import { ListeQuestionsReponses, donneesFaq } from "@/components/PageUsageDecouvrir";
@@ -10,11 +11,11 @@ import { QUESTIONS_PRODUITS } from "@/lib/questionsDecouvrir";
 
 // 28/11/2026, demande de Bourama : page de présentation de la section Produits (publier un site, une appli
 // ou une plateforme). Même structure que les autres pages /decouvrir, questions et réponses lisibles par les IA.
-export const metadata: Metadata = {
+export const metadata: Metadata = metadonneesDecouvrir({
   title: "Publier ton site, ton appli ou ta plateforme sur Classinus",
   description:
     "Présente ton produit à la communauté : une page publique avec images, description et lien, indexée par les moteurs de recherche. Gratuit, publié tout de suite.",
-};
+});
 
 export default function PageDecouvrirProduits() {
   return (

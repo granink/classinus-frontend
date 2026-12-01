@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import {
   ArrowRight,
   Bell,
@@ -26,10 +27,10 @@ import { ListeQuestionsReponses, donneesFaq } from "@/components/PageUsageDecouv
 import { ROUTES_DECOUVRIR } from "@/lib/routesDecouvrir";
 import { QUESTIONS_GENERALES_CLASSINUS, RESUME_CLASSINUS, USAGES_DECOUVRIR } from "@/lib/usagesDecouvrir";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = metadonneesDecouvrir({
   title: "Classinus : modèles d'IA, connecteurs, création et développement",
   description: RESUME_CLASSINUS.description,
-};
+});
 
 const ICONES_USAGE: Record<(typeof USAGES_DECOUVRIR)[number]["slug"], LucideIcon> = {
   agents: Bot,

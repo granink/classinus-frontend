@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import { MiseEnPageDecouvrirConcentration } from "@/components/EnTeteDecouvrirConcentration";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = metadonneesDecouvrir({
   title: "Temps d'écran Classinus : consulter l'utilisation des applications",
   description: "Sur Android, consulte le temps passé dans chaque application aujourd'hui et l'historique des sept derniers jours.",
-};
+});
 
 export default function PageDecouvrirConcentrationTempsEcran() {
   return (

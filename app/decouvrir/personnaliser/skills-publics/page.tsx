@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import { MiseEnPageDecouvrirPersonnaliser } from "@/components/EnTeteDecouvrirPersonnaliser";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = metadonneesDecouvrir({
   title: "Skills publics Classinus : réutiliser les consignes partagées",
   description: "Explore les skills partagés par la communauté, lis tous leurs fichiers et ajoute une copie à tes skills personnels.",
-};
+});
 
 export default function PageDecouvrirPersonnaliserSkillsPublics() {
   return (

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import { MiseEnPageDecouvrirBureau } from "@/components/EnTeteDecouvrirBureau";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = metadonneesDecouvrir({
   title: "Entrer un code Classinus : récupérer un partage",
   description: "Saisis un code reçu pour récupérer les éléments que son auteur a choisi de partager : consignes, contenu de bibliothèque ou texte.",
-};
+});
 
 export default function PageDecouvrirBureauEntrerCode() {
   return (

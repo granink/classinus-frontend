@@ -1,16 +1,17 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import { ChevronLeft, ExternalLink } from "lucide-react";
 import { DonneesStructurees } from "@/components/DonneesStructurees";
 import { ListeQuestionsReponses, donneesFaq } from "@/components/PageUsageDecouvrir";
 import { ROUTES_DECOUVRIR } from "@/lib/routesDecouvrir";
 import type { QuestionReponse } from "@/lib/usagesDecouvrir";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = metadonneesDecouvrir({
   title: "Classinus intégré à Thonny : installation et aide au code Python",
   description:
     "Installe le plugin Thonny-Classinus : un panneau Classinus directement dans Thonny pour analyser et corriger du code Python, expliquer les erreurs et choisir un modèle d’IA.",
-};
+});
 
 const QUESTIONS_THONNY: QuestionReponse[] = [
   {

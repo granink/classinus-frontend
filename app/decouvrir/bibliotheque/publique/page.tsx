@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import { MiseEnPageDecouvrirBibliotheque } from "@/components/EnTeteDecouvrirBibliotheque";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = metadonneesDecouvrir({
   title: "Bibliothèque publique Classinus : ressources partagées",
   description: "Explore le catalogue de ressources partagées par la communauté, consulte les informations des documents, note les ressources et découvre les profils des contributeurs.",
-};
+});
 
 export default function PageDecouvrirBibliothequePublique() {
   return (

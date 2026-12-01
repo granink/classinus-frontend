@@ -1,16 +1,17 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import { ChevronRight } from "lucide-react";
 import { SECTIONS_DECOUVRIR, type CarteDecouvrir } from "@/lib/sectionsDecouvrir";
 import { QUESTIONS_DECOUVRIR_GENERAL } from "@/lib/questionsDecouvrir";
 import { AccordeonQuestionsDecouvrir } from "@/components/AccordeonQuestionsDecouvrir";
 import { ROUTES_DECOUVRIR } from "@/lib/routesDecouvrir";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = metadonneesDecouvrir({
   title: "Découvrir Classinus : modèles d'IA, agents et applications connectées",
   description:
     "Découvre la plateforme qui donne accès aux grands modèles d'IA en Afrique : agents personnalisables, connecteurs MCP, recherche, création de documents et exécution de code.",
-};
+});
 
 const SECTIONS_PRINCIPALES = SECTIONS_DECOUVRIR.filter((section) => !section.facultatif);
 const SECTIONS_FACULTATIVES = SECTIONS_DECOUVRIR.filter((section) => section.facultatif);

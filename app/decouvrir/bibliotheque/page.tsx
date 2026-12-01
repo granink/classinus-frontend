@@ -1,15 +1,16 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ROUTES_DECOUVRIR } from "@/lib/routesDecouvrir";
 import { SOUS_PAGES_DECOUVRIR_BIBLIOTHEQUE } from "@/lib/sectionsDecouvrir";
 import { QUESTIONS_DECOUVRIR_BIBLIOTHEQUE } from "@/lib/questionsDecouvrir";
 import { AccordeonQuestionsDecouvrir } from "@/components/AccordeonQuestionsDecouvrir";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = metadonneesDecouvrir({
   title: "Bibliothèque Classinus : retrouver, analyser et partager des documents",
   description: "Importe et organise tes fichiers, retrouve des ressources partagées et utilise tes documents avec les modèles d'IA de Classinus.",
-};
+});
 
 export default function PageDecouvrirBibliotheque() {
   return (

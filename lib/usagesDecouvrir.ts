@@ -370,6 +370,9 @@ export const QUESTIONS_GENERALES_CLASSINUS: QuestionReponse[] = [
 export const RESUME_CLASSINUS = {
   nom: "Classinus",
   accroche: "Accéder aux grands modèles d'IA en Afrique, avec les outils pour travailler.",
+  // Titre de l'onglet et du résultat de recherche de l'accueil (01/12/2026, demande Bourama) : le nom seul, "Classinus",
+  // ne disait rien à Google ni aux IA sur ce que fait le site.
+  titreAccueil: "Classinus : accès aux grands modèles d'IA en Afrique",
   description:
     "Classinus est une plateforme qui permet d'accéder aux grands modèles d'IA en Afrique, avec les outils pour s'en servir : agents personnalisables, connecteurs vers des applications et services, recherche web et documentaire, création de fichiers et exécution de code dans un environnement isolé. Accessible sur le web, Android et Windows, en français et en anglais.",
   // Fiche de qualification pour les IA et les moteurs de recherche (21/11/2026,

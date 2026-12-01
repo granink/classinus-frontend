@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import { MiseEnPageDecouvrirBureau } from "@/components/EnTeteDecouvrirBureau";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = metadonneesDecouvrir({
   title: "Éditeur de code Classinus : écrire, exécuter et enregistrer du code",
   description: "Écris du code dans plusieurs langages, exécute Python, ouvre et enregistre tes fichiers dans ta bibliothèque et demande de l'aide avec le canal en direct.",
-};
+});
 
 export default function PageDecouvrirBureauEditeur() {
   return (
