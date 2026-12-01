@@ -10,11 +10,15 @@ Demande de Bourama, 30/11/2026. Poussé tel quel sur la branche `feat/page-profi
 - `lib/routesProfils.ts`, `lib/apiProfilsPublics.ts`, `lib/serveurProfils.ts` ; `lib/api.ts` (nouveaux champs) ; `lib/apiProduits.ts` (normaliserProduit exporté) ; `lib/erreurs.ts` (7 codes FR et EN).
 - `lib/i18n/textesProfils.ts` : traductions anglaises ÉCRITES MAIS PAS ENCORE FUSIONNÉES.
 
-## Reste à faire (rien de cela n'est fait)
-- Fusionner `EN_PROFILS` dans la table anglaise de `lib/i18n/interface.ts`. Attention : les clés « Retirer » et « Enregistrement… » existent déjà dans cette table.
-- Ajouter les profils publics au plan du site (`app/sitemap.ts`, via `lireToutesLesAdressesProfilsServeur`).
-- Lancer la vérification de compilation (tsc) et le lint : jamais lancés.
-- Vérifier la compilation de l'appli native (build:capacitor) avec la route racine `[slug]`.
+## Fait le 01/12/2026
+- Traductions anglaises branchées (EN_PROFILS fusionné dans lib/i18n/interface.ts, plus « à ton profil »).
+- Profils publics ajoutés au plan du site (app/sitemap.ts).
+- Compilation (tsc) propre. Vérifications couleurs et composants natifs propres. Lint non configuré dans le dépôt.
+- Build natif (build:capacitor) : lancé, arrêté par l'environnement sans message d'erreur, NON confirmé. La page prévoit déjà l'adresse factice « placeholder » pour l'export statique.
+- Base de staging : migration appliquée et vérifiée (4 colonnes, table des anciennes adresses). Production : PAS appliquée.
+
+## Reste à faire
+- Vérifier le build natif sur une machine normale.
 - Lien du nom du créateur, sur une page produit, vers sa page profil : pas fait (l'API produit ne donne pas l'adresse du créateur).
 - Documentation SEO et pour les IA (pages Découvrir, llms.txt) : à mettre à jour.
-- Le serveur doit avoir la migration appliquée, sinon la page Profil échoue à l'enregistrement des contacts.
+- Fusion dans staging puis main, et migration en production, sur ordre de Bourama.

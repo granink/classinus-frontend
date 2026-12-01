@@ -14,6 +14,7 @@ export const EN_PROFILS: Record<string, string> = {
     "/your-name. The address follows your display name, and if you change it, the old address redirects to the new one.",
   "Se connecter avec GitHub": "Sign in with GitHub",
   "Connexion…": "Connecting…",
+  "à ton profil": "to your profile",
   "Retirer": "Remove",
   "Ton compte GitHub s'ajoute à ton profil et se connecte aussi comme application. Le retirer d'ici ne déconnecte pas l'application.":
     "Your GitHub account is added to your profile and also connected as an application. Removing it here does not disconnect the application.",
