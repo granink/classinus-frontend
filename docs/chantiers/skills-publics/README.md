@@ -26,4 +26,4 @@ Bourama's decision: a public skill is not a .md file.
 - **API:** `lireFichierSkillPublic`, and `nb_fichiers` on every public skill.
 - **Test:** `npm run test:arborescence-fichiers`.
 - **Fixed along the way:** the "Open in the Classinus app" banner was shifted to the right (its animation overrode the centering).
-- **To carry over:** the Community and Perso sections branch starts from `main` and changes the old `ComportementsPublics.tsx`. When combining the two, keep this version and carry over the server-side initial display and the new addresses.
+- **Merge with `main` (1 December 2026):** the server-side initial rendering and the new Community section addresses are carried over to this version. Prepared on the `skills-publics-vers-main` branch, to be merged into `main` only after the production database and backend are updated.
