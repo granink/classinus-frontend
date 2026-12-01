@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Link from "@tiptap/extension-link";
+import Image from "@tiptap/extension-image";
 import Table from "@tiptap/extension-table";
 import TableRow from "@tiptap/extension-table-row";
 import TableCell from "@tiptap/extension-table-cell";
@@ -22,14 +23,16 @@ const CLASSES_ZONE =
   "[&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-2 [&_hr]:my-4 [&_hr]:border-dj-bordure [&_strong]:font-semibold " +
   "[&_h1]:mt-3 [&_h1]:mb-1.5 [&_h1]:text-base [&_h1]:font-semibold [&_h2]:mt-3 [&_h2]:mb-1.5 [&_h2]:text-base [&_h2]:font-semibold [&_h3]:mt-2 [&_h3]:mb-1 [&_h3]:text-sm [&_h3]:font-semibold " +
   "[&_a]:underline [&_a]:underline-offset-2 [&_code]:rounded [&_code]:bg-dj-surface-haute [&_code]:px-1 [&_code]:font-mono [&_code]:text-[0.875em] " +
-  "[&_pre]:my-2 [&_pre]:overflow-x-auto [&_pre]:rounded-cgpt-bouton [&_pre]:bg-dj-surface-haute [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 " +
+  "[&_img]:my-3 [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-cgpt-bouton [&_pre]:my-2 [&_pre]:overflow-x-auto [&_pre]:rounded-cgpt-bouton [&_pre]:bg-dj-surface-haute [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 " +
   "[&_table]:my-2 [&_table]:border-collapse [&_td]:border [&_td]:border-dj-bordure [&_td]:px-2 [&_td]:py-1 [&_th]:border [&_th]:border-dj-bordure [&_th]:px-2 [&_th]:py-1 [&_th]:text-left [&_th]:font-semibold";
 
 function lireMarkdown(editor: Editor): string {
   return (editor.storage.markdown as { getMarkdown: () => string }).getMarkdown();
 }
 
-export function ChampVisuelDescription({ valeur, onChange }: { valeur: string; onChange: (markdown: string) => void }) {
+// 30/11/2026 : avec `boutonImage` (éditeur d'article), un bouton Image est ajouté à la barre et les images du texte sont
+// reconnues. Sans lui (description d'un produit), rien ne change.
+export function ChampVisuelDescription({ valeur, onChange, boutonImage }: { valeur: string; onChange: (markdown: string) => void; boutonImage?: (inserer: (url: string, alt: string) => void) => ReactNode }) {
   const [lienOuvert, setLienOuvert] = useState(false);
 
   const editor = useEditor({
@@ -41,6 +44,7 @@ export function ChampVisuelDescription({ valeur, onChange }: { valeur: string; o
       TableRow,
       TableHeader,
       TableCell,
+      ...(boutonImage ? [Image.configure({ inline: false, allowBase64: false })] : []),
       Markdown.configure({ html: false, tightLists: true, bulletListMarker: "-", linkify: true, breaks: false, transformPastedText: true, transformCopiedText: false }),
     ],
     content: valeur,
@@ -125,7 +129,11 @@ export function ChampVisuelDescription({ valeur, onChange }: { valeur: string; o
 
   return (
     <div>
-      <BarreOutilsDescription onAction={agir} estActif={estActif} />
+      <BarreOutilsDescription
+        onAction={agir}
+        estActif={estActif}
+        extra={boutonImage?.((url, alt) => editor.chain().focus().setImage({ src: url, alt }).run())}
+      />
       {lienOuvert ? (
         <ChampLienDescription
           valeurInitiale={lienActuel}

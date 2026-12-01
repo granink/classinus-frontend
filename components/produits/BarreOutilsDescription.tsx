@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Bold, Code, Heading2, Italic, Link2, List, ListOrdered, Minus, Quote, type LucideIcon } from "lucide-react";
 import type { ActionMarkdown } from "@/lib/markdownProduit";
 
@@ -21,7 +22,8 @@ const BOUTONS: { id: BoutonBarre; Icone: LucideIcon; libelle: string }[] = [
   { id: "separateur", Icone: Minus, libelle: "Ligne de séparation" },
 ];
 
-export function BarreOutilsDescription({ onAction, estActif }: { onAction: (b: BoutonBarre) => void; estActif?: (b: BoutonBarre) => boolean }) {
+// 30/11/2026 : `extra` ajoute un bouton en fin de barre (le bouton Image de l'éditeur d'article).
+export function BarreOutilsDescription({ onAction, estActif, extra }: { onAction: (b: BoutonBarre) => void; estActif?: (b: BoutonBarre) => boolean; extra?: ReactNode }) {
   return (
     <div role="toolbar" aria-label="Mise en forme" className="flex items-center gap-0.5 overflow-x-auto px-1.5 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {BOUTONS.map(({ id, Icone, libelle }) => {
@@ -43,6 +45,7 @@ export function BarreOutilsDescription({ onAction, estActif }: { onAction: (b: B
           </button>
         );
       })}
+      {extra}
     </div>
   );
 }

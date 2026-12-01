@@ -13,11 +13,14 @@ import { CLASSE_BOUTON_PRIMAIRE } from "@/components/produits/champsProduit";
 // Accessible sans compte (comme SignalerContenuModal) ; un administrateur traite ensuite le signalement.
 // 29/11/2026 : la même fenêtre sert à signaler un commentaire du produit (prop `commentaire`) : le signalement part
 // alors avec le type "commentaire_produit" et l'identifiant du commentaire, et la fenêtre en cite un extrait.
-export function SignalerProduitModal({ produitId, nomProduit, adressePage, commentaire, onFermer }: {
+// 30/11/2026 : elle sert aussi à signaler un article (prop `article`) : le signalement part avec le type "article_public"
+// et l'identifiant de l'article, `nomProduit` porte alors le titre de l'article.
+export function SignalerProduitModal({ produitId, nomProduit, adressePage, commentaire, article, onFermer }: {
   produitId: string;
   nomProduit: string;
   adressePage: string;
   commentaire?: { id: string; extrait: string };
+  article?: { id: string };
   onFermer: () => void;
 }) {
   const [motif, setMotif] = useState("");
@@ -37,8 +40,8 @@ export function SignalerProduitModal({ produitId, nomProduit, adressePage, comme
     setErreur(null);
     try {
       await creerSignalement({
-        type_signalement: commentaire ? "commentaire_produit" : "produit_public",
-        produit_public_id: produitId,
+        type_signalement: article ? "article_public" : commentaire ? "commentaire_produit" : "produit_public",
+        ...(article ? { article_public_id: article.id } : { produit_public_id: produitId }),
         ...(commentaire ? { commentaire_id: commentaire.id } : {}),
         lien_document: commentaire ? `${adressePage}#commentaire-${commentaire.id}` : adressePage,
         motif: motif.trim(),
@@ -73,7 +76,7 @@ export function SignalerProduitModal({ produitId, nomProduit, adressePage, comme
       >
         <div className="flex items-center justify-between">
           <h4 className="flex items-center gap-2 text-sm font-semibold text-dj-texte">
-            <Flag size={15} aria-hidden /> {commentaire ? "Signaler ce commentaire" : "Signaler ce produit"}
+            <Flag size={15} aria-hidden /> {commentaire ? "Signaler ce commentaire" : article ? "Signaler cet article" : "Signaler ce produit"}
           </h4>
           <button type="button" onClick={fermer} aria-label="Fermer" className="text-dj-texte-muet hover:text-dj-texte">
             <X size={16} aria-hidden />
@@ -93,7 +96,7 @@ export function SignalerProduitModal({ produitId, nomProduit, adressePage, comme
                 value={motif}
                 onChange={(e) => setMotif(e.target.value)}
                 rows={3}
-                placeholder={commentaire ? "Explique ce qui pose problème (insulte, spam, propos trompeurs...)" : "Explique ce qui pose problème (trompeur, dangereux, copie d'un autre produit...)"}
+                placeholder={commentaire ? "Explique ce qui pose problème (insulte, spam, propos trompeurs...)" : article ? "Explique ce qui pose problème (trompeur, dangereux, copie d'un autre texte...)" : "Explique ce qui pose problème (trompeur, dangereux, copie d'un autre produit...)"}
                 className={classeChamp}
               />
             </label>

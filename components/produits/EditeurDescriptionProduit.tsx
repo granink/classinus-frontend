@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/Skeleton";
 import { ChampMarkdownDescription } from "@/components/produits/ChampMarkdownDescription";
@@ -25,7 +25,8 @@ const ChampVisuelDescription = dynamic(() => import("@/components/produits/Champ
 
 type Mode = "visuel" | "markdown";
 
-export function EditeurDescriptionProduit({ valeur, onChange, maxLength }: { valeur: string; onChange: (markdown: string) => void; maxLength: number }) {
+// 30/11/2026 : le même éditeur sert aux articles. `boutonImage` ajoute le bouton Image aux deux onglets.
+export function EditeurDescriptionProduit({ valeur, onChange, maxLength, boutonImage }: { valeur: string; onChange: (markdown: string) => void; maxLength: number; boutonImage?: (inserer: (url: string, alt: string) => void) => ReactNode }) {
   const [mode, setMode] = useState<Mode>("visuel");
   const trop = valeur.length > maxLength;
 
@@ -50,9 +51,9 @@ export function EditeurDescriptionProduit({ valeur, onChange, maxLength }: { val
       <div className="overflow-hidden rounded-cgpt-bouton border border-dj-bordure bg-dj-surface transition-colors focus-within:border-dj-bordure-forte">
         <div key={mode} className="animate-dj-fade-in-rapide">
           {mode === "visuel" ? (
-            <ChampVisuelDescription valeur={valeur} onChange={onChange} />
+            <ChampVisuelDescription valeur={valeur} onChange={onChange} boutonImage={boutonImage} />
           ) : (
-            <ChampMarkdownDescription valeur={valeur} onChange={onChange} maxLength={maxLength} />
+            <ChampMarkdownDescription valeur={valeur} onChange={onChange} maxLength={maxLength} boutonImage={boutonImage} />
           )}
         </div>
       </div>

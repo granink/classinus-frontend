@@ -2704,13 +2704,15 @@ export async function retirerFichierDuDossier(dossierId: string, fichierId: stri
 // (guide Notion "Guide pour droit d'auteur").
 
 // "produit_public" ajouté le 28/11/2026 (section Produits). "commentaire_produit" le 29/11/2026 (signaler un commentaire).
-export type TypeSignalement = "bibliotheque_publique" | "produit_public" | "commentaire_produit";
+// "article_public" le 30/11/2026 (signaler un article publié à titre individuel ou au nom d'un produit).
+export type TypeSignalement = "bibliotheque_publique" | "produit_public" | "commentaire_produit" | "article_public";
 
 export type Signalement = {
   id: string;
   type_signalement: TypeSignalement;
   bibliotheque_publique_id: string | null;
   produit_public_id?: string | null;
+  article_public_id?: string | null;
   lien_document: string;
   motif: string;
   plaignant_nom: string;
@@ -2728,6 +2730,8 @@ export type NouveauSignalement = {
   type_signalement: TypeSignalement;
   bibliotheque_publique_id?: string;
   produit_public_id?: string;
+  /** Article signalé (type "article_public"). */
+  article_public_id?: string;
   /** Commentaire signalé (type "commentaire_produit"). */
   commentaire_id?: string;
   lien_document: string;

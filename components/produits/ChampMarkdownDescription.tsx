@@ -1,14 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { appliquerActionMarkdown, insererLienMarkdown, type SelectionTexte } from "@/lib/markdownProduit";
+import { insererImageMarkdown } from "@/lib/markdownArticle";
 import { BarreOutilsDescription, type BoutonBarre } from "@/components/produits/BarreOutilsDescription";
 import { ChampLienDescription } from "@/components/produits/ChampLienDescription";
 
 // Mode Markdown de la description d'un produit (30/11/2026, demande de Bourama) : le texte brut, à coller et à
 // modifier. Les mêmes boutons que le mode Visuel insèrent la syntaxe autour du texte sélectionné
 // (lib/markdownProduit.ts). La sélection est remise en place après chaque bouton.
-export function ChampMarkdownDescription({ valeur, onChange, maxLength }: { valeur: string; onChange: (markdown: string) => void; maxLength: number }) {
+// 30/11/2026 : avec `boutonImage` (éditeur d'article), un bouton Image est ajouté à la barre ; l'image est insérée sur
+// sa propre ligne, à la place de la sélection.
+export function ChampMarkdownDescription({ valeur, onChange, maxLength, boutonImage }: { valeur: string; onChange: (markdown: string) => void; maxLength: number; boutonImage?: (inserer: (url: string, alt: string) => void) => ReactNode }) {
   const zone = useRef<HTMLTextAreaElement>(null);
   const selectionSuivante = useRef<{ debut: number; fin: number } | null>(null);
   const selectionDuLien = useRef<{ debut: number; fin: number }>({ debut: 0, fin: 0 });
@@ -50,7 +53,11 @@ export function ChampMarkdownDescription({ valeur, onChange, maxLength }: { vale
 
   return (
     <div>
-      <BarreOutilsDescription onAction={agir} estActif={(b) => b === "lien" && lienOuvert} />
+      <BarreOutilsDescription
+        onAction={agir}
+        estActif={(b) => b === "lien" && lienOuvert}
+        extra={boutonImage?.((url, alt) => appliquer(insererImageMarkdown(selectionActuelle(), alt, url)))}
+      />
       {lienOuvert ? (
         <ChampLienDescription
           valeurInitiale=""

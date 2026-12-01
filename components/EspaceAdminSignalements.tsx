@@ -97,7 +97,7 @@ export function EspaceAdminSignalements() {
               <div className="flex items-center justify-between gap-2">
                 <p className="text-sm font-medium text-dj-texte">{s.lien_document}</p>
                 <span className="flex-shrink-0 rounded-full border border-dj-bordure px-2 py-0.5 text-[11px] text-dj-texte-muet">
-                  {s.type_signalement === "produit_public" ? "Produit" : "Bibliothèque publique"}
+                  {s.type_signalement === "produit_public" ? "Produit" : s.type_signalement === "article_public" ? "Article" : "Bibliothèque publique"}
                 </span>
               </div>
               <p className="text-sm text-dj-texte-muet">{s.motif}</p>
