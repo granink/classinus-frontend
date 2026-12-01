@@ -114,7 +114,7 @@ export function adresseImageAbsolue(url: string | null): string | null {
   return url.startsWith("/") && !url.startsWith("//") ? `${API_URL}${url}` : url;
 }
 
-function normaliserProduit(produit: ProduitPublic): ProduitPublic {
+export function normaliserProduit(produit: ProduitPublic): ProduitPublic {
   return {
     ...produit,
     // Un serveur qui n'envoie pas encore les compteurs ne doit jamais faire afficher "undefined" ou "NaN".
