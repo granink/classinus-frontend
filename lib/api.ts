@@ -2187,6 +2187,11 @@ export async function enregistrerMonProfil(payload: {
   modele_prefere?: string;
   // 22/10/2026, voir api/profiles.py:MettreAJourProfilPayload.
   langue_interface?: "fr" | "en";
+  // 30/11/2026, page profil publique : contacts facultatifs, chaîne vide = effacer.
+  // Le compte GitHub ne passe jamais ici (voir lib/apiProfilsPublics.ts).
+  lien_linkedin?: string;
+  whatsapp?: string;
+  email_contact?: string;
 }) {
   return appelerApi("/api/profiles/me", {
     method: "PATCH",

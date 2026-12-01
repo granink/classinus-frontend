@@ -6,6 +6,7 @@ import { appelerApiFichier, lireMonProfil, enregistrerMonProfil, obtenirMonStatu
 import { messageErreur, ErreurApi } from "@/lib/erreurs";
 import { Skeleton } from "./Skeleton";
 import { CTACompteRequis } from "./CTACompteRequis";
+import { PagePubliqueProfil } from "./profils/PagePubliqueProfil";
 
 // 19/09/2026, demande Bourama : ancien écran "profil" d'EspaceParametres.tsx
 // (vue interne), devenu sa propre page (/parametres/profil). Contenu et
@@ -15,6 +16,12 @@ type ProfilMoi = {
   nom_affiche: string;
   bio: string;
   avatar_url: string | null;
+  // 30/11/2026, page profil publique : adresse, GitHub (vient de la connexion) et contacts facultatifs.
+  slug?: string;
+  github_login?: string | null;
+  lien_linkedin?: string;
+  whatsapp?: string;
+  email_contact?: string;
 };
 
 export function ParametresProfil() {
@@ -30,6 +37,9 @@ export function ParametresProfil() {
   // étape 11 : bio/nom/photo visibles par un visiteur externe (voir
   // GET /api/profiles/{user_id}) seulement si ce réglage est actif.
   const [profilPublicActif, setProfilPublicActif] = useState(false);
+  // 30/11/2026 : l'adresse de la page suit le nom, elle est relue à chaque enregistrement.
+  const [slug, setSlug] = useState("");
+  const [githubLogin, setGithubLogin] = useState<string | null>(null);
   const [enregistrementProfilPublic, setEnregistrementProfilPublic] = useState(false);
   const [messageProfilPublic, setMessageProfilPublic] = useState<string | null>(null);
   // Partie 7 (06/09/2026, plan confiance pédagogique, Point 3) : null =
@@ -56,6 +66,8 @@ export function ParametresProfil() {
         setNomAffiche(p.nom_affiche || "");
         setBio(p.bio || "");
         setProfilPublicActif(!!p.profil_public);
+        setSlug(p.slug || "");
+        setGithubLogin(p.github_login ?? null);
       })
       .catch((e) => {
         if (e instanceof ErreurApi && e.statusCode === 401) {
@@ -78,7 +90,8 @@ export function ParametresProfil() {
     setErreurProfil(null);
     setMessageProfil(null);
     try {
-      await enregistrerMonProfil({ nom_affiche: nomAffiche.trim(), bio: bio.trim() });
+      const maj = (await enregistrerMonProfil({ nom_affiche: nomAffiche.trim(), bio: bio.trim() })) as { slug?: string };
+      if (maj?.slug) setSlug(maj.slug);
       setMessageProfil("Profil enregistré.");
     } catch (e) {
       setErreurProfil(messageErreur(e));
@@ -107,7 +120,8 @@ export function ParametresProfil() {
     setEnregistrementProfilPublic(true);
     setMessageProfilPublic(null);
     try {
-      await enregistrerMonProfil({ profil_public: nouvelleValeur });
+      const maj = (await enregistrerMonProfil({ profil_public: nouvelleValeur })) as { slug?: string };
+      if (maj?.slug) setSlug(maj.slug);
       setMessageProfilPublic(
         nouvelleValeur
           ? "Ton profil est désormais visible sur les éléments publics que tu ajoutes."
@@ -304,6 +318,18 @@ export function ParametresProfil() {
         {messageProfil && <span className="text-sm text-dj-texte-muet">{messageProfil}</span>}
       </div>
       {erreurProfil && <p className="text-sm text-[var(--dj-erreur)]">{erreurProfil}</p>}
+
+      <PagePubliqueProfil
+        slug={slug}
+        profilPublic={profilPublicActif}
+        contacts={{
+          lien_linkedin: profil?.lien_linkedin ?? "",
+          whatsapp: profil?.whatsapp ?? "",
+          email_contact: profil?.email_contact ?? "",
+        }}
+        githubLogin={githubLogin}
+        onGithub={setGithubLogin}
+      />
     </div>
   );
 }
