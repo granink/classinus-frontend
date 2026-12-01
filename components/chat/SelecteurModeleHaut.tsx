@@ -81,8 +81,8 @@ export function SelecteurModeleHaut({
   modeleSelectionne: string | null;
   onModeleChange: (modeleId: string) => void;
   // Chat collé à droite (28/11/2026, demande Bourama) : le bouton est dans l'en-tête, à côté du
-  // titre de la conversation et des boutons, toujours au centre, avec le nom du modèle en entier
-  // (jamais coupé). La liste s'ouvre sous l'en-tête, centrée (la colonne du chat coupe ce qui
+  // titre de la conversation et des boutons, toujours au centre. Son nom se coupe par des points de
+  // suspension quand la place manque (30/11/2026), sans jamais passer sous les boutons. La liste s'ouvre sous l'en-tête, centrée (la colonne du chat coupe ce qui
   // dépasse, voir CadreChatLateral.tsx). Aussi dans la fenêtre flottante (paramètres).
   dansEntete?: boolean;
 }) {
@@ -136,7 +136,7 @@ export function SelecteurModeleHaut({
   }
 
   return (
-    <div ref={racineRef} className={"pointer-events-auto" + (dansEntete ? "" : " relative")}>
+    <div ref={racineRef} className={"pointer-events-auto" + (dansEntete ? " min-w-0 max-w-full" : " relative")}>
       <button
         type="button"
         onClick={() => setOuvert((v) => !v)}
@@ -145,12 +145,12 @@ export function SelecteurModeleHaut({
         aria-controls={idListe}
         className={
           "flex items-center rounded-xl text-sm font-medium text-dj-texte transition-colors hover:bg-dj-surface-haute " +
-          (dansEntete ? "gap-1.5 whitespace-nowrap px-2 py-1" : "max-w-[70vw] gap-2 px-3 py-1.5")
+          (dansEntete ? "max-w-full gap-1.5 whitespace-nowrap px-2 py-1" : "max-w-[70vw] gap-2 px-3 py-1.5")
         }
       >
         <IconeFournisseur distributeur={modeleActif?.distributeur ?? null} />
         <span className="flex min-w-0 items-baseline gap-1.5">
-          <span className={dansEntete ? "whitespace-nowrap" : "truncate"}>{modeleActif?.label ?? ""}</span>
+          <span className="truncate whitespace-nowrap">{modeleActif?.label ?? ""}</span>
           {effortAffiche && (
             <motion.span
               key={effortAffiche}

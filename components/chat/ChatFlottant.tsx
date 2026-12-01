@@ -2,12 +2,12 @@
 
 import { useLocale } from "@/lib/i18n/useLocale";
 import { useContext, useEffect, useState } from "react";
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bird, X, Maximize2, ArrowLeftToLine, MessageSquarePlus, History } from "lucide-react";
+import { Bird } from "lucide-react";
 import { appelerApi, lireMonProfil, enregistrerMonProfil } from "@/lib/api";
 import { ChatIA } from "./ChatIA";
 import { MessageAffiche, SegmentMessage, construireMessagesDepuisHistorique, LigneHistorique } from "./BulleMessage";
+import { EnteteChatFlottant } from "@/components/chat/EnteteChatFlottant";
 import { CompteRequisModal } from "@/components/CompteRequisModal";
 import { Logo } from "@/components/Logo";
 import { useHauteurVisuelle } from "@/lib/useHauteurVisuelle";
@@ -41,8 +41,8 @@ import { useChatLateral } from "@/lib/useChatLateral";
 // l'ancien troisième état "plein_ecran" (overlay fixed inset-0 par-dessus
 // l'app) est retiré -- plus aucun déclencheur ne le pose (bulle, barres
 // d'onglets, palette de commandes, préremplissage automatique naviguent
-// tous vers la vraie route /chat désormais -- pour le bouton Maximize2
-// du mini, via un vrai <Link href={ROUTES_APP.chat}> plus bas, voir
+// tous vers la vraie route /chat désormais -- pour le bouton plein écran
+// du mini, via un vrai <Link href={ROUTES_APP.chat}> (EnteteChatFlottant.tsx), voir
 // fermerMiniAvantNavigation ; pour le reste, voir
 // lib/contexteChat.tsx::useOuvrirChatAvecTexte). Le mode
 // plein écran vit maintenant uniquement dans ChatSection.tsx (/chat).
@@ -418,7 +418,7 @@ export function ChatFlottant({
   if (docke) marquerMiniSansHistorique?.();
 
   // Étape 4 (07/09/2026, chantier "chat plein écran = vraie section") :
-  // agrandir le popup mini (bouton Maximize2 plus bas) navigue vers la
+  // agrandir le popup mini (bouton plein écran de EnteteChatFlottant.tsx) navigue vers la
   // vraie route /chat (app/(app)/chat/page.tsx, étape 2) au lieu de
   // passer etat sur "plein_ecran".
   // Correctif (07/09/2026, demande Bourama : "mets le lien directement
@@ -426,7 +426,7 @@ export function ChatFlottant({
   // lien, pas de preview d'URL au survol contrairement aux autres
   // boutons de section de l'app, potentiel de bug pour rien) : la
   // navigation elle-même passe désormais par un vrai <Link href={ROUTES_APP.chat}>
-  // (voir plus bas) -- cette fonction ne gère plus QUE l'effet de bord
+  // (voir EnteteChatFlottant.tsx) -- cette fonction ne gère plus QUE l'effet de bord
   // (fermer le mini avec le même fondu que fermerChatEtNaviguer, et
   // marquerMiniSansHistorique pour que le démontage du calque "mini" ne
   // consomme pas une entrée d'historique et n'annule pas la navigation
@@ -586,133 +586,35 @@ export function ChatFlottant({
             : " animate-cgpt-entree-modal transition-all duration-200 ease-cgpt-doux")
       }
     >
-      {/* En-tête compact du popup mini : nouvelle conversation +
-          historique en dropdown, faute de place pour un vrai rail
-          (l'équivalent en plein écran vit dans AppSidebar, rendue par
-          ChatSection.tsx sur la route /chat depuis l'étape 5). Sert
-          aussi de poignée de glissement sur desktop (07/09/2026, même
-          principe que l'en-tête des fenêtres de section, voir
-          FenetresSections.tsx) -- touch-action:none nécessaire même si
-          ce popup n'existe qu'en pratique sur desktop, par cohérence
-          avec ce même correctif ailleurs (évite qu'un trackpad/écran
-          tactile capte le geste comme un scroll avant que le glissement
-          démarre). */}
-      <div
-        onPointerDown={estDesktop && !docke ? demarrerGlissementPopup : undefined}
-        style={estDesktop && !docke ? { touchAction: "none" } : undefined}
-        // Étape 5 (07/09/2026) : cet en-tête ne gère plus que le mode
-        // mini (popup, desktop uniquement, voir le early return "fermee"
-        // plus haut et BarreOngletsNative.tsx/BarreOngletsWeb.tsx qui
-        // naviguent vers /chat pour mobile) -- toujours visible, plus de
-        // ternaire hidden md:flex qui ne servait qu'à le masquer en mode
-        // plein écran mobile, cas qui n'existe plus ici.
-        className={
-          // Collé à droite (28/11/2026, demande Bourama) : même hauteur et même
-          // trait du bas que l'en-tête des pages (EnTeteApp.tsx), pour que les
-          // deux lignes se prolongent, et ni logo ni nom : la colonne est déjà
-          // le chat. La zone de sécurité du haut est reprise à l'identique.
-          (docke
-            ? "relative flex h-[calc(2.5rem_+_var(--safe-top,0px))] flex-shrink-0 items-center gap-2 border-b border-dj-bordure px-3 pt-[var(--safe-top,0px)]"
-            : "relative flex flex-shrink-0 items-center gap-2 border-b border-dj-bordure px-3 pb-2.5 pt-2.5") +
-          (estDesktop && !docke ? " cursor-grab select-none active:cursor-grabbing" : "")
+      {/* En-tête du chat, le même collé à droite et en fenêtre flottante (voir
+          EnteteChatFlottant.tsx). Sert aussi de poignée de glissement de la
+          fenêtre flottante sur ordinateur (touch-action:none, pour qu'un
+          trackpad ou un écran tactile ne capte pas le geste comme un défilement
+          avant que le glissement démarre). */}
+      <EnteteChatFlottant
+        docke={docke}
+        glissable={estDesktop && !docke}
+        surGlissement={demarrerGlissementPopup}
+        titre={titreConversation}
+        nombreMessages={nbMessages}
+        historiqueDisponible={historique.length > 0}
+        historiqueOuvert={historiqueOuvert}
+        setHistoriqueOuvert={setHistoriqueOuvert}
+        panneauHistorique={
+          <ListeHistorique
+            conversationActiveId={cle}
+            onSelectionner={selectionnerConversation}
+            onSupprimee={(fil) => {
+              if (fil.conversation_id === cle) nouvelleConversation();
+            }}
+            className="max-h-72 p-1"
+          />
         }
-      >
-        {!docke && (
-          <>
-            <Logo taille={20} sansFond />
-            <span className="font-display text-sm font-bold text-dj-texte">Classinus</span>
-          </>
-        )}
-
-        {/* Chat collé (28/11/2026, demande Bourama) : à la place du nom, le titre
-            de la conversation, toujours sur une seule ligne, coupé par des
-            points de suspension s'il est long. Vide tant que la conversation
-            n'a pas de titre (nouvelle conversation). */}
-        {docke && (
-          <span
-            key={titreConversation}
-            title={titreConversation || undefined}
-            className="min-w-0 max-w-[30%] flex-1 animate-dj-fade-in-rapide truncate whitespace-nowrap text-sm font-medium text-dj-texte"
-          >
-            {titreConversation}
-          </span>
-        )}
-
-        {/* Emplacement du bouton du modèle : toujours au centre de l'en-tête, posé par-dessus
-            (il laisse passer les clics, seul le bouton les reçoit), donc centré quels que soient
-            le titre et le nombre de boutons. Aussi dans la fenêtre flottante (paramètres). */}
-        <div
-          ref={setEmplacementModele}
-          className={
-            "pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-center justify-center " +
-            (docke ? "top-[var(--safe-top,0px)]" : "top-0")
-          }
-        />
-
-        <div className="ml-auto flex shrink-0 items-center gap-1">
-          {nbMessages > 0 && (
-            <button
-              onClick={nouvelleConversation}
-              onPointerDown={(e) => e.stopPropagation()}
-              title="Nouvelle conversation"
-              className="group flex h-8 w-8 items-center justify-center rounded-cgpt-bouton text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
-            >
-              <MessageSquarePlus size={16} className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:rotate-6" />
-            </button>
-          )}
-          {historique.length > 0 && (
-            <div className="relative">
-              <button
-                onClick={() => setHistoriqueOuvert((v) => !v)}
-                onPointerDown={(e) => e.stopPropagation()}
-                title="Historique"
-                className={`group flex h-8 w-8 items-center justify-center rounded-cgpt-bouton transition-colors ${
-                  historiqueOuvert ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
-                }`}
-              >
-                <History size={16} className="transition-transform duration-300 group-hover:rotate-45" />
-              </button>
-              {historiqueOuvert && (
-                <div
-                  onPointerDown={(e) => e.stopPropagation()}
-                  className="absolute right-0 top-9 z-30 w-64 animate-dj-fade-in-rapide rounded-cgpt-carte border border-dj-bordure bg-dj-surface shadow-lg"
-                >
-                  <ListeHistorique
-                    conversationActiveId={cle}
-                    onSelectionner={selectionnerConversation}
-                    onSupprimee={(fil) => {
-                      if (fil.conversation_id === cle) nouvelleConversation();
-                    }}
-                    className="max-h-72 p-1"
-                  />
-                </div>
-              )}
-            </div>
-          )}
-          <Link
-            href={ROUTES_APP.chat}
-            onClick={docke ? etirerPleinEcran : fermerMiniAvantNavigation}
-            onPointerDown={(e) => e.stopPropagation()}
-            title={docke ? "Étendre le chat vers la gauche" : "Plein écran"}
-            aria-label={docke ? "Étendre le chat vers la gauche" : "Plein écran"}
-            className="group flex h-8 w-8 items-center justify-center rounded-cgpt-bouton text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
-          >
-            {docke ? (
-              <ArrowLeftToLine size={16} className="transition-transform duration-200 group-hover:-translate-x-0.5" />
-            ) : (
-              <Maximize2 size={16} className="transition-transform duration-200 group-hover:scale-110" />
-            )}
-          </Link>
-          <button
-            onClick={fermerAvecFondu}
-            onPointerDown={(e) => e.stopPropagation()}
-            title="Fermer"
-            className="group flex h-8 w-8 items-center justify-center rounded-cgpt-bouton text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
-          >
-            <X size={16} className="transition-transform duration-200 group-hover:rotate-90" />
-          </button>
-        </div>
-      </div>
+        surNouvelleConversation={nouvelleConversation}
+        surPleinEcran={docke ? etirerPleinEcran : fermerMiniAvantNavigation}
+        surFermer={fermerAvecFondu}
+        setEmplacementModele={setEmplacementModele}
+      />
 
       <div className="flex min-h-0 flex-1">
         <div className="relative min-h-0 flex-1">
