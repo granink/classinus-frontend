@@ -210,7 +210,7 @@ function FenetreSection({
           <X size={14} />
         </button>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto p-4">
+      <div data-dj-sans-barre-mobile="" className="min-h-0 flex-1 overflow-y-auto p-4">
         {/* Correctif (30/08/2026, audit "contenu bridé") : max-w-xl
             retiré -- le contenu utilise maintenant toute la largeur
             réelle de la fenêtre, déjà bornée par le redimensionnement

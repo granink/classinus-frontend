@@ -157,7 +157,7 @@ export function ParametresProfil() {
 
   if (chargement) {
     return (
-      <div className="flex flex-col gap-4 rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4" aria-hidden>
+      <div className="flex flex-col gap-4" aria-hidden>
         <div className="flex items-center gap-4">
           <Skeleton className="h-16 w-16 flex-shrink-0 rounded-full" />
           <Skeleton className="h-3.5 w-28 rounded" />
@@ -175,7 +175,7 @@ export function ParametresProfil() {
   const libelleProfil = nomAffiche || "Mon compte";
 
   return (
-    <div className="flex flex-col gap-4 rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4">
+    <div className="flex flex-col gap-4">
       <div className="flex items-center gap-4">
         <button
           type="button"

@@ -526,6 +526,7 @@ export function ChatFlottant({
   return (
     <CadreChatLateral docke={docke} lateral={lateral}>
     <div
+      data-dj-sans-barre-mobile=""
       // 07/09/2026, demande Bourama : popup mini déplaçable/redimensionnable
       // sur desktop, avec taille/position mémorisée par compte (voir
       // `popup` plus haut). L'ancien centrage CSS (md:inset-0 md:m-auto)

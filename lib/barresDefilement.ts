@@ -17,7 +17,9 @@ import { traduireTexteInterface } from "@/lib/i18n/interface";
  * observateurs de l'appli.
  *
  * Zones volontairement sans barre : classe dj-scrollbar-cachee, attribut
- * data-dj-sans-barre, ou scrollbar-width: none déclaré par le composant.
+ * data-dj-sans-barre, attribut data-dj-sans-barre-mobile (sans barre sur téléphone
+ * seulement, valable aussi pour tout ce qui est dans la zone marquée), ou
+ * scrollbar-width: none déclaré par le composant.
  */
 
 type Axe = "y" | "x";
@@ -396,11 +398,17 @@ function demarrerBoucle(): void {
   if (!boucle && actif && suivis.size > 0) boucle = window.requestAnimationFrame(image);
 }
 
+// 02/12/2026, demande de Bourama : sur téléphone, la barre gêne plus qu'elle n'aide dans le chat et
+// les panneaux latéraux. Une zone marquée data-dj-sans-barre-mobile (ou placée dans une telle zone)
+// n'a pas de barre sur écran étroit ; sur ordinateur rien ne change.
+const MEDIA_MOBILE = "(max-width: 767px)";
+
 function exclu(el: HTMLElement, cs: CSSStyleDeclaration): boolean {
   return (
     el.classList.contains("dj-scrollbar-cachee") ||
     el.classList.contains("dj-table-piste") ||
     el.hasAttribute("data-dj-sans-barre") ||
+    (window.matchMedia(MEDIA_MOBILE).matches && el.closest("[data-dj-sans-barre-mobile]") !== null) ||
     cs.scrollbarWidth === "none" ||
     el.tagName === "IFRAME"
   );

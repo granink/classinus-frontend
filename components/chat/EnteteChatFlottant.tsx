@@ -68,6 +68,7 @@ export function EnteteChatFlottant({
 }) {
   const enteteRef = useRef<HTMLDivElement>(null);
   const boutonMenuRef = useRef<HTMLDivElement>(null);
+  const boutonHistoriqueRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const historiqueRef = useRef<HTMLDivElement | null>(null);
   const [menuOuvert, setMenuOuvert] = useState(false);
@@ -91,20 +92,23 @@ export function EnteteChatFlottant({
   // Bouton retour (téléphone, navigateur) : ferme d'abord le menu.
   useFermetureAuRetour(menuOuvert, () => setMenuOuvert(false));
 
-  // Clic à l'extérieur et Échap : le menu et la liste (en mode regroupé) ne sont
-  // plus des descendants DOM de leur bouton, on teste leurs trois racines.
+  // Clic à l'extérieur et Échap : le menu et la liste ne sont plus des descendants DOM
+  // de leur bouton (ils sont posés dans le corps de la page), on teste leurs racines.
+  // La liste de l'historique se ferme ainsi dans les deux modes, regroupé ou large.
   useEffect(() => {
-    const historiqueRegroupe = compact && historiqueOuvert;
-    if (!menuOuvert && !historiqueRegroupe) return;
+    if (!menuOuvert && !historiqueOuvert) return;
     const fermer = () => {
       setMenuOuvert(false);
-      if (compact) setHistoriqueOuvert(false);
+      setHistoriqueOuvert(false);
     };
     const surClic = (e: MouseEvent) => {
       const cible = e.target;
       if (!(cible instanceof Node)) return;
+      // Le menu des trois points d'une ligne de l'historique est posé dans le corps de la page.
+      if (cible instanceof Element && cible.closest("[data-menu-ligne-historique]")) return;
       if (
         boutonMenuRef.current?.contains(cible) ||
+        boutonHistoriqueRef.current?.contains(cible) ||
         menuRef.current?.contains(cible) ||
         historiqueRef.current?.contains(cible)
       ) {
@@ -121,7 +125,7 @@ export function EnteteChatFlottant({
       document.removeEventListener("mousedown", surClic);
       document.removeEventListener("keydown", surTouche);
     };
-  }, [menuOuvert, compact, historiqueOuvert, setHistoriqueOuvert]);
+  }, [menuOuvert, historiqueOuvert, setHistoriqueOuvert]);
 
   return (
     <div
@@ -261,7 +265,7 @@ export function EnteteChatFlottant({
               </button>
             )}
             {historiqueDisponible && (
-              <div className="relative">
+              <div ref={boutonHistoriqueRef} className="relative">
                 <button
                   onClick={() => setHistoriqueOuvert((v) => !v)}
                   onPointerDown={arreterGlissement}
@@ -273,12 +277,9 @@ export function EnteteChatFlottant({
                   <History size={16} className="transition-transform duration-300 group-hover:rotate-45" />
                 </button>
                 {historiqueOuvert && (
-                  <div
-                    onPointerDown={arreterGlissement}
-                    className={"absolute right-0 top-9 z-30 w-64 " + CLASSE_PANNEAU}
-                  >
-                    {panneauHistorique}
-                  </div>
+                  <FlottantAncre ancreRef={boutonHistoriqueRef} alignement="fin" innerRef={historiqueRef} className={"w-64 " + CLASSE_PANNEAU}>
+                    <div onPointerDown={arreterGlissement}>{panneauHistorique}</div>
+                  </FlottantAncre>
                 )}
               </div>
             )}

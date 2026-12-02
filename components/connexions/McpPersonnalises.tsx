@@ -243,7 +243,7 @@ export function McpPersonnalises() {
   const panneauOuvert = !!serveurDetail || !!formulaire;
 
   return (
-    <section aria-labelledby="titre-mcp-personnalises" className="flex flex-col gap-4 rounded-2xl border border-dj-bordure bg-dj-surface p-4 sm:p-5">
+    <section aria-labelledby="titre-mcp-personnalises" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start gap-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-dj-bordure bg-dj-surface-haute text-dj-texte">
           <Server size={19} />

@@ -220,6 +220,7 @@ export function ListeHistorique({
   return (
     <div
       ref={racineRef}
+      data-dj-sans-barre-mobile=""
       className={`${defilementParent === undefined ? "dj-scroll-isole overflow-y-auto " : ""}${className}`}
     >
       <div>
@@ -605,6 +606,7 @@ export function MenuFil({ position, enSortie, epingle, onFermer, onEpingler, onR
     <div
       ref={menuRef}
       role="menu"
+      data-menu-ligne-historique
       style={{ position: "fixed", top: position.haut, left: position.gauche, width: LARGEUR_MENU_PX }}
       className={`z-[170] rounded-xl border border-dj-bordure bg-dj-surface p-1 shadow-lg ${
         enSortie ? "animate-cgpt-sortie-modal" : "animate-dj-fade-in-rapide"

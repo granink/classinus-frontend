@@ -2396,6 +2396,7 @@ export function ChatIA({
       <div
         ref={conteneurMessagesRef}
         data-zone-chat
+        data-dj-sans-barre-mobile=""
         onScroll={() => {
           collePresBasRef.current = estPresDuBas();
         }}

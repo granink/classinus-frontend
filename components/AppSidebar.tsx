@@ -963,6 +963,7 @@ export function AppSidebar({
       {(ouverte || tiroirEnSortie) && !masquerChromeMobile && (
         <div
           data-agent-zone="Menu latéral"
+          data-dj-sans-barre-mobile=""
           className={
             `fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-dj-bordure bg-dj-surface px-2 pt-2 pb-[calc(0.75rem+var(--safe-bottom))] md:hidden ${
               profilDeplie ? "overflow-visible" : "overflow-y-auto overflow-x-hidden"

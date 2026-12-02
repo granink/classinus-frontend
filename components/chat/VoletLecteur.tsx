@@ -611,6 +611,7 @@ export function VoletLecteur({
         aria-modal="true"
         aria-label={titre}
         data-contenant-flottant=""
+        data-dj-sans-barre-mobile=""
         onClick={(e) => e.stopPropagation()}
         className={`fixed inset-0 z-[160] flex flex-col bg-dj-fond pb-[var(--safe-bottom)] pt-[var(--safe-top)] text-dj-texte transition-opacity duration-200 ease-out ${
           deploye ? "opacity-100" : "opacity-0"
@@ -704,6 +705,7 @@ export function VoletLecteur({
       ref={racineRef}
       aria-label={titre}
       data-contenant-flottant=""
+      data-dj-sans-barre-mobile=""
       className="relative flex min-h-0 shrink-0 overflow-hidden bg-dj-fond"
       style={{
         width: deploye ? largeurColonne + LARGEUR_POIGNEE : 0,
