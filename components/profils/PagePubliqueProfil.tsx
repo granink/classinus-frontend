@@ -28,10 +28,24 @@ type Props = {
 const CHAMP =
   "w-full rounded-lg border border-dj-bordure bg-dj-surface-haute px-3 py-2 text-sm text-dj-texte outline-none transition-colors focus:border-dj-bordure-forte";
 
+// 02/12/2026, demande de Bourama : le champ LinkedIn est prérempli. Coller une adresse qui commence par https://
+// la garde telle quelle ; sinon ce qui est tapé se range derrière le début de l'adresse LinkedIn.
+const DEBUT_LINKEDIN = "https://www.linkedin.com/in/";
+
+function adresseLinkedinSaisie(saisie: string): string {
+  const texte = saisie.trim();
+  // Une adresse complète collée derrière le début déjà présent : on ne garde que l'adresse collée.
+  const dernier = Math.max(texte.lastIndexOf("https://"), texte.lastIndexOf("http://"));
+  if (dernier > 0) return texte.slice(dernier);
+  if (/^https?:\/\//i.test(texte)) return texte;
+  if (/linkedin\.com/i.test(texte)) return "https://" + texte.replace(/^\/+/, "");
+  return DEBUT_LINKEDIN + texte.replace(/^\/+/, "");
+}
+
 const SITE_SANS_PROTOCOLE = URL_SITE.replace(/^https?:\/\//, "");
 
 export function PagePubliqueProfil({ slug, profilPublic, contacts, githubLogin, onGithub }: Props) {
-  const [linkedin, setLinkedin] = useState(contacts.lien_linkedin);
+  const [linkedin, setLinkedin] = useState(contacts.lien_linkedin || DEBUT_LINKEDIN);
   const [whatsapp, setWhatsapp] = useState(contacts.whatsapp);
   const [email, setEmail] = useState(contacts.email_contact);
   const [enregistrement, setEnregistrement] = useState(false);
@@ -49,12 +63,12 @@ export function PagePubliqueProfil({ slug, profilPublic, contacts, githubLogin, 
     setMessageContacts(null);
     try {
       const maj = (await enregistrerMonProfil({
-        lien_linkedin: linkedin.trim(),
+        lien_linkedin: linkedin.trim() === DEBUT_LINKEDIN ? "" : linkedin.trim(),
         whatsapp: whatsapp.trim(),
         email_contact: email.trim(),
       })) as Partial<ContactsProfil>;
       // Le serveur remet les valeurs au propre (numéro sans espaces, adresse LinkedIn sans paramètres).
-      setLinkedin(maj.lien_linkedin ?? linkedin.trim());
+      setLinkedin(maj.lien_linkedin || DEBUT_LINKEDIN);
       setWhatsapp(maj.whatsapp ?? whatsapp.trim());
       setEmail(maj.email_contact ?? email.trim());
       setMessageContacts("Contacts enregistrés.");
@@ -222,7 +236,7 @@ export function PagePubliqueProfil({ slug, profilPublic, contacts, githubLogin, 
           type="text"
           inputMode="url"
           value={linkedin}
-          onChange={(e) => setLinkedin(e.target.value)}
+          onChange={(e) => setLinkedin(e.target.value === "" ? DEBUT_LINKEDIN : adresseLinkedinSaisie(e.target.value))}
           placeholder="https://www.linkedin.com/in/ton-nom"
           className={CHAMP}
         />
