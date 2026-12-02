@@ -19,7 +19,7 @@
 
 Bourama est à l'origine de l'idée et du projet Classinus. Il doit être présenté comme son **seul fondateur**. Mahim Coulibaly ne doit pas être présenté comme cofondateur.
 
-Son parcours entrepreneurial et ses expérimentations précédant Classinus touchent notamment au développement de produits numériques, à l'intelligence artificielle et à l'automatisation. Les projets antérieurs évoqués dans la discussion sont BoumiAgency / Cabinet Intelligent et Djiguignè AI. Leur statut exact et leurs dates ne sont pas encore documentés dans cette synthèse.
+Son parcours entrepreneurial et ses expérimentations précédant Classinus touchent notamment au développement de produits numériques, à l'intelligence artificielle et à l'automatisation. Les projets antérieurs évoqués dans la discussion comprennent un premier projet de collecte de données africaines pour l'IA, puis Djiguignè AI, une plateforme de création d'agents spécialisés, ainsi que BoumiAgency / Cabinet Intelligent. Les étapes Djiguignè sont détaillées à la section 12 ; le statut exact de BoumiAgency reste à préciser.
 
 ## 2. Granink et Classinus
 
@@ -181,48 +181,94 @@ La vision exprimée est que l'intérêt de l'intelligence artificielle ne résid
 
 Cette description résume les grandes orientations évoquées. Pour une présentation technique détaillée, chaque fonctionnalité doit être vérifiée dans le produit et dans le code au moment de la rédaction.
 
-## 12. Autres projets évoqués dans le parcours
+## 12. Les projets antérieurs : Djiguignè et les premières ambitions de Granink
 
-Ces projets ont été mentionnés au début de la discussion comme faisant partie des expérimentations entrepreneuriales de Bourama. Ils ne sont pas encore suffisamment documentés pour en faire un récit chronologique définitif.
+L'histoire de Classinus est précédée par un premier projet entrepreneurial autour des données africaines pour l'intelligence artificielle, puis par une plateforme de création d'agents spécialisés. Ces deux orientations ont coexisté comme idées pendant une période, mais elles n'ont pas été menées simultanément comme deux activités distinctes. Classinus a commencé après ces étapes.
 
-### BoumiAgency / Cabinet Intelligent
+### 12.1. Le premier projet : collecte de données africaines pour l'IA
 
-Projet autour de l'automatisation des activités des cabinets médicaux et dentaires, avec l'idée de proposer des solutions reposant sur l'intelligence artificielle et l'automatisation.
+Au début de son parcours, Bourama a imaginé une entreprise consacrée à la collecte, à la préparation et à la structuration de données africaines destinées à l'entraînement et à l'amélioration des modèles d'intelligence artificielle. Le projet cherchait notamment à mieux représenter les langues africaines, encore peu présentes dans de nombreux systèmes d'IA.
 
-Le projet était associé à une approche commerciale organisée en plusieurs offres. Son statut réel — activité lancée, clients servis ou projet commercial qui n'a pas réellement démarré — reste à préciser.
+Le site historique [Djiguignè AI](https://djiguigneai.netlify.app/) présentait cette ambition sous la formule « La Racine de l'IA en Afrique ». Il décrivait notamment trois types de travaux :
 
-### Djiguignè AI
+- **Collecte audio :** enregistrements et transcriptions réalisés avec des locuteurs des langues concernées.
+- **Annotation textuelle :** préparation, identification et structuration de corpus.
+- **Traduction :** constitution de données reliant des langues africaines au français et à l'anglais.
 
-Projet d'assistant d'intelligence artificielle explorant notamment :
+Le site présentait huit langues prioritaires : bambara, wolof, pulaar, haoussa, lingala, mooré, sango et somali. Cette liste décrit le périmètre affiché sur le site ; elle ne doit pas être interprétée comme la preuve que des corpus complets avaient déjà été collectés pour chacune.
 
-- la conversation ;
-- la mémoire ;
-- l'utilisation de documents ;
-- la recherche sur Internet ;
-- l'intégration d'outils ;
-- une attention particulière à la voix et aux langues africaines, notamment le bambara.
+### 12.2. Candidatures à Y Combinator et Masakhane
 
-Le nom **Djiguignè** signifie « grenier ». Le projet était également associé à l'appellation **Granink** dans son environnement de développement, mais la relation chronologique et organisationnelle exacte entre ce projet et l'entreprise Granink derrière Classinus doit être clarifiée avant publication.
+Bourama a candidaté à **Y Combinator** et à **Masakhane** avec ce premier projet de collecte de données africaines, pour leur programme de la session d'été (*Summer Batch*). Les deux candidatures ont été rejetées.
 
-Le statut du projet — prototype, produit lancé ou développement expérimental — reste à préciser.
+Il faut donc bien présenter ces candidatures comme ayant réellement été déposées, et non comme de simples intentions. Les dates précises de dépôt et les réponses officielles ne sont pas encore consignées dans ce document.
+
+### 12.3. Pourquoi cette première orientation a été abandonnée
+
+Bourama explique avoir finalement abandonné cette orientation parce qu'elle demandait des moyens financiers importants et que des acteurs déjà établis occupaient une position forte dans ce domaine.
+
+Le projet de collecte de données constitue ainsi la première ambition entrepreneuriale liée à Djiguignè. Il ne faut pas le confondre avec la plateforme d'agents IA qui a ensuite porté le même nom.
+
+### 12.4. Djiguignè AI : plateforme de création d'agents spécialisés
+
+Une autre orientation a ensuite pris forme sous le nom **Djiguignè AI** : une plateforme permettant de créer des assistants spécialisés à partir de formulaires et de paramètres configurables.
+
+La création d'un assistant pouvait notamment s'appuyer sur :
+- des instructions et un *system prompt* ;
+- des documents utilisés comme base de connaissances ;
+- des liens de partage pour rendre l'assistant accessible ;
+- une spécialisation selon le rôle ou le domaine de l'assistant.
+
+Les anciennes versions sont toujours accessibles :
+
+1. [Djiguignè sur Streamlit](https://djiguigne.streamlit.app/) : première version de la plateforme.
+2. [Djiguignè sur Vercel](https://djiguigne.vercel.app/) : version applicative plus personnalisable, développée après Streamlit.
+3. [Djiguignè AI sur Vercel](https://djiguigne-ai.vercel.app/) : site vitrine présentant plusieurs assistants spécialisés, notamment autour de la biologie, de la physique, des mathématiques et de l'humour.
+
+Bourama explique être passé de Streamlit à Vercel pour disposer de davantage de possibilités de personnalisation, et parce que les grands produits qu'il observait utilisaient également cette technologie. La version Vercel a d'abord été un produit, puis a aussi servi de vitrine ; le troisième site était spécifiquement une vitrine.
+
+Les dépôts GitHub associés à ces versions constituent des sources techniques à examiner pour documenter précisément les fonctionnalités, les publics visés et l'évolution de l'architecture.
+
+### 12.5. De Djiguignè à Class GPT, puis à Granink et Classinus
+
+Après la période Djiguignè AI, Bourama a concentré son travail sur un seul assistant : **Class GPT**. L'ancienne architecture de création d'agents spécialisés subsiste dans le code et dans la base de données, même si l'expérience s'est recentrée sur cet assistant unique.
+
+Classinus a commencé après les deux orientations précédentes. Granink est ensuite devenu le nom de l'entreprise mère portant Classinus. Bourama indique que le nom Granink vient de l'anglais *granary*, qui signifie « grenier ». Le nom conserve ainsi le lien symbolique avec Djiguignè, que Bourama associe au grenier.
+
+Il faut distinguer les étapes : le premier projet de collecte de données, la plateforme d'agents Djiguignè AI, puis Class GPT/Classinus. Les idées ont pu se chevaucher dans la réflexion, mais il ne faut pas raconter ces projets comme deux entreprises opérationnelles conduites en parallèle, ni faire commencer Classinus avant la fin de ces étapes.
 
 ## 13. Sources et éléments de preuve mentionnés dans la discussion
 
 Les éléments suivants ont été consultés ou cités au cours de la discussion :
 
-1. **Dépôt GitHub `classinus-frontend`**  
+1. **Site historique Djiguignè AI — https://djiguigneai.netlify.app/**  
+   Présente le premier projet de collecte et de préparation de données africaines pour l'IA, ses objectifs, les types de données et les huit langues prioritaires affichées. Le site est une source de présentation du projet ; ses chiffres ou déclarations d'activité ne constituent pas automatiquement une vérification indépendante.
+
+2. **Anciennes applications Djiguignè**
+   - https://djiguigne.streamlit.app/
+   - https://djiguigne.vercel.app/
+   - https://djiguigne-ai.vercel.app/  
+   Elles permettent de distinguer la première version Streamlit, l'application Vercel et le site vitrine Djiguignè AI.
+
+3. **Dépôts GitHub de l'écosystème Djiguignè**  
+   Les dépôts frontend et backend associés aux anciennes versions sont à utiliser pour vérifier les fonctionnalités, les publics visés et l'évolution de l'architecture. Les noms et rôles des dépôts doivent être cités précisément lorsqu'une vérification détaillée sera effectuée.
+
+4. **Candidatures Y Combinator et Masakhane**  
+   Bourama confirme avoir soumis les deux candidatures pour le programme d'été avec le projet initial de collecte de données africaines. Les deux candidatures ont été rejetées. Les dates exactes et les notifications officielles ne sont pas encore ajoutées comme pièces justificatives.
+
+5. **Dépôt GitHub `classinus-frontend`**  
    Une première trace Git a été identifiée : commit du 8 août 2026 à 10 h 06 UTC, avec le nom Class GPT. Le dépôt a également été évoqué pour retracer l'évolution du projet.
 
-2. **Dossier `chantiers/visibilite-ia-publications/RESUME.md` dans le dépôt `classinus-frontend`**  
+6. **Dossier `chantiers/visibilite-ia-publications/RESUME.md` dans le dépôt `classinus-frontend`**  
    Utilisé pour retrouver les plateformes et les dates associées à la campagne de visibilité.
 
-3. **Publication DEV Community du 27 novembre 2026**  
+7. **Publication DEV Community du 27 novembre 2026**  
    « Card declined? I built an AI platform you can pay for with mobile money ». Source importante pour la motivation personnelle et la présentation publique de Classinus.
 
-4. **Page Product Hunt de Classinus**  
+8. **Page Product Hunt de Classinus**  
    Consultée pour la date approximative de publication, mais l'indication relative ne suffit pas à établir une date absolue certaine.
 
-5. **Profil et publications LinkedIn de Bourama Diarra**  
+9. **Profil et publications LinkedIn de Bourama Diarra**  
    Évoqués comme sources complémentaires pour comprendre les projets antérieurs et la manière dont Bourama raconte son parcours. Les détails précis de chaque publication doivent être retrouvés et vérifiés avant d'être intégrés comme faits.
 
 ---
@@ -231,50 +277,50 @@ Les éléments suivants ont été consultés ou cités au cours de la discussion
 
 | Date / période | Événement | Précision |
 |---|---|---|
-| Début juin 2026 | Naissance de l'idée de Classinus | Information communiquée par Bourama |
-| Début des vacances d'été 2026 | Première tentative de chatbot, sous le nom Class GPT | Information communiquée par Bourama |
+| Juin 2026 | Début du parcours autour de Djiguignè et du projet de collecte de données africaines pour l'IA | Période communiquée par Bourama ; date exacte du lancement initial à préciser |
+| Après le premier projet de collecte | Développement de Djiguignè AI, plateforme de création et de partage d'agents spécialisés | Les deux orientations ont coexisté comme idées, mais pas comme deux activités menées simultanément |
+| Période Djiguignè AI | Première version Streamlit, puis application Vercel et site vitrine Djiguignè AI | Ordre des versions confirmé ; dates exactes à retrouver dans les dépôts |
+| Programme d'été (année 2026) | Candidatures à Y Combinator et Masakhane avec le projet de collecte de données ; les deux candidatures sont rejetées | Confirmé par Bourama ; dates exactes non consignées |
+| Après les étapes Djiguignè | Concentration du développement sur un assistant unique, Class GPT | L'ancienne architecture multi-agents subsiste dans le code et la base de données |
+| Début juin 2026 | Naissance de l'idée de Classinus, selon la chronologie initialement communiquée | À articuler avec la chronologie Djiguignè ; ne signifie pas que Classinus était déjà développé |
+| Début des vacances d'été 2026 | Première tentative de chatbot sous le nom Class GPT | Information communiquée par Bourama |
 | Après cette première tentative | Première version laissée et abandonnée | Information communiquée par Bourama ; date exacte inconnue |
-| 8 août 2026, 10 h 06 UTC | Première trace Git retrouvée dans le dépôt frontend, sous le nom Class GPT | Trace Git ; ne prouve pas la date de création du dépôt |
+| 8 août 2026, 10 h 06 UTC | Première trace Git retrouvée dans le dépôt frontend, sous le nom Class GPT | Trace Git ; Bourama précise que le dépôt a été créé et le premier commit ajouté le même jour |
 | 26 septembre 2026 | Choix définitif de Classinus et achat du domaine `classinus.com` | Information communiquée par Bourama |
-| 27 septembre 2026 | Lancement officiel de Classinus | Information communiquée par Bourama |
+| 27 septembre 2026 | Lancement officiel de Classinus et premières communications dans les groupes WhatsApp, sur TikTok, Facebook et LinkedIn | Information communiquée par Bourama |
 | 25 novembre 2026 | Show HN sur Hacker News | Date retrouvée dans le dossier de campagne |
 | Environ 26 novembre 2026 | Publication Product Hunt | Date approximative à confirmer |
 | 27 novembre 2026 | Publication DEV Community et campagne recensée sur plusieurs plateformes | Publication DEV datée ; les autres dates doivent être confirmées individuellement |
+
+**Distinction importante :** les projets de collecte de données et de création d'agents spécialisés appartiennent à l'histoire antérieure de Djiguignè. Classinus est arrivé ensuite. La date de juin associée à l'idée de Classinus doit être replacée précisément par rapport à la chronologie des projets Djiguignè avant d'en tirer une narration définitive.
 
 ---
 
 ## 15. Points à clarifier pour compléter l'histoire
 
-Les questions suivantes restent ouvertes. Elles ne doivent pas être remplacées par des suppositions.
+Les questions déjà résolues ne doivent pas être reposées. Les points suivants restent ouverts.
 
-### Reprise du développement
-1. En août 2026, lors de la reprise, avais-tu déjà décidé de créer une plateforme réunissant plusieurs modèles d'IA, ou cette vision est-elle apparue progressivement ?
-2. Quelle est la date exacte de création du dépôt GitHub, distincte de celle du premier commit retrouvé ?
+### Chronologie Djiguignè
+1. À quelles dates approximatives ont été créés le premier site Streamlit, l'application `djiguigne.vercel.app` et la vitrine `djiguigne-ai.vercel.app` ?
+2. À quelle période les candidatures Y Combinator et Masakhane ont-elles été envoyées et quand les réponses négatives sont-elles arrivées ?
+3. À quel moment le projet de collecte de données a-t-il été abandonné, et à quel moment la plateforme de création d'agents est-elle devenue l'activité principale ?
 
-### Première version et évolution du produit
-3. Qu'est-ce qui t'a conduit à abandonner le premier chatbot ?
-4. Qu'as-tu construit immédiatement après la reprise du projet ?
-5. À quel moment et pour quelle raison le produit est-il passé du positionnement éducatif à celui destiné aux développeurs et à la jeunesse africaine ?
+### Reprise et évolution de Class GPT / Classinus
+4. En août 2026, lors de la reprise, avais-tu déjà décidé de créer une plateforme réunissant plusieurs modèles d'IA, ou cette vision est-elle apparue progressivement ?
+5. Qu'est-ce qui t'a conduit à abandonner le premier chatbot ?
+6. Qu'as-tu construit immédiatement après la reprise du projet ?
+7. À quel moment et pour quelle raison le positionnement éducatif a-t-il été abandonné, puis les sections correspondantes retirées ou masquées ?
 
-### Mahim Coulibaly
-6. À quelle période lui as-tu demandé d'utiliser son ordinateur ?
-7. Souhaites-tu que l'article précise davantage comment tu le connaissais et dans quelles circonstances tu lui as demandé de l'aide ?
-
-### Granink
-8. À quel moment Granink a-t-elle été créée ou officiellement constituée ?
-9. Granink était-elle déjà la structure derrière les premiers projets, ou cette organisation est-elle venue avec Classinus ?
+### Mahim Coulibaly et Granink
+8. À quelle période as-tu demandé à Mahim Coulibaly d'utiliser son ordinateur ?
+9. À quel moment Granink a-t-elle été officiellement adoptée comme nom de l'entreprise mère de Classinus ?
 
 ### Premiers utilisateurs et développement
-10. Qui étaient les premiers utilisateurs de Classinus et comment les as-tu obtenus ?
-11. Quelles ont été les principales difficultés techniques, commerciales ou personnelles pendant la construction ?
-12. Quelles étapes importantes du produit peuvent être datées à partir des dépôts et des publications ?
-
-### Projets précédents
-13. BoumiAgency / Cabinet Intelligent a-t-il réellement eu des clients ou est-il resté au stade de projet ?
-14. Djiguignè AI a-t-il été un prototype fonctionnel, un produit public ou une expérimentation ?
+10. Quelles ont été les principales difficultés techniques, commerciales ou personnelles pendant la construction ?
+11. Quelles étapes importantes du produit peuvent être datées à partir des dépôts et des publications ?
 
 ### Campagne de visibilité
-15. Quelles sont les dates exactes de publication sur Product Hunt, LinkedIn, Indie Hackers, Hashnode, Threads, Bluesky et Peerlist ?
+12. Quelles sont les dates exactes de publication sur Product Hunt, LinkedIn, Indie Hackers, Hashnode, Threads, Bluesky et Peerlist ?
 
 ---
 
