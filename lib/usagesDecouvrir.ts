@@ -401,6 +401,7 @@ export const RESUME_CLASSINUS = {
     "Écriture et exécution de code dans un espace isolé, avec possibilité de travailler sur des projets et fichiers",
     "Perso (bibliothèque, skills, mémoire, configuration, applications connectées et produits) et Communauté (bibliothèque, skills et produits partagés) pour organiser tes ressources et découvrir celles des autres",
     "Génération d'images et de vidéos avec le catalogue d'effets Higgsfield, depuis le chat",
+    "Page profil publique (classinus.com/ton-nom) avec bio, liens, contacts et produits, visible seulement si la personne rend son profil public",
     "Accès sur le web, Android et Windows, avec des outils adaptés à chaque appareil",
     "Outils facultatifs, hors du cœur de la plateforme : fonctions d'apprentissage et plugin Thonny",
   ],

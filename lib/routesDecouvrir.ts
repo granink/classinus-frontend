@@ -23,6 +23,8 @@ export const ROUTES_DECOUVRIR = {
   produits: "/decouvrir/produits",
   // 02/12/2026 : page de présentation de la section Higgsfield (effets d'image et de vidéo).
   higgsfield: "/decouvrir/higgsfield",
+  // 02/12/2026 : page de présentation des profils publics (classinus.com/ton-nom).
+  profil: "/decouvrir/profil",
   // Page de présentation du plugin Classinus intégré à l'éditeur Thonny.
   bibliotheque: {
     accueil: "/decouvrir/bibliotheque",

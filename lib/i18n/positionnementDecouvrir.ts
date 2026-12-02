@@ -200,4 +200,29 @@ export const EN_POSITIONNEMENT_DECOUVRIR: Record<string, string> = {
     "Image and video generation with the Higgsfield effects catalog, from the chat",
   "Outils facultatifs, hors du cœur de la plateforme : fonctions d'apprentissage et plugin Thonny":
     "Optional tools, outside the core of the platform: learning features and the Thonny plugin",
+  // 02/12/2026 : page Découvrir des profils publics
+  "Ta page profil publique":
+    "Your public profile page",
+  "Crée ta page publique classinus.com/ton-nom avec ta bio, tes liens, tes contacts et tes produits, visible seulement si ton profil est public.":
+    "Create your public page classinus.com/your-name with your bio, links, contacts, and products, visible only if your profile is public.",
+  "Crée ta page profil publique":
+    "Create your public profile page",
+  "Rends ton profil public et Classinus te donne une page à l'adresse classinus.com/ton-nom, que les moteurs de recherche peuvent indexer. Tu choisis ce qui s'y affiche : nom, photo, bio, GitHub, LinkedIn, WhatsApp, email et tes produits. Tout est facultatif et seul ce que tu remplis apparaît.":
+    "Make your profile public and Classinus gives you a page at classinus.com/your-name, which search engines can index. You choose what is shown: name, photo, bio, GitHub, LinkedIn, WhatsApp, email, and your products. Everything is optional and only what you fill in appears.",
+  "Ouvrir mon profil":
+    "Open my profile",
+  "Avoir ta page en quelques étapes":
+    "Get your page in a few steps",
+  "Ouvre ton profil dans les paramètres et rends-le public.":
+    "Open your profile in the settings and make it public.",
+  "Remplis ce que tu veux montrer : bio, photo, contacts. Tu peux ajouter ton GitHub en un geste : il se connecte aussi comme application.":
+    "Fill in what you want to show: bio, photo, contacts. You can add your GitHub in one step: it is also connected as an application.",
+  "Copie l'adresse de ta page et partage-la.":
+    "Copy your page address and share it.",
+  "Ton adresse":
+    "Your address",
+  "L'adresse suit ton nom affiché. Si tu le changes, l'ancienne adresse renvoie vers la nouvelle. Si ton profil n'est pas public, la page n'existe pas.":
+    "The address follows your display name. If you change it, the old address redirects to the new one. If your profile is not public, the page does not exist.",
+  "Page profil publique (classinus.com/ton-nom) avec bio, liens, contacts et produits, visible seulement si la personne rend son profil public":
+    "Public profile page (classinus.com/your-name) with bio, links, contacts, and products, visible only if the person makes their profile public",
 };

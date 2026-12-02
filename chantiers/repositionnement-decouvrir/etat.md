@@ -29,3 +29,7 @@ Objectif de Bourama : Classinus se présente comme le moyen d'accéder aux grand
 - Nouvelle page /decouvrir/higgsfield et sa carte. Chaque section de la page /decouvrir a maintenant une icône.
 - Textes mis à jour (résumé de Classinus, questions générales, usages) : plus de Bureau enseignant ni de concentration, Perso et Communauté décrits, Higgsfield ajouté. Traductions anglaises ajoutées dans lib/i18n/positionnementDecouvrir.ts.
 - Pas fait volontairement : la page profil public n'est que sur staging (pas en production), donc pas présentée dans Découvrir. À ajouter quand elle passera sur main. Le texte « Bureau Classinus » du bouton retour de la page éditeur reste tel quel.
+
+## Mise à jour du 02/12/2026 (suite) : profils publics ajoutés
+- Les profils publics étant passés sur main (production), ajout de la page /decouvrir/profil, de sa carte (icône personne) et d'une ligne dans les fonctions du résumé, donc aussi dans llms.txt et le plan du site. Traductions anglaises ajoutées.
+- Ce qui reste du chantier Découvrir : rien d'obligatoire. Le texte « Bureau Classinus » du bouton retour de la page éditeur reste tel quel.

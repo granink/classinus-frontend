@@ -27,3 +27,6 @@ Demande de Bourama, 30/11/2026. Poussé tel quel sur la branche `feat/page-profi
 - Compilation (tsc) propre sur la version basée sur main.
 - Base de production : migration appliquée (voir l'état côté serveur).
 - Reste à faire : vérifier le build natif sur une machine normale, lien du nom du créateur vers sa page profil, documentation SEO et pour les IA (Découvrir, llms.txt).
+
+## Fait le 02/12/2026 : documentation SEO et IA
+- Page /decouvrir/profil, carte sur /decouvrir, ligne dans le résumé (donc dans llms.txt) et plan du site : voir chantiers/repositionnement-decouvrir/etat.md. Ce point est terminé.

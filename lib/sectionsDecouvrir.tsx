@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Film, Library, Plug, Rocket, SlidersHorizontal, Sparkles, Terminal, Timer, Users } from "lucide-react";
+import { Film, Library, Plug, Rocket, SlidersHorizontal, Sparkles, Terminal, Timer, UserRound, Users } from "lucide-react";
 import { ROUTES_DECOUVRIR } from "./routesDecouvrir";
 import { MASQUAGE } from "./sectionsMasquees";
 
@@ -66,6 +66,13 @@ const TOUTES_SECTIONS_DECOUVRIR: CarteDecouvrir[] = [
     titre: "Higgsfield : effets d'image et de vidéo",
     description: "Parcours le catalogue d'effets Higgsfield (Genjutsu, Viral, Soul, Marketing Studio) et lance une génération depuis le chat.",
     Icone: Film,
+  },
+  {
+    slug: "profil",
+    href: ROUTES_DECOUVRIR.profil,
+    titre: "Ta page profil publique",
+    description: "Crée ta page publique classinus.com/ton-nom avec ta bio, tes liens, tes contacts et tes produits, visible seulement si ton profil est public.",
+    Icone: UserRound,
   },
   {
     slug: "bibliotheque",
