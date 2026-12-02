@@ -44,11 +44,11 @@ L'ambition n'est pas de créer un nouveau modèle concurrent de GPT, Claude ou G
 
 La cible a évolué au fil du projet. L'ambition actuelle ne doit pas être réduite aux étudiants ou à l'éducation : elle concerne les utilisateurs africains plus largement.
 
-## 4. La genèse : de l'idée au premier prototype
+## 4. La genèse : des premiers projets Djiguignè au premier prototype de Class GPT
 
-### Début juin 2026 : naissance de l'idée
+### Juin 2026 : début du parcours Djiguignè
 
-Selon les indications de Bourama, l'idée de Classinus apparaît au début du mois de juin 2026, avant le début des vacances d'été.
+Selon les indications de Bourama, le parcours entrepreneurial autour de Djiguignè commence en juin 2026 avec l'idée d'une entreprise de collecte et de préparation de données africaines pour l'intelligence artificielle. Classinus n'avait pas encore commencé : il est arrivé après les deux orientations Djiguignè décrites à la section 12.
 
 ### Début des vacances d'été : première tentative
 
@@ -292,7 +292,7 @@ Les éléments suivants ont été consultés ou cités au cours de la discussion
 | Environ 26 novembre 2026 | Publication Product Hunt | Date approximative à confirmer |
 | 27 novembre 2026 | Publication DEV Community et campagne recensée sur plusieurs plateformes | Publication DEV datée ; les autres dates doivent être confirmées individuellement |
 
-**Distinction importante :** les projets de collecte de données et de création d'agents spécialisés appartiennent à l'histoire antérieure de Djiguignè. Classinus est arrivé ensuite. La date de juin associée à l'idée de Classinus doit être replacée précisément par rapport à la chronologie des projets Djiguignè avant d'en tirer une narration définitive.
+**Distinction importante :** les projets de collecte de données et de création d'agents spécialisés appartiennent à l'histoire antérieure de Djiguignè. Selon la précision donnée par Bourama, Classinus est arrivé après ces deux orientations. La date exacte de démarrage de Classinus reste à préciser.
 
 ---
 
