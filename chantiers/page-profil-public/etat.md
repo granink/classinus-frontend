@@ -21,4 +21,9 @@ Demande de Bourama, 30/11/2026. Poussé tel quel sur la branche `feat/page-profi
 - Vérifier le build natif sur une machine normale.
 - Lien du nom du créateur, sur une page produit, vers sa page profil : pas fait (l'API produit ne donne pas l'adresse du créateur).
 - Documentation SEO et pour les IA (pages Découvrir, llms.txt) : à mettre à jour.
-- Fusion dans staging puis main, et migration en production, sur ordre de Bourama.
+
+## Fait le 02/12/2026 : reprise dans main
+- Les 2 commits de la page profil ont été repris dans main (sans le reste de staging). Conflits résolus en gardant main : `lib/erreurs.ts` (seulement les 7 codes du profil, FR et EN) et `app/sitemap.ts` (ajout des profils seulement).
+- Compilation (tsc) propre sur la version basée sur main.
+- Base de production : migration appliquée (voir l'état côté serveur).
+- Reste à faire : vérifier le build natif sur une machine normale, lien du nom du créateur vers sa page profil, documentation SEO et pour les IA (Découvrir, llms.txt).
