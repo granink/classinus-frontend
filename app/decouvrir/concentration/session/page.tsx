@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import { MiseEnPageDecouvrirConcentration } from "@/components/EnTeteDecouvrirConcentration";
+import { renvoyerSiMasquee } from "@/lib/renvoyerSiMasquee";
 
 export const metadata: Metadata = metadonneesDecouvrir({
   title: "Contrôle de session Classinus : limiter les notifications",
@@ -8,6 +9,7 @@ export const metadata: Metadata = metadonneesDecouvrir({
 });
 
 export default function PageDecouvrirConcentrationSession() {
+  renvoyerSiMasquee("concentration");
   return (
     <MiseEnPageDecouvrirConcentration>
       <h1 className="font-display text-2xl font-bold text-dj-texte">Contrôle de session</h1>

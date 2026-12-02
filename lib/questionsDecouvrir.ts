@@ -1,4 +1,5 @@
 import type { QuestionReponse } from "./usagesDecouvrir";
+import { MASQUAGE } from "./sectionsMasquees";
 
 export type LienQuestion = { texte: string; href: string };
 
@@ -9,7 +10,14 @@ export type QuestionDecouvrir = QuestionReponse & {
 export type GroupeQuestionsDecouvrir = {
   titre: string;
   questions: QuestionDecouvrir[];
+  /** Clé de lib/sectionsMasquees.ts : le groupe disparaît des pages publiques tant que cette partie de l'appli est masquée. */
+  masquePar?: keyof typeof MASQUAGE;
 };
+
+/** Garde les groupes dont la partie de l'appli n'est pas masquée (02/12/2026, demande Bourama). */
+export function groupesVisibles(groupes: GroupeQuestionsDecouvrir[]): GroupeQuestionsDecouvrir[] {
+  return groupes.filter((groupe) => !(groupe.masquePar && MASQUAGE[groupe.masquePar]));
+}
 
 export const QUESTIONS_DECOUVRIR_BIBLIOTHEQUE: GroupeQuestionsDecouvrir[] = [
   {
@@ -68,6 +76,7 @@ export const QUESTIONS_DECOUVRIR_BIBLIOTHEQUE: GroupeQuestionsDecouvrir[] = [
   },
   {
     titre: "Dossiers du téléphone",
+    masquePar: "telephone",
     questions: [
       {
         question: "Dois-je importer mes PDF un par un depuis mon téléphone ?",
@@ -95,7 +104,7 @@ export const QUESTIONS_DECOUVRIR_GENERAL: GroupeQuestionsDecouvrir[] = [
       {
         question: "Classinus est-il un outil d'étude ou de productivité ?",
         reponse:
-          "Non. Classinus est une plateforme d'accès aux grands modèles d'IA et à leurs outils : agents personnalisables, connecteurs, recherche, création de documents et code. Les outils d'étude, le plugin Thonny, le Bureau enseignant et les outils de concentration sont facultatifs : ils ne sont pas le cœur de Classinus.",
+          "Non. Classinus est une plateforme d'accès aux grands modèles d'IA et à leurs outils : agents personnalisables, connecteurs, recherche, création de documents, d'images et de vidéos, et code. Les outils d'étude et le plugin Thonny sont facultatifs : ils ne sont pas le cœur de Classinus.",
       },
       {
         question: "Que peut-on faire avec Classinus au-delà du chat ?",
@@ -115,7 +124,7 @@ export const QUESTIONS_DECOUVRIR_GENERAL: GroupeQuestionsDecouvrir[] = [
       {
         question: "À qui s'adresse Classinus ?",
         reponse:
-          "Classinus s'adresse d'abord aux personnes en Afrique qui veulent accéder à plusieurs grands modèles d'IA, connecter leurs applications, créer, rechercher, programmer ou organiser leurs projets. Il comprend aussi, en option, des outils d'apprentissage et un Bureau avec des fonctions réservées aux enseignants. Ces outils sont facultatifs et ne sont pas le cœur de Classinus.",
+          "Classinus s'adresse d'abord aux personnes en Afrique qui veulent accéder à plusieurs grands modèles d'IA, connecter leurs applications, créer, rechercher, programmer ou organiser leurs projets. Il comprend aussi, en option, des outils d'apprentissage. Ces outils sont facultatifs et ne sont pas le cœur de Classinus.",
       },
     ],
   },
@@ -187,6 +196,7 @@ export const QUESTIONS_DECOUVRIR_PERSONNALISER: GroupeQuestionsDecouvrir[] = [
 export const QUESTIONS_DECOUVRIR_CONCENTRATION: GroupeQuestionsDecouvrir[] = [
   {
     titre: "Contrôle de session",
+    masquePar: "concentration",
     questions: [
       {
         question: "Que fait le contrôle de session ?",
@@ -202,6 +212,7 @@ export const QUESTIONS_DECOUVRIR_CONCENTRATION: GroupeQuestionsDecouvrir[] = [
   },
   {
     titre: "Temps d'écran",
+    masquePar: "concentration",
     questions: [
       {
         question: "Que permet de voir l'outil Temps d'écran ?",
@@ -215,6 +226,7 @@ export const QUESTIONS_DECOUVRIR_CONCENTRATION: GroupeQuestionsDecouvrir[] = [
 export const QUESTIONS_DECOUVRIR_BUREAU: GroupeQuestionsDecouvrir[] = [
   {
     titre: "Codes et programme",
+    masquePar: "bureau",
     questions: [
       {
         question: "À quoi sert un code Classinus ?",
@@ -235,6 +247,7 @@ export const QUESTIONS_DECOUVRIR_BUREAU: GroupeQuestionsDecouvrir[] = [
   },
   {
     titre: "Signalements et audit",
+    masquePar: "bureau",
     questions: [
       {
         question: "Quelle différence entre Signalements et Audit hebdomadaire ?",

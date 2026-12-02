@@ -3,6 +3,7 @@ import { ROUTES_APP } from "./routesApp";
 import { ROUTES_BIBLIOTHEQUE } from "./routesBibliotheque";
 import { ROUTES_BUREAU } from "./routesBureau";
 import { ROUTES_CONCENTRATION } from "./routesConcentration";
+import { ROUTES_HIGGSFIELD } from "./routesHiggsfield";
 import { ROUTES_DECOUVRIR } from "./routesDecouvrir";
 import { ROUTES_PERSONNALISER } from "./routesPersonnaliser";
 import { GROUPES_RAIL, trouverSection } from "./groupesRail";
@@ -47,6 +48,7 @@ const APPLI_PAR_PAGE_DECOUVRIR: Record<string, string> = {
   [ROUTES_DECOUVRIR.personnaliser.skillsPublics]: ROUTES_PERSONNALISER.skillsPublics,
   [ROUTES_DECOUVRIR.personnaliser.memoire]: ROUTES_PERSONNALISER.memoire,
   [ROUTES_DECOUVRIR.personnaliser.configuration]: ROUTES_PERSONNALISER.configuration,
+  [ROUTES_DECOUVRIR.higgsfield]: ROUTES_HIGGSFIELD.accueil,
   [ROUTES_DECOUVRIR.concentration.accueil]: ROUTES_CONCENTRATION.accueil,
   [ROUTES_DECOUVRIR.concentration.session]: ROUTES_CONCENTRATION.session,
   [ROUTES_DECOUVRIR.concentration.tempsEcran]: ROUTES_CONCENTRATION.tempsEcran,

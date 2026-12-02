@@ -6,6 +6,7 @@ import { ROUTES_DECOUVRIR } from "@/lib/routesDecouvrir";
 import { SOUS_PAGES_DECOUVRIR_BUREAU } from "@/lib/sectionsDecouvrir";
 import { QUESTIONS_DECOUVRIR_BUREAU } from "@/lib/questionsDecouvrir";
 import { AccordeonQuestionsDecouvrir } from "@/components/AccordeonQuestionsDecouvrir";
+import { renvoyerSiMasquee } from "@/lib/renvoyerSiMasquee";
 
 export const metadata: Metadata = metadonneesDecouvrir({
   title: "Bureau Classinus : codes de partage, programme et signalements",
@@ -14,6 +15,7 @@ export const metadata: Metadata = metadonneesDecouvrir({
 });
 
 export default function PageDecouvrirBureau() {
+  renvoyerSiMasquee("bureau");
   return (
     <main className="mx-auto max-w-2xl">
       <Link href={ROUTES_DECOUVRIR.accueil} className="flex items-center gap-1 text-xs font-medium text-dj-texte-muet hover:text-dj-texte hover:underline">

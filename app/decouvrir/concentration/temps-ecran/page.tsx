@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import { MiseEnPageDecouvrirConcentration } from "@/components/EnTeteDecouvrirConcentration";
+import { renvoyerSiMasquee } from "@/lib/renvoyerSiMasquee";
 
 export const metadata: Metadata = metadonneesDecouvrir({
   title: "Temps d'écran Classinus : consulter l'utilisation des applications",
@@ -8,6 +9,7 @@ export const metadata: Metadata = metadonneesDecouvrir({
 });
 
 export default function PageDecouvrirConcentrationTempsEcran() {
+  renvoyerSiMasquee("concentration");
   return (
     <MiseEnPageDecouvrirConcentration>
       <h1 className="font-display text-2xl font-bold text-dj-texte">Temps d'écran</h1>

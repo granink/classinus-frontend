@@ -2,7 +2,6 @@ import { ROUTES_DECOUVRIR } from "@/lib/routesDecouvrir";
 import {
   SECTIONS_DECOUVRIR,
   SOUS_PAGES_DECOUVRIR_BIBLIOTHEQUE,
-  SOUS_PAGES_DECOUVRIR_CONCENTRATION,
   SOUS_PAGES_DECOUVRIR_PERSONNALISER,
   SOUS_PAGES_DECOUVRIR_BUREAU,
 } from "@/lib/sectionsDecouvrir";
@@ -11,15 +10,15 @@ import {
   QUESTIONS_DECOUVRIR_GENERAL,
   QUESTIONS_DECOUVRIR_PERSONNALISER,
   QUESTIONS_DECOUVRIR_PRODUITS,
-  QUESTIONS_DECOUVRIR_CONCENTRATION,
   QUESTIONS_DECOUVRIR_BUREAU,
+  groupesVisibles,
 } from "@/lib/questionsDecouvrir";
 import { QUESTIONS_GENERALES_CLASSINUS, RESUME_CLASSINUS, USAGES_DECOUVRIR } from "@/lib/usagesDecouvrir";
 
 // Le contenu public de /llms.txt est construit à partir des mêmes sources que
 // les pages /decouvrir : routes, descriptions, usages et questions fréquentes.
 // Ajouter une page à ces registres la rend visible ici sans recopier son texte.
-// Les outils facultatifs (étude, Thonny, Bureau enseignant, concentration) sont
+// Les outils facultatifs (étude, Thonny) sont
 // listés à part, pour qu'une IA ne les prenne pas pour le cœur de Classinus.
 export const dynamic = "force-static";
 
@@ -42,11 +41,12 @@ export function GET(): Response {
     ...SECTIONS_DECOUVRIR.filter((section) => section.slug !== "usages" && !section.facultatif),
     ...SOUS_PAGES_DECOUVRIR_BIBLIOTHEQUE,
     ...SOUS_PAGES_DECOUVRIR_PERSONNALISER,
+    // Il ne reste du Bureau que l'éditeur de code : le reste est masqué (lib/sectionsMasquees.ts) et revient
+    // tout seul dans ces listes si le masquage est levé.
+    ...SOUS_PAGES_DECOUVRIR_BUREAU,
   ];
   const pagesFacultatives = [
     ...SECTIONS_DECOUVRIR.filter((section) => section.facultatif),
-    ...SOUS_PAGES_DECOUVRIR_CONCENTRATION,
-    ...SOUS_PAGES_DECOUVRIR_BUREAU,
   ];
   const usagesPrincipaux = USAGES_DECOUVRIR.filter((usage) => !usage.facultatif);
   const usagesFacultatifs = USAGES_DECOUVRIR.filter((usage) => usage.facultatif);
@@ -99,12 +99,15 @@ export function GET(): Response {
     "## Questions fréquentes",
     "",
     ...QUESTIONS_GENERALES_CLASSINUS.flatMap((q) => [`**${q.question}**`, q.reponse, ""]),
-    ...lignesQuestions([
-      ...QUESTIONS_DECOUVRIR_GENERAL,
-      ...QUESTIONS_DECOUVRIR_BIBLIOTHEQUE,
-      ...QUESTIONS_DECOUVRIR_PERSONNALISER,
-      ...QUESTIONS_DECOUVRIR_PRODUITS,
-    ]),
+    ...lignesQuestions(
+      groupesVisibles([
+        ...QUESTIONS_DECOUVRIR_GENERAL,
+        ...QUESTIONS_DECOUVRIR_BIBLIOTHEQUE,
+        ...QUESTIONS_DECOUVRIR_PERSONNALISER,
+        ...QUESTIONS_DECOUVRIR_PRODUITS,
+        ...QUESTIONS_DECOUVRIR_BUREAU,
+      ]),
+    ),
     ...usagesPrincipaux.flatMap((usage) => [
       `### ${usage.titrePage}`,
       "",
@@ -112,7 +115,6 @@ export function GET(): Response {
     ]),
     "## Questions sur les outils facultatifs",
     "",
-    ...lignesQuestions([...QUESTIONS_DECOUVRIR_CONCENTRATION, ...QUESTIONS_DECOUVRIR_BUREAU]),
     ...usagesFacultatifs.flatMap((usage) => [
       `### ${usage.titrePage}`,
       "",

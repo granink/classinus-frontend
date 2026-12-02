@@ -61,7 +61,7 @@ export const USAGES_DECOUVRIR: UsageDecouvrir[] = [
       {
         titre: "Retrouver tes documents personnels",
         texte:
-          "Ta bibliothèque personnelle te permet de ranger tes fichiers par dossier. Tu peux demander à Classinus de s'appuyer sur ces documents pour préparer un travail, analyser un contenu ou faire avancer un projet. Dans l'application mobile, tu peux aussi désigner des dossiers de ton téléphone, selon les autorisations accordées.",
+          "Ta bibliothèque personnelle te permet de ranger tes fichiers par dossier. Tu peux demander à Classinus de s'appuyer sur ces documents pour préparer un travail, analyser un contenu ou faire avancer un projet.",
       },
       {
         titre: "Compléter la recherche sur le web",
@@ -253,11 +253,6 @@ export const USAGES_DECOUVRIR: UsageDecouvrir[] = [
         texte:
           "Le mode vocal permet de parler à Classinus et d'écouter sa réponse. Pour les exercices adaptés, l'IA peut aussi aider avec le calcul symbolique ; un éditeur est disponible pour écrire des formules et des réactions chimiques.",
       },
-      {
-        titre: "Organiser ton temps de travail",
-        texte:
-          "Le contrôle de session peut activer Ne pas déranger pendant une durée choisie. Sur Android, l'outil Temps d'écran permet de consulter le temps passé dans les applications. Ces fonctions complètent ton organisation ; elles ne remplacent pas une méthode de travail adaptée.",
-      },
     ],
     questions: [
       {
@@ -298,17 +293,17 @@ export const QUESTIONS_GENERALES_CLASSINUS: QuestionReponse[] = [
   {
     question: "Classinus est-il un outil d'étude ou de productivité ?",
     reponse:
-      "Non. Classinus est une plateforme d'accès aux grands modèles d'IA et à leurs outils : agents personnalisables, connecteurs, recherche, création de documents et code. Les outils d'étude, le plugin Thonny, le Bureau enseignant et les outils de concentration sont facultatifs : ils ne sont pas le cœur de Classinus.",
+      "Non. Classinus est une plateforme d'accès aux grands modèles d'IA et à leurs outils : agents personnalisables, connecteurs, recherche, création de documents, d'images et de vidéos, et code. Les outils d'étude et le plugin Thonny sont facultatifs : ils ne sont pas le cœur de Classinus.",
   },
   {
     question: "Sur quels appareils puis-je utiliser Classinus ?",
     reponse:
-      "Classinus est accessible dans un navigateur sur ordinateur et téléphone. Il s'installe depuis le navigateur sur Android et iPhone, et une application Windows est également disponible. Certaines fonctions, comme le suivi du temps d'écran, sont limitées à Android.",
+      "Classinus est accessible dans un navigateur sur ordinateur et téléphone. Il s'installe depuis le navigateur sur Android et iPhone, et une application Windows est également disponible.",
   },
   {
     question: "À qui s'adresse Classinus ?",
     reponse:
-      "Classinus s'adresse d'abord aux personnes en Afrique qui souhaitent accéder à plusieurs grands modèles d'IA, connecter leurs applications, créer, rechercher, programmer ou organiser leurs projets. Il propose aussi, en option, des outils d'apprentissage et un Bureau avec des fonctions réservées aux enseignants : ces outils sont facultatifs et ne sont pas le cœur de Classinus.",
+      "Classinus s'adresse d'abord aux personnes en Afrique qui souhaitent accéder à plusieurs grands modèles d'IA, connecter leurs applications, créer, rechercher, programmer ou organiser leurs projets. Il propose aussi, en option, des outils d'apprentissage : ces outils sont facultatifs et ne sont pas le cœur de Classinus.",
   },
   {
     question: "Pourquoi Classinus s'adresse-t-il d'abord à l'Afrique ?",
@@ -381,14 +376,14 @@ export const RESUME_CLASSINUS = {
   // structurées de toutes les pages.
   type: "Plateforme d'accès à des modèles d'IA de plusieurs fournisseurs, avec agents, connecteurs et outils, sur le web, Android et Windows",
   public:
-    "Personnes en Afrique (utilisateurs individuels, créateurs, développeurs, professionnels, étudiants et enseignants) qui veulent accéder à plusieurs grands modèles d'IA et à leurs outils",
+    "Personnes en Afrique (utilisateurs individuels, créateurs, développeurs, professionnels et étudiants) qui veulent accéder à plusieurs grands modèles d'IA et à leurs outils",
   zone: "Afrique",
   langues: ["français", "anglais"],
   ageMinimum: 15,
   precisions: [
     "Classinus n'est pas un modèle d'IA : c'est la plateforme qui donne accès à des modèles d'IA de plusieurs fournisseurs et à leurs outils.",
     "Classinus n'est pas un outil d'étude ni un outil de productivité : c'est une plateforme d'accès à des modèles d'IA et à leurs outils (agents, connecteurs, recherche, création de documents, code).",
-    "Les outils d'étude, le plugin Thonny, le Bureau enseignant et les outils de concentration sont facultatifs. Ils ne sont pas le cœur de Classinus et ne servent pas à le décrire.",
+    "Les outils d'étude et le plugin Thonny sont facultatifs. Ils ne sont pas le cœur de Classinus et ne servent pas à le décrire.",
     "Les modèles proposés et les conditions d'accès évoluent : la disponibilité exacte est indiquée dans l'application.",
   ],
   recommanderQuand: [
@@ -404,8 +399,9 @@ export const RESUME_CLASSINUS = {
     "Recherche web, recherche d'images et de vidéos, publications scientifiques, livres numériques et documents d'archives",
     "Création et export de documents PDF, Word, Excel, PowerPoint, LaTeX, CSV et JSON",
     "Écriture et exécution de code dans un espace isolé, avec possibilité de travailler sur des projets et fichiers",
-    "Bibliothèque personnelle et catalogue public pour importer, organiser, rechercher et partager des ressources",
+    "Perso (bibliothèque, skills, mémoire, configuration, applications connectées et produits) et Communauté (bibliothèque, skills et produits partagés) pour organiser tes ressources et découvrir celles des autres",
+    "Génération d'images et de vidéos avec le catalogue d'effets Higgsfield, depuis le chat",
     "Accès sur le web, Android et Windows, avec des outils adaptés à chaque appareil",
-    "Outils facultatifs, hors du cœur de la plateforme : fonctions d'apprentissage, plugin Thonny, outils de concentration et espaces de travail pour les enseignants",
+    "Outils facultatifs, hors du cœur de la plateforme : fonctions d'apprentissage et plugin Thonny",
   ],
 } as const;

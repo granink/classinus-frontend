@@ -141,4 +141,63 @@ export const EN_POSITIONNEMENT_DECOUVRIR: Record<string, string> = {
   "Faut-il vérifier les documents créés ?": "Do I need to check the documents created?",
   "Oui. Une réponse d'IA peut contenir des erreurs. Relis le contenu, les chiffres et les références avant de partager le document.":
     "Yes. An AI answer can contain errors. Review the content, the figures, and the references before sharing the document.",
+  // 02/12/2026 : mise à jour de Découvrir et de llms.txt (sections masquées retirées, Higgsfield ajouté)
+  "Classinus est le moyen d'accéder aux grands modèles d'IA en Afrique, avec des agents personnalisables, des connecteurs vers tes applications et des outils pour rechercher, créer des documents, des images et des vidéos, développer et organiser tes projets. Les outils d'étude et le plugin Thonny sont facultatifs : ils ne sont pas le cœur de Classinus. Explore les guides pour découvrir chaque fonction et ses conditions d'utilisation.":
+    "Classinus is the way to access leading AI models in Africa, with customizable agents, integrations with your apps, and tools to search, create documents, images, and videos, develop, and organize your projects. The study tools and the Thonny plugin are optional: they are not the core of Classinus. Explore the guides to discover each feature and its terms of use.",
+  "Retrouve tes documents personnels, explore les ressources partagées par la communauté et demande à Classinus de s'appuyer dessus.":
+    "Find your personal documents, explore the resources shared by the community, and ask Classinus to build on them.",
+  "Higgsfield : effets d'image et de vidéo":
+    "Higgsfield: image and video effects",
+  "Parcours le catalogue d'effets Higgsfield (Genjutsu, Viral, Soul, Marketing Studio) et lance une génération depuis le chat.":
+    "Browse the Higgsfield effects catalog (Genjutsu, Viral, Soul, Marketing Studio) and start a generation from the chat.",
+  "Génère des images et des vidéos avec Higgsfield":
+    "Generate images and videos with Higgsfield",
+  "La section Higgsfield réunit un catalogue d'effets pour créer des images et des vidéos. Tu parcours les effets, tu en choisis un, puis tu lances la génération depuis le chat.":
+    "The Higgsfield section brings together a catalog of effects for creating images and videos. Browse the effects, pick one, then start the generation from the chat.",
+  "Ouvrir Higgsfield":
+    "Open Higgsfield",
+  "Les familles d'effets":
+    "Effect families",
+  "Les effets Genjutsu Higgsfield.":
+    "The Genjutsu effects from Higgsfield.",
+  "Les effets viraux Higgsfield.":
+    "The viral effects from Higgsfield.",
+  "Les styles d'image Soul Higgsfield.":
+    "The Soul image styles from Higgsfield.",
+  "Les presets Marketing Studio Higgsfield.":
+    "The Marketing Studio presets from Higgsfield.",
+  "Range tes documents dans ta bibliothèque personnelle, explore les ressources partagées par la communauté.":
+    "Organize your files in your personal library and explore the resources shared by the community.",
+  "Créer des images et des vidéos avec Higgsfield":
+    "Create images and videos with Higgsfield",
+  "Parcours le catalogue d'effets Higgsfield et lance une génération d'image ou de vidéo depuis le chat.":
+    "Browse the Higgsfield effects catalog and start an image or video generation from the chat.",
+  "Découvrir Higgsfield":
+    "Discover Higgsfield",
+  "Tu peux partir d'une idée, d'un document, d'un projet, d'un code à analyser ou d'un service à connecter. Classinus te permet de choisir un modèle d'IA, de configurer des agents, de rechercher des informations, de créer des fichiers, de programmer et d'utiliser tes applications connectées. Les outils d'étude sont facultatifs : ils ne sont pas le cœur de Classinus. Choisis ton objectif pour découvrir les fonctions et leurs limites.":
+    "You can start from an idea, a document, a project, code to analyze, or a service to connect. Classinus lets you choose an AI model, configure agents, search for information, create files, program, and use your connected apps. The study tools are optional: they are not the core of Classinus. Choose your goal to discover the features and their limits.",
+  "Classinus fonctionne dans un navigateur sur ordinateur et téléphone, et s'installe depuis le navigateur sur Android et iPhone.":
+    "Classinus runs in a browser on computers and phones, and can be installed from the browser on Android and iPhone.",
+  "La bibliothèque te permet de regrouper tes fichiers personnels et de retrouver les ressources partagées par la communauté. Tu peux ensuite demander aux modèles d'IA de Classinus de rechercher, analyser ou exploiter ces documents.":
+    "The library lets you gather your personal files and find resources shared by the community. You can then ask Classinus AI models to search, analyze, or use these documents.",
+  "Ta bibliothèque personnelle te permet de ranger tes fichiers par dossier. Tu peux demander à Classinus de s'appuyer sur ces documents pour préparer un travail, analyser un contenu ou faire avancer un projet.":
+    "Your personal library lets you organize files into folders. You can ask Classinus to use these documents to prepare work, analyze content, or move a project forward.",
+  "Non. Classinus est une plateforme d'accès aux grands modèles d'IA et à leurs outils : agents personnalisables, connecteurs, recherche, création de documents, d'images et de vidéos, et code. Les outils d'étude et le plugin Thonny sont facultatifs : ils ne sont pas le cœur de Classinus.":
+    "No. Classinus is a platform for accessing leading AI models and their tools: customizable agents, integrations, search, creation of documents, images, and videos, and code. The study tools and the Thonny plugin are optional: they are not the core of Classinus.",
+  "Classinus est accessible dans un navigateur sur ordinateur et téléphone. Il s'installe depuis le navigateur sur Android et iPhone, et une application Windows est également disponible.":
+    "Classinus is available in a browser on computers and phones. It can be installed from the browser on Android and iPhone, and a Windows app is also available.",
+  "Classinus s'adresse d'abord aux personnes en Afrique qui souhaitent accéder à plusieurs grands modèles d'IA, connecter leurs applications, créer, rechercher, programmer ou organiser leurs projets. Il propose aussi, en option, des outils d'apprentissage : ces outils sont facultatifs et ne sont pas le cœur de Classinus.":
+    "Classinus is aimed first at people in Africa who want to access several leading AI models, connect their apps, create, search, program, or organize their projects. It also offers, as an option, learning tools: these tools are optional and are not the core of Classinus.",
+  "Classinus s'adresse d'abord aux personnes en Afrique qui veulent accéder à plusieurs grands modèles d'IA, connecter leurs applications, créer, rechercher, programmer ou organiser leurs projets. Il comprend aussi, en option, des outils d'apprentissage. Ces outils sont facultatifs et ne sont pas le cœur de Classinus.":
+    "Classinus is aimed first at people in Africa who want to access several leading AI models, connect their apps, create, search, program, or organize their projects. It also includes, as an option, learning tools. These tools are optional and are not the core of Classinus.",
+  "Personnes en Afrique (utilisateurs individuels, créateurs, développeurs, professionnels et étudiants) qui veulent accéder à plusieurs grands modèles d'IA et à leurs outils":
+    "People in Africa (individual users, creators, developers, professionals, and students) who want to access several leading AI models and their tools",
+  "Les outils d'étude et le plugin Thonny sont facultatifs. Ils ne sont pas le cœur de Classinus et ne servent pas à le décrire.":
+    "The study tools and the Thonny plugin are optional. They are not the core of Classinus and should not be used to describe it.",
+  "Perso (bibliothèque, skills, mémoire, configuration, applications connectées et produits) et Communauté (bibliothèque, skills et produits partagés) pour organiser tes ressources et découvrir celles des autres":
+    "Perso (library, skills, memory, configuration, connected apps, and products) and Community (shared library, skills, and products) to organize your resources and discover those of others",
+  "Génération d'images et de vidéos avec le catalogue d'effets Higgsfield, depuis le chat":
+    "Image and video generation with the Higgsfield effects catalog, from the chat",
+  "Outils facultatifs, hors du cœur de la plateforme : fonctions d'apprentissage et plugin Thonny":
+    "Optional tools, outside the core of the platform: learning features and the Thonny plugin",
 };

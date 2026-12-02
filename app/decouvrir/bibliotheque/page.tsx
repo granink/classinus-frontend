@@ -4,7 +4,7 @@ import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ROUTES_DECOUVRIR } from "@/lib/routesDecouvrir";
 import { SOUS_PAGES_DECOUVRIR_BIBLIOTHEQUE } from "@/lib/sectionsDecouvrir";
-import { QUESTIONS_DECOUVRIR_BIBLIOTHEQUE } from "@/lib/questionsDecouvrir";
+import { QUESTIONS_DECOUVRIR_BIBLIOTHEQUE, groupesVisibles } from "@/lib/questionsDecouvrir";
 import { AccordeonQuestionsDecouvrir } from "@/components/AccordeonQuestionsDecouvrir";
 
 export const metadata: Metadata = metadonneesDecouvrir({
@@ -23,7 +23,7 @@ export default function PageDecouvrirBibliotheque() {
         <p className="text-xs font-semibold uppercase tracking-wider text-dj-texte-muet">Documents et ressources</p>
         <h1 className="mt-2 font-display text-2xl font-bold text-dj-texte">La bibliothèque Classinus</h1>
         <p className="mt-3 text-base leading-relaxed text-dj-texte">
-          La bibliothèque te permet de regrouper tes fichiers personnels, de retrouver les ressources partagées par la communauté et d'accéder, sur mobile, aux dossiers que tu désignes sur ton téléphone. Tu peux ensuite demander aux modèles d'IA de Classinus de rechercher, analyser ou exploiter ces documents.
+          La bibliothèque te permet de regrouper tes fichiers personnels et de retrouver les ressources partagées par la communauté. Tu peux ensuite demander aux modèles d'IA de Classinus de rechercher, analyser ou exploiter ces documents.
         </p>
       </header>
       <nav className="mt-8" aria-label="Espaces de la bibliothèque">
@@ -42,7 +42,7 @@ export default function PageDecouvrirBibliotheque() {
           ))}
         </ul>
       </nav>
-      <AccordeonQuestionsDecouvrir groupes={QUESTIONS_DECOUVRIR_BIBLIOTHEQUE} />
+      <AccordeonQuestionsDecouvrir groupes={groupesVisibles(QUESTIONS_DECOUVRIR_BIBLIOTHEQUE)} />
     </main>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import { MiseEnPageDecouvrirBureau } from "@/components/EnTeteDecouvrirBureau";
+import { renvoyerSiMasquee } from "@/lib/renvoyerSiMasquee";
 
 export const metadata: Metadata = metadonneesDecouvrir({
   title: "Créer un code Classinus pour partager des consignes ou des ressources",
@@ -8,6 +9,7 @@ export const metadata: Metadata = metadonneesDecouvrir({
 });
 
 export default function PageDecouvrirBureauCodes() {
+  renvoyerSiMasquee("bureau");
   return (
     <MiseEnPageDecouvrirBureau>
       <h1 className="font-display text-2xl font-bold text-dj-texte">Mes codes</h1>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import { MiseEnPageDecouvrirBibliotheque } from "@/components/EnTeteDecouvrirBibliotheque";
+import { renvoyerSiMasquee } from "@/lib/renvoyerSiMasquee";
 
 export const metadata: Metadata = metadonneesDecouvrir({
   title: "Dossiers du téléphone : donne tes fichiers mobiles à Classinus",
@@ -8,6 +9,7 @@ export const metadata: Metadata = metadonneesDecouvrir({
 });
 
 export default function PageDecouvrirBibliothequeTelephone() {
+  renvoyerSiMasquee("telephone");
   return (
     <MiseEnPageDecouvrirBibliotheque>
       <h1 className="font-display text-2xl font-bold text-dj-texte">Dossiers du téléphone</h1>
