@@ -2734,6 +2734,7 @@ const EN: Record<string, string> = {
   "serveurs mcp personnalisés": "Custom MCP servers",
   "ajoute les serveurs mcp distants que tu souhaites utiliser dans l’assistant classinus. chaque connexion reste liée à ton compte.": "Add remote MCP servers for use in the Classinus assistant. Each connection remains linked to your account.",
   "authentification et sécurité": "Authentication and security",
+  "les jetons restent côté serveur et chaque outil demande ta confirmation.": "Tokens stay on the server and every tool asks for your confirmation.",
   "les url doivent être publiques et utiliser https. les jetons sont conservés côté serveur et ne sont pas renvoyés à l’interface. les outils ajoutés sont confirmés avant chaque exécution.": "URLs must be public and use HTTPS. Tokens are stored server-side and are never sent back to the interface. Added tools require confirmation before every execution.",
   "oauth fonctionne si le serveur annonce les métadonnées mcp/oauth et permet l’enregistrement dynamique du client. pour un serveur qui fournit un jeton statique, choisis « jeton bearer ».": "OAuth works when the server publishes MCP/OAuth metadata and supports dynamic client registration. For a server that provides a static token, choose “Bearer token”.",
   "nom du serveur": "Server name",

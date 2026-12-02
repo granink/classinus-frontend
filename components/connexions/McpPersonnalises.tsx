@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CircleAlert, Plus, RefreshCw, Server, Sparkles } from "lucide-react";
+import { ChevronDown, CircleAlert, Plus, RefreshCw, Server, Sparkles } from "lucide-react";
 import {
   demarrerConnexionMcpPersonnalise,
   definirMcpPersonnaliseActif,
@@ -40,6 +40,7 @@ export function McpPersonnalises() {
   const [message, setMessage] = useState<string | null>(null);
   const [sansCompte, setSansCompte] = useState(false);
   const [tests, setTests] = useState<Record<string, ResultatTestMcp>>({});
+  const [detailsOuverts, setDetailsOuverts] = useState(false);
 
   const gererErreur = useCallback((e: unknown) => {
     if (e instanceof ErreurApi && e.statusCode === 401) setSansCompte(true);
@@ -268,13 +269,30 @@ export function McpPersonnalises() {
         </div>
       </div>
 
-      <div role="note" className="flex items-start gap-2 rounded-xl border border-dj-bordure bg-dj-surface-haute p-3">
-        <CircleAlert size={17} className="mt-0.5 shrink-0 text-dj-texte-muet" />
-        <div className="text-sm leading-6 text-dj-texte-muet">
-          <p className="font-semibold text-dj-texte">Authentification et sécurité</p>
-          <p className="mt-1">Les URL doivent être publiques et utiliser HTTPS. Les jetons sont conservés côté serveur et ne sont pas renvoyés à l’interface. Les outils ajoutés sont confirmés avant chaque exécution.</p>
-          <p className="mt-1">OAuth fonctionne si le serveur annonce les métadonnées MCP/OAuth et permet l’enregistrement dynamique du client. Pour un serveur qui fournit un jeton statique, choisis « Jeton Bearer ».</p>
-        </div>
+      {/* 02/12/2026, demande de Bourama : le grand texte de la page était trop long. Une seule ligne reste visible,
+          le reste (authentification, OAuth, limites) se déplie au clic. */}
+      <div role="note" className="flex flex-col gap-2 rounded-xl border border-dj-bordure bg-dj-surface-haute px-3 py-2.5">
+        <button
+          type="button"
+          onClick={() => setDetailsOuverts((ouvert) => !ouvert)}
+          aria-expanded={detailsOuverts}
+          className="flex w-full items-center gap-2 text-left text-sm text-dj-texte-muet"
+        >
+          <CircleAlert size={16} className="shrink-0" />
+          <span className="min-w-0 flex-1">Les jetons restent côté serveur et chaque outil demande ta confirmation.</span>
+          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-dj-texte">
+            {detailsOuverts ? "Masquer" : "En savoir plus"}
+            <ChevronDown size={14} className={`transition-transform ${detailsOuverts ? "rotate-180" : ""}`} />
+          </span>
+        </button>
+        {detailsOuverts && (
+          <div className="animate-dj-fade-in-rapide motion-reduce:animate-none flex flex-col gap-1.5 border-t border-dj-bordure pt-2 text-sm leading-6 text-dj-texte-muet">
+            <p className="font-semibold text-dj-texte">Authentification et sécurité</p>
+            <p>Les URL doivent être publiques et utiliser HTTPS. Les jetons sont conservés côté serveur et ne sont pas renvoyés à l’interface. Les outils ajoutés sont confirmés avant chaque exécution.</p>
+            <p>OAuth fonctionne si le serveur annonce les métadonnées MCP/OAuth et permet l’enregistrement dynamique du client. Pour un serveur qui fournit un jeton statique, choisis « Jeton Bearer ».</p>
+            <p className="text-xs leading-5">Limite : 1000 serveurs par compte et 50 outils découverts au maximum par serveur. Classinus utilise ces outils dans le chat et demande une confirmation avant chaque exécution.</p>
+          </div>
+        )}
       </div>
 
       {!panneauOuvert && erreur && <div role="alert" className="animate-dj-fade-in-rapide motion-reduce:animate-none flex items-start gap-2 rounded-xl border border-[var(--dj-erreur)]/30 p-3 text-sm text-[var(--dj-erreur)]"><CircleAlert size={17} className="mt-0.5 shrink-0" />{erreur}</div>}
@@ -347,7 +365,6 @@ export function McpPersonnalises() {
         <PanneauFormulaireMcp serveur={serveurFormulaire} onFermer={() => setFormulaire(null)} onEnregistrer={enregistrer} />
       )}
 
-      <p className="text-xs leading-5 text-dj-texte-muet">Limite : 1000 serveurs par compte et 50 outils découverts au maximum par serveur. Classinus utilise ces outils dans le chat et demande une confirmation avant chaque exécution.</p>
     </section>
   );
 }

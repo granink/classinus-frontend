@@ -16,24 +16,20 @@ import { LigneProduit } from "@/components/produits/LigneProduit";
 // à faire gagner du référencement à un site (spam).
 const REL_EXTERNE = "nofollow ugc noopener noreferrer";
 
-type LienContact = { cle: string; libelle: string; valeur: string; href: string; Icone: LucideIcon | typeof IconeGithub; externe: boolean };
-
-function lienLisible(adresse: string): string {
-  return adresse.replace(/^https?:\/\/(www\.)?/, "");
-}
+type LienContact = { cle: string; libelle: string; href: string; Icone: LucideIcon | typeof IconeGithub; externe: boolean };
 
 function contactsDe(page: PageProfilPublique): LienContact[] {
   const contacts: Array<LienContact | null> = [
     page.github_url && page.github_login
-      ? { cle: "github", libelle: "GitHub", valeur: `@${page.github_login}`, href: page.github_url, Icone: IconeGithub, externe: true }
+      ? { cle: "github", libelle: "GitHub", href: page.github_url, Icone: IconeGithub, externe: true }
       : null,
     page.linkedin_url
-      ? { cle: "linkedin", libelle: "LinkedIn", valeur: lienLisible(page.linkedin_url), href: page.linkedin_url, Icone: Linkedin, externe: true }
+      ? { cle: "linkedin", libelle: "LinkedIn", href: page.linkedin_url, Icone: Linkedin, externe: true }
       : null,
     page.whatsapp && page.whatsapp_url
-      ? { cle: "whatsapp", libelle: "WhatsApp", valeur: page.whatsapp, href: page.whatsapp_url, Icone: MessageCircle, externe: true }
+      ? { cle: "whatsapp", libelle: "WhatsApp", href: page.whatsapp_url, Icone: MessageCircle, externe: true }
       : null,
-    page.email ? { cle: "email", libelle: "Email", valeur: page.email, href: `mailto:${page.email}`, Icone: Mail, externe: false } : null,
+    page.email ? { cle: "email", libelle: "Email", href: `mailto:${page.email}`, Icone: Mail, externe: false } : null,
   ];
   return contacts.filter((c): c is LienContact => c !== null);
 }
@@ -71,26 +67,18 @@ export function PageProfilPublic({ page }: { page: PageProfilPublique }) {
       ) : null}
 
       {contacts.length > 0 ? (
-        <section aria-label="Contacts">
-          <dl className="divide-y divide-dj-bordure text-sm">
-            {contacts.map(({ cle, libelle, valeur, href, Icone, externe }) => (
-              <div key={cle} className="flex items-center justify-between gap-4 py-3">
-                <dt className="inline-flex flex-shrink-0 items-center gap-2 text-xs font-semibold text-dj-texte-muet">
-                  <Icone size={14} strokeWidth={2.5} aria-hidden className="flex-shrink-0" />
-                  {libelle}
-                </dt>
-                <dd className="min-w-0 break-all text-right">
-                  <a
-                    href={href}
-                    {...(externe ? { target: "_blank", rel: REL_EXTERNE } : {})}
-                    className="text-dj-texte underline-offset-2 hover:underline"
-                  >
-                    {valeur}
-                  </a>
-                </dd>
-              </div>
-            ))}
-          </dl>
+        <section aria-label="Contacts" className="flex flex-wrap gap-2">
+          {contacts.map(({ cle, libelle, href, Icone, externe }) => (
+            <a
+              key={cle}
+              href={href}
+              {...(externe ? { target: "_blank", rel: REL_EXTERNE } : {})}
+              className="inline-flex items-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface-haute px-3.5 py-2 text-sm font-medium text-dj-texte transition-colors hover:border-dj-bordure-forte"
+            >
+              <Icone size={16} aria-hidden className="flex-shrink-0" />
+              {libelle}
+            </a>
+          ))}
         </section>
       ) : null}
 
