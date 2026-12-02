@@ -1,5 +1,5 @@
 # Bourama Diarra et la création de Classinus
-## Document de référence — synthèse des informations établies au 2 décembre 2026
+## Document de référence — synthèse des informations établies au 2 décembre 2026 (mise à jour)
 
 > **Objet du document**  
 > Rassembler les informations communiquées par Bourama Diarra et les éléments retrouvés au cours de la discussion sur son parcours et sur la création de Classinus. Ce document sert de base de travail pour rédiger une présentation fidèle de l'histoire du fondateur et du produit.  
@@ -44,23 +44,13 @@ L'ambition n'est pas de créer un nouveau modèle concurrent de GPT, Claude ou G
 
 La cible a évolué au fil du projet. L'ambition actuelle ne doit pas être réduite aux étudiants ou à l'éducation : elle concerne les utilisateurs africains plus largement.
 
-## 4. La genèse : des premiers projets Djiguignè au premier prototype de Class GPT
+## 4. Le passage de Djiguignè à Class GPT
 
-### Juin 2026 : début du parcours Djiguignè
+L'histoire de Classinus doit être replacée après les deux orientations successives de Djiguignè : le projet de collecte de données africaines pour l'IA, puis la plateforme de création d'assistants spécialisés. Bourama a précisé que Classinus est arrivé après ces étapes. Il ne faut donc pas faire commencer Classinus au début de juin 2026, date associée au début du parcours Djiguignè.
 
-Selon les indications de Bourama, le parcours entrepreneurial autour de Djiguignè commence en juin 2026 avec l'idée d'une entreprise de collecte et de préparation de données africaines pour l'intelligence artificielle. Classinus n'avait pas encore commencé : il est arrivé après les deux orientations Djiguignè décrites à la section 12.
+Après cette période, le travail s'est recentré sur un assistant unique appelé **Class GPT**. La première version était simple : un chatbot avec une barre de saisie, dans lequel l'utilisateur écrivait une question et recevait une réponse. Cette première tentative a ensuite été laissée de côté avant la reprise et l'évolution du projet.
 
-### Début des vacances d'été : première tentative
-
-Bourama commence à travailler sur l'idée pendant les vacances d'été et souhaite consacrer cette période à la construction du projet.
-
-La première version était très simple : un chatbot avec une barre de saisie. L'utilisateur écrivait une question et recevait une réponse. Cette première tentative ne correspondait pas encore à la plateforme plus large que Classinus deviendra.
-
-### Une première interruption
-
-Cette première version a été laissée de côté et abandonnée au profit d'une autre direction. Le projet a ensuite été repris et son développement a évolué.
-
-La discussion ne permet pas encore de préciser la durée exacte de cette interruption ni les raisons détaillées de l'abandon.
+La date exacte de conception de Class GPT, la durée de cette interruption et les raisons détaillées de l'abandon de la première version ne sont pas établies dans les éléments disponibles. La première trace Git retrouvée dans le dépôt frontend date du **8 août 2026 à 10 h 06 UTC** ; elle constitue un repère technique, pas nécessairement la date de début du travail.
 
 ## 5. Les noms successifs du projet
 
@@ -78,17 +68,17 @@ Le nom de domaine **classinus.com** a été acheté le 26 septembre 2026.
 
 Une première trace Git retrouvée dans le dépôt frontend `classinus-frontend` correspond à un commit daté du **8 août 2026 à 10 h 06 UTC**, dont le squelette initial porte le nom **Class GPT**.
 
-Cette date établit l'existence d'une trace de développement à cette date. Elle ne prouve pas, à elle seule, que le dépôt GitHub a été créé le 8 août, ni que le travail a commencé ce jour-là.
+Cette date établit l'existence d'une trace de développement à cette date. Elle ne prouve pas, à elle seule, que le travail a commencé ce jour-là. Le parcours antérieur de Djiguignè et la première tentative de Class GPT sont à distinguer de cette première trace conservée dans le dépôt.
 
-La chronologie de travail à retenir est donc :
+Les repères établis sont donc :
 
-- idée apparue au début juin ;
-- première tentative de chatbot au début des vacances d'été ;
-- interruption de cette première version ;
-- reprise du projet et développement d'une nouvelle direction ;
-- première trace Git retrouvée le 8 août 2026.
+- début du parcours Djiguignè en juin 2026 ;
+- développement successif du projet de collecte de données puis de la plateforme Djiguignè AI ;
+- après ces étapes, recentrage sur un assistant unique appelé Class GPT ;
+- première trace Git retrouvée dans `classinus-frontend` le 8 août 2026 ;
+- choix définitif du nom Classinus et achat du domaine le 26 septembre 2026.
 
-La date exacte de création du dépôt et la date précise de reprise restent à vérifier directement dans l'historique GitHub si elles doivent être publiées comme dates certaines.
+La date exacte de conception de Class GPT et celle de création du dépôt frontend ne doivent pas être déduites de la seule date du premier commit.
 
 ## 7. Construire Classinus sans ordinateur personnel
 
@@ -293,7 +283,7 @@ Les éléments suivants ont été consultés ou cités au cours de la discussion
 | Programme d'été (année 2026) | Candidatures à Y Combinator et Masakhane avec le projet de collecte de données ; les deux candidatures sont rejetées | Confirmé par Bourama ; dates exactes non consignées |
 | Après les étapes Djiguignè | Concentration du développement sur un assistant unique, Class GPT | L'ancienne architecture multi-agents subsiste dans le code et la base de données |
 | Début juin 2026 | Naissance de l'idée de Classinus, selon la chronologie initialement communiquée | À articuler avec la chronologie Djiguignè ; ne signifie pas que Classinus était déjà développé |
-| Début des vacances d'été 2026 | Première tentative de chatbot sous le nom Class GPT | Information communiquée par Bourama |
+| Après les deux orientations Djiguignè | Première tentative de chatbot sous le nom Class GPT, puis interruption de cette première version | Ordre confirmé par Bourama ; date précise non établie |
 | Après cette première tentative | Première version laissée et abandonnée | Information communiquée par Bourama ; date exacte inconnue |
 | 8 août 2026, 10 h 06 UTC | Première trace Git retrouvée dans le dépôt frontend, sous le nom Class GPT | Trace Git ; Bourama précise que le dépôt a été créé et le premier commit ajouté le même jour |
 | 26 septembre 2026 | Choix définitif de Classinus et achat du domaine `classinus.com` | Information communiquée par Bourama |
@@ -316,8 +306,8 @@ Les questions déjà résolues ne doivent pas être reposées. Les points suivan
 3. À quel moment le projet de collecte de données a-t-il été abandonné, et à quel moment la plateforme de création d'agents est-elle devenue l'activité principale ?
 
 ### Reprise et évolution de Class GPT / Classinus
-4. En août 2026, lors de la reprise, avais-tu déjà décidé de créer une plateforme réunissant plusieurs modèles d'IA, ou cette vision est-elle apparue progressivement ?
-5. Qu'est-ce qui t'a conduit à abandonner le premier chatbot ?
+4. Au moment où Class GPT a été recentré sur un assistant unique, la vision d'une plateforme réunissant plusieurs modèles d'IA était-elle déjà définie, ou est-elle apparue progressivement ?
+5. Qu'est-ce qui t'a conduit à laisser de côté la première version du chatbot ?
 6. Qu'as-tu construit immédiatement après la reprise du projet ?
 7. À quel moment et pour quelle raison le positionnement éducatif a-t-il été abandonné, puis les sections correspondantes retirées ou masquées ?
 
@@ -346,4 +336,4 @@ Les questions déjà résolues ne doivent pas être reposées. Les points suivan
 - Ne pas inventer de chiffres, de clients, de financements, de rôles ou de réalisations.
 - Garder une narration centrée sur l'histoire du fondateur et la création de Classinus, plutôt qu'une simple liste de fonctionnalités ou un texte promotionnel.
 
-**Fin du document — version de travail du 2 décembre 2026.**
+**Fin du document — version de travail mise à jour le 2 décembre 2026.**
