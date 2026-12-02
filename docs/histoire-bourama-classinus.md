@@ -221,13 +221,13 @@ La création d'un assistant pouvait notamment s'appuyer sur :
 
 Les anciennes versions sont toujours accessibles :
 
-1. [Djiguignè sur Streamlit](https://djiguigne.streamlit.app/) : première version de la plateforme. Le dépôt `djiguigne-backend` contient l'application Streamlit ; il a été créé le **24 juin 2026** et sa première trace de code retrouvée date du **26 juin 2026**. Son README confirme que `faces/app_etudiant.py` est le point d'entrée Streamlit.
-2. [Djiguignè sur Vercel](https://djiguigne.vercel.app/) : version applicative plus personnalisable, développée après Streamlit. Le dépôt `djiguigne-frontend` a été créé le **11 juillet 2026 à 23 h 12 UTC** ; ses premiers commits de fichiers initiaux apparaissent le **11 juillet à 23 h 17 UTC**.
-3. [Djiguignè AI sur Vercel](https://djiguigne-ai.vercel.app/) : site vitrine présentant plusieurs assistants spécialisés, notamment autour de la biologie, de la physique, des mathématiques et de l'humour. Le dépôt `djiguigne-ai`, distinct de l'application, a été créé le **11 juillet 2026 à 01 h 40 UTC** et son commit initial apparaît le **11 juillet à 01 h 46 UTC**.
+1. [Djiguignè sur Streamlit](https://djiguigne.streamlit.app/) : première version de la plateforme. À ce stade, l'application était **tout-en-un** : l'interface et la logique applicative se trouvaient dans le même projet, sans séparation nette entre frontend et backend. Le dépôt aujourd'hui nommé `djiguigne-backend` contient notamment cette première application ; il a été créé le **24 juin 2026** et sa première trace de code retrouvée date du **26 juin 2026**. Son README identifie `faces/app_etudiant.py` comme point d'entrée Streamlit.
+2. [Djiguignè sur Vercel](https://djiguigne.vercel.app/) : nouvelle version applicative, plus personnalisable, développée après Streamlit. C'est au cours de cette évolution que l'architecture a été séparée en un frontend et un backend distincts. Le dépôt `djiguigne-frontend` a été créé le **11 juillet 2026 à 23 h 12 UTC** ; ses premiers commits de fichiers initiaux apparaissent le **11 juillet à 23 h 17 UTC**. Le dépôt `djiguigne-backend` correspond donc à un projet dont le contenu a évolué : son nom actuel ne signifie pas que l'application Streamlit initiale était déjà organisée en frontend/backend séparés.
+3. [Djiguignè AI sur Vercel](https://djiguigne-ai.vercel.app/) : site vitrine présentant plusieurs assistants spécialisés, notamment autour de la biologie, de la physique, des mathématiques et de l'humour. Selon la chronologie racontée par Bourama, ce site vitrine est arrivé **après l'application**. Le dépôt `djiguigne-ai` est distinct de celui de l'application ; sa création GitHub est datée du **11 juillet 2026 à 01 h 40 UTC**, avec un commit initial à **01 h 46 UTC**. Cette heure de création du dépôt ne permet donc pas, à elle seule, de dater la mise en ligne ni de contredire l'ordre réel de réalisation indiqué par Bourama.
 
-Bourama explique être passé de Streamlit à Vercel pour disposer de davantage de possibilités de personnalisation, et parce que les grands produits qu'il observait utilisaient également cette technologie. La version Vercel était l'application ; le dépôt `djiguigne-ai` correspond au site vitrine. Les dates GitHub permettent d'établir l'ordre de développement, mais pas les dates exactes de première mise en ligne des trois URLs.
+Bourama explique être passé de Streamlit à Vercel pour disposer de davantage de possibilités de personnalisation, et parce que les grands produits qu'il observait utilisaient également cette technologie. Il faut raconter l'évolution fonctionnelle dans cet ordre : application Streamlit tout-en-un, refonte avec séparation frontend/backend sur Vercel, puis création du site vitrine. Les dates de création des dépôts sont des métadonnées GitHub ; elles ne constituent pas nécessairement l'ordre de conception, de réalisation ou de première mise en ligne.
 
-Le dépôt `djiguigne-backend` confirme également que l'application Streamlit était encore l'interface utilisateur déployée dans l'état décrit par son README, tandis qu'une migration vers une API et un frontend séparé était engagée.
+Le README de `djiguigne-backend` décrit l'application Streamlit comme interface déployée dans l'état documenté. Cela n'invalide pas la précision de Bourama : le projet a ensuite été restructuré et séparé en frontend et backend.
 
 ### 12.5. De Djiguignè à Class GPT, puis à Granink et Classinus
 
@@ -281,8 +281,9 @@ Les éléments suivants ont été consultés ou cités au cours de la discussion
 | Après le premier projet de collecte | Développement de Djiguignè AI, plateforme de création et de partage d'agents spécialisés | Les deux orientations ont coexisté comme idées, mais pas comme deux activités menées simultanément |
 | 24 juin 2026 | Création du dépôt `djiguigne-backend`, destiné notamment à l'application Streamlit | Métadonnée GitHub ; première trace de code le 26 juin |
 | 26 juin 2026 | Première trace de code retrouvée dans `djiguigne-backend` | Commit initial de l'application Streamlit dans l'historique consulté |
-| 11 juillet 2026, 01 h 40 UTC | Création du dépôt `djiguigne-ai`, associé au site vitrine Djiguignè AI | Métadonnée GitHub ; commit initial à 01 h 46 UTC |
+| Après la version Streamlit | Séparation de l'application en frontend et backend distincts lors du passage à la version Vercel | Précision de Bourama sur l'évolution de l'architecture |
 | 11 juillet 2026, 23 h 12 UTC | Création du dépôt `djiguigne-frontend`, associé à l'application Vercel | Métadonnée GitHub ; premiers fichiers initiaux commités à 23 h 17 UTC |
+| Après l'application Vercel | Création du site vitrine Djiguignè AI | Ordre fonctionnel confirmé par Bourama ; le dépôt `djiguigne-ai` porte une métadonnée de création au 11 juillet à 01 h 40 UTC, qui ne suffit pas à établir la date réelle de réalisation ou de mise en ligne |
 | Programme d'été (année 2026) | Candidatures à Y Combinator et Masakhane avec le projet de collecte de données ; les deux candidatures sont rejetées | Confirmé par Bourama ; dates exactes non consignées |
 | Après les étapes Djiguignè | Concentration du développement sur un assistant unique, Class GPT | L'ancienne architecture multi-agents subsiste dans le code et la base de données |
 | Début juin 2026 | Naissance de l'idée de Classinus, selon la chronologie initialement communiquée | À articuler avec la chronologie Djiguignè ; ne signifie pas que Classinus était déjà développé |
@@ -304,7 +305,7 @@ Les éléments suivants ont été consultés ou cités au cours de la discussion
 Les questions déjà résolues ne doivent pas être reposées. Les points suivants restent ouverts.
 
 ### Chronologie Djiguignè
-1. À quelles dates les trois applications ont-elles été effectivement mises en ligne pour la première fois ? GitHub permet de dater les premiers travaux, mais pas encore le premier déploiement public de chaque URL.
+1. À quelles dates les trois versions ont-elles été effectivement mises en ligne pour la première fois ? GitHub permet de dater les dépôts et certains commits, mais pas encore les premières mises en ligne. L'ordre fonctionnel est établi : Streamlit tout-en-un, application Vercel avec frontend/backend séparés, puis site vitrine.
 2. À quelle période les candidatures Y Combinator et Masakhane ont-elles été envoyées et quand les réponses négatives sont-elles arrivées ?
 3. À quel moment le projet de collecte de données a-t-il été abandonné, et à quel moment la plateforme de création d'agents est-elle devenue l'activité principale ?
 
