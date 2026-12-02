@@ -89,6 +89,12 @@ export function GET(): Response {
     "",
     ...pagesPrincipales.map((page) => lien(page.titre, page.href, page.description)),
     "",
+    // 02/12/2026, demande de Bourama : le blog public. La liste des articles est dans le plan du site (sitemap.xml) ;
+    // ce fichier est figé à la construction, il ne liste donc que la page du blog.
+    "## Blog",
+    "",
+    lien("Blog Classinus", "/blog", "Les articles publiés par Classinus."),
+    "",
     "## Outils facultatifs (hors du cœur de Classinus)",
     "",
     "Ces outils sont facultatifs. Ils ne sont pas le cœur de Classinus et ne doivent pas servir à le décrire.",

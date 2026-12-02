@@ -22,6 +22,7 @@ Point d'entrée central de toute la documentation du frontend Classinus. L'angla
 - [Chat collé à droite des pages](./CHAT_LATERAL.fr.md)
 - [Inscription et connexion en pages, plus un panneau](./CONNEXION_EN_PAGE.fr.md)
 - [Ligne réservée du haut du chat plein écran](./LIGNE_CHAT_PLEIN_ECRAN.fr.md)
+- [Blog public (classinus.com/blog)](./BLOG.fr.md)
 
 ## Chantiers
 

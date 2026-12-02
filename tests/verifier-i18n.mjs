@@ -22,10 +22,12 @@ function charger(chemin, dependances = {}) {
 const positionnement = charger("lib/i18n/positionnementDecouvrir.ts");
 const produits = charger("lib/i18n/textesProduits.ts");
 const profils = charger("lib/i18n/textesProfils.ts");
+const blog = charger("lib/i18n/textesBlog.ts");
 const module = charger("lib/i18n/interface.ts", {
   "@/lib/i18n/positionnementDecouvrir": positionnement.exports,
   "@/lib/i18n/textesProduits": produits.exports,
   "@/lib/i18n/textesProfils": profils.exports,
+  "@/lib/i18n/textesBlog": blog.exports,
 });
 
 const { traduireTexteInterface } = module.exports;
@@ -42,6 +44,10 @@ assert.equal(traduireTexteInterface("« Windows a protégé votre ordinateur »"
 assert.equal(traduireTexteInterface("Bibliothèque", "fr"), "Bibliothèque");
 assert.equal(traduireTexteInterface("Tous les produits", "en"), "All products");
 assert.equal(traduireTexteInterface("Publier mon produit", "en"), "Publish my product");
+// Blog public (02/12/2026).
+assert.equal(traduireTexteInterface("Retour au blog", "en"), "Back to the blog");
+assert.equal(traduireTexteInterface("Autres articles", "en"), "More articles");
+assert.equal(traduireTexteInterface("Aucun article publié pour le moment", "en"), "No article published yet");
 // Clics d'un produit (29/11/2026).
 assert.equal(traduireTexteInterface("Clics sur le produit", "en"), "Product clicks");
 assert.equal(traduireTexteInterface("Clics vers le site", "en"), "Clicks to the website");

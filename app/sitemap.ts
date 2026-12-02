@@ -21,6 +21,8 @@ import { USAGES_DECOUVRIR } from "@/lib/usagesDecouvrir";
 import { MASQUAGE } from "@/lib/sectionsMasquees";
 import { lireToutesLesAdressesProfilsServeur } from "@/lib/serveurProfils";
 import { adresseProfil } from "@/lib/routesProfils";
+import { ROUTES_BLOG, adresseArticle } from "@/lib/routesBlog";
+import { lireTousLesArticlesServeur } from "@/lib/serveurBlog";
 
 const URL_BASE = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
@@ -115,6 +117,17 @@ async function urlsProfils(): Promise<MetadataRoute.Sitemap> {
   return adresses.map((slug) => ({ url: `${URL_BASE}${adresseProfil(slug)}` }));
 }
 
+// 02/12/2026, demande de Bourama : chaque article publié du blog est dans le plan du site, avec sa vraie date de
+// dernière modification. Un article repassé en brouillon disparaît du plan au prochain rafraîchissement.
+// Aucune erreur ne remonte : si Supabase ne répond pas, la liste est vide.
+async function urlsBlog(): Promise<MetadataRoute.Sitemap> {
+  const articles = await lireTousLesArticlesServeur();
+  return articles.map((a) => ({
+    url: `${URL_BASE}${adresseArticle(a.slug)}`,
+    lastModified: dateModification(a.modifie_le ?? a.publie_le),
+  }));
+}
+
 // Toutes les pages /decouvrir sont dérivées des registres qui alimentent
 // directement le guide public : une nouvelle section ou sous-page n'a donc
 // plus besoin d'être ajoutée manuellement au sitemap.
@@ -136,13 +149,14 @@ function urlsDecouvrir(): MetadataRoute.Sitemap {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [bibliotheque, skills, etablissements, dossiers, produits, profils] = await Promise.all([
+  const [bibliotheque, skills, etablissements, dossiers, produits, profils, blog] = await Promise.all([
     urlsBibliothequePublique(),
     urlsSkillsPubliques(),
     urlsEtablissements(),
     urlsDossiers(),
     urlsProduits(),
     urlsProfils(),
+    urlsBlog(),
   ]);
 
   const urlsStatiques: MetadataRoute.Sitemap = [
@@ -152,6 +166,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(MASQUAGE.bureau ? [] : [{ url: `${URL_BASE}/etablissements` }]),
     { url: `${URL_BASE}/abonnements` },
     { url: `${URL_BASE}${ROUTES_PRODUITS.accueil}` },
+    { url: `${URL_BASE}${ROUTES_BLOG.accueil}` },
     { url: `${URL_BASE}${ROUTES_DECOUVRIR.versionTexteIA}` },
     ...urlsDecouvrir(),
   ];
@@ -166,6 +181,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...dossiers,
     ...produits,
     ...profils,
+    ...blog,
   ];
   const uniques = new Map<string, MetadataRoute.Sitemap[number]>();
   for (const entree of toutesLesUrls) {
