@@ -99,8 +99,14 @@ export function BoutonReglages({
   eleveChoisitMode,
   pedagogie,
   modeActif,
+  seulementModes = false,
 }: {
   variante: "bureau" | "mobile";
+  // 03/12/2026, demande Bourama : dans la barre de saisie du chat, seul le Mode pédagogique (avec Modes
+  // ressources et Code enseignant) revient, quand la personne l'a activé. Le modèle, la longueur et l'effort
+  // ont leur place ailleurs (voir BoutonEffort.tsx) : ce bouton ne montre alors que les trois lignes de mode,
+  // et disparaît s'il n'y en a aucune.
+  seulementModes?: boolean;
   // Côté d'ancrage du panneau et de l'info-bulle (variante bureau). "droite" : le panneau
   // s'étend vers la gauche, cas de la barre de saisie. "gauche" : il s'étend vers la
   // droite, cas du canal en direct posé à gauche de l'écran.
@@ -139,7 +145,7 @@ export function BoutonReglages({
   // replier aussitôt (le survol l'a déjà ouverte).
   const ouverteParSurvolRef = useRef<LigneId | null>(null);
 
-  const afficherModele = afficherChoixModele && modelesDisponibles.length > 0;
+  const afficherModele = !seulementModes && afficherChoixModele && modelesDisponibles.length > 0;
   // 02/12/2026 : ces deux lignes suivent le Mode pédagogique de la personne (lib/sectionsMasquees.ts).
   const modesMasques = useMasquage().modes_conversation;
   const afficherPersona = eleveChoisitMode && !modesMasques;
@@ -152,15 +158,15 @@ export function BoutonReglages({
   const modeleActuel = modelesDisponibles.find((m) => m.modele_id === modeleSelectionne);
   const effortsPossibles = effortsDuModele(modeleActuel);
   const effortAffiche = effortApplique(modeleActuel, effort);
-  const afficherEffort = effortAffiche !== null;
+  const afficherEffort = !seulementModes && effortAffiche !== null;
   const valeurPersona = PERSONAS.find((p) => p.id === pedagogie.persona)?.label ?? "Aucun mode";
   const valeurSource = MODES_SOURCE.find((m) => m.id === pedagogie.modeSource)?.label ?? "Aucun";
   const codeActif = modeActif.rattachements.find((r) => r.rattachement_id === modeActif.modeActifId);
   const valeurCode = codeActif ? codeActif.nom_code || codeActif.code : modeActif.choisi ? "Aucun mode" : "Aucun";
   const resume: { titre: string; valeur: string }[] = [];
   if (afficherModele) resume.push({ titre: "Modèle", valeur: valeurModele });
-  resume.push({ titre: "Longueur de réponse", valeur: valeurLongueur });
-  if (effortAffiche !== null) resume.push({ titre: "Effort", valeur: LABELS_EFFORT[effortAffiche] });
+  if (!seulementModes) resume.push({ titre: "Longueur de réponse", valeur: valeurLongueur });
+  if (afficherEffort && effortAffiche !== null) resume.push({ titre: "Effort", valeur: LABELS_EFFORT[effortAffiche] });
   if (afficherPersona) resume.push({ titre: "Mode pédagogique", valeur: valeurPersona });
   if (afficherSource) resume.push({ titre: "Modes ressources", valeur: valeurSource });
   if (afficherCode) resume.push({ titre: "Code enseignant", valeur: valeurCode });
@@ -198,7 +204,7 @@ export function BoutonReglages({
   // intercepter un "/" tapé normalement dans un message (ex: une fraction
   // "3/4").
   useEffect(() => {
-    if (mobile) return;
+    if (mobile || seulementModes) return;
     function gererTouche(e: KeyboardEvent) {
       if (e.key !== "/") return;
       const actif = document.activeElement;
@@ -209,7 +215,7 @@ export function BoutonReglages({
     }
     document.addEventListener("keydown", gererTouche);
     return () => document.removeEventListener("keydown", gererTouche);
-  }, [mobile]);
+  }, [mobile, seulementModes]);
 
   function fermer() {
     setOuvert(false);
@@ -254,13 +260,15 @@ export function BoutonReglages({
     onBasculer: () => basculerLigne(id),
   });
 
+  if (seulementModes && !afficherPersona && !afficherSource && !afficherCode) return null;
+
   return (
     <div className="relative flex-shrink-0">
       <button
         ref={boutonRef}
         type="button"
         onClick={() => setOuvert((v) => !v)}
-        aria-label="Réglages de la réponse"
+        aria-label={seulementModes ? "Mode pédagogique" : "Réglages de la réponse"}
         aria-haspopup="menu"
         aria-expanded={ouvert}
         aria-describedby={mobile ? undefined : idBulle}
@@ -274,7 +282,7 @@ export function BoutonReglages({
           (ouvert ? "text-dj-texte" : "text-dj-texte-muet hover:text-dj-texte")
         }
       >
-        Réglages
+        {seulementModes ? "Mode pédagogique" : "Réglages"}
         <ChevronDown size={12} strokeWidth={TRAIT_ICONE_SECTION} className={"transition-transform duration-200 " + (ouvert ? "rotate-180" : "")} />
       </button>
 
@@ -312,7 +320,7 @@ export function BoutonReglages({
       >
         {mobile && (
           <div className="flex items-center justify-between border-b border-dj-bordure px-3 py-1.5">
-            <span className="text-xs font-medium text-dj-texte-muet">Réglages</span>
+            <span className="text-xs font-medium text-dj-texte-muet">{seulementModes ? "Mode pédagogique" : "Réglages"}</span>
             <button
               type="button"
               onClick={fermer}
@@ -350,6 +358,7 @@ export function BoutonReglages({
             </LigneReglage>
           )}
 
+          {!seulementModes && (
           <LigneReglage Icone={AlignLeft} titre="Longueur de réponse" {...ligneProps("longueur")}>
             {NIVEAUX_LONGUEUR.map((valeur) => (
               <Choix
@@ -365,6 +374,7 @@ export function BoutonReglages({
               </Choix>
             ))}
           </LigneReglage>
+          )}
 
           {afficherEffort && (
             <LigneReglage Icone={Gauge} titre="Effort" {...ligneProps("effort")}>

@@ -23,6 +23,8 @@ import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { BoutonRetour } from "@/components/BoutonRetour";
 import { ouvrirPosition } from "./visionneurPositionEvenement";
 import { BoutonEffort } from "./barre/BoutonEffort";
+import { BoutonReglages } from "./barre/BoutonReglages";
+import { useReglagesPedagogiques } from "./barre/useReglagesPedagogiques";
 import { MenuPlus, type EntreeMenuPlus } from "./barre/MenuPlus";
 import { BandeauAccesBloque } from "./barre/BandeauAccesBloque";
 import { useModeActif } from "./barre/useModeActif";
@@ -321,6 +323,9 @@ export function BarreDeSaisie({
     ? applisPourAgent.filter((a) => SERVICES_MCP_OAUTH.includes(a.nom)).map((a) => a.nom).join(",")
     : "";
   const modeActif = useModeActif(conversationId, onAccesBloqueChange);
+  // 03/12/2026 : Mode pédagogique, Modes ressources et Code enseignant reviennent dans la barre, sous un
+  // seul bouton, pour la personne qui a activé son Mode pédagogique (lib/sectionsMasquees.ts).
+  const pedagogie = useReglagesPedagogiques(conversationId);
   const [menuAppliOuvert, setMenuAppliOuvert] = useState(false);
   const menuAppliRef = useRef<HTMLDivElement>(null);
   const menuAppliMobileRef = useRef<HTMLDivElement>(null);
@@ -1681,6 +1686,19 @@ export function BarreDeSaisie({
           </div>
 
           <div className={"flex items-center gap-3" + (dicteeActive ? " hidden" : "")}>
+            <BoutonReglages
+              seulementModes
+              variante="bureau"
+              modelesDisponibles={modelesDisponibles}
+              modeleSelectionne={modeleSelectionne}
+              longueur={longueur}
+              onLongueurChange={() => {}}
+              effort={effort}
+              onEffortChange={setEffort}
+              eleveChoisitMode={modeActif.eleveChoisitMode}
+              pedagogie={pedagogie}
+              modeActif={modeActif}
+            />
             <BoutonEffort
               variante="bureau"
               effort={effort}
@@ -1857,6 +1875,19 @@ export function BarreDeSaisie({
           </div>
 
         <div className={"flex items-center gap-1" + (dicteeActive ? " hidden" : "")}>
+        <BoutonReglages
+          seulementModes
+          variante="mobile"
+          modelesDisponibles={modelesDisponibles}
+          modeleSelectionne={modeleSelectionne}
+          longueur={longueur}
+          onLongueurChange={() => {}}
+          effort={effort}
+          onEffortChange={setEffort}
+          eleveChoisitMode={modeActif.eleveChoisitMode}
+          pedagogie={pedagogie}
+          modeActif={modeActif}
+        />
         <BoutonEffort
           variante="mobile"
           effort={effort}
