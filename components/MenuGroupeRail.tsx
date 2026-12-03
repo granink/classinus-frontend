@@ -203,7 +203,7 @@ export function MenuGroupe({
       }}
     >
       {/* Le bouton principal est un vrai lien : en navigation normale, il
-          ouvre la page du groupe. Dans le chat, voir le comportement décrit
+          ouvre la page du groupe. Dans Classinus, voir le comportement décrit
           en haut du fichier. */}
       <Link
         href={groupe.href}

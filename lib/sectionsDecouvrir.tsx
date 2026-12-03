@@ -64,7 +64,7 @@ const TOUTES_SECTIONS_DECOUVRIR: CarteDecouvrir[] = [
     slug: "higgsfield",
     href: ROUTES_DECOUVRIR.higgsfield,
     titre: "Higgsfield : effets d'image et de vidéo",
-    description: "Parcours le catalogue d'effets Higgsfield (Genjutsu, Viral, Soul, Marketing Studio) et lance une génération depuis le chat.",
+    description: "Parcours le catalogue d'effets Higgsfield (Genjutsu, Viral, Soul, Marketing Studio) et lance une génération depuis Classinus.",
     Icone: Film,
   },
   {
@@ -221,7 +221,7 @@ const TOUTES_SOUS_PAGES_DECOUVRIR_BUREAU: CarteDecouvrir[] = [
     slug: "editeur",
     href: ROUTES_DECOUVRIR.bureau.editeur,
     titre: "Éditeur de code",
-    description: "Écris du code, exécute les programmes Python pris en charge et enregistre tes fichiers dans ta bibliothèque. Classinus voit ton code dans le chat et peut le modifier avec toi.",
+    description: "Écris du code, exécute les programmes Python pris en charge et enregistre tes fichiers dans ta bibliothèque. Classinus voit ton code et peut le modifier avec toi.",
   },
 ];
 

@@ -46,7 +46,7 @@ export const USAGES_DECOUVRIR: UsageDecouvrir[] = [
     description:
       "Recherche des livres, articles, PDF et documents avec Classinus : bibliothèques en ligne, catalogue partagé par la communauté, fichiers personnels et recherche sur le web.",
     introduction:
-      "Tu veux documenter une idée, faire avancer une recherche ou retrouver un fichier pour un projet ? Classinus peut chercher dans plusieurs bibliothèques en ligne, consulter le catalogue partagé par la communauté et retrouver tes propres documents. Tu peux ensuite lire certains fichiers directement dans le chat et poser des questions à leur sujet.",
+      "Tu veux documenter une idée, faire avancer une recherche ou retrouver un fichier pour un projet ? Classinus peut chercher dans plusieurs bibliothèques en ligne, consulter le catalogue partagé par la communauté et retrouver tes propres documents. Tu peux ensuite lire certains fichiers directement dans Classinus et poser des questions à leur sujet.",
     points: [
       {
         titre: "Interroger plusieurs bibliothèques en ligne",
@@ -71,7 +71,7 @@ export const USAGES_DECOUVRIR: UsageDecouvrir[] = [
       {
         titre: "Lire les documents dans la conversation",
         texte:
-          "Les PDF et certains livres numériques, notamment aux formats EPUB et MOBI, peuvent s'ouvrir dans le lecteur intégré au chat. Tu peux ainsi passer de la recherche à la lecture sans quitter la conversation.",
+          "Les PDF et certains livres numériques, notamment aux formats EPUB et MOBI, peuvent s'ouvrir dans le lecteur intégré à Classinus. Tu peux ainsi passer de la recherche à la lecture sans quitter la conversation.",
       },
     ],
     questions: [
@@ -105,9 +105,9 @@ export const USAGES_DECOUVRIR: UsageDecouvrir[] = [
     titrePage: "Développer et programmer avec Classinus",
     titreH1: "Développer et tester du code avec Classinus",
     description:
-      "Développe avec Classinus : explications, génération et exécution de code Python dans le chat, espace de travail isolé et plugin Thonny-Classinus pour analyser un programme dans l'éditeur.",
+      "Développe avec Classinus : explications, génération et exécution de code Python dans Classinus, espace de travail isolé et plugin Thonny-Classinus pour analyser un programme dans l'éditeur.",
     introduction:
-      "Que tu construises un prototype, corriges un bug ou explores une technologie, Classinus peut expliquer du code, proposer un exemple, exécuter du Python dans le chat ou t'aider directement dans Thonny. Teste les résultats et adapte-les à ton projet avant de les utiliser.",
+      "Que tu construises un prototype, corriges un bug ou explores une technologie, Classinus peut expliquer du code, proposer un exemple, exécuter du Python dans Classinus ou t'aider directement dans Thonny. Teste les résultats et adapte-les à ton projet avant de les utiliser.",
     points: [
       {
         titre: "Comprendre un concept ou une erreur",
@@ -120,7 +120,7 @@ export const USAGES_DECOUVRIR: UsageDecouvrir[] = [
           "Classinus peut proposer des blocs de code et générer certains petits projets, notamment des sites que tu peux télécharger sous forme d'archive. Relis le résultat, adapte-le à ton objectif et teste-le avant de le réutiliser.",
       },
       {
-        titre: "Exécuter du Python dans le chat",
+        titre: "Exécuter du Python dans Classinus",
         texte:
           "Les blocs Python pris en charge proposent une action Exécuter. Le programme s'exécute sur ton appareil dans l'environnement prévu par Classinus, sans te demander d'installer Python séparément. Cette exécution intégrée concerne Python, pas tous les langages que l'IA peut expliquer.",
       },
@@ -145,10 +145,10 @@ export const USAGES_DECOUVRIR: UsageDecouvrir[] = [
       {
         question: "Puis-je exécuter du code directement dans Classinus ?",
         reponse:
-          "Oui, l'exécution intégrée dans le chat prend en charge Python. Classinus peut aussi expliquer ou générer du code dans d'autres langages, mais cela ne signifie pas que ces langages peuvent être exécutés dans le chat.",
+          "Oui, l'exécution intégrée dans Classinus prend en charge Python. Classinus peut aussi expliquer ou générer du code dans d'autres langages, mais cela ne signifie pas que ces langages peuvent être exécutés directement.",
       },
       {
-        question: "Dois-je installer Python pour lancer les exemples du chat ?",
+        question: "Dois-je installer Python pour lancer les exemples de Classinus ?",
         reponse:
           "L'exécution Python intégrée à Classinus est prévue pour fonctionner sur ton appareil sans installation séparée de Python. Pour exécuter un projet dans un autre environnement, les prérequis de cet environnement peuvent toutefois s'appliquer.",
       },
@@ -167,7 +167,7 @@ export const USAGES_DECOUVRIR: UsageDecouvrir[] = [
     titrePage: "Trouver des vidéos et des explications visuelles avec Classinus",
     titreH1: "Trouver des vidéos et visualiser des idées avec Classinus",
     description:
-      "Recherche des vidéos avec Classinus et regarde-les dans le chat. Selon les outils disponibles, l'IA peut aussi créer des animations explicatives téléchargeables en vidéo MP4.",
+      "Recherche des vidéos avec Classinus et regarde-les dans Classinus. Selon les outils disponibles, l'IA peut aussi créer des animations explicatives téléchargeables en vidéo MP4.",
     introduction:
       "Une vidéo ou une animation peut aider à visualiser un mécanisme, une idée ou un produit. Avec Classinus, recherche des vidéos sur un sujet, consulte les résultats dans la conversation ou colle un lien YouTube. Pour certains besoins, tu peux aussi demander une animation explicative et la télécharger en MP4.",
     points: [
@@ -177,9 +177,9 @@ export const USAGES_DECOUVRIR: UsageDecouvrir[] = [
           "Décris le sujet et le niveau qui t'intéressent. Classinus peut rechercher des vidéos et afficher des cartes avec les informations disponibles, comme le titre, la chaîne ou la durée. Les résultats dépendent de la recherche et des contenus accessibles.",
       },
       {
-        titre: "Lire une vidéo sans quitter le chat",
+        titre: "Lire une vidéo sans quitter Classinus",
         texte:
-          "Les vidéos prises en charge s'ouvrent dans le lecteur intégré à la conversation. Tu peux également coller un lien YouTube dans le chat pour afficher son aperçu et le lire sur place.",
+          "Les vidéos prises en charge s'ouvrent dans le lecteur intégré à la conversation. Tu peux également coller un lien YouTube dans Classinus pour afficher son aperçu et le lire sur place.",
       },
       {
         titre: "Faire expliquer une notion par une animation",
@@ -196,12 +196,12 @@ export const USAGES_DECOUVRIR: UsageDecouvrir[] = [
       {
         question: "Comment trouver une vidéo explicative avec Classinus ?",
         reponse:
-          "Demande une vidéo sur un thème précis dans le chat. Classinus peut rechercher des vidéos, présenter les résultats et lire les contenus pris en charge directement dans la conversation. Les résultats dépendent de la recherche et des sources accessibles.",
+          "Demande une vidéo sur un thème précis dans Classinus. Classinus peut rechercher des vidéos, présenter les résultats et lire les contenus pris en charge directement dans la conversation. Les résultats dépendent de la recherche et des sources accessibles.",
       },
       {
         question: "Puis-je regarder une vidéo YouTube dans Classinus ?",
         reponse:
-          "Les liens YouTube pris en charge peuvent afficher un aperçu et être lus dans le chat. Tu peux ainsi consulter la vidéo sans devoir ouvrir une nouvelle conversation ou quitter la page.",
+          "Les liens YouTube pris en charge peuvent afficher un aperçu et être lus dans Classinus. Tu peux ainsi consulter la vidéo sans devoir ouvrir une nouvelle conversation ou quitter la page.",
       },
       {
         question: "Puis-je télécharger les animations créées par Classinus ?",
@@ -226,7 +226,7 @@ export const USAGES_DECOUVRIR: UsageDecouvrir[] = [
       {
         titre: "Passer d'une question à une explication",
         texte:
-          "Utilise le chat pour demander une définition, comparer deux notions ou détailler un raisonnement. Si la première réponse reste trop générale, précise ton niveau, le chapitre concerné et l'étape qui te pose problème.",
+          "Utilise Classinus pour demander une définition, comparer deux notions ou détailler un raisonnement. Si la première réponse reste trop générale, précise ton niveau, le chapitre concerné et l'étape qui te pose problème.",
       },
       {
         titre: "Préparer des fiches",
@@ -236,12 +236,12 @@ export const USAGES_DECOUVRIR: UsageDecouvrir[] = [
       {
         titre: "T'entraîner avec des QCM interactifs",
         texte:
-          "Réponds aux questions dans le chat, puis consulte la correction et son explication. Utilise les erreurs comme point de départ pour demander un nouvel exemple ou revoir la notion concernée.",
+          "Réponds aux questions dans Classinus, puis consulte la correction et son explication. Utilise les erreurs comme point de départ pour demander un nouvel exemple ou revoir la notion concernée.",
       },
       {
         titre: "Visualiser une notion avec une animation",
         texte:
-          "Pour les mécanismes difficiles à imaginer à partir d'un texte, demande une animation explicative. Les animations prises en charge peuvent être lues dans le chat et téléchargées en vidéo MP4.",
+          "Pour les mécanismes difficiles à imaginer à partir d'un texte, demande une animation explicative. Les animations prises en charge peuvent être lues dans Classinus et téléchargées en vidéo MP4.",
       },
       {
         titre: "Travailler avec tes documents",
@@ -338,7 +338,7 @@ export const QUESTIONS_GENERALES_CLASSINUS: QuestionReponse[] = [
   {
     question: "Comment choisir un modèle d'IA ?",
     reponse:
-      "Dans le chat, ouvre le menu du modèle affiché en haut de la conversation. Les modèles disponibles sont regroupés par fournisseur ; seuls ceux qui sont activés peuvent être sélectionnés.",
+      "Dans Classinus, ouvre le menu du modèle affiché en haut de la conversation. Les modèles disponibles sont regroupés par fournisseur ; seuls ceux qui sont activés peuvent être sélectionnés.",
   },
   {
     question: "Pourquoi certains modèles portent-ils un verrou ?",
@@ -358,7 +358,7 @@ export const QUESTIONS_GENERALES_CLASSINUS: QuestionReponse[] = [
   {
     question: "Où trouver les pages de présentation de Classinus ?",
     reponse:
-      "Dans l'application, le bouton en forme de boussole, en haut à droite, à gauche de l'horloge des minuteurs, ouvre la page Découvrir Classinus. Il n'apparaît pas dans le chat plein écran. Chaque page de présentation propose des boutons pour revenir au chat ou ouvrir la section dont elle parle.",
+      "Dans l'application, le bouton en forme de boussole, en haut à droite, à gauche de l'horloge des minuteurs, ouvre la page Découvrir Classinus. Il n'apparaît pas quand Classinus est en plein écran. Chaque page de présentation propose des boutons pour revenir à Classinus ou ouvrir la section dont elle parle.",
   },
 ];
 
@@ -400,7 +400,7 @@ export const RESUME_CLASSINUS = {
     "Création et export de documents PDF, Word, Excel, PowerPoint, LaTeX, CSV et JSON",
     "Écriture et exécution de code dans un espace isolé, avec possibilité de travailler sur des projets et fichiers",
     "Perso (bibliothèque, skills, mémoire, configuration, applications connectées et produits) et Communauté (bibliothèque, skills et produits partagés) pour organiser tes ressources et découvrir celles des autres",
-    "Génération d'images et de vidéos avec le catalogue d'effets Higgsfield, depuis le chat",
+    "Génération d'images et de vidéos avec le catalogue d'effets Higgsfield, depuis Classinus",
     "Page profil publique (classinus.com/ton-nom) avec bio, liens, contacts et produits, visible seulement si la personne rend son profil public",
     "Accès sur le web, Android et Windows, avec des outils adaptés à chaque appareil",
     "Outils facultatifs, hors du cœur de la plateforme : fonctions d'apprentissage et plugin Thonny",

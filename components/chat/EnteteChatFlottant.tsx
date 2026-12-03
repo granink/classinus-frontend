@@ -77,7 +77,7 @@ export function EnteteChatFlottant({
   const nombreBoutons = 2 + (nombreMessages > 0 ? 1 : 0) + (historiqueDisponible ? 1 : 0);
   const compact = useEnteteChatCompact(enteteRef, nombreBoutons);
 
-  const libellePleinEcran = docke ? "Étendre le chat vers la gauche" : "Plein écran";
+  const libellePleinEcran = docke ? "Étendre Classinus vers la gauche" : "Plein écran";
   const iconePleinEcran = docke ? (
     <ArrowLeftToLine size={16} className="transition-transform duration-200 group-hover:-translate-x-0.5" />
   ) : (

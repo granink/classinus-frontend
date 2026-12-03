@@ -578,7 +578,7 @@ export function AppSidebar({
       {!masquerChromeMobile && (
         <button
           onClick={() => (ouverte ? fermerTiroirMobile(() => setOuverte(false)) : setOuverte(true))}
-          aria-label={ouverte ? "Replier le panneau du chat" : "Déplier le panneau du chat"}
+          aria-label={ouverte ? "Replier le panneau de Classinus" : "Déplier le panneau de Classinus"}
           className="group fixed left-2 top-[calc(0.5rem+var(--safe-top))] z-40 flex h-8 w-8 items-center justify-center text-dj-texte md:hidden"
         >
           <svg viewBox="0 0 24 24" width={24} height={24} aria-hidden="true" className="transition-transform duration-200 group-hover:scale-95">

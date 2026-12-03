@@ -156,7 +156,7 @@ export function PaletteCommandes({
           setEtatChat(etatChat === "fermee" ? "mini" : etatChat);
         },
       },
-      { id: "ouvrir-chat", label: "Ouvrir le chat", Icone: MessageCircle, action: () => setEtatChat("mini") },
+      { id: "ouvrir-chat", label: "Ouvrir Classinus", Icone: MessageCircle, action: () => setEtatChat("mini") },
       {
         id: "chat-plein-ecran",
         label: "Ouvrir Classinus en plein écran",

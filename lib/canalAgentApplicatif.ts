@@ -366,7 +366,7 @@ function envoyerViaRepli(texte: string) {
   // commentaires et le journal). Sans chat à l'écran : tour direct, réponse
   // finale dans la bulle.
   if (messagePasseParLeChat() && repliMessageEtudiant) {
-    pousserJournalDepuisAgent(`Ton message dans le chat : ${texteCourt(texte)}`, "succes");
+    pousserJournalDepuisAgent(`Ton message à Classinus : ${texteCourt(texte)}`, "succes");
     repliMessageEtudiant(texte);
     return;
   }
@@ -377,7 +377,7 @@ function envoyerViaRepli(texte: string) {
   // conversation dédiée) ou pour l'échec réseau, jamais le chemin normal.
   envoyerTourCanalDirect(texte).then((ok) => {
     if (ok) return;
-    pousserJournalDepuisAgent(`Ton message envoyé dans le chat : ${texteCourt(texte)}`, "succes");
+    pousserJournalDepuisAgent(`Ton message envoyé à Classinus : ${texteCourt(texte)}`, "succes");
     repliMessageEtudiant?.(texte);
   });
 }

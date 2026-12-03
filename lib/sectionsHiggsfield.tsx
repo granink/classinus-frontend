@@ -7,7 +7,7 @@ export const SECTIONS_HIGGSFIELD: SectionDeGroupe[] = [
   {
     href: ROUTES_HIGGSFIELD.accueil,
     label: "Catalogue Higgsfield",
-    description: "Tous les effets Higgsfield — clique et genere depuis le chat",
+    description: "Tous les effets Higgsfield : clique et génère depuis Classinus",
     Icone: IconeHiggsfield as unknown as SectionDeGroupe["Icone"],
   },
   {

@@ -504,7 +504,7 @@ export function ChatFlottant({
     return (
       <button
         onClick={() => setEtat("mini")}
-        aria-label="Ouvrir le chat"
+        aria-label="Ouvrir Classinus"
         // Levée au-dessus de BarreOngletsWeb via --dj-barre-onglets-web
         // (retombe à la zone de sécurité seule quand le clavier est ouvert,
         // la bulle reste alors visible en bas).

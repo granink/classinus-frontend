@@ -16,7 +16,7 @@ export const SECTIONS_PERSONNALISER: SectionDeGroupe[] = [
   {
     href: ROUTES_BIBLIOTHEQUE.perso,
     label: "Bibliothèque",
-    description: "Tes documents personnels, que Classinus peut consulter dans le chat",
+    description: "Tes documents personnels, que Classinus peut consulter",
     Icone: Library,
   },
   ...(MASQUAGE.telephone ? [] : [SECTION_DOSSIERS_TELEPHONE]),
@@ -29,7 +29,7 @@ export const SECTIONS_PERSONNALISER: SectionDeGroupe[] = [
   {
     href: ROUTES_PERSONNALISER.comportements,
     label: "Skills",
-    description: "Des instructions personnalisées que Classinus suit dans le chat",
+    description: "Des instructions personnalisées que Classinus suit",
     Icone: ScrollText,
   },
   {

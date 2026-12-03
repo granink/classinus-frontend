@@ -1294,7 +1294,7 @@ export function ChatIA({
     clientTourRef.current = demande.client ?? null;
     envoyerMessage(demande.texte, "moyenne", [])
       .then(() => demande.resoudre(texteTourVoixRef.current.trim()))
-      .catch((e) => demande.rejeter(e instanceof Error ? e : new Error("Erreur lors de l'envoi au chat.")))
+      .catch((e) => demande.rejeter(e instanceof Error ? e : new Error("Erreur lors de l'envoi à Classinus.")))
       .finally(() => {
         if (voixEnCoursRef.current === demande) voixEnCoursRef.current = null;
         clientTourRef.current = null;
