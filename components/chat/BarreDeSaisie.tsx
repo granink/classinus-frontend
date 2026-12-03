@@ -2,7 +2,7 @@
 
 import { useContext, useEffect, useRef, useState } from "react";
 import { Pin, Mic, Square, AudioLines, ArrowUp, X, MapPin, FileText, ArrowUpRight, Minimize2, Code, PenLine, Wrench, FileSearch, Map, FileType, FileSpreadsheet, Presentation, FolderSearch, Package, Archive, Download, Image as IconImage, Bell, FolderTree, FileCode, Edit3, Sigma, Check, LayoutGrid } from "lucide-react";
-import { transcrireAudioChat, statutConnexion, demarrerConnexion, deconnecterPlateformeMcp, depotsGithub, pagesNotion, lignesBaseNotion, creerPageNotion, extraireFormuleImage, lireOutilsChatAgent } from "@/lib/api";
+import { statutConnexion, demarrerConnexion, deconnecterPlateformeMcp, depotsGithub, pagesNotion, lignesBaseNotion, creerPageNotion, extraireFormuleImage, lireOutilsChatAgent } from "@/lib/api";
 import { APPLIS_DISPONIBLES, SERVICES_MCP_OAUTH, useOutilsRegistre } from "@/lib/outils";
 import { LecteurMedia } from "./LecteurMedia";
 import { CanvasDessin } from "./CanvasDessin";
@@ -36,6 +36,10 @@ import { entreeDoitEnvoyer } from "@/lib/toucheEntreeEnvoi";
 import { TRAIT_ICONE_SECTION } from "@/lib/styleLignes";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { textesLimitesChat } from "@/lib/textesLimitesChat";
+import { textesDictee } from "@/lib/textesDictee";
+import { useDicteeBarre } from "@/lib/useDicteeBarre";
+import { ZoneDictee } from "./barre/ZoneDictee";
+import { BandeauErreurDictee } from "./barre/BandeauErreurDictee";
 
 // EditeurMathsRiche (tiptap + mathlive) et EditeurFormule (mathlive) ne
 // montent que quand leur modale respective s'ouvre (voir
@@ -607,14 +611,21 @@ export function BarreDeSaisie({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Dictée vocale (2026-07-20) : enregistrement micro réel via
-  // MediaRecorder, transcrit par Whisper/Groq (api/uploads.py:
-  // uploader_audio_chat) puis ajouté au texte -- pas d'envoi automatique,
-  // l'étudiant garde la main pour relire/corriger avant d'envoyer.
-  const [dictant, setDictant] = useState(false);
-  const [transcriptionEnCours, setTranscriptionEnCours] = useState(false);
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const chunksRef = useRef<BlobPart[]>([]);
+  // Dictée vocale (2026-07-20) : enregistrement micro réel, transcrit par
+  // Whisper/Groq (api/uploads.py:uploader_audio_chat) puis ajouté au texte.
+  // Pas d'envoi automatique : l'étudiant garde la main pour relire/corriger
+  // avant d'envoyer. Refonte de l'interface le 03/12/2026 : toute la logique
+  // vit dans lib/useDicteeBarre.ts, l'affichage dans barre/ZoneDictee.tsx
+  // (écoute et transcription) et barre/BandeauErreurDictee.tsx (erreurs).
+  const dictee = useDicteeBarre({
+    surTexte: (transcrit) => {
+      setTexte((prec) => (prec.trim() ? `${prec} ${transcrit}` : transcrit));
+      requestAnimationFrame(ajusterHauteurTexte);
+    },
+  });
+  const dicteeActive = dictee.etat !== "repos";
+  const transcriptionEnCours = dictee.etat === "transcription";
+  const textesDicteeActifs = textesDictee(useLocale());
 
   // Localisation (2026-07-20) : jointe explicitement via ce bouton, jamais
   // capturée en silence -- voir core/main.py:chat(), paramètre
@@ -1302,49 +1313,6 @@ export function BarreDeSaisie({
     setTimeout(() => { envoiEnCoursRef.current = false; }, 600);
   }
 
-  async function demarrerDictee() {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const recorder = new MediaRecorder(stream);
-      chunksRef.current = [];
-
-      recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) chunksRef.current.push(e.data);
-      };
-
-      recorder.onstop = async () => {
-        stream.getTracks().forEach((piste) => piste.stop());
-        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "audio/webm" });
-        setTranscriptionEnCours(true);
-        try {
-          const fichierAudio = new File([blob], "dictee.webm", { type: blob.type });
-          const { texte: transcrit } = await transcrireAudioChat(fichierAudio);
-          setTexte((prec) => (prec.trim() ? `${prec} ${transcrit}` : transcrit));
-          requestAnimationFrame(ajusterHauteurTexte);
-        } catch (e) {
-          // Message générique remplacé le 2026-07-20 : masquait la vraie
-          // cause (non connecté / audio vide-silencieux / vraie erreur
-          // serveur) derrière un seul texte, impossible à diagnostiquer
-          // depuis le retour utilisateur.
-          alert(messageErreur(e));
-        } finally {
-          setTranscriptionEnCours(false);
-        }
-      };
-
-      recorder.start();
-      mediaRecorderRef.current = recorder;
-      setDictant(true);
-    } catch {
-      alert("Micro indisponible ou refusé.");
-    }
-  }
-
-  function arreterDictee() {
-    mediaRecorderRef.current?.stop();
-    setDictant(false);
-  }
-
   function toggleLocalisation() {
     if (localisation) {
       setLocalisation(null);
@@ -1576,7 +1544,7 @@ export function BarreDeSaisie({
                 envoyer();
               }
             }}
-            placeholder={transcriptionEnCours ? "Transcription en cours..." : "Pose ta question..."}
+            placeholder={transcriptionEnCours ? textesDicteeActifs.transcription : "Pose ta question..."}
             rows={1}
             className="relative max-h-64 w-full resize-none overflow-y-auto bg-transparent text-[15px] leading-normal text-transparent caret-dj-texte outline-none placeholder:text-dj-texte-muet"
           />
@@ -1601,8 +1569,20 @@ export function BarreDeSaisie({
           />
         )}
 
+        <BandeauErreurDictee message={dictee.erreur} onFermer={dictee.fermerErreur} />
+
         <div className="mt-2 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-3">
+          {/* Dictée active : la zone d'enregistrement prend la place de toute la ligne d'actions.
+              Les deux groupes restent montés (simplement masqués) pour garder leurs états et
+              leurs références. */}
+          <ZoneDictee
+            etat={dictee.etat}
+            analyseur={dictee.analyseur}
+            variante="bureau"
+            onValider={dictee.valider}
+            onAnnuler={dictee.annuler}
+          />
+          <div className={"flex items-center gap-3" + (dicteeActive ? " hidden" : "")}>
             {/* Bouton "+" à gauche : fichiers, photo, mode vocal et les trois
                 actions déplacées (dessin, recherche web forcée, localisation).
                 Le canal et les applications n'y figurent plus. */}
@@ -1700,7 +1680,7 @@ export function BarreDeSaisie({
 
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className={"flex items-center gap-3" + (dicteeActive ? " hidden" : "")}>
             <BoutonEffort
               variante="bureau"
               effort={effort}
@@ -1739,15 +1719,7 @@ export function BarreDeSaisie({
                 )}
               </div>
             )}
-            {dictant ? (
-              <button
-                onClick={arreterDictee}
-                aria-label="Arrêter la dictée"
-                className="flex h-8 w-8 items-center justify-center rounded-cgpt-bouton bg-dj-accent-2 text-white"
-              >
-                <Square size={14} />
-              </button>
-            ) : genererEnCours ? (
+            {genererEnCours ? (
               <button
                 onClick={onArreter}
                 aria-label="Arrêter la génération"
@@ -1767,12 +1739,12 @@ export function BarreDeSaisie({
             ) : (
               <>
                 {/* Micro = dictée vocale, branché le 2026-07-20 (voir
-                    demarrerDictee/arreterDictee ci-dessus). Waveform = mode
-                    vocal complet (conversation continue) -- PAS branché,
-                    portée bien plus large qu'une simple dictée, laissé de
-                    côté pour l'instant. */}
+                    useDicteeBarre). Waveform = mode vocal complet
+                    (conversation continue) : PAS branché, portée bien plus
+                    large qu'une simple dictée, laissé de côté pour
+                    l'instant. */}
                 <button
-                  onClick={demarrerDictee}
+                  onClick={() => void dictee.demarrer()}
                   disabled={transcriptionEnCours}
                   aria-label="Dictée vocale"
                   className="text-dj-texte-muet transition-colors hover:text-dj-texte disabled:opacity-60"
@@ -1852,7 +1824,7 @@ export function BarreDeSaisie({
             const el = e.currentTarget;
             setTimeout(() => el.scrollIntoView({ block: "end", behavior: "smooth" }), 300);
           }}
-          placeholder={transcriptionEnCours ? "Transcription en cours..." : "Pose ta question..."}
+          placeholder={transcriptionEnCours ? textesDicteeActifs.transcription : "Pose ta question..."}
           rows={1}
           className="max-h-32 min-h-8 w-full resize-none overflow-y-auto bg-transparent px-1 py-1 text-base leading-normal text-dj-texte outline-none placeholder:text-dj-texte-muet"
         />
@@ -1868,10 +1840,23 @@ export function BarreDeSaisie({
             sous le minimum recommandé Material/Apple/WCAG pour une
             cible tactile principale (44-48px) -- relevés à h-11 w-11
             (44px), sans changer leur position ni leur icône. */}
-        <div className="flex items-center justify-between gap-1">
-          <MenuPlus variante="mobile" entrees={entreesMenuPlus()} />
+        <BandeauErreurDictee message={dictee.erreur} onFermer={dictee.fermerErreur} />
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center justify-between gap-1">
+          {/* Dictée active : la zone d'enregistrement prend la place de toute la ligne d'actions.
+              Les éléments restent montés (simplement masqués) pour garder leurs états. */}
+          <ZoneDictee
+            etat={dictee.etat}
+            analyseur={dictee.analyseur}
+            variante="mobile"
+            onValider={dictee.valider}
+            onAnnuler={dictee.annuler}
+          />
+          <div className={dicteeActive ? "hidden" : "contents"}>
+            <MenuPlus variante="mobile" entrees={entreesMenuPlus()} />
+          </div>
+
+        <div className={"flex items-center gap-1" + (dicteeActive ? " hidden" : "")}>
         <BoutonEffort
           variante="mobile"
           effort={effort}
@@ -1894,15 +1879,7 @@ export function BarreDeSaisie({
             <LayoutGrid size={18} strokeWidth={TRAIT_ICONE_SECTION} />
           </button>
         )}
-        {dictant ? (
-          <button
-            onClick={arreterDictee}
-            aria-label="Arrêter la dictée"
-            className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-cgpt-bouton bg-dj-accent-2 text-white"
-          >
-            <Square size={14} />
-          </button>
-        ) : genererEnCours ? (
+        {genererEnCours ? (
           <button
             onClick={onArreter}
             aria-label="Arrêter la génération"
@@ -1922,7 +1899,7 @@ export function BarreDeSaisie({
         ) : (
           <>
             <button
-              onClick={demarrerDictee}
+              onClick={() => void dictee.demarrer()}
               disabled={transcriptionEnCours}
               aria-label="Dictée vocale"
               className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-cgpt-bouton text-dj-texte-muet transition-colors hover:bg-dj-surface hover:text-dj-texte disabled:opacity-60"
@@ -2150,8 +2127,8 @@ export function BarreDeSaisie({
           onFermer={() => fermerEditeurMathsAnime(() => setEditeurMathsRicheOuvert(false))}
           onInserer={(texteSerialise) => {
             // Seul point de contact avec le composer existant : on
-            // rejoint `texte` exactement comme la dictée classique
-            // (demarrerDictee) ou le collage -- rien d'autre du textarea
+            // rejoint `texte` exactement comme la dictée vocale
+            // (useDicteeBarre) ou le collage : rien d'autre du textarea
             // n'est modifié.
             setTexte((prec) => (prec.trim() ? `${prec} ${texteSerialise}` : texteSerialise));
             fermerEditeurMathsAnime(() => setEditeurMathsRicheOuvert(false));
