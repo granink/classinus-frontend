@@ -24,6 +24,8 @@ export type ArticleBlogResume = {
   resume_fr: string;
   resume_en: string;
   image_couverture_url: string | null;
+  /** Version de l'image de couverture pour le thème sombre (facultative : sans elle, l'image claire sert dans les deux thèmes). */
+  image_couverture_sombre_url: string | null;
   image_couverture_alt_fr: string | null;
   image_couverture_alt_en: string | null;
   /** Article pilier dont celui-ci est un sous-article (null pour un pilier ou un article seul). Un seul niveau. */
@@ -38,7 +40,7 @@ export type ArticleBlog = ArticleBlogResume & {
 };
 
 const COLONNES_RESUME =
-  "id, slug, publie_le, modifie_le, titre_fr, titre_en, resume_fr, resume_en, image_couverture_url, image_couverture_alt_fr, image_couverture_alt_en, parent_id, ordre";
+  "id, slug, publie_le, modifie_le, titre_fr, titre_en, resume_fr, resume_en, image_couverture_url, image_couverture_sombre_url, image_couverture_alt_fr, image_couverture_alt_en, parent_id, ordre";
 const COLONNES_ARTICLE = `${COLONNES_RESUME}, contenu_fr, contenu_en`;
 
 function clientLecture() {

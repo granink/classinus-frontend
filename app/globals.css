@@ -1240,3 +1240,26 @@ html[data-ouverture-vue="1"] #clovis-splash {
 html[data-chat-glisse="true"] .dj-decale-chat {
   transition: none;
 }
+
+/* Images à deux versions (blog, 03/12/2026) : l'une pour le thème clair, l'autre pour le thème sombre. Même logique
+   que les variables de couleur ci-dessus : thème choisi à la main (data-theme) ou, sans choix, préférence du système. */
+.dj-image-clair {
+  display: block;
+}
+.dj-image-sombre {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .dj-image-clair {
+    display: none;
+  }
+  :root:not([data-theme="light"]) .dj-image-sombre {
+    display: block;
+  }
+}
+[data-theme="dark"] .dj-image-clair {
+  display: none;
+}
+[data-theme="dark"] .dj-image-sombre {
+  display: block;
+}

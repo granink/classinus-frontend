@@ -40,6 +40,7 @@ export function CarteArticleBlog({
         {article.image_couverture_url ? (
           <ImageCouvertureArticle
             url={article.image_couverture_url}
+            urlSombre={article.image_couverture_sombre_url}
             altFr={article.image_couverture_alt_fr || article.titre_fr}
             altEn={article.image_couverture_alt_en || article.titre_en}
             prioritaire={rang === 0}

@@ -188,6 +188,7 @@ export default async function PageArticleBlog({ params }: { params: { slug: stri
             <div className="group mt-8 aspect-[16/9] overflow-hidden rounded-cgpt-bouton bg-dj-surface-haute">
               <ImageCouvertureArticle
                 url={article.image_couverture_url}
+                urlSombre={article.image_couverture_sombre_url}
                 altFr={article.image_couverture_alt_fr || article.titre_fr}
                 altEn={article.image_couverture_alt_en || article.titre_en}
                 prioritaire

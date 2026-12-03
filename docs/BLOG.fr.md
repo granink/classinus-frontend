@@ -24,6 +24,7 @@ Table Supabase `public.articles_blog` (projets production et staging). Un articl
 | `resume_fr`, `resume_en` | Résumé court : affiché sur les cartes, en haut de la page, et repris comme description dans Google et dans les liens partagés. |
 | `contenu_fr`, `contenu_en` | Texte complet en Markdown (titres, listes, liens, images, tableaux, citations, code). |
 | `image_couverture_url` | Adresse de l'image de couverture (facultative). |
+| `image_couverture_sombre_url` | Version de l'image de couverture pour le thème sombre (facultative). Les deux images sont affichées selon le thème (bouton de thème ou préférence du système) ; sans version sombre, l'image claire sert partout. Les fichiers se rangent dans `public/blog/` (par exemple `/blog/le-chat-clair.webp` et `/blog/le-chat-sombre.webp`), en 16/9, aux couleurs du thème (or sur fond clair, or sur fond sombre). |
 | `image_couverture_alt_fr`, `image_couverture_alt_en` | Texte alternatif de l'image de couverture (facultatif, le titre sert s'il est vide). |
 | `parent_id` | Pilier auquel l'article appartient (vide pour un pilier ou un article seul). Un seul niveau. Voir « Piliers et sous-articles ». |
 | `ordre` | Place parmi les sous-articles d'un même pilier, croissante (0 par défaut). À ordre égal, du plus ancien au plus récent. Sans effet sur un pilier ou un article seul. |
