@@ -276,7 +276,7 @@ export interface MessageAffiche {
   // séparé du message) : elles doivent apparaître juste après le
   // résultat de leur outil, pas dans un bloc "Sources" à part à la fin
   // -- voir OutilResultatBulle.tsx.
-  outilsResultats?: { nomOutil: string; nomLisible: string; resultat: string; arguments?: string; resultatComplet?: string; action?: string; domaines?: string[]; langage?: string; idAppel?: string; texteTermine?: string; sources?: { numero: number; titre: string; url: string; extrait?: string; url_extrait?: string; reperage?: string; position_type?: "page" | "timestamp"; position_valeur?: number; type_mime?: string | null }[]; images?: { titre: string; url: string; miniature: string; credit?: string | null }[]; videos?: { titre: string; url: string; miniature?: string | null; chaine?: string | null; duree?: string | null; id_video?: string | null }[]; ressourcesUi?: RessourceUi[] }[];
+  outilsResultats?: { nomOutil: string; nomLisible: string; resultat: string; arguments?: string; argumentsAffiches?: string; resultatComplet?: string; resultatTaille?: number; action?: string; domaines?: string[]; langage?: string; idAppel?: string; texteTermine?: string; sources?: { numero: number; titre: string; url: string; extrait?: string; url_extrait?: string; reperage?: string; position_type?: "page" | "timestamp"; position_valeur?: number; type_mime?: string | null }[]; images?: { titre: string; url: string; miniature: string; credit?: string | null }[]; videos?: { titre: string; url: string; miniature?: string | null; chaine?: string | null; duree?: string | null; id_video?: string | null }[]; ressourcesUi?: RessourceUi[] }[];
   // Réponse coupée par une erreur (serveur ou connexion) : le texte déjà reçu reste affiché,
   // ce champ affiche le bandeau d'erreur adapté sous ce message (BandeauErreurReponse.tsx).
   // Il découple aussi "action possible" de "réponse persistée en base" : une réponse en
@@ -377,6 +377,12 @@ export type SegmentMessage =
       langage?: string;
       idAppel?: string;
       texteTermine?: string;
+      // Requête de l'appel (champs sensibles masqués), résultat complet et taille réelle : voir
+      // BlocRequeteResultat.tsx. Remplis en direct par ChatIA.tsx et, au rechargement d'un fil,
+      // depuis meta.outils par ligneVersMessage.
+      requete?: string;
+      resultatComplet?: string;
+      resultatTaille?: number;
       sources?: { numero: number; titre: string; url: string; extrait?: string; url_extrait?: string; reperage?: string; position_type?: "page" | "timestamp"; position_valeur?: number; type_mime?: string | null }[];
       images?: { titre: string; url: string; miniature: string; credit?: string | null }[];
       videos?: { titre: string; url: string; miniature?: string | null; chaine?: string | null; duree?: string | null; id_video?: string | null }[];
@@ -527,6 +533,28 @@ export interface LigneHistorique {
   } | null;
 }
 
+// Au rechargement d'un fil, les segments enregistrés ne portent ni la requête ni le résultat complet
+// (gardés une seule fois dans meta.outils pour ne pas stocker deux fois les mêmes gros textes). Le
+// n-ième segment outil correspond à la n-ième entrée de meta.outils : les deux sont écrits ensemble
+// par le serveur. Si les comptes ne concordent pas, rien n'est rattaché plutôt que de se tromper.
+function segmentsAvecRequetes(segments: SegmentMessage[] | undefined, outils: MessageAffiche["outilsResultats"]): SegmentMessage[] | undefined {
+  if (!segments || segments.length === 0) return undefined;
+  if (!outils || outils.length === 0) return segments;
+  if (segments.filter((segment) => segment.type === "outil").length !== outils.length) return segments;
+  let rang = 0;
+  return segments.map((segment) => {
+    if (segment.type !== "outil") return segment;
+    const outil = outils[rang++];
+    const requete = outil.argumentsAffiches || outil.arguments;
+    return {
+      ...segment,
+      ...(requete ? { requete } : {}),
+      ...(outil.resultatComplet ? { resultatComplet: outil.resultatComplet } : {}),
+      ...(outil.resultatTaille ? { resultatTaille: outil.resultatTaille } : {}),
+    };
+  });
+}
+
 function ligneVersMessage(l: LigneHistorique): MessageAffiche {
   if (l.role !== "user") {
     return {
@@ -535,7 +563,7 @@ function ligneVersMessage(l: LigneHistorique): MessageAffiche {
       content: l.content,
       created_at: l.created_at,
       outilsResultats: l.meta?.outils ?? undefined,
-      segments: l.meta?.segments && l.meta.segments.length > 0 ? l.meta.segments : undefined,
+      segments: segmentsAvecRequetes(l.meta?.segments, l.meta?.outils ?? undefined),
     };
   }
   const { texte, piecesJointes } = nettoyerMessageHistorique(l.content);
@@ -810,7 +838,7 @@ function BulleMessageInterne({
   travailEnCours?: boolean;
   raisonnement?: string;
   raisonnementEnCours?: boolean;
-  outilsResultats?: { nomOutil: string; nomLisible: string; resultat: string; arguments?: string; resultatComplet?: string; action?: string; domaines?: string[]; langage?: string; idAppel?: string; texteTermine?: string; sources?: { numero: number; titre: string; url: string; extrait?: string; url_extrait?: string; reperage?: string; position_type?: "page" | "timestamp"; position_valeur?: number; type_mime?: string | null }[]; images?: { titre: string; url: string; miniature: string; credit?: string | null }[]; videos?: { titre: string; url: string; miniature?: string | null; chaine?: string | null; duree?: string | null; id_video?: string | null }[]; ressourcesUi?: RessourceUi[] }[];
+  outilsResultats?: { nomOutil: string; nomLisible: string; resultat: string; arguments?: string; argumentsAffiches?: string; resultatComplet?: string; resultatTaille?: number; action?: string; domaines?: string[]; langage?: string; idAppel?: string; texteTermine?: string; sources?: { numero: number; titre: string; url: string; extrait?: string; url_extrait?: string; reperage?: string; position_type?: "page" | "timestamp"; position_valeur?: number; type_mime?: string | null }[]; images?: { titre: string; url: string; miniature: string; credit?: string | null }[]; videos?: { titre: string; url: string; miniature?: string | null; chaine?: string | null; duree?: string | null; id_video?: string | null }[]; ressourcesUi?: RessourceUi[] }[];
   outilsEnCours?: OutilEnCours[];
   // Persona pédagogique / jonction "QCM complet" (14/09/2026) : transmis
   // tel quel à QCMInteractif (voir le case "qcm" du switch plus bas) --

@@ -38,7 +38,9 @@ import type { RessourceUi } from "@/lib/mcpUi";
 // l'événement "statut" du backend, pour fusionner les appels identiques à la
 // suite et poser la petite icône d'action dès la phase "en cours".
 // `domaines` (21/10/2026) : sites visés par l'appel, pour afficher leur logo dès la phase "en cours".
-export type OutilEnCours = { id: string; nomOutil?: string; nomLisible?: string; action?: string; domaines?: string[]; langage?: string; texte: string; etat?: "en_cours" | "termine" };
+// `requete` et `ecriture` : texte de la requête déjà écrit par le modèle et vrai tant qu'il l'écrit encore
+// (événements "outil_ecriture", voir ChatIA.tsx) : la ligne montre alors un crayon qui écrit.
+export type OutilEnCours = { id: string; nomOutil?: string; nomLisible?: string; action?: string; domaines?: string[]; langage?: string; texte: string; etat?: "en_cours" | "termine"; requete?: string; ecriture?: boolean };
 
 // Affiche, pour CHAQUE outil utilisé, ce qu'il a concrètement exécuté /
 // retourné -- dans sa propre section, avec l'icône de cet outil précis,
@@ -92,6 +94,11 @@ type ResultatOutil = {
   // texteTermine est le texte "effectuée" reçu juste avant le résultat.
   idAppel?: string;
   texteTermine?: string;
+  // Requête de l'appel (champs sensibles déjà masqués), résultat complet et taille réelle du résultat,
+  // pour le bloc Requête / Résultat de la ligne (voir BlocRequeteResultat.tsx).
+  requete?: string;
+  resultatComplet?: string;
+  resultatTaille?: number;
   sources?: { numero: number; titre: string; url: string; extrait?: string; url_extrait?: string; reperage?: string; position_type?: "page" | "timestamp"; position_valeur?: number; type_mime?: string | null }[];
   images?: { titre: string; url: string; miniature: string; credit?: string | null }[];
   videos?: { titre: string; url: string; miniature?: string | null; chaine?: string | null; duree?: string | null; id_video?: string | null }[];
@@ -147,6 +154,12 @@ function donneesDeLigne(ligne: Ligne): DonneesLigneOutil {
       etat: "resultat",
       nomLisible: membres[0].donnees.nomLisible,
       resultat: termines.map((m, i) => `(${i + 1}/${total})\n${m.donnees.resultat ?? ""}`).join("\n\n"),
+      resultatComplet: termines.some((m) => m.donnees.resultatComplet)
+        ? termines.map((m, i) => `(${i + 1}/${total})\n${m.donnees.resultatComplet ?? m.donnees.resultat ?? ""}`).join("\n\n")
+        : undefined,
+      requete: termines.some((m) => m.donnees.requete)
+        ? termines.map((m, i) => `(${i + 1}/${total})\n${m.donnees.requete ?? ""}`).join("\n\n")
+        : undefined,
       sources: sources.length ? sources : undefined,
       images: images.length ? images : undefined,
       videos: videos.length ? videos : undefined,
@@ -247,6 +260,9 @@ export function OutilResultatBulle({
         etat: "resultat" as const,
         nomLisible: r.nomLisible,
         resultat: r.resultat,
+        requete: r.requete,
+        resultatComplet: r.resultatComplet,
+        resultatTaille: r.resultatTaille,
         sources: r.sources,
         images: r.images,
         videos: r.videos,
@@ -265,8 +281,8 @@ export function OutilResultatBulle({
         langage: e.langage,
         donnees:
           e.etat === "termine"
-            ? { etat: "termine" as const, texteTermine: e.texte }
-            : { etat: "en_cours" as const, texteEnCours: e.texte },
+            ? { etat: "termine" as const, texteTermine: e.texte, requete: e.requete }
+            : { etat: "en_cours" as const, texteEnCours: e.texte, requete: e.requete, ecriture: e.ecriture },
       })),
   ];
 

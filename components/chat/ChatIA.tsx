@@ -291,7 +291,7 @@ export function ChatIA({
   // statut sans id (chemins plus anciens/rares : lecture d'image,
   // "niveau2" dans main.py -- toujours un seul à la fois, jamais de
   // vrai parallélisme) garde l'ancien comportement par repli.
-  const [statuts, setStatuts] = useState<{ id?: string; nomOutil?: string; nomLisible?: string; action?: string; domaines?: string[]; langage?: string; texte: string; etat: EtatStatut; libelleIa?: boolean }[]>([]);
+  const [statuts, setStatuts] = useState<{ id?: string; nomOutil?: string; nomLisible?: string; action?: string; domaines?: string[]; langage?: string; texte: string; etat: EtatStatut; libelleIa?: boolean; requete?: string; ecriture?: boolean }[]>([]);
   // Ajouté (18/09/2026, demande Bourama : statut d'outil incohérent) :
   // texte "X effectuée" reçu dans "statut_termine", gardé par id_appel
   // jusqu'à l'événement "outil_resultat" du même appel, qui l'emporte avec
@@ -612,22 +612,66 @@ export function ChatIA({
   function appliquerEvenementOutil(item: { type: string; evenement: any }) {
     const evenement = item.evenement;
     if (item.type === "statut") {
-      setStatuts((prec) => [
-        ...prec,
-        {
-          id: evenement.id_appel,
-          nomOutil: evenement.nom_outil,
-          nomLisible: evenement.nom_lisible,
-          action: evenement.action,
-          domaines: listeDomaines(evenement.domaines),
-          langage: lireLangage(evenement.langage),
-          texte: evenement.texte,
-          etat: "en_cours" as EtatStatut,
-          // Phrase écrite par l'IA (23/10/2026) : le texte peut contenir n'importe quel mot,
-          // il ne faut jamais la lire comme un échec ou une annulation.
-          libelleIa: !!evenement.libelle_ia,
-        },
-      ]);
+      const nouveauStatut = {
+        id: evenement.id_appel,
+        nomOutil: evenement.nom_outil,
+        nomLisible: evenement.nom_lisible,
+        action: evenement.action,
+        domaines: listeDomaines(evenement.domaines),
+        langage: lireLangage(evenement.langage),
+        texte: evenement.texte,
+        etat: "en_cours" as EtatStatut,
+        // Phrase écrite par l'IA (23/10/2026) : le texte peut contenir n'importe quel mot,
+        // il ne faut jamais la lire comme un échec ou une annulation.
+        libelleIa: !!evenement.libelle_ia,
+      };
+      setStatuts((prec) => {
+        // La ligne existe déjà quand le modèle vient d'écrire la requête (événements
+        // "outil_ecriture") : on la complète au lieu d'en ajouter une deuxième, en gardant le
+        // texte de la requête déjà reçu.
+        const i = evenement.id_appel ? prec.findIndex((s) => s.id === evenement.id_appel) : -1;
+        if (i === -1) return [...prec, nouveauStatut];
+        const copie = [...prec];
+        copie[i] = { ...copie[i], ...nouveauStatut, requete: copie[i].requete, ecriture: false };
+        return copie;
+      });
+    } else if (item.type === "outil_ecriture") {
+      // Le modèle écrit la requête d'un outil (core/ecriture_outils.py) : la ligne apparaît dès le
+      // premier morceau, avec un crayon, et le texte arrive au fil de l'eau (masqué côté serveur).
+      const idAppel = typeof evenement.id_appel === "string" ? evenement.id_appel : "";
+      if (!idAppel) return;
+      setStatuts((prec) => {
+        const i = prec.findIndex((s) => s.id === idAppel);
+        if (evenement.debut) {
+          if (i !== -1) return prec;
+          const nom = typeof evenement.nom_lisible === "string" && evenement.nom_lisible ? evenement.nom_lisible : (evenement.nom_outil as string | undefined) ?? "";
+          return [
+            ...prec,
+            {
+              id: idAppel,
+              nomOutil: evenement.nom_outil,
+              nomLisible: nom,
+              texte: obtenirLocale() === "en" ? `${nom}, writing...` : `${nom}, écriture en cours...`,
+              etat: "en_cours" as EtatStatut,
+              requete: "",
+              ecriture: true,
+            },
+          ];
+        }
+        if (i === -1) return prec;
+        const copie = [...prec];
+        const courant = copie[i];
+        if (evenement.fin) {
+          copie[i] = { ...courant, ecriture: false, texte: courant.nomLisible ? `${courant.nomLisible}...` : courant.texte };
+          return copie;
+        }
+        const requete =
+          typeof evenement.remplace === "string"
+            ? evenement.remplace
+            : (courant.requete ?? "") + (typeof evenement.ajout === "string" ? evenement.ajout : "");
+        copie[i] = { ...courant, requete };
+        return copie;
+      });
     } else if (item.type === "statut_termine") {
       setStatuts((prec) => {
         const copie = [...prec];
@@ -781,6 +825,17 @@ export function ChatIA({
           resultat: evenement.resultat,
           idAppel: evenement.id_appel as string | undefined,
           texteTermine,
+          // Bloc Requête / Résultat de la ligne d'outil : la requête a ses champs sensibles masqués
+          // (arguments_affiches) quand il y en avait, sinon ce sont les arguments tels quels.
+          requete:
+            typeof evenement.arguments_affiches === "string" && evenement.arguments_affiches
+              ? evenement.arguments_affiches
+              : typeof evenement.arguments === "string" && evenement.arguments
+                ? evenement.arguments
+                : undefined,
+          resultatComplet:
+            typeof evenement.resultat_complet === "string" && evenement.resultat_complet ? evenement.resultat_complet : undefined,
+          resultatTaille: typeof evenement.resultat_taille === "number" ? evenement.resultat_taille : undefined,
         };
         // Arguments de l'appel et résultat complet : gardés dans outilsResultats seulement (renvoyés au
         // modèle au tour suivant), pas dans les segments d'affichage.
@@ -1033,6 +1088,7 @@ export function ChatIA({
       });
     } else if (
       evenement.type === "statut" ||
+      evenement.type === "outil_ecriture" ||
       evenement.type === "statut_termine" ||
       evenement.type === "sources" ||
       evenement.type === "images" ||
@@ -2362,6 +2418,8 @@ export function ChatIA({
       langage: s.langage,
       texte: s.texte,
       etat: s.etat === "termine" ? ("termine" as const) : ("en_cours" as const),
+      requete: s.requete || undefined,
+      ecriture: s.ecriture,
     }));
   const statutsFlottants = statuts.filter((s) => !s.id);
 

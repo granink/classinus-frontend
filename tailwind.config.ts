@@ -242,8 +242,24 @@ const config: Config = {
           "0%, 100%": { transform: "rotate(-10deg)" },
           "50%": { transform: "rotate(8deg) translateX(2px)" },
         },
+        // Crayon qui écrit pendant que le modèle écrit la requête d'un outil (LigneOutil.tsx) :
+        // la pointe avance le long du trait qui se dessine en dessous (dj-crayon-trait).
+        "dj-crayon": {
+          "0%": { transform: "translate(0, 0) rotate(-8deg)" },
+          "25%": { transform: "translate(1.5px, -1px) rotate(5deg)" },
+          "50%": { transform: "translate(3px, 0) rotate(-5deg)" },
+          "75%": { transform: "translate(4.5px, -1px) rotate(4deg)" },
+          "100%": { transform: "translate(0, 0) rotate(-8deg)" },
+        },
+        "dj-crayon-trait": {
+          "0%": { transform: "scaleX(0)", opacity: "0.9" },
+          "70%": { transform: "scaleX(1)", opacity: "0.9" },
+          "100%": { transform: "scaleX(1)", opacity: "0" },
+        },
       },
       animation: {
+        "dj-crayon": "dj-crayon 1.1s ease-in-out infinite",
+        "dj-crayon-trait": "dj-crayon-trait 1.1s ease-in-out infinite",
         "dj-fade-up": "dj-fade-up 0.5s ease both",
         "dj-fade-in": "dj-fade-in 0.8s ease both",
         "dj-fade-in-rapide": "dj-fade-in-rapide 0.18s ease both",

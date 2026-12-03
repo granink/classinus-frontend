@@ -2283,6 +2283,8 @@ const EN: Record<string, string> = {
   "Connecte-toi pour commenter": "Sign in to comment",
   "Pour commenter, rends ton profil public dans les paramètres.": "To comment, make your profile public in Settings.",
   "Copier le résultat": "Copy result",
+  "Requête": "Request",
+  "Copier la requête": "Copy request",
   "Résultat copié": "Result copied",
   "Erreur d'exécution": "Execution error",
   "Sortie standard": "Standard output",

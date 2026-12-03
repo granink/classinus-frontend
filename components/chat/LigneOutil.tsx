@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ComponentProps } from "react";
-import { CheckCircle2, ChevronDown, ChevronRight, Loader2 } from "lucide-react";
+import { CheckCircle2, ChevronDown, ChevronRight, Loader2, Pencil } from "lucide-react";
+import { BlocRequeteResultat } from "./BlocRequeteResultat";
 import { SourcesBulle } from "./SourcesBulle";
 import { GalerieImagesBulle } from "./GalerieImagesBulle";
 import { CartesVideosBulle } from "./CartesVideosBulle";
@@ -49,6 +50,13 @@ export type DonneesLigneOutil = {
   texteTermine?: string;
   nomLisible?: string;
   resultat?: string;
+  // Requête de l'appel (arguments envoyés à l'outil, champs sensibles déjà masqués par le serveur),
+  // résultat complet et sa taille réelle : montrés dans le bloc Requête / Résultat. Pendant que le
+  // modèle écrit encore sa requête (ecriture), `requete` est le texte déjà arrivé.
+  requete?: string;
+  resultatComplet?: string;
+  resultatTaille?: number;
+  ecriture?: boolean;
   sources?: ComponentProps<typeof SourcesBulle>["sources"];
   images?: ComponentProps<typeof GalerieImagesBulle>["images"];
   videos?: ComponentProps<typeof CartesVideosBulle>["videos"];
@@ -91,7 +99,7 @@ export function LigneOutil({
   estDerniere: boolean;
   estGroupe: boolean;
 }) {
-  const { etat, texteEnCours, texteTermine, nomLisible, resultat, sources, images, videos, ressourcesUi } = donnees;
+  const { etat, texteEnCours, texteTermine, nomLisible, resultat, requete, resultatComplet, resultatTaille, ecriture, sources, images, videos, ressourcesUi } = donnees;
 
   const [phase, setPhase] = useState<Phase>(() => phaseInitiale(etat));
   const phaseRef = useRef<Phase>(phase);
@@ -162,6 +170,17 @@ export function LigneOutil({
       visible ? "scale-100 opacity-100" : "pointer-events-none scale-75 opacity-0"
     }`;
 
+  // Crayon qui écrit, à la place de l'icône de l'outil tant que le modèle écrit sa requête : la pointe
+  // avance sur un trait qui se dessine. Immobile si la personne a demandé moins d'animations.
+  const iconeCrayon = (
+    <span className="relative flex h-4 w-4 items-center justify-center" aria-hidden>
+      <Pencil size={13} className="origin-bottom-left animate-dj-crayon text-dj-texte motion-reduce:animate-none" />
+      <span className="absolute bottom-0 left-[3px] h-[1.5px] w-2.5 origin-left animate-dj-crayon-trait rounded-full bg-dj-texte-muet motion-reduce:animate-none" />
+    </span>
+  );
+  const ecritureVisible = phase === "en_cours" && !!ecriture;
+  const requeteVisibleEnCours = phase !== "final" && !!requete;
+
   const pastille =
     nombre > 1 ? (
       <span className="shrink-0 rounded-full border border-dj-bordure px-1.5 text-[11px] leading-4 text-dj-texte-muet">
@@ -208,8 +227,11 @@ export function LigneOutil({
     <div className={`flex gap-2.5 ${demarreEnFinal ? "animate-dj-fade-in" : "animate-dj-fade-in-rapide"}`}>
       <div className="flex w-4 flex-col items-center">
         <div className="relative mt-0.5 h-4 w-4 shrink-0">
-          <span className={couche(phase === "en_cours")} aria-hidden={phase !== "en_cours"}>
+          <span className={couche(phase === "en_cours" && !ecritureVisible)} aria-hidden={phase !== "en_cours" || ecritureVisible}>
             {iconeOutil}
+          </span>
+          <span className={couche(ecritureVisible)} aria-hidden={!ecritureVisible}>
+            {iconeCrayon}
           </span>
           <span className={couche(phase === "effectuee")} aria-hidden={phase !== "effectuee"}>
             <CheckCircle2 size={16} className="text-dj-succes" />
@@ -232,18 +254,45 @@ export function LigneOutil({
 
       <div className={`min-w-0 flex-1 ${estDerniere ? "" : "pb-3"}`}>
         {phase !== "final" ? (
-          <span key={phase} className="flex min-w-0 animate-dj-fade-in-rapide items-center gap-x-2 text-[13px] text-dj-texte-muet">
+          <div key={phase} className="animate-dj-fade-in-rapide">
             {/* Une seule ligne qui finit en fondu au lieu de passer à la ligne (27/11/2026, demande Bourama). */}
-            <TexteFondu
-              texte={texteAffiche ?? ""}
-              className={
-                phase === "en_cours"
-                  ? "animate-dj-shimmer bg-dj-shimmer-texte bg-[length:200%_100%] bg-clip-text text-transparent"
-                  : ""
-              }
-            />
-            {pastille}
-          </span>
+            {(() => {
+              const texteLigne = (
+                <>
+                  <TexteFondu
+                    texte={texteAffiche ?? ""}
+                    className={
+                      phase === "en_cours"
+                        ? "animate-dj-shimmer bg-dj-shimmer-texte bg-[length:200%_100%] bg-clip-text text-transparent"
+                        : ""
+                    }
+                  />
+                  {pastille}
+                </>
+              );
+              // Dès que la requête est connue, un clic sur la ligne montre le texte qui arrive.
+              return requeteVisibleEnCours ? (
+                <button
+                  type="button"
+                  onClick={() => setOuvert((precedent) => !precedent)}
+                  aria-expanded={ouvert}
+                  className="flex min-w-0 max-w-full items-center gap-x-2 text-left text-[13px] text-dj-texte-muet transition-colors hover:text-dj-texte"
+                >
+                  {texteLigne}
+                  {ouvert ? <ChevronDown size={13} className="shrink-0" /> : <ChevronRight size={13} className="shrink-0" />}
+                </button>
+              ) : (
+                <span className="flex min-w-0 items-center gap-x-2 text-[13px] text-dj-texte-muet">{texteLigne}</span>
+              );
+            })()}
+            {requeteVisibleEnCours && (
+              <div className={`grid transition-[grid-template-rows] duration-300 ease-out ${ouvert ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+                <div className="overflow-hidden">
+                  <BlocRequeteResultat requete={requete} enDirect={!!ecriture} />
+                </div>
+              </div>
+            )}
+          </div>
         ) : (
           <div className={demarreEnFinal ? "" : "animate-dj-fade-in-rapide"}>
             {/* Une seule ligne (28/11/2026, demande Bourama) : le texte de l'outil se fond là où
@@ -299,9 +348,12 @@ export function LigneOutil({
                 {nomCoupe && (
                   <p className="mt-1.5 whitespace-pre-wrap break-words text-[13px] leading-snug text-dj-texte-muet">{nomLisible}</p>
                 )}
-                <pre className="mt-1.5 max-h-64 overflow-auto rounded-xl border border-dj-bordure bg-dj-surface p-2.5 text-[12px] leading-relaxed text-dj-texte-muet">
-                  {masquerLigneRessource(resultat ?? "", ressourcesUi)}
-                </pre>
+                <BlocRequeteResultat
+                  requete={requete}
+                  resultat={masquerLigneRessource(resultat ?? "", ressourcesUi)}
+                  resultatComplet={resultatComplet ? masquerLigneRessource(resultatComplet, ressourcesUi) : undefined}
+                  resultatTaille={resultatTaille}
+                />
               </div>
             </div>
             {aDesSources && (
