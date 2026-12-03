@@ -207,6 +207,7 @@ export function EditeurCode() {
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dj-bordure pb-2">
       <div className="w-28 md:w-36">
         <SelectPersonnalise
+          sansCadre
           options={LANGAGES_EDITEUR.map((l) => ({ id: l.valeur, label: l.libelle }))}
           valeur={langage}
           onChange={setLangage}
@@ -287,6 +288,7 @@ export function EditeurCode() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="w-28 md:w-36">
               <SelectPersonnalise
+                sansCadre
                 options={LANGAGES_EDITEUR.map((l) => ({ id: l.valeur, label: l.libelle }))}
                 valeur={langage}
                 onChange={setLangage}
