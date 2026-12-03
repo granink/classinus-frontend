@@ -200,10 +200,10 @@ export function BlocCode({ langage, code, conversationId }: { langage: string; c
   function BoutonsActions({ avecTexte }: { avecTexte: boolean }) {
     const classe = avecTexte
       ? "flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-dj-texte-muet transition-colors hover:text-dj-texte"
-      : "flex h-8 w-8 items-center justify-center rounded-lg border border-dj-bordure bg-dj-surface-haute text-dj-texte-muet hover:text-dj-texte";
+      : "flex h-8 w-8 items-center justify-center rounded-lg bg-dj-surface/80 text-dj-texte-muet backdrop-blur-sm transition-colors hover:text-dj-texte";
     const classeExecuter = avecTexte
       ? "flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-dj-accent-1-texte transition-colors hover:opacity-80"
-      : "flex h-8 w-8 items-center justify-center rounded-lg border border-dj-bordure bg-dj-surface-haute text-dj-accent-1-texte hover:opacity-80";
+      : "flex h-8 w-8 items-center justify-center rounded-lg bg-dj-surface/80 text-dj-accent-1-texte backdrop-blur-sm transition-opacity hover:opacity-80";
     return (
       <>
         {executable && (
