@@ -1,7 +1,7 @@
 import { Skeleton } from "./Skeleton";
 
 // Skeleton de la page Préférences (ParametresPreferences.tsx). Il suit la forme réelle
-// de la carte, bloc après bloc et dans le même ordre : thème (3 boutons), langue de
+// de l'écran, bloc après bloc et dans le même ordre : thème (3 boutons), langue de
 // l'interface (texte et liste), les réglages à interrupteur (relances, ouverture
 // automatique du lecteur, mode pédagogique, et « je suis prof » seulement si Bureau est visible),
 // langue de traduction des erreurs
@@ -28,7 +28,7 @@ function LigneInterrupteur({ lignesDeTexte = 1 }: { lignesDeTexte?: 1 | 2 }) {
 
 export function ParametresPreferencesSkeleton({ avecProf = false }: { avecProf?: boolean }) {
   return (
-    <div className="flex flex-col gap-4 rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4" aria-hidden>
+    <div className="flex flex-col gap-4" aria-hidden>
       <div className="flex flex-col gap-2">
         <Skeleton className="h-4 w-14 rounded" />
         <div className="flex gap-2">
