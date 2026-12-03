@@ -181,7 +181,7 @@ export function EditeurCode() {
       {executable && (
         <button
           onClick={execution.enCours ? execution.arreter : execution.executer}
-          className="flex items-center gap-1 rounded-lg border border-dj-bordure bg-dj-surface-haute px-2 py-1 text-xs font-medium text-dj-accent-1-texte transition-colors hover:opacity-80 md:gap-1.5 md:px-2.5 md:py-1.5"
+          className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-dj-accent-1-texte transition-colors hover:opacity-80 md:gap-1.5 md:px-2.5 md:py-1.5"
         >
           {execution.enCours ? <Square size={13} /> : <Play size={13} />}
           {execution.enCours ? "Arrêter" : "Exécuter"}
@@ -198,7 +198,7 @@ export function EditeurCode() {
         actions={actionsMenu}
         ariaLabel="Plus d'actions"
         declencheur={<MoreHorizontal size={15} />}
-        classeDeclencheur="flex items-center rounded-lg border border-dj-bordure bg-dj-surface-haute p-1.5 text-dj-texte-muet transition-colors hover:text-dj-texte md:px-2.5"
+        classeDeclencheur="flex items-center rounded-lg p-1.5 text-dj-texte-muet transition-colors hover:text-dj-texte md:px-2.5"
       />
     </div>
   );
