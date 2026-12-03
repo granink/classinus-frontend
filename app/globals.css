@@ -529,7 +529,8 @@ select:focus-visible {
   --dj-barre-couleur-survol: color-mix(in srgb, var(--dj-texte-muet) 85%, transparent);
   position: fixed;
   inset: 0;
-  z-index: 2147483000;
+  /* COUCHE_MAX_APPLICATION (lib/couchesAgent.ts) : sous les boutons et le curseur de l'agent. */
+  z-index: 9989;
   pointer-events: none;
 }
 .dj-barre {

@@ -1,5 +1,6 @@
 "use client";
 
+import { estSurBarreDefilement } from "@/lib/barresDefilement";
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent, type RefObject } from "react";
 import { FlottantAncre } from "@/components/FlottantAncre";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
@@ -66,6 +67,7 @@ export function useBulleSurvolFil(ancreRef: RefObject<HTMLElement | null>) {
   useEffect(() => {
     if (!ouverte || !auDoigt) return;
     const appuiAilleurs = (e: Event) => {
+      if (estSurBarreDefilement(e.target)) return;
       if (!ancreRef.current?.contains(e.target as Node)) fermer();
     };
     document.addEventListener("pointerdown", appuiAilleurs, true);

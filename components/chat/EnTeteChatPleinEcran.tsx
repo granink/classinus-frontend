@@ -1,5 +1,6 @@
 "use client";
 
+import { estSurBarreDefilement } from "@/lib/barresDefilement";
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, MoreVertical, X } from "lucide-react";
@@ -239,6 +240,7 @@ function ConfirmationSuppression({
 
   useEffect(() => {
     function surPointeur(e: PointerEvent) {
+      if (estSurBarreDefilement(e.target)) return;
       if (carteRef.current && !carteRef.current.contains(e.target as Node)) onFermer();
     }
     function surTouche(e: KeyboardEvent) {

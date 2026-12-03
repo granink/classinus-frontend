@@ -36,6 +36,7 @@ import {
   Crown,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { apresSortieZone } from "@/lib/barresDefilement";
 import { useMonProfilAffiche } from "@/lib/useMonProfilAffiche";
 import { MenuProfil } from "@/components/MenuProfil";
 import { NoteAgent } from "@/components/NoteAgent";
@@ -609,9 +610,12 @@ export function AppSidebar({
         onMouseEnter={() => {
           sourisSurRail.current = true;
         }}
-        onMouseLeave={() => {
-          sourisSurRail.current = false;
-          if (!(actionsDeplie || groupeOuvertId || profilDeplie || listeHistoriqueOccupee)) setSurvolRail(false);
+        onMouseLeave={(e) => {
+          // Passer sur la barre de défilement du rail n'est pas le quitter.
+          apresSortieZone(e.nativeEvent.relatedTarget, [asideRef.current], () => {
+            sourisSurRail.current = false;
+            if (!(actionsDeplie || groupeOuvertId || profilDeplie || listeHistoriqueOccupee)) setSurvolRail(false);
+          });
         }}
         className={`absolute inset-y-0 left-0 z-[46] hidden flex-shrink-0 flex-col border-r border-dj-bordure bg-dj-rail px-2 pb-3 pt-[calc(0.125rem_+_var(--safe-top,0px))] transition-[width,box-shadow] duration-300 ease-out [--dj-surface-haute:var(--dj-rail-survol)] [--dj-texte-muet:var(--dj-rail-texte)] md:flex ${
           railOuvert ? "shadow-xl" : ""

@@ -8,6 +8,7 @@
 // (lib/contexteChat.tsx) ; le parent ne fournit que ce qui depend de
 // l'ecran (quelle conversation est ouverte, quoi faire au clic).
 
+import { estSurBarreDefilement } from "@/lib/barresDefilement";
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, ChevronRight, MessageSquare, MoreVertical, Pencil, Pin, PinOff, Trash2, X } from "lucide-react";
@@ -575,6 +576,7 @@ export function MenuFil({ position, enSortie, epingle, onFermer, onEpingler, onR
 
   useEffect(() => {
     function surPointeur(e: PointerEvent) {
+      if (estSurBarreDefilement(e.target)) return;
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) onFermer();
     }
     function surTouche(e: KeyboardEvent) {

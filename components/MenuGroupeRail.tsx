@@ -6,6 +6,7 @@ import { ContexteStatutUtilisateur } from "@/lib/contexteStatutUtilisateur";
 import { groupeContient, sectionsVisiblesDuGroupe, type GroupeRail } from "@/lib/groupesRail";
 import { MentionBientot, MessageBientot, useMessageBientot } from "@/components/SectionBientot";
 import { FlottantAncre } from "@/components/FlottantAncre";
+import { apresSortieZone } from "@/lib/barresDefilement";
 import type { CoteFlottant } from "@/lib/placementFlottant";
 import {
   CELLULE_ICONE_RAIL,
@@ -196,9 +197,9 @@ export function MenuGroupe({
         annulerFermeture();
         onOuvrir();
       }}
-      onMouseLeave={() => {
+      onMouseLeave={(e) => {
         if (enLigne) return;
-        planifierFermeture();
+        apresSortieZone(e.nativeEvent.relatedTarget, [ref.current, panneauRef.current], planifierFermeture);
       }}
     >
       {/* Le bouton principal est un vrai lien : en navigation normale, il
@@ -318,7 +319,7 @@ export function MenuGroupe({
           ecart={0}
           className={panneauEnSortie ? "pointer-events-none animate-dj-flyout-sortie" : "animate-dj-flyout-entree"}
         >
-          <div data-flyout-groupe onMouseEnter={annulerFermeture} onMouseLeave={planifierFermeture} className="py-8 pl-3 pr-8">
+          <div data-flyout-groupe onMouseEnter={annulerFermeture} onMouseLeave={(e) => apresSortieZone(e.nativeEvent.relatedTarget, [ref.current, panneauRef.current], planifierFermeture)} className="py-8 pl-3 pr-8">
             <div className="min-w-[12rem] max-w-[17rem] rounded-xl border border-dj-bordure bg-dj-panneau p-1.5 shadow-[4px_8px_24px_-8px_rgba(0,0,0,0.3)] [--dj-surface-haute:var(--dj-panneau-survol)]">
               <p className="truncate px-2.5 pb-1 pt-1 text-xs font-semibold text-dj-texte-muet">{groupe.label}</p>
               <div className="mx-1 mb-1 h-px bg-dj-bordure" />

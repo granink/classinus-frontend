@@ -53,7 +53,8 @@ interface BarreAxe {
   piste: HTMLDivElement;
   pouce: HTMLDivElement;
   visible: boolean;
-  recouvert: boolean;
+  /** Partie découverte du bord, depuis le début de la zone. */
+  libre: [number, number];
   x: number;
   y: number;
   longueur: number;
@@ -159,7 +160,7 @@ function creerBarre(s: Suivi, axe: Axe): BarreAxe {
   couche?.appendChild(boite);
   const b: BarreAxe = {
     axe, boite, debut, fin, piste, pouce,
-    visible: false, recouvert: false,
+    visible: false, libre: [0, 0],
     x: NaN, y: NaN, longueur: NaN, pouceLongueur: NaN, pouceDecalage: NaN,
     debutInactif: false, finInactif: false,
   };
@@ -291,20 +292,49 @@ function mesurer(s: Suivi): Mesure | null {
   };
 }
 
-function testerRecouvrement(s: Suivi, b: BarreAxe, m: Mesure): boolean {
-  if (s.racine) return false;
-  const longueurVisible = b.axe === "y" ? m.bas - m.haut : m.droite - m.gauche;
-  const points = [0.25, 0.5, 0.75].map((f) =>
-    b.axe === "y"
-      ? [m.droite - epaisseur / 2, m.haut + longueurVisible * f]
-      : [m.gauche + longueurVisible * f, m.bas - epaisseur / 2]
-  );
-  for (const [px, py] of points) {
-    const pile = document.elementsFromPoint(px, py);
-    const premier = pile.find((n) => !couche?.contains(n));
-    if (premier && s.el.contains(premier)) return false;
+/** Vrai quand ce qui est affiché à ce point appartient à autre chose que la zone. */
+function pointRecouvert(s: Suivi, px: number, py: number): boolean {
+  const premier = document.elementsFromPoint(px, py).find((n) => !couche?.contains(n));
+  if (!premier) return false;
+  if (!s.racine) return !s.el.contains(premier);
+  // Barre de la page : seul ce qui flotte (fenêtre, barre du bas, bouton) la recouvre.
+  for (let n: Element | null = premier; n && n !== document.body; n = n.parentElement) {
+    if (getComputedStyle(n).position === "fixed") return true;
   }
-  return true;
+  return false;
+}
+
+/**
+ * Plus longue partie découverte du bord que longe la barre, en pixels depuis le
+ * début de la zone. La barre ne se dessine que là : jamais par dessus une
+ * fenêtre, un menu, la barre du bas ou un bouton flottant.
+ */
+function partieDecouverte(s: Suivi, axe: Axe, m: Mesure): [number, number] {
+  const longueur = axe === "y" ? m.bas - m.haut : m.droite - m.gauche;
+  if (longueur <= 0) return [0, 0];
+  const nombre = Math.min(60, Math.max(3, Math.ceil(longueur / 16)));
+  const pas = longueur / nombre;
+  let meilleur: [number, number] = [0, 0];
+  let debut = -1;
+  for (let i = 0; i <= nombre; i++) {
+    const milieu = (i + 0.5) * pas;
+    const libre =
+      i < nombre &&
+      !(axe === "y"
+        ? pointRecouvert(s, m.droite - epaisseur / 2, m.haut + milieu)
+        : pointRecouvert(s, m.gauche + milieu, m.bas - epaisseur / 2));
+    if (libre && debut < 0) debut = i;
+    if (!libre && debut >= 0) {
+      if ((i - debut) * pas > meilleur[1] - meilleur[0]) meilleur = [debut * pas, i * pas];
+      debut = -1;
+    }
+  }
+  return meilleur;
+}
+
+/** Réduit la zone mesurée à la partie découverte, pour l'axe donné. */
+function restreindre(m: Mesure, axe: Axe, [de, a]: [number, number]): Mesure {
+  return axe === "y" ? { ...m, haut: m.haut + de, bas: m.haut + a } : { ...m, gauche: m.gauche + de, droite: m.gauche + a };
 }
 
 function ecrireBarre(s: Suivi, b: BarreAxe, m: Mesure, afficher: boolean, autreAxe: boolean): void {
@@ -371,7 +401,7 @@ function image(): void {
     }
     const m = mesurer(s);
     if (!m) continue;
-    // Le test de recouvrement (modale par-dessus, etc.) coûte plus cher :
+    // Le test de recouvrement (fenêtre ou menu par dessus) coûte plus cher :
     // il n'est refait que toutes les 250 ms.
     const verifier = maintenant - s.recouvrementVerifie > INTERVALLE_RECOUVREMENT_MS;
     const veutY = s.permisY && m.debordY > SEUIL_DEBORDEMENT;
@@ -380,16 +410,16 @@ function image(): void {
     if (veutX && !s.x) s.x = creerBarre(s, "x");
     if (verifier) {
       s.recouvrementVerifie = maintenant;
-      if (s.y && veutY) s.y.recouvert = testerRecouvrement(s, s.y, m);
-      if (s.x && veutX) s.x.recouvert = testerRecouvrement(s, s.x, m);
+      if (s.y && veutY) s.y.libre = partieDecouverte(s, "y", m);
+      if (s.x && veutX) s.x.libre = partieDecouverte(s, "x", m);
     }
     lectures.push([s, m]);
   }
   for (const [s, m] of lectures) {
     const veutY = s.permisY && m.debordY > SEUIL_DEBORDEMENT;
     const veutX = s.permisX && m.debordX > SEUIL_DEBORDEMENT;
-    if (s.y) ecrireBarre(s, s.y, m, veutY && !s.y.recouvert, veutX);
-    if (s.x) ecrireBarre(s, s.x, m, veutX && !s.x.recouvert, veutY);
+    if (s.y) ecrireBarre(s, s.y, restreindre(m, "y", s.y.libre), veutY, veutX);
+    if (s.x) ecrireBarre(s, s.x, restreindre(m, "x", s.x.libre), veutX, veutY);
   }
   if (suivis.size > 0) boucle = window.requestAnimationFrame(image);
 }
@@ -497,6 +527,31 @@ function surVisibilite(): void {
   if (!document.hidden) demarrerBoucle();
 }
 
+/** Vrai quand la cible d'un évènement est une des barres de défilement de Classinus. */
+export function estSurBarreDefilement(cible: EventTarget | null): boolean {
+  return cible instanceof Element && cible.closest(`#${COUCHE_ID}`) !== null;
+}
+
+/**
+ * Sortie de souris d'un panneau qui se ferme au survol. Les barres vivent hors
+ * du panneau : passer sur sa barre de défilement n'est pas le quitter. On attend
+ * alors que la souris quitte la barre, et on ne ferme que si elle n'est pas
+ * revenue dans le panneau.
+ */
+export function apresSortieZone(vers: EventTarget | null, zones: Array<HTMLElement | null>, fermer: () => void): void {
+  if (vers instanceof Node && zones.some((z) => z?.contains(vers))) return;
+  const barre = vers instanceof Element && estSurBarreDefilement(vers) ? vers.closest(".dj-barre") : null;
+  if (!barre) {
+    fermer();
+    return;
+  }
+  barre.addEventListener("mouseleave", (e) => apresSortieZone((e as MouseEvent).relatedTarget, zones, fermer), { once: true });
+}
+
+// Un appui sur une barre ne doit pas être pris pour un appui "à l'extérieur" du
+// panneau qu'elle fait défiler : il ne remonte pas jusqu'aux écouteurs de la page.
+const EVENEMENTS_RETENUS = ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend", "click"];
+
 /** Active les barres de défilement maison. Renvoie la fonction qui les retire. */
 export function activerBarresDefilement(): () => void {
   if (typeof document === "undefined" || actif) return () => {};
@@ -505,6 +560,9 @@ export function activerBarresDefilement(): () => void {
   couche = document.createElement("div");
   couche.id = COUCHE_ID;
   couche.addEventListener("wheel", surRoue, { passive: false });
+  for (const nom of EVENEMENTS_RETENUS) {
+    couche.addEventListener(nom, (e) => e.stopPropagation(), { passive: true });
+  }
   document.documentElement.appendChild(couche);
 
   observateur = new MutationObserver(planifierBalayage);
