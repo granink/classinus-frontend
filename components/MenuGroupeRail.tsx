@@ -2,7 +2,6 @@
 
 import { useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 import { ContexteStatutUtilisateur } from "@/lib/contexteStatutUtilisateur";
 import { groupeContient, sectionsVisiblesDuGroupe, type GroupeRail } from "@/lib/groupesRail";
 import { MentionBientot, MessageBientot, useMessageBientot } from "@/components/SectionBientot";
@@ -229,36 +228,23 @@ export function MenuGroupe({
           <groupe.Icone size={TAILLE_ICONE_RAIL} strokeWidth={TRAIT_ICONE_RAIL} className="transition-transform duration-200 group-hover:translate-x-0.5" />
         </span>
         {mobile ? <span className="text-sm font-medium">{groupe.label}</span> : <LibelleRail ouverte={ouverte}>{groupe.label}</LibelleRail>}
-        {mobile && !sansSousSection && (
-          <ChevronRight
-            size={TAILLE_ICONE_RAIL}
-            strokeWidth={TRAIT_ICONE_RAIL}
+        {/* Petit triangle juste après le nom (03/12/2026, demande de Bourama : plus de
+            bouton collé au bord de la barre). Il tourne vers le bas quand la liste est
+            ouverte. C'est un simple repère : toute la ligne plie et déplie la liste. */}
+        {enLigne && !sansSousSection && (
+          <svg
+            viewBox="0 0 8 8"
+            width={7}
+            height={7}
             aria-hidden="true"
-            className={`ml-auto mr-1 flex-shrink-0 transition-transform duration-200 ${accordeonOuvert ? "rotate-90" : ""}`}
-          />
+            className={`flex-shrink-0 animate-dj-fade-in-rapide fill-current opacity-70 transition-transform duration-200 ${mobile ? "ml-1" : ""} ${
+              accordeonOuvert ? "rotate-90" : ""
+            }`}
+          >
+            <path d="M1.5 0.5 7 4 1.5 7.5Z" />
+          </svg>
         )}
       </Link>
-
-      {/* Chevron du rail déplié : ouvre ou ferme la liste dans la barre, sans
-          quitter la page. Hors du lien pour ne pas imbriquer deux contrôles. */}
-      {variante === "rail" && !sansSousSection && (
-        <button
-          type="button"
-          aria-label={groupe.label}
-          aria-expanded={accordeonOuvert}
-          tabIndex={ouverte ? 0 : -1}
-          onClick={() => setDeplie((v) => !v)}
-          className={`absolute right-1 top-[5px] flex h-6 w-6 items-center justify-center rounded-md text-dj-texte-muet transition-[opacity,background-color,color] duration-200 hover:bg-dj-bordure hover:text-dj-texte ${
-            ouverte ? "opacity-100" : "pointer-events-none opacity-0"
-          }`}
-        >
-          <ChevronRight
-            size={TAILLE_ICONE_RAIL}
-            strokeWidth={TRAIT_ICONE_RAIL}
-            className={`transition-transform duration-200 ${accordeonOuvert ? "rotate-90" : ""}`}
-          />
-        </button>
-      )}
 
       {/* Accordéon dans la barre : la hauteur s'anime de 0 à la taille réelle,
           jamais d'apparition brute. Le filet vertical tombe sous l'icône du
