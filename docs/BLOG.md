@@ -24,7 +24,7 @@ Supabase table `public.articles_blog` (production and staging projects). One art
 | `resume_fr`, `resume_en` | Short summary: shown on cards, in the page header, and as the description in Google and in shared links. |
 | `contenu_fr`, `contenu_en` | Full text in Markdown (titles, lists, links, images, tables, quotes, code). |
 | `image_couverture_url` | Cover image address (optional). |
-| `image_couverture_sombre_url` | Cover image for the dark theme (optional). The two images are shown according to the theme (theme button or system preference); without a dark version, the light image is used everywhere. Files live in `public/blog/` (for example `/blog/le-chat-clair.webp` and `/blog/le-chat-sombre.webp`), 16/9, in the theme colors (gold on light, gold on dark). |
+| `image_couverture_sombre_url` | Cover image for the dark theme (optional). The two images are shown according to the theme (theme button or system preference); without a dark version, the light image is used everywhere. Files live in `public/blog/` (for example `/blog/classinus-clair.webp` and `/blog/classinus-sombre.webp`), 16/9, in the theme colors (gold on light, gold on dark). |
 | `image_couverture_alt_fr`, `image_couverture_alt_en` | Alternative text of the cover image (optional, the title is used if empty). |
 | `parent_id` | Pillar this article belongs to (empty for a pillar or a standalone article). One level only. See "Pillars and sub-articles". |
 | `ordre` | Position among the sub-articles of one pillar, ascending (default 0). Ties are sorted from oldest to newest. Has no effect on a pillar or a standalone article. |
