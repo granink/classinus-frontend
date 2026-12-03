@@ -24,6 +24,7 @@ const EN: Record<string, string> = {
   "Les produits de la communauté": "Products from the community",
   "Relie tes applications et tes serveurs MCP à Classinus": "Connect your apps and your MCP servers to Classinus",
   "Thème, relances proactives et démarrage avec Windows": "Theme, proactive reminders, and startup with Windows",
+  "Thème, relances proactives, mode pédagogique et démarrage avec Windows": "Theme, proactive reminders, teaching mode, and startup with Windows",
   "à tes applications MCP": "to your MCP apps",
   "On te ramène à tes applications MCP.": "Taking you back to your MCP apps.",
   "Connecte-toi ou crée un compte pour gérer tes applications MCP.": "Sign in or create an account to manage your MCP apps.",
