@@ -181,7 +181,7 @@ export function ParametresPreferences() {
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium text-dj-texte">Thème</span>
         <div className="flex gap-2">

@@ -351,17 +351,18 @@ export function ChatFlottant({
 
   const fermerAvecFondu = ctxChat?.fermerAvecFondu ?? (() => setEtat("fermee"));
 
-  // 03/12/2026, demande de Bourama : sur les pages où le chat reste flottant
-  // (paramètres, abonnements), ouvrir la page ferme le chat, alors que sur les
-  // pages où il est collé à droite il reste ouvert. Seulement à l'arrivée sur
-  // la page (changement d'adresse) : l'ouvrir ensuite à la main reste possible.
-  // Grand écran seulement : sur téléphone et fenêtre étroite le chat flotte
-  // partout, la navigation reste celle d'avant.
+  // 03/12/2026, demande de Bourama : partout où le chat est flottant (paramètres,
+  // abonnements, et toutes les pages sur téléphone ou fenêtre étroite), ouvrir
+  // une page ferme le chat, et il reste fermé tant que la personne ne l'a pas
+  // rouvert. Là où il est collé à droite, il reste ouvert. Seulement à
+  // l'arrivée sur la page (changement d'adresse) : l'ouvrir ensuite à la main
+  // reste possible.
   const pathnamePrecedentRef = useRef(pathname);
   useEffect(() => {
     if (pathnamePrecedentRef.current === pathname) return;
     pathnamePrecedentRef.current = pathname;
-    if (etat === "mini" && grandEcran && !estPageChat(pathname) && !pageAccepteChatLateral(pathname)) {
+    const collePossible = grandEcran && pageAccepteChatLateral(pathname);
+    if (etat === "mini" && !estPageChat(pathname) && !collePossible) {
       fermerAvecFondu();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
