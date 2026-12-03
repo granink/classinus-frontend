@@ -221,7 +221,7 @@ const TOUTES_SOUS_PAGES_DECOUVRIR_BUREAU: CarteDecouvrir[] = [
     slug: "editeur",
     href: ROUTES_DECOUVRIR.bureau.editeur,
     titre: "Éditeur de code",
-    description: "Écris du code, exécute les programmes Python pris en charge et enregistre tes fichiers dans ta bibliothèque.",
+    description: "Écris du code, exécute les programmes Python pris en charge et enregistre tes fichiers dans ta bibliothèque. Classinus voit ton code dans le chat et peut le modifier avec toi.",
   },
 ];
 

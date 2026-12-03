@@ -270,9 +270,9 @@ export const QUESTIONS_DECOUVRIR_BUREAU: GroupeQuestionsDecouvrir[] = [
           "Tu peux écrire du code dans plusieurs langages, mais l'exécution intégrée est actuellement prévue pour Python. L'éditeur permet aussi d'ouvrir et d'enregistrer des fichiers dans ta bibliothèque personnelle.",
       },
       {
-        question: "Que peut faire le canal en direct dans l'éditeur ?",
+        question: "Que peut faire Classinus dans l'éditeur de code ?",
         reponse:
-          "Lorsque le canal en direct est activé, Classinus peut recevoir le contexte du code affiché et proposer des modifications dans l'éditeur. Vérifie les changements avant de les conserver.",
+          "Tant que l'éditeur est ouvert, Classinus voit le code affiché dans le chat, peut l'expliquer, montrer des lignes et proposer ou écrire des modifications dans l'éditeur. Vérifie les changements avant de les conserver.",
       },
       {
         question: "Que peut-on configurer dans Classinus ?",
