@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale } from "@/lib/i18n/useLocale";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Bird } from "lucide-react";
 import { appelerApi, lireMonProfil, enregistrerMonProfil } from "@/lib/api";
@@ -350,6 +350,22 @@ export function ChatFlottant({
   }, [demandeOuvrirConversation, agent]);
 
   const fermerAvecFondu = ctxChat?.fermerAvecFondu ?? (() => setEtat("fermee"));
+
+  // 03/12/2026, demande de Bourama : sur les pages où le chat reste flottant
+  // (paramètres, abonnements), ouvrir la page ferme le chat, alors que sur les
+  // pages où il est collé à droite il reste ouvert. Seulement à l'arrivée sur
+  // la page (changement d'adresse) : l'ouvrir ensuite à la main reste possible.
+  // Grand écran seulement : sur téléphone et fenêtre étroite le chat flotte
+  // partout, la navigation reste celle d'avant.
+  const pathnamePrecedentRef = useRef(pathname);
+  useEffect(() => {
+    if (pathnamePrecedentRef.current === pathname) return;
+    pathnamePrecedentRef.current = pathname;
+    if (etat === "mini" && grandEcran && !estPageChat(pathname) && !pageAccepteChatLateral(pathname)) {
+      fermerAvecFondu();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
 
   // Chat fermé : à sa prochaine ouverture, le titre d'accueil s'animera de nouveau
   // (une seule animation par ouverture, voir lib/revelationTitreAccueil.ts).

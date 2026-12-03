@@ -34,9 +34,10 @@ export function useGarderLeChatOuvert(): (destination: string) => void {
 
   return (destination: string) => {
     if (!estPageChat(pathnameRef.current) || !grandEcranRef.current) return;
-    // Dans les paramètres le chat reste flottant : il n'y a pas de colonne à
-    // faire rétrécir, donc aucun repère d'arrivée à poser.
-    if (pageAccepteChatLateral(destination)) marquerArriveeDepuisChat();
+    // Sur les pages où le chat reste flottant (paramètres, abonnements), il ne
+    // s'ouvre pas : il se ferme en arrivant (03/12/2026, demande de Bourama).
+    if (!pageAccepteChatLateral(destination)) return;
+    marquerArriveeDepuisChat();
     ouvrirChatRef.current("mini");
   };
 }

@@ -27,7 +27,9 @@ export function FormulaireValeursPrealables({
   invites,
   onValider,
   onAnnuler,
+  sansCarte = false,
 }: {
+  sansCarte?: boolean;
   invites: string[];
   onValider: (valeurs: string[]) => void;
   onAnnuler: () => void;
@@ -42,7 +44,7 @@ export function FormulaireValeursPrealables({
   return (
     <form
       onSubmit={soumettre}
-      className="animate-dj-fade-in space-y-2 border-t border-dj-bordure bg-dj-surface px-4 py-3"
+      className={`animate-dj-fade-in space-y-2 border-t border-dj-bordure ${sansCarte ? "py-3" : "bg-dj-surface px-4 py-3"}`}
     >
       <p className="text-[11px] font-medium uppercase tracking-wide text-dj-texte-muet">
         Ce code demande des valeurs
@@ -86,7 +88,9 @@ export function SortieExecutionCode({
   enCours,
   onRepondreSaisie,
   onEffacer,
+  sansCarte = false,
 }: {
+  sansCarte?: boolean;
   etat: EtatExecution;
   lignes: LigneSortie[];
   images: string[];
@@ -185,7 +189,7 @@ export function SortieExecutionCode({
   }
 
   return (
-    <div className="animate-dj-fade-in border-t border-dj-bordure bg-dj-surface px-4 py-3">
+    <div className={`animate-dj-fade-in border-t border-dj-bordure ${sansCarte ? "py-3" : "bg-dj-surface px-4 py-3"}`}>
       <div className="mb-2 flex items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-dj-texte-muet">
           {enCours && etat !== "attente_saisie" && <Loader2 size={12} className="animate-spin" />}

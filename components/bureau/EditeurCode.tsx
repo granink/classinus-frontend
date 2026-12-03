@@ -142,12 +142,14 @@ export function EditeurCode() {
   const sortieExecution = executable ? (
     execution.invitesPrealables ? (
       <FormulaireValeursPrealables
+        sansCarte
         invites={execution.invitesPrealables}
         onValider={execution.lancerAvecValeursPrealables}
         onAnnuler={execution.annulerValeursPrealables}
       />
     ) : (
       <SortieExecutionCode
+        sansCarte
         etat={execution.etat}
         lignes={execution.lignes}
         images={execution.images}
@@ -202,7 +204,7 @@ export function EditeurCode() {
   );
 
   const barreOutils = (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dj-bordure bg-dj-surface px-2 py-1.5 md:px-3 md:py-2">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dj-bordure pb-2">
       <div className="w-28 md:w-36">
         <SelectPersonnalise
           options={LANGAGES_EDITEUR.map((l) => ({ id: l.valeur, label: l.libelle }))}
@@ -225,9 +227,7 @@ export function EditeurCode() {
       )}
 
       <div
-        className={`overflow-hidden rounded-xl border border-dj-bordure ${
-          pleinEcran ? "min-h-[12rem] flex-1" : ""
-        }`}
+        className={`overflow-hidden ${pleinEcran ? "min-h-[12rem] flex-1" : ""}`}
       >
         <CodeMirror
           value={code}
