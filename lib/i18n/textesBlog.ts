@@ -12,4 +12,8 @@ export const EN_BLOG: Record<string, string> = {
   "Réessaie dans un moment.": "Try again in a moment.",
   "Retour au blog": "Back to the blog",
   "Autres articles": "More articles",
+  "Dans ce dossier": "In this series",
+  "Dans le même dossier": "In the same series",
+  "Fil d'Ariane": "Breadcrumb",
+  "Voir tout le dossier": "See the whole series",
 };

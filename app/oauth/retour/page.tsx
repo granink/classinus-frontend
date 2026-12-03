@@ -98,7 +98,7 @@ function EcranRetour() {
       return;
     }
     if (!code || !state) {
-      setResultat({ etat: "echec", message: "Ce lien de retour est incomplet. Relance la connexion depuis le chat." });
+      setResultat({ etat: "echec", message: "Ce lien de retour est incomplet. Relance la connexion depuis Classinus." });
       return;
     }
 
@@ -153,7 +153,7 @@ function EcranRetour() {
         <h1 className="mt-4 font-display text-xl font-bold text-dj-texte">Connexion impossible</h1>
         <p className="mt-2 text-sm text-dj-texte-muet">{resultat.message}</p>
         <Bouton className="mt-6 w-full" onClick={() => router.replace(lireRetourConnexion().href)}>
-          Retourner au chat
+          Retourner à Classinus
         </Bouton>
       </div>
     </CadreRetour>

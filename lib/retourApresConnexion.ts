@@ -1,7 +1,7 @@
 const CLE = "classinus:retour-apres-connexion";
 const DUREE_VALIDITE_MS = 10 * 60 * 1000;
 export type RetourApresConnexion = { href: string; libelle: string };
-export const RETOUR_PAR_DEFAUT: RetourApresConnexion = { href: "/", libelle: "au chat" };
+export const RETOUR_PAR_DEFAUT: RetourApresConnexion = { href: "/", libelle: "à Classinus" };
 export function memoriserRetourConnexion(retour: RetourApresConnexion) {
   try { window.sessionStorage.setItem(CLE, JSON.stringify({ ...retour, a: Date.now() })); } catch {}
 }

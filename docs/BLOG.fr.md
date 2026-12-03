@@ -6,8 +6,8 @@ Le blog public de Classinus. Pour l'instant, les articles s'écrivent dans Supab
 
 ## Adresses
 
-- `/blog` : liste des articles publiés, du plus récent au plus ancien (le premier est affiché en plus grand).
-- `/blog/<slug>` : un article, par exemple `/blog/mon-premier-article`.
+- `/blog` : liste des piliers et des articles seuls publiés, du plus récent au plus ancien (le premier est affiché en plus grand). Les sous-articles n'y sont pas listés : chacun vit dans son pilier (voir « Piliers et sous-articles »).
+- `/blog/<slug>` : un article, par exemple `/blog/mon-premier-article`. Un sous-article a la même adresse plate, jamais `/blog/<pilier>/<slug>` : le déplacer vers un autre pilier ne casse donc jamais son lien.
 - L'adresse porte le nom de l'article (slug), jamais des chiffres. Le slug est fixé à la création de la ligne ; le changer plus tard casse les liens déjà partagés et l'adresse connue de Google.
 - L'adresse `blog` est réservée dans le backend (`SLUGS_RESERVES` dans `core/config_profils_publics.py`) : aucune page de profil ne pourra jamais prendre `classinus.com/blog`.
 
@@ -24,7 +24,10 @@ Table Supabase `public.articles_blog` (projets production et staging). Un articl
 | `resume_fr`, `resume_en` | Résumé court : affiché sur les cartes, en haut de la page, et repris comme description dans Google et dans les liens partagés. |
 | `contenu_fr`, `contenu_en` | Texte complet en Markdown (titres, listes, liens, images, tableaux, citations, code). |
 | `image_couverture_url` | Adresse de l'image de couverture (facultative). |
+| `image_couverture_sombre_url` | Version de l'image de couverture pour le thème sombre (facultative). Les deux images sont affichées selon le thème (bouton de thème ou préférence du système) ; sans version sombre, l'image claire sert partout. Les fichiers se rangent dans `public/blog/` (par exemple `/blog/classinus-clair.webp` et `/blog/classinus-sombre.webp`), en 16/9, aux couleurs du thème (or sur fond clair, or sur fond sombre). |
 | `image_couverture_alt_fr`, `image_couverture_alt_en` | Texte alternatif de l'image de couverture (facultatif, le titre sert s'il est vide). |
+| `parent_id` | Pilier auquel l'article appartient (vide pour un pilier ou un article seul). Un seul niveau. Voir « Piliers et sous-articles ». |
+| `ordre` | Place parmi les sous-articles d'un même pilier, croissante (0 par défaut). À ordre égal, du plus ancien au plus récent. Sans effet sur un pilier ou un article seul. |
 | `cree_le`, `modifie_le` | Remplis automatiquement. `modifie_le` est mis à jour par un déclencheur à chaque modification. |
 
 Sécurité : la règle de sécurité par ligne laisse les visiteurs (clé publique) lire seulement les articles publiés dont la date est passée. Personne ne peut écrire avec la clé publique. Les articles s'écrivent avec l'éditeur SQL de Supabase ou le rôle de service.
@@ -46,12 +49,42 @@ values
 
 Pour dépublier, passer `statut` à `brouillon`. L'article disparaît de la liste et du plan du site, et répond par une page 404.
 
+## Piliers et sous-articles
+
+Même modèle que les blogs de référence (une page pilier reliée à des articles détaillés, comme le font HubSpot et Ahrefs) et que le « style résumé » de Wikipedia (un article principal et des articles annexes). Un pilier couvre un grand sujet ; chaque sous-thème important est un sous-article qui l'approfondit.
+
+- Un pilier est un article ordinaire. Il devient pilier dès qu'un autre article pointe vers lui avec `parent_id`. Rien d'autre à régler.
+- Un seul niveau : un sous-article ne peut pas avoir de sous-articles. Un déclencheur de la base (`articles_blog_un_seul_niveau`) refuse un parent qui est lui-même un sous-article, et refuse de transformer en sous-article un article qui a déjà des sous-articles. Une ligne ne peut pas être son propre parent.
+- Supprimer un pilier ne supprime pas ses sous-articles : `parent_id` devient vide et ils deviennent des articles seuls.
+- Sur la page du pilier, une section « Dans ce dossier » affiche automatiquement la carte de chaque sous-article publié, dans l'ordre de `ordre`. Rien à écrire à la main dans le Markdown.
+- Sur la page d'un sous-article, un fil d'Ariane (Blog, puis le pilier) remplace le lien « Retour au blog », et une section « Dans le même dossier » montre les autres sous-articles du même pilier, avec un lien « Voir tout le dossier ».
+- La carte d'un pilier dans `/blog` indique son nombre de sous-articles publiés, à côté de la date.
+- Un sous-article dont le pilier est en brouillon ou programmé plus tard s'affiche comme un article seul (ni fil d'Ariane, ni lien mort). Il reste dans le plan du site.
+
+```sql
+/* 1. Le pilier (un article ordinaire) */
+insert into public.articles_blog (slug, statut, publie_le, titre_fr, titre_en, resume_fr, resume_en, contenu_fr, contenu_en)
+values ('marketing-digital', 'publie', now(), 'Le marketing digital', 'Digital marketing',
+        'Vue d''ensemble.', 'Overview.', E'Texte du pilier.', E'Pillar text.');
+
+/* 2. Un sous-article de ce pilier, affiché en premier (ordre 1) */
+insert into public.articles_blog (slug, statut, publie_le, parent_id, ordre, titre_fr, titre_en, resume_fr, resume_en, contenu_fr, contenu_en)
+values ('marketing-digital-seo', 'publie', now(),
+        (select id from public.articles_blog where slug = 'marketing-digital'), 1,
+        'Le SEO', 'SEO', 'Les bases du SEO.', 'SEO basics.', E'Texte.', E'Text.');
+
+/* Déplacer un sous-article vers un autre pilier, ou le remettre seul (null) */
+update public.articles_blog
+set parent_id = (select id from public.articles_blog where slug = 'autre-pilier')
+where slug = 'marketing-digital-seo';
+```
+
 ## Moteurs de recherche et IA
 
 - Les pages sont rendues par le serveur. La liste est rafraîchie au plus tard toutes les minutes (`revalidate = 60`) ; la page d'un article est relue à chaque visite (`revalidate = 0`), donc une correction est visible tout de suite.
-- `app/sitemap.ts` liste `/blog` et chaque article publié, avec sa vraie date de dernière modification.
+- `app/sitemap.ts` liste `/blog` et chaque article publié, sous-articles compris, avec sa vraie date de dernière modification.
 - `app/robots.ts` autorise déjà tout sauf les pages privées : `/blog` est ouvert à tous les robots.
-- Chaque page a une adresse canonique, des balises Open Graph et Twitter, et des données schema.org (`Blog` pour la liste, `BlogPosting` pour un article).
+- Chaque page a une adresse canonique, des balises Open Graph et Twitter, et des données schema.org (`Blog` pour la liste, `BlogPosting` pour un article). Un sous-article déclare aussi son pilier (`isPartOf`) et un `BreadcrumbList` ; un pilier liste ses sous-articles (`hasPart`).
 - `app/llms.txt/route.ts` renvoie vers `/blog`. Ce fichier est construit une fois au déploiement : il ne liste que la page, le plan du site liste les articles.
 - Staging : `staging.classinus.com` garde son propre bloc `noindex` (voir `CLAUDE.md`). Ne jamais le mettre dans `main`.
 
@@ -59,7 +92,7 @@ Pour dépublier, passer `statut` à `brouillon`. L'article disparaît de la list
 
 - `app/blog/layout.tsx`, `app/blog/page.tsx`, `app/blog/[slug]/page.tsx`, avec leurs squelettes `loading.tsx`.
 - `components/blog/` : carte, rendu Markdown, choix de langue des textes, date, temps de lecture, image de couverture, squelettes.
-- `lib/serveurBlog.ts` (lecture dans Supabase, ne lance jamais d'erreur), `lib/routesBlog.ts` (adresses), `lib/i18n/textesBlog.ts` (textes d'interface en anglais).
+- `lib/serveurBlog.ts` (lecture dans Supabase, ne lance jamais d'erreur : liste, un article, sous-articles d'un pilier, pilier d'un sous-article, nombres de sous-articles), `lib/routesBlog.ts` (adresses), `lib/i18n/textesBlog.ts` (textes d'interface en anglais).
 - Les squelettes de `components/blog/SkeletonBlog.tsx` doivent toujours refléter les vraies mises en page.
 
 ## Étape suivante

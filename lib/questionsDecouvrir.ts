@@ -34,14 +34,14 @@ export const QUESTIONS_DECOUVRIR_BIBLIOTHEQUE: GroupeQuestionsDecouvrir[] = [
           "Elle te permet de réunir tes fichiers et ressources dans des dossiers. Tu peux ensuite demander à Classinus de retrouver, analyser ou exploiter ces documents au lieu de repartir de zéro à chaque demande.",
       },
       {
-        question: "Les fichiers que j'envoie dans le chat sont-ils ajoutés à ma bibliothèque ?",
+        question: "Les fichiers que j'envoie à Classinus sont-ils ajoutés à ma bibliothèque ?",
         reponse:
-          "Les fichiers envoyés dans le chat sont ajoutés à ta bibliothèque personnelle selon le fonctionnement de l'application. Tu peux ensuite les retrouver dans tes documents.",
+          "Les fichiers envoyés à Classinus sont ajoutés à ta bibliothèque personnelle selon le fonctionnement de l'application. Tu peux ensuite les retrouver dans tes documents.",
       },
       {
         question: "Comment ouvrir un fichier ou une image à côté de la conversation ?",
         reponse:
-          "Quand Classinus te donne un fichier (PDF, livre numérique, Word, Excel, PowerPoint, texte, code), une image, un audio ou une vidéo, clique dessus : il s'ouvre dans un volet à droite du chat, et tu peux continuer à discuter pendant que tu lis. Tire la barre au milieu pour élargir ou rétrécir le volet, la largeur est mémorisée. Le bouton à flèche vers la gauche l'étire vers la gauche sur toute la place en poussant le chat, le même bouton à flèche vers la droite le ramène à sa largeur, et un nouveau fichier remplace celui qui est ouvert. Les notes de ta bibliothèque s'ouvrent aussi dans ce volet. Dans les autres pages (la bibliothèque par exemple), le fichier prend la place de la page et le chat reste à droite : la flèche de retour te ramène à la page. Sur ordinateur, à la fin d'une réponse, le premier fichier qu'elle contient s'ouvre tout seul à droite ; tu peux couper cela dans Paramètres > Préférences (Ouverture automatique du lecteur). Sur téléphone, le fichier s'ouvre en plein écran avec une flèche pour revenir à la conversation.",
+          "Quand Classinus te donne un fichier (PDF, livre numérique, Word, Excel, PowerPoint, texte, code), une image, un audio ou une vidéo, clique dessus : il s'ouvre dans un volet à droite de Classinus, et tu peux continuer à discuter pendant que tu lis. Tire la barre au milieu pour élargir ou rétrécir le volet, la largeur est mémorisée. Le bouton à flèche vers la gauche l'étire vers la gauche sur toute la place en poussant Classinus, le même bouton à flèche vers la droite le ramène à sa largeur, et un nouveau fichier remplace celui qui est ouvert. Les notes de ta bibliothèque s'ouvrent aussi dans ce volet. Dans les autres pages (la bibliothèque par exemple), le fichier prend la place de la page et Classinus reste à droite : la flèche de retour te ramène à la page. Sur ordinateur, à la fin d'une réponse, le premier fichier qu'elle contient s'ouvre tout seul à droite ; tu peux couper cela dans Paramètres > Préférences (Ouverture automatique du lecteur). Sur téléphone, le fichier s'ouvre en plein écran avec une flèche pour revenir à la conversation.",
       },
       {
         question: "Comment Classinus traite-t-il un fichier ZIP ?",
@@ -107,19 +107,19 @@ export const QUESTIONS_DECOUVRIR_GENERAL: GroupeQuestionsDecouvrir[] = [
           "Non. Classinus est une plateforme d'accès aux grands modèles d'IA et à leurs outils : agents personnalisables, connecteurs, recherche, création de documents, d'images et de vidéos, et code. Les outils d'étude et le plugin Thonny sont facultatifs : ils ne sont pas le cœur de Classinus.",
       },
       {
-        question: "Que peut-on faire avec Classinus au-delà du chat ?",
+        question: "Que peut-on faire d'autre avec Classinus ?",
         reponse:
           "Tu peux choisir parmi plusieurs modèles d'IA, personnaliser des agents avec des skills, connecter des applications et services via des intégrations ou MCP, rechercher sur le web, créer des documents, générer du contenu et exécuter du code dans un espace isolé. Des outils facultatifs d'apprentissage et d'organisation existent aussi, sans faire partie du cœur de Classinus.",
       },
       {
         question: "Quels modèles d'IA puis-je utiliser dans Classinus ?",
         reponse:
-          "Le sélecteur du chat affiche les modèles actuellement disponibles, regroupés par fournisseur. La sélection peut évoluer selon les modèles activés et les conditions de ton offre. Les modèles non encore disponibles sont signalés séparément.",
+          "Le sélecteur de modèle affiche les modèles actuellement disponibles, regroupés par fournisseur. La sélection peut évoluer selon les modèles activés et les conditions de ton offre. Les modèles non encore disponibles sont signalés séparément.",
       },
       {
-        question: "Où s'affiche le chat quand je suis sur une autre page de l'application ?",
+        question: "Où s'affiche Classinus quand je suis sur une autre page de l'application ?",
         reponse:
-          "Sur ordinateur, dans les pages de l'application (sauf les paramètres), le chat s'ouvre dans une colonne à droite de la page : il pousse le contenu au lieu de le recouvrir, et il ne se ferme qu'avec son bouton Fermer. Depuis le chat en plein écran, un clic sur une section ouvre cette section à gauche et repousse le chat vers la droite. En haut du chat, le titre de la conversation s'affiche sur une seule ligne, coupé par des points de suspension s'il est long. Le bouton à flèche vers la gauche, en haut du chat, l'étire vers la gauche jusqu'au plein écran. Quand le chat est étroit, les boutons du haut se regroupent en un seul bouton à trois points qui ouvre un petit menu, et le nom du modèle est coupé par des points de suspension s'il manque de place. Dans une fenêtre flottante, le haut du chat est exactement le même. Tire la barre sur son bord gauche pour l'élargir ou le rétrécir, un double clic remet la largeur d'origine, et ta largeur est retrouvée sur tous tes appareils. Dans les paramètres, sur téléphone et dans une petite fenêtre, le chat reste une fenêtre flottante. Sur la page du chat en plein écran, sur ordinateur, le haut du chat a sa propre ligne, comme les autres pages : à gauche le titre de la conversation avec ses trois points (épingler, renommer, supprimer), au centre le choix du modèle, à droite la cloche et le minuteur, et les messages commencent juste en dessous.",
+          "Sur ordinateur, dans les pages de l'application (sauf les paramètres), Classinus s'ouvre dans une colonne à droite de la page : il pousse le contenu au lieu de le recouvrir, et il ne se ferme qu'avec son bouton Fermer. Depuis Classinus en plein écran, un clic sur une section ouvre cette section à gauche et repousse Classinus vers la droite. En haut de Classinus, le titre de la conversation s'affiche sur une seule ligne, coupé par des points de suspension s'il est long. Le bouton à flèche vers la gauche, en haut de Classinus, l'étire vers la gauche jusqu'au plein écran. Quand Classinus est étroit, les boutons du haut se regroupent en un seul bouton à trois points qui ouvre un petit menu, et le nom du modèle est coupé par des points de suspension s'il manque de place. Dans une fenêtre flottante, le haut de Classinus est exactement le même. Tire la barre sur son bord gauche pour l'élargir ou le rétrécir, un double clic remet la largeur d'origine, et ta largeur est retrouvée sur tous tes appareils. Dans les paramètres, sur téléphone et dans une petite fenêtre, Classinus reste une fenêtre flottante. Sur la page de Classinus en plein écran, sur ordinateur, le haut de Classinus a sa propre ligne, comme les autres pages : à gauche le titre de la conversation avec ses trois points (épingler, renommer, supprimer), au centre le choix du modèle, à droite la cloche et le minuteur, et les messages commencent juste en dessous.",
       },
       {
         question: "À qui s'adresse Classinus ?",
@@ -167,7 +167,7 @@ export const QUESTIONS_DECOUVRIR_PERSONNALISER: GroupeQuestionsDecouvrir[] = [
       {
         question: "Puis-je importer ma mémoire, mes skills ou ma configuration depuis une autre IA ?",
         reponse:
-          "Oui. Les pages Mémoire, Skills et Configuration ont chacune un bouton d'import, et un bandeau collé en haut de la barre de saisie du chat y mène aussi : il revient à chaque nouvelle conversation, jusqu'à ce que tu l'aies enlevé dix fois. Tous font le même import. Le bouton ouvre l'autre IA avec un prompt déjà prêt. Elle te donne un zip, tu le déposes dans Classinus, qui range la mémoire, les skills et la configuration au bon endroit en arrière-plan, puis te prévient à la fin. Les applications connectées ne peuvent pas être reliées depuis l'import : Classinus en garde la liste pour te rappeler de les connecter quand tu discuteras avec lui.",
+          "Oui. Les pages Mémoire, Skills et Configuration ont chacune un bouton d'import, et un bandeau collé en haut de la barre de saisie de Classinus y mène aussi : il revient à chaque nouvelle conversation, jusqu'à ce que tu l'aies enlevé dix fois. Tous font le même import. Le bouton ouvre l'autre IA avec un prompt déjà prêt. Elle te donne un zip, tu le déposes dans Classinus, qui range la mémoire, les skills et la configuration au bon endroit en arrière-plan, puis te prévient à la fin. Les applications connectées ne peuvent pas être reliées depuis l'import : Classinus en garde la liste pour te rappeler de les connecter quand tu discuteras avec lui.",
       },
     ],
   },
@@ -270,9 +270,9 @@ export const QUESTIONS_DECOUVRIR_BUREAU: GroupeQuestionsDecouvrir[] = [
           "Tu peux écrire du code dans plusieurs langages, mais l'exécution intégrée est actuellement prévue pour Python. L'éditeur permet aussi d'ouvrir et d'enregistrer des fichiers dans ta bibliothèque personnelle.",
       },
       {
-        question: "Que peut faire le canal en direct dans l'éditeur ?",
+        question: "Que peut faire Classinus dans l'éditeur de code ?",
         reponse:
-          "Lorsque le canal en direct est activé, Classinus peut recevoir le contexte du code affiché et proposer des modifications dans l'éditeur. Vérifie les changements avant de les conserver.",
+          "Tant que l'éditeur est ouvert, Classinus voit le code affiché, peut l'expliquer, montrer des lignes et proposer ou écrire des modifications dans l'éditeur. Vérifie les changements avant de les conserver.",
       },
       {
         question: "Que peut-on configurer dans Classinus ?",

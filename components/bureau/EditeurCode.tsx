@@ -171,7 +171,7 @@ export function EditeurCode() {
   const actionsMenu: ActionSelection[] = [
     { cle: "ouvrir", label: "Ouvrir", icone: <FolderOpen size={14} />, onClick: () => setDialogueOuvrirVisible(true) },
     { cle: "enregistrer", label: "Enregistrer", icone: <Save size={14} />, onClick: () => setDialogueEnregistrerVisible(true) },
-    { cle: "vers-le-chat", label: "Vers le chat", icone: <MessageCircle size={14} />, onClick: versLeChat },
+    { cle: "vers-le-chat", label: "Vers Classinus", icone: <MessageCircle size={14} />, onClick: versLeChat },
   ];
 
   const boutonsBarre = (

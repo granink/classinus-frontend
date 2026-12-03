@@ -89,7 +89,7 @@ export function McpPersonnalises() {
     await recharger();
     setMessage(valeurs.authType === "oauth"
       ? "Serveur enregistré. Lance sa connexion OAuth pour autoriser Classinus."
-      : "Serveur enregistré et connexion testée. Classinus peut maintenant utiliser ses outils dans le chat, avec ta confirmation avant chaque exécution.");
+      : "Serveur enregistré et connexion testée. Classinus peut maintenant utiliser ses outils dans Classinus, avec ta confirmation avant chaque exécution.");
   }
 
   async function basculerActif(serveur: McpPersonnalise) {
@@ -101,7 +101,7 @@ export function McpPersonnalises() {
       invaliderRegistreOutils();
       await recharger();
       setMessage(serveur.actif
-        ? "Serveur désactivé. Ses outils ne seront plus proposés au chat."
+        ? "Serveur désactivé. Ses outils ne seront plus proposés à Classinus."
         : "Serveur activé.");
     } catch (e) {
       gererErreur(e);
@@ -290,7 +290,7 @@ export function McpPersonnalises() {
             <p className="font-semibold text-dj-texte">Authentification et sécurité</p>
             <p>Les URL doivent être publiques et utiliser HTTPS. Les jetons sont conservés côté serveur et ne sont pas renvoyés à l’interface. Les outils ajoutés sont confirmés avant chaque exécution.</p>
             <p>OAuth fonctionne si le serveur annonce les métadonnées MCP/OAuth et permet l’enregistrement dynamique du client. Pour un serveur qui fournit un jeton statique, choisis « Jeton Bearer ».</p>
-            <p className="text-xs leading-5">Limite : 1000 serveurs par compte et 50 outils découverts au maximum par serveur. Classinus utilise ces outils dans le chat et demande une confirmation avant chaque exécution.</p>
+            <p className="text-xs leading-5">Limite : 1000 serveurs par compte et 50 outils découverts au maximum par serveur. Classinus utilise ces outils dans Classinus et demande une confirmation avant chaque exécution.</p>
           </div>
         )}
       </div>

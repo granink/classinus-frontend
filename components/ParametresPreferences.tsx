@@ -253,7 +253,7 @@ export function ParametresPreferences() {
         <div className="flex flex-col gap-0.5">
           <span className="text-sm font-medium text-dj-texte">Ouverture automatique du lecteur</span>
           <span className="text-xs text-dj-texte-muet">
-            À la fin d'une réponse, ouvre à droite du chat le premier fichier qu'elle contient (document, code, note, image, audio ou vidéo). Ordinateur seulement, réglage propre à cet appareil.
+            À la fin d'une réponse, ouvre à droite de Classinus le premier fichier qu'elle contient (document, code, note, image, audio ou vidéo). Ordinateur seulement, réglage propre à cet appareil.
           </span>
         </div>
         <button

@@ -366,7 +366,7 @@ function envoyerViaRepli(texte: string) {
   // commentaires et le journal). Sans chat à l'écran : tour direct, réponse
   // finale dans la bulle.
   if (messagePasseParLeChat() && repliMessageEtudiant) {
-    pousserJournalDepuisAgent(`Ton message dans le chat : ${texteCourt(texte)}`, "succes");
+    pousserJournalDepuisAgent(`Ton message à Classinus : ${texteCourt(texte)}`, "succes");
     repliMessageEtudiant(texte);
     return;
   }
@@ -377,7 +377,7 @@ function envoyerViaRepli(texte: string) {
   // conversation dédiée) ou pour l'échec réseau, jamais le chemin normal.
   envoyerTourCanalDirect(texte).then((ok) => {
     if (ok) return;
-    pousserJournalDepuisAgent(`Ton message envoyé dans le chat : ${texteCourt(texte)}`, "succes");
+    pousserJournalDepuisAgent(`Ton message envoyé à Classinus : ${texteCourt(texte)}`, "succes");
     repliMessageEtudiant?.(texte);
   });
 }
@@ -446,8 +446,13 @@ let listeVideEnvoyeeHorsPremierPlan = false;
 
 function envoyerEtatActionsMaintenant() {
   if (!socket || socket.readyState !== WebSocket.OPEN) return;
-  // Canal en direct désactivé : rien de l'écran ne part (30/09/2026).
-  if (!canalEnDirectEstActif()) return;
+  // Canal en direct désactivé : rien de l'écran ne part (30/09/2026). Seule la présence
+  // de l'éditeur de code est poussée (02/12/2026, le bouton du canal est masqué et
+  // l'éditeur doit rester relié au chat) : liste d'actions vide, éditeur à jour.
+  if (!canalEnDirectEstActif()) {
+    socket.send(JSON.stringify({ etat_actions: [], etat_editeur: obtenirEtatEditeurPourCanal() }));
+    return;
+  }
   // Appli PC, 11/10/2026 (demande Bourama) : dans une autre application, rien de Classinus
   // ne part en continu, la lecture d'écran du PC travaille seule. Le serveur reçoit une
   // seule fois une liste vide, puis plus rien jusqu'au retour au premier plan.
@@ -891,7 +896,6 @@ function traiterMessage(message: unknown) {
     !canalEnDirectEstActif() &&
     (
       m.lire_page === true ||
-      m.editeur !== undefined ||
       m.action_id ||
       m.selecteur_generique ||
       m.montrer_action_id ||
@@ -900,8 +904,10 @@ function traiterMessage(message: unknown) {
     )
   ) {
     // Canal désactivé (30/09/2026, demande Bourama : c'est fini, plus aucune
-    // réponse) : lecture de page, éditeur, clic, écriture et pointage sont
-    // tous ignorés, rien ne s'exécute ni ne se lit. 02/10/2026, demande
+    // réponse) : lecture de page, clic, écriture et pointage sont
+    // tous ignorés, rien ne s'exécute ni ne se lit. L'éditeur de code fait
+    // exception (02/12/2026) : il reste relié au chat, canal actif ou non,
+    // puisque le bouton du canal est masqué. 02/10/2026, demande
     // Bourama : même règle pour les actions sur le PC (pointage, clic,
     // clavier, ouverture d'application, lecture de l'écran), relayées par
     // le renderer principal Electron.

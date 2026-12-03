@@ -52,6 +52,8 @@ const redirectionsWeb =
         async redirects() {
           return [
             { source: "/chat", destination: "/", permanent: true },
+            // 03/12/2026, demande Bourama : Classinus est l'IA, l'article du blog change d'adresse.
+            { source: "/blog/le-chat", destination: "/blog/classinus", permanent: true },
             { source: "/decouvrir/accueil", destination: "/decouvrir/usages", permanent: true },
             // 28/10/2026, demande Bourama : la Configuration passe de Bureau à Personnaliser.
             { source: "/bureau/configuration", destination: "/configuration", permanent: true },

@@ -23,6 +23,7 @@ Point d'entrée central de toute la documentation du frontend Classinus. L'angla
 - [Inscription et connexion en pages, plus un panneau](./CONNEXION_EN_PAGE.fr.md)
 - [Ligne réservée du haut du chat plein écran](./LIGNE_CHAT_PLEIN_ECRAN.fr.md)
 - [Blog public (classinus.com/blog)](./BLOG.fr.md)
+- [Dictée vocale de la barre de saisie](./DICTEE_VOCALE.fr.md)
 
 ## Chantiers
 

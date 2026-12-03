@@ -28,7 +28,7 @@ import { GROUPES_RAIL, trouverSection } from "./groupesRail";
 /** Bouton du chat, affiché sous toutes les pages /decouvrir. */
 export const CTA_CHAT_DECOUVRIR = {
   href: ROUTES_APP.chat,
-  libelle: "Essayer Classinus dans le chat",
+  libelle: "Essayer Classinus",
 } as const;
 
 /** Page de téléchargement de Thonny (bouton de la page /decouvrir/thonny, voir ctaSectionDecouvrir). */

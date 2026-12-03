@@ -142,7 +142,7 @@ const ORIGINE_ONGLETS_TOUS: { id: OrigineOnglet; label: string }[] = (
     { id: "privee", label: "Bibliothèque privée" },
     { id: "publique", label: "Depuis public" },
     { id: "code_partage", label: "Depuis un code" },
-    { id: "chat", label: "Uploadé dans un chat" },
+    { id: "chat", label: "Envoyé à Classinus" },
     { id: "ia_generee", label: "Généré par l'IA" },
   ] satisfies { id: OrigineOnglet; label: string }[]
 );

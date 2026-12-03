@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CarteArticleBlog } from "@/components/blog/CarteArticleBlog";
 import { DonneesStructurees } from "@/components/DonneesStructurees";
 import { ROUTES_BLOG, adresseArticle } from "@/lib/routesBlog";
-import { URL_BASE_SITE, lireListeArticlesServeur } from "@/lib/serveurBlog";
+import { URL_BASE_SITE, lireListeArticlesServeur, lireNombresSousArticlesServeur } from "@/lib/serveurBlog";
 
 // 02/12/2026, demande de Bourama : liste publique des articles du blog de Classinus, à indexer. La liste est lue
 // par le serveur et envoyée dans le HTML : un moteur de recherche ou une IA y voit chaque titre et chaque résumé
@@ -23,7 +23,13 @@ export const metadata: Metadata = {
 };
 
 export default async function PageBlog() {
-  const lecture = await lireListeArticlesServeur();
+  // Les deux lectures partent ensemble. La liste ne montre que les piliers et les articles seuls : chaque sous-article
+  // se trouve dans son pilier (et reste dans le plan du site pour Google). La carte d'un pilier indique son nombre
+  // de sous-articles.
+  const [lecture, nombresSousArticles] = await Promise.all([
+    lireListeArticlesServeur(60, { racinesSeulement: true }),
+    lireNombresSousArticlesServeur(),
+  ]);
   const articles = lecture.etat === "ok" ? lecture.articles : [];
 
   const donnees = {
@@ -66,7 +72,13 @@ export default async function PageBlog() {
       {articles.length > 0 && (
         <div className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {articles.map((article, i) => (
-            <CarteArticleBlog key={article.id} article={article} grande={i === 0} rang={i} />
+            <CarteArticleBlog
+              key={article.id}
+              article={article}
+              grande={i === 0}
+              rang={i}
+              nombreSousArticles={nombresSousArticles[article.id] ?? 0}
+            />
           ))}
         </div>
       )}

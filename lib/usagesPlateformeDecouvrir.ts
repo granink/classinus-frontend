@@ -43,7 +43,7 @@ export const USAGES_PLATEFORME_DECOUVRIR: UsageDecouvrir[] = [
       {
         titre: "Choisir le modèle d'IA",
         texte:
-          "Dans le chat, ouvre le menu du modèle affiché en haut de la conversation. Les modèles disponibles sont regroupés par fournisseur ; seuls ceux qui sont activés peuvent être sélectionnés.",
+          "Dans Classinus, ouvre le menu du modèle affiché en haut de la conversation. Les modèles disponibles sont regroupés par fournisseur ; seuls ceux qui sont activés peuvent être sélectionnés.",
       },
     ],
     questions: [
@@ -98,7 +98,7 @@ export const USAGES_PLATEFORME_DECOUVRIR: UsageDecouvrir[] = [
       {
         titre: "Agir sur des services compatibles",
         texte:
-          "Dans le chat, certains outils peuvent agir sur des services compatibles, comme GitHub, Notion ou Google Drive, après configuration et autorisation.",
+          "Avec Classinus, certains outils peuvent agir sur des services compatibles, comme GitHub, Notion ou Google Drive, après configuration et autorisation.",
       },
     ],
     questions: [

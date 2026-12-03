@@ -220,7 +220,7 @@ type ContexteChatValeur = {
 // avant de l'avoir prise (page quittée, popup fermé).
 export class ChatIndisponiblePourVoix extends Error {
   constructor() {
-    super("Le chat n'est plus disponible pour la voix.");
+    super("Classinus n'est plus disponible pour la voix.");
     this.name = "ChatIndisponiblePourVoix";
   }
 }

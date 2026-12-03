@@ -1296,7 +1296,7 @@ export function ChatIA({
     clientTourRef.current = demande.client ?? null;
     envoyerMessage(demande.texte, "moyenne", [])
       .then(() => demande.resoudre(texteTourVoixRef.current.trim()))
-      .catch((e) => demande.rejeter(e instanceof Error ? e : new Error("Erreur lors de l'envoi au chat.")))
+      .catch((e) => demande.rejeter(e instanceof Error ? e : new Error("Erreur lors de l'envoi à Classinus.")))
       .finally(() => {
         if (voixEnCoursRef.current === demande) voixEnCoursRef.current = null;
         clientTourRef.current = null;
@@ -2403,7 +2403,7 @@ export function ChatIA({
           collePresBasRef.current = estPresDuBas();
         }}
         className={
-          "flex-1 space-y-5 overflow-y-auto [padding-inline:max(1rem,calc((100%_-_48rem)/2_+_1rem))] " +
+          "relative flex-1 space-y-5 overflow-y-auto [padding-inline:max(1rem,calc((100%_-_48rem)/2_+_1rem))] " +
           // Chat plein écran : la liste va jusqu'au bord haut, le premier message démarre sous la
           // rangée du modèle (même position qu'avant, via --dj-chat-haut).
           (pleinEcran && !enteteReservee ? "pb-6 pt-[calc(var(--dj-chat-haut)+1.5rem)]" : "py-6")

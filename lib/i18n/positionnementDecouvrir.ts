@@ -65,8 +65,8 @@ export const EN_POSITIONNEMENT_DECOUVRIR: Record<string, string> = {
     "Review the information Classinus has retained and choose what you want to keep or delete.",
   "Voir le guide Ma mémoire": "See the My memory guide",
   "Choisir le modèle d'IA": "Choose the AI model",
-  "Dans le chat, ouvre le menu du modèle affiché en haut de la conversation. Les modèles disponibles sont regroupés par fournisseur ; seuls ceux qui sont activés peuvent être sélectionnés.":
-    "In the chat, open the model menu shown at the top of the conversation. Available models are grouped by provider; only those that are enabled can be selected.",
+  "Dans Classinus, ouvre le menu du modèle affiché en haut de la conversation. Les modèles disponibles sont regroupés par fournisseur ; seuls ceux qui sont activés peuvent être sélectionnés.":
+    "In Classinus, open the model menu shown at the top of the conversation. Available models are grouped by provider; only those that are enabled can be selected.",
   "Comment personnaliser Classinus ?": "How do I customize Classinus?",
   "Ouvre Personnaliser Classinus : tu peux écrire tes propres consignes, définir des règles et des styles dans la configuration et gérer les informations conservées dans la mémoire.":
     "Open Customize Classinus: you can write your own instructions, define rules and styles in the configuration, and manage the information kept in memory.",
@@ -98,8 +98,8 @@ export const EN_POSITIONNEMENT_DECOUVRIR: Record<string, string> = {
   "Le connecteur dédié permet d'utiliser Classinus depuis Claude.": "The dedicated connector lets you use Classinus from Claude.",
   "Voir le guide de connexion": "See the connection guide",
   "Agir sur des services compatibles": "Act on compatible services",
-  "Dans le chat, certains outils peuvent agir sur des services compatibles, comme GitHub, Notion ou Google Drive, après configuration et autorisation.":
-    "In the chat, some tools can act on compatible services, such as GitHub, Notion, or Google Drive, after setup and authorization.",
+  "Avec Classinus, certains outils peuvent agir sur des services compatibles, comme GitHub, Notion ou Google Drive, après configuration et autorisation.":
+    "With Classinus, some tools can act on compatible services, such as GitHub, Notion, or Google Drive, after setup and authorization.",
   "Que peut-on connecter à Classinus ?": "What can be connected to Classinus?",
   "Classinus propose des connecteurs vers des applications et des services, comme GitHub, Notion, Railway ou Supabase. Tu peux aussi ajouter tes propres serveurs MCP. La liste exacte des connecteurs disponibles est indiquée dans l'application.":
     "Classinus offers integrations with apps and services, such as GitHub, Notion, Railway, or Supabase. You can also add your own MCP servers. The exact list of available integrations is shown in the app.",
@@ -148,12 +148,12 @@ export const EN_POSITIONNEMENT_DECOUVRIR: Record<string, string> = {
     "Find your personal documents, explore the resources shared by the community, and ask Classinus to build on them.",
   "Higgsfield : effets d'image et de vidéo":
     "Higgsfield: image and video effects",
-  "Parcours le catalogue d'effets Higgsfield (Genjutsu, Viral, Soul, Marketing Studio) et lance une génération depuis le chat.":
-    "Browse the Higgsfield effects catalog (Genjutsu, Viral, Soul, Marketing Studio) and start a generation from the chat.",
+  "Parcours le catalogue d'effets Higgsfield (Genjutsu, Viral, Soul, Marketing Studio) et lance une génération depuis Classinus.":
+    "Browse the Higgsfield effects catalog (Genjutsu, Viral, Soul, Marketing Studio) and start a generation from Classinus.",
   "Génère des images et des vidéos avec Higgsfield":
     "Generate images and videos with Higgsfield",
-  "La section Higgsfield réunit un catalogue d'effets pour créer des images et des vidéos. Tu parcours les effets, tu en choisis un, puis tu lances la génération depuis le chat.":
-    "The Higgsfield section brings together a catalog of effects for creating images and videos. Browse the effects, pick one, then start the generation from the chat.",
+  "La section Higgsfield réunit un catalogue d'effets pour créer des images et des vidéos. Tu parcours les effets, tu en choisis un, puis tu lances la génération depuis Classinus.":
+    "The Higgsfield section brings together a catalog of effects for creating images and videos. Browse the effects, pick one, then start the generation from Classinus.",
   "Ouvrir Higgsfield":
     "Open Higgsfield",
   "Les familles d'effets":
@@ -170,8 +170,8 @@ export const EN_POSITIONNEMENT_DECOUVRIR: Record<string, string> = {
     "Organize your files in your personal library and explore the resources shared by the community.",
   "Créer des images et des vidéos avec Higgsfield":
     "Create images and videos with Higgsfield",
-  "Parcours le catalogue d'effets Higgsfield et lance une génération d'image ou de vidéo depuis le chat.":
-    "Browse the Higgsfield effects catalog and start an image or video generation from the chat.",
+  "Parcours le catalogue d'effets Higgsfield et lance une génération d'image ou de vidéo depuis Classinus.":
+    "Browse the Higgsfield effects catalog and start an image or video generation from Classinus.",
   "Découvrir Higgsfield":
     "Discover Higgsfield",
   "Tu peux partir d'une idée, d'un document, d'un projet, d'un code à analyser ou d'un service à connecter. Classinus te permet de choisir un modèle d'IA, de configurer des agents, de rechercher des informations, de créer des fichiers, de programmer et d'utiliser tes applications connectées. Les outils d'étude sont facultatifs : ils ne sont pas le cœur de Classinus. Choisis ton objectif pour découvrir les fonctions et leurs limites.":
@@ -196,8 +196,8 @@ export const EN_POSITIONNEMENT_DECOUVRIR: Record<string, string> = {
     "The study tools and the Thonny plugin are optional. They are not the core of Classinus and should not be used to describe it.",
   "Perso (bibliothèque, skills, mémoire, configuration, applications connectées et produits) et Communauté (bibliothèque, skills et produits partagés) pour organiser tes ressources et découvrir celles des autres":
     "Perso (library, skills, memory, configuration, connected apps, and products) and Community (shared library, skills, and products) to organize your resources and discover those of others",
-  "Génération d'images et de vidéos avec le catalogue d'effets Higgsfield, depuis le chat":
-    "Image and video generation with the Higgsfield effects catalog, from the chat",
+  "Génération d'images et de vidéos avec le catalogue d'effets Higgsfield, depuis Classinus":
+    "Image and video generation with the Higgsfield effects catalog, from Classinus",
   "Outils facultatifs, hors du cœur de la plateforme : fonctions d'apprentissage et plugin Thonny":
     "Optional tools, outside the core of the platform: learning features and the Thonny plugin",
   // 02/12/2026 : page Découvrir des profils publics

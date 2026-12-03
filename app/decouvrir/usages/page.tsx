@@ -76,7 +76,7 @@ const AUTRES_PARCOURS: Parcours[] = [
   {
     titre: "Connecter Classinus à Claude et à des outils",
     description:
-      "Le connecteur dédié permet d'utiliser Classinus depuis Claude. Dans le chat, certains outils peuvent aussi agir sur des services compatibles, comme GitHub, Notion ou Google Drive, après configuration et autorisation.",
+      "Le connecteur dédié permet d'utiliser Classinus depuis Claude. Avec Classinus, certains outils peuvent aussi agir sur des services compatibles, comme GitHub, Notion ou Google Drive, après configuration et autorisation.",
     href: "/connecter-claude",
     lien: "Voir le guide de connexion",
     Icone: Plug,
@@ -93,7 +93,7 @@ const AUTRES_PARCOURS: Parcours[] = [
   {
     titre: "Créer des images et des vidéos avec Higgsfield",
     description:
-      "Parcours le catalogue d'effets Higgsfield et lance une génération d'image ou de vidéo depuis le chat.",
+      "Parcours le catalogue d'effets Higgsfield et lance une génération d'image ou de vidéo depuis Classinus.",
     href: ROUTES_DECOUVRIR.higgsfield,
     lien: "Découvrir Higgsfield",
     Icone: Clapperboard,
@@ -103,7 +103,7 @@ const AUTRES_PARCOURS: Parcours[] = [
     description:
       "Envoie des documents, des images, du code ou des médias dans la conversation. Selon ta demande et les outils disponibles, Classinus peut aussi créer ou modifier des documents, des images ou des animations.",
     href: "/",
-    lien: "Voir les possibilités du chat",
+    lien: "Voir les possibilités de Classinus",
     Icone: FileText,
   },
   {

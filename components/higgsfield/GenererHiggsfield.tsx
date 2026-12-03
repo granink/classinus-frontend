@@ -750,7 +750,7 @@ export function PanneauGenererHiggsfield({ effet, onClose }: { effet: EffetHiggs
                 className="mb-3 flex w-full items-center justify-center gap-2 rounded-full border border-dj-bordure bg-transparent px-4 py-2.5 text-xs font-semibold text-dj-texte-muet transition-colors hover:bg-dj-surface hover:text-dj-texte"
               >
                 <MessageSquare className="h-4 w-4" />
-                Faire dans le chat
+                Faire avec Classinus
               </button>
             </div>
           </div>

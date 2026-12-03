@@ -4,7 +4,7 @@ import { MiseEnPageDecouvrirBureau } from "@/components/EnTeteDecouvrirBureau";
 
 export const metadata: Metadata = metadonneesDecouvrir({
   title: "Éditeur de code Classinus : écrire, exécuter et enregistrer du code",
-  description: "Écris du code dans plusieurs langages, exécute Python, ouvre et enregistre tes fichiers dans ta bibliothèque et demande de l'aide avec le canal en direct.",
+  description: "Écris du code dans plusieurs langages, exécute Python, ouvre et enregistre tes fichiers dans ta bibliothèque et demande de l'aide à Classinus.",
 });
 
 export default function PageDecouvrirBureauEditeur() {
@@ -16,11 +16,11 @@ export default function PageDecouvrirBureauEditeur() {
       </p>
       <section className="mt-6">
         <h2 className="font-display text-lg font-semibold text-dj-texte">Ouvrir et enregistrer tes fichiers</h2>
-        <p className="mt-2 text-sm leading-relaxed text-dj-texte-muet">Le menu à trois points regroupe les commandes Ouvrir, Enregistrer et Vers le chat. Ouvrir et Enregistrer utilisent ta bibliothèque personnelle : tu peux sélectionner un fichier existant ou enregistrer le code sous un nom et, si tu le souhaites, dans un dossier. Vers le chat transmet le code à une conversation pour que tu puisses poser une question à son sujet.</p>
+        <p className="mt-2 text-sm leading-relaxed text-dj-texte-muet">Le menu à trois points regroupe les commandes Ouvrir, Enregistrer et Vers Classinus. Ouvrir et Enregistrer utilisent ta bibliothèque personnelle : tu peux sélectionner un fichier existant ou enregistrer le code sous un nom et, si tu le souhaites, dans un dossier. Vers Classinus transmet le code à une conversation pour que tu puisses poser une question à son sujet.</p>
       </section>
       <section className="mt-6">
-        <h2 className="font-display text-lg font-semibold text-dj-texte">Travailler avec Classinus en direct</h2>
-        <p className="mt-2 text-sm leading-relaxed text-dj-texte-muet">Lorsque le canal en direct est activé, Classinus peut recevoir le contexte du code affiché, proposer des explications et écrire des modifications dans l'éditeur. Relis les changements avant de les conserver : tu peux annuler une insertion avec Ctrl+Z (ou Cmd+Z sur Mac).</p>
+        <h2 className="font-display text-lg font-semibold text-dj-texte">Travailler avec Classinus</h2>
+        <p className="mt-2 text-sm leading-relaxed text-dj-texte-muet">Tant que l'éditeur est ouvert, Classinus voit le code affiché : il peut l'expliquer, te montrer des lignes et écrire des modifications directement dans l'éditeur, sans rien activer. Relis les changements avant de les conserver : tu peux annuler une insertion avec Ctrl+Z (ou Cmd+Z sur Mac).</p>
       </section>
     </MiseEnPageDecouvrirBureau>
   );

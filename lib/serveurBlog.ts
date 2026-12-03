@@ -24,8 +24,14 @@ export type ArticleBlogResume = {
   resume_fr: string;
   resume_en: string;
   image_couverture_url: string | null;
+  /** Version de l'image de couverture pour le thème sombre (facultative : sans elle, l'image claire sert dans les deux thèmes). */
+  image_couverture_sombre_url: string | null;
   image_couverture_alt_fr: string | null;
   image_couverture_alt_en: string | null;
+  /** Article pilier dont celui-ci est un sous-article (null pour un pilier ou un article seul). Un seul niveau. */
+  parent_id: string | null;
+  /** Place parmi les sous-articles d'un même pilier (croissant). Sans effet pour un pilier ou un article seul. */
+  ordre: number;
 };
 
 export type ArticleBlog = ArticleBlogResume & {
@@ -34,7 +40,7 @@ export type ArticleBlog = ArticleBlogResume & {
 };
 
 const COLONNES_RESUME =
-  "id, slug, publie_le, modifie_le, titre_fr, titre_en, resume_fr, resume_en, image_couverture_url, image_couverture_alt_fr, image_couverture_alt_en";
+  "id, slug, publie_le, modifie_le, titre_fr, titre_en, resume_fr, resume_en, image_couverture_url, image_couverture_sombre_url, image_couverture_alt_fr, image_couverture_alt_en, parent_id, ordre";
 const COLONNES_ARTICLE = `${COLONNES_RESUME}, contenu_fr, contenu_en`;
 
 function clientLecture() {
@@ -48,17 +54,21 @@ function clientLecture() {
 
 export type LectureListeBlog = { etat: "ok"; articles: ArticleBlogResume[] } | { etat: "indisponible" };
 
-/** Articles publiés, du plus récent au plus ancien. */
-export async function lireListeArticlesServeur(limite = 60): Promise<LectureListeBlog> {
+/**
+ * Articles publiés, du plus récent au plus ancien.
+ * `racinesSeulement` : sans les sous-articles (piliers et articles seuls). C'est ce que montrent la page /blog et
+ * les "autres articles". Le plan du site, lui, garde tout (valeur par défaut) : Google doit voir chaque sous-article.
+ */
+export async function lireListeArticlesServeur(
+  limite = 60,
+  options: { racinesSeulement?: boolean } = {},
+): Promise<LectureListeBlog> {
   const client = clientLecture();
   if (!client) return { etat: "indisponible" };
   try {
-    const { data, error } = await client
-      .from("articles_blog")
-      .select(COLONNES_RESUME)
-      .eq("statut", "publie")
-      .order("publie_le", { ascending: false })
-      .limit(limite);
+    let requete = client.from("articles_blog").select(COLONNES_RESUME).eq("statut", "publie");
+    if (options.racinesSeulement) requete = requete.is("parent_id", null);
+    const { data, error } = await requete.order("publie_le", { ascending: false }).limit(limite);
     if (error) return { etat: "indisponible" };
     return { etat: "ok", articles: (data ?? []) as ArticleBlogResume[] };
   } catch {
@@ -86,6 +96,75 @@ export async function lireArticleServeur(slug: string): Promise<LectureArticleBl
     return { etat: "ok", article: data as ArticleBlog };
   } catch {
     return { etat: "indisponible" };
+  }
+}
+
+/**
+ * Sous-articles publiés d'un pilier, dans l'ordre choisi (`ordre`), puis du plus ancien au plus récent à ordre égal.
+ * Liste vide si Supabase ne répond pas : la page du pilier se rend alors sans sa section de sous-articles.
+ */
+export async function lireSousArticlesServeur(idPilier: string): Promise<ArticleBlogResume[]> {
+  const client = clientLecture();
+  if (!client) return [];
+  try {
+    const { data, error } = await client
+      .from("articles_blog")
+      .select(COLONNES_RESUME)
+      .eq("statut", "publie")
+      .eq("parent_id", idPilier)
+      .order("ordre", { ascending: true })
+      .order("publie_le", { ascending: true })
+      .limit(200);
+    if (error) return [];
+    return (data ?? []) as ArticleBlogResume[];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Le pilier d'un sous-article, s'il est lisible. Null si le pilier est en brouillon ou programmé plus tard : le
+ * sous-article s'affiche alors comme un article seul, sans lien mort vers une page qui répondrait 404.
+ */
+export async function lirePilierServeur(idPilier: string): Promise<ArticleBlogResume | null> {
+  const client = clientLecture();
+  if (!client) return null;
+  try {
+    const { data, error } = await client
+      .from("articles_blog")
+      .select(COLONNES_RESUME)
+      .eq("statut", "publie")
+      .eq("id", idPilier)
+      .maybeSingle();
+    if (error || !data) return null;
+    return data as ArticleBlogResume;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Nombre de sous-articles publiés par pilier, en une seule lecture (pour la liste du blog).
+ * Un pilier sans sous-article publié n'a pas d'entrée. Objet vide si Supabase ne répond pas.
+ */
+export async function lireNombresSousArticlesServeur(): Promise<Record<string, number>> {
+  const client = clientLecture();
+  if (!client) return {};
+  try {
+    const { data, error } = await client
+      .from("articles_blog")
+      .select("parent_id")
+      .eq("statut", "publie")
+      .not("parent_id", "is", null)
+      .limit(2000);
+    if (error) return {};
+    const nombres: Record<string, number> = {};
+    for (const ligne of (data ?? []) as { parent_id: string | null }[]) {
+      if (ligne.parent_id) nombres[ligne.parent_id] = (nombres[ligne.parent_id] ?? 0) + 1;
+    }
+    return nombres;
+  } catch {
+    return {};
   }
 }
 

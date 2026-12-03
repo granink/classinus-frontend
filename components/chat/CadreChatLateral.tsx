@@ -78,7 +78,7 @@ export function CadreChatLateral({
         <div
           role="separator"
           aria-orientation="vertical"
-          aria-label="Redimensionner le chat"
+          aria-label="Redimensionner Classinus"
           aria-valuenow={lateral.largeur}
           aria-valuemin={LARGEUR_CHAT_LATERAL_MIN}
           tabIndex={0}

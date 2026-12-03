@@ -33,7 +33,7 @@ export function DialogueRetourChat({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-1 flex items-center justify-between">
-          <h4 className="text-sm font-semibold text-dj-texte">Vers le chat</h4>
+          <h4 className="text-sm font-semibold text-dj-texte">Vers Classinus</h4>
           <button onClick={fermer} aria-label="Fermer" className="text-dj-texte-muet hover:text-dj-texte">
             <X size={16} />
           </button>

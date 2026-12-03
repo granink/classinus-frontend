@@ -4,7 +4,7 @@ import { MiseEnPageDecouvrirBibliotheque } from "@/components/EnTeteDecouvrirBib
 
 export const metadata: Metadata = metadonneesDecouvrir({
   title: "Bibliothèque personnelle Classinus : tes fichiers, lus par l'IA",
-  description: "Range tes fichiers dans des dossiers personnels, retrouve les documents envoyés dans le chat et demande à Classinus de les retrouver ou de les analyser.",
+  description: "Range tes fichiers dans des dossiers personnels, retrouve les documents envoyés à Classinus et demande à Classinus de les retrouver ou de les analyser.",
 });
 
 export default function PageDecouvrirBibliothequePerso() {
@@ -16,7 +16,7 @@ export default function PageDecouvrirBibliothequePerso() {
       </p>
       <section className="mt-6">
         <h2 className="font-display text-lg font-semibold text-dj-texte">Ajouter et organiser tes documents</h2>
-        <p className="mt-2 text-sm leading-relaxed text-dj-texte-muet">Tu peux ajouter des fichiers depuis la bibliothèque et retrouver les fichiers que l'application y ajoute après leur envoi dans le chat. Les archives ZIP prises en charge peuvent être extraites dans un dossier dédié pour rendre leur contenu plus facile à parcourir.</p>
+        <p className="mt-2 text-sm leading-relaxed text-dj-texte-muet">Tu peux ajouter des fichiers depuis la bibliothèque et retrouver les fichiers que l'application y ajoute après leur envoi à Classinus. Les archives ZIP prises en charge peuvent être extraites dans un dossier dédié pour rendre leur contenu plus facile à parcourir.</p>
       </section>
       <section className="mt-6">
         <h2 className="font-display text-lg font-semibold text-dj-texte">Exploiter tes propres documents</h2>

@@ -473,7 +473,7 @@ export function ControlesInteractionCanal({
                 <ArrowUpRight size={12} strokeWidth={1.75} />
               </button>
               {/* Ligne défilable des pièces jointes avant l'envoi : même composant que dans
-                  la barre de saisie du chat. */}
+                  la barre de saisie de Classinus. */}
               {piecesJointes.pieces.length > 0 && (
                 <LigneApercuPieces pieces={piecesJointes.pieces} onOuvrir={() => {}} onRetirer={piecesJointes.retirer} />
               )}

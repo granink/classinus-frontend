@@ -11,7 +11,7 @@ import { ROUTES_HIGGSFIELD } from "@/lib/routesHiggsfield";
 export const metadata: Metadata = metadonneesDecouvrir({
   title: "Générer des images et des vidéos avec Higgsfield sur Classinus",
   description:
-    "Parcours le catalogue d'effets Higgsfield (Genjutsu, Viral, Soul, Marketing Studio) et lance une génération d'image ou de vidéo depuis le chat de Classinus.",
+    "Parcours le catalogue d'effets Higgsfield (Genjutsu, Viral, Soul, Marketing Studio) et lance une génération d'image ou de vidéo depuis Classinus.",
 });
 
 const FAMILLES = [
@@ -32,7 +32,7 @@ export default function PageDecouvrirHiggsfield() {
       <h1 className="mt-4 font-display text-2xl font-bold text-dj-texte">Génère des images et des vidéos avec Higgsfield</h1>
       <p className="mt-4 text-sm leading-relaxed text-dj-texte-muet">
         La section Higgsfield réunit un catalogue d&apos;effets pour créer des images et des vidéos. Tu parcours les effets, tu en
-        choisis un, puis tu lances la génération depuis le chat.
+        choisis un, puis tu lances la génération depuis Classinus.
       </p>
       <Link href={ROUTES_HIGGSFIELD.accueil} className={`mt-5 ${CLASSE_BOUTON_PRIMAIRE}`}>
         Ouvrir Higgsfield

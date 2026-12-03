@@ -24,7 +24,7 @@ export default function PageDecouvrirPersonnaliserSkillsPublics() {
       </section>
       <section className="mt-6">
         <h2 className="font-display text-lg font-semibold text-dj-texte">Trouver et mettre à jour avec l'IA</h2>
-        <p className="mt-2 text-sm leading-relaxed text-dj-texte-muet">Dans le chat, Classinus peut chercher une skill publique pour toi et te proposer de l'ajouter, toujours avec ton accord. Si l'auteur met sa skill à jour, ta copie ne change pas toute seule : Classinus te prévient une fois et te propose de la remplacer, seulement si tu es d'accord.</p>
+        <p className="mt-2 text-sm leading-relaxed text-dj-texte-muet">Classinus peut chercher une skill publique pour toi et te proposer de l'ajouter, toujours avec ton accord. Si l'auteur met sa skill à jour, ta copie ne change pas toute seule : Classinus te prévient une fois et te propose de la remplacer, seulement si tu es d'accord.</p>
       </section>
     </MiseEnPageDecouvrirPersonnaliser>
   );
