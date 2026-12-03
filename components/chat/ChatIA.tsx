@@ -4,7 +4,7 @@ import { useContext, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { createPortal } from "react-dom";
 import { appelerApi, appelerApiStream, lireEtatTourEnCours, signalerPedagogique, suivreTourEnCours } from "@/lib/api";
-import { MASQUAGE } from "@/lib/sectionsMasquees";
+import { useMasquage } from "@/lib/useMasquage";
 import { RAISON_DEMONTAGE, demontageDemande } from "@/lib/repriseFluxChat";
 import { dernierIdEnregistre, versionsAvecActiveMiseAJour, versionsExistantesPour } from "@/lib/versionsConversation";
 import { useNotificationsPush, proposerNotificationsPushUneFois } from "@/lib/useNotificationsPush";
@@ -227,6 +227,8 @@ export function ChatIA({
   // des messages. Faux (téléphone, chat collé, mini chat) : comportement d'avant.
   enteteReservee?: boolean;
 }) {
+  // 02/12/2026 : le masquage de la personne connectée (le Mode pédagogique rouvre les codes et le bureau).
+  const masquage = useMasquage();
   // Modèle actif (15/10/2026, demande Bourama, plus de choix "Auto") : le dernier choix de
   // l'élève, sinon DeepSeek Flash, sinon le premier de la liste (lib/modeleActif.ts). Le choix
   // est partagé avec la barre de saisie et le canal en direct (lib/reglagesProchainMessage.ts)
@@ -2486,7 +2488,7 @@ export function ChatIA({
               // 28/11/2026 : le signalement envoyé à l'enseignant part
               // avec le Bureau (voir lib/sectionsMasquees.ts).
               onSignalerCorrection={
-                !MASQUAGE.bureau && message.role === "assistant" && message.id
+                !masquage.bureau && message.role === "assistant" && message.id
                   ? (choix) =>
                       signalerPedagogique({
                         agent_id: agentId,

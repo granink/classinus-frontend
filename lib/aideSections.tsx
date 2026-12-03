@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ROUTES_DECOUVRIR } from "./routesDecouvrir";
-import { MASQUAGE } from "./sectionsMasquees";
+import { MASQUAGE, masquageEffectif, type NomSection } from "./sectionsMasquees";
+
+type Masquage = Readonly<Record<NomSection, boolean>>;
 
 // Créé le 01/09/2026, correctif (Bourama : "les descriptions de section,
 // c'est pas la norme mobile, trouve où ça doit aller").
@@ -40,7 +42,8 @@ export type RubriqueAide = {
   lienDecouvrir?: string;
 };
 
-const TOUTES_LES_RUBRIQUES: RubriqueAide[] = [
+// 02/12/2026 : les textes qui parlent des codes dépendent du masquage de la personne (Mode pédagogique).
+const toutesLesRubriques = (masquage: Masquage): RubriqueAide[] => [
   {
     id: "accessibilite",
     titre: "Accessibilité",
@@ -51,10 +54,10 @@ const TOUTES_LES_RUBRIQUES: RubriqueAide[] = [
   {
     id: "configuration-bureau",
     titre: "Configuration",
-    texteCourt: MASQUAGE.codes
+    texteCourt: masquage.codes
       ? "Crée des procédures, règles, comportements et styles pour guider les réponses de Classinus. Chaque type a son propre format ; active les éléments utiles."
       : "Crée des procédures, règles, comportements et styles pour guider les réponses de Classinus. Chaque type a son propre format ; active les éléments utiles et partage-les selon les options disponibles.",
-    texteComplet: MASQUAGE.codes
+    texteComplet: masquage.codes
       ? "La Configuration regroupe quatre types d'éléments : une procédure décrit une suite d'étapes ; une règle formule une consigne courte ; un comportement décrit comment Classinus doit réagir dans une situation précise ; un style définit le ton ou la manière d'écrire à reproduire. Tu peux créer ou modifier ces éléments et activer ceux dont tu as besoin."
       : "La Configuration regroupe quatre types d'éléments : une procédure décrit une suite d'étapes ; une règle formule une consigne courte ; un comportement décrit comment Classinus doit réagir dans une situation précise ; un style définit le ton ou la manière d'écrire à reproduire. Tu peux créer ou modifier ces éléments, activer ceux dont tu as besoin et, selon les options disponibles, les partager avec un code ou les publier dans le catalogue public.",
     lienDecouvrir: ROUTES_DECOUVRIR.personnaliser.configuration,
@@ -260,10 +263,10 @@ const TOUTES_LES_RUBRIQUES: RubriqueAide[] = [
   {
     id: "mes-skills",
     titre: "Skills",
-    texteCourt: MASQUAGE.codes
+    texteCourt: masquage.codes
       ? "Crée et modifie tes consignes personnelles pour adapter les réponses de Classinus."
       : "Crée et modifie tes consignes personnelles pour adapter les réponses de Classinus. Elles complètent les consignes définies par ton enseignant.",
-    texteComplet: MASQUAGE.codes
+    texteComplet: masquage.codes
       ? "Tes consignes perso pour Classinus. Tu peux en ajouter plusieurs, clique sur l'une d'elles pour l'ouvrir en grand et la modifier tranquillement."
       : "Tes consignes perso pour Classinus, en plus de ce que ton enseignant a déjà mis en place. Tu peux en ajouter plusieurs, clique sur l'une d'elles pour l'ouvrir en grand et la modifier tranquillement.",
     lienDecouvrir: ROUTES_DECOUVRIR.personnaliser.mesSkills,
@@ -328,20 +331,30 @@ const TOUTES_LES_RUBRIQUES: RubriqueAide[] = [
 const RUBRIQUES_PAR_PARTIE: Record<keyof typeof MASQUAGE, string[]> = {
   bureau: ["audit-corrections", "audit-complet-code", "corrections-elve", "corrections-prof", "programme-notions", "signalements-prof"],
   codes: ["diffuser", "entrer-code", "ecrire-matiere", "mes-codes"],
+  modes_conversation: [],
   concentration: ["controle-session", "temps-ecran"],
   telephone: ["bibliotheque-telephone"],
   accessibilite: ["accessibilite"],
   rappels: ["rappels"],
 };
 
-const RUBRIQUES_RETIREES = new Set(
-  (Object.keys(RUBRIQUES_PAR_PARTIE) as (keyof typeof MASQUAGE)[]).flatMap((partie) =>
-    MASQUAGE[partie] ? RUBRIQUES_PAR_PARTIE[partie] : [],
-  ),
-);
+function construireRubriquesAide(masquage: Masquage): RubriqueAide[] {
+  const retirees = new Set(
+    (Object.keys(RUBRIQUES_PAR_PARTIE) as NomSection[]).flatMap((partie) =>
+      masquage[partie] ? RUBRIQUES_PAR_PARTIE[partie] : [],
+    ),
+  );
+  return toutesLesRubriques(masquage).filter((r) => !retirees.has(r.id));
+}
 
-export const RUBRIQUES_AIDE: RubriqueAide[] = TOUTES_LES_RUBRIQUES.filter((r) => !RUBRIQUES_RETIREES.has(r.id));
+const RUBRIQUES_AIDE: RubriqueAide[] = construireRubriquesAide(MASQUAGE);
+const RUBRIQUES_AIDE_MODE_PEDAGOGIQUE: RubriqueAide[] = construireRubriquesAide(masquageEffectif(true));
 
-export function trouverRubriqueAide(id: string): RubriqueAide | undefined {
-  return RUBRIQUES_AIDE.find((r) => r.id === id);
+/** Les rubriques d'aide d'une personne : celles du Bureau et des codes reviennent avec son Mode pédagogique. */
+export function rubriquesAide(modePedagogiqueActif: boolean): RubriqueAide[] {
+  return modePedagogiqueActif ? RUBRIQUES_AIDE_MODE_PEDAGOGIQUE : RUBRIQUES_AIDE;
+}
+
+export function trouverRubriqueAide(id: string, modePedagogiqueActif = false): RubriqueAide | undefined {
+  return rubriquesAide(modePedagogiqueActif).find((r) => r.id === id);
 }

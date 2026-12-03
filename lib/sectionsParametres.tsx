@@ -18,9 +18,8 @@ export const SECTIONS_PARAMETRES: SectionDeGroupe[] = [
   {
     href: ROUTES_PARAMETRES.preferences,
     label: "Préférences",
-    description: MASQUAGE.bureau
-      ? "Thème, relances proactives et démarrage avec Windows"
-      : "Thème, relances proactives, réglage prof/pas prof et démarrage avec Windows",
+    // 02/12/2026 : le Mode pédagogique est toujours là, le réglage prof/pas prof revient avec lui.
+    description: "Thème, relances proactives, mode pédagogique et démarrage avec Windows",
     Icone: SlidersHorizontal,
   },
   {

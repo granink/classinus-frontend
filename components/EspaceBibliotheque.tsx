@@ -64,7 +64,7 @@ import { BarreActionsSelection, type ActionSelection } from "./BarreActionsSelec
 import { useSelectionMultiple } from "@/lib/useSelectionMultiple";
 import { nomAffichageFichier } from "@/lib/nomFichierBibliotheque";
 import { SelecteurCodesPartage } from "./SelecteurCodesPartage";
-import { MASQUAGE } from "@/lib/sectionsMasquees";
+import { useMasquage } from "@/lib/useMasquage";
 import { useOuvrirChatAvecTexte } from "@/lib/contexteChat";
 
 // Onglet "Bibliothèque" de Mon espace, porté de
@@ -137,7 +137,7 @@ type OrigineOnglet = "privee" | "publique" | "code_partage" | "chat" | "ia_gener
 
 // 28/11/2026, demande Bourama : les codes sont masqués (voir
 // lib/sectionsMasquees.ts). L'onglet "Depuis un code" disparaît avec eux.
-const ORIGINE_ONGLETS: { id: OrigineOnglet; label: string }[] = (
+const ORIGINE_ONGLETS_TOUS: { id: OrigineOnglet; label: string }[] = (
   [
     { id: "privee", label: "Bibliothèque privée" },
     { id: "publique", label: "Depuis public" },
@@ -145,7 +145,7 @@ const ORIGINE_ONGLETS: { id: OrigineOnglet; label: string }[] = (
     { id: "chat", label: "Uploadé dans un chat" },
     { id: "ia_generee", label: "Généré par l'IA" },
   ] satisfies { id: OrigineOnglet; label: string }[]
-).filter((o) => !(MASQUAGE.codes && o.id === "code_partage"));
+);
 
 function origineDe(f: FichierBiblio): OrigineOnglet {
   if (f.origine === "publique") return "publique";
@@ -166,6 +166,9 @@ export function EspaceBibliotheque({
   dossierInitialId,
   sansOnglets = false,
 }: { dossierInitialId?: string; sansOnglets?: boolean } = {}) {
+  // 02/12/2026 : l'onglet « Depuis un code » et les codes d'un dossier reviennent avec le Mode pédagogique.
+  const masquage = useMasquage();
+  const origineOnglets = ORIGINE_ONGLETS_TOUS.filter((o) => !(masquage.codes && o.id === "code_partage"));
   // 21/08/2026, demande Bourama : "un bibliothèque publique dans la
   // section bibliothèque" -- bascule entre la bibliothèque perso
   // (comportement par défaut, inchangé ci-dessous) et le catalogue
@@ -200,7 +203,7 @@ export function EspaceBibliotheque({
             ariaLabel="Origine des fichiers"
             valeur={origineOnglet}
             onChange={(v) => setOrigineOnglet(v as OrigineOnglet)}
-            onglets={ORIGINE_ONGLETS.map((o) => ({ valeur: o.id, libelle: o.label }))}
+            onglets={origineOnglets.map((o) => ({ valeur: o.id, libelle: o.label }))}
             taille="compact"
           />
         </div>
@@ -1057,7 +1060,7 @@ async function envoyerFichiersDirect(fichiersChoisis: FileList | File[]) {
               ariaLabel="Origine des fichiers"
               valeur={origineOnglet}
               onChange={(v) => setOrigineOnglet(v as OrigineOnglet)}
-              onglets={ORIGINE_ONGLETS.map((o) => ({ valeur: o.id, libelle: o.label }))}
+              onglets={origineOnglets.map((o) => ({ valeur: o.id, libelle: o.label }))}
               taille="compact"
             />
           </div>
@@ -1098,7 +1101,7 @@ async function envoyerFichiersDirect(fichiersChoisis: FileList | File[]) {
               <ChevronLeft size={14} className="flex-shrink-0" />
               <span className="truncate">{pileDossiers[pileDossiers.length - 1]?.nom}</span>
             </button>
-            {!MASQUAGE.codes && <CodesDossierCourant dossierId={dossierCourantId} />}
+            {!masquage.codes && <CodesDossierCourant dossierId={dossierCourantId} />}
           </div>
           <BoutonAvecIA
             variante="icone"

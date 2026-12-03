@@ -20,6 +20,7 @@ import type { EtatModeActif } from "./useModeActif";
 import type { EtatReglagesPedagogiques } from "./useReglagesPedagogiques";
 import { TRAIT_ICONE_SECTION } from "@/lib/styleLignes";
 import { effortApplique, effortsDuModele } from "@/lib/effortModele";
+import { useMasquage } from "@/lib/useMasquage";
 
 type LigneId = "modele" | "longueur" | "effort" | "persona" | "source" | "code";
 
@@ -139,7 +140,10 @@ export function BoutonReglages({
   const ouverteParSurvolRef = useRef<LigneId | null>(null);
 
   const afficherModele = afficherChoixModele && modelesDisponibles.length > 0;
-  const afficherPersona = eleveChoisitMode;
+  // 02/12/2026 : ces deux lignes suivent le Mode pédagogique de la personne (lib/sectionsMasquees.ts).
+  const modesMasques = useMasquage().modes_conversation;
+  const afficherPersona = eleveChoisitMode && !modesMasques;
+  const afficherSource = !modesMasques;
   const afficherCode = !modeActif.chargement && modeActif.rattachements.length > 0;
 
   // Choix actuel de chaque ligne, lu dans la bulle au survol du bouton.
@@ -158,7 +162,7 @@ export function BoutonReglages({
   resume.push({ titre: "Longueur de réponse", valeur: valeurLongueur });
   if (effortAffiche !== null) resume.push({ titre: "Effort", valeur: LABELS_EFFORT[effortAffiche] });
   if (afficherPersona) resume.push({ titre: "Mode pédagogique", valeur: valeurPersona });
-  resume.push({ titre: "Modes ressources", valeur: valeurSource });
+  if (afficherSource) resume.push({ titre: "Modes ressources", valeur: valeurSource });
   if (afficherCode) resume.push({ titre: "Code enseignant", valeur: valeurCode });
 
   // Tout repli du panneau referme aussi la ligne dépliée.
@@ -408,31 +412,33 @@ export function BoutonReglages({
             </LigneReglage>
           )}
 
-          <LigneReglage Icone={BookOpen} titre="Modes ressources" {...ligneProps("source")}>
-            <Choix
-                grand={mobile}
-              actif={!pedagogie.modeSource}
-              onClick={() => {
-                pedagogie.choisirModeSource(null);
-                fermer();
-              }}
-            >
-              Aucun
-            </Choix>
-            {MODES_SOURCE.map((m) => (
+          {afficherSource && (
+            <LigneReglage Icone={BookOpen} titre="Modes ressources" {...ligneProps("source")}>
               <Choix
-                grand={mobile}
-                key={m.id}
-                actif={pedagogie.modeSource === m.id}
+                  grand={mobile}
+                actif={!pedagogie.modeSource}
                 onClick={() => {
-                  pedagogie.choisirModeSource(m.id);
+                  pedagogie.choisirModeSource(null);
                   fermer();
                 }}
               >
-                {m.label}
+                Aucun
               </Choix>
-            ))}
-          </LigneReglage>
+              {MODES_SOURCE.map((m) => (
+                <Choix
+                  grand={mobile}
+                  key={m.id}
+                  actif={pedagogie.modeSource === m.id}
+                  onClick={() => {
+                    pedagogie.choisirModeSource(m.id);
+                    fermer();
+                  }}
+                >
+                  {m.label}
+                </Choix>
+              ))}
+            </LigneReglage>
+          )}
 
           {afficherCode && (
             <LigneReglage Icone={KeyRound} titre="Code enseignant" {...ligneProps("code")}>

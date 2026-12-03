@@ -11,7 +11,8 @@ import { MASQUAGE } from "@/lib/sectionsMasquees";
 import { usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { MenuGroupe } from "@/components/MenuGroupeRail";
-import { GROUPE_CONCENTRATION, GROUPES_RAIL, groupeContient } from "@/lib/groupesRail";
+import { GROUPE_CONCENTRATION, groupesRailPour, groupeContient } from "@/lib/groupesRail";
+import { useModePedagogique } from "@/lib/useMasquage";
 import { Logo } from "@/components/Logo";
 import {
   UserRound,
@@ -509,7 +510,8 @@ export function AppSidebar({
   // pour Thonny vivent dans le menu "Plus".
   const idsPlusFlat: OngletId[] = ["claude", "thonny"];
   const ongletsDansActions = ONGLETS.filter((o) => idsPlusFlat.includes(o.id));
-  const groupesDuRail = GROUPES_RAIL;
+  // 02/12/2026 : le bureau revient dans le menu pour la personne qui a activé son Mode pédagogique.
+  const groupesDuRail = groupesRailPour(useModePedagogique());
   const navComplete = [{ href: ROUTES_APP.tableauDeBord, label: "Tableau de bord", Icone: Home }];
 
   // Navigation depuis le "Plus" unifié du tiroir mobile (BlocsMenuPlus
@@ -1014,7 +1016,7 @@ export function AppSidebar({
                 la barre d'onglets mobile, chacune avec ses sous-sections
                 (MenuGroupe, variante mobile). Sans Accueil (rejoint le "Plus"
                 unifié) ni Chat (on y est déjà). */}
-            {GROUPES_RAIL.map((g) =>
+            {groupesDuRail.map((g) =>
               contexteChat ? (
                 <MenuGroupe
                   key={g.id}

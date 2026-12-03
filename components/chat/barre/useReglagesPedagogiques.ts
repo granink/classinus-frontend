@@ -8,6 +8,7 @@ import {
   definirModeSource,
 } from "@/lib/api";
 import { diffuserChangementReglageConversation, ecouterChangementsReglageConversation } from "@/lib/diffusionReglagesConversation";
+import { useMasquage } from "@/lib/useMasquage";
 
 // Mode pédagogique (Socratique, Professeur, Tuteur, Examinateur) et mode
 // ressources (Recherche, Sur pièces) d'une conversation. Deux réglages
@@ -25,11 +26,14 @@ import { diffuserChangementReglageConversation, ecouterChangementsReglageConvers
 export function useReglagesPedagogiques(conversationId?: string) {
   const [persona, setPersona] = useState<string | null>(null);
   const [modeSource, setModeSource] = useState<string | null>(null);
+  // 02/12/2026 : ces deux réglages sont masqués tant que la personne n'a pas activé son Mode pédagogique
+  // (lib/sectionsMasquees.ts) : le serveur refuse leurs routes, inutile de les appeler.
+  const modesMasques = useMasquage().modes_conversation;
 
   // Un remontage (nouvelle conversation) redéclenche ces chargements : pas de
   // fuite d'un réglage d'une conversation vers une autre.
   useEffect(() => {
-    if (!conversationId) return;
+    if (!conversationId || modesMasques) return;
     let annule = false;
     obtenirPersonaPedagogique(conversationId)
       .then((res) => {
@@ -41,10 +45,10 @@ export function useReglagesPedagogiques(conversationId?: string) {
     return () => {
       annule = true;
     };
-  }, [conversationId]);
+  }, [conversationId, modesMasques]);
 
   useEffect(() => {
-    if (!conversationId) return;
+    if (!conversationId || modesMasques) return;
     let annule = false;
     obtenirModeSource(conversationId)
       .then((res) => {
@@ -56,7 +60,7 @@ export function useReglagesPedagogiques(conversationId?: string) {
     return () => {
       annule = true;
     };
-  }, [conversationId]);
+  }, [conversationId, modesMasques]);
 
   // Choix fait ailleurs (ex. Réglages du canal en direct) : même conversation, même valeur.
   useEffect(() => {

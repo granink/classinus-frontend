@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { estPageChat } from "@/lib/routesApp";
-import { GROUPES_RAIL, groupeContient } from "@/lib/groupesRail";
+import { groupesRailPour, groupeContient } from "@/lib/groupesRail";
+import { useModePedagogique } from "@/lib/useMasquage";
 import { useClavierOuvert } from "@/lib/useClavierOuvert";
 // Créé le 28/08/2026, Bourama : chantier "web mobile façon appli",
 // remplace le menu hamburger + tiroir (AppSidebar en mode mobile, masqué
@@ -32,6 +33,7 @@ import { useClavierOuvert } from "@/lib/useClavierOuvert";
 
 export function BarreOngletsWeb() {
   const pathname = usePathname();
+  const modePedagogique = useModePedagogique();
   // Clavier ouvert : la barre descend et sort de l'écran au lieu de remonter
   // au dessus du clavier (voir lib/useClavierOuvert.ts).
   const clavierOuvert = useClavierOuvert();
@@ -57,7 +59,7 @@ export function BarreOngletsWeb() {
       aria-hidden={clavierOuvert}
       data-agent-zone="Barre du bas"
     >
-      {GROUPES_RAIL.map((o) => {
+      {groupesRailPour(modePedagogique).map((o) => {
         const actif = groupeContient(o, pathname);
         return (
           <Link

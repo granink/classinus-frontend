@@ -10,7 +10,7 @@ import { SECTIONS_CONCENTRATION } from "./sectionsConcentration";
 import { SECTIONS_PERSONNALISER } from "./sectionsPersonnaliser";
 import { SECTIONS_HIGGSFIELD } from "./sectionsHiggsfield";
 import { ROUTES_HIGGSFIELD } from "./routesHiggsfield";
-import { MASQUAGE } from "./sectionsMasquees";
+import { MASQUAGE, masquageEffectif, type NomSection } from "./sectionsMasquees";
 import type { SectionDeGroupe } from "./groupeSections";
 import { correspondARoute } from "./routesApp";
 
@@ -88,14 +88,27 @@ export const GROUPE_PERSONNALISER: GroupeRail = {
 };
 
 /** Entrées du menu principal, dans l'ordre : rail, tiroir du chat et barre du bas. */
-export const GROUPES_RAIL: GroupeRail[] = [
-  GROUPE_EDITEUR,
-  GROUPE_COMMUNAUTE,
-  GROUPE_HIGGSFIELD,
-  ...(MASQUAGE.bureau ? [] : [GROUPE_BUREAU]),
-  ...(MASQUAGE.concentration ? [] : [GROUPE_CONCENTRATION]),
-  GROUPE_PERSONNALISER,
-];
+function construireGroupesRail(masquage: Readonly<Record<NomSection, boolean>>): GroupeRail[] {
+  return [
+    GROUPE_EDITEUR,
+    GROUPE_COMMUNAUTE,
+    GROUPE_HIGGSFIELD,
+    ...(masquage.bureau ? [] : [GROUPE_BUREAU]),
+    ...(masquage.concentration ? [] : [GROUPE_CONCENTRATION]),
+    GROUPE_PERSONNALISER,
+  ];
+}
+
+export const GROUPES_RAIL: GroupeRail[] = construireGroupesRail(MASQUAGE);
+const GROUPES_RAIL_MODE_PEDAGOGIQUE: GroupeRail[] = construireGroupesRail(masquageEffectif(true));
+
+/**
+ * Le menu principal de la personne connectée : le bureau y revient quand elle a activé son Mode pédagogique
+ * (02/12/2026). GROUPES_RAIL reste le menu général, pour ce qui n'a personne derrière (pages publiques).
+ */
+export function groupesRailPour(modePedagogiqueActif: boolean): GroupeRail[] {
+  return modePedagogiqueActif ? GROUPES_RAIL_MODE_PEDAGOGIQUE : GROUPES_RAIL;
+}
 
 /** Les sections à montrer dans le menu d'un groupe, selon le statut prof. */
 export function sectionsVisiblesDuGroupe(groupe: GroupeRail, estProfesseur: boolean | null): SectionDeGroupe[] {
