@@ -23,17 +23,22 @@ const positionnement = charger("lib/i18n/positionnementDecouvrir.ts");
 const produits = charger("lib/i18n/textesProduits.ts");
 const profils = charger("lib/i18n/textesProfils.ts");
 const blog = charger("lib/i18n/textesBlog.ts");
+const editeurBlog = charger("lib/i18n/textesEditeurBlog.ts");
 const module = charger("lib/i18n/interface.ts", {
   "@/lib/i18n/positionnementDecouvrir": positionnement.exports,
   "@/lib/i18n/textesProduits": produits.exports,
   "@/lib/i18n/textesProfils": profils.exports,
   "@/lib/i18n/textesBlog": blog.exports,
+  "@/lib/i18n/textesEditeurBlog": editeurBlog.exports,
 });
 
 const { traduireTexteInterface } = module.exports;
 assert.equal(typeof traduireTexteInterface, "function");
 
 assert.equal(traduireTexteInterface("Bibliothèque", "en"), "Library");
+assert.equal(traduireTexteInterface("Nouvel article", "en"), "New article");
+assert.equal(traduireTexteInterface("Couverture sombre", "en"), "Dark cover");
+assert.equal(traduireTexteInterface("Remplis le titre, le résumé et le texte en français et en anglais.", "en"), "Fill in the title, summary and text in French and in English.");
 assert.equal(traduireTexteInterface("Langue de l’interface", "en"), "Interface language");
 assert.equal(traduireTexteInterface("Étape 3", "en"), "Step 3");
 assert.equal(traduireTexteInterface("Âge", "en"), "Age");

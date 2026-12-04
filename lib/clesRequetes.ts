@@ -36,6 +36,9 @@ export const clesRequetes = {
   // Produits publiés par le compte : une liste de cache par utilisateur.
   mesProduits: (userId: string) => ["produits", "mes-produits", userId] as const,
   adminSignalements: ["admin-signalements"] as const,
+  // Écriture du blog par l'administrateur (03/12/2026) : la liste, et un article avec son texte complet.
+  adminBlog: ["admin-blog"] as const,
+  adminBlogArticle: (id: string) => ["admin-blog", "article", id] as const,
   auditCorrections: ["audit-corrections"] as const,
   auditComplet: (codeId: string) => ["audit-complet", codeId] as const,
 };

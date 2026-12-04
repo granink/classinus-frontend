@@ -3277,3 +3277,55 @@ export async function appelerOutilDeWidget(demande: {
 }) {
   return appelerApi("/api/widgets/appel-outil", { method: "POST", body: JSON.stringify(demande) }) as Promise<ReponseAppelOutilWidget>;
 }
+
+// Écriture du blog public par l'administrateur (03/12/2026, demande de Bourama) : un article n'a rien à voir avec
+// le code. Routes réservées aux comptes admin (api/articles_blog_admin.py) ; le 403 est la seule porte.
+export type StatutArticleBlog = "brouillon" | "publie";
+
+export type ArticleBlogResume = {
+  id: string;
+  slug: string;
+  statut: StatutArticleBlog;
+  publie_le: string | null;
+  modifie_le: string;
+  titre_fr: string;
+  titre_en: string;
+  parent_id: string | null;
+  ordre: number;
+};
+
+export type ArticleBlogComplet = ArticleBlogResume & {
+  resume_fr: string;
+  resume_en: string;
+  contenu_fr: string;
+  contenu_en: string;
+  image_couverture_url: string | null;
+  image_couverture_sombre_url: string | null;
+  image_couverture_alt_fr: string | null;
+  image_couverture_alt_en: string | null;
+};
+
+/** Champs envoyés à la création (adresse et six textes requis) ou à la modification (seuls les champs présents changent). */
+export type ArticleBlogEnvoye = Partial<Omit<ArticleBlogComplet, "id" | "modifie_le">>;
+
+export async function listerArticlesBlogAdmin() {
+  const resultat = await appelerApi("/api/admin/blog");
+  return (resultat as { articles: ArticleBlogResume[] }).articles;
+}
+
+export async function lireArticleBlogAdmin(id: string) {
+  return (await appelerApi(`/api/admin/blog/${id}`)) as ArticleBlogComplet;
+}
+
+export async function creerArticleBlogAdmin(donnees: ArticleBlogEnvoye) {
+  return (await appelerApi("/api/admin/blog", { method: "POST", body: JSON.stringify(donnees) })) as ArticleBlogComplet;
+}
+
+export async function modifierArticleBlogAdmin(id: string, donnees: ArticleBlogEnvoye) {
+  return (await appelerApi(`/api/admin/blog/${id}`, { method: "PATCH", body: JSON.stringify(donnees) })) as ArticleBlogComplet;
+}
+
+/** Envoie une couverture dans R2 ; renvoie l'adresse complète à mettre dans l'article. */
+export async function envoyerCouvertureBlogAdmin(fichier: File) {
+  return (await appelerApiFichier("/api/admin/blog/images", fichier)) as { chemin: string; url: string };
+}
