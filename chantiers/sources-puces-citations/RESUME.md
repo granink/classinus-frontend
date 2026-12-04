@@ -1,7 +1,7 @@
 # Sources du chat : puces dans le texte
 
 - **Statut** : cause trouvée et corrigée le 04/12 (poussée sur staging), à vérifier en production par Bourama
-- **Dernière mise à jour** : 2026-12-04
+- **Dernière mise à jour** : 2026-12-05
 - **Dépôts concernés** : classinus-frontend et classinus-backend
 - **Branche** : `staging`
 
@@ -16,6 +16,11 @@ Le moteur de rendu du texte (`react-markdown`) vide toute adresse de lien dont l
 - Backend : consigne de base `<citations_sources>` (`REGLE_CITATIONS_SOURCES`, `core/profils_agents.py`, branchée dans `core/construction_system_prompt.py`) et note avec les numéros ajoutée à chaque résultat sourcé (`core/execution_outils.py`).
 - La ligne d'outils (`SourcesBulle.tsx`) n'est pas touchée : Bourama ne voulait pas qu'on y change quoi que ce soit.
 - Documentation : `docs/SOURCES_CHAT.md` et `.fr.md`.
+
+## Ajusté le 05/12 (retour de Bourama après test)
+- Plusieurs sources sur le même passage : une seule puce (logo et titre de la première, puis `+N`), la liste de toutes les sources dans la bulle au survol. Les marqueurs voisins `[[3]] [[4]]` ou `[[3, 4]]` sont fusionnés en `citation:3,4` par `normaliserCitations`.
+- Puce plus courte : titre limité à 120 px avec fondu au bord.
+- Le titre affiché est celui de la page (vérifié en base : la recherche web renvoie de vrais titres) ; le nom du site ne sert que si la source n'a pas de titre.
 
 ## Ce qui reste à faire
 1. Bourama vérifie sur staging avec une vraie recherche web : puces au bon endroit, survol, clic.
