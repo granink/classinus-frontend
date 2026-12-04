@@ -29,6 +29,7 @@ Central entry point for all Classinus frontend documentation. English is the def
 
 - [Hidden sections, Community and Perso](./chantiers/sections-communaute-perso/README.md)
 - [Public products](./chantiers/produits-publics/README.md)
+- [Tool permissions screen](./PERMISSIONS_OUTILS.md)
 
 ## Project history and specifications
 
