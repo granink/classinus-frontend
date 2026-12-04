@@ -7,9 +7,11 @@ import { traduireTexteInterface } from "@/lib/i18n/interface";
 import { formaterRequete, analyserTronquage } from "@/lib/formaterRequeteOutil";
 
 // Ce que l'outil a reçu (Requête) et ce qu'il a renvoyé (Résultat), en entier, pour la ligne d'outil
-// du chat (LigneOutil.tsx). Deux blocs dépliables, chacun avec son bouton copier. La hauteur suit
-// celle de l'écran au lieu d'une valeur fixe. Pendant que le modèle écrit sa requête (enDirect), le
-// texte arrive au fil de l'eau et le bloc reste collé en bas tant que la personne n'a pas remonté.
+// du chat (LigneOutil.tsx). Deux blocs dépliables, l'un sous l'autre, chacun avec un bouton copier
+// réduit à son icône. Depuis le 04/12/2026 (demande Bourama), ni cadre, ni fond, ni séparateur : le
+// texte est posé directement dans la page. La hauteur suit celle de l'écran au lieu d'une valeur
+// fixe. Pendant que le modèle écrit sa requête (enDirect), le texte arrive au fil de l'eau et le
+// bloc reste collé en bas tant que la personne n'a pas remonté.
 
 const DUREE_COPIE_MS = 1500;
 
@@ -43,19 +45,19 @@ function BoutonCopier({ texte, libelle }: { texte: string; libelle: string }) {
     minuteur.current = setTimeout(() => setCopie(false), DUREE_COPIE_MS);
   }
 
-  const libelleVisible = traduireTexteInterface(copie ? "Copié !" : "Copier", locale);
+  const etiquette = copie ? traduireTexteInterface("Copié !", locale) : libelle;
   return (
     <button
       type="button"
       onClick={copier}
-      aria-label={libelle}
-      className="flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[12px] text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
+      aria-label={etiquette}
+      title={etiquette}
+      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
     >
       <span className="relative h-3.5 w-3.5">
         <Copy size={14} className={`absolute inset-0 transition-all duration-200 ${copie ? "scale-50 opacity-0" : "scale-100 opacity-100"}`} />
         <Check size={14} className={`absolute inset-0 text-dj-succes transition-all duration-200 ${copie ? "scale-100 opacity-100" : "scale-50 opacity-0"}`} />
       </span>
-      <span>{libelleVisible}</span>
     </button>
   );
 }
@@ -94,7 +96,7 @@ function Section({
   }
 
   return (
-    <div className="border-t border-dj-bordure first:border-t-0">
+    <div className="mt-1 first:mt-0">
       <div className="flex items-center gap-2 py-1">
         <button
           type="button"
@@ -115,7 +117,7 @@ function Section({
           <pre
             ref={zone}
             onScroll={surDefilement}
-            className={`m-0 overflow-auto whitespace-pre-wrap break-words rounded-xl border border-dj-bordure bg-dj-surface p-2.5 font-mono text-[13px] leading-relaxed text-dj-texte-muet ${hauteurMax}`}
+            className={`m-0 overflow-auto whitespace-pre-wrap break-words px-1 py-1 font-mono text-[13px] leading-relaxed text-dj-texte-muet ${hauteurMax}`}
           >
             {texte}
             {enDirect && <span aria-hidden className="ml-0.5 inline-block h-3.5 w-[2px] translate-y-0.5 animate-pulse bg-dj-texte-muet" />}

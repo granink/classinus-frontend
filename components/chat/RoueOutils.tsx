@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { LogoSite } from "./LogoSite";
 import { couleurMarque } from "@/lib/couleursIcones";
@@ -19,10 +19,25 @@ import { IconeReflexion } from "./IconeReflexion";
 // Texte sur une seule ligne, qui finit en fondu quand il est trop long (27/11/2026, partout, PC et
 // mobile), au lieu des « ... » ou d'un retour à la ligne. La ligne prend la largeur de son texte,
 // pour que la flèche de dépliage se pose juste après sa fin.
+//
+// Glissement horizontal (04/12/2026, demande Bourama) : quand une ligne en remplace une autre, la
+// flèche part de la fin de l'ancien texte et glisse vers la droite (nouveau texte plus long) ou vers
+// la gauche (plus court) jusqu'à la fin du nouveau. Le début du nouveau texte, sur la longueur de
+// l'ancien, ne bouge pas : seule la partie en plus se dévoile, au même rythme que la flèche. Le
+// mouvement passe par transform et clip-path, jamais par la largeur, pour ne pas faire bouger la
+// mise en page ni redéclencher la mesure du fondu de fin de ligne (TexteFondu).
+//
+// Pas de clignotement quand un outil se termine (04/12/2026) : le texte d'une ligne n'est plus
+// recréé ni ne rejoue son fondu d'entrée au passage « en cours » vers « fini ». Il garde sa place et
+// change seulement d'aspect.
 
 // Temps minimum d'affichage d'une ligne d'outil, en millisecondes, compté depuis le moment où elle
 // apparaît : une ligne qui est déjà restée plus longtemps laisse sa place sans attendre.
 const DELAI_ROUE_MS = 1000;
+
+// Durée du glissement de la flèche et du texte, en millisecondes.
+const DUREE_GLISSE_MS = 450;
+const COURBE_GLISSE = "cubic-bezier(0.25, 0.8, 0.35, 1)";
 
 // Temps d'affichage d'une note de l'IA avant de laisser la place à la suivante.
 function dureeCommentaireMs(longueur: number): number {
@@ -49,7 +64,11 @@ function LigneRoue({ element, classe, onFin, partante }: { element: ElementRoue;
   const couleur = element.Icone ? couleurMarque(element.Icone) : undefined;
   const Icone = element.Icone;
   return (
-    <div className={`${partante ? "absolute inset-0" : "relative"} flex h-5 min-w-0 items-center gap-2 ${classe}`} onAnimationEnd={onFin}>
+    <div
+      className={`${partante ? "absolute inset-0" : "relative"} flex h-5 min-w-0 items-center gap-2 ${classe}`}
+      onAnimationEnd={onFin}
+      data-ligne-entrante={partante ? undefined : ""}
+    >
       <span className="relative flex h-4 w-4 shrink-0 items-center justify-center">
         {element.genre === "commentaire" ? (
           <span className="h-1.5 w-1.5 rounded-full bg-dj-texte-muet" aria-hidden />
@@ -62,9 +81,8 @@ function LigneRoue({ element, classe, onFin, partante }: { element: ElementRoue;
         ) : null}
       </span>
       <TexteFondu
-        key={element.enCours ? "en-cours" : "fini"}
         texte={element.texte}
-        className={`animate-dj-fade-in-rapide text-left text-[13px] ${
+        className={`text-left text-[13px] ${
           element.enCours
             ? "animate-dj-shimmer bg-dj-shimmer-texte bg-[length:200%_100%] bg-clip-text text-transparent"
             : "text-dj-texte-muet"
@@ -78,7 +96,9 @@ function LigneRoue({ element, classe, onFin, partante }: { element: ElementRoue;
 // tout repassait depuis le début). La dernière ligne reste affichée tant qu'aucune nouvelle
 // n'arrive. À la création, elle se pose sur la dernière ligne, sauf si `depart` désigne la ligne que
 // la personne voyait juste avant : elle part alors de celle-ci et tourne vers la suivante.
-export function RoueOutils({ elements, depart }: { elements: ElementRoue[]; depart?: string | null }) {
+// `fleche` est la flèche de dépliage posée juste après la ligne : la roue la rend elle-même pour
+// pouvoir la faire glisser avec le texte.
+export function RoueOutils({ elements, depart, fleche }: { elements: ElementRoue[]; depart?: string | null; fleche?: ReactNode }) {
   const dernier = elements[elements.length - 1];
   const rangDepart = depart ? elements.findIndex((e) => e.membres.includes(depart)) : -1;
   const [affiche, setAffiche] = useState<string>(() => (rangDepart >= 0 ? depart! : dernier?.membres[0] ?? ""));
@@ -104,6 +124,42 @@ export function RoueOutils({ elements, depart }: { elements: ElementRoue[]; depa
     courantRef.current?.membres.forEach((m) => vus.add(m));
   });
 
+  // Glissement de la flèche et du texte : la largeur de la boîte est suivie en continu, puis comparée
+  // au moment où une autre ligne prend la place.
+  const boiteRef = useRef<HTMLDivElement>(null);
+  const flecheRef = useRef<HTMLSpanElement>(null);
+  const largeurRef = useRef<number | null>(null);
+  const cleCourante = courant?.cle;
+
+  useEffect(() => {
+    const boite = boiteRef.current;
+    if (!boite || typeof ResizeObserver === "undefined") return;
+    const observateur = new ResizeObserver(() => {
+      largeurRef.current = boite.getBoundingClientRect().width;
+    });
+    observateur.observe(boite);
+    return () => observateur.disconnect();
+  }, []);
+
+  useLayoutEffect(() => {
+    const boite = boiteRef.current;
+    if (!boite) return;
+    const avant = largeurRef.current;
+    const apres = boite.getBoundingClientRect().width;
+    largeurRef.current = apres;
+    if (avant === null || Math.abs(apres - avant) < 1) return;
+    if (typeof boite.animate !== "function") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ecart = apres - avant;
+    const options: KeyframeAnimationOptions = { duration: DUREE_GLISSE_MS, easing: COURBE_GLISSE };
+    flecheRef.current?.animate([{ transform: `translateX(${-ecart}px)` }, { transform: "translateX(0)" }], options);
+    if (ecart > 0) {
+      boite
+        .querySelector<HTMLElement>("[data-ligne-entrante]")
+        ?.animate([{ clipPath: `inset(0 ${ecart}px 0 0)` }, { clipPath: "inset(0 0 0 0)" }], options);
+    }
+  }, [cleCourante]);
+
   const genreCourant = courant?.genre;
   const longueurCourante = courant?.texte.length ?? 0;
   const cleSuivante = suivant?.cle;
@@ -128,15 +184,22 @@ export function RoueOutils({ elements, depart }: { elements: ElementRoue[]; depa
   if (!courant) return null;
 
   return (
-    <div className="relative h-5 min-w-0 max-w-full overflow-hidden">
-      {partant && partant.cle !== courant.cle && (
-        <LigneRoue key={`partant-${partant.cle}`} element={partant} classe="animate-dj-roue-fondu-sortie" onFin={() => setPartant(null)} partante />
+    <div className="flex min-w-0 max-w-full items-center gap-1.5">
+      <div ref={boiteRef} className="relative h-5 min-w-0 max-w-full overflow-hidden">
+        {partant && partant.cle !== courant.cle && (
+          <LigneRoue key={`partant-${partant.cle}`} element={partant} classe="animate-dj-roue-fondu-sortie" onFin={() => setPartant(null)} partante />
+        )}
+        <LigneRoue
+          key={courant.cle}
+          element={courant}
+          classe={partant ? "animate-dj-roue-fondu-entree" : "animate-dj-fade-in-rapide"}
+        />
+      </div>
+      {fleche && (
+        <span ref={flecheRef} className="flex shrink-0 items-center">
+          {fleche}
+        </span>
       )}
-      <LigneRoue
-        key={courant.cle}
-        element={courant}
-        classe={partant ? "animate-dj-roue-fondu-entree" : "animate-dj-fade-in-rapide"}
-      />
     </div>
   );
 }

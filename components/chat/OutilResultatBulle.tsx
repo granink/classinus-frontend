@@ -462,6 +462,9 @@ export function OutilResultatBulle({
     ]),
   ].filter(Boolean);
 
+  // Flèche de dépliage de la ligne groupée : la roue la rend elle-même pour la faire glisser avec le texte.
+  const flecheGroupe = groupeOuvert ? <ChevronDown size={13} className="shrink-0" /> : <ChevronRight size={13} className="shrink-0" />;
+
   return (
     <>
     <div className="my-1.5 flex max-w-[85%] flex-col gap-1 animate-dj-fade-in">
@@ -470,16 +473,18 @@ export function OutilResultatBulle({
         className="flex w-full min-w-0 items-center gap-1.5 text-[13px] text-dj-texte-muet transition-colors hover:text-dj-texte"
       >
         {enDirect ? (
-          <RoueOutils elements={elementsRoue} depart={ligneSeuleRef.current} />
+          <RoueOutils elements={elementsRoue} depart={ligneSeuleRef.current} fleche={flecheGroupe} />
         ) : (
-          <span key="resume" className="flex min-w-0 animate-dj-fade-in-rapide items-center gap-1.5">
-            <Layers size={13} className="shrink-0 text-dj-texte" />
-            {/* Un seul nœud de texte (26/11/2026) : en morceaux, la traduction anglaise de
-                l'interface donnait « 2Toolsuseds ». */}
-            <TexteFondu texte={nbLignesOutils > 1 ? `${nbLignesOutils} outils utilisés` : `${nbLignesOutils} outil utilisé`} />
-          </span>
+          <>
+            <span key="resume" className="flex min-w-0 animate-dj-fade-in-rapide items-center gap-1.5">
+              <Layers size={13} className="shrink-0 text-dj-texte" />
+              {/* Un seul nœud de texte (26/11/2026) : en morceaux, la traduction anglaise de
+                  l'interface donnait « 2Toolsuseds ». */}
+              <TexteFondu texte={nbLignesOutils > 1 ? `${nbLignesOutils} outils utilisés` : `${nbLignesOutils} outil utilisé`} />
+            </span>
+            {flecheGroupe}
+          </>
         )}
-        {groupeOuvert ? <ChevronDown size={13} className="shrink-0" /> : <ChevronRight size={13} className="shrink-0" />}
       </button>
       {/* La ligne connectrice entre les lignes individuelles reste bien
           présente une fois le groupe déplié (demande Bourama, 15/09) --

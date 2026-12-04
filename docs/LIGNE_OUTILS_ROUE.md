@@ -10,6 +10,9 @@ Request of 25 November 2026. The backend part (the `commenter` tool and the `com
 - **A tool line stays at least one second (28 November 2026).** Tools called at the same time therefore replace each other one per second, and a line that has already stayed longer gives way at once (`DELAI_ROUE_MS` setting). A note from the AI stays longer, according to its length (1.4 s to 4.5 s), so it can be read.
 - **One line of text that fades out (27 November 2026).** When a text is too long, it fades out at the end instead of wrapping or ending with an ellipsis. This applies everywhere, on desktop and mobile, to the wheel, the "N tools used" summary, the line of a tool, the title of a reasoning line and a note. A text short enough keeps a clean end. The full text of a reasoning line or a note can only be read by unfolding the line (a note only has an arrow when it is cut).
 - **Unfold arrow.** It sits right after the end of the line's text, no longer at the far right.
+- **The arrow and the text glide (4 December 2026).** When a line replaces another, the arrow starts at the end of the previous text and glides to the right if the new text is longer, or to the left if it is shorter, until it reaches the end of the new text. The start of the new text, over the length of the old one, does not move: only the extra part is revealed, at the same pace as the arrow (450 ms, `DUREE_GLISSE_MS`). Nothing moves when the user prefers reduced motion.
+- **No blinking when a tool finishes (4 December 2026).** The text of a line keeps its place when its tool goes from running to done; it only changes its look, without fading in again.
+- **Request and Result blocks (4 December 2026).** In the unfolded line of a tool, the request and the result are shown one under the other, directly on the page: no frame, no background, no separator. The copy button is only its icon; its name ("Copy request", "Copy result", then "Copied!") stays available as a tooltip and for screen readers.
 - **Notes.** A note from the AI is its own line with a dot icon instead of a tool icon. It does not break a group and is never counted as a tool.
 - **Until the answer is finished** (tool running, reasoning, text or pending confirmation), the last line stays on screen until the next one replaces it. The wheel never goes back over a line already shown (26 November 2026).
 - **When the work is done.** The wheel becomes "N tools used", collapsed, as before. A click unfolds the full list, tools and notes in order. The shimmer on a line shows that its tool is still running; there is no "running" or "done" counter.
@@ -19,7 +22,8 @@ Request of 25 November 2026. The backend part (the `commenter` tool and the `com
 ## Code
 
 - `components/chat/OutilResultatBulle.tsx`: builds the ordered list (tool lines merged when the same tool repeats, notes between), decides between wheel, summary and simple display.
-- `components/chat/RoueOutils.tsx`: the wheel (timers, animations `dj-roue-entree` and `dj-roue-sortie` in `tailwind.config.ts`).
+- `components/chat/RoueOutils.tsx`: the wheel (timers, the arrow and text glide, animations `dj-roue-fondu-entree` and `dj-roue-fondu-sortie` in `tailwind.config.ts`).
+- `components/chat/BlocRequeteResultat.tsx`: the request and result of a tool, one under the other, with an icon-only copy button.
 - `components/chat/LigneCommentaire.tsx`: the note line in the unfolded list.
 - `components/chat/ChatIA.tsx`: receives the `commentaire` event through the same queue as tools, so the text being typed finishes first, and stores a `commentaire` segment.
 - `components/chat/BulleMessage.tsx`: `commentaire` segment type and grouping of a run of tools, notes and reasoning phases.
