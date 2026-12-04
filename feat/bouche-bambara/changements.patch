@@ -1,0 +1,607 @@
+diff --git a/app/dev-demo-bouche/layout.tsx b/app/dev-demo-bouche/layout.tsx
+new file mode 100644
+index 00000000..cd031dcf
+--- /dev/null
++++ b/app/dev-demo-bouche/layout.tsx
+@@ -0,0 +1,11 @@
++import type { Metadata } from "next";
++
++// Écran interne de test des voix bambara : jamais indexé, jamais partagé.
++export const metadata: Metadata = {
++  title: "Bambara voice test",
++  robots: { index: false, follow: false },
++};
++
++export default function LayoutDemoBouche({ children }: { children: React.ReactNode }) {
++  return children;
++}
+diff --git a/app/dev-demo-bouche/page.tsx b/app/dev-demo-bouche/page.tsx
+new file mode 100644
+index 00000000..4a7eb897
+--- /dev/null
++++ b/app/dev-demo-bouche/page.tsx
+@@ -0,0 +1,7 @@
++import { PageTestBouche } from "@/components/bouche/PageTestBouche";
++
++// Page de test des voix bambara (12/11/2026, demande de Bourama). Réservée aux
++// administrateurs côté backend (api/bouche.py). Pas dans le menu, pas dans (app).
++export default function PageDemoBouche() {
++  return <PageTestBouche />;
++}
+diff --git a/components/bouche/CarteVoixBouche.tsx b/components/bouche/CarteVoixBouche.tsx
+new file mode 100644
+index 00000000..746fbadc
+--- /dev/null
++++ b/components/bouche/CarteVoixBouche.tsx
+@@ -0,0 +1,116 @@
++"use client";
++
++import { SelectPersonnalise } from "@/components/SelectPersonnalise";
++import { Skeleton } from "@/components/Skeleton";
++import type { VoixBouche } from "@/lib/boucheApi";
++import { textesBouche } from "@/lib/textesBouche";
++import type { Locale } from "@/lib/erreurs";
++
++export type EtatVoixBouche = {
++  chargement: boolean;
++  url: string | null;
++  erreur: string | null;
++};
++
++/** Squelette de carte, de la même hauteur que la vraie carte pour éviter tout saut à l'affichage. */
++export function CarteVoixBoucheSquelette() {
++  return (
++    <div className="rounded-xl border border-dj-bordure bg-dj-surface p-4" aria-hidden>
++      <Skeleton className="h-5 w-48 rounded" />
++      <Skeleton className="mt-3 h-4 w-64 max-w-full rounded" />
++      <Skeleton className="mt-4 h-10 w-full rounded-lg" />
++    </div>
++  );
++}
++
++export function CarteVoixBouche({
++  voix,
++  locale,
++  etat,
++  locuteur,
++  desactive,
++  surLocuteur,
++  surEcouter,
++}: {
++  voix: VoixBouche;
++  locale: Locale;
++  etat: EtatVoixBouche;
++  locuteur: number;
++  desactive: boolean;
++  surLocuteur: (locuteur: number) => void;
++  surEcouter: () => void;
++}) {
++  const t = textesBouche(locale);
++  const licence = voix.licence === "non_commercial" ? t.licenceNonCommerciale : t.licenceAVerifier;
++
++  return (
++    <section className="animate-dj-fade-in-rapide rounded-xl border border-dj-bordure bg-dj-surface p-4">
++      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
++        <h2 className="text-base font-semibold text-dj-texte">{voix.nom}</h2>
++        <p className="text-xs text-dj-texte-muet">{voix.depot}</p>
++      </div>
++
++      <ul className="mt-2 flex flex-wrap gap-2 text-xs">
++        <li
++          className={
++            voix.licence === "non_commercial"
++              ? "rounded-full border border-dj-bordure-forte px-2 py-0.5 text-dj-accent-1-texte"
++              : "rounded-full border border-dj-bordure px-2 py-0.5 text-dj-texte-muet"
++          }
++        >
++          {licence}
++        </li>
++        {voix.experimental ? (
++          <li className="rounded-full border border-dj-bordure px-2 py-0.5 text-dj-texte-muet">{t.experimental}</li>
++        ) : null}
++      </ul>
++
++      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
++        {voix.locuteurs > 1 ? (
++          <div className="flex items-center gap-2 text-sm text-dj-texte-muet">
++            <span>{t.locuteur}</span>
++            <SelectPersonnalise
++              compact
++              options={Array.from({ length: voix.locuteurs }, (_, i) => ({ id: String(i), label: t.locuteurNumero(i + 1) }))}
++              valeur={String(locuteur)}
++              onChange={(id) => surLocuteur(Number(id))}
++            />
++          </div>
++        ) : null}
++
++        <button
++          type="button"
++          onClick={surEcouter}
++          disabled={desactive || etat.chargement}
++          aria-busy={etat.chargement}
++          className="flex min-h-11 items-center justify-center gap-2 rounded-cgpt-bouton bg-dj-accent-1 px-5 py-2.5 text-sm font-medium text-[#1A0D02] transition-colors hover:bg-dj-accent-2 disabled:cursor-wait disabled:opacity-60 sm:ml-auto"
++        >
++          {etat.chargement ? (
++            <span
++              aria-hidden
++              className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#1A0D02] border-t-transparent"
++            />
++          ) : null}
++          {etat.chargement ? t.generation : t.ecouter}
++        </button>
++      </div>
++
++      {etat.erreur ? (
++        <p role="alert" className="mt-3 animate-dj-fade-in-rapide text-sm text-dj-texte">
++          {etat.erreur}
++        </p>
++      ) : null}
++
++      {etat.url ? (
++        <audio
++          key={etat.url}
++          controls
++          autoPlay
++          src={etat.url}
++          aria-label={t.lecteurAudio(voix.nom)}
++          className="mt-3 w-full animate-dj-fade-in-rapide"
++        />
++      ) : null}
++    </section>
++  );
++}
+diff --git a/components/bouche/PageTestBouche.tsx b/components/bouche/PageTestBouche.tsx
+new file mode 100644
+index 00000000..b50f2b08
+--- /dev/null
++++ b/components/bouche/PageTestBouche.tsx
+@@ -0,0 +1,166 @@
++"use client";
++
++import { useCallback, useEffect, useRef, useState } from "react";
++import { CarteVoixBouche, CarteVoixBoucheSquelette, type EtatVoixBouche } from "@/components/bouche/CarteVoixBouche";
++import { listerVoixBouche, synthetiserBouche, type ListeVoixBouche } from "@/lib/boucheApi";
++import { messageErreur } from "@/lib/erreurs";
++import { useLocale } from "@/lib/i18n/useLocale";
++import { textesBouche } from "@/lib/textesBouche";
++
++const ETAT_VIDE: EtatVoixBouche = { chargement: false, url: null, erreur: null };
++
++/**
++ * Page de test des voix bambara : une phrase, une carte par voix, pour comparer à l'oreille.
++ * Les voix, le nombre de locuteurs et la longueur maximale viennent du service (rien en dur ici).
++ */
++export function PageTestBouche() {
++  const locale = useLocale();
++  const t = textesBouche(locale);
++
++  const [liste, setListe] = useState<ListeVoixBouche | null>(null);
++  const [erreurListe, setErreurListe] = useState<string | null>(null);
++  const [texte, setTexte] = useState("");
++  const [locuteurs, setLocuteurs] = useState<Record<string, number>>({});
++  const [etats, setEtats] = useState<Record<string, EtatVoixBouche>>({});
++  const [toutEnCours, setToutEnCours] = useState(false);
++
++  const urlsActives = useRef<Record<string, string>>({});
++  const monte = useRef(true);
++
++  useEffect(() => {
++    monte.current = true;
++    return () => {
++      monte.current = false;
++      Object.values(urlsActives.current).forEach((url) => URL.revokeObjectURL(url));
++      urlsActives.current = {};
++    };
++  }, []);
++
++  const chargerListe = useCallback(async () => {
++    setErreurListe(null);
++    try {
++      const donnees = await listerVoixBouche();
++      if (monte.current) setListe(donnees);
++    } catch (e) {
++      if (monte.current) setErreurListe(messageErreur(e, locale));
++    }
++  }, [locale]);
++
++  useEffect(() => {
++    void chargerListe();
++  }, [chargerListe]);
++
++  const majEtat = (id: string, partiel: Partial<EtatVoixBouche>) =>
++    setEtats((avant) => ({ ...avant, [id]: { ...(avant[id] ?? ETAT_VIDE), ...partiel } }));
++
++  const ecouter = useCallback(
++    async (id: string) => {
++      majEtat(id, { chargement: true, erreur: null });
++      try {
++        const audio = await synthetiserBouche(id, texte, locuteurs[id] ?? 0);
++        if (!monte.current) return;
++        const nouvelle = URL.createObjectURL(audio);
++        const ancienne = urlsActives.current[id];
++        urlsActives.current[id] = nouvelle;
++        if (ancienne) URL.revokeObjectURL(ancienne);
++        majEtat(id, { chargement: false, url: nouvelle });
++      } catch (e) {
++        if (monte.current) majEtat(id, { chargement: false, erreur: messageErreur(e, locale) });
++      }
++    },
++    [texte, locuteurs, locale],
++  );
++
++  // Une voix après l'autre : le service ne calcule qu'une phrase à la fois par défaut.
++  const toutEcouter = async () => {
++    if (!liste || toutEnCours) return;
++    setToutEnCours(true);
++    for (const voix of liste.voix) {
++      if (!monte.current) break;
++      await ecouter(voix.id);
++    }
++    if (monte.current) setToutEnCours(false);
++  };
++
++  const max = liste?.texte_max ?? 0;
++  const textePret = texte.trim().length > 0 && (max === 0 || texte.length <= max);
++  const occupe = toutEnCours || Object.values(etats).some((e) => e.chargement);
++
++  return (
++    <main className="mx-auto flex w-full max-w-2xl flex-col gap-5 px-4 py-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] pt-[calc(env(safe-area-inset-top)+1.5rem)]">
++      <header>
++        <h1 className="text-lg font-semibold text-dj-texte">{t.titre}</h1>
++        <p className="mt-1 text-sm text-dj-texte-muet">{t.consigne}</p>
++      </header>
++
++      <div>
++        <label htmlFor="texte-bouche" className="mb-1 block text-xs uppercase tracking-wide text-dj-texte-muet">
++          {t.champTexte}
++        </label>
++        <textarea
++          id="texte-bouche"
++          rows={4}
++          value={texte}
++          onChange={(e) => setTexte(e.target.value)}
++          placeholder={t.exemple}
++          className="w-full resize-none rounded-cgpt-carte border border-dj-bordure bg-dj-surface px-3 py-2 text-base text-dj-texte outline-none transition-colors focus:border-dj-accent-1"
++        />
++        <div className="mt-1 flex items-center justify-between gap-3 text-xs text-dj-texte-muet">
++          <span>{t.premiereFois}</span>
++          {max > 0 ? (
++            <span className={texte.length > max ? "text-dj-texte" : undefined}>{t.compteur(texte.length, max)}</span>
++          ) : null}
++        </div>
++      </div>
++
++      {erreurListe ? (
++        <div role="alert" className="animate-dj-fade-in-rapide rounded-xl border border-dj-bordure bg-dj-surface p-4">
++          <p className="text-sm text-dj-texte">{erreurListe}</p>
++          <button
++            type="button"
++            onClick={() => void chargerListe()}
++            className="mt-3 min-h-11 rounded-cgpt-bouton border border-dj-bordure px-4 py-2 text-sm text-dj-texte transition-colors hover:border-dj-accent-1"
++          >
++            {t.reessayer}
++          </button>
++        </div>
++      ) : null}
++
++      {!liste && !erreurListe ? (
++        <div className="flex flex-col gap-4">
++          <CarteVoixBoucheSquelette />
++          <CarteVoixBoucheSquelette />
++        </div>
++      ) : null}
++
++      {liste && liste.voix.length === 0 ? <p className="text-sm text-dj-texte-muet">{t.aucuneVoix}</p> : null}
++
++      {liste && liste.voix.length > 0 ? (
++        <>
++          <button
++            type="button"
++            onClick={() => void toutEcouter()}
++            disabled={!textePret || occupe}
++            className="min-h-11 self-start rounded-cgpt-bouton border border-dj-bordure-forte px-5 py-2.5 text-sm font-medium text-dj-accent-1-texte transition-colors hover:border-dj-accent-1 disabled:cursor-not-allowed disabled:opacity-60"
++          >
++            {t.toutEcouter}
++          </button>
++          <div className="flex flex-col gap-4">
++            {liste.voix.map((voix) => (
++              <CarteVoixBouche
++                key={voix.id}
++                voix={voix}
++                locale={locale}
++                etat={etats[voix.id] ?? ETAT_VIDE}
++                locuteur={locuteurs[voix.id] ?? 0}
++                desactive={!textePret || toutEnCours}
++                surLocuteur={(n) => setLocuteurs((avant) => ({ ...avant, [voix.id]: n }))}
++                surEcouter={() => void ecouter(voix.id)}
++              />
++            ))}
++          </div>
++        </>
++      ) : null}
++    </main>
++  );
++}
+diff --git a/docs/BOUCHE_BAMBARA.fr.md b/docs/BOUCHE_BAMBARA.fr.md
+new file mode 100644
+index 00000000..72bd5cfb
+--- /dev/null
++++ b/docs/BOUCHE_BAMBARA.fr.md
+@@ -0,0 +1,27 @@
++# Page de test des voix bambara
++
++[English version](BOUCHE_BAMBARA.md) · **Version française**
++
++Statut : page de test interne sur la branche `feat/bouche-bambara`, non déployée. Demandée par Bourama le 12 novembre 2026 pour comparer à l'oreille des voix de synthèse vocale bambara. Le service qui la fait fonctionner est dans le dépôt backend (voir son `docs/BOUCHE_BAMBARA.fr.md`).
++
++## Ce qu'elle fait
++
++La page `/dev-demo-bouche` permet à un administrateur d'écrire une phrase en bambara et d'écouter chaque voix disponible, une carte par voix, ou toutes à la suite avec « Tout écouter ». Chaque carte indique le statut de licence du modèle et une marque « expérimental » quand la fiche du modèle le dit. Une voix à plusieurs locuteurs a un sélecteur de locuteur.
++
++## Fichiers
++
++- `app/dev-demo-bouche/page.tsx`, `layout.tsx` : la page, et la mise en page qui envoie `noindex, nofollow`.
++- `components/bouche/PageTestBouche.tsx` : état et disposition de la page (texte, voix, audio, erreurs).
++- `components/bouche/CarteVoixBouche.tsx` : une carte de voix, et son squelette de chargement.
++- `lib/boucheApi.ts` : appels à `GET /api/bouche/voix` et `POST /api/bouche/synthese`.
++- `lib/textesBouche.ts` : tous les textes, en français et en anglais.
++- `lib/erreurs.ts` : les sept codes d'erreur `BOUCHE_*`, dans les deux langues, synchronisés avec le backend.
++- `lib/liensEntrants.ts` : la page fait partie de celles qui ne s'ouvrent jamais dans l'appli.
++
++## À savoir
++
++- Réservée aux administrateurs : le backend répond `PAS_LE_DROIT_ADMIN` à toute autre personne, et la page affiche ce message.
++- La liste des voix, le nombre de locuteurs et la longueur maximale du texte viennent du service. Rien sur les voix n'est écrit en dur dans la page.
++- L'audio est lu depuis une adresse temporaire du navigateur, libérée quand un nouvel audio la remplace et quand la page se ferme.
++- C'est une page web seulement : elle ne fait pas partie de la navigation de l'appli native et n'est pas dans le sitemap.
++- La page ne conserve aucun texte.
+diff --git a/docs/BOUCHE_BAMBARA.md b/docs/BOUCHE_BAMBARA.md
+new file mode 100644
+index 00000000..6b3c0da7
+--- /dev/null
++++ b/docs/BOUCHE_BAMBARA.md
+@@ -0,0 +1,27 @@
++# Bambara voice test page
++
++[English version] · [Français](BOUCHE_BAMBARA.fr.md)
++
++Status: internal test page on branch `feat/bouche-bambara`, not deployed. Requested by Bourama on 12 November 2026 to compare Bambara text-to-speech voices by ear. The service behind it lives in the backend repository (see its `docs/BOUCHE_BAMBARA.md`).
++
++## What it does
++
++The page `/dev-demo-bouche` lets an administrator type a Bambara sentence and listen to each available voice, one card per voice, or all of them in turn with "Listen to all". Each card shows the licence status of the model and an "experimental" mark when the model card says so. A voice with several speakers has a speaker selector.
++
++## Files
++
++- `app/dev-demo-bouche/page.tsx`, `layout.tsx`: the page, and the layout that sends `noindex, nofollow`.
++- `components/bouche/PageTestBouche.tsx`: state and layout of the page (text, voices, audio, errors).
++- `components/bouche/CarteVoixBouche.tsx`: one voice card, and its loading skeleton.
++- `lib/boucheApi.ts`: calls to `GET /api/bouche/voix` and `POST /api/bouche/synthese`.
++- `lib/textesBouche.ts`: all texts, in French and English.
++- `lib/erreurs.ts`: the seven `BOUCHE_*` error codes, in both languages, kept in sync with the backend.
++- `lib/liensEntrants.ts`: the page is listed among the pages that never open inside the app.
++
++## Behavior to know
++
++- Reserved to administrators: the backend answers `PAS_LE_DROIT_ADMIN` to anyone else, and the page shows that message.
++- The voice list, the number of speakers and the maximum text length come from the service. Nothing about the voices is hard-coded in the page.
++- Audio is played from a temporary browser address that is released when a new audio replaces it and when the page closes.
++- The page is a web page only: it is not part of the native app navigation and not in the sitemap.
++- No text is stored by the page.
+diff --git a/docs/README.fr.md b/docs/README.fr.md
+index 1ffdad8e..41629e6e 100644
+--- a/docs/README.fr.md
++++ b/docs/README.fr.md
+@@ -12,6 +12,7 @@ Point d'entrée central de toute la documentation du frontend Classinus. L'angla
+ - [Plateformes prises en charge](./PLATEFORMES.fr.md)
+ - [Mises à jour et publication de l'application Windows](./appli-pc-mise-a-jour-et-publication.fr.md)
+ - [Suivi des soumissions aux stores](./soumission-stores.fr.md)
++- [Page de test des voix bambara](./BOUCHE_BAMBARA.fr.md)
+ 
+ ## Historique et spécifications du projet
+ 
+diff --git a/docs/README.md b/docs/README.md
+index 91ba25ba..5ab4299a 100644
+--- a/docs/README.md
++++ b/docs/README.md
+@@ -12,6 +12,7 @@ Central entry point for all Classinus frontend documentation. English is the def
+ - [Supported platforms](./PLATEFORMES.md)
+ - [Windows app updates and publishing](./appli-pc-mise-a-jour-et-publication.md)
+ - [Store submission tracking](./soumission-stores.md)
++- [Bambara voice test page](./BOUCHE_BAMBARA.md)
+ 
+ ## Project history and specifications
+ 
+diff --git a/lib/api.ts b/lib/api.ts
+index cfb74cd9..17c66ded 100644
+--- a/lib/api.ts
++++ b/lib/api.ts
+@@ -55,7 +55,7 @@ export async function erreurNonAuthentifie(): Promise<ErreurApi> {
+  * - {"detail": "texte brut"}                                     (ancien format / lib externe)
+  * - corps non-JSON ou vide                                       (erreur réseau, proxy, etc.)
+  */
+-async function construireErreurApi(reponse: Response, chemin: string): Promise<ErreurApi> {
++export async function construireErreurApi(reponse: Response, chemin: string): Promise<ErreurApi> {
+   if (reponse.status === 401) return erreurNonAuthentifie();
+ 
+   const texteBrut = await reponse.text().catch(() => "");
+diff --git a/lib/boucheApi.ts b/lib/boucheApi.ts
+new file mode 100644
+index 00000000..48fd357c
+--- /dev/null
++++ b/lib/boucheApi.ts
+@@ -0,0 +1,62 @@
++import { API_URL, appelerApi, construireErreurApi } from "@/lib/api";
++import { ErreurApi } from "@/lib/erreurs";
++import { obtenirLocale } from "@/lib/i18n/locale";
++import { supabase } from "@/lib/supabase";
++
++// Appels de la page de test des voix bambara (api/bouche.py côté backend).
++// Réservé aux administrateurs : le backend renvoie PAS_LE_DROIT_ADMIN sinon.
++
++export type LicenceVoix = "non_commercial" | "a_verifier";
++
++export type VoixBouche = {
++  id: string;
++  nom: string;
++  depot: string;
++  locuteurs: number;
++  licence: LicenceVoix;
++  experimental: boolean;
++};
++
++export type ListeVoixBouche = {
++  voix: VoixBouche[];
++  texte_max: number;
++};
++
++export async function listerVoixBouche(): Promise<ListeVoixBouche> {
++  const donnees = await appelerApi("/api/bouche/voix");
++  if (!donnees || !Array.isArray(donnees.voix) || typeof donnees.texte_max !== "number") {
++    throw new ErreurApi(502, "Réponse inattendue.", "BOUCHE_INDISPONIBLE");
++  }
++  return donnees as ListeVoixBouche;
++}
++
++/** Renvoie le fichier audio (WAV) de la phrase lue par la voix choisie. */
++export async function synthetiserBouche(voix: string, texte: string, locuteur: number): Promise<Blob> {
++  const {
++    data: { session },
++  } = await supabase.auth.getSession();
++
++  const entetes = new Headers({
++    "Content-Type": "application/json",
++    "Accept-Language": obtenirLocale(),
++  });
++  if (session?.access_token) {
++    entetes.set("Authorization", `Bearer ${session.access_token}`);
++  }
++
++  const chemin = "/api/bouche/synthese";
++  const reponse = await fetch(`${API_URL}${chemin}`, {
++    method: "POST",
++    headers: entetes,
++    body: JSON.stringify({ voix, texte, locuteur }),
++  });
++
++  if (!reponse.ok) {
++    throw await construireErreurApi(reponse, chemin);
++  }
++  const audio = await reponse.blob();
++  if (!audio.size) {
++    throw new ErreurApi(502, "Réponse vide.", "BOUCHE_SYNTHESE_ECHEC");
++  }
++  return audio;
++}
+diff --git a/lib/erreurs.ts b/lib/erreurs.ts
+index 4acc3688..d962e305 100644
+--- a/lib/erreurs.ts
++++ b/lib/erreurs.ts
+@@ -285,6 +285,15 @@ export const MESSAGES: Record<Locale, Record<string, string>> = {
+     ZIP_SKILL_TROP_DE_FICHIERS: "Ce zip contient trop de fichiers ({maximum} au maximum).",
+     ZIP_SKILL_FICHIER_NON_TEXTE: "Le fichier {fichier} n'est pas un fichier texte. Les skills n'acceptent que des fichiers texte.",
+     ZIP_SKILL_ENTETE_INVALIDE: "Le nom ou la description écrits dans l'en-tête de SKILL.md sont trop longs ou contiennent un saut de ligne.",
++    // 12/11/2026, voix bambara de test : codes à garder synchronisés avec
++    // core/erreurs.py côté backend (voir api/bouche.py).
++    BOUCHE_NON_CONFIGUREE: "La voix de test n'est pas branchée pour le moment.",
++    BOUCHE_INDISPONIBLE: "La voix de test ne répond pas pour le moment. Réessaie dans un instant.",
++    BOUCHE_VOIX_INCONNUE: "Cette voix n'existe pas ou n'est pas activée.",
++    BOUCHE_TEXTE_VIDE: "Écris un texte à faire lire.",
++    BOUCHE_TEXTE_TROP_LONG: "Ce texte est trop long pour la voix de test. Raccourcis-le.",
++    BOUCHE_LOCUTEUR_INVALIDE: "Ce locuteur n'existe pas pour cette voix.",
++    BOUCHE_SYNTHESE_ECHEC: "La voix n'a pas réussi à lire ce texte, réessaie.",
+   },
+   en: {
+     PRECISE_MATIERE_AUTRE: "Specify the subject in \"Other\".",
+@@ -680,6 +689,13 @@ export const MESSAGES: Record<Locale, Record<string, string>> = {
+     ZIP_SKILL_TROP_DE_FICHIERS: "This zip contains too many files ({maximum} at most).",
+     ZIP_SKILL_FICHIER_NON_TEXTE: "The file {fichier} is not a text file. Skills only accept text files.",
+     ZIP_SKILL_ENTETE_INVALIDE: "The name or description in the SKILL.md header is too long or contains a line break.",
++    BOUCHE_NON_CONFIGUREE: "The test voice is not connected yet.",
++    BOUCHE_INDISPONIBLE: "The test voice is not responding right now. Try again in a moment.",
++    BOUCHE_VOIX_INCONNUE: "This voice does not exist or is not enabled.",
++    BOUCHE_TEXTE_VIDE: "Write a text to read aloud.",
++    BOUCHE_TEXTE_TROP_LONG: "This text is too long for the test voice. Shorten it.",
++    BOUCHE_LOCUTEUR_INVALIDE: "This speaker does not exist for this voice.",
++    BOUCHE_SYNTHESE_ECHEC: "The voice could not read this text, try again.",
+   },
+ };
+ 
+diff --git a/lib/liensEntrants.ts b/lib/liensEntrants.ts
+index 7fed12e4..b2940671 100644
+--- a/lib/liensEntrants.ts
++++ b/lib/liensEntrants.ts
+@@ -35,12 +35,12 @@ export const HOTE_LIEN_APPLI = "app";
+  * - /oauth : le consentement du connecteur Claude. La personne y arrive depuis
+  *   le navigateur ou l'appli de Claude et doit y repartir : l'ouvrir dans
+  *   l'appli casserait le retour vers Claude.
+- * - /agent-superposition, /dev-demo-question : écrans internes, jamais
+- *   partagés.
++ * - /agent-superposition, /dev-demo-question, /dev-demo-bouche : écrans
++ *   internes, jamais partagés.
+  * Cette liste est lue par le test, qui vérifie que AndroidManifest.xml ne
+  * déclare aucune de ces pages.
+  */
+-export const PREFIXES_NON_OUVERTS_DANS_APPLI = ["/oauth", "/agent-superposition", "/dev-demo-question"] as const;
++export const PREFIXES_NON_OUVERTS_DANS_APPLI = ["/oauth", "/agent-superposition", "/dev-demo-question", "/dev-demo-bouche"] as const;
+ 
+ export type LienEntrant = {
+   /** Chemin interne de l'appli, avec ses paramètres (?fichier=...), toujours commençant par "/". */
+diff --git a/lib/textesBouche.ts b/lib/textesBouche.ts
+new file mode 100644
+index 00000000..aabb930f
+--- /dev/null
++++ b/lib/textesBouche.ts
+@@ -0,0 +1,52 @@
++// Textes de la page de test des voix bambara (components/bouche, app/dev-demo-bouche).
++// Même convention que textesEditeurVideo.ts : une version française, une version
++// anglaise, et la langue lue depuis le choix de l'interface.
++import type { Locale } from "@/lib/erreurs";
++import { obtenirLocale } from "@/lib/i18n/locale";
++import type { Elargir } from "@/lib/i18n/types";
++
++const TEXTES_FR = {
++  titre: "Essai des voix bambara",
++  consigne: "Écris une phrase en bambara, puis écoute chaque voix pour les comparer.",
++  champTexte: "Texte en bambara",
++  exemple: "Ex. : An ka taa sugu la.",
++  compteur: (n: number, max: number) => `${n} / ${max} caractères`,
++  ecouter: "Écouter",
++  toutEcouter: "Tout écouter",
++  generation: "Lecture en préparation…",
++  premiereFois: "La première fois, la voix met plus longtemps à se charger.",
++  locuteur: "Locuteur",
++  locuteurNumero: (n: number) => `Locuteur ${n}`,
++  lecteurAudio: (nom: string) => `Écouter la voix ${nom}`,
++  licenceNonCommerciale: "Licence non commerciale : pour tester seulement",
++  licenceAVerifier: "Licence à vérifier avant toute mise en production",
++  experimental: "Modèle expérimental",
++  aucuneVoix: "Aucune voix n'est activée pour le moment.",
++  reessayer: "Réessayer",
++  erreurChargement: "Impossible de charger la liste des voix.",
++};
++
++const TEXTES_EN: Elargir<typeof TEXTES_FR> = {
++  titre: "Bambara voice test",
++  consigne: "Write a sentence in Bambara, then listen to each voice to compare them.",
++  champTexte: "Text in Bambara",
++  exemple: "E.g. An ka taa sugu la.",
++  compteur: (n: number, max: number) => `${n} / ${max} characters`,
++  ecouter: "Listen",
++  toutEcouter: "Listen to all",
++  generation: "Preparing the audio…",
++  premiereFois: "The first time, a voice takes longer to load.",
++  locuteur: "Speaker",
++  locuteurNumero: (n: number) => `Speaker ${n}`,
++  lecteurAudio: (nom: string) => `Listen to the voice ${nom}`,
++  licenceNonCommerciale: "Non-commercial licence: for testing only",
++  licenceAVerifier: "Licence to check before any production use",
++  experimental: "Experimental model",
++  aucuneVoix: "No voice is enabled right now.",
++  reessayer: "Try again",
++  erreurChargement: "Could not load the list of voices.",
++};
++
++export function textesBouche(locale: Locale = obtenirLocale()): typeof TEXTES_FR {
++  return locale === "en" ? TEXTES_EN : TEXTES_FR;
++}
