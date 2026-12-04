@@ -108,8 +108,9 @@ export function LigneOutil({
   const [demarreEnFinal] = useState(() => phaseInitiale(etat) === "final");
   const [ouvert, setOuvert] = useState(false);
   const [sourcesOuvert, setSourcesOuvert] = useState(false);
-  // Vrai quand le libellé de l'outil est coupé par le fondu : une fois la ligne dépliée, il s'affiche
-  // alors en entier (28/11/2026, demande Bourama).
+  // Vrai quand le libellé de l'outil est coupé par le fondu : une fois la ligne dépliée, la ligne
+  // elle-même s'étale pour montrer tout son texte, sans le répéter en dessous (28/11/2026, puis
+  // 04/12/2026, demande Bourama : le début apparaissait deux fois).
   const [nomCoupe, setNomCoupe] = useState(false);
 
   // Les textes reçus une fois restent disponibles : au moment où le
@@ -303,12 +304,19 @@ export function LigneOutil({
             <div className="flex min-w-0 items-center gap-x-2">
               <button
                 onClick={() => setOuvert((precedent) => !precedent)}
-                className="flex min-w-0 shrink items-center gap-1.5 text-left text-[13px] text-dj-texte-muet transition-colors hover:text-dj-texte"
+                className={`flex min-w-0 shrink gap-1.5 text-left text-[13px] text-dj-texte-muet transition-colors hover:text-dj-texte ${
+                  ouvert && nomCoupe ? "items-start" : "items-center"
+                }`}
               >
-                <TexteFondu texte={nomLisible ?? ""} onDebordement={setNomCoupe} />
+                <TexteFondu texte={nomLisible ?? ""} deplie={ouvert} onDebordement={setNomCoupe} />
                 {plusieursLogos && <LogosSites domaines={domaines!} />}
                 {pastille}
-                {!aDesSources && (ouvert ? <ChevronDown size={13} className="shrink-0" /> : <ChevronRight size={13} className="shrink-0" />)}
+                {!aDesSources &&
+                  (ouvert ? (
+                    <ChevronDown size={13} className={`shrink-0 ${ouvert && nomCoupe ? "mt-[3px]" : ""}`} />
+                  ) : (
+                    <ChevronRight size={13} className={`shrink-0 ${ouvert && nomCoupe ? "mt-[3px]" : ""}`} />
+                  ))}
               </button>
               {aDesSources && (
                 <>
@@ -345,9 +353,6 @@ export function LigneOutil({
               }`}
             >
               <div className="overflow-hidden">
-                {nomCoupe && (
-                  <p className="mt-1.5 whitespace-pre-wrap break-words text-[13px] leading-snug text-dj-texte-muet">{nomLisible}</p>
-                )}
                 <BlocRequeteResultat
                   requete={requete}
                   resultat={masquerLigneRessource(resultat ?? "", ressourcesUi)}
