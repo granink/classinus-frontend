@@ -82,7 +82,10 @@ assert.ok(comp.includes('srcDoc: ressource.contenu, sandbox: "allow-scripts" }')
 assert.ok(!code.includes("allow-top-navigation") && !code.includes("allow-popups"), "pas de navigation ni popups");
 assert.ok(comp.includes("evenement.source !== iframeRef.current.contentWindow"), "émetteur vérifié par sa fenêtre");
 assert.ok(chat.includes('item.type === "ressources_ui"') && chat.includes('evenement.type === "ressources_ui"'), "événement traité et mis en file");
-assert.ok(bulle.includes("WidgetsMcpUi") && ligne.includes("WidgetsMcpUi"));
+// Affichage direct (sans cadre, pleine largeur) : le widget est rendu par OutilResultatBulle, hors de la
+// ligne d'outil, jamais dans LigneOutil ; le composant n'a ni contour, ni fond, ni plafond à 85 %.
+assert.ok(bulle.includes("WidgetsMcpUi") && !ligne.includes("WidgetsMcpUi"), "widget rendu hors de la ligne d'outil");
+assert.ok(!code.includes("max-w-[85%]") && !code.includes("overflow-hidden rounded-xl border"), "widget sans cadre ni plafond de largeur");
 // Appels d'outils (08/11/2026) : relayés au backend, confirmés avec la carte du chat, jamais directs.
 assert.ok(comp.includes("appelerOutilDeWidget") && comp.includes("ConfirmationOutil"), "relais et confirmation câblés");
 assert.ok(comp.includes("outil_source: source"), "le serveur d'origine est transmis au backend");

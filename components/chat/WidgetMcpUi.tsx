@@ -30,6 +30,8 @@ type Attente = { action: ActionAppelOutil; nomLisible: string; cle: string };
 // - une adresse http(s) (text/uri-list) est montée en iframe distincte, avec allow-same-origin
 //   (origine du site tiers, pas la nôtre) pour qu'elle garde ses propres cookies ;
 // - la taille est bornée (lib/mcpUi.ts), un widget ne peut pas déborder du fil ;
+// - affichage direct (comme WidgetSandbox) : ni cadre, ni fond, ni contour, et toute la largeur du
+//   message. Il est rendu par OutilResultatBulle, hors de la ligne d'outil et de son plafond de largeur ;
 // - ce qu'il demande (lien, taille, appel d'outil) passe par traiterMessageWidget, tout le reste est
 //   refusé ;
 // - un appel d'outil (08/11/2026) n'est jamais exécuté par le widget : il est relayé au backend
@@ -166,7 +168,7 @@ function UnWidget({ ressource, texteRepli }: { ressource: RessourceUi; texteRepl
 
   if (echec || degradeNatif) {
     return (
-      <div className="my-1.5 flex w-full max-w-[85%] flex-col gap-2 rounded-xl border border-dj-bordure bg-dj-surface p-3 animate-dj-fade-in">
+      <div className="my-1.5 flex w-full max-w-full flex-col gap-2 rounded-xl border border-dj-bordure bg-dj-surface p-3 animate-dj-fade-in">
         <p className="text-[13px] text-dj-texte-muet">{degradeNatif ? t.titre : t.echec}</p>
         {texteRepli ? (
           <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words text-[12px] leading-relaxed text-dj-texte-muet">{texteRepli}</pre>
@@ -205,12 +207,12 @@ function UnWidget({ ressource, texteRepli }: { ressource: RessourceUi; texteRepl
   return (
     <>
     <div
-      className="relative my-1.5 w-full max-w-[85%] overflow-hidden rounded-xl border border-dj-bordure bg-dj-surface transition-[height] duration-300 ease-out animate-dj-fade-in"
+      className="relative my-1.5 w-full max-w-full transition-[height] duration-300 ease-out motion-reduce:transition-none animate-dj-fade-in"
       style={{ height: hauteur }}
     >
       {/* Skeleton de la même taille que le widget, qui s'efface en fondu à l'arrivée du contenu. */}
       <div className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${charge ? "opacity-0" : "opacity-100"}`}>
-        <Skeleton className="h-full w-full" />
+        <Skeleton className="h-full w-full rounded-xl" />
       </div>
       <iframe
         key={tentative}
@@ -219,7 +221,7 @@ function UnWidget({ ressource, texteRepli }: { ressource: RessourceUi; texteRepl
         {...proprietes}
         referrerPolicy="no-referrer"
         onLoad={() => setCharge(true)}
-        className={`h-full w-full border-0 transition-opacity duration-300 ${charge ? "opacity-100" : "opacity-0"}`}
+        className={`block h-full w-full border-0 transition-opacity duration-300 ${charge ? "opacity-100" : "opacity-0"}`}
       />
     </div>
     {attentes[0] && (

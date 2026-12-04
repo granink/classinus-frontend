@@ -7,7 +7,6 @@ import { BlocRequeteResultat } from "./BlocRequeteResultat";
 import { SourcesBulle } from "./SourcesBulle";
 import { GalerieImagesBulle } from "./GalerieImagesBulle";
 import { CartesVideosBulle } from "./CartesVideosBulle";
-import { WidgetsMcpUi } from "./WidgetMcpUi";
 import { masquerLigneRessource, type RessourceUi } from "@/lib/mcpUi";
 import { LogoSite, LogosSites } from "./LogoSite";
 import { CerclesSources } from "./CerclesSources";
@@ -338,7 +337,6 @@ export function LigneOutil({
                 hors du repli automatique du groupe. */}
             {!estGroupe && <GalerieImagesBulle images={images} />}
             {!estGroupe && <CartesVideosBulle videos={videos} />}
-            {!estGroupe && <WidgetsMcpUi ressources={ressourcesUi} texteRepli={resultat} />}
             <div
               className={`grid transition-[grid-template-rows] duration-300 ease-out ${
                 ouvert ? "grid-rows-[1fr]" : "grid-rows-[0fr]"

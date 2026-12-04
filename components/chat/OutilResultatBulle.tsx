@@ -396,15 +396,26 @@ export function OutilResultatBulle({
     );
   });
 
+  // Widgets MCP-UI : rendus HORS de la timeline des outils (ni plafond à 85 %, ni colonne de
+  // l'icône), pour prendre toute la largeur du message, que les outils soient groupés ou non.
+  const widgetsMcp = (resultats ?? []).map((r, index) =>
+    r.ressourcesUi && r.ressourcesUi.length ? (
+      <WidgetsMcpUi key={`widgets-${index}`} ressources={r.ressourcesUi} texteRepli={r.resultat} />
+    ) : null,
+  );
+
   if (!estGroupe) {
     const premier = elements[0];
     ligneSeuleRef.current =
       enDirect && premier?.genre === "ligne" ? premier.ligne.cle : enDirect && premier?.genre === "reflexion" ? premier.cle : null;
     return (
-      <div className="my-1.5 flex max-w-[85%] flex-col">
-        {elementsResultats}
-        {ligneSourcesTour}
-      </div>
+      <>
+        <div className="my-1.5 flex max-w-[85%] flex-col">
+          {elementsResultats}
+          {ligneSourcesTour}
+        </div>
+        {widgetsMcp}
+      </>
     );
   }
 
@@ -448,11 +459,11 @@ export function OutilResultatBulle({
     toutesImages.length ? <GalerieImagesBulle key="galerie-images" images={toutesImages} /> : null,
     ...(resultats ?? []).flatMap((r, index) => [
       r.videos && r.videos.length ? <CartesVideosBulle key={`videos-${index}`} videos={r.videos} /> : null,
-      r.ressourcesUi && r.ressourcesUi.length ? <WidgetsMcpUi key={`widgets-${index}`} ressources={r.ressourcesUi} texteRepli={r.resultat} /> : null,
     ]),
   ].filter(Boolean);
 
   return (
+    <>
     <div className="my-1.5 flex max-w-[85%] flex-col gap-1 animate-dj-fade-in">
       <button
         onClick={() => setGroupeOuvert((precedent) => !precedent)}
@@ -490,5 +501,7 @@ export function OutilResultatBulle({
         <div className="flex flex-col gap-1.5">{galeriesExternes}</div>
       )}
     </div>
+    {widgetsMcp}
+    </>
   );
 }
