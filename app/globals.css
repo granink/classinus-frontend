@@ -244,6 +244,12 @@ math-field {
   mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
 }
 
+/* Fin du titre dans une puce de source : fondu court, le texte s'estompe au lieu d'être coupé. */
+.dj-fondu-puce {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1rem), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 1rem), transparent);
+}
+
 .voile-chat-haut {
   pointer-events: none;
   height: calc(var(--dj-chat-haut) + 1.25rem);

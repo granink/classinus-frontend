@@ -203,7 +203,14 @@ export function normaliserLatex(texte: string): string {
 // afficher (voir plus bas), pour ne rien changer au rendu de la pilule
 // elle-même, seulement à ce qui déclenche son affichage.
 export function normaliserCitations(texte: string): string {
-  return texte.replace(/\[\[(\d+)\]\]/g, (_, numero) => `[${numero}](citation:${numero})`);
+  // [[3]], mais aussi [[3, 4]] ou [[3,4]] quand l'IA regroupe plusieurs sources : chaque
+  // numéro devient son propre lien, côte à côte.
+  return texte.replace(/\[\[\s*(\d+(?:\s*[,;]\s*\d+)*)\s*\]\]/g, (_, numeros: string) =>
+    numeros
+      .split(/\s*[,;]\s*/)
+      .map((numero) => `[${numero}](citation:${numero})`)
+      .join(" "),
+  );
 }
 
 // 03/11/2026, demande Bourama : pendant la génération, un lien Markdown encore en train
@@ -217,7 +224,7 @@ export function masquerFinLienIncomplet(texte: string): string {
   if (((texte.match(/```/g) ?? []).length % 2) === 1) return texte;
   return texte
     .replace(/!\[[^\]\n]*\]?(\([^)\n]*)?$/, "")
-    .replace(/\[\[\d*\]?$/, "")
+    .replace(/\[\[[\d,;\s]*\]?$/, "")
     .replace(/\[([^\]\n]*)\]\([^)\n]*$/, "$1")
     .replace(/\[([^\]\n]*)\]?$/, "$1");
 }
