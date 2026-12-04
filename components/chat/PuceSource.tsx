@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ExternalLink, FileText } from "lucide-react";
 import { ouvrirPosition } from "./visionneurPositionEvenement";
 import { BulleSurvol } from "@/components/BulleSurvol";
@@ -38,9 +38,13 @@ function estDocument(source: SourcePuce): boolean {
   return !!source.type_mime;
 }
 
+// Ce qui s'écrit dans la puce : le titre de la page ou du fichier. Quand l'outil n'a pas
+// de vrai titre (il renvoie l'adresse à la place), on se rabat sur le nom du site.
 export function libelleSource(source: SourcePuce): string {
-  if (estDocument(source)) return source.titre;
-  return hoteDe(source.url) ?? source.titre;
+  const titre = source.titre?.trim();
+  if (titre && titre !== source.url && !/^https?:\/\//i.test(titre)) return titre;
+  if (estDocument(source)) return titre || source.url;
+  return hoteDe(source.url) ?? titre ?? source.url;
 }
 
 // Texte de la bulle de survol : ce que le nom affiché ne dit pas (le titre de la page
@@ -79,6 +83,15 @@ function Logo({ source }: { source: SourcePuce }) {
 
 export function PuceSource({ source }: { source: SourcePuce }) {
   const libelle = libelleSource(source);
+  // Un titre trop long n'est pas coupé par des points de suspension : il s'estompe sur le
+  // bord (classe dj-fondu-puce). Le fondu n'est appliqué que si le texte déborde vraiment,
+  // pour qu'un titre court garde sa dernière lettre bien nette.
+  const refTexte = useRef<HTMLSpanElement>(null);
+  const [deborde, setDeborde] = useState(false);
+  useEffect(() => {
+    const el = refTexte.current;
+    if (el) setDeborde(el.scrollWidth > el.clientWidth + 1);
+  }, [libelle]);
   const titreOuvert = source.reperage ? `${source.titre}, ${source.reperage}` : source.titre;
 
   function ouvrir() {
@@ -105,10 +118,15 @@ export function PuceSource({ source }: { source: SourcePuce }) {
           type="button"
           onClick={ouvrir}
           aria-label={titreOuvert}
-          className="inline-flex max-w-[180px] items-center gap-1 rounded-full bg-dj-surface-haute px-2 py-0.5 text-[11px] font-medium leading-none text-dj-texte-muet no-underline transition-colors hover:bg-dj-bordure hover:text-dj-texte"
+          className="inline-flex max-w-[240px] items-center gap-1 rounded-full bg-dj-surface-haute px-2 py-0.5 text-[11px] font-medium leading-none text-dj-texte-muet no-underline transition-colors hover:bg-dj-bordure hover:text-dj-texte"
         >
           <Logo source={source} />
-          <span className="truncate">{libelle}</span>
+          <span
+            ref={refTexte}
+            className={`block max-w-[200px] overflow-hidden whitespace-nowrap ${deborde ? "dj-fondu-puce" : ""}`}
+          >
+            {libelle}
+          </span>
         </button>
       </BulleSurvol>
     </span>
