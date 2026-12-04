@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import { AppWindow } from "lucide-react";
 import { BlocExpansible } from "./BlocExpansible";
 import { BoutonFilmerWidget, type EtatVideo } from "./BoutonFilmerWidget";
+import { BoutonPartagerVisuel } from "./BoutonPartagerVisuel";
+import { usePartageVisuel } from "@/lib/usePartageVisuel";
 import { Skeleton } from "@/components/Skeleton";
 import { useTheme } from "@/lib/useTheme";
 import { useProcheEcran } from "@/lib/useProcheEcran";
@@ -212,8 +214,10 @@ function demanderInfosWidget(iframe: HTMLIFrameElement): Promise<{ interactif: b
 // avec le chat : ni contour ni coins arrondis sur l'iframe, document au fond
 // transparent et sans marge (on voit le fond du chat), et la hauteur suit le
 // contenu sans plafond, donc pas de défilement dans le widget lui même.
-export function WidgetSandbox({ code }: { code: string }) {
+// partageable : faux sur la page publique d'un lien partagé (le visiteur n'a pas de compte, voir PagePartageVisuel).
+export function WidgetSandbox({ code, partageable = true }: { code: string; partageable?: boolean }) {
   const { resolu } = useTheme();
+  const partage = usePartageVisuel("widget", code);
   const [codeStable, setCodeStable] = useState<string | null>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
@@ -356,15 +360,22 @@ export function WidgetSandbox({ code }: { code: string }) {
       contenuEnIframe
       direct
       actionsSupplementaires={
-        videoPossible
+        videoPossible || partageable
           ? (avecTexte) => (
-              <BoutonFilmerWidget
-                etat={etatVideo}
-                secondes={secondes}
-                avecTexte={avecTexte}
-                desactive={codeStable === null}
-                surClic={basculerFilm}
-              />
+              <>
+                {partageable && (
+                  <BoutonPartagerVisuel partage={partage} variante="bloc" avecTexte={avecTexte} desactive={codeStable === null} />
+                )}
+                {videoPossible && (
+                  <BoutonFilmerWidget
+                    etat={etatVideo}
+                    secondes={secondes}
+                    avecTexte={avecTexte}
+                    desactive={codeStable === null}
+                    surClic={basculerFilm}
+                  />
+                )}
+              </>
             )
           : undefined
       }

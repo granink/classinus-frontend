@@ -26,6 +26,8 @@ const PAGES_PRIVEES = [
   "/connecter-claude",
   "/connecter-thonny",
   "/controle-session",
+  // 04/12/2026 : liens de visuels partagés, du contenu écrit par des personnes, jamais indexé.
+  "/partage",
 ];
 
 // Robots des IA (11/10/2026, chantier "visibilité auprès des IA", demande

@@ -3,12 +3,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { Check, Download, Maximize2, X } from "lucide-react";
 import { Skeleton } from "@/components/Skeleton";
+import { BoutonPartagerVisuel } from "./BoutonPartagerVisuel";
 import { PleinEcranApercu } from "./PleinEcranApercu";
 import { PALETTES } from "@/lib/paletteIframe";
 import { adresseImageSvg, appliquerThemeSvg, preparerSvg, type SvgPrepare } from "@/lib/preparerSvg";
 import { telechargerContenuLocal } from "@/lib/telecharger";
 import { textesSvg } from "@/lib/textesSvg";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
+import { usePartageVisuel } from "@/lib/usePartageVisuel";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { useTheme } from "@/lib/useTheme";
 
@@ -39,7 +41,8 @@ function nomFichierSur(titre: string | null, repli: string): string {
   return base || repli;
 }
 
-export function DessinSvg({ code }: { code: string }) {
+// partageable : faux sur la page publique d'un lien partagé (le visiteur n'a pas de compte, voir PagePartageVisuel).
+export function DessinSvg({ code, partageable = true }: { code: string; partageable?: boolean }) {
   const locale = useLocale();
   const t = textesSvg(locale);
   const { resolu: theme } = useTheme();
@@ -49,6 +52,7 @@ export function DessinSvg({ code }: { code: string }) {
   const [erreur, setErreur] = useState(false);
   const [telecharge, setTelecharge] = useState(false);
   const [pleinEcran, setPleinEcran] = useState(false);
+  const partage = usePartageVisuel("svg", code, prepare?.titre);
 
   useEffect(() => {
     const complet = /<\/svg\s*>\s*$/i.test(code.trim());
@@ -114,6 +118,7 @@ export function DessinSvg({ code }: { code: string }) {
   return (
     <div className="group/nu my-3 animate-dj-fade-in">
       <div className="mb-1 flex items-center justify-end gap-1">
+        {partageable && <BoutonPartagerVisuel partage={partage} variante="discret" />}
         <button
           onClick={() => setPleinEcran(true)}
           aria-label={t.agrandir}

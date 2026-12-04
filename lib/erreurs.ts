@@ -39,6 +39,13 @@ export const MESSAGES: Record<Locale, Record<string, string>> = {
     VOIX_BAMBARA_INDISPONIBLE: "La voix bambara ne répond pas pour le moment, réessaie dans un instant.",
     VOIX_BAMBARA_AUDIO_INVALIDE: "L'enregistrement est vide ou trop gros, réessaie en parlant un peu moins longtemps.",
     VOIX_BAMBARA_TEXTE_INVALIDE: "Il n'y a rien à lire à voix haute.",
+    // 04/12/2026, partage par lien d'un visuel du chat. Codes à garder synchronisés avec core/erreurs.py côté backend.
+    PARTAGE_VISUEL_INTROUVABLE: "Ce lien n'existe pas ou le partage a été arrêté.",
+    PARTAGE_VISUEL_TYPE_INVALIDE: "Ce type de visuel ne peut pas être partagé.",
+    PARTAGE_VISUEL_VIDE: "Il n'y a rien à partager.",
+    PARTAGE_VISUEL_TROP_GRAND: "Ce visuel est trop gros pour être partagé par lien.",
+    PARTAGE_VISUEL_TROP_DE_PARTAGES: "Tu as atteint le nombre maximal de liens actifs. Arrête un partage pour en créer un autre.",
+    PARTAGE_VISUEL_INDISPONIBLE: "Le partage n'est pas disponible pour le moment, réessaie dans un instant.",
     // 20/09/2026, minuteurs du chat : codes à garder synchronisés avec
     // core/erreurs.py côté backend (voir core/minuteurs.py).
     MINUTEUR_DUREE_INVALIDE: "Cette durée de minuteur n'est pas valide.",
@@ -362,6 +369,12 @@ export const MESSAGES: Record<Locale, Record<string, string>> = {
     VOIX_BAMBARA_INDISPONIBLE: "The Bambara voice is not responding right now, try again in a moment.",
     VOIX_BAMBARA_AUDIO_INVALIDE: "The recording is empty or too large, try again with a shorter message.",
     VOIX_BAMBARA_TEXTE_INVALIDE: "There is nothing to read aloud.",
+    PARTAGE_VISUEL_INTROUVABLE: "This link doesn't exist or sharing has been stopped.",
+    PARTAGE_VISUEL_TYPE_INVALIDE: "This kind of visual can't be shared.",
+    PARTAGE_VISUEL_VIDE: "There is nothing to share.",
+    PARTAGE_VISUEL_TROP_GRAND: "This visual is too large to share by link.",
+    PARTAGE_VISUEL_TROP_DE_PARTAGES: "You've reached the maximum number of active links. Stop one to create another.",
+    PARTAGE_VISUEL_INDISPONIBLE: "Sharing isn't available right now, try again in a moment.",
     PRECISE_LA_VALEUR_POUR: "Specify a value for {libelle}.",
     EST_DEJA_PRISE_PAR_UNE: "{libelle} is already taken.",
     AUCUNE_FORMULE_DETECTEE_DANS_CETTE_IMAGE: "No formula detected in this image.",
