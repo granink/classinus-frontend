@@ -14,6 +14,8 @@ export const PAGES_PRIVEES = [
   "/connecter-claude",
   "/connecter-thonny",
   "/controle-session",
+  // Liens de visuels partagés (04/12/2026) : du contenu écrit par des personnes, jamais indexé.
+  "/partage",
 ];
 
 // Robots des IA (11/10/2026, chantier "visibilité auprès des IA", demande Bourama). Les nommer rend l'autorisation

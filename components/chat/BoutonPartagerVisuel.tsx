@@ -1,0 +1,86 @@
+"use client";
+
+import { AlertCircle, Check, Link2, Loader2, Share2, Square } from "lucide-react";
+import type { PartageVisuel } from "@/lib/usePartageVisuel";
+import { textesPartageVisuel } from "@/lib/textesPartageVisuel";
+import { useLocale } from "@/lib/i18n/useLocale";
+
+// Boutons "Partager" (et "Arrêter le partage" une fois le lien créé) d'un widget, d'une animation ou d'un dessin.
+// Aucun état ici : il vit dans usePartageVisuel, chez le composant du visuel (voir ce hook).
+//   - "bloc"   : dans la rangée d'actions de BlocExpansible (widget, animation), même style que Filmer.
+//   - "discret": icône nue dans la barre d'un dessin sans cadre (DessinSvg).
+export function BoutonPartagerVisuel({
+  partage,
+  variante,
+  avecTexte = true,
+  desactive = false,
+}: {
+  partage: PartageVisuel;
+  variante: "bloc" | "discret";
+  avecTexte?: boolean;
+  desactive?: boolean;
+}) {
+  const t = textesPartageVisuel(useLocale());
+  const { etat } = partage;
+
+  const classe =
+    variante === "discret"
+      ? "flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-dj-texte-muet transition-opacity hover:text-dj-texte disabled:opacity-60 focus-visible:!opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/nu:opacity-100"
+      : avecTexte
+        ? "flex items-center gap-1.5 rounded-lg border border-dj-bordure bg-dj-surface-haute px-2.5 py-1.5 text-xs text-dj-texte-muet hover:text-dj-texte disabled:opacity-60"
+        : "flex h-8 w-8 items-center justify-center rounded-lg border border-dj-bordure bg-dj-surface-haute text-dj-texte-muet hover:text-dj-texte disabled:opacity-60";
+  const taille = variante === "discret" ? 12 : 14;
+  const texteVisible = variante === "discret" || avecTexte;
+
+  let icone = <Share2 size={taille} />;
+  let texte: string = t.partager;
+  if (etat === "envoi") {
+    icone = <Loader2 size={taille} className="animate-spin" />;
+    texte = t.envoi;
+  } else if (etat === "copie") {
+    icone = <Check size={taille} />;
+    texte = t.lienCopie;
+  } else if (etat === "partage") {
+    icone = <Check size={taille} />;
+    texte = t.lienPartage;
+  } else if (etat === "echec") {
+    icone = <AlertCircle size={taille} />;
+    texte = partage.erreur ?? t.indisponible;
+  } else if (partage.partage) {
+    icone = <Link2 size={taille} />;
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => void partage.partager()}
+        disabled={desactive || etat === "envoi" || etat === "arret"}
+        aria-label={t.partagerLibelle}
+        title={etat === "echec" ? (partage.erreur ?? undefined) : undefined}
+        className={classe}
+      >
+        <span key={etat} className="flex animate-dj-fade-in-rapide items-center gap-1.5">
+          {icone}
+          {texteVisible && texte}
+        </span>
+      </button>
+      {partage.partage && etat !== "envoi" && (
+        <button
+          type="button"
+          onClick={() => void partage.arreter()}
+          disabled={etat === "arret"}
+          aria-label={t.arreter}
+          className={classe}
+        >
+          {etat === "arret" ? (
+            <Loader2 size={taille} className="animate-spin" />
+          ) : (
+            <Square size={taille} />
+          )}
+          {texteVisible && (etat === "arret" ? t.arretEnCours : t.arreter)}
+        </button>
+      )}
+    </>
+  );
+}

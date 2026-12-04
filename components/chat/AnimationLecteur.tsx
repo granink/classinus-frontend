@@ -12,6 +12,8 @@ import { textesAnimation } from "@/lib/textesAnimation";
 import { construireDocumentAnimation } from "./animation/construireDocumentAnimation";
 import type { FormatVideo } from "./animation/styleRenduVideo";
 import { BoutonVideoAnimation } from "./BoutonVideoAnimation";
+import { BoutonPartagerVisuel } from "./BoutonPartagerVisuel";
+import { usePartageVisuel } from "@/lib/usePartageVisuel";
 import { useVideoAnimation } from "@/lib/useVideoAnimation";
 
 // Bloc ```animation du markdown (29/09/2026, demande Bourama) : une
@@ -66,8 +68,10 @@ function SqueletteAnimation({ surMontage }: { surMontage: (el: HTMLDivElement | 
   );
 }
 
-export function AnimationLecteur({ code }: { code: string }) {
+// partageable : faux sur la page publique d'un lien partagé (le visiteur n'a pas de compte, voir PagePartageVisuel).
+export function AnimationLecteur({ code, partageable = true }: { code: string; partageable?: boolean }) {
   const { resolu } = useTheme();
+  const partage = usePartageVisuel("animation", code);
   const locale = useLocale();
   const textes = textesAnimation(locale);
   const [codeStable, setCodeStable] = useState<string | null>(null);
@@ -148,15 +152,20 @@ export function AnimationLecteur({ code }: { code: string }) {
       contenuEnIframe
       direct
       actionsSupplementaires={(avecTexte) => (
-        <BoutonVideoAnimation
-          etat={video.etat}
-          progression={video.progression}
-          message={video.message}
-          avecTexte={avecTexte}
-          desactive={codeStable === null}
-          surChoix={video.lancer}
-          surAnnuler={video.annuler}
-        />
+        <>
+          {partageable && (
+            <BoutonPartagerVisuel partage={partage} variante="bloc" avecTexte={avecTexte} desactive={codeStable === null} />
+          )}
+          <BoutonVideoAnimation
+            etat={video.etat}
+            progression={video.progression}
+            message={video.message}
+            avecTexte={avecTexte}
+            desactive={codeStable === null}
+            surChoix={video.lancer}
+            surAnnuler={video.annuler}
+          />
+        </>
       )}
       enfant={
         document_ === null ? (
