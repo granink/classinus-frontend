@@ -2,7 +2,7 @@
 
 import type { RessourceUi } from "@/lib/mcpUi";
 import { useEffect, useRef, useState, useMemo, useCallback, isValidElement, ReactNode, memo } from "react";
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import type { PluggableList } from "unified";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
@@ -27,7 +27,6 @@ import { FenetreMedia } from "./FenetreMedia";
 import { ouvrirDansLecteur } from "@/lib/lecteurLateral";
 import { infosFichierJoint } from "./typeMimePieceJointe";
 import { detecterLangageCode } from "@/lib/texteColle";
-import { placerCitationsAuto, type SourceAPlacer } from "@/lib/citationsAuto";
 import { RaisonnementBulle } from "./RaisonnementBulle";
 import { OutilResultatBulle, OutilEnCours } from "./OutilResultatBulle";
 import { ouvrirPosition } from "./visionneurPositionEvenement";
@@ -59,6 +58,16 @@ const SCHEMA_SANITIZE = {
 };
 
 export const PLUGINS_REHYPE: PluggableList = [rehypeRaw, [rehypeSanitize, SCHEMA_SANITIZE], rehypeKatex];
+
+// react-markdown applique, APRES le nettoyage ci-dessus, son propre filtre d'adresses
+// (defaultUrlTransform) : il vide tout lien dont le protocole n'est pas http, https,
+// mailto, irc ou xmpp. Sans cette fonction, [n](citation:n) perdait son adresse et
+// s'affichait comme un simple chiffre, jamais comme une puce de source (cause de
+// l'échec des citations dans le texte, trouvée le 04/12/2026). On laisse passer
+// uniquement le format exact citation:<nombre>, tout le reste suit le filtre normal.
+export function transformerAdresse(adresse: string): string {
+  return /^citation:\d+$/.test(adresse) ? adresse : defaultUrlTransform(adresse);
+}
 
 // Noeud HAST minimal -- on ne type que ce dont pluginMotsFade a besoin,
 // pas la forme complète de hast.Node (évite d'ajouter @types/hast comme
@@ -187,15 +196,14 @@ export function normaliserLatex(texte: string): string {
     .replace(/\\\(([\s\S]*?)\\\)/g, (_, formule) => `$${formule}$`);
 }
 
-// Puces de sources dans le texte. Quand `sources` est fourni, les marqueurs [[n]] sont
-// d'abord placés automatiquement à la fin des phrases qui s'appuient sur une source
-// (voir lib/citationsAuto.ts : l'IA ne les écrit plus elle-même). Ils sont ensuite
-// convertis vers le format de lien que le handler `a` sait afficher en puce. Ne pas
-// fournir `sources` pendant que le texte arrive : les puces apparaissent une fois la
-// phrase terminée, pas au fil des mots.
-export function normaliserCitations(texte: string, sources?: SourceAPlacer[]): string {
-  const avecMarqueurs = sources && sources.length ? placerCitationsAuto(texte, sources) : texte;
-  return avecMarqueurs.replace(/\[\[(\d+)\]\]/g, (_, numero) => `[${numero}](citation:${numero})`);
+// Citation inline (2026-09-02, remplace l'ancien format [n](citation:n)) :
+// le modèle écrit désormais [[n]], un marqueur beaucoup plus simple à
+// reproduire correctement -- voir <citations_sources> côté backend. Converti
+// ici vers le format de lien que le handler `a` ci-dessous sait déjà
+// afficher (voir plus bas), pour ne rien changer au rendu de la pilule
+// elle-même, seulement à ce qui déclenche son affichage.
+export function normaliserCitations(texte: string): string {
+  return texte.replace(/\[\[(\d+)\]\]/g, (_, numero) => `[${numero}](citation:${numero})`);
 }
 
 // 03/11/2026, demande Bourama : pendant la génération, un lien Markdown encore en train
@@ -875,10 +883,16 @@ function BulleMessageInterne({
     }
   }, [declencherEdition]);
 
-  // Sources de tous les outils du message. Chaque source porte son propre `numero`
-  // (attribué une fois pour toutes côté backend). Les puces dans le texte sont placées
-  // automatiquement (voir normaliserCitations et lib/citationsAuto.ts) et résolues
-  // contre cette liste PAR NUMÉRO (pas par position) pour ouvrir la bonne source au clic.
+  // Citations inline dans le texte (26/08, demande Bourama : les sources
+  // doivent apparaître à la fois AU FIL DU TEXTE, là où le modèle les
+  // utilise, ET dans la liste complète en bas -- pas l'un OU l'autre).
+  // Chaque source porte son propre `numero` (attribué une fois pour
+  // toutes côté backend, voir core/main.py) : le modèle est instruit de
+  // placer un marqueur [[n]] dans sa propre réponse -- voir
+  // normaliserCitations plus haut et a() plus bas, qui résolvent
+  // "citation:n" contre cette liste PAR NUMÉRO (pas par position) pour
+  // ouvrir la bonne source au clic, sans jamais afficher le gros aperçu
+  // LinkPreview réservé aux vrais liens externes.
   const sourcesAplaties = useMemo(() => {
     const toutes: {
       numero: number;
@@ -1128,6 +1142,7 @@ function BulleMessageInterne({
       <ContexteRenduBulle.Provider value={etatRendu}>
           <ReactMarkdown
             remarkPlugins={PLUGINS_REMARK}
+            urlTransform={transformerAdresse}
             rehypePlugins={
               avecFade
                 ? [
@@ -1340,10 +1355,7 @@ function BulleMessageInterne({
                         elements.push(
                           <div key={i}>
                             {rendreMarkdown(
-                              normaliserCitations(
-                                normaliserLatex(segment.texte),
-                                !!estEnCoursDeGeneration && i === segments.length - 1 ? undefined : sourcesAplaties,
-                              ),
+                              normaliserCitations(normaliserLatex(segment.texte)),
                               !!estEnCoursDeGeneration && i === segments.length - 1,
                               i,
                             )}
@@ -1444,10 +1456,7 @@ function BulleMessageInterne({
                   })()}
                 </div>
               ) : (
-                rendreMarkdown(
-                  normaliserCitations(normaliserLatex(message.content), estEnCoursDeGeneration ? undefined : sourcesAplaties),
-                  !!estEnCoursDeGeneration,
-                )
+                rendreMarkdown(normaliserCitations(normaliserLatex(message.content)), !!estEnCoursDeGeneration)
               )}
             </div>
             {modeQuestionsGroupees && !estEnCoursDeGeneration && !questionDejaRepondue && !reponsesGroupeesEnvoyees && (

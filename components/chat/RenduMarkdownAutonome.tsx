@@ -47,7 +47,7 @@ import { SourcesBulle } from "./SourcesBulle";
 import { GalerieImagesBulle } from "./GalerieImagesBulle";
 import { PuceSource } from "./PuceSource";
 import type { ImageCanal, SourceCanal } from "@/lib/contexteCanalEnDirect";
-import { PLUGINS_REHYPE, PLUGINS_REMARK, normaliserCitations, normaliserLatex, texteBrut } from "./BulleMessage";
+import { PLUGINS_REHYPE, PLUGINS_REMARK, normaliserCitations, normaliserLatex, texteBrut, transformerAdresse } from "./BulleMessage";
 
 // Même chargement à la demande que dans BulleMessage.tsx : recharts ne
 // sert que si le texte contient réellement un bloc ```chart.
@@ -123,7 +123,7 @@ function creerComposants({ conversationId, sources, onRepondreQuestion, question
         const numero = parseInt(matchCitation[1], 10);
         const source = sources.find((s) => s.numero === numero);
         if (!source) return <span className="text-dj-accent-1-texte">{children}</span>;
-        return <PuceSource source={source} variante="texte" />;
+        return <PuceSource source={source} />;
       }
       const media = typeMedia(href, texteBrut(children));
       if (media) return <LecteurMedia href={href} type={media} />;
@@ -181,8 +181,8 @@ export const RenduMarkdownAutonome = memo(function RenduMarkdownAutonome({
 
   return (
     <div className={`${CLASSES_CONTENEUR} ${className}`}>
-      <ReactMarkdown remarkPlugins={PLUGINS_REMARK} rehypePlugins={PLUGINS_REHYPE} components={composants}>
-        {normaliserCitations(normaliserLatex(texte), sources)}
+      <ReactMarkdown remarkPlugins={PLUGINS_REMARK} rehypePlugins={PLUGINS_REHYPE} urlTransform={transformerAdresse} components={composants}>
+        {normaliserCitations(normaliserLatex(texte))}
       </ReactMarkdown>
       <GalerieImagesBulle images={images} />
       <SourcesBulle sources={sources} />

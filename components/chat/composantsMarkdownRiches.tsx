@@ -218,7 +218,7 @@ function LienMarkdown({
     if (!source) {
       return <span className="text-dj-accent-1-texte">{children}</span>;
     }
-    return <PuceSource source={source} variante="texte" />;
+    return <PuceSource source={source} />;
   }
 
   const media = typeMedia(href, texteBrut(children));

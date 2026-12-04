@@ -2,37 +2,30 @@
 
 [English version] · [Français](SOURCES_CHAT.fr.md)
 
-Request of 4 December 2026. The backend part (the page text sent with each web source) is in the backend repository.
+Request of 4 December 2026. The backend part (the instruction and the numbers given to the AI) is in the backend repository.
 
 ## What the user sees
 
-- When the AI relies on a source, a small chip appears at the end of the sentence: the logo and the name of the site, on a filled background, with no border.
-- Hovering the chip shows the title of the page, the site, the page or minute when there is one, and the beginning of the passage used.
+- When the AI relies on a source, a small chip appears right after the passage: the logo and the name of the site, on a filled background, with no border.
+- Hovering the chip shows the title of the page, the site, the page or minute when there is one, and the beginning of the passage when the source has one.
 - Clicking the chip opens the source in the in-app viewer.
 - For a file from the library, the chip shows the file title with a document icon.
-- The list of sources inside each tool bubble uses the same chip, so the look is identical everywhere.
-- Chips appear once the answer has finished arriving, with a short fade, never word by word.
+- The list of sources inside each tool bubble (`SourcesBulle.tsx`) is not part of this and keeps its own style.
 
-## How the chips are placed
+## How it works
 
-The AI no longer writes the source numbers itself. It forgot them or got them wrong, and the earlier attempts were switched off on 2 September 2026. Now `lib/citationsAuto.ts` compares each sentence of the answer with the title and the page text of each source and adds a marker at the end of the sentence when the match is clear:
+1. Each tool that returns sources gives each of them a number (`numero`, set by the backend).
+2. The backend tells the AI those numbers with the tool result and has a base instruction (`<citations_sources>`): after each passage that relies on source n, write `[[n]]`.
+3. `normaliserCitations` in `BulleMessage.tsx` turns `[[n]]` into a link `[n](citation:n)`.
+4. The link handler `a` in `composantsMarkdownRiches.tsx` (and in `RenduMarkdownAutonome.tsx`) finds the source by its number and draws `PuceSource.tsx`.
 
-- at least 3 useful words in common, and at least 35 percent of the useful words of the sentence;
-- a word found in every source counts for less;
-- at most 2 sources per sentence, at most one chip per source in a line, at most 12 chips per answer;
-- code blocks, tables, headings, quotes, links and formulas are never touched;
-- when in doubt, nothing is placed.
+The AI writes the markers itself. An automatic placement by the app was tried on 4 December and removed the same day, because it is the AI that must write them.
 
-The text saved in the conversation is never changed: the markers exist only while displaying. If a text already contains markers, nothing is added.
+## Why it never worked before
 
-## Where the code is
+`react-markdown` filters every link address after our own filter: any link whose protocol is not http, https, mailto, irc or xmpp is emptied. The link `citation:5` arrived empty, so the page showed a plain digit instead of a chip, whatever the AI wrote. `transformerAdresse` in `BulleMessage.tsx` now lets the exact format `citation:<number>` through and leaves every other address to the normal filter (a `javascript:` link stays blocked). It is passed as `urlTransform` to every `ReactMarkdown` that shows chat answers.
 
-- `lib/citationsAuto.ts`: the placement logic.
-- `components/chat/PuceSource.tsx`: the chip, shared by the text and the list.
-- `components/chat/composantsMarkdownRiches.tsx` and `components/chat/RenduMarkdownAutonome.tsx`: turn a marker into a chip.
-- `components/chat/SourcesBulle.tsx`: the list under a tool result.
-- `components/chat/BulleMessage.tsx`: calls the placement with the sources of the message.
+## Known limits
 
-## Known limit
-
-A source written in another language than the answer shares few words with it, so its chip may not appear in the text. It still appears in the list of the tool bubble.
+- It depends on the AI following the instruction. A number that matches no source shows as a plain digit.
+- The Thonny panel does not receive the instruction, since it shows no site elements.
