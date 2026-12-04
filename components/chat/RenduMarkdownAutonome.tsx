@@ -45,7 +45,7 @@ import { idPartageDepuisLien } from "@/lib/partagesVisuels";
 import { Skeleton } from "../Skeleton";
 import { SourcesBulle } from "./SourcesBulle";
 import { GalerieImagesBulle } from "./GalerieImagesBulle";
-import { ouvrirPosition } from "./visionneurPositionEvenement";
+import { PuceSource } from "./PuceSource";
 import type { ImageCanal, SourceCanal } from "@/lib/contexteCanalEnDirect";
 import { PLUGINS_REHYPE, PLUGINS_REMARK, normaliserCitations, normaliserLatex, texteBrut } from "./BulleMessage";
 
@@ -123,25 +123,7 @@ function creerComposants({ conversationId, sources, onRepondreQuestion, question
         const numero = parseInt(matchCitation[1], 10);
         const source = sources.find((s) => s.numero === numero);
         if (!source) return <span className="text-dj-accent-1-texte">{children}</span>;
-        const libelle = source.reperage ? `${source.titre}, ${source.reperage}` : source.titre;
-        return (
-          <button
-            type="button"
-            onClick={() =>
-              ouvrirPosition({
-                url: source.url,
-                titre: libelle,
-                positionType: source.position_type,
-                positionValeur: source.position_valeur,
-                typeMime: source.type_mime,
-              })
-            }
-            title={libelle}
-            className="mx-0.5 rounded border border-dj-bordure px-1.5 py-0.5 align-middle text-[11px] font-medium text-dj-accent-1-texte no-underline hover:underline"
-          >
-            {libelle}
-          </button>
-        );
+        return <PuceSource source={source} variante="texte" />;
       }
       const media = typeMedia(href, texteBrut(children));
       if (media) return <LecteurMedia href={href} type={media} />;
@@ -200,7 +182,7 @@ export const RenduMarkdownAutonome = memo(function RenduMarkdownAutonome({
   return (
     <div className={`${CLASSES_CONTENEUR} ${className}`}>
       <ReactMarkdown remarkPlugins={PLUGINS_REMARK} rehypePlugins={PLUGINS_REHYPE} components={composants}>
-        {normaliserCitations(normaliserLatex(texte))}
+        {normaliserCitations(normaliserLatex(texte), sources)}
       </ReactMarkdown>
       <GalerieImagesBulle images={images} />
       <SourcesBulle sources={sources} />
