@@ -280,7 +280,11 @@ export async function suivreTourEnCours(
  * Content-Type manuel : le navigateur doit le fixer lui-même avec le
  * boundary du FormData, le mettre à la main casse l'upload.
  */
-export async function appelerApiFichier(chemin: string, fichier: File) {
+export async function appelerApiFichier(
+  chemin: string,
+  fichier: File,
+  champsSupplementaires?: Record<string, string>,
+) {
   const {
     data: { session },
   } = await supabase.auth.getSession();
@@ -291,6 +295,9 @@ export async function appelerApiFichier(chemin: string, fichier: File) {
 
   const corps = new FormData();
   corps.append("fichier", fichier);
+  if (champsSupplementaires) {
+    for (const [cle, valeur] of Object.entries(champsSupplementaires)) corps.append(cle, valeur);
+  }
 
   const reponse = await fetch(`${API_URL}${chemin}`, {
     method: "POST",
@@ -1395,8 +1402,12 @@ export async function uploaderDocumentChat(fichier: File) {
  * api/uploads.py:uploader_audio_chat (Whisper/Groq). Le fichier est un
  * Blob MediaRecorder emballé en File côté BarreDeSaisie.tsx.
  */
-export async function transcrireAudioChat(fichier: File) {
-  const resultat = await appelerApiFichier("/api/uploads/audio-chat", fichier);
+export async function transcrireAudioChat(fichier: File, options?: { langue?: string }) {
+  const resultat = await appelerApiFichier(
+    "/api/uploads/audio-chat",
+    fichier,
+    options?.langue ? { langue: options.langue } : undefined,
+  );
   return resultat as { texte: string; url: string | null };
 }
 

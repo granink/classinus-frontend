@@ -632,6 +632,28 @@ export function BarreDeSaisie({
   const transcriptionEnCours = dictee.etat === "transcription";
   const textesDicteeActifs = textesDictee(useLocale());
 
+  // Texte en direct (03/12/2026) : pendant l'écoute, le texte provisoire
+  // reconnu s'affiche à la suite du texte déjà écrit, en grisé, et le champ est
+  // en lecture seule. Il n'entre dans `texte` qu'à la validation, quand la
+  // transcription finale arrive.
+  const apercuDictee = dictee.apercu;
+  const separateurApercu = texte && !/\s$/.test(texte) ? " " : "";
+  const texteAffiche = apercuDictee ? `${texte}${separateurApercu}${apercuDictee}` : texte;
+  useEffect(() => {
+    if (!apercuDictee) return;
+    requestAnimationFrame(() => {
+      ajusterHauteurTexte();
+      for (const ref of [zoneTexteRef, zoneTexteMobileRef]) {
+        const el = ref.current;
+        if (el) el.scrollTop = el.scrollHeight;
+      }
+      if (calqueRef.current && zoneTexteRef.current) {
+        calqueRef.current.scrollTop = zoneTexteRef.current.scrollTop;
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [apercuDictee]);
+
   // Localisation (2026-07-20) : jointe explicitement via ce bouton, jamais
   // capturée en silence -- voir core/main.py:chat(), paramètre
   // `localisation`, injecté en contexte de prompt système.
@@ -1530,11 +1552,15 @@ export function BarreDeSaisie({
             {/* Espace de fin pour que le calque ait la même hauteur que le
                 textarea même quand le texte se termine par un retour à la
                 ligne (sinon scrollHeight des deux diverge légèrement). */}
-            {texte.endsWith("\n") && "\u200b"}
+            {apercuDictee && (
+              <span className="text-dj-texte-muet">{separateurApercu + apercuDictee}</span>
+            )}
+            {texteAffiche.endsWith("\n") && "\u200b"}
           </div>
           <textarea
             ref={zoneTexteRef}
-            value={texte}
+            value={texteAffiche}
+            readOnly={dicteeActive}
             onChange={(e) => {
               setTexte(e.target.value);
               ajusterHauteurTexte();
@@ -1820,7 +1846,8 @@ export function BarreDeSaisie({
         </button>
         <textarea
           ref={zoneTexteMobileRef}
-          value={texte}
+          value={texteAffiche}
+          readOnly={dicteeActive}
           onChange={(e) => {
             setTexte(e.target.value);
             ajusterHauteurTexte();
@@ -1844,7 +1871,10 @@ export function BarreDeSaisie({
           }}
           placeholder={transcriptionEnCours ? textesDicteeActifs.transcription : "Pose ta question..."}
           rows={1}
-          className="max-h-32 min-h-8 w-full resize-none overflow-y-auto bg-transparent px-1 py-1 text-base leading-normal text-dj-texte outline-none placeholder:text-dj-texte-muet"
+          className={
+            "max-h-32 min-h-8 w-full resize-none overflow-y-auto bg-transparent px-1 py-1 text-base leading-normal outline-none placeholder:text-dj-texte-muet " +
+            (apercuDictee ? "text-dj-texte-muet" : "text-dj-texte")
+          }
         />
 
 
