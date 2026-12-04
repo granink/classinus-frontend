@@ -1,0 +1,1001 @@
+diff --git a/app/agent-superposition/PageAgentSuperpositionClient.tsx b/app/agent-superposition/PageAgentSuperpositionClient.tsx
+index 3eb5eac1..764a19c9 100644
+--- a/app/agent-superposition/PageAgentSuperpositionClient.tsx
++++ b/app/agent-superposition/PageAgentSuperpositionClient.tsx
+@@ -34,12 +34,17 @@
+ // site pour le canal, c'est à dire une petite bulle d'onde qui suit le curseur
+ // (components/voix/VoixDirecteSuperposition.tsx). La session reste dans la
+ // fenêtre principale, cette page n'en reçoit que l'état et les niveaux.
++//
++// Forme de la fenêtre (18/10/2026, demande Bourama) : la fenêtre ne couvre plus tout l'écran. Cette
++// page mesure ce qu'elle affiche et le processus principal découpe la fenêtre à cette forme
++// (lib/formeSuperposition.ts), le reste de l'écran n'a plus aucune fenêtre Classinus dessus.
+ 
+ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+ import { AnimatePresence, motion, useMotionValue } from "framer-motion";
+ import { CurseurVirtuelAgent } from "@/components/CurseurVirtuelAgent";
+ import { BulleDialogueAgent } from "@/components/BulleDialogueAgent";
+ import { definirZoneUtile } from "@/lib/zoneUtileSuperposition";
++import { demarrerSuiviForme } from "@/lib/formeSuperposition";
+ import { CanalEnDirectFlottant } from "@/components/CanalEnDirectFlottant";
+ import { MarquesEcranAgent } from "@/components/MarquesEcranAgent";
+ import { CoucheCrayonAgent } from "@/components/CoucheCrayonAgent";
+@@ -114,6 +119,9 @@ export default function PageAgentSuperposition() {
+   // Dernière position reçue : ne relayer que les vrais glissements.
+   const dernierePositionRecue = useRef({ x: 0, y: 0 });
+ 
++  // Forme de la fenêtre : dès que la page est montée, et jusqu'à sa fermeture.
++  useEffect(() => demarrerSuiviForme(document), []);
++
+   useEffect(() => {
+     marquerFenetreSuperposition();
+     return ecouterEtatSuperposition((etat: EtatSuperposition) => {
+diff --git a/components/CoucheCrayonAgent.tsx b/components/CoucheCrayonAgent.tsx
+index 3c231c1c..497612d6 100644
+--- a/components/CoucheCrayonAgent.tsx
++++ b/components/CoucheCrayonAgent.tsx
+@@ -9,9 +9,14 @@
+ // L'état des traits est dans lib/crayonEcran.ts. Les traits sont dessinés en
+ // pixels de la page de superposition (même repère que les marques de
+ // MarquesEcranAgent).
++//
++// Forme de la fenêtre (18/10/2026) : la couche plein écran est exclue de la découpe de la
++// fenêtre, seuls les traits sont ajoutés (voir lib/formeSuperposition.ts). Crayon sorti, le
++// processus principal garde toute la fenêtre (definirModeCrayonSuperposition).
+ 
+ import { useEffect, type PointerEvent } from "react";
+ import { COUCHE_VOIX_PLEIN_ECRAN } from "@/lib/couchesAgent";
++import { PROPS_FORME_EXCLURE, PROPS_FORME_INCLURE } from "@/lib/formeSuperposition";
+ import {
+   ACCELERATEURS_CRAYON,
+   DUREE_FONDU_TRAITS_MS,
+@@ -79,6 +84,7 @@ export function CoucheCrayonAgent() {
+   return (
+     <svg
+       data-agent-superposition={actif ? "true" : undefined}
++      {...PROPS_FORME_EXCLURE}
+       aria-hidden="true"
+       onPointerDown={actif ? surAppui : undefined}
+       onPointerMove={actif ? surMouvement : undefined}
+@@ -96,6 +102,7 @@ export function CoucheCrayonAgent() {
+       }}
+     >
+       <g
++        {...PROPS_FORME_INCLURE}
+         style={{
+           opacity: visibles ? 1 : 0,
+           transition: `opacity ${DUREE_FONDU_TRAITS_MS}ms ease`,
+diff --git a/components/MarquesEcranAgent.tsx b/components/MarquesEcranAgent.tsx
+index e6a6ada2..bd7a505e 100644
+--- a/components/MarquesEcranAgent.tsx
++++ b/components/MarquesEcranAgent.tsx
+@@ -5,7 +5,10 @@
+ // Ne capte jamais la souris : les clics traversent vers l'application dessous.
+ // Chaque marque apparaît, reste le temps voulu par Clovis, puis s'efface ; le
+ // plugin de superposition la retire de la liste à la fin de sa durée.
++// Forme de la fenêtre (18/10/2026) : le conteneur plein écran est exclu de la découpe de la
++// fenêtre (il ne peint presque rien) et chaque marque est ajoutée, voir lib/formeSuperposition.ts.
+ 
++import { PROPS_FORME_EXCLURE, PROPS_FORME_INCLURE } from "@/lib/formeSuperposition";
+ import type { MarqueEcranAffichee } from "@/lib/superpositionElectron";
+ 
+ const COULEUR_TRAIT = "#ef4444";
+@@ -16,6 +19,7 @@ export function MarquesEcranAgent({ marques }: { marques: MarqueEcranAffichee[]
+   return (
+     <svg
+       aria-hidden="true"
++      {...PROPS_FORME_EXCLURE}
+       style={{ position: "fixed", inset: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 2147483000 }}
+     >
+       <style>{`
+@@ -29,6 +33,7 @@ export function MarquesEcranAgent({ marques }: { marques: MarqueEcranAffichee[]
+           return (
+             <rect
+               key={m.id}
++              {...PROPS_FORME_INCLURE}
+               x={m.x - 3}
+               y={m.y - 2}
+               width={m.largeur + 6}
+@@ -42,7 +47,7 @@ export function MarquesEcranAgent({ marques }: { marques: MarqueEcranAffichee[]
+         if (m.forme === "souligner") {
+           const yLigne = m.y + m.hauteur + 3;
+           return (
+-            <g key={m.id} style={{ animation: vie }}>
++            <g key={m.id} {...PROPS_FORME_INCLURE} style={{ animation: vie }}>
+               <line
+                 x1={m.x}
+                 y1={yLigne}
+@@ -59,7 +64,7 @@ export function MarquesEcranAgent({ marques }: { marques: MarqueEcranAffichee[]
+           );
+         }
+         return (
+-          <g key={m.id} style={{ animation: vie }}>
++          <g key={m.id} {...PROPS_FORME_INCLURE} style={{ animation: vie }}>
+             <ellipse
+               cx={m.x + m.largeur / 2}
+               cy={m.y + m.hauteur / 2}
+diff --git a/lib/formeSuperposition.ts b/lib/formeSuperposition.ts
+new file mode 100644
+index 00000000..cedea11c
+--- /dev/null
++++ b/lib/formeSuperposition.ts
+@@ -0,0 +1,199 @@
++"use client";
++
++// Cree le 18/10/2026, Bourama : la fenetre de superposition PC ne doit plus couvrir tout
++// l'ecran (elle prenait le focus, figeait la fenetre du dessous, cachait des choses).
++// Elle garde sa taille mais est DECOUPEE a la forme de ce que Classinus dessine : en dehors
++// de ces zones, Windows ne voit plus aucune fenetre Classinus (rien n'est peint, aucun clic
++// n'est recu, tout traverse vers l'application dessous).
++//
++// Ce module est cote PAGE de superposition : il mesure ce qui est affiche et previent le
++// processus principal d'Electron (plugin SuperpositionAgent, methode definirForme), qui
++// applique la forme avec BrowserWindow.setShape (voir forme.mts du paquet
++// capacitor-superposition-electron).
++//
++// Ce qui est mesure (tout ce qui est visible, rien de plus) :
++// - chaque element en position "fixed" (curseur, bulle, boutons, journal, menus, fenetres) avec
++//   tout ce qui en depasse (un menu "absolute" qui s'ouvre au dessus d'un bouton) ;
++// - un conteneur "fixed" qui coupe son contenu (defilement) compte pour sa seule boite ;
++// - data-agent-forme="exclure" : conteneur plein ecran qui ne peint presque rien (marques,
++//   couche du crayon), ignore ;
++// - data-agent-forme="inclure" : ce qu'il peint vraiment (une marque, les traits), ajoute meme
++//   s'il est dans un conteneur exclu.
++// Une marge entoure chaque zone (ombres, deplacement entre deux mesures).
++//
++// Ce module ne decide rien sur les clics : le passe-clic reste decide par le plugin
++// (suivreSouris). Il ne fait que reduire la surface occupee par la fenetre.
++
++import { definirFormeSuperposition } from "@/lib/superpositionElectron";
++
++// `interactif` : contient un element qui doit recevoir la souris (data-agent-superposition="true").
++// Une zone d'affichage seul (marque, trait) laisse passer le clic quand le pointeur est dessus.
++export type RectForme = { x: number; y: number; largeur: number; hauteur: number; interactif?: boolean };
++const SELECTEUR_INTERACTIF = '[data-agent-superposition="true"]';
++
++export const ATTRIBUT_FORME = "data-agent-forme";
++export const FORME_EXCLURE = "exclure";
++export const FORME_INCLURE = "inclure";
++// A etaler sur un element : { ...PROPS_FORME_EXCLURE } ou { ...PROPS_FORME_INCLURE }.
++export const PROPS_FORME_EXCLURE = { [ATTRIBUT_FORME]: FORME_EXCLURE } as const;
++export const PROPS_FORME_INCLURE = { [ATTRIBUT_FORME]: FORME_INCLURE } as const;
++
++// Marge autour de chaque zone : ombres des boutons et des bulles (shadow-xl, ~25 px), et
++// avance d'un element en mouvement (curseur : ~15 px par image) entre deux mesures.
++export const MARGE_FORME_PX = 40;
++// Au dela, la forme est remplacee par un seul rectangle englobant (pas de liste interminable).
++export const NB_MAX_RECTS_FORME = 48;
++// Ecart sous lequel deux mesures sont considerees identiques (pas d'envoi pour un demi pixel).
++const TOLERANCE_PX = 1;
++// Filet de securite : remesure meme sans evenement (transition CSS sans mutation du DOM).
++const INTERVALLE_FILET_MS = 400;
++
++function enAnimation(element: Element): boolean {
++  return typeof element.getAnimations === "function" && element.getAnimations().length > 0;
++}
++
++function estAffiche(element: Element, style: CSSStyleDeclaration): boolean {
++  if (style.display === "none" || style.visibility === "hidden") return false;
++  // Une opacite a zero cache l'element, sauf s'il est en train d'apparaitre (transition).
++  if (Number.parseFloat(style.opacity) === 0 && !enAnimation(element)) return false;
++  return true;
++}
++
++function coupeSonContenu(style: CSSStyleDeclaration): boolean {
++  return style.overflowX !== "visible" || style.overflowY !== "visible";
++}
++
++function contenu(a: RectForme, b: RectForme): boolean {
++  // Une zone interactive ne disparait jamais dans une zone d'affichage seul.
++  if (b.interactif && !a.interactif) return false;
++  return (
++    a.x <= b.x + TOLERANCE_PX &&
++    a.y <= b.y + TOLERANCE_PX &&
++    a.x + a.largeur >= b.x + b.largeur - TOLERANCE_PX &&
++    a.y + a.hauteur >= b.y + b.hauteur - TOLERANCE_PX
++  );
++}
++
++/** Retire les zones entierement contenues dans une autre, puis plafonne le nombre de zones. */
++export function reduireRects(rects: RectForme[]): RectForme[] {
++  // Ordre stable (aire, puis position) : deux mesures identiques donnent la meme liste.
++  const parAire = [...rects].sort((a, b) => b.largeur * b.hauteur - a.largeur * a.hauteur || a.y - b.y || a.x - b.x);
++  const gardes: RectForme[] = [];
++  for (const r of parAire) {
++    if (!gardes.some((g) => contenu(g, r))) gardes.push(r);
++  }
++  if (gardes.length <= NB_MAX_RECTS_FORME) return gardes;
++  const gauche = Math.min(...gardes.map((r) => r.x));
++  const haut = Math.min(...gardes.map((r) => r.y));
++  const droite = Math.max(...gardes.map((r) => r.x + r.largeur));
++  const bas = Math.max(...gardes.map((r) => r.y + r.hauteur));
++  return [{ x: gauche, y: haut, largeur: droite - gauche, hauteur: bas - haut, interactif: gardes.some((r) => r.interactif) }];
++}
++
++export function memesRects(a: RectForme[] | null, b: RectForme[]): boolean {
++  if (!a || a.length !== b.length) return false;
++  return a.every((r, i) =>
++    Math.abs(r.x - b[i].x) <= TOLERANCE_PX &&
++    Math.abs(r.y - b[i].y) <= TOLERANCE_PX &&
++    Math.abs(r.largeur - b[i].largeur) <= TOLERANCE_PX &&
++    Math.abs(r.hauteur - b[i].hauteur) <= TOLERANCE_PX &&
++    Boolean(r.interactif) === Boolean(b[i].interactif)
++  );
++}
++
++/**
++ * Zones occupees par ce que la page affiche, en pixels de la page, marge comprise.
++ * Liste vide : rien n'est affiche.
++ */
++export function calculerRectsForme(doc: Document): RectForme[] {
++  const vue = doc.defaultView;
++  if (!vue || !doc.body) return [];
++  const brutes: RectForme[] = [];
++
++  // `fin` : un trait horizontal ou vertical (soulignement, trait du crayon) a une largeur ou une
++  // hauteur nulle une fois mesure, mais il est bien affiche : la marge lui donne sa surface.
++  const ajouter = (element: Element, fin = false) => {
++    const r = element.getBoundingClientRect();
++    if (![r.left, r.top, r.width, r.height].every(Number.isFinite)) return;
++    const mesurable = fin ? r.width > 0 || r.height > 0 : r.width > 0 && r.height > 0;
++    if (!mesurable) return;
++    brutes.push({
++      x: r.left - MARGE_FORME_PX,
++      y: r.top - MARGE_FORME_PX,
++      largeur: r.width + MARGE_FORME_PX * 2,
++      hauteur: r.height + MARGE_FORME_PX * 2,
++      interactif: element.closest(SELECTEUR_INTERACTIF) !== null,
++    });
++  };
++
++  const parcourir = (element: Element, dansFixe: boolean) => {
++    const style = vue.getComputedStyle(element);
++    if (!estAffiche(element, style)) return;
++    if (element.getAttribute(ATTRIBUT_FORME) === FORME_EXCLURE) return;
++    const fixe = style.position === "fixed";
++    if (fixe || dansFixe) {
++      ajouter(element);
++      // Un element qui coupe son contenu ne montre rien au dela de sa boite.
++      if (coupeSonContenu(style)) return;
++      for (const enfant of Array.from(element.children)) parcourir(enfant, true);
++      return;
++    }
++    for (const enfant of Array.from(element.children)) parcourir(enfant, false);
++  };
++
++  parcourir(doc.body, false);
++
++  // Ce qu'un conteneur exclu peint vraiment (marques, traits du crayon).
++  for (const element of Array.from(doc.querySelectorAll(`[${ATTRIBUT_FORME}="${FORME_INCLURE}"]`))) {
++    const style = vue.getComputedStyle(element);
++    if (estAffiche(element, style)) ajouter(element, true);
++  }
++
++  return reduireRects(brutes);
++}
++
++/**
++ * Suit en continu ce que la page affiche et envoie la forme au processus principal a chaque
++ * changement. Retourne la fonction qui arrete le suivi.
++ */
++export function demarrerSuiviForme(
++  doc: Document,
++  envoyer: (rects: RectForme[]) => void = definirFormeSuperposition
++): () => void {
++  const vue = doc.defaultView;
++  if (!vue) return () => {};
++  let image = 0;
++  let dernier: RectForme[] | null = null;
++  let arrete = false;
++
++  const mesurer = () => {
++    image = 0;
++    if (arrete) return;
++    const rects = calculerRectsForme(doc);
++    if (!memesRects(dernier, rects)) {
++      dernier = rects;
++      envoyer(rects);
++    }
++    // Des animations tournent : leurs positions changent sans que le DOM bouge.
++    if (typeof doc.getAnimations === "function" && doc.getAnimations().length > 0) planifier();
++  };
++  function planifier() {
++    if (image || arrete) return;
++    image = vue!.requestAnimationFrame(mesurer);
++  }
++
++  const observateur = new vue.MutationObserver(planifier);
++  observateur.observe(doc.documentElement, { childList: true, subtree: true, attributes: true });
++  const evenements = ["transitionrun", "transitionend", "animationstart", "animationend", "resize"];
++  evenements.forEach((nom) => vue.addEventListener(nom, planifier, true));
++  const filet = vue.setInterval(planifier, INTERVALLE_FILET_MS);
++  planifier();
++
++  return () => {
++    arrete = true;
++    observateur.disconnect();
++    evenements.forEach((nom) => vue.removeEventListener(nom, planifier, true));
++    vue.clearInterval(filet);
++    if (image) vue.cancelAnimationFrame(image);
++  };
++}
+diff --git a/lib/superpositionElectron.ts b/lib/superpositionElectron.ts
+index fe38bbf9..22969c69 100644
+--- a/lib/superpositionElectron.ts
++++ b/lib/superpositionElectron.ts
+@@ -108,6 +108,7 @@ interface PluginSuperpositionAgent {
+   definirModeCrayon(parametres: { actif: boolean }): Promise<void>;
+   definirSaisieTexte(parametres: { actif: boolean }): Promise<void>;
+   definirRaccourcisCrayon(touches: Record<string, string>): Promise<void>;
++  definirForme(parametres: { rects: Array<{ x: number; y: number; largeur: number; hauteur: number }> }): Promise<void>;
+   lireDemarrageAutomatique(): Promise<{ disponible: boolean; actif: boolean }>;
+   definirDemarrageAutomatique(parametres: { actif: boolean }): Promise<void>;
+   addListener(
+@@ -150,6 +151,15 @@ export function definirModeCrayonSuperposition(actif: boolean) {
+   });
+ }
+ 
++// Forme de la superposition (18/10/2026, demande de Bourama) : la fenetre n'occupe que les
++// zones que la page affiche (voir lib/formeSuperposition.ts), le reste de l'ecran n'a plus
++// aucune fenetre Classinus dessus. Les zones sont en pixels de la page de superposition.
++export function definirFormeSuperposition(rects: Array<{ x: number; y: number; largeur: number; hauteur: number }>) {
++  SuperpositionAgent.definirForme({ rects }).catch(() => {
++    // Hors Electron, ou superposition pas prete : la fenetre garde sa taille entiere.
++  });
++}
++
+ // Saisie au clavier dans la superposition (12/10/2026, demande de Bourama) : la superposition
+ // ne prend jamais le focus d'elle meme, pour ne pas figer la fenetre qui est derriere. Elle ne
+ // devient activable que pendant que l'etudiant ecrit dans une de ses zones de texte.
+diff --git a/package.json b/package.json
+index e207fee2..57a40c60 100644
+--- a/package.json
++++ b/package.json
+@@ -27,6 +27,7 @@
+     "test:phrase-crayon": "node tests/verifier-phrase-crayon.mjs",
+     "test:traits-crayon": "node tests/verifier-traits-crayon.mjs",
+     "test:lecteur-youtube": "node tests/verifier-lecteur-youtube.mjs",
++    "test:forme-superposition": "node tests/verifier-forme-superposition.mjs",
+     "postinstall": "node scripts/appliquer-correctif-lector.mjs"
+   },
+   "dependencies": {
+diff --git a/packages/capacitor-superposition-electron/README.md b/packages/capacitor-superposition-electron/README.md
+index fae3a36f..6491a134 100644
+--- a/packages/capacitor-superposition-electron/README.md
++++ b/packages/capacitor-superposition-electron/README.md
+@@ -76,3 +76,35 @@ Si `koffi` ne se charge pas, la raison est ecrite dans le journal (ligne `FOCUS`
+ et la superposition fonctionne comme avant. Perte de focus de la superposition :
+ elle redevient non activable seule. Hors Windows, rien ne change. Test :
+ `npm run test:focus-precedent`.
++
++## Forme de la fenetre (18/10/2026)
++
++La fenetre de superposition couvre toujours tous les ecrans, mais elle est decoupee
++(`BrowserWindow.setShape`, Windows et Linux) a la forme exacte de ce que la page affiche :
++curseur, bulle, boutons, journal, menus ouverts, marques, traits du crayon. En dehors de ces
++zones, Windows ne voit aucune fenetre Classinus : rien n'est peint et les clics traversent
++vers l'application dessous. Raison : une fenetre transparente plein ecran peut prendre le
++focus, figer la fenetre du dessous et cacher des choses.
++
++- Page : `lib/formeSuperposition.ts` mesure les elements `position: fixed` visibles (avec tout
++  ce qui en depasse), plus les elements marques `data-agent-forme="inclure"`, sans les
++  conteneurs marques `data-agent-forme="exclure"` (marques et couche du crayon, plein ecran
++  mais presque vides). Une marge de 40 px entoure chaque zone. Tout nouvel element visible de
++  la superposition doit etre `fixed` (ou marque `inclure`), sinon il serait coupe.
++- Processus principal : `definirForme` (plugin.mts) valide, convertit et borne les zones
++  (`electron/src/forme.mts`). Une liste vide remet la fenetre entiere dans `setShape` : une page
++  vide donne donc un point de 1 pixel, jamais une liste vide. Crayon sorti : fenetre entiere.
++- Si `setShape` echoue, la fenetre redevient entiere et l'ancien comportement continue.
++- Le passe-clic (`setIgnoreMouseEvents`, suivi de la souris) n'a pas change : la forme reduit la
++  surface occupee, elle ne remplace pas encore le passe-clic.
++
++Test : `npm run test:forme-superposition` (module pur, puis mesure de la page dans Chromium).
++
++### Fin du basculement de souris ignoree (18/10/2026, soir)
++
++Quand la forme est active (Windows et Linux), la fenetre ne passe plus jamais en "souris ignoree"
++(setIgnoreMouseEvents) : le systeme laisse deja passer tout ce qui est hors des zones. Le
++basculement, lie a WS_EX_LAYERED, figeait la fenetre du dessous apres un clic. Exception : un clic
++que l'agent fait lui meme (avecSourisTraversante). Une zone d'affichage seul (marque, trait) est
++retiree de la forme tant que le pointeur est dessus, pour que le clic la traverse. Sans setShape
++(autre systeme, erreur), l'ancien passe-clic reste en place.
+diff --git a/packages/capacitor-superposition-electron/electron/src/forme.mts b/packages/capacitor-superposition-electron/electron/src/forme.mts
+new file mode 100644
+index 00000000..930af603
+--- /dev/null
++++ b/packages/capacitor-superposition-electron/electron/src/forme.mts
+@@ -0,0 +1,150 @@
++// Cree le 18/10/2026, Bourama : la fenetre de superposition ne couvre plus tout l'ecran, elle
++// est decoupee (BrowserWindow.setShape) a la forme de ce que la page affiche. En dehors de
++// ces zones, rien n'est peint, aucun clic n'est recu et tout traverse vers l'application
++// dessous, sans passer par le passe-clic (setIgnoreMouseEvents).
++//
++// Module pur (aucune dependance Electron) : les zones recues de la page sont validees,
++// converties en coordonnees de fenetre et bornees ici ; l'appel systeme est injecte. Ca
++// permet de le tester sur n'importe quel systeme (npm run test:forme-superposition).
++//
++// Regles qui comptent :
++// - une liste VIDE passee a setShape remet la fenetre rectangulaire (toute la surface) :
++//   on ne l'envoie jamais pour dire "rien a afficher", on envoie un point de 1 pixel ;
++// - tant que la page n'a rien mesure, la fenetre garde sa taille d'origine (elle n'est pas
++//   encore montree, voir plugin.mts) ;
++// - crayon sorti, toute la fenetre doit capter la souris : forme entiere ;
++// - si setShape echoue ou n'existe pas (plateforme, version), la fenetre redevient entiere
++//   et on n'insiste plus : l'ancien comportement (fenetre pleine, passe-clic) continue.
++
++// `interactif` : la zone contient un element qui doit recevoir la souris (bouton, bulle, menu).
++// Une zone qui ne fait que s'afficher (marque, trait) n'est pas interactive : tant que le
++// pointeur est dessus, elle est retiree de la forme pour que le clic traverse (voir definirPointeur).
++export type RectPage = { x: number; y: number; largeur: number; hauteur: number; interactif?: boolean };
++export type RectFenetre = { x: number; y: number; width: number; height: number };
++
++// Plafond de zones (la page en envoie deja moins, voir lib/formeSuperposition.ts).
++export const NB_MAX_RECTS_FORME = 64;
++// Forme quand la page n'affiche rien : un pixel dans un coin, jamais une liste vide.
++export const FORME_VIDE: RectFenetre[] = [{ x: 0, y: 0, width: 1, height: 1 }];
++
++function nombreFini(valeur: unknown): valeur is number {
++  return typeof valeur === "number" && Number.isFinite(valeur);
++}
++
++/**
++ * Zones de la page (pixels de la page) vers zones de fenetre (pixels de fenetre, entiers),
++ * bornees a la fenetre. Les zones invalides ou hors fenetre sont ignorees. Trop de zones :
++ * un seul rectangle englobant.
++ */
++export function construireForme(rects: unknown, zoom: number, largeur: number, hauteur: number): RectFenetre[] {
++  if (!Array.isArray(rects)) return [];
++  if (!nombreFini(zoom) || zoom <= 0 || !nombreFini(largeur) || !nombreFini(hauteur) || largeur <= 0 || hauteur <= 0) return [];
++  const sortie: RectFenetre[] = [];
++  for (const brut of rects) {
++    if (typeof brut !== "object" || brut === null) continue;
++    const { x, y, largeur: l, hauteur: h } = brut as Record<string, unknown>;
++    if (!nombreFini(x) || !nombreFini(y) || !nombreFini(l) || !nombreFini(h) || l <= 0 || h <= 0) continue;
++    const gauche = Math.max(0, Math.floor(x * zoom));
++    const haut = Math.max(0, Math.floor(y * zoom));
++    const droite = Math.min(largeur, Math.ceil((x + l) * zoom));
++    const bas = Math.min(hauteur, Math.ceil((y + h) * zoom));
++    if (droite <= gauche || bas <= haut) continue;
++    sortie.push({ x: gauche, y: haut, width: droite - gauche, height: bas - haut });
++  }
++  if (sortie.length <= NB_MAX_RECTS_FORME) return sortie;
++  const g = Math.min(...sortie.map((r) => r.x));
++  const hh = Math.min(...sortie.map((r) => r.y));
++  const d = Math.max(...sortie.map((r) => r.x + r.width));
++  const b = Math.max(...sortie.map((r) => r.y + r.height));
++  return [{ x: g, y: hh, width: d - g, height: b - hh }];
++}
++
++export interface DependancesForme {
++  // setShape n'existe que sous Windows et Linux.
++  plateformeSupportee: boolean;
++  // Taille de la fenetre (pixels de fenetre) et zoom de sa page, ou null si elle n'existe plus.
++  fenetre: () => { largeur: number; hauteur: number; zoom: number } | null;
++  appliquer: (rects: RectFenetre[]) => void;
++  // Remet la fenetre rectangulaire (setShape([])).
++  reinitialiser: () => void;
++  surErreur?: (erreur: unknown) => void;
++}
++
++export function creerGestionnaireForme(deps: DependancesForme) {
++  let rectsPage: unknown = null;
++  let pleinEcran = false;
++  let derniereCle: string | null = null;
++  let indisponible = false;
++  let pointeur: { x: number; y: number } | null = null;
++
++  // Zones a utiliser : celles de la page, sans les zones d'affichage seul qui sont sous le pointeur
++  // (sauf si une zone interactive y est aussi : le clic doit alors arriver sur elle).
++  function rectsUtiles(): unknown {
++    if (!Array.isArray(rectsPage) || !pointeur) return rectsPage;
++    const p = pointeur;
++    const dedans = (r: unknown): boolean => {
++      if (typeof r !== "object" || r === null) return false;
++      const { x, y, largeur, hauteur } = r as Record<string, unknown>;
++      return nombreFini(x) && nombreFini(y) && nombreFini(largeur) && nombreFini(hauteur)
++        && p.x >= x && p.x <= x + largeur && p.y >= y && p.y <= y + hauteur;
++    };
++    const interactifDessous = rectsPage.some((r) => dedans(r) && (r as RectPage).interactif === true);
++    if (interactifDessous) return rectsPage;
++    return rectsPage.filter((r) => !(dedans(r) && (r as RectPage).interactif !== true));
++  }
++
++  function reappliquer(): void {
++    if (!deps.plateformeSupportee || indisponible) return;
++    const fenetre = deps.fenetre();
++    if (!fenetre) return;
++    let rects: RectFenetre[];
++    if (pleinEcran) {
++      rects = [{ x: 0, y: 0, width: Math.ceil(fenetre.largeur), height: Math.ceil(fenetre.hauteur) }];
++    } else if (rectsPage === null) {
++      return;
++    } else {
++      rects = construireForme(rectsUtiles(), fenetre.zoom, fenetre.largeur, fenetre.hauteur);
++      if (rects.length === 0) rects = FORME_VIDE;
++    }
++    const cle = JSON.stringify(rects);
++    if (cle === derniereCle) return;
++    derniereCle = cle;
++    try {
++      deps.appliquer(rects);
++    } catch (erreur) {
++      indisponible = true;
++      try { deps.reinitialiser(); } catch { /* fenetre fermee entre temps */ }
++      deps.surErreur?.(erreur);
++    }
++  }
++
++  return {
++    /** Zones affichees par la page (pixels de la page), envoyees par definirForme. */
++    definirRects(rects: unknown): void {
++      rectsPage = rects;
++      reappliquer();
++    },
++    /** Pointeur, en pixels de la page, ou null s'il est hors de la fenetre. */
++    definirPointeur(point: { x: number; y: number } | null): void {
++      if (point === null && pointeur === null) return;
++      if (point && pointeur && point.x === pointeur.x && point.y === pointeur.y) return;
++      pointeur = point;
++      reappliquer();
++    },
++    /** La forme decoupe la fenetre (donc le passe-clic par setIgnoreMouseEvents est inutile). */
++    estActif: () => deps.plateformeSupportee && !indisponible && rectsPage !== null,
++    /** Crayon sorti : toute la fenetre capte la souris. */
++    definirPleinEcran(actif: boolean): void {
++      if (pleinEcran === actif) return;
++      pleinEcran = actif;
++      reappliquer();
++    },
++    /** La fenetre vient d'etre recreee ou redimensionnee : la forme doit etre reposee. */
++    reposer(): void {
++      derniereCle = null;
++      reappliquer();
++    },
++    // Pour les tests.
++    estIndisponible: () => indisponible,
++  };
++}
+diff --git a/packages/capacitor-superposition-electron/electron/src/plugin.mts b/packages/capacitor-superposition-electron/electron/src/plugin.mts
+index fe598553..2caf27c8 100644
+--- a/packages/capacitor-superposition-electron/electron/src/plugin.mts
++++ b/packages/capacitor-superposition-electron/electron/src/plugin.mts
+@@ -46,6 +46,11 @@
+ // - definirRaccourcisCrayon : appele par la page de superposition avec les trois
+ //   touches du crayon. Elles ne sont prises (raccourcis systeme) que canal actif, et
+ //   relayees a la page par l'evenement "crayon" (voir raccourcisCrayon.mts).
++// - definirForme : appele par la page de superposition a chaque changement de ce qu'elle
++//   affiche (lib/formeSuperposition.ts). La fenetre garde sa taille mais est decoupee a cette
++//   forme (BrowserWindow.setShape, voir forme.mts) : en dehors, rien n'est peint et tout
++//   traverse vers l'application dessous. Crayon sorti, toute la fenetre est gardee. Le
++//   passe-clic ci dessus reste inchange, la forme ne fait que reduire la surface occupee.
+ //
+ // Sciemment un pont "bete" (unknown des deux cotes) : la forme exacte de
+ // l'etat/des interactions est definie et versionnee cote TypeScript
+@@ -56,6 +61,7 @@ import { app, BrowserWindow, globalShortcut, screen } from "electron";
+ import { randomUUID } from "node:crypto";
+ import { ElectronPlugin, defineElectronPlugin } from "@capawesome/capacitor-electron/plugin";
+ import { creerRaccourcisCrayon } from "./raccourcisCrayon.mjs";
++import { creerGestionnaireForme } from "./forme.mjs";
+ import { creerFocusPrecedent, creerSystemeWindows, poigneeDe } from "./focusPrecedent.mjs";
+ 
+ // Identification des deux fenetres par leur titre plutot que par un pont
+@@ -101,6 +107,29 @@ let passeClicApplique: boolean | null = null;
+ // Clovis (clicTraversant) reste prioritaire.
+ let crayonActif = false;
+ 
++// Forme de la fenetre (18/10/2026, demande de Bourama) : la fenetre garde sa taille mais est
++// decoupee (setShape) a la forme de ce que la page affiche. Hors de ces zones, rien n'est peint
++// et les clics traversent vers l'application dessous sans passer par le passe-clic. Crayon
++// sorti, toute la fenetre est gardee. Voir forme.mts, et lib/formeSuperposition.ts cote page.
++const formeSuperposition = creerGestionnaireForme({
++  plateformeSupportee: process.platform === "win32" || process.platform === "linux",
++  fenetre: () => {
++    const fenetre = trouverFenetreSuperposition();
++    if (!fenetre || fenetre.isDestroyed()) return null;
++    const [largeur, hauteur] = fenetre.getContentSize();
++    return { largeur, hauteur, zoom: fenetre.webContents.getZoomFactor() };
++  },
++  appliquer: (rects) => {
++    const fenetre = trouverFenetreSuperposition();
++    if (fenetre && !fenetre.isDestroyed()) fenetre.setShape(rects);
++  },
++  reinitialiser: () => {
++    const fenetre = trouverFenetreSuperposition();
++    if (fenetre && !fenetre.isDestroyed()) fenetre.setShape([]);
++  },
++  surErreur: (erreur) => console.warn("SuperpositionAgent : decoupe de la fenetre indisponible, la fenetre garde sa taille entiere :", erreur),
++});
++
+ // Raccourcis du crayon (voir raccourcisCrayon.mts) : pris seulement canal actif, relayes a la
+ // page de superposition par l'evenement "crayon". Les touches viennent de la page
+ // (lib/crayonEcran.ts), source unique.
+@@ -120,10 +149,14 @@ app.on("will-quit", () => raccourcisCrayon.definirActif(false));
+ // Applique le passe-clic voulu, seulement s'il change : chaque appel a
+ // setIgnoreMouseEvents coute un aller-retour vers le systeme, et en
+ // enchainer sans necessite etait la source du tremblement du pointeur.
+-function appliquerPasseClic(fenetre: BrowserWindow): void {
++function appliquerPasseClic(fenetre: BrowserWindow, forcer = false): void {
+   if (fenetre.isDestroyed()) return;
+-  const traversant = clicTraversant || !(captureDemandee || crayonActif);
+-  if (passeClicApplique === traversant) return;
++  // Fenetre decoupee (forme.mts) : le systeme laisse deja passer tout ce qui est hors des zones,
++  // la fenetre ne bascule plus en « souris ignoree » (c'est ce basculement, lie a WS_EX_LAYERED,
++  // qui figeait la fenetre du dessous apres un clic). Seule exception : un clic que l'agent fait
++  // lui meme a travers la superposition.
++  const traversant = formeSuperposition.estActif() ? clicTraversant : clicTraversant || !(captureDemandee || crayonActif);
++  if (!forcer && passeClicApplique === traversant) return;
+   passeClicApplique = traversant;
+   fenetre.setIgnoreMouseEvents(traversant);
+ }
+@@ -148,6 +181,10 @@ const INTERVALLE_SUIVI_SOURIS_MS = 33;
+ // plein geste, par exemple), la capture ne doit pas rester bloquee sur tout
+ // l'ecran.
+ const DUREE_MAX_MAINTIEN_CAPTURE_MS = 20000;
++// Delai maximum d'une question a la page de superposition (voir suivreSouris), et intervalle de
++// la reaffirmation de l'etat de passe-clic aupres de Windows (voir reaffirmerPasseClic).
++const DELAI_MAX_QUESTION_PAGE_MS = 1500;
++const INTERVALLE_REAFFIRMATION_PASSE_CLIC_MS = 1000;
+ const SELECTEUR_ELEMENT_SUPERPOSITION = '[data-agent-superposition="true"]';
+ let minuteurSuiviSouris: ReturnType<typeof setInterval> | null = null;
+ let dernierPointSouris: PointEcranLocal | null = null;
+@@ -171,11 +208,33 @@ async function suivreSouris(): Promise<void> {
+   const x = (point.x - origine.x) / zoom;
+   const y = (point.y - origine.y) / zoom;
+   if (!Number.isFinite(x) || !Number.isFinite(y)) return;
++  formeSuperposition.definirPointeur({ x, y });
++  if (formeSuperposition.estActif()) {
++    appliquerPasseClic(fenetre);
++    return;
++  }
+   verificationSourisEnCours = true;
+   try {
+-    const dessus = await fenetre.webContents.executeJavaScript(
+-      `Boolean(document.elementFromPoint(${x}, ${y})?.closest('${SELECTEUR_ELEMENT_SUPERPOSITION}'))`
+-    );
++    // Correctif (23/10/2026, demande de Bourama) : sans delai maximum, une page qui ne repond
++    // jamais (occupee, gelee un instant) laissait cette verification « en cours » pour toujours,
++    // donc la souris n'etait plus suivie et la superposition refusait les clics jusqu'au
++    // redemarrage. Au bout de DELAI_MAX_QUESTION_PAGE_MS la question est abandonnee (le catch
++    // ci-dessous la traite comme une page pas prete) et la suivante peut partir.
++    let minuteurDelai: ReturnType<typeof setTimeout> | null = null;
++    const delaiDepasse = new Promise<never>((_, refuser) => {
++      minuteurDelai = setTimeout(() => refuser(new Error("La page de superposition n'a pas repondu a temps.")), DELAI_MAX_QUESTION_PAGE_MS);
++    });
++    let dessus: unknown;
++    try {
++      dessus = await Promise.race([
++        fenetre.webContents.executeJavaScript(
++          `Boolean(document.elementFromPoint(${x}, ${y})?.closest('${SELECTEUR_ELEMENT_SUPERPOSITION}'))`
++        ),
++        delaiDepasse,
++      ]);
++    } finally {
++      if (minuteurDelai) clearTimeout(minuteurDelai);
++    }
+     if (maintienCapture || fenetre.isDestroyed()) return;
+     captureDemandee = dessus === true;
+     appliquerPasseClic(fenetre);
+@@ -186,12 +245,35 @@ async function suivreSouris(): Promise<void> {
+   }
+ }
+ 
++// Correctif (23/10/2026, demande de Bourama) : le passe-clic n'etait renvoye a Windows que si
++// l'etat voulu changeait. Si Windows modifiait lui-meme la fenetre (remise au premier plan,
++// fenetre cachee puis remontree, activable puis non activable), la memoire disait « capte » alors
++// que la fenetre laissait passer, et les clics traversaient les boutons jusqu'au redemarrage.
++// On renvoie donc l'etat voulu une fois par seconde, sans se fier a la memoire. Pas pendant un
++// appui en cours (maintienCapture). Pas non plus quand la fenetre est decoupee a la forme de ce
++// qu'elle affiche (forme.mts) : elle ne bascule volontairement plus en « souris ignoree », car ce
++// basculement figeait la fenetre du dessous.
++let derniereReaffirmationPasseClic = 0;
++
++function reaffirmerPasseClic(): void {
++  const maintenant = performance.now();
++  if (maintenant - derniereReaffirmationPasseClic < INTERVALLE_REAFFIRMATION_PASSE_CLIC_MS) return;
++  derniereReaffirmationPasseClic = maintenant;
++  if (maintienCapture || formeSuperposition.estActif()) return;
++  const fenetre = trouverFenetreSuperposition();
++  if (!fenetre || fenetre.isDestroyed() || !fenetre.isVisible()) return;
++  appliquerPasseClic(fenetre, true);
++}
++
+ function demarrerSuiviSouris(): void {
+   // La fenetre vient d'etre creee en passe-clic (electron/main.ts) : on ne
+   // se fie pas a un etat applique avant, on le reapplique au prochain besoin.
+   passeClicApplique = null;
+   if (minuteurSuiviSouris) return;
+-  minuteurSuiviSouris = setInterval(() => { void suivreSouris(); }, INTERVALLE_SUIVI_SOURIS_MS);
++  minuteurSuiviSouris = setInterval(() => {
++    void suivreSouris();
++    reaffirmerPasseClic();
++  }, INTERVALLE_SUIVI_SOURIS_MS);
+ }
+ 
+ function arreterSuiviSouris(): void {
+@@ -206,6 +288,7 @@ function arreterSuiviSouris(): void {
+   maintienCapture = false;
+   captureDemandee = false;
+   crayonActif = false;
++  formeSuperposition.definirPleinEcran(false);
+   dernierPointSouris = null;
+   const fenetre = trouverFenetreSuperposition();
+   if (fenetre) appliquerPasseClic(fenetre);
+@@ -699,10 +782,18 @@ class SuperpositionAgentImpl extends ElectronPlugin {
+ 
+   async definirModeCrayon(parametres: { actif: boolean }): Promise<void> {
+     crayonActif = parametres.actif === true;
++    // Crayon sorti : toute la fenetre doit capter la souris, pas seulement les zones affichees.
++    formeSuperposition.definirPleinEcran(crayonActif);
+     const superposition = trouverFenetreSuperposition();
+     if (superposition && !superposition.isDestroyed()) appliquerPasseClic(superposition);
+   }
+ 
++  // Appelee par la page de superposition a chaque changement de ce qu'elle affiche (voir
++  // lib/formeSuperposition.ts) : zones occupees, en pixels de la page.
++  async definirForme(parametres: { rects: unknown }): Promise<void> {
++    formeSuperposition.definirRects(parametres?.rects);
++  }
++
+   async maintenirCapture(parametres: { maintenir: boolean }): Promise<void> {
+     const superposition = trouverFenetreSuperposition();
+     if (!superposition || superposition.isDestroyed()) return;
+@@ -729,6 +820,6 @@ class SuperpositionAgentImpl extends ElectronPlugin {
+ }
+ 
+ export const SuperpositionAgent = defineElectronPlugin(
+-  { name: "SuperpositionAgent", methods: ["preparerDeplacement", "accuserPointage", "accuserInformation", "pousserEtat", "envoyerInteraction", "maintenirCapture", "definirSaisieTexte", "definirModeCrayon", "definirRaccourcisCrayon", "lireDemarrageAutomatique", "definirDemarrageAutomatique"] },
++  { name: "SuperpositionAgent", methods: ["preparerDeplacement", "accuserPointage", "accuserInformation", "pousserEtat", "envoyerInteraction", "maintenirCapture", "definirSaisieTexte", "definirModeCrayon", "definirForme", "definirRaccourcisCrayon", "lireDemarrageAutomatique", "definirDemarrageAutomatique"] },
+   SuperpositionAgentImpl
+ );
+diff --git a/tests/fausse-superposition-electron.mjs b/tests/fausse-superposition-electron.mjs
+new file mode 100644
+index 00000000..65e7e307
+--- /dev/null
++++ b/tests/fausse-superposition-electron.mjs
+@@ -0,0 +1,3 @@
++// Remplace lib/superpositionElectron.ts dans le test de la mesure de la page (verifier-forme-superposition.mjs) :
++// ce module charge Capacitor, inutile pour mesurer des rectangles.
++export function definirFormeSuperposition() {}
+diff --git a/tests/verifier-forme-superposition.mjs b/tests/verifier-forme-superposition.mjs
+new file mode 100644
+index 00000000..42a13c45
+--- /dev/null
++++ b/tests/verifier-forme-superposition.mjs
+@@ -0,0 +1,237 @@
++// Test de la forme de la fenetre de superposition PC (18/10/2026) : la fenetre est decoupee a
++// la forme de ce que la page affiche (BrowserWindow.setShape).
++// Partie 1 : module pur du processus principal (forme.mts), sans Electron.
++// Partie 2 : mesure de la page (lib/formeSuperposition.ts) dans un vrai Chromium, avec des
++// pages qui reproduisent les cas de la superposition (bouton fixe, menu qui depasse, bulle qui
++// defile, element masque, marques, traits). Partie 2 ignoree si Chromium n'est pas disponible.
++import assert from 'node:assert/strict';
++import { existsSync } from 'node:fs';
++import { mkdtemp, rm } from 'node:fs/promises';
++import { tmpdir } from 'node:os';
++import { join, resolve } from 'node:path';
++import { pathToFileURL } from 'node:url';
++import { build } from 'esbuild';
++
++const dossier = await mkdtemp(join(tmpdir(), 'classinus-forme-'));
++try {
++  // ---------- Partie 1 : forme.mts ----------
++  const sortieForme = join(dossier, 'forme.mjs');
++  await build({ entryPoints: [resolve(import.meta.dirname, '../packages/capacitor-superposition-electron/electron/src/forme.mts')], outfile: sortieForme, bundle: true, platform: 'node', format: 'esm', logLevel: 'silent' });
++  const { construireForme, creerGestionnaireForme, FORME_VIDE, NB_MAX_RECTS_FORME } = await import(pathToFileURL(sortieForme).href);
++
++  // 1. Conversion : zoom 1, bornes a la fenetre, arrondi vers l'exterieur.
++  assert.deepEqual(construireForme([{ x: 10.4, y: 20.6, largeur: 100.2, hauteur: 50 }], 1, 1920, 1080), [{ x: 10, y: 20, width: 101, height: 51 }]);
++  // 2. Zoom de la page : les pixels de la page sont multiplies.
++  assert.deepEqual(construireForme([{ x: 10, y: 10, largeur: 100, hauteur: 100 }], 1.5, 1920, 1080), [{ x: 15, y: 15, width: 150, height: 150 }]);
++  // 3. Zone qui deborde de la fenetre : bornee, zone entierement dehors : ecartee.
++  assert.deepEqual(construireForme([{ x: -50, y: -50, largeur: 100, hauteur: 100 }], 1, 1920, 1080), [{ x: 0, y: 0, width: 50, height: 50 }]);
++  assert.deepEqual(construireForme([{ x: 1900, y: 1000, largeur: 100, hauteur: 200 }], 1, 1920, 1080), [{ x: 1900, y: 1000, width: 20, height: 80 }]);
++  assert.deepEqual(construireForme([{ x: 3000, y: 0, largeur: 10, hauteur: 10 }, { x: -200, y: 0, largeur: 100, hauteur: 10 }], 1, 1920, 1080), []);
++  // 4. Zones invalides ignorees sans erreur ; entree qui n'est pas une liste : vide.
++  assert.deepEqual(construireForme([null, 3, {}, { x: 'a', y: 0, largeur: 1, hauteur: 1 }, { x: NaN, y: 0, largeur: 1, hauteur: 1 }, { x: 0, y: 0, largeur: 0, hauteur: 5 }, { x: 0, y: 0, largeur: -4, hauteur: 5 }], 1, 100, 100), []);
++  assert.deepEqual(construireForme('nimporte quoi', 1, 100, 100), []);
++  assert.deepEqual(construireForme(undefined, 1, 100, 100), []);
++  // 5. Parametres de fenetre invalides : rien de produit.
++  assert.deepEqual(construireForme([{ x: 0, y: 0, largeur: 10, hauteur: 10 }], 0, 100, 100), []);
++  assert.deepEqual(construireForme([{ x: 0, y: 0, largeur: 10, hauteur: 10 }], 1, 0, 100), []);
++  assert.deepEqual(construireForme([{ x: 0, y: 0, largeur: 10, hauteur: 10 }], 1, NaN, 100), []);
++  // 6. Trop de zones : un seul rectangle englobant.
++  const beaucoup = Array.from({ length: NB_MAX_RECTS_FORME + 5 }, (_, i) => ({ x: i * 10, y: i * 5, largeur: 5, hauteur: 5 }));
++  const englobant = construireForme(beaucoup, 1, 5000, 5000);
++  assert.equal(englobant.length, 1);
++  assert.equal(englobant[0].x, 0);
++  assert.equal(englobant[0].width, (NB_MAX_RECTS_FORME + 4) * 10 + 5);
++
++  // Fausse fenetre pour le gestionnaire.
++  function creer({ supportee = true, fenetre = { largeur: 1920, hauteur: 1080, zoom: 1 }, lever = false } = {}) {
++    const etat = { appels: [], resets: 0, erreurs: [], fenetre };
++    const g = creerGestionnaireForme({
++      plateformeSupportee: supportee,
++      fenetre: () => etat.fenetre,
++      appliquer: (rects) => { if (lever) throw new Error('setShape absent'); etat.appels.push(rects); },
++      reinitialiser: () => { etat.resets++; },
++      surErreur: (e) => etat.erreurs.push(e),
++    });
++    return { g, etat };
++  }
++  const bouton = [{ x: 0, y: 0, largeur: 50, hauteur: 50 }];
++
++  // 7. Rien mesure : la fenetre garde sa taille entiere (aucun appel).
++  let { g, etat } = creer();
++  g.reposer();
++  assert.equal(etat.appels.length, 0);
++  // 8. Premiere mesure : forme appliquee ; meme mesure : pas de second appel.
++  g.definirRects(bouton);
++  assert.deepEqual(etat.appels, [[{ x: 0, y: 0, width: 50, height: 50 }]]);
++  g.definirRects(bouton);
++  assert.equal(etat.appels.length, 1);
++  // 9. Mesure vide : jamais une liste vide (elle remettrait la fenetre entiere), un point de 1 pixel.
++  g.definirRects([]);
++  assert.deepEqual(etat.appels.at(-1), FORME_VIDE);
++  assert.ok(etat.appels.every((r) => r.length > 0));
++  // 10. Crayon sorti : fenetre entiere ; crayon range : retour a la derniere mesure.
++  g.definirRects(bouton);
++  g.definirPleinEcran(true);
++  assert.deepEqual(etat.appels.at(-1), [{ x: 0, y: 0, width: 1920, height: 1080 }]);
++  g.definirRects([{ x: 5, y: 5, largeur: 10, hauteur: 10 }]);
++  assert.deepEqual(etat.appels.at(-1), [{ x: 0, y: 0, width: 1920, height: 1080 }], 'une mesure pendant le crayon ne reduit pas la forme');
++  g.definirPleinEcran(false);
++  assert.deepEqual(etat.appels.at(-1), [{ x: 5, y: 5, width: 10, height: 10 }]);
++  // 11. Fenetre fermee : rien d'applique, pas d'erreur.
++  ({ g, etat } = creer({ fenetre: null }));
++  g.definirRects(bouton);
++  assert.equal(etat.appels.length, 0);
++  // 12. Plateforme sans setShape (macOS) : jamais d'appel.
++  ({ g, etat } = creer({ supportee: false }));
++  g.definirRects(bouton);
++  g.definirPleinEcran(true);
++  assert.equal(etat.appels.length, 0);
++  // 13. setShape echoue : la fenetre est remise entiere, une seule fois, et on n'insiste plus.
++  ({ g, etat } = creer({ lever: true }));
++  g.definirRects(bouton);
++  g.definirRects([{ x: 9, y: 9, largeur: 9, hauteur: 9 }]);
++  assert.equal(etat.resets, 1);
++  assert.equal(etat.erreurs.length, 1);
++  assert.equal(g.estIndisponible(), true);
++  // 13b. Zone d'affichage seul sous le pointeur : retiree (le clic traverse), sauf si une zone
++  // interactive est aussi dessous. estActif : faux avant la premiere mesure, vrai ensuite.
++  ({ g, etat } = creer());
++  assert.equal(g.estActif(), false);
++  g.definirRects([{ x: 0, y: 0, largeur: 50, hauteur: 50, interactif: true }, { x: 100, y: 100, largeur: 50, hauteur: 50, interactif: false }]);
++  assert.equal(g.estActif(), true);
++  assert.equal(etat.appels.at(-1).length, 2);
++  g.definirPointeur({ x: 120, y: 120 });
++  assert.deepEqual(etat.appels.at(-1), [{ x: 0, y: 0, width: 50, height: 50 }]);
++  g.definirPointeur({ x: 10, y: 10 });
++  assert.equal(etat.appels.at(-1).length, 2);
++  g.definirRects([{ x: 0, y: 0, largeur: 50, hauteur: 50, interactif: true }, { x: 0, y: 0, largeur: 90, hauteur: 90, interactif: false }]);
++  assert.equal(etat.appels.at(-1).length, 2, 'interactif dessous : rien n est retire');
++  ({ g, etat } = creer({ supportee: false }));
++  g.definirRects(bouton);
++  assert.equal(g.estActif(), false);
++  // 14. Fenetre redimensionnee ou recreee : reposer() reapplique la forme.
++  ({ g, etat } = creer());
++  g.definirRects(bouton);
++  etat.fenetre = { largeur: 1280, hauteur: 720, zoom: 2 };
++  g.reposer();
++  assert.deepEqual(etat.appels.at(-1), [{ x: 0, y: 0, width: 100, height: 100 }]);
++  console.log('Partie 1 (forme.mts) : ok');
++
++  // ---------- Partie 2 : mesure de la page dans Chromium ----------
++  const sortiePage = join(dossier, 'forme-page.js');
++  await build({
++    entryPoints: [resolve(import.meta.dirname, '../lib/formeSuperposition.ts')], outfile: sortiePage, bundle: true, platform: 'browser', format: 'iife', globalName: 'FormePage', logLevel: 'silent',
++    alias: { '@/lib/superpositionElectron': resolve(import.meta.dirname, 'fausse-superposition-electron.mjs') },
++  });
++
++  let chromium;
++  try { ({ chromium } = await import('playwright')); } catch { chromium = null; }
++  const candidats = [undefined, '/opt/pw-browsers/chromium'].filter((c) => c === undefined || existsSync(c));
++  let navigateur = null;
++  if (chromium) {
++    for (const executablePath of candidats) {
++      try { navigateur = await chromium.launch(executablePath ? { executablePath } : {}); break; } catch { /* essai suivant */ }
++    }
++  }
++  if (!navigateur) {
++    console.log('Partie 2 (mesure de la page) : ignoree, Chromium indisponible');
++  } else {
++    try {
++      const page = await navigateur.newPage({ viewport: { width: 1200, height: 800 } });
++      const html = `<!doctype html><html><head><style>
++        html,body{margin:0;background:transparent}
++        .fixe{position:fixed}
++        #groupe{left:20px;bottom:20px;width:60px;height:60px}
++        #menu{position:absolute;bottom:100%;left:0;width:200px;height:150px}
++        #menu.ferme{opacity:0}
++        #bulle{left:400px;top:100px;width:300px;height:200px;overflow-y:auto}
++        #bulle .long{height:5000px;width:280px}
++        #cache{left:900px;top:10px;width:50px;height:50px;visibility:hidden}
++        #nondisplay{left:900px;top:100px;width:50px;height:50px;display:none}
++        #couche{left:0;top:0;width:100%;height:100%}
++      </style></head><body>
++        <div id="groupe" class="fixe"><div id="menu" class="ferme"></div></div>
++        <div id="bulle" class="fixe"><div class="long"></div></div>
++        <div id="cache" class="fixe"></div><div id="nondisplay" class="fixe"></div>
++        <svg id="couche" class="fixe" data-agent-forme="exclure">
++          <g id="trait" data-agent-forme="inclure"><path d="M 600 500 L 700 500" stroke="red" stroke-width="4"/></g>
++          <g id="vide" data-agent-forme="inclure"></g>
++        </svg>
++      </body></html>`;
++      await page.setContent(html);
++      await page.addScriptTag({ path: sortiePage });
++      const mesurer = () => page.evaluate(() => window.FormePage.calculerRectsForme(document));
++      const M = 40; // MARGE_FORME_PX
++      const contient = (rects, x, y, l, h) => rects.some((r) => r.x <= x - M + 1 && r.y <= y - M + 1 && r.x + r.largeur >= x + l + M - 1 && r.y + r.hauteur >= y + h + M - 1);
++
++      let rects = await mesurer();
++      // 15. Bouton fixe en bas a gauche (20,720 60x60) : mesure avec sa marge.
++      assert.ok(contient(rects, 20, 720, 60, 60), 'le bouton fixe est dans la forme');
++      // 16. Menu ferme (opacite 0) : pas dans la forme.
++      const hautSansMenu = Math.min(...rects.filter((r) => r.x < 300).map((r) => r.y));
++      assert.ok(hautSansMenu >= 720 - M - 1, `menu ferme exclu (haut ${hautSansMenu})`);
++      // 17. Menu ouvert : ce qui depasse du bouton (absolute au dessus) est dans la forme.
++      await page.evaluate(() => document.getElementById('menu').classList.remove('ferme'));
++      rects = await mesurer();
++      assert.ok(contient(rects, 20, 570, 200, 150), 'le menu ouvert qui depasse du bouton est dans la forme');
++      // 18. Bulle qui defile : sa boite seulement, pas les 5000 px de son contenu.
++      assert.ok(contient(rects, 400, 100, 300, 200), 'la bulle est dans la forme');
++      assert.ok(!rects.some((r) => r.x + r.largeur > 700 + M - 1 && r.x < 700 && r.y + r.hauteur > 1500), 'le contenu qui defile ne grandit pas la forme');
++      assert.ok(Math.max(...rects.map((r) => r.y + r.hauteur)) < 900, 'aucune zone ne depasse la page');
++      // 19. Elements masques (visibility hidden, display none) : absents.
++      assert.ok(!rects.some((r) => r.x > 850 && r.x < 1000), 'elements masques exclus');
++      // 20. Couche plein ecran exclue, trait inclus (trait horizontal : hauteur nulle, quand meme mesure), conteneur vide ignore.
++      assert.ok(!rects.some((r) => r.largeur >= 1200 && r.hauteur >= 800), 'la couche plein ecran est exclue');
++      assert.ok(rects.some((r) => r.x <= 600 - M + 1 && r.x + r.largeur >= 700 + M - 1 && r.y <= 500 - M + 1 && r.y + r.hauteur >= 500 + M - 1), 'le trait est dans la forme');
++      assert.ok(!rects.some((r) => r.x <= 0 && r.y <= 0 && r.largeur < 200 && r.hauteur < 200), 'le conteneur vide du crayon n ajoute rien');
++      // 21. Plus de zone contenue dans une autre.
++      for (const a of rects) for (const b of rects) if (a !== b) assert.ok(!(a.x <= b.x && a.y <= b.y && a.x + a.largeur >= b.x + b.largeur && a.y + a.hauteur >= b.y + b.hauteur), 'pas de zone contenue dans une autre');
++      // 22. Element en transition d'apparition (opacite 0 mais animation en cours) : compte deja.
++      await page.evaluate(() => {
++        const e = document.createElement('div');
++        e.id = 'apparait'; e.className = 'fixe'; e.style.cssText = 'left:900px;top:300px;width:80px;height:80px;opacity:0;transition:opacity 5s';
++        document.body.appendChild(e);
++        void e.offsetWidth; e.style.opacity = '1';
++      });
++      rects = await mesurer();
++      assert.ok(contient(rects, 900, 300, 80, 80), 'un element qui apparait est deja dans la forme');
++      // 23. Page vide : liste vide.
++      await page.setContent('<!doctype html><html><body></body></html>');
++      await page.addScriptTag({ path: sortiePage });
++      assert.deepEqual(await mesurer(), []);
++      // 24. reduireRects : contenu retire, plafond respecte.
++      const reduit = await page.evaluate(() => {
++        const { reduireRects, NB_MAX_RECTS_FORME } = window.FormePage;
++        const a = reduireRects([{ x: 0, y: 0, largeur: 100, hauteur: 100 }, { x: 10, y: 10, largeur: 20, hauteur: 20 }, { x: 200, y: 0, largeur: 10, hauteur: 10 }]);
++        const b = reduireRects(Array.from({ length: NB_MAX_RECTS_FORME + 3 }, (_, i) => ({ x: i * 100, y: 0, largeur: 10, hauteur: 10 })));
++        return { a, b, max: NB_MAX_RECTS_FORME };
++      });
++      assert.equal(reduit.a.length, 2);
++      assert.equal(reduit.b.length, 1);
++      // 25. Suivi : un seul envoi tant que rien ne bouge, un nouvel envoi quand un element bouge.
++      await page.setContent('<!doctype html><html><body><div id="b" style="position:fixed;left:10px;top:10px;width:30px;height:30px"></div></body></html>');
++      await page.addScriptTag({ path: sortiePage });
++      const envois = await page.evaluate(async () => {
++        const recus = [];
++        window.FormePage.demarrerSuiviForme(document, (r) => recus.push(r));
++        const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms));
++        await attendre(200);
++        const avant = recus.length;
++        await attendre(600);
++        const stable = recus.length;
++        document.getElementById('b').style.left = '300px';
++        await attendre(200);
++        return { avant, stable, apres: recus.length };
++      });
++      assert.equal(envois.avant, 1, 'premiere mesure envoyee');
++      assert.equal(envois.stable, 1, 'rien ne bouge, rien n est renvoye');
++      assert.equal(envois.apres, 2, 'un element bouge, nouvelle forme envoyee');
++      console.log('Partie 2 (mesure de la page) : ok');
++    } finally {
++      await navigateur.close();
++    }
++  }
++  console.log('Forme de la superposition : tout est bon.');
++} finally {
++  await rm(dossier, { recursive: true, force: true });
++}
