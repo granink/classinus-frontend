@@ -48,6 +48,8 @@ import { FichierCode, estFichierCodeAffichable } from "./FichierCode";
 import { LecteurMedia, typeMedia } from "./LecteurMedia";
 import { NoteTexteChip, estNoteTexteBibliotheque } from "./NoteTexteChip";
 import { LinkPreview, idYoutube } from "./LinkPreview";
+import { LienSitePublie } from "./LienSitePublie";
+import { idPartageDepuisLien } from "@/lib/partagesVisuels";
 import { ouvrirPosition } from "./visionneurPositionEvenement";
 import { texteBrut } from "./texteBrut";
 import { Skeleton } from "../Skeleton";
@@ -247,6 +249,8 @@ function LienMarkdown({
   if (extensionFichier(href, texteBrut(children))) {
     return <FichierChip href={href} nom={texteBrut(children) || href} />;
   }
+  const idSitePublie = idPartageDepuisLien(href);
+  if (idSitePublie) return <LienSitePublie partageId={idSitePublie} texte={texteBrut(children)} />;
   if (/^https?:\/\//i.test(href)) {
     const texteDuLien = texteBrut(children);
     return (

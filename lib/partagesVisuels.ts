@@ -39,3 +39,33 @@ export async function lirePartageVisuel(id: string): Promise<PartagePublic> {
 export async function arreterPartageVisuel(id: string): Promise<void> {
   await appelerApi(`/api/partages-visuels/${encodeURIComponent(id)}`, { method: "DELETE" });
 }
+
+// 04/12/2026, demande de Bourama : un site publié par Classinus (action publier_page du workspace) s'ouvre dans
+// le volet à côté du chat, comme le lecteur. Cette fonction reconnaît son lien : adresse de l'appli ou du site
+// public, chemin /partage/<identifiant>. Tout autre lien reste un lien ordinaire.
+const MOTIF_CHEMIN_PARTAGE = /^\/partage\/([A-Za-z0-9_-]{16,40})\/?$/;
+
+function origineDe(adresse: string): string | null {
+  try {
+    return new URL(adresse).origin;
+  } catch {
+    return null;
+  }
+}
+
+export function idPartageDepuisLien(href: string): string | null {
+  try {
+    const base = typeof window === "undefined" ? URL_SITE : window.location.href;
+    const url = new URL(href, base);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    const origines = new Set<string>();
+    const site = origineDe(URL_SITE);
+    if (site) origines.add(site);
+    if (typeof window !== "undefined") origines.add(window.location.origin);
+    if (!origines.has(url.origin)) return null;
+    const trouve = MOTIF_CHEMIN_PARTAGE.exec(url.pathname);
+    return trouve ? trouve[1] : null;
+  } catch {
+    return null;
+  }
+}

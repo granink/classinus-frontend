@@ -13,11 +13,13 @@ import {
   Eye,
   File as IconeFichier,
   Film,
+  Globe,
   Image as IconeImage,
   Loader2,
   Maximize2,
   Minimize2,
   Music,
+  Share2,
   X,
 } from "lucide-react";
 import {
@@ -41,6 +43,11 @@ import { TelechargerCopierModal } from "@/components/TelechargerCopierModal";
 import { MenuActionsCarte } from "@/components/MenuActionsCarte";
 import { estFichierMarkdown } from "@/components/VisionneuseBibliotheque";
 import { BoutonCopierLien } from "./BoutonCopierLien";
+import { ContenuSiteLecteur } from "./ContenuSiteLecteur";
+import { useActionsSiteLecteur } from "./useActionsSiteLecteur";
+import { partagerOuCopierLien } from "@/components/ButtonPartager";
+import { useLocale } from "@/lib/i18n/useLocale";
+import { textesLecteurSite } from "@/lib/textesLecteurSite";
 import { LecteurMedia } from "./LecteurMedia";
 import { ContenuImagesLecteur } from "./ContenuImagesLecteur";
 
@@ -115,12 +122,14 @@ function titreDe(c: ContenuLecteur): string {
 function sousTitreDe(c: ContenuLecteur): string {
   if (c.genre === "images") return c.liste.length > 1 ? `Image ${c.index + 1} sur ${c.liste.length}` : "Image";
   if (c.genre === "media") return c.media === "video" ? "Vidéo" : "Audio";
+  if (c.genre === "site") return textesLecteurSite().sousTitre;
   return c.sousTitre ?? "";
 }
 
 function IconeDe({ contenu }: { contenu: ContenuLecteur }) {
   if (contenu.genre === "images") return <IconeImage size={18} />;
   if (contenu.genre === "media") return contenu.media === "video" ? <Film size={18} /> : <Music size={18} />;
+  if (contenu.genre === "site") return <Globe size={18} />;
   const Icone = contenu.icone ?? IconeFichier;
   return <Icone size={18} />;
 }
@@ -170,6 +179,9 @@ export function VoletLecteur({
   const [texteMarkdown, setTexteMarkdown] = useState<string | null>(null);
   const [copie, setCopie] = useState(false);
   const [modalTelechargementOuverte, setModalTelechargementOuverte] = useState(false);
+  // Site publié : change à chaque clic sur Actualiser, le site est relu et rechargé (ContenuSiteLecteur.tsx).
+  const [actualisationSite, setActualisationSite] = useState(0);
+  const textesSite = textesLecteurSite(useLocale());
   const racineRef = useRef<HTMLElement | null>(null);
   const largeurRef = useRef(largeur);
   largeurRef.current = largeur;
@@ -355,6 +367,11 @@ export function VoletLecteur({
   // lieu de quitter la page (même pile que PanneauFlottant.tsx).
   useFermetureAuRetour(surcouche && !!contenu, fermer);
 
+  // Menu "..." et message d'un site publié (actualiser, ouvrir dans le navigateur, arrêter le partage).
+  const { actions: actionsSite, message: messageSite } = useActionsSiteLecteur(rendu, () =>
+    setActualisationSite((n) => n + 1),
+  );
+
   useEffect(() => {
     if (!(surcouche || etirement) || !rendu) return;
     function surTouche(e: KeyboardEvent) {
@@ -375,6 +392,7 @@ export function VoletLecteur({
       return image ? { url: image.src, nom: image.alt || "image", surCopie: image.surCopie } : null;
     }
     if (rendu.genre === "media") return { url: rendu.url, nom: rendu.titre, surCopie: undefined };
+    if (rendu.genre === "site") return null;
     if (!rendu.telechargeable) return null;
     const surCopie =
       rendu.surCopie ??
@@ -442,6 +460,7 @@ export function VoletLecteur({
 
   const titre = titreDe(rendu);
   const sousTitre = sousTitreDe(rendu);
+  const actionsEntete = rendu.genre === "site" ? actionsSite : rendu.actions;
   const avecCopierLien =
     rendu.genre === "fichier" && !rendu.telechargeable && rendu.typeMime !== "text/uri-list" && !!(rendu.typeMime || rendu.positionType);
 
@@ -512,6 +531,21 @@ export function VoletLecteur({
           </button>
         )}
         {avecCopierLien && <BoutonCopierLien href={rendu.url} variante="texte" />}
+        {/* Site publié : Copier le lien et Partager toujours sous le doigt, y compris sur téléphone. */}
+        {rendu.genre === "site" && (
+          <>
+            <BoutonCopierLien href={rendu.url} variante="texte" />
+            <button
+              type="button"
+              onClick={() => void partagerOuCopierLien(rendu.url, rendu.titre)}
+              aria-label={textesSite.partager}
+              title={textesSite.partager}
+              className={classeBouton}
+            >
+              <Share2 size={16} />
+            </button>
+          </>
+        )}
         {cibleTelechargement && (
           <button
             type="button"
@@ -527,9 +561,7 @@ export function VoletLecteur({
             <IconeTelechargement href={cibleTelechargement.url} size={16} />
           </button>
         )}
-        {rendu.actions && rendu.actions.length > 0 && (
-          <MenuActionsCarte ariaLabel="Actions" actions={rendu.actions} />
-        )}
+        {actionsEntete && actionsEntete.length > 0 && <MenuActionsCarte ariaLabel="Actions" actions={actionsEntete} />}
         {deuxColonnes && peutEtirer && (
           <button
             type="button"
@@ -567,6 +599,14 @@ export function VoletLecteur({
     // data-lecteur-lateral : les aperçus à hauteur fixe dans le fil (Word, Excel,
     // PowerPoint : 75vh) prennent ici toute la hauteur du volet.
     <div data-lecteur-lateral="" className="relative min-h-0 flex-1">
+      {rendu.genre === "site" && messageSite && (
+        <p
+          role="status"
+          className="absolute inset-x-3 top-2 z-10 animate-dj-fade-in rounded-lg border border-dj-bordure bg-dj-surface-haute px-3 py-2 text-center text-xs text-dj-texte"
+        >
+          {messageSite}
+        </p>
+      )}
       <div
         key={rendu.id}
         className="absolute inset-0 animate-dj-fade-in overflow-y-auto overflow-x-hidden font-lecture text-[16px] leading-relaxed"
@@ -579,6 +619,8 @@ export function VoletLecteur({
           />
         ) : rendu.genre === "images" ? (
           <ContenuImagesLecteur liste={rendu.liste} index={rendu.index} surChoisir={allerALImage} />
+        ) : rendu.genre === "site" ? (
+          <ContenuSiteLecteur partageId={rendu.partageId} actualisation={actualisationSite} />
         ) : (
           <div key={rendu.id} className="flex h-full items-center justify-center p-4">
             <div className="w-full max-w-xl">

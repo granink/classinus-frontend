@@ -61,3 +61,18 @@ Là où le lecteur n'est pas disponible (téléphone, page de moins de 480 px de
 ## Couches
 
 Le calque du volet utilise `z-[160]`, sous la couche de l'agent (`lib/couchesAgent.ts`). Sur une page de l'app, le lecteur est un calque `z-[45]` posé sur la colonne de la page : au dessus des boutons fixés de la page (`z-40`), sous les fenêtres (`z-50` et plus). Le rail de la barre latérale (`AppSidebar.tsx`) est en `z-[46]` : déplié, il passe au dessus du lecteur, avec ses menus (profil, réglages). La colonne du chat collé (`CadreChatLateral.tsx`) est en `z-[47]` et ne coupe plus ce qui dépasse une fois en place : ses boutons, panneaux de réglages et menus passent au dessus du lecteur et de la page.
+
+## Site publié par Classinus dans le volet
+
+Quand Classinus publie une page avec l'action `publier_page` de son workspace, le lien est de la forme `/partage/<id>`. Ce lien s'ouvre dans le même volet que les fichiers (colonne à droite du chat sur ordinateur, plein écran sur téléphone), et non dans un nouvel onglet :
+
+- `lib/partagesVisuels.ts` (`idPartageDepuisLien`) reconnaît un tel lien (adresse de l'appli ou du site public, chemin `/partage/<id>`). Tout autre lien reste un lien ordinaire.
+- `components/chat/LienSitePublie.tsx` affiche le lien dans la réponse et l'ouvre par `ouvrirDansLecteur`. Il porte `data-lien-libre` pour que `GardienLiensSortants` ne le prenne pas pour un lien qui sort de l'appli. Là où le volet n'existe pas, il s'ouvre dans un nouvel onglet. L'ouverture automatique en fin de réponse (`premierContenuReponse.ts`) l'ouvre aussi tout seul.
+- Le contenu est un nouveau genre `site` du lecteur (`lib/lecteurLateral.ts`, constructeur `components/chat/contenuLecteurSite.ts`). `ContenuSiteLecteur.tsx` lit le lien et l'affiche dans les mêmes composants que la page publique (`WidgetSandbox`, `DessinSvg`, `AnimationLecteur`, avec `partageable` à faux), donc dans l'iframe isolée.
+- En-tête : « Copier le lien » et « Partager » (partage natif, sinon copie) toujours visibles, y compris sur téléphone. Le menu « ... » (`useActionsSiteLecteur.tsx`) contient « Actualiser », « Ouvrir dans le navigateur » et « Arrêter le partage ». L'étirement vers la gauche et le plein écran sont ceux des autres contenus.
+- « Arrêter le partage » appelle `DELETE /api/partages-visuels/<id>`. Le serveur répond 404 à quelqu'un qui n'est pas le propriétaire : le volet l'explique par un message, sans rien fermer.
+- Textes en français et en anglais dans `lib/textesLecteurSite.ts`.
+
+## Les pages web ne s'ouvrent plus dans le lecteur
+
+Une source web (puce de source, citation) s'ouvrait dans le volet, surtout sur téléphone où il est en plein écran. `estPageWeb` (`lib/liensSortants.ts`) reconnaît une page de site : adresse http(s) d'une autre origine, sans type MIME, sans repère de page ou de minute, sans extension de fichier. `VisionneurPositionGlobal` l'envoie alors dans la fenêtre d'aperçu des sites, comme tout lien cliqué. Les fichiers de bibliothèque, qui portent toujours leur type MIME, restent dans le lecteur.

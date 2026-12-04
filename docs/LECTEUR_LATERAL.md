@@ -61,3 +61,18 @@ Where the reader is not available (phone, page narrower than 480 px, the floatin
 ## Layers
 
 The pane layer uses `z-[160]`, below the agent overlay layer (`lib/couchesAgent.ts`). On an app page, the reader is a `z-[45]` layer laid over the page column: above the page's fixed buttons (`z-40`), below the windows (`z-50` and above). The sidebar rail (`AppSidebar.tsx`) is `z-[46]`: when unfolded it passes over the reader, along with its menus (profile, settings). The docked chat column (`CadreChatLateral.tsx`) is `z-[47]` and no longer clips what overflows once in place: its buttons, settings panels and menus pass over the reader and the page.
+
+## Site published by Classinus in the pane
+
+When Classinus publishes a page with the `publier_page` action of its workspace, the link looks like `/partage/<id>`. That link opens in the same pane as files (column to the right of the chat on desktop, full screen on phones), not in a new tab:
+
+- `lib/partagesVisuels.ts` (`idPartageDepuisLien`) recognises such a link (app or public site address, path `/partage/<id>`). Any other link stays an ordinary link.
+- `components/chat/LienSitePublie.tsx` shows the link in the answer and opens it with `ouvrirDansLecteur`. It carries `data-lien-libre` so `GardienLiensSortants` does not mistake it for a link leaving the app. Where the pane does not exist, it opens in a new tab. The automatic opening at the end of a reply (`premierContenuReponse.ts`) opens it on its own too.
+- The content is a new `site` kind of the reader (`lib/lecteurLateral.ts`, builder `components/chat/contenuLecteurSite.ts`). `ContenuSiteLecteur.tsx` reads the link and shows it in the same components as the public page (`WidgetSandbox`, `DessinSvg`, `AnimationLecteur`, with `partageable` set to false), so inside the isolated iframe.
+- Header: "Copy link" and "Share" (native share, otherwise copy) are always visible, on phones too. The "..." menu (`useActionsSiteLecteur.tsx`) holds "Refresh", "Open in browser" and "Stop sharing". Stretching to the left and full screen work as for other contents.
+- "Stop sharing" calls `DELETE /api/partages-visuels/<id>`. The server answers 404 to anyone who is not the owner: the pane explains it with a message and closes nothing.
+- Texts in French and English in `lib/textesLecteurSite.ts`.
+
+## Web pages no longer open in the reader
+
+A web source (source chip, citation) used to open in the pane, especially on phones where it is full screen. `estPageWeb` (`lib/liensSortants.ts`) recognises a website page: an http(s) address of another origin, with no MIME type, no page or minute marker and no file extension. `VisionneurPositionGlobal` then sends it to the site preview window, like any clicked link. Library files, which always carry their MIME type, stay in the reader.

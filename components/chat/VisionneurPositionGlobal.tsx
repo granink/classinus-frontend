@@ -30,6 +30,7 @@ import { ContenuFichierApercu, typeApercu } from "./ContenuFichierApercu";
 import { DetailOuverturePosition, EVENEMENT_OUVRIR_POSITION } from "./visionneurPositionEvenement";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { ouvrirDansLecteur } from "@/lib/lecteurLateral";
+import { estPageWeb } from "@/lib/liensSortants";
 
 export function VisionneurPositionGlobal() {
   const [detail, setDetail] = useState<DetailOuverturePosition | null>(null);
@@ -51,7 +52,7 @@ export function VisionneurPositionGlobal() {
       // Page du chat : le volet à côté de la conversation affiche le fichier.
       const identifiant = `${demande.url}#${demande.positionType ?? ""}${demande.positionValeur ?? ""}`;
       // Un lien cliqué garde la fenêtre d'aperçu d'avant le 27/11 : jamais dans le lecteur.
-      if (!demande.horsLecteur && ouvrirDansLecteur({ genre: "fichier", id: identifiant, ...demande })) return;
+      if (!demande.horsLecteur && !estPageWeb(demande) && ouvrirDansLecteur({ genre: "fichier", id: identifiant, ...demande })) return;
       setPleinEcran(false);
       setDetail(demande);
     }

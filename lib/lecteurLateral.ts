@@ -89,6 +89,17 @@ type ContenuLecteurBase =
       titre: string;
       url: string;
       media: "audio" | "video";
+    }
+  | {
+      // 04/12/2026, demande de Bourama : un site publié par Classinus s'ouvre dans le volet, avec ses
+      // boutons (copier le lien, partager, ouvrir dans le navigateur, actualiser, arrêter le partage).
+      genre: "site";
+      id: string;
+      titre: string;
+      /** Adresse publique du site (celle que l'on copie, partage et ouvre dans le navigateur). */
+      url: string;
+      /** Identifiant du lien, pour lire le site et pour arrêter son partage. */
+      partageId: string;
     };
 
 export type ContenuLecteur = ContenuLecteurBase & OptionsLecteur;
