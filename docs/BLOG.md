@@ -2,7 +2,7 @@
 
 [English version] · [Français](BLOG.fr.md)
 
-The public blog of Classinus. Articles are written in Supabase for now (no writing interface yet), and the website only displays them. Everything is rendered by the server so Google and AI crawlers read each article without running any JavaScript.
+The public blog of Classinus. An article has nothing to do with the code: the text lives in Supabase, cover images live in R2, and everything is written from the `/admin/blog` page (administrators only). The website only displays the articles. Everything is rendered by the server so Google and AI crawlers read each article without running any JavaScript.
 
 ## Addresses
 
@@ -24,17 +24,28 @@ Supabase table `public.articles_blog` (production and staging projects). One art
 | `resume_fr`, `resume_en` | Short summary: shown on cards, in the page header, and as the description in Google and in shared links. |
 | `contenu_fr`, `contenu_en` | Full text in Markdown (titles, lists, links, images, tables, quotes, code). |
 | `image_couverture_url` | Cover image address (optional). |
-| `image_couverture_sombre_url` | Cover image for the dark theme (optional). The two images are shown according to the theme (theme button or system preference); without a dark version, the light image is used everywhere. Files live in `public/blog/` (for example `/blog/classinus-clair.webp` and `/blog/classinus-sombre.webp`), 16/9, in the theme colors (gold on light, gold on dark). |
+| `image_couverture_sombre_url` | Cover image for the dark theme (optional). The two images are shown according to the theme (theme button or system preference); without a dark version, the light image is used everywhere. Images are uploaded from the writing page: they go to R2 (`blog/` folder of the `images-publiques` bucket) and the article keeps their full address. 16/9, in the theme colors (gold on light, gold on dark). The first two articles keep addresses like `/blog/classinus-clair.webp` (files in `public/blog/`): they stay valid, but a new article must never add a file there. |
 | `image_couverture_alt_fr`, `image_couverture_alt_en` | Alternative text of the cover image (optional, the title is used if empty). |
 | `parent_id` | Pillar this article belongs to (empty for a pillar or a standalone article). One level only. See "Pillars and sub-articles". |
 | `ordre` | Position among the sub-articles of one pillar, ascending (default 0). Ties are sorted from oldest to newest. Has no effect on a pillar or a standalone article. |
 | `cree_le`, `modifie_le` | Set automatically. `modifie_le` is updated by a trigger on every change. |
 
-Security: row level security lets visitors (anonymous key) read only published articles whose date has passed. Nobody can write with the public key. Articles are written with the Supabase SQL editor or the service role.
+Security: row level security lets visitors (anonymous key) read only published articles whose date has passed. Nobody can write with the public key. Articles are written through the backend admin routes (`/api/admin/blog`, reserved for accounts with `profiles.role = 'admin'`), which use the service role.
 
 Every visible text exists in French and in English, as required by the project rules. The page shows the language chosen in Settings, and the HTML sent by the server is in French.
 
-## Publishing an article
+## Writing and publishing an article (no code)
+
+Open `/admin/blog` with an administrator account.
+
+1. **New article**: choose the address (slug, fixed once and for all), the status, the series (pillar) and the order for a sub-article, and the publication date (empty = today's date at publication).
+2. Upload the light cover and the dark cover (PNG, JPEG or WebP, 8 MB at most). The backend rewrites them as WebP, at most 2400 px wide, and stores them in R2.
+3. Write the title, summary, Markdown text and image alternative text, in French then in English (the **Preview** tab shows the rendering). All six texts are required in both languages.
+4. **Save**. Set the status to `publie` to publish; `brouillon` unpublishes.
+
+The code is never touched for an article: no branch, no merge into `main`, no deployment.
+
+For reference, the SQL equivalent (not needed normally):
 
 ```sql
 insert into public.articles_blog
@@ -95,6 +106,8 @@ where slug = 'marketing-digital-seo';
 - `lib/serveurBlog.ts` (reading from Supabase, never throws: list, one article, sub-articles of a pillar, pillar of a sub-article, sub-article counts), `lib/routesBlog.ts` (addresses), `lib/i18n/textesBlog.ts` (English interface texts).
 - Skeletons in `components/blog/SkeletonBlog.tsx` must always mirror the real layouts.
 
-## Next step
+## Writing by the administrator (code)
 
-A writing interface (editor, preview, cover image upload) to replace the SQL editor. The table already has what it needs.
+- Backend: `api/articles_blog_admin.py` (`/api/admin/blog` routes: list, read, create, update, cover upload), `core/articles_blog.py` (validation, writing to the table, image rewritten as WebP then stored in R2), `test_articles_blog.py`.
+- Frontend: `app/(app)/admin/blog/page.tsx`, `components/blog/EspaceAdminBlog.tsx` (list) and `components/blog/EditeurArticleBlog.tsx` (form), calls in `lib/api.ts`, English texts in `lib/i18n/textesEditeurBlog.ts`.
+- An article's address cannot be changed through the API. An article is never deleted from the page.

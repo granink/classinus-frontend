@@ -2,7 +2,7 @@
 
 [English version](BLOG.md) · **Version française**
 
-Le blog public de Classinus. Pour l'instant, les articles s'écrivent dans Supabase (pas encore d'interface d'écriture) et le site ne fait que les afficher. Tout est rendu par le serveur pour que Google et les IA lisent chaque article sans exécuter de JavaScript.
+Le blog public de Classinus. Un article n'a rien à voir avec le code : le texte vit dans Supabase, les images de couverture dans R2, et tout s'écrit depuis la page `/admin/blog` (réservée aux administrateurs). Le site ne fait qu'afficher les articles. Tout est rendu par le serveur pour que Google et les IA lisent chaque article sans exécuter de JavaScript.
 
 ## Adresses
 
@@ -24,17 +24,28 @@ Table Supabase `public.articles_blog` (projets production et staging). Un articl
 | `resume_fr`, `resume_en` | Résumé court : affiché sur les cartes, en haut de la page, et repris comme description dans Google et dans les liens partagés. |
 | `contenu_fr`, `contenu_en` | Texte complet en Markdown (titres, listes, liens, images, tableaux, citations, code). |
 | `image_couverture_url` | Adresse de l'image de couverture (facultative). |
-| `image_couverture_sombre_url` | Version de l'image de couverture pour le thème sombre (facultative). Les deux images sont affichées selon le thème (bouton de thème ou préférence du système) ; sans version sombre, l'image claire sert partout. Les fichiers se rangent dans `public/blog/` (par exemple `/blog/classinus-clair.webp` et `/blog/classinus-sombre.webp`), en 16/9, aux couleurs du thème (or sur fond clair, or sur fond sombre). |
+| `image_couverture_sombre_url` | Version de l'image de couverture pour le thème sombre (facultative). Les deux images sont affichées selon le thème (bouton de thème ou préférence du système) ; sans version sombre, l'image claire sert partout. Les images s'envoient depuis la page d'écriture : elles partent dans R2 (dossier `blog/` du bucket `images-publiques`) et l'article garde leur adresse complète. En 16/9, aux couleurs du thème (or sur fond clair, or sur fond sombre). Les deux premiers articles gardent des adresses du type `/blog/classinus-clair.webp` (fichiers de `public/blog/`) : elles restent valables, mais un nouvel article ne doit jamais y ajouter de fichier. |
 | `image_couverture_alt_fr`, `image_couverture_alt_en` | Texte alternatif de l'image de couverture (facultatif, le titre sert s'il est vide). |
 | `parent_id` | Pilier auquel l'article appartient (vide pour un pilier ou un article seul). Un seul niveau. Voir « Piliers et sous-articles ». |
 | `ordre` | Place parmi les sous-articles d'un même pilier, croissante (0 par défaut). À ordre égal, du plus ancien au plus récent. Sans effet sur un pilier ou un article seul. |
 | `cree_le`, `modifie_le` | Remplis automatiquement. `modifie_le` est mis à jour par un déclencheur à chaque modification. |
 
-Sécurité : la règle de sécurité par ligne laisse les visiteurs (clé publique) lire seulement les articles publiés dont la date est passée. Personne ne peut écrire avec la clé publique. Les articles s'écrivent avec l'éditeur SQL de Supabase ou le rôle de service.
+Sécurité : la règle de sécurité par ligne laisse les visiteurs (clé publique) lire seulement les articles publiés dont la date est passée. Personne ne peut écrire avec la clé publique. Les articles s'écrivent par les routes admin du backend (`/api/admin/blog`, réservées aux comptes `profiles.role = 'admin'`), qui utilisent le rôle de service.
 
 Tout texte visible existe en français et en anglais, comme l'exigent les règles du projet. La page affiche la langue choisie dans les Paramètres, et le HTML envoyé par le serveur est en français.
 
-## Publier un article
+## Écrire et publier un article (sans code)
+
+Ouvrir `/admin/blog` avec un compte administrateur.
+
+1. **Nouvel article** : choisir l'adresse (slug, fixée une fois pour toutes), le statut, le dossier (pilier) et l'ordre pour un sous-article, et la date de publication (vide = date du jour à la publication).
+2. Envoyer la couverture claire et la couverture sombre (PNG, JPEG ou WebP, 8 Mo au plus). Le backend les réécrit en WebP, au plus 2400 px de large, et les range dans R2.
+3. Écrire le titre, le résumé, le texte en Markdown et le texte alternatif de l'image, en français puis en anglais (l'onglet **Aperçu** montre le rendu). Les six textes sont requis dans les deux langues.
+4. **Enregistrer**. Passer le statut à `publie` pour publier ; `brouillon` dépublie.
+
+Le code n'est jamais touché pour un article : pas de branche, pas de fusion dans `main`, pas de déploiement.
+
+Pour mémoire, l'équivalent en SQL (inutile en temps normal) :
 
 ```sql
 insert into public.articles_blog
@@ -95,6 +106,8 @@ where slug = 'marketing-digital-seo';
 - `lib/serveurBlog.ts` (lecture dans Supabase, ne lance jamais d'erreur : liste, un article, sous-articles d'un pilier, pilier d'un sous-article, nombres de sous-articles), `lib/routesBlog.ts` (adresses), `lib/i18n/textesBlog.ts` (textes d'interface en anglais).
 - Les squelettes de `components/blog/SkeletonBlog.tsx` doivent toujours refléter les vraies mises en page.
 
-## Étape suivante
+## Écriture par l'administrateur (code)
 
-Une interface d'écriture (éditeur, aperçu, envoi de l'image de couverture) pour remplacer l'éditeur SQL. La table a déjà ce qu'il faut.
+- Backend : `api/articles_blog_admin.py` (routes `/api/admin/blog` : liste, lecture, création, modification, envoi d'une couverture), `core/articles_blog.py` (validation, écriture dans la table, image réécrite en WebP puis rangée dans R2), `test_articles_blog.py`.
+- Frontend : `app/(app)/admin/blog/page.tsx`, `components/blog/EspaceAdminBlog.tsx` (liste) et `components/blog/EditeurArticleBlog.tsx` (formulaire), appels dans `lib/api.ts`, textes anglais dans `lib/i18n/textesEditeurBlog.ts`.
+- L'adresse d'un article ne se modifie pas par l'API. Un article n'est jamais supprimé depuis la page.
