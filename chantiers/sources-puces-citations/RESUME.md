@@ -1,30 +1,26 @@
 # Sources du chat : puces dans le texte
 
-- **Statut** : code écrit et vérifié sur les types le 04/12, pas encore vu en production par Bourama
+- **Statut** : cause trouvée et corrigée le 04/12 (poussée sur staging), à vérifier en production par Bourama
 - **Dernière mise à jour** : 2026-12-04
 - **Dépôts concernés** : classinus-frontend et classinus-backend
 - **Branche** : `staging`
 
 ## Le but, en langage clair
-Les sources du chat n'ont jamais bien marché. Bourama veut, quand l'IA s'appuie sur une source, une puce avec le logo et le nom du site, sur un fond plein (c'est le fond qui la fait remarquer), sans bordure ni carte, avec les détails au survol.
+Quand l'IA s'appuie sur une source, une puce avec le logo et le nom du site, sur un fond plein (le fond la fait remarquer), sans bordure ni carte, avec les détails au survol. C'est **l'IA qui place les marqueurs**, pas l'appli (décision de Bourama le 04/12, après l'échec d'un placement automatique).
 
-## Pourquoi les essais précédents ont échoué
-On demandait à l'IA de placer elle-même les numéros dans son texte. Elle les oubliait ou se trompait. Les citations en ligne ont été désactivées le 02/09 à la demande de Bourama.
+## Pourquoi ça n'avait jamais marché
+Le moteur de rendu du texte (`react-markdown`) vide toute adresse de lien dont le protocole n'est pas http, https, mailto, irc ou xmpp. Le lien `citation:5` arrivait vide, donc un simple chiffre s'affichait. Correction : `transformerAdresse` dans `BulleMessage.tsx`, passée en `urlTransform`. Vérifié sur un exemple : avant, adresse vide ; après, `citation:5` ; un lien `javascript:` reste bloqué.
 
 ## Ce qui est fait
-- Backend : chaque source web envoie maintenant un extrait du texte de la page (`extrait`, 1500 caractères au plus).
-- Frontend : `lib/citationsAuto.ts` place les marqueurs en comparant chaque phrase aux sources, sans passer par l'IA et sans toucher au texte enregistré.
-- Frontend : `components/chat/PuceSource.tsx`, puce commune au texte et à la liste des outils.
+- Frontend : `transformerAdresse` (cause de l'échec), `components/chat/PuceSource.tsx` (puce du texte uniquement).
+- Backend : consigne de base `<citations_sources>` (`REGLE_CITATIONS_SOURCES`, `core/profils_agents.py`, branchée dans `core/construction_system_prompt.py`) et note avec les numéros ajoutée à chaque résultat sourcé (`core/execution_outils.py`).
+- La ligne d'outils (`SourcesBulle.tsx`) n'est pas touchée : Bourama ne voulait pas qu'on y change quoi que ce soit.
 - Documentation : `docs/SOURCES_CHAT.md` et `.fr.md`.
 
 ## Ce qui reste à faire
-1. Bourama vérifie en production (staging) sur une vraie recherche web : puces au bon endroit, survol, clic.
-2. Ajuster les seuils de `citationsAuto.ts` si trop de puces manquent ou si certaines tombent sur la mauvaise phrase.
-
-## Points ouverts
-- Une source dans une autre langue que la réponse n'aura pas de puce dans le texte (elle reste dans la liste de la bulle d'outil).
-- Les sources de GitHub, Notion ou Drive n'ont pas d'extrait : elles n'auront de puce dans le texte que si leur titre recoupe la phrase.
+1. Bourama vérifie sur staging avec une vraie recherche web : puces au bon endroit, survol, clic.
+2. Si certains modèles oublient les marqueurs, renforcer la consigne ou la note.
 
 ## Pour l'IA qui reprend ce chantier
-- Relire le code réel : `lib/citationsAuto.ts`, `components/chat/PuceSource.tsx`, `core/execution_outils.py` (fonction des sources web) côté backend.
-- Ne pas redemander à l'IA de placer les numéros elle-même.
+- Ne pas refaire de placement automatique et ne pas toucher à `SourcesBulle.tsx` sans demande.
+- Les modèles de la liste peuvent ne pas tous suivre la consigne de la même façon : regarder une vraie réponse avant de conclure.

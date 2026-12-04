@@ -5,11 +5,12 @@ import { ExternalLink, FileText } from "lucide-react";
 import { ouvrirPosition } from "./visionneurPositionEvenement";
 import { BulleSurvol } from "@/components/BulleSurvol";
 
-// Puce de source unique, utilisée à deux endroits : dans le texte de la réponse
-// (variante "texte", à la fin de la phrase qui s'appuie sur la source) et dans la
-// liste des sources d'un outil (variante "liste"). Demande Bourama (04/12/2026) :
-// logo et nom du site, un fond qui la fait remarquer, aucune bordure, et le détail
-// (site, repère, début du passage) dans la bulle au survol.
+// Puce de source dans le texte de la réponse : l'IA écrit [[n]] après le passage qui
+// s'appuie sur la source n, et ce marqueur s'affiche ici (voir a() dans
+// composantsMarkdownRiches.tsx). Demande Bourama (04/12/2026) : logo et nom du site,
+// un fond qui la fait remarquer, aucune bordure, et le détail (site, repère, début du
+// passage) dans la bulle au survol. La liste des sources de la ligne d'outils
+// (SourcesBulle.tsx) n'est PAS concernée et garde son propre style.
 
 export type SourcePuce = {
   numero: number;
@@ -76,7 +77,7 @@ function Logo({ source }: { source: SourcePuce }) {
   );
 }
 
-export function PuceSource({ source, variante }: { source: SourcePuce; variante: "texte" | "liste" }) {
+export function PuceSource({ source }: { source: SourcePuce }) {
   const libelle = libelleSource(source);
   const titreOuvert = source.reperage ? `${source.titre}, ${source.reperage}` : source.titre;
 
@@ -85,26 +86,14 @@ export function PuceSource({ source, variante }: { source: SourcePuce; variante:
       url: source.url,
       titre: titreOuvert,
       positionType: source.position_type,
-      // Dans le texte, la puce ouvre au passage cité ; dans la liste, au début du document.
-      positionValeur:
-        variante === "texte"
-          ? source.position_valeur
-          : source.position_type
-            ? source.position_type === "page"
-              ? 1
-              : 0
-            : undefined,
+      positionValeur: source.position_valeur,
       typeMime: source.type_mime,
     });
   }
 
   return (
     // Flex pour centrer la puce sur la ligne de texte, sans la remonter ni la descendre.
-    <span
-      className={`inline-flex max-w-full items-center align-middle animate-dj-fade-in-rapide ${
-        variante === "texte" ? "mx-0.5" : ""
-      }`}
-    >
+    <span className="mx-0.5 inline-flex max-w-full items-center align-middle animate-dj-fade-in-rapide">
       <BulleSurvol
         texte={source.titre}
         detail={detailSource(source)}
