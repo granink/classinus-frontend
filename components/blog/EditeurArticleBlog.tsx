@@ -17,6 +17,7 @@ import {
 import { messageErreur } from "@/lib/erreurs";
 import { clesRequetes } from "@/lib/clesRequetes";
 import { Bouton } from "../Bouton";
+import { SelectPersonnalise } from "../SelectPersonnalise";
 import { Skeleton } from "../Skeleton";
 import { MarkdownArticle } from "./MarkdownArticle";
 
@@ -246,20 +247,21 @@ export function EditeurArticleBlog({
               />
             </Etiquette>
             <Etiquette texte="Statut">
-              <select value={form.statut} onChange={(e) => changer("statut", e.target.value as StatutArticleBlog)} className={CHAMP}>
-                <option value="brouillon">Brouillon</option>
-                <option value="publie">Publié</option>
-              </select>
+              <SelectPersonnalise
+                valeur={form.statut}
+                onChange={(valeur) => changer("statut", valeur as StatutArticleBlog)}
+                options={[
+                  { id: "brouillon", label: "Brouillon" },
+                  { id: "publie", label: "Publié" },
+                ]}
+              />
             </Etiquette>
             <Etiquette texte="Dossier" aide="Un sous-article se range sous un article principal.">
-              <select value={form.parent_id} onChange={(e) => changer("parent_id", e.target.value)} className={CHAMP}>
-                <option value="">Aucun (article principal)</option>
-                {dossiers.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.titre_fr}
-                  </option>
-                ))}
-              </select>
+              <SelectPersonnalise
+                valeur={form.parent_id}
+                onChange={(valeur) => changer("parent_id", valeur)}
+                options={[{ id: "", label: "Aucun (article principal)" }, ...dossiers.map((d) => ({ id: d.id, label: d.titre_fr }))]}
+              />
             </Etiquette>
             <Etiquette texte="Ordre dans le dossier">
               <input type="number" min={0} value={form.ordre} onChange={(e) => changer("ordre", e.target.value)} className={CHAMP} />
