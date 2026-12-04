@@ -7,11 +7,12 @@ import { traduireTexteInterface } from "@/lib/i18n/interface";
 import { formaterRequete, analyserTronquage } from "@/lib/formaterRequeteOutil";
 
 // Ce que l'outil a reçu (Requête) et ce qu'il a renvoyé (Résultat), en entier, pour la ligne d'outil
-// du chat (LigneOutil.tsx). Deux blocs dépliables, l'un sous l'autre, chacun avec un bouton copier
-// réduit à son icône. Depuis le 04/12/2026 (demande Bourama), ni cadre, ni fond, ni séparateur : le
-// texte est posé directement dans la page. La hauteur suit celle de l'écran au lieu d'une valeur
-// fixe. Pendant que le modèle écrit sa requête (enDirect), le texte arrive au fil de l'eau et le
-// bloc reste collé en bas tant que la personne n'a pas remonté.
+// du chat (LigneOutil.tsx). Deux parties dépliables, l'une sous l'autre, dans UN SEUL cadre qui n'a
+// qu'une seule barre de défilement (04/12/2026, demande Bourama : après les avoir sortis du cadre le
+// même jour, il les veut de nouveau dans un cadre, mais un seul pour les deux). Chaque partie a son
+// bouton copier réduit à son icône. La hauteur suit celle de l'écran au lieu d'une valeur fixe.
+// Pendant que le modèle écrit sa requête (enDirect), le texte arrive au fil de l'eau et le cadre
+// reste collé en bas tant que la personne n'a pas remonté.
 
 const DUREE_COPIE_MS = 1500;
 
@@ -67,7 +68,6 @@ function Section({
   detail,
   texte,
   libelleCopie,
-  hauteurMax,
   enDirect = false,
   note,
 }: {
@@ -75,28 +75,13 @@ function Section({
   detail?: string;
   texte: string;
   libelleCopie: string;
-  hauteurMax: string;
   enDirect?: boolean;
   note?: string;
 }) {
   const [ouvert, setOuvert] = useState(true);
-  const zone = useRef<HTMLPreElement | null>(null);
-  const collee = useRef(true);
-
-  // En direct : reste collé en bas tant que la personne n'a pas remonté le texte elle-même.
-  useLayoutEffect(() => {
-    const el = zone.current;
-    if (enDirect && el && collee.current) el.scrollTop = el.scrollHeight;
-  }, [texte, enDirect]);
-
-  function surDefilement() {
-    const el = zone.current;
-    if (!el) return;
-    collee.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
-  }
 
   return (
-    <div className="mt-1 first:mt-0">
+    <div className="border-t border-dj-bordure first:border-t-0">
       <div className="flex items-center gap-2 py-1">
         <button
           type="button"
@@ -114,15 +99,11 @@ function Section({
       </div>
       <div className={`grid transition-[grid-template-rows] duration-300 ease-out ${ouvert ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
         <div className="overflow-hidden">
-          <pre
-            ref={zone}
-            onScroll={surDefilement}
-            className={`m-0 overflow-auto whitespace-pre-wrap break-words px-1 py-1 font-mono text-[13px] leading-relaxed text-dj-texte-muet ${hauteurMax}`}
-          >
+          <pre className="m-0 whitespace-pre-wrap break-words px-1 pb-2 font-mono text-[13px] leading-relaxed text-dj-texte-muet">
             {texte}
             {enDirect && <span aria-hidden className="ml-0.5 inline-block h-3.5 w-[2px] translate-y-0.5 animate-pulse bg-dj-texte-muet" />}
           </pre>
-          {note && <p className="mt-1.5 text-[12px] text-dj-texte-muet">{note}</p>}
+          {note && <p className="px-1 pb-2 text-[12px] text-dj-texte-muet">{note}</p>}
         </div>
       </div>
     </div>
@@ -144,6 +125,8 @@ export function BlocRequeteResultat({
 }) {
   const locale = useLocale();
   const t = (texte: string) => traduireTexteInterface(texte, locale);
+  const cadre = useRef<HTMLDivElement | null>(null);
+  const collee = useRef(true);
 
   const texteRequete = requete ? formaterRequete(requete) : "";
   const brutResultat = resultatComplet || resultat || "";
@@ -157,17 +140,32 @@ export function BlocRequeteResultat({
   const nombreCaracteres = (n: number) =>
     locale === "en" ? `${n.toLocaleString("en")} characters` : `${n.toLocaleString("fr")} caractères`;
 
+  // En direct : reste collé en bas tant que la personne n'a pas remonté le texte elle-même.
+  useLayoutEffect(() => {
+    const el = cadre.current;
+    if (enDirect && el && collee.current) el.scrollTop = el.scrollHeight;
+  }, [texteRequete, enDirect]);
+
+  function surDefilement() {
+    const el = cadre.current;
+    if (!el) return;
+    collee.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
+  }
+
   if (!texteRequete && !texteResultat) return null;
 
   return (
-    <div className="mt-1.5">
+    <div
+      ref={cadre}
+      onScroll={surDefilement}
+      className="mt-1.5 max-h-[60dvh] overflow-y-auto rounded-xl border border-dj-bordure bg-dj-surface px-2.5 py-1"
+    >
       {texteRequete && (
         <Section
           titre={t("Requête")}
           detail={enDirect ? undefined : nombreCaracteres(texteRequete.length)}
           texte={texteRequete}
           libelleCopie={t("Copier la requête")}
-          hauteurMax="max-h-[30dvh]"
           enDirect={enDirect}
         />
       )}
@@ -177,7 +175,6 @@ export function BlocRequeteResultat({
           detail={nombreCaracteres(total)}
           texte={texteResultat}
           libelleCopie={t("Copier le résultat")}
-          hauteurMax="max-h-[45dvh]"
           note={noteTronque}
         />
       )}

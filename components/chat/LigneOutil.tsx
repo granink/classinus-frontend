@@ -20,7 +20,9 @@ import { couleurMarque } from "@/lib/couleursIcones";
 // la ligne "en cours" disparaissait et une ligne "terminé" apparaissait à
 // côté avec sa propre animation, d'où l'impression d'en prendre un pour en
 // amener un nouveau. Ici, UNE SEULE ligne par outil, du début à la fin,
-// jamais remplacée : seul son contenu change, en fondu.
+// jamais remplacée : seul son contenu change. Le texte ne refait pas de fondu depuis zéro à chaque
+// phase (04/12/2026, demande Bourama : l'outil de recherche d'outils clignotait, ses trois phases
+// se suivant en quelques millisecondes) ; les icônes, elles, se fondent l'une dans l'autre.
 //
 // Trois phases visibles, dans cet ordre :
 //   en_cours : le rond qui tourne (À LA PLACE de l'icône, plus par dessus
@@ -253,7 +255,7 @@ export function LigneOutil({
 
       <div className={`min-w-0 flex-1 ${estDerniere ? "" : "pb-3"}`}>
         {phase !== "final" ? (
-          <div key={phase} className="animate-dj-fade-in-rapide">
+          <div className="animate-dj-fade-in-rapide">
             {/* Une seule ligne qui finit en fondu au lieu de passer à la ligne (27/11/2026, demande Bourama). */}
             {(() => {
               const texteLigne = (

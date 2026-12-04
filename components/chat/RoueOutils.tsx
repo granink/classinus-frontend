@@ -29,7 +29,9 @@ import { IconeReflexion } from "./IconeReflexion";
 //
 // Pas de clignotement quand un outil se termine (04/12/2026) : le texte d'une ligne n'est plus
 // recréé ni ne rejoue son fondu d'entrée au passage « en cours » vers « fini ». Il garde sa place et
-// change seulement d'aspect.
+// change seulement d'aspect. Même raison pour la classe d'animation de chaque ligne : elle est fixée à
+// l'arrivée de la ligne et ne change plus (un changement rejouait le fondu depuis zéro). Quand la
+// roue prend la suite d'une ligne seule déjà affichée (`depart`), cette ligne ne refait pas son fondu.
 
 // Temps minimum d'affichage d'une ligne d'outil, en millisecondes, compté depuis le moment où elle
 // apparaît : une ligne qui est déjà restée plus longtemps laisse sa place sans attendre.
@@ -61,11 +63,15 @@ export type ElementRoue = {
 // La ligne qui s'affiche est dans le flux (elle donne sa largeur à la roue) ; la ligne qui part est
 // posée par-dessus, hors flux, le temps de l'animation.
 function LigneRoue({ element, classe, onFin, partante }: { element: ElementRoue; classe: string; onFin?: () => void; partante?: boolean }) {
+  // La classe d'animation se décide une seule fois, à l'arrivée de la ligne. Si elle changeait ensuite
+  // (par exemple quand la ligne partante a fini de partir), le navigateur rejouerait un fondu depuis
+  // zéro sur la ligne affichée : c'est ce qui la faisait clignoter juste après son arrivée.
+  const [classeFixe] = useState(classe);
   const couleur = element.Icone ? couleurMarque(element.Icone) : undefined;
   const Icone = element.Icone;
   return (
     <div
-      className={`${partante ? "absolute inset-0" : "relative"} flex h-5 min-w-0 items-center gap-2 ${classe}`}
+      className={`${partante ? "absolute inset-0" : "relative"} flex h-5 min-w-0 items-center gap-2 ${classeFixe}`}
       onAnimationEnd={onFin}
       data-ligne-entrante={partante ? undefined : ""}
     >
@@ -192,7 +198,7 @@ export function RoueOutils({ elements, depart, fleche }: { elements: ElementRoue
         <LigneRoue
           key={courant.cle}
           element={courant}
-          classe={partant ? "animate-dj-roue-fondu-entree" : "animate-dj-fade-in-rapide"}
+          classe={partant ? "animate-dj-roue-fondu-entree" : rangDepart >= 0 ? "" : "animate-dj-fade-in-rapide"}
         />
       </div>
       {fleche && (

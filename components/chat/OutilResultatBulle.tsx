@@ -294,6 +294,10 @@ export function OutilResultatBulle({
   const [groupeOuvert, setGroupeOuvert] = useState(false);
   // Ligne seule montrée avant l'arrivée de la deuxième : la roue part d'elle pour tourner vers la suivante.
   const ligneSeuleRef = useRef<string | null>(null);
+  // Vrai si le bloc est apparu déjà groupé : lui seul fait son fondu d'entrée. Un bloc qui devient
+  // groupé après avoir été une ligne seule (la deuxième ligne arrive) ne refait pas de fondu depuis
+  // zéro, ce qui le faisait clignoter.
+  const nacquitGroupeRef = useRef<boolean | null>(null);
 
   if (rangees.length === 0 && !(commentaires && commentaires.length > 0)) return null;
 
@@ -342,6 +346,7 @@ export function OutilResultatBulle({
   const nbElementsBruts = rangees.length + (commentaires?.length ?? 0);
   const estGroupe = groupe && rangees.length >= 1 && nbElementsBruts >= 2;
   const nbLignesOutils = elements.filter((e) => e.genre === "ligne").length;
+  if (nacquitGroupeRef.current === null) nacquitGroupeRef.current = estGroupe;
 
   // Le travail est-il encore en cours ? Un outil tourne, ou la réponse n'est pas finie (l'IA
   // réfléchit ou écrit entre deux outils) : la roue reste là.
@@ -467,7 +472,7 @@ export function OutilResultatBulle({
 
   return (
     <>
-    <div className="my-1.5 flex max-w-[85%] flex-col gap-1 animate-dj-fade-in">
+    <div className={`my-1.5 flex max-w-[85%] flex-col gap-1 ${nacquitGroupeRef.current ? "animate-dj-fade-in" : ""}`}>
       <button
         onClick={() => setGroupeOuvert((precedent) => !precedent)}
         className="flex w-full min-w-0 items-center gap-1.5 text-[13px] text-dj-texte-muet transition-colors hover:text-dj-texte"
