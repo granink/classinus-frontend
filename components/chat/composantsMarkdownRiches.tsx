@@ -48,7 +48,7 @@ import { FichierCode, estFichierCodeAffichable } from "./FichierCode";
 import { LecteurMedia, typeMedia } from "./LecteurMedia";
 import { NoteTexteChip, estNoteTexteBibliotheque } from "./NoteTexteChip";
 import { LinkPreview, idYoutube } from "./LinkPreview";
-import { PuceSource } from "./PuceSource";
+import { PuceSource, numerosCitation, sourcesDuMarqueur } from "./PuceSource";
 import { texteBrut } from "./texteBrut";
 import { Skeleton } from "../Skeleton";
 import type { EntreeReponseGroupee } from "@/lib/questionsGroupees";
@@ -214,14 +214,13 @@ function LienMarkdown({
     );
   }
 
-  const matchCitation = /^citation:(\d+)$/.exec(href);
-  if (matchCitation) {
-    const numero = parseInt(matchCitation[1], 10);
-    const source = etat?.sourcesAplaties.find((s) => s.numero === numero);
-    if (!source) {
+  const numerosCites = numerosCitation(href);
+  if (numerosCites) {
+    const sourcesCitees = sourcesDuMarqueur(numerosCites, etat?.sourcesAplaties ?? []);
+    if (sourcesCitees.length === 0) {
       return <span className="text-dj-accent-1-texte">{children}</span>;
     }
-    return <PuceSource source={source} />;
+    return <PuceSource sources={sourcesCitees} />;
   }
 
   const media = typeMedia(href, texteBrut(children));

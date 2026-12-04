@@ -43,7 +43,7 @@ import { LinkPreview } from "./LinkPreview";
 import { Skeleton } from "../Skeleton";
 import { SourcesBulle } from "./SourcesBulle";
 import { GalerieImagesBulle } from "./GalerieImagesBulle";
-import { PuceSource } from "./PuceSource";
+import { PuceSource, numerosCitation, sourcesDuMarqueur } from "./PuceSource";
 import type { ImageCanal, SourceCanal } from "@/lib/contexteCanalEnDirect";
 import { PLUGINS_REHYPE, PLUGINS_REMARK, normaliserCitations, normaliserLatex, texteBrut, transformerAdresse } from "./BulleMessage";
 
@@ -116,12 +116,11 @@ function creerComposants({ conversationId, sources, onRepondreQuestion, question
     },
     a({ href, title, children }: { href?: string; title?: string; children?: ReactNode }) {
       if (!href) return <>{children}</>;
-      const matchCitation = /^citation:(\d+)$/.exec(href);
-      if (matchCitation) {
-        const numero = parseInt(matchCitation[1], 10);
-        const source = sources.find((s) => s.numero === numero);
-        if (!source) return <span className="text-dj-accent-1-texte">{children}</span>;
-        return <PuceSource source={source} />;
+      const numerosCites = numerosCitation(href);
+      if (numerosCites) {
+        const sourcesCitees = sourcesDuMarqueur(numerosCites, sources);
+        if (sourcesCitees.length === 0) return <span className="text-dj-accent-1-texte">{children}</span>;
+        return <PuceSource sources={sourcesCitees} />;
       }
       const media = typeMedia(href, texteBrut(children));
       if (media) return <LecteurMedia href={href} type={media} />;

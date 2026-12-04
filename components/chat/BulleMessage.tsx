@@ -31,6 +31,7 @@ import { RaisonnementBulle } from "./RaisonnementBulle";
 import { OutilResultatBulle, OutilEnCours } from "./OutilResultatBulle";
 import { ouvrirPosition } from "./visionneurPositionEvenement";
 import { COMPOSANTS_MARKDOWN, ContexteRenduBulle, type EtatRenduBulle } from "./composantsMarkdownRiches";
+import { numerosCitation } from "./PuceSource";
 import { texteBrut } from "./texteBrut";
 import { Skeleton } from "../Skeleton";
 import type { CodeErreurTour } from "@/lib/erreurTour";
@@ -66,7 +67,7 @@ export const PLUGINS_REHYPE: PluggableList = [rehypeRaw, [rehypeSanitize, SCHEMA
 // l'échec des citations dans le texte, trouvée le 04/12/2026). On laisse passer
 // uniquement le format exact citation:<nombre>, tout le reste suit le filtre normal.
 export function transformerAdresse(adresse: string): string {
-  return /^citation:\d+$/.test(adresse) ? adresse : defaultUrlTransform(adresse);
+  return numerosCitation(adresse) ? adresse : defaultUrlTransform(adresse);
 }
 
 // Noeud HAST minimal -- on ne type que ce dont pluginMotsFade a besoin,
@@ -203,15 +204,17 @@ export function normaliserLatex(texte: string): string {
 // afficher (voir plus bas), pour ne rien changer au rendu de la pilule
 // elle-même, seulement à ce qui déclenche son affichage.
 export function normaliserCitations(texte: string): string {
-  // [[3]], mais aussi [[3, 4]] ou [[3,4]] quand l'IA regroupe plusieurs sources : chaque
-  // numéro devient son propre lien, côte à côte.
-  return texte.replace(/\[\[\s*(\d+(?:\s*[,;]\s*\d+)*)\s*\]\]/g, (_, numeros: string) =>
-    numeros
-      .split(/\s*[,;]\s*/)
-      .map((numero) => `[${numero}](citation:${numero})`)
-      .join(" "),
-  );
+  // Plusieurs sources sur le même passage ([[3, 4]], [[3,4]] ou [[3]] [[4]] côte à côte sur
+  // la même ligne) : UN seul lien citation:3,4, donc UNE seule puce (demande Bourama,
+  // 05/12/2026). Le texte du lien ne sert que si une source est introuvable.
+  return texte.replace(SUITE_MARQUEURS_CITATION, (suite) => {
+    const numeros = Array.from(new Set(suite.match(/\d+/g) ?? []));
+    return `[${numeros.join(",")}](citation:${numeros.join(",")})`;
+  });
 }
+
+const MARQUEUR_CITATION = String.raw`\[\[\s*\d+(?:\s*[,;]\s*\d+)*\s*\]\]`;
+const SUITE_MARQUEURS_CITATION = new RegExp(`${MARQUEUR_CITATION}(?:[ \\t]*${MARQUEUR_CITATION})*`, "g");
 
 // 03/11/2026, demande Bourama : pendant la génération, un lien Markdown encore en train
 // d'arriver ("[Titre](https://exe") s'affichait tel quel une fraction de seconde, avant de

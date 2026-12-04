@@ -12,6 +12,26 @@ import { BulleSurvol } from "@/components/BulleSurvol";
 // passage) dans la bulle au survol. La liste des sources de la ligne d'outils
 // (SourcesBulle.tsx) n'est PAS concernée et garde son propre style.
 
+// Adresse d'un marqueur de citation : citation:3 (une source) ou citation:3,4,5 (plusieurs
+// sources qui s'appuient sur le même passage, regroupées en UNE seule puce).
+const MOTIF_ADRESSE_CITATION = /^citation:(\d+(?:,\d+)*)$/;
+
+export function numerosCitation(adresse: string): number[] | null {
+  const m = MOTIF_ADRESSE_CITATION.exec(adresse);
+  return m ? m[1].split(",").map((n) => parseInt(n, 10)) : null;
+}
+
+// Retrouve, dans la liste des sources de la réponse, celles qu'un marqueur désigne (par
+// numéro, jamais par position). Les numéros inconnus sont ignorés ; liste vide = aucune.
+export function sourcesDuMarqueur<T extends { numero: number }>(numeros: number[], toutes: T[]): T[] {
+  const trouvees: T[] = [];
+  for (const numero of numeros) {
+    const source = toutes.find((x) => x.numero === numero);
+    if (source && !trouvees.includes(source)) trouvees.push(source);
+  }
+  return trouvees;
+}
+
 export type SourcePuce = {
   numero: number;
   titre: string;
@@ -61,6 +81,18 @@ function detailSource(source: SourcePuce): string | undefined {
   return lignes.length ? lignes.join("\n") : undefined;
 }
 
+// Bulle d'une puce qui regroupe plusieurs sources : le détail de la première (le titre est
+// déjà en tête de bulle), puis les autres sources, une par ligne (titre et site).
+function detailPlusieursSources(sources: SourcePuce[]): string {
+  const [premiere, ...autres] = sources;
+  const lignes = autres.map((source) => {
+    const titre = source.titre?.trim() || source.url;
+    const hote = hoteDe(source.url);
+    return hote && !estDocument(source) && hote !== titre ? `${titre} · ${hote}` : titre;
+  });
+  return [detailSource(premiere), lignes.join("\n")].filter(Boolean).join("\n\n");
+}
+
 function Logo({ source }: { source: SourcePuce }) {
   const [enErreur, setEnErreur] = useState(false);
 
@@ -81,7 +113,11 @@ function Logo({ source }: { source: SourcePuce }) {
   );
 }
 
-export function PuceSource({ source }: { source: SourcePuce }) {
+export function PuceSource({ sources }: { sources: SourcePuce[] }) {
+  // Plusieurs sources sur le même passage : UNE seule puce (logo et titre de la première,
+  // puis +N), la liste complète est dans la bulle au survol (demande Bourama, 05/12/2026).
+  const source = sources[0];
+  const autres = sources.length - 1;
   const libelle = libelleSource(source);
   // Un titre trop long n'est pas coupé par des points de suspension : il s'estompe sur le
   // bord (classe dj-fondu-puce). Le fondu n'est appliqué que si le texte déborde vraiment,
@@ -93,6 +129,7 @@ export function PuceSource({ source }: { source: SourcePuce }) {
     if (el) setDeborde(el.scrollWidth > el.clientWidth + 1);
   }, [libelle]);
   const titreOuvert = source.reperage ? `${source.titre}, ${source.reperage}` : source.titre;
+  const detail = autres > 0 ? detailPlusieursSources(sources) : detailSource(source);
 
   function ouvrir() {
     ouvrirPosition({
@@ -109,7 +146,7 @@ export function PuceSource({ source }: { source: SourcePuce }) {
     <span className="mx-0.5 inline-flex max-w-full items-center align-middle animate-dj-fade-in-rapide">
       <BulleSurvol
         texte={source.titre}
-        detail={detailSource(source)}
+        detail={detail || undefined}
         className="inline-flex"
         revelerAuClic={false}
         flottante
@@ -117,16 +154,17 @@ export function PuceSource({ source }: { source: SourcePuce }) {
         <button
           type="button"
           onClick={ouvrir}
-          aria-label={titreOuvert}
-          className="inline-flex max-w-[240px] items-center gap-1 rounded-full bg-dj-surface-haute px-2 py-0.5 text-[11px] font-medium leading-none text-dj-texte-muet no-underline transition-colors hover:bg-dj-bordure hover:text-dj-texte"
+          aria-label={autres > 0 ? `${titreOuvert} +${autres}` : titreOuvert}
+          className="inline-flex max-w-[170px] items-center gap-1 rounded-full bg-dj-surface-haute px-2 py-0.5 text-[11px] font-medium leading-none text-dj-texte-muet no-underline transition-colors hover:bg-dj-bordure hover:text-dj-texte"
         >
           <Logo source={source} />
           <span
             ref={refTexte}
-            className={`block max-w-[200px] overflow-hidden whitespace-nowrap ${deborde ? "dj-fondu-puce" : ""}`}
+            className={`block max-w-[120px] overflow-hidden whitespace-nowrap ${deborde ? "dj-fondu-puce" : ""}`}
           >
             {libelle}
           </span>
+          {autres > 0 && <span className="shrink-0 text-[10px] font-semibold">+{autres}</span>}
         </button>
       </BulleSurvol>
     </span>
