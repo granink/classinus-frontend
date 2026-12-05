@@ -1456,7 +1456,9 @@ function BulleMessageInterne({
                             commentaires={commentairesDuRun.length ? commentairesDuRun : undefined}
                             enCours={enCoursDuRun}
                             groupe={total > 1}
-                            travailFini={!travailEnCours}
+                            // Un groupe suivi de texte est terminé dès que l'IA reprend la parole,
+                            // seul le dernier groupe attend la fin de la réponse.
+                            travailFini={!travailEnCours || !dernierRun}
                             texteMessage={message.content}
                             reponseTerminee={!estEnCoursDeGeneration}
                             sourcesTour={sourcesAplaties}

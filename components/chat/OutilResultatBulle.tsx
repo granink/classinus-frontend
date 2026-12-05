@@ -2,10 +2,11 @@
 
 import { useRef, useState } from "react";
 import type { ComponentProps } from "react";
-import { ChevronDown, ChevronRight, Layers } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { iconePrincipalePour, sousIconePour, useOutilsRegistre } from "@/lib/outils";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { titreReflexion } from "@/lib/titreReflexion";
+import { resumeOutils } from "@/lib/resumeOutils";
 import { GalerieImagesBulle } from "./GalerieImagesBulle";
 import { CartesVideosBulle } from "./CartesVideosBulle";
 import { LigneOutil, DonneesLigneOutil } from "./LigneOutil";
@@ -210,7 +211,7 @@ export function OutilResultatBulle({
   // Ajouté (12/09/2026, demande Bourama) : quand plusieurs outils s'enchaînent
   // sans texte de réponse entre eux dans la timeline en direct (voir le
   // regroupement dans BulleMessage.tsx), ils se replient en une seule
-  // ligne "X outils utilisés" au lieu d'une ligne par outil. Sans effet
+  // ligne de résumé au participe passé (voir lib/resumeOutils.ts) au lieu d'une ligne par outil. Sans effet
   // si un seul outil au total (affichage simple inchangé). Depuis le
   // 15/09/2026, s'applique aussi à un fil rechargé depuis l'historique
   // QUAND message.segments est présent (voir BulleMessage.tsx) -- seul un
@@ -218,8 +219,8 @@ export function OutilResultatBulle({
   // encore sur l'ancien affichage groupé, qui ne passe jamais cette prop.
   groupe?: boolean;
   // Faux tant que la réponse de ce message n'est pas finie (outils, réflexion, texte ou
-  // confirmation en attente). Le résumé « X outils utilisés » n'apparaît qu'ensuite
-  // (26/11/2026, demande Bourama) : avant, la dernière ligne reste affichée jusqu'à la suivante.
+  // confirmation en attente). Le résumé n'apparaît qu'ensuite (26/11/2026, demande Bourama).
+  // Un groupe suivi de texte est déjà terminé (voir BulleMessage.tsx, 05/12/2026).
   travailFini?: boolean;
 }) {
   const { outils, verbes, prefixes } = useOutilsRegistre();
@@ -290,7 +291,7 @@ export function OutilResultatBulle({
 
   // Ligne groupée (25/11/2026, la roue) : toujours repliée par défaut. Pendant que l'IA travaille,
   // la ligne est une roue qui montre une ligne à la fois ; une fois le travail fini, elle devient
-  // « X outils utilisés », comme avant. Seul un clic la déplie (liste complète dans l'ordre).
+  // le résumé au participe passé (« Lu 2 documents, cherché sur le web »). Seul un clic la déplie (liste complète dans l'ordre).
   const [groupeOuvert, setGroupeOuvert] = useState(false);
   // Ligne seule montrée avant l'arrivée de la deuxième : la roue part d'elle pour tourner vers la suivante.
   const ligneSeuleRef = useRef<string | null>(null);
@@ -345,7 +346,13 @@ export function OutilResultatBulle({
   // groupe : les notes s'affichent simplement l'une sous l'autre.
   const nbElementsBruts = rangees.length + (commentaires?.length ?? 0);
   const estGroupe = groupe && rangees.length >= 1 && nbElementsBruts >= 2;
-  const nbLignesOutils = elements.filter((e) => e.genre === "ligne").length;
+  // Phrase du résumé replié : ce que l'IA a fait, au participe passé (voir lib/resumeOutils.ts).
+  const appelsResume = elements.flatMap((e) => {
+    if (e.genre !== "ligne") return [];
+    const { appli } = iconePrincipalePour(outils, e.ligne.nomOutil, e.ligne.action, prefixes);
+    return e.ligne.membres.map(() => ({ nomOutil: e.ligne.nomOutil, action: e.ligne.action, appli }));
+  });
+  const phraseResume = resumeOutils(appelsResume, locale);
   if (nacquitGroupeRef.current === null) nacquitGroupeRef.current = estGroupe;
 
   // Le travail est-il encore en cours ? Un outil tourne, ou la réponse n'est pas finie (l'IA
@@ -481,11 +488,9 @@ export function OutilResultatBulle({
           <RoueOutils elements={elementsRoue} depart={ligneSeuleRef.current} fleche={flecheGroupe} />
         ) : (
           <>
-            <span key="resume" className="flex min-w-0 animate-dj-fade-in-rapide items-center gap-1.5">
-              <Layers size={13} className="shrink-0 text-dj-texte" />
-              {/* Un seul nœud de texte (26/11/2026) : en morceaux, la traduction anglaise de
-                  l'interface donnait « 2Toolsuseds ». */}
-              <TexteFondu texte={nbLignesOutils > 1 ? `${nbLignesOutils} outils utilisés` : `${nbLignesOutils} outil utilisé`} />
+            <span key="resume" className="flex min-w-0 animate-dj-fade-in-rapide items-center">
+              {/* Un seul nœud de texte : en morceaux, la traduction de l'interface le cassait. */}
+              <TexteFondu texte={phraseResume} />
             </span>
             {flecheGroupe}
           </>
