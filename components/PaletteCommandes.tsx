@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { MASQUAGE } from "@/lib/sectionsMasquees";
+import { useLienDecouvrir } from "@/lib/useLienDecouvrir";
 import {
   Search,
   Home,
@@ -62,6 +64,7 @@ export function PaletteCommandes({
   nouvelleConversationRef: React.MutableRefObject<(() => void) | null>;
 }) {
   const router = useRouter();
+  const lienDecouvrir = useLienDecouvrir();
   const { choix, changerTheme } = useTheme();
   const [ouverte, setOuverte] = useState(false);
   const [requete, setRequete] = useState("");
@@ -179,7 +182,10 @@ export function PaletteCommandes({
         Icone: ICONE_THEME[choix],
         action: suivantTheme,
       },
-      { id: "pourquoi-clovis", label: "Pourquoi Classinus ?", Icone: Compass, action: onOuvrirCatalogue },
+      { id: "decouvrir", label: "Découvrir", Icone: Compass, action: () => router.push(lienDecouvrir) },
+      ...(MASQUAGE.pourquoi_classinus
+        ? []
+        : [{ id: "pourquoi-clovis", label: "Pourquoi Classinus ?", Icone: Compass, action: onOuvrirCatalogue }]),
       {
         id: "compte",
         label: connecte ? "Se déconnecter" : "Se connecter",
@@ -190,7 +196,7 @@ export function PaletteCommandes({
 
     return [...nav, ...actions];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [choix, connecte, etatChat]);
+  }, [choix, connecte, etatChat, lienDecouvrir]);
 
   const filtrees = useMemo(() => {
     const q = requete.trim().toLowerCase();

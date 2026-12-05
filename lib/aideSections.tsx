@@ -336,6 +336,7 @@ const RUBRIQUES_PAR_PARTIE: Record<keyof typeof MASQUAGE, string[]> = {
   telephone: ["bibliotheque-telephone"],
   accessibilite: ["accessibilite"],
   rappels: ["rappels"],
+  pourquoi_classinus: [],
 };
 
 function construireRubriquesAide(masquage: Masquage): RubriqueAide[] {

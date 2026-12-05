@@ -3,7 +3,7 @@
 // interface : passer une ligne à false réaffiche la partie concernée. Le serveur a le sien,
 // classinus-backend/core/fonctions_desactivees.py : les deux se changent ensemble.
 export const MASQUAGE: Readonly<Record<
-  "bureau" | "codes" | "modes_conversation" | "concentration" | "telephone" | "accessibilite" | "rappels",
+  "bureau" | "codes" | "modes_conversation" | "concentration" | "telephone" | "accessibilite" | "rappels" | "pourquoi_classinus",
   boolean
 >> = {
   // Audit hebdomadaire, Mes codes, Programme (et son catalogue public), Entrer un code,
@@ -21,6 +21,9 @@ export const MASQUAGE: Readonly<Record<
   telephone: true,
   accessibilite: true,
   rappels: true,
+  // 05/12/2026 : bouton « Pourquoi Classinus ? ». « Découvrir » a pris sa place. Interface seulement,
+  // rien à changer côté serveur.
+  pourquoi_classinus: true,
 };
 
 export type NomSection = keyof typeof MASQUAGE;

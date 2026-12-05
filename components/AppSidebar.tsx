@@ -8,6 +8,7 @@ import { ROUTES_COMMUNAUTE } from "@/lib/routesCommunaute";
 import { PAGES_FILLES_CONCENTRATION, ROUTES_CONCENTRATION } from "@/lib/routesConcentration";
 import { ROUTES_PERSONNALISER } from "@/lib/routesPersonnaliser";
 import { MASQUAGE } from "@/lib/sectionsMasquees";
+import { useLienDecouvrir } from "@/lib/useLienDecouvrir";
 import { usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { MenuGroupe } from "@/components/MenuGroupeRail";
@@ -216,6 +217,7 @@ export function AppSidebar({
   onConversationSupprimee?: (fil: FilConversation) => void;
 }) {
   const pathname = usePathname();
+  const lienDecouvrir = useLienDecouvrir();
   const router = useRouter();
   const queryClient = useQueryClient();
   // Le rail ordinateur et le tiroir mobile sont tous deux montes dans le DOM,
@@ -653,7 +655,7 @@ export function AppSidebar({
             l'en-tête des pages (EnTeteApp, h-10) a sa bordure du bas : les deux
             lignes se rejoignent. Si la hauteur de l'en-tête change, changer
             aussi le haut du rail ci-dessus. */}
-        <div className="mt-[3px] h-px w-full flex-shrink-0 bg-dj-bordure" />
+        <div className="-mx-2 mt-[3px] h-px flex-shrink-0 bg-dj-bordure" />
 
         {/* 28/11/2026, demande Bourama : tout ce qui est entre les deux traits defile
             ensemble et disparait net au trait, sans fondu. Hauteur plancher : sur un
@@ -727,7 +729,7 @@ export function AppSidebar({
         </div>
 
         {/* Bas fixe : trait, Télécharger, S'abonner, Télécharger pour PC, Plus et profil. */}
-        <div className="mb-2 h-px w-full flex-shrink-0 bg-dj-bordure" />
+        <div className="-mx-2 mb-2 h-px flex-shrink-0 bg-dj-bordure" />
 
         {railOuvert && (
           <div className="flex flex-shrink-0 justify-center pb-2 empty:hidden">
@@ -856,13 +858,28 @@ export function AppSidebar({
                   </div>
                 </div>
 
-                <button
-                  onClick={onOuvrirCatalogue}
+                <Link
+                  href={lienDecouvrir}
+                  onClick={() => {
+                    // Même raison que les liens du dessus : marquer avant de fermer.
+                    marquerActionsSansHistorique();
+                    setActionsDeplie(false);
+                  }}
                   className="group flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
                 >
                   <Compass size={16} className="flex-shrink-0 transition-transform duration-300 group-hover:rotate-45" />
-                  Pourquoi Classinus ?
-                </button>
+                  Découvrir
+                </Link>
+
+                {!MASQUAGE.pourquoi_classinus && (
+                  <button
+                    onClick={onOuvrirCatalogue}
+                    className="group flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
+                  >
+                    <Compass size={16} className="flex-shrink-0 transition-transform duration-300 group-hover:rotate-45" />
+                    Pourquoi Classinus ?
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -984,7 +1001,7 @@ export function AppSidebar({
               <Logo taille={28} sansFond />
               <span className="text-base font-semibold text-dj-texte">Classinus</span>
             </div>
-            <div className="mt-2 h-px w-full bg-dj-bordure" />
+            <div className="-mx-2 mt-2 h-px bg-dj-bordure" />
           </div>
 
           {/* 28/11/2026, demande Bourama : comme sur ordinateur, tout ce qui est entre
@@ -1079,7 +1096,7 @@ export function AppSidebar({
           </div>
 
           {/* Bas fixe : trait, Télécharger, Plus et profil. */}
-          <div className="mb-2 h-px w-full flex-shrink-0 bg-dj-bordure" />
+          <div className="-mx-2 mb-2 h-px flex-shrink-0 bg-dj-bordure" />
 
           <div className="flex flex-shrink-0 justify-center pb-2 empty:hidden">
             <BoutonInstaller />
