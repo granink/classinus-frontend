@@ -68,5 +68,6 @@ assert.match(saisie, /mode === "apercu"/);
 assert.match(saisie, /mode === "fin"/);
 assert.match(saisie, /\}, \[texteAffiche\]\);/, "la hauteur suit le texte");
 assert.match(saisie, /new ResizeObserver/, "la hauteur suit la largeur");
+assert.match(saisie, /function ajusterHauteurTexte\(\) \{[^}]*?if \(avantApercuRef\.current !== null\) return;/s, "hauteur gelée pendant le survol, sinon la page tremble");
 
 console.log("suggestions de suite : OK");

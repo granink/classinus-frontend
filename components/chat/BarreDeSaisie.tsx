@@ -604,6 +604,10 @@ export function BarreDeSaisie({
   // zoneTexteMobileRef plus haut), donc on ajuste les deux à chaque
   // appel plutôt que de dupliquer la fonction.
   function ajusterHauteurTexte() {
+    // Pendant l'aperçu d'une suggestion (survol), la hauteur ne bouge JAMAIS : sinon la liste des suggestions
+    // se décale sous la souris, la souris la quitte, le texte revient, la barre rétrécit, la souris la retouche,
+    // et toute la page tremble en boucle (05/12/2026). La hauteur s'ajuste au clic ou à la fin du survol.
+    if (avantApercuRef.current !== null) return;
     for (const ref of [zoneTexteRef, zoneTexteMobileRef]) {
       const el = ref.current;
       if (!el) continue;
@@ -651,8 +655,9 @@ export function BarreDeSaisie({
   useEffect(() => {
     if (!texteAInserer || jetonInsertion === jetonAuMontageRef.current) return;
     if (texteAInserer.mode === "fin") {
-      if (avantApercuRef.current !== null) setTexte(avantApercuRef.current);
+      const avant = avantApercuRef.current;
       avantApercuRef.current = null;
+      if (avant !== null) setTexte(avant);
       return;
     }
     if (texteAInserer.mode === "apercu") {
