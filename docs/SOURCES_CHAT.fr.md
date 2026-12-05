@@ -7,12 +7,24 @@ Demande du 4 décembre 2026. La partie serveur (la consigne et les numéros donn
 ## Ce que voit la personne
 
 - Quand l'IA s'appuie sur une source, une petite puce apparaît juste après le passage : le logo et le titre de la page, sur un fond plein, sans bordure. Un titre long n'est pas coupé par des points de suspension : il s'estompe sur le bord. Quand l'outil ne donne pas de vrai titre, le nom du site s'affiche à la place.
-- Quand plusieurs sources s'appuient sur le même passage (`[[3, 4]]`, ou `[[3]] [[4]]` côte à côte sur une ligne), il n'y a qu'une seule puce : les logos des sites en cercles qui se chevauchent (les mêmes que sur les lignes d'outils, `CerclesSources.tsx`, un cercle par site, cinq au plus), le titre de la première source, puis `+N` (le nombre des autres sources). Au survol comme au clic, un petit panneau s'ouvre sous la puce et liste toutes les sources (logo, titre, site ou repère) ; un clic sur une ligne ouvre cette source. Ouvert au survol, il se ferme quand la souris quitte la puce et le panneau ; ouvert au clic, il reste jusqu'au clic ailleurs. Dans les deux cas il se ferme aussi à Échap ou au défilement. Une puce à source unique garde sa bulle au survol et ouvre directement sa source.
+- Quand plusieurs sources s'appuient sur le même passage (`[[3, 4]]`, ou `[[3]] [[4]]` côte à côte sur une ligne), il n'y a qu'une seule puce : les logos des sites en cercles qui se chevauchent (les mêmes que sur les lignes d'outils, `CerclesSources.tsx`, un cercle par site, cinq au plus), le titre de la première source, puis `+N` (le nombre des autres sources). Au survol comme au clic, le panneau de sources s'ouvre sous la puce (voir « Un seul panneau de sources » plus bas) ; un clic sur une ligne ouvre cette source. Ouvert au survol, il se ferme quand la souris quitte la puce et le panneau ; ouvert au clic, il reste jusqu'au clic ailleurs. Dans les deux cas il se ferme aussi à Échap. Une puce à source unique garde sa bulle au survol et ouvre directement sa source.
 - La puce est courte : le titre s'estompe au bout de 60 pixels au plus (`max-w-[60px]` dans `PuceSource.tsx`) et la puce prend la largeur de son titre quand il est plus court.
 - Au survol de la puce : le titre de la page, le site, la page ou la minute quand il y en a une, et le début du passage quand la source en a un.
 - Un clic sur la puce ouvre la source dans le lecteur de l'appli.
 - Pour un fichier de la bibliothèque, la puce affiche le titre du fichier avec une icône de document.
-- La liste des sources dans chaque bulle d'outil (`SourcesBulle.tsx`) n'est pas concernée et garde son propre style.
+- Sur une ligne d'outil, les sources de cet outil s'affichent en petits logos de sites qui se chevauchent ; un clic dessus ouvre le même panneau de sources. La ligne « Sources (N) » tout en bas des outils l'ouvre aussi, avec les sources de tous les outils du tour.
+
+## Un seul panneau de sources
+
+Demande du 5 décembre 2026. Partout où l'on peut ouvrir des sources, c'est le même panneau qui apparaît : une seule liste, les sources empilées les unes sous les autres, chacune avec son logo, son titre et son site (ou son repère). C'est `PanneauSources.tsx`, ouvert depuis trois endroits :
+
+- la puce d'un passage qui s'appuie sur plusieurs sources (`PuceSource.tsx`) ;
+- les cercles de sources d'une ligne d'outil (`LigneOutil.tsx`), avec les sources de cet outil ;
+- la ligne « Sources (N) » sous les outils (`LigneSourcesTour.tsx`), avec les sources de tout le tour.
+
+Le panneau est posé par `FlottantAncre` : il ne dépasse jamais de l'écran, sur téléphone comme sur grand écran. Il s'ouvre sous son bouton quand il y a la place, sinon au-dessus, et défile en lui-même quand la liste est longue. Il suit son bouton quand la page défile. Il se ferme au clic ailleurs, à Échap, ou à un second clic sur son bouton, avec un court fondu (jamais brutalement). Un clic sur une ligne ouvre cette source dans le lecteur de l'appli. `usePanneauSources` (même fichier) gère l'ouverture et la fermeture animée.
+
+`SourcesBulle.tsx` (la liste de puces qui passent à la ligne) n'est plus utilisée par les lignes d'outils ; seul le rendu de texte autonome (`RenduMarkdownAutonome.tsx`) s'en sert encore.
 
 ## Comment ça marche
 

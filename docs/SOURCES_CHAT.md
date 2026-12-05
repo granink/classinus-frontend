@@ -7,12 +7,24 @@ Request of 4 December 2026. The backend part (the instruction and the numbers gi
 ## What the user sees
 
 - When the AI relies on a source, a small chip appears right after the passage: the logo and the title of the page, on a filled background, with no border. A long title is not cut with dots: it fades out at the edge. When the tool gives no real title, the name of the site is shown instead.
-- When several sources rely on the same passage (`[[3, 4]]`, or `[[3]] [[4]]` side by side on one line), there is a single chip: the site logos as overlapping circles (the same as on tool lines, `CerclesSources.tsx`, one circle per site, five at most), the title of the first source, then `+N` (the number of other sources). Hovering or clicking opens a small panel under the chip listing all the sources (logo, title, site or locator); clicking a row opens that source. Opened by hover, it closes when the mouse leaves the chip and the panel; opened by click, it stays until a click elsewhere. In both cases it also closes on Escape or on scroll. A single-source chip keeps its hover bubble and opens its source directly.
+- When several sources rely on the same passage (`[[3, 4]]`, or `[[3]] [[4]]` side by side on one line), there is a single chip: the site logos as overlapping circles (the same as on tool lines, `CerclesSources.tsx`, one circle per site, five at most), the title of the first source, then `+N` (the number of other sources). Hovering or clicking opens the sources panel under the chip (see "One sources panel" below); clicking a row opens that source. Opened by hover, it closes when the mouse leaves the chip and the panel; opened by click, it stays until a click elsewhere. In both cases it also closes on Escape. A single-source chip keeps its hover bubble and opens its source directly.
 - The chip is short: the title fades out after 60 pixels at most (`max-w-[60px]` in `PuceSource.tsx`) and the chip takes the width of its title when it is shorter.
 - Hovering the chip shows the title of the page, the site, the page or minute when there is one, and the beginning of the passage when the source has one.
 - Clicking the chip opens the source in the in-app viewer.
 - For a file from the library, the chip shows the file title with a document icon.
-- The list of sources inside each tool bubble (`SourcesBulle.tsx`) is not part of this and keeps its own style.
+- On a tool line, the sources of that tool are shown as small overlapping site logos; a click on them opens the same sources panel. The "Sources (N)" line at the bottom of the tools opens it too, with the sources of every tool of the turn.
+
+## One sources panel
+
+Request of 5 December 2026. Wherever sources can be opened, the same panel appears: one single list, the sources stacked one under the other, each with its logo, its title and its site (or locator). It is `PanneauSources.tsx`, opened from three places:
+
+- the chip of a passage that relies on several sources (`PuceSource.tsx`);
+- the circles of sources on a tool line (`LigneOutil.tsx`), with the sources of that tool;
+- the "Sources (N)" line below the tools (`LigneSourcesTour.tsx`), with the sources of the whole turn.
+
+The panel is placed by `FlottantAncre`, so it never goes beyond the screen, on a phone or a large screen: it opens below its button when there is room, otherwise above, and it scrolls inside itself when the list is long. It follows its button when the page scrolls. It closes on a click elsewhere, on Escape, or on a second click on its button, with a short fade (never abruptly). A click on a row opens that source in the in-app viewer. `usePanneauSources` (same file) handles the open state and the animated closing.
+
+`SourcesBulle.tsx` (the wrapping list of chips) is no longer used by the tool lines; only the standalone markdown renderer (`RenduMarkdownAutonome.tsx`) still uses it.
 
 ## How it works
 
