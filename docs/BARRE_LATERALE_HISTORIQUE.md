@@ -7,7 +7,7 @@ Request of 27 November 2026.
 ## What the user sees (desktop, chat page)
 
 - **The conversation history is shown directly in the sidebar**, under the navigation icons (Dashboard, Desk, Library...), instead of a floating window opened from an "History" button. The list keeps pinned conversations, rename, delete and loading the next conversations while scrolling. A small button next to the "History" title opens the full screen history.
-- **The open sidebar pushes the chat to the right.** The sidebar opens on hover, as before, but it no longer covers the chat: the chat narrows by the same width, with a smooth transition.
+- **The open sidebar pushes everything to the right**, whether a page, the reader or the chat. The sidebar opens on hover and covers nothing: the content narrows by the same width, with a smooth transition. (Chat on 27 November 2026, everywhere since 5 December 2026.)
 - **A narrow icon rail stays visible when the sidebar is closed.** There is no "History" button: hovering opens the sidebar and the list appears.
 - **Only the top and bottom of the sidebar stay fixed.** At the top, the Classinus name and its line. At the bottom, a line followed by Download, Subscribe, More and the profile. Everything between the two lines (New conversation, sections, history) scrolls together and disappears sharply at the line, with no fade. (Request of 28 November 2026.)
 - **Hovering a conversation** (mouse) shows a bubble with its full name and, underneath, the full date with weekday and time.
@@ -29,11 +29,10 @@ The swipe does nothing when another gesture comes first: a code block, a table o
 ## What does not change
 
 - On phones, the menu is still a drawer drawn over the chat.
-- Pages other than the chat keep the previous behavior: the open sidebar is drawn over the page, which does not move.
 
 ## Where it lives
 
-- `components/AppSidebar.tsx`: the box `data-rail-lateral` reserves the width of the sidebar. In the chat (`contexteChat`) it follows the open or closed state of the sidebar, which is what pushes the chat. The floating live-channel button follows it automatically (`lib/useDecalageRailLateral.ts`).
+- `components/AppSidebar.tsx`: the box `data-rail-lateral` reserves the width of the sidebar. It follows the open or closed state of the sidebar, which is what pushes the content. The floating live-channel button follows it automatically (`lib/useDecalageRailLateral.ts`).
 - `components/chat/ListeHistorique.tsx`: the `onOccupe` property tells the sidebar when a line is being edited; the `defilementParent` property says that the sidebar area is what scrolls, and is used to load the next conversations.
 - `components/chat/BulleFil.tsx`: the hover bubble of a conversation.
 - `lib/datesHistorique.ts`: line and bubble dates, in French and English.
@@ -42,4 +41,4 @@ The swipe does nothing when another gesture comes first: a code block, a table o
 
 ## Known trade-off
 
-Because the sidebar opens on hover and pushes the chat, the chat width changes each time the mouse enters or leaves the sidebar. This was the explicit choice of Bourama (27 November 2026).
+Because the sidebar opens on hover and pushes the content, the content width changes each time the mouse enters or leaves the sidebar. This was the explicit choice of Bourama (27 November 2026, extended to every screen on 5 December 2026).

@@ -7,7 +7,7 @@ Demande du 27 novembre 2026.
 ## Ce que voit l'utilisateur (ordinateur, page du chat)
 
 - **L'historique des conversations s'affiche directement dans la barre latérale**, sous les icônes de navigation (Tableau de bord, Bureau, Bibliothèque...), au lieu d'une fenêtre flottante ouverte depuis un bouton « Historique ». La liste garde les conversations épinglées, le renommage, la suppression et le chargement de la suite au défilement. Un petit bouton à côté du titre « Historique » ouvre l'historique en plein écran.
-- **La barre ouverte pousse le chat vers la droite.** La barre s'ouvre au survol, comme avant, mais ne recouvre plus le chat : le chat se rétrécit de la même largeur, avec une transition fluide.
+- **La barre ouverte pousse tout vers la droite**, que ce soit une page, le lecteur ou le chat. La barre s'ouvre au survol et ne recouvre rien : le contenu se rétrécit de la même largeur, avec une transition fluide. (Le chat le 27 novembre 2026, partout depuis le 5 décembre 2026.)
 - **Un rail étroit d'icônes reste visible quand la barre est fermée.** Il n'y a pas de bouton « Historique » : le survol ouvre la barre et la liste apparaît.
 - **Seuls le haut et le bas de la barre restent fixes.** En haut, le nom Classinus et son trait. En bas, un trait puis Télécharger, S'abonner, Plus et le profil. Tout ce qui est entre les deux traits (Nouvelle conversation, sections, historique) défile ensemble et disparaît net au trait, sans fondu. (Demande du 28 novembre 2026.)
 - **Au survol d'une conversation** (souris), une bulle montre son nom complet et, en dessous, la date complète avec le jour et l'heure.
@@ -29,11 +29,10 @@ Le glissement ne fait rien quand un autre geste est prioritaire : un bloc de cod
 ## Ce qui ne change pas
 
 - Sur téléphone, le menu reste un tiroir dessiné par dessus le chat.
-- Les pages autres que le chat gardent l'ancien comportement : la barre ouverte est dessinée par-dessus la page, qui ne bouge pas.
 
 ## Où ça se passe
 
-- `components/AppSidebar.tsx` : la boîte `data-rail-lateral` réserve la largeur de la barre. Dans le chat (`contexteChat`), elle suit l'état ouvert ou fermé de la barre, ce qui pousse le chat. Le bouton flottant du canal en direct la suit automatiquement (`lib/useDecalageRailLateral.ts`).
+- `components/AppSidebar.tsx` : la boîte `data-rail-lateral` réserve la largeur de la barre. Elle suit l'état ouvert ou fermé de la barre, ce qui pousse le contenu. Le bouton flottant du canal en direct la suit automatiquement (`lib/useDecalageRailLateral.ts`).
 - `components/chat/ListeHistorique.tsx` : la propriété `onOccupe` prévient la barre quand une ligne est en cours de modification ; la propriété `defilementParent` indique que c'est la zone de la barre qui défile, et sert à charger la suite.
 - `components/chat/BulleFil.tsx` : la bulle de survol d'une conversation.
 - `lib/datesHistorique.ts` : les dates des lignes et de la bulle, en français et en anglais.
@@ -42,4 +41,4 @@ Le glissement ne fait rien quand un autre geste est prioritaire : un bloc de cod
 
 ## Compromis connu
 
-Comme la barre s'ouvre au survol et pousse le chat, la largeur du chat change à chaque entrée ou sortie de la souris dans la barre. C'est le choix explicite de Bourama (27 novembre 2026).
+Comme la barre s'ouvre au survol et pousse le contenu, sa largeur change à chaque entrée ou sortie de la souris dans la barre. C'est le choix explicite de Bourama (27 novembre 2026, étendu à tous les écrans le 5 décembre 2026).

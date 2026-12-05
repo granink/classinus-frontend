@@ -598,12 +598,11 @@ export function AppSidebar({
           rail déplié et ses menus (profil, réglages) passaient derrière le
           lecteur (28/11/2026, demande de Bourama). */}
       <div
-        // Cette boite reserve la place du rail replie : la page ne bouge pas, le
-        // rail deplie passe par-dessus. Pareil partout (28/11/2026, demande
-        // Bourama : le chat est partout, plus de difference dans le chat et hors
-        // du chat), y compris sur le chat plein ecran.
+        // Cette boite reserve la largeur du rail, replie ou deplie : en s'ouvrant, la
+        // barre pousse vers la droite la page, le lecteur ou le chat, sans rien
+        // recouvrir (05/12/2026, demande Bourama). Ordinateur seulement.
         data-rail-lateral
-        className="relative hidden flex-shrink-0 transition-[width] duration-300 ease-out md:block md:w-14"
+        className={`relative hidden flex-shrink-0 transition-[width] duration-300 ease-out md:block ${railOuvert ? "md:w-72" : "md:w-14"}`}
       >
       <div
         ref={asideRef}
@@ -615,9 +614,7 @@ export function AppSidebar({
           sourisSurRail.current = false;
           if (!(actionsDeplie || groupeOuvertId || profilDeplie || listeHistoriqueOccupee)) setSurvolRail(false);
         }}
-        className={`absolute inset-y-0 left-0 z-[46] hidden flex-shrink-0 flex-col border-r border-dj-bordure bg-dj-rail px-2 pb-3 pt-[calc(0.125rem_+_var(--safe-top,0px))] transition-[width,box-shadow] duration-300 ease-out [--dj-surface-haute:var(--dj-rail-survol)] [--dj-texte-muet:var(--dj-rail-texte)] md:flex ${
-          railOuvert ? "shadow-xl" : ""
-        } ${
+        className={`absolute inset-y-0 left-0 z-[46] hidden flex-shrink-0 flex-col border-r border-dj-bordure bg-dj-rail px-2 pb-3 pt-[calc(0.125rem_+_var(--safe-top,0px))] transition-[width] duration-300 ease-out [--dj-surface-haute:var(--dj-rail-survol)] [--dj-texte-muet:var(--dj-rail-texte)] md:flex ${
           actionsDeplie || profilDeplie ? "overflow-visible" : "overflow-y-auto overflow-x-hidden"
         } ${railOuvert ? "md:w-72" : "md:w-14"}`}
       >

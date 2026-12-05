@@ -60,7 +60,7 @@ Là où le lecteur n'est pas disponible (téléphone, page de moins de 480 px de
 
 ## Couches
 
-Le calque du volet utilise `z-[160]`, sous la couche de l'agent (`lib/couchesAgent.ts`). Sur une page de l'app, le lecteur est un calque `z-[45]` posé sur la colonne de la page : au dessus des boutons fixés de la page (`z-40`), sous les fenêtres (`z-50` et plus). Le rail de la barre latérale (`AppSidebar.tsx`) est en `z-[46]` : déplié, il passe au dessus du lecteur, avec ses menus (profil, réglages). La colonne du chat collé (`CadreChatLateral.tsx`) est en `z-[47]` et ne coupe plus ce qui dépasse une fois en place : ses boutons, panneaux de réglages et menus passent au dessus du lecteur et de la page.
+Le calque du volet utilise `z-[160]`, sous la couche de l'agent (`lib/couchesAgent.ts`). Sur une page de l'app, le lecteur est un calque `z-[45]` posé sur la colonne de la page : au dessus des boutons fixés de la page (`z-40`), sous les fenêtres (`z-50` et plus). Le rail de la barre latérale (`AppSidebar.tsx`) est en `z-[46]` : déplié, il pousse le lecteur vers la droite, et ses menus (profil, réglages) passent au dessus. La colonne du chat collé (`CadreChatLateral.tsx`) est en `z-[47]` et ne coupe plus ce qui dépasse une fois en place : ses boutons, panneaux de réglages et menus passent au dessus du lecteur et de la page.
 
 ## Site publié par Classinus dans le volet
 

@@ -60,7 +60,7 @@ Where the reader is not available (phone, page narrower than 480 px, the floatin
 
 ## Layers
 
-The pane layer uses `z-[160]`, below the agent overlay layer (`lib/couchesAgent.ts`). On an app page, the reader is a `z-[45]` layer laid over the page column: above the page's fixed buttons (`z-40`), below the windows (`z-50` and above). The sidebar rail (`AppSidebar.tsx`) is `z-[46]`: when unfolded it passes over the reader, along with its menus (profile, settings). The docked chat column (`CadreChatLateral.tsx`) is `z-[47]` and no longer clips what overflows once in place: its buttons, settings panels and menus pass over the reader and the page.
+The pane layer uses `z-[160]`, below the agent overlay layer (`lib/couchesAgent.ts`). On an app page, the reader is a `z-[45]` layer laid over the page column: above the page's fixed buttons (`z-40`), below the windows (`z-50` and above). The sidebar rail (`AppSidebar.tsx`) is `z-[46]`: when unfolded it pushes the reader to the right, and its menus (profile, settings) pass over it. The docked chat column (`CadreChatLateral.tsx`) is `z-[47]` and no longer clips what overflows once in place: its buttons, settings panels and menus pass over the reader and the page.
 
 ## Site published by Classinus in the pane
 
