@@ -61,7 +61,7 @@ const AUTRES_PARCOURS: Parcours[] = [
     titre: "Retrouver et organiser tes documents",
     description:
       "Range tes documents dans ta bibliothèque personnelle, explore les ressources partagées par la communauté.",
-    href: ROUTES_DECOUVRIR.bibliotheque.accueil,
+    href: ROUTES_DECOUVRIR.perso.bibliotheque,
     lien: "Explorer la bibliothèque",
     Icone: Library,
   },
@@ -69,7 +69,7 @@ const AUTRES_PARCOURS: Parcours[] = [
     titre: "Adapter l'assistant à ta façon de travailler",
     description:
       "Choisis un modèle d'IA parmi ceux activés, prépare tes consignes avec les skills et consulte les informations enregistrées dans ta mémoire.",
-    href: ROUTES_DECOUVRIR.personnaliser.accueil,
+    href: ROUTES_DECOUVRIR.perso.accueil,
     lien: "Découvrir la personnalisation",
     Icone: SlidersHorizontal,
   },

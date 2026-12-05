@@ -12,8 +12,7 @@ import { ROUTES_PRODUITS, adresseProduit } from "@/lib/routesProduits";
 import { lireTousLesProduitsServeur } from "@/lib/serveurProduits";
 import {
   SECTIONS_DECOUVRIR,
-  SOUS_PAGES_DECOUVRIR_BIBLIOTHEQUE,
-  SOUS_PAGES_DECOUVRIR_PERSONNALISER,
+  SOUS_PAGES_DECOUVRIR_GUIDES,
   SOUS_PAGES_DECOUVRIR_CONCENTRATION,
   SOUS_PAGES_DECOUVRIR_BUREAU,
 } from "@/lib/sectionsDecouvrir";
@@ -135,8 +134,7 @@ function urlsDecouvrir(): MetadataRoute.Sitemap {
   const chemins = [
     ROUTES_DECOUVRIR.accueil,
     ...SECTIONS_DECOUVRIR.map((section) => section.href),
-    ...SOUS_PAGES_DECOUVRIR_BIBLIOTHEQUE.map((page) => page.href),
-    ...SOUS_PAGES_DECOUVRIR_PERSONNALISER.map((page) => page.href),
+    ...SOUS_PAGES_DECOUVRIR_GUIDES.map((page) => page.href),
     ...SOUS_PAGES_DECOUVRIR_CONCENTRATION.map((page) => page.href),
     ...SOUS_PAGES_DECOUVRIR_BUREAU.map((page) => page.href),
     ...USAGES_DECOUVRIR.map((usage) => usage.href),

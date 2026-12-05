@@ -1,56 +1,61 @@
-// Chantier SEO/AEO de Classinus (26/09/2026, demande Bourama). Nouvelle
-// famille de pages publiques de présentation, séparée de l'app elle même
-// (jamais un sous domaine à part, pour ne pas diluer le référencement),
-// sous /decouvrir/... . Même principe que ROUTES_BIBLIOTHEQUE
-// (lib/routesBibliotheque.ts) : ce fichier est la seule source de ces
-// adresses, pour ne jamais les répéter en dur ailleurs dans le code.
-//
-// Bibliothèque est la première section traitée (25 26/09/2026). Les
-// prochaines sections (Bureau, Personnaliser Classinus, Concentration,
-// Établissements, Utiliser Classinus dans Claude) ajouteront leurs
-// propres entrées ici au fil des prochains chantiers.
+// Chantier SEO/AEO de Classinus (26/09/2026, demande Bourama). Famille de pages publiques de présentation,
+// séparée de l'app elle même (jamais un sous domaine à part, pour ne pas diluer le référencement), sous
+// /decouvrir/... . Même principe que ROUTES_BIBLIOTHEQUE (lib/routesBibliotheque.ts) : ce fichier est la seule
+// source de ces adresses, pour ne jamais les répéter en dur ailleurs dans le code.
 export const ROUTES_DECOUVRIR = {
   accueil: "/decouvrir",
   // Version texte brut de la présentation de Classinus, lisible directement par une IA (app/llms.txt/route.ts).
   // Déclarée dans le plan du site et liée depuis la page /decouvrir pour que moteurs et IA la découvrent
   // (28/11/2026, demande Bourama, correction de l'audit SEO).
   versionTexteIA: "/llms.txt",
-  // Page de présentation de la section Accueil de l'appli elle même (le
-  // chat + tableau de bord) -- à ne pas confondre avec `accueil`
-  // ci dessus, qui est la racine de toute la famille /decouvrir.
+  // Page de présentation des usages (ce que tu peux faire avec Classinus). À ne pas confondre avec `accueil`,
+  // qui est la racine de toute la famille /decouvrir.
   accueilClassinus: "/decouvrir/usages",
+  // Page de présentation du plugin Classinus intégré à l'éditeur Thonny (connexion externe).
   thonny: "/decouvrir/thonny",
-  produits: "/decouvrir/produits",
-  // 02/12/2026 : page de présentation de la section Higgsfield (effets d'image et de vidéo).
+  // 04/12/2026, demande Bourama : la page Découvrir suit l'organisation de la base de connaissance. Les guides
+  // ci dessous vivent dans lib/guidesDecouvrir/ et sont servis par app/decouvrir/[...guide]/page.tsx.
+  classinus: {
+    accueil: "/decouvrir/classinus",
+    modeles: "/decouvrir/classinus/modeles",
+    fichiers: "/decouvrir/classinus/fichiers",
+    outils: "/decouvrir/classinus/outils",
+    reponses: "/decouvrir/classinus/reponses",
+    executeur: "/decouvrir/classinus/executeur-de-code",
+    minuteurs: "/decouvrir/classinus/minuteurs",
+  },
+  editeur: "/decouvrir/editeur",
+  communaute: {
+    accueil: "/decouvrir/communaute",
+    bibliotheque: "/decouvrir/communaute/bibliotheque",
+    skills: "/decouvrir/communaute/skills",
+    produits: "/decouvrir/communaute/produits",
+  },
   higgsfield: "/decouvrir/higgsfield",
-  // 02/12/2026 : page de présentation des profils publics (classinus.com/ton-nom).
-  profil: "/decouvrir/profil",
-  // Page de présentation du plugin Classinus intégré à l'éditeur Thonny.
-  bibliotheque: {
-    accueil: "/decouvrir/bibliotheque",
-    perso: "/decouvrir/bibliotheque/perso",
-    publique: "/decouvrir/bibliotheque/publique",
-    telephone: "/decouvrir/bibliotheque/telephone",
+  perso: {
+    accueil: "/decouvrir/perso",
+    bibliotheque: "/decouvrir/perso/bibliotheque",
+    produits: "/decouvrir/perso/produits",
+    skills: "/decouvrir/perso/skills",
+    memoire: "/decouvrir/perso/memoire",
+    configuration: "/decouvrir/perso/configuration",
+    appliMcp: "/decouvrir/perso/appli-mcp",
   },
-  personnaliser: {
-    accueil: "/decouvrir/personnaliser",
-    mesSkills: "/decouvrir/personnaliser/mes-skills",
-    skillsPublics: "/decouvrir/personnaliser/skills-publics",
-    memoire: "/decouvrir/personnaliser/memoire",
-    applicationsConnectees: "/decouvrir/personnaliser/applications-connectees",
-    configuration: "/decouvrir/personnaliser/configuration",
+  tableauDeBord: "/decouvrir/tableau-de-bord",
+  parametres: {
+    accueil: "/decouvrir/parametres",
+    profil: "/decouvrir/parametres/profil",
   },
+  abonnements: "/decouvrir/abonnements",
+  connecterClaude: "/decouvrir/connecter-claude",
+  // Concentration et Bureau ne sont plus accessibles aux utilisateurs depuis le 28/11/2026 (lib/sectionsMasquees.ts).
   concentration: {
     accueil: "/decouvrir/concentration",
     session: "/decouvrir/concentration/session",
     tempsEcran: "/decouvrir/concentration/temps-ecran",
   },
-  // Pages d'usage (11/10/2026, chantier "visibilité auprès des IA") :
-  // des pages par besoin concret. Les trois premières (agents, connecteurs,
-  // création de documents) disent ce qu'est le cœur de Classinus ; la
-  // recherche de documents, le développement et les vidéos suivent ; l'étude
-  // est un usage facultatif. Le contenu vit dans lib/usagesDecouvrir.ts et
-  // lib/usagesPlateformeDecouvrir.ts.
+  // Pages d'usage (11/10/2026, chantier "visibilité auprès des IA") : des pages par besoin concret. Le contenu
+  // vit dans lib/usagesDecouvrir.ts et lib/usagesPlateformeDecouvrir.ts.
   usages: {
     accueil: "/decouvrir/usages",
     agents: "/decouvrir/usages/creer-des-agents",
@@ -68,6 +73,5 @@ export const ROUTES_DECOUVRIR = {
     entrerCode: "/decouvrir/bureau/entrer-code",
     audit: "/decouvrir/bureau/audit",
     signalements: "/decouvrir/bureau/signalements",
-    editeur: "/decouvrir/bureau/editeur",
   },
 } as const;

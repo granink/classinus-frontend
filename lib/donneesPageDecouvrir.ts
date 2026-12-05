@@ -2,10 +2,9 @@ import { ID_ORGANISATION, ID_SITE } from "./donneesApplication";
 import { ROUTES_DECOUVRIR } from "./routesDecouvrir";
 import {
   SECTIONS_DECOUVRIR,
-  SOUS_PAGES_DECOUVRIR_BIBLIOTHEQUE,
   SOUS_PAGES_DECOUVRIR_BUREAU,
   SOUS_PAGES_DECOUVRIR_CONCENTRATION,
-  SOUS_PAGES_DECOUVRIR_PERSONNALISER,
+  SOUS_PAGES_DECOUVRIR_GUIDES,
 } from "./sectionsDecouvrir";
 import { USAGES_DECOUVRIR } from "./usagesDecouvrir";
 
@@ -34,8 +33,7 @@ const RACINE: EntreeDecouvrir = {
 const ENTREES: EntreeDecouvrir[] = [
   RACINE,
   ...SECTIONS_DECOUVRIR,
-  ...SOUS_PAGES_DECOUVRIR_BIBLIOTHEQUE,
-  ...SOUS_PAGES_DECOUVRIR_PERSONNALISER,
+  ...SOUS_PAGES_DECOUVRIR_GUIDES,
   ...SOUS_PAGES_DECOUVRIR_CONCENTRATION,
   ...SOUS_PAGES_DECOUVRIR_BUREAU,
   ...USAGES_DECOUVRIR.map((u) => ({ href: u.href, titre: u.titreCarte, description: u.description })),

@@ -96,6 +96,7 @@ function ajouterClesDictionnaire(chemin, nomVariable) {
 // Les traductions sont réparties par domaine pour éviter un dictionnaire monolithique.
 ajouterClesDictionnaire("lib/i18n/interface.ts", "EN");
 ajouterClesDictionnaire("lib/i18n/textesProduits.ts", "EN_PRODUITS");
+ajouterClesDictionnaire("lib/i18n/textesGuidesDecouvrir.ts", "EN_GUIDES_DECOUVRIR");
 
 const textes = new Map();
 function ajouter(texte, fichier, source) {

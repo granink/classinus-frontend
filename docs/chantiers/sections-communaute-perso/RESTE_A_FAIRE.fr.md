@@ -6,18 +6,18 @@
 
 Les étapes « rattraper `main` », « traductions anglaises » et « serveur » sont faites (29 novembre 2026). Refaire `git fetch` et fusionner `main` s'il a encore avancé.
 
-## 2. Pages Découvrir et référencement (rien n'est commencé)
+## 2. Pages Découvrir et référencement (fait le 04/12/2026, voir docs/DECOUVRIR_GUIDES.fr.md)
 
 Fichiers : `app/decouvrir/**`, `components/*Decouvrir*.tsx`, `lib/sectionsDecouvrir.tsx`, `lib/questionsDecouvrir.ts`, `lib/usagesDecouvrir.ts`, `lib/usagesPlateformeDecouvrir.ts`, `lib/ctaDecouvrir.ts`, `app/llms.txt/route.ts`, `app/sitemap.ts`, `app/robots.ts`, `lib/i18n/positionnementDecouvrir.ts`, `lib/i18n/interface.ts`.
 
 Proposition de Claude (non validée par Bourama) :
 
 * Les pages qui ne décrivent que des parties masquées (Bureau sauf l'éditeur, les trois pages Concentration, `/decouvrir/bibliotheque/telephone`) sortent de toutes les listes et renvoient ailleurs avec `redirect()` (comme `app/mon-espace`), sous condition de `MASQUAGE`, sans suppression.
-* La page `/decouvrir/bureau/editeur` reste, présentée comme l'éditeur seul (adresse inchangée).
+* L'éditeur a son guide `/decouvrir/editeur` (l'ancienne adresse `/decouvrir/bureau/editeur` redirige).
 * Retirer ou conditionner toute mention des parties masquées ; appliquer les nouveaux noms et chemins ; présenter Communauté.
 * Plan du site : établissements et `/bibliotheque` déjà retirés ; `/communaute/bibliotheque` et `/communaute/skills` y figurent (29 novembre).
 * `robots.ts` : `/perso` ajouté (29 novembre). `/communaute` reste autorisé, son catalogue est public.
-* Pages Découvrir : leurs adresses (`/decouvrir/bibliotheque/perso`, `/decouvrir/bibliotheque/publique`, `/decouvrir/personnaliser/skills-publics`) n'ont pas changé, à décider.
+* Pages Découvrir : décidé le 04/12/2026, elles suivent l'organisation de la base de connaissance (`/decouvrir/perso/...`, `/decouvrir/communaute/...`) et les anciennes adresses redirigent.
 * `ctaDecouvrir` : vérifier les libellés « Ouvrir X dans Y » avec les nouveaux groupes.
 
 ## 3. Base de connaissances (à la mise en ligne)

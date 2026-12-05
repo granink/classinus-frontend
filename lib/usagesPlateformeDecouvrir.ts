@@ -26,19 +26,19 @@ export const USAGES_PLATEFORME_DECOUVRIR: UsageDecouvrir[] = [
         titre: "Écrire tes propres consignes",
         texte:
           "Crée et ajuste des consignes personnelles pour orienter les réponses de Classinus selon tes besoins.",
-        lien: { href: ROUTES_DECOUVRIR.personnaliser.mesSkills, libelle: "Voir le guide Mes skills" },
+        lien: { href: ROUTES_DECOUVRIR.perso.skills, libelle: "Voir le guide Mes skills" },
       },
       {
         titre: "Définir des règles et des styles",
         texte:
           "Dans la configuration, définis des procédures, des règles, des comportements et des styles pour guider les réponses de Classinus.",
-        lien: { href: ROUTES_DECOUVRIR.personnaliser.configuration, libelle: "Voir le guide Configuration" },
+        lien: { href: ROUTES_DECOUVRIR.perso.configuration, libelle: "Voir le guide Configuration" },
       },
       {
         titre: "Garder la main sur la mémoire",
         texte:
           "Consulte les informations retenues par Classinus et choisis celles que tu souhaites conserver ou supprimer.",
-        lien: { href: ROUTES_DECOUVRIR.personnaliser.memoire, libelle: "Voir le guide Ma mémoire" },
+        lien: { href: ROUTES_DECOUVRIR.perso.memoire, libelle: "Voir le guide Ma mémoire" },
       },
       {
         titre: "Choisir le modèle d'IA",
@@ -81,7 +81,7 @@ export const USAGES_PLATEFORME_DECOUVRIR: UsageDecouvrir[] = [
         texte:
           "Connecte les applications et services proposés, comme GitHub, Notion, Railway ou Supabase, puis gère les autorisations depuis ton compte.",
         lien: {
-          href: ROUTES_DECOUVRIR.personnaliser.applicationsConnectees,
+          href: ROUTES_DECOUVRIR.perso.appliMcp,
           libelle: "Voir le guide Applications connectées",
         },
       },
@@ -145,7 +145,7 @@ export const USAGES_PLATEFORME_DECOUVRIR: UsageDecouvrir[] = [
         titre: "Ranger tes fichiers",
         texte:
           "Importe et organise tes documents dans ta bibliothèque personnelle, puis demande à Classinus de les retrouver, les analyser ou de travailler à partir de leur contenu.",
-        lien: { href: ROUTES_DECOUVRIR.bibliotheque.perso, libelle: "Voir la bibliothèque personnelle" },
+        lien: { href: ROUTES_DECOUVRIR.perso.bibliotheque, libelle: "Voir la bibliothèque personnelle" },
       },
       {
         titre: "Chercher avant de rédiger",

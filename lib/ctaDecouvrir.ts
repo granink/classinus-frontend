@@ -3,9 +3,8 @@ import { ROUTES_APP } from "./routesApp";
 import { ROUTES_BIBLIOTHEQUE } from "./routesBibliotheque";
 import { ROUTES_BUREAU } from "./routesBureau";
 import { ROUTES_CONCENTRATION } from "./routesConcentration";
-import { ROUTES_HIGGSFIELD } from "./routesHiggsfield";
 import { ROUTES_DECOUVRIR } from "./routesDecouvrir";
-import { ROUTES_PERSONNALISER } from "./routesPersonnaliser";
+import { guideParHref } from "./guidesDecouvrir";
 import { GROUPES_RAIL, trouverSection } from "./groupesRail";
 
 // Chantier SEO/AEO de Classinus (18/10/2026, demande Bourama). Les pages
@@ -37,18 +36,9 @@ export const URL_TELECHARGEMENT_THONNY = "https://thonny.org/";
 /** `externe` : lien vers un autre site, ouvert dans un nouvel onglet. */
 export type CtaSectionDecouvrir = { href: string; libelle: string; Icone: LucideIcon; externe?: boolean };
 
-// Page /decouvrir -> adresse de la section de l'appli dont elle parle.
+// Page /decouvrir -> adresse de la section de l'appli dont elle parle. Les guides de lib/guidesDecouvrir/ la
+// déclarent eux mêmes (champ `appli`) ; seules les pages qui ne sont pas des guides sont listées ici.
 const APPLI_PAR_PAGE_DECOUVRIR: Record<string, string> = {
-  [ROUTES_DECOUVRIR.bibliotheque.accueil]: ROUTES_BIBLIOTHEQUE.accueil,
-  [ROUTES_DECOUVRIR.bibliotheque.perso]: ROUTES_BIBLIOTHEQUE.perso,
-  [ROUTES_DECOUVRIR.bibliotheque.publique]: ROUTES_BIBLIOTHEQUE.publique,
-  [ROUTES_DECOUVRIR.bibliotheque.telephone]: ROUTES_BIBLIOTHEQUE.telephone,
-  [ROUTES_DECOUVRIR.personnaliser.accueil]: ROUTES_PERSONNALISER.accueil,
-  [ROUTES_DECOUVRIR.personnaliser.mesSkills]: ROUTES_PERSONNALISER.comportements,
-  [ROUTES_DECOUVRIR.personnaliser.skillsPublics]: ROUTES_PERSONNALISER.skillsPublics,
-  [ROUTES_DECOUVRIR.personnaliser.memoire]: ROUTES_PERSONNALISER.memoire,
-  [ROUTES_DECOUVRIR.personnaliser.configuration]: ROUTES_PERSONNALISER.configuration,
-  [ROUTES_DECOUVRIR.higgsfield]: ROUTES_HIGGSFIELD.accueil,
   [ROUTES_DECOUVRIR.concentration.accueil]: ROUTES_CONCENTRATION.accueil,
   [ROUTES_DECOUVRIR.concentration.session]: ROUTES_CONCENTRATION.session,
   [ROUTES_DECOUVRIR.concentration.tempsEcran]: ROUTES_CONCENTRATION.tempsEcran,
@@ -58,7 +48,6 @@ const APPLI_PAR_PAGE_DECOUVRIR: Record<string, string> = {
   [ROUTES_DECOUVRIR.bureau.entrerCode]: ROUTES_BUREAU.entrerCode,
   [ROUTES_DECOUVRIR.bureau.audit]: ROUTES_BUREAU.audit,
   [ROUTES_DECOUVRIR.bureau.signalements]: ROUTES_BUREAU.signalements,
-  [ROUTES_DECOUVRIR.bureau.editeur]: ROUTES_BUREAU.editeur,
   // Trouver des PDF : la page parle de la bibliothèque personnelle et du
   // catalogue partagé, une seule section de l'appli.
   [ROUTES_DECOUVRIR.usages.pdf]: ROUTES_BIBLIOTHEQUE.accueil,
@@ -81,7 +70,7 @@ export function ctaSectionDecouvrir(chemin: string): CtaSectionDecouvrir | null 
     return { href: URL_TELECHARGEMENT_THONNY, libelle: "Télécharger Thonny", Icone: Download, externe: true };
   }
 
-  const href = APPLI_PAR_PAGE_DECOUVRIR[sansSlashFinal(chemin)];
+  const href = guideParHref(sansSlashFinal(chemin))?.appli ?? APPLI_PAR_PAGE_DECOUVRIR[sansSlashFinal(chemin)];
   if (!href) return null;
 
   const groupe = GROUPES_RAIL.find((g) => g.href === href);

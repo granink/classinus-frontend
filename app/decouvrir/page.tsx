@@ -49,7 +49,7 @@ export default function PageDecouvrir() {
         <p className="text-xs font-semibold uppercase tracking-wider text-dj-texte-muet">Guide des fonctionnalités</p>
         <h1 className="mt-2 font-display text-2xl font-bold text-dj-texte">Découvrir Classinus</h1>
         <p className="mt-3 text-base leading-relaxed text-dj-texte">
-          Classinus est le moyen d'accéder aux grands modèles d'IA en Afrique, avec des agents personnalisables, des connecteurs vers tes applications et des outils pour rechercher, créer des documents, des images et des vidéos, développer et organiser tes projets. Les outils d'étude et le plugin Thonny sont facultatifs : ils ne sont pas le cœur de Classinus. Explore les guides pour découvrir chaque fonction et ses conditions d'utilisation.
+          Classinus est une intelligence artificielle qui donne accès à plusieurs grands modèles d'IA en Afrique, avec des outils pour répondre, rechercher, travailler sur des documents, créer des fichiers, programmer et se connecter à tes applications. Les guides suivent l'organisation de l'application : conversation, Éditeur, Communauté, Higgsfield, Perso, Tableau de bord, Paramètres, abonnements et connexions externes. Les outils d'étude et le plugin Thonny sont facultatifs : ils ne sont pas le cœur de Classinus.
         </p>
       </header>
 

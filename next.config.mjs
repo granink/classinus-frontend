@@ -57,7 +57,22 @@ const redirectionsWeb =
             { source: "/decouvrir/accueil", destination: "/decouvrir/usages", permanent: true },
             // 28/10/2026, demande Bourama : la Configuration passe de Bureau à Personnaliser.
             { source: "/bureau/configuration", destination: "/configuration", permanent: true },
-            { source: "/decouvrir/bureau/configuration", destination: "/decouvrir/personnaliser/configuration", permanent: true },
+            { source: "/decouvrir/bureau/configuration", destination: "/decouvrir/perso/configuration", permanent: true },
+            // 04/12/2026, demande Bourama : la page Découvrir suit l'organisation de la base de connaissance.
+            // Les anciennes adresses renvoient vers leur nouveau guide (le référencement est conservé).
+            { source: "/decouvrir/bibliotheque", destination: "/decouvrir/perso/bibliotheque", permanent: true },
+            { source: "/decouvrir/bibliotheque/perso", destination: "/decouvrir/perso/bibliotheque", permanent: true },
+            { source: "/decouvrir/bibliotheque/publique", destination: "/decouvrir/communaute/bibliotheque", permanent: true },
+            { source: "/decouvrir/bibliotheque/telephone", destination: "/decouvrir/perso/bibliotheque", permanent: true },
+            { source: "/decouvrir/personnaliser", destination: "/decouvrir/perso", permanent: true },
+            { source: "/decouvrir/personnaliser/mes-skills", destination: "/decouvrir/perso/skills", permanent: true },
+            { source: "/decouvrir/personnaliser/skills-publics", destination: "/decouvrir/communaute/skills", permanent: true },
+            { source: "/decouvrir/personnaliser/memoire", destination: "/decouvrir/perso/memoire", permanent: true },
+            { source: "/decouvrir/personnaliser/configuration", destination: "/decouvrir/perso/configuration", permanent: true },
+            { source: "/decouvrir/personnaliser/applications-connectees", destination: "/decouvrir/perso/appli-mcp", permanent: true },
+            { source: "/decouvrir/produits", destination: "/decouvrir/communaute/produits", permanent: true },
+            { source: "/decouvrir/profil", destination: "/decouvrir/parametres/profil", permanent: true },
+            { source: "/decouvrir/bureau/editeur", destination: "/decouvrir/editeur", permanent: true },
             // 29/11/2026, demande Bourama : nouvelles adresses Perso et Communauté. Les paramètres
             // (?fichier=, ?dossier=, ?skill=) sont gardés par Next.js. Sans ces lignes,
             // /bibliotheque/perso serait lu comme un fichier public d'identifiant « perso ».

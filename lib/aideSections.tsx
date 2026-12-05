@@ -60,7 +60,7 @@ const toutesLesRubriques = (masquage: Masquage): RubriqueAide[] => [
     texteComplet: masquage.codes
       ? "La Configuration regroupe quatre types d'éléments : une procédure décrit une suite d'étapes ; une règle formule une consigne courte ; un comportement décrit comment Classinus doit réagir dans une situation précise ; un style définit le ton ou la manière d'écrire à reproduire. Tu peux créer ou modifier ces éléments et activer ceux dont tu as besoin."
       : "La Configuration regroupe quatre types d'éléments : une procédure décrit une suite d'étapes ; une règle formule une consigne courte ; un comportement décrit comment Classinus doit réagir dans une situation précise ; un style définit le ton ou la manière d'écrire à reproduire. Tu peux créer ou modifier ces éléments, activer ceux dont tu as besoin et, selon les options disponibles, les partager avec un code ou les publier dans le catalogue public.",
-    lienDecouvrir: ROUTES_DECOUVRIR.personnaliser.configuration,
+    lienDecouvrir: ROUTES_DECOUVRIR.perso.configuration,
   },
   {
     id: "audit-corrections",
@@ -142,7 +142,7 @@ const toutesLesRubriques = (masquage: Masquage): RubriqueAide[] => [
     texteCourt: "Écris et modifie du code, ouvre ou enregistre tes fichiers dans ta bibliothèque et exécute Python. Classinus voit ton code et peut t’aider directement dans l’éditeur.",
     texteComplet:
       "Écris du code dans n'importe quel langage. Le bouton Exécuter (Python uniquement pour l'instant) lance le code directement dans le navigateur, comme dans Classinus. Ouvrir et Enregistrer utilisent ta bibliothèque personnelle comme espace de fichiers : choisis un fichier existant à ouvrir, ou enregistre le code affiché sous un nom, avec ou sans dossier. Tant que l'éditeur est ouvert, Classinus voit ton code : il peut te répondre, te montrer des lignes, te conseiller et écrire directement dans l'éditeur, en plein écran comme en petit. Tu peux annuler ce qu'il écrit avec Ctrl+Z (Cmd+Z sur Mac).",
-    lienDecouvrir: ROUTES_DECOUVRIR.bureau.editeur,
+    lienDecouvrir: ROUTES_DECOUVRIR.editeur,
   },
   {
     id: "ecrire-matiere",
@@ -218,7 +218,7 @@ const toutesLesRubriques = (masquage: Masquage): RubriqueAide[] => [
     texteCourt: "Ajoute et classe tes fichiers, liens et textes dans une bibliothèque privée. Classinus peut consulter ces ressources pendant tes conversations ; les archives ZIP prises en charge peuvent être décompressées.",
     texteComplet:
       "Les documents ajoutés ici sont personnels : toi seul y as accès, et Classinus peut les consulter pendant une conversation. Un .zip envoyé est automatiquement déplié : chaque fichier à l'intérieur est ajouté individuellement, dans un dossier créé pour l'occasion.",
-    lienDecouvrir: ROUTES_DECOUVRIR.bibliotheque.perso,
+    lienDecouvrir: ROUTES_DECOUVRIR.perso.bibliotheque,
   },
   {
     id: "bibliotheque-publique",
@@ -246,7 +246,7 @@ const toutesLesRubriques = (masquage: Masquage): RubriqueAide[] => [
         .
       </>
     ),
-    lienDecouvrir: ROUTES_DECOUVRIR.bibliotheque.publique,
+    lienDecouvrir: ROUTES_DECOUVRIR.communaute.bibliotheque,
   },
   {
     // Ajoutée le 26/09/2026, chantier SEO/AEO (demande Bourama) : cet
@@ -258,7 +258,7 @@ const toutesLesRubriques = (masquage: Masquage): RubriqueAide[] => [
     texteCourt: "Sur mobile, désigne les dossiers dont tu veux parcourir et gérer les fichiers, sans importer chaque document séparément.",
     texteComplet:
       "Disponible uniquement sur l'appli mobile. Si tu le décides, plus besoin d'ajouter tes PDF ou documents un par un : Classinus peut fouiller directement dans les dossiers de ton téléphone que tu lui désignes, et même les réorganiser en sous dossiers.",
-    lienDecouvrir: ROUTES_DECOUVRIR.bibliotheque.telephone,
+    lienDecouvrir: ROUTES_DECOUVRIR.perso.bibliotheque,
   },
   {
     id: "mes-skills",
@@ -269,7 +269,7 @@ const toutesLesRubriques = (masquage: Masquage): RubriqueAide[] => [
     texteComplet: masquage.codes
       ? "Tes consignes perso pour Classinus. Tu peux en ajouter plusieurs, clique sur l'une d'elles pour l'ouvrir en grand et la modifier tranquillement."
       : "Tes consignes perso pour Classinus, en plus de ce que ton enseignant a déjà mis en place. Tu peux en ajouter plusieurs, clique sur l'une d'elles pour l'ouvrir en grand et la modifier tranquillement.",
-    lienDecouvrir: ROUTES_DECOUVRIR.personnaliser.mesSkills,
+    lienDecouvrir: ROUTES_DECOUVRIR.perso.skills,
   },
   {
     id: "skills-publics",
@@ -279,7 +279,7 @@ const toutesLesRubriques = (masquage: Masquage): RubriqueAide[] => [
     texteComplet:
       "Le catalogue public présente sous forme de cartes les skills que d'autres personnes ont choisi de partager, avec leur nom, leur description et leur nombre de fichiers, d'ajouts et d'étoiles. Touche une carte pour ouvrir la page du skill et lire chacun de ses fichiers, en version formatée ou brute. En l'ajoutant à Mes skills, tu obtiens une copie que tu peux modifier. Pour publier, touche Publier un de mes skills et choisis celui à partager : il part en entier, avec ses fichiers, et il lui faut une description. Tu peux le retirer à tout moment. Si l'auteur met à jour un skill que tu as ajouté, Classinus te prévient et te propose de remplacer ta copie, seulement avec ton accord.",
 
-    lienDecouvrir: ROUTES_DECOUVRIR.personnaliser.skillsPublics,
+    lienDecouvrir: ROUTES_DECOUVRIR.communaute.skills,
   },
   {
     // Ajoutée le 28/11/2026 (section Produits).
@@ -288,7 +288,7 @@ const toutesLesRubriques = (masquage: Masquage): RubriqueAide[] => [
     texteCourt: "Parcours les sites, applis et plateformes publiés par la communauté. Cherche un nom, filtre par type, puis ouvre une page pour voir les images et visiter le produit.",
     texteComplet:
       "La liste est publique : tu peux la parcourir sans compte. Trie-la par plus récents, plus likés, plus visités ou plus commentés. Chaque produit a sa propre page, avec une galerie d'images, une description et un lien pour le visiter. Avec un compte, tu peux mettre une étoile, partager le produit, commenter et aimer ou ne pas aimer un commentaire. Tu peux signaler un produit ou un commentaire qui pose problème.",
-    lienDecouvrir: ROUTES_DECOUVRIR.produits,
+    lienDecouvrir: ROUTES_DECOUVRIR.communaute.produits,
   },
   {
     id: "mes-produits",
@@ -296,7 +296,7 @@ const toutesLesRubriques = (masquage: Masquage): RubriqueAide[] => [
     texteCourt: "Publie ton site, ton appli ou ta plateforme, modifie-le ou supprime-le. Il est visible tout de suite par tout le monde.",
     texteComplet:
       "Ajoute un nom, une accroche, une description, l'adresse du produit, des étiquettes, un logo et jusqu'à 8 images : les tiennes, une capture automatique de ton site, ou le logo et l'image de ton site récupérés tout seuls. Tu peux publier jusqu'à 20 produits. Supprimer un produit retire aussitôt sa page publique. La description se met en forme avec des boutons (gras, italique, lien, titres, listes) ou s'écrit en markdown.",
-    lienDecouvrir: ROUTES_DECOUVRIR.produits,
+    lienDecouvrir: ROUTES_DECOUVRIR.perso.produits,
   },
   {
     id: "connecter-claude",
@@ -321,7 +321,7 @@ const toutesLesRubriques = (masquage: Masquage): RubriqueAide[] => [
     texteCourt: "Consulte les informations que Classinus retient au fil des échanges, rangées en fichiers par rubrique : Vous, Sujets, Domaines et Projets. Tu peux modifier ou supprimer un fichier, ou vider la mémoire depuis les commandes prévues.",
     texteComplet:
       "Ce que Classinus retient de toi pour personnaliser vos échanges, rangé en fichiers, par rubrique : Vous (ton profil et tes préférences), Sujets, Domaines et Projets. Chaque fichier a un résumé et une liste de lignes courtes. Ça se construit tout seul au fil de tes conversations. Tu peux ouvrir un fichier pour le lire, corriger ses lignes une par une, ou le supprimer. Les Paramètres te permettent aussi de tout effacer d'un coup.",
-    lienDecouvrir: ROUTES_DECOUVRIR.personnaliser.memoire,
+    lienDecouvrir: ROUTES_DECOUVRIR.perso.memoire,
   },
 ];
 

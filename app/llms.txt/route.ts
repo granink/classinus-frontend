@@ -1,16 +1,13 @@
 import { ROUTES_DECOUVRIR } from "@/lib/routesDecouvrir";
 import {
   SECTIONS_DECOUVRIR,
-  SOUS_PAGES_DECOUVRIR_BIBLIOTHEQUE,
-  SOUS_PAGES_DECOUVRIR_PERSONNALISER,
   SOUS_PAGES_DECOUVRIR_BUREAU,
+  SOUS_PAGES_DECOUVRIR_GUIDES,
 } from "@/lib/sectionsDecouvrir";
 import {
-  QUESTIONS_DECOUVRIR_BIBLIOTHEQUE,
-  QUESTIONS_DECOUVRIR_GENERAL,
-  QUESTIONS_DECOUVRIR_PERSONNALISER,
-  QUESTIONS_DECOUVRIR_PRODUITS,
   QUESTIONS_DECOUVRIR_BUREAU,
+  QUESTIONS_DECOUVRIR_GENERAL,
+  QUESTIONS_DECOUVRIR_GUIDES,
   groupesVisibles,
 } from "@/lib/questionsDecouvrir";
 import { QUESTIONS_GENERALES_CLASSINUS, RESUME_CLASSINUS, USAGES_DECOUVRIR } from "@/lib/usagesDecouvrir";
@@ -39,10 +36,9 @@ function lignesQuestions(groupes: { titre: string; questions: { question: string
 export function GET(): Response {
   const pagesPrincipales = [
     ...SECTIONS_DECOUVRIR.filter((section) => section.slug !== "usages" && !section.facultatif),
-    ...SOUS_PAGES_DECOUVRIR_BIBLIOTHEQUE,
-    ...SOUS_PAGES_DECOUVRIR_PERSONNALISER,
-    // Il ne reste du Bureau que l'éditeur de code : le reste est masqué (lib/sectionsMasquees.ts) et revient
-    // tout seul dans ces listes si le masquage est levé.
+    ...SOUS_PAGES_DECOUVRIR_GUIDES,
+    // Le Bureau et la Concentration sont masqués (lib/sectionsMasquees.ts) et reviennent tout seuls dans ces
+    // listes si le masquage est levé.
     ...SOUS_PAGES_DECOUVRIR_BUREAU,
   ];
   const pagesFacultatives = [
@@ -108,9 +104,7 @@ export function GET(): Response {
     ...lignesQuestions(
       groupesVisibles([
         ...QUESTIONS_DECOUVRIR_GENERAL,
-        ...QUESTIONS_DECOUVRIR_BIBLIOTHEQUE,
-        ...QUESTIONS_DECOUVRIR_PERSONNALISER,
-        ...QUESTIONS_DECOUVRIR_PRODUITS,
+        ...QUESTIONS_DECOUVRIR_GUIDES,
         ...QUESTIONS_DECOUVRIR_BUREAU,
       ]),
     ),

@@ -6,18 +6,18 @@
 
 The "catch up with `main`", "English translations" and "server" steps are done (29 November 2026). Run `git fetch` again and merge `main` if it has moved.
 
-## 2. Découvrir pages and SEO (not started)
+## 2. Discover pages and SEO (done on 04/12/2026, see docs/DECOUVRIR_GUIDES.md)
 
 Files: `app/decouvrir/**`, `components/*Decouvrir*.tsx`, `lib/sectionsDecouvrir.tsx`, `lib/questionsDecouvrir.ts`, `lib/usagesDecouvrir.ts`, `lib/usagesPlateformeDecouvrir.ts`, `lib/ctaDecouvrir.ts`, `app/llms.txt/route.ts`, `app/sitemap.ts`, `app/robots.ts`, `lib/i18n/positionnementDecouvrir.ts`, `lib/i18n/interface.ts`.
 
 Claude's proposal (not approved by Bourama):
 
 * Pages that only describe hidden parts (Bureau except the editor, the three Concentration pages, `/decouvrir/bibliotheque/telephone`) leave every list and redirect elsewhere with `redirect()` (as `app/mon-espace` does), conditional on `MASQUAGE`, with no deletion.
-* The `/decouvrir/bureau/editeur` page stays, presented as the standalone editor (same address).
+* The editor has its own guide `/decouvrir/editeur` (the old `/decouvrir/bureau/editeur` address redirects).
 * Remove or condition every mention of hidden parts; apply the new names and paths; introduce Community.
 * Sitemap: schools and `/bibliotheque` already removed; `/communaute/bibliotheque` and `/communaute/skills` are listed (29 November).
 * `robots.ts`: `/perso` added (29 November). `/communaute` stays allowed, its catalogue is public.
-* Discover pages: their addresses (`/decouvrir/bibliotheque/perso`, `/decouvrir/bibliotheque/publique`, `/decouvrir/personnaliser/skills-publics`) did not change, to be decided.
+* Discover pages: decided on 04/12/2026, they follow the organization of the knowledge base (`/decouvrir/perso/...`, `/decouvrir/communaute/...`) and the old addresses redirect.
 * `ctaDecouvrir`: check the "Open X in Y" labels with the new groups.
 
 ## 3. Knowledge base (at deployment)

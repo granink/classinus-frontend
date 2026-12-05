@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
-import { Film, Library, Plug, Rocket, SlidersHorizontal, Sparkles, Terminal, Timer, UserRound, Users } from "lucide-react";
+import { Sparkles, Terminal, Timer, Users } from "lucide-react";
 import { ROUTES_DECOUVRIR } from "./routesDecouvrir";
+import { GUIDES_PREMIER_NIVEAU, sousGuides, type GuideDecouvrir } from "./guidesDecouvrir";
 import { MASQUAGE } from "./sectionsMasquees";
 
 export type CarteDecouvrir = {
@@ -28,59 +29,33 @@ function cartesVisibles(cartes: CarteDecouvrir[]): CarteDecouvrir[] {
   return cartes.filter((carte) => !(carte.masquePar && MASQUAGE[carte.masquePar]));
 }
 
-// Ordre voulu (25/11/2026, demande Bourama) : d'abord ce qui fait le cœur de
-// Classinus (modèles d'IA, connecteurs, usages, agents, bibliothèque), puis
-// les outils facultatifs en dernier.
-const TOUTES_SECTIONS_DECOUVRIR: CarteDecouvrir[] = [
-  {
-    slug: "applications-connectees",
-    href: ROUTES_DECOUVRIR.personnaliser.applicationsConnectees,
-    titre: "Modèles d'IA et applications connectées",
-    description: "Choisis parmi les grands modèles d'IA disponibles, configure tes agents et relie Classinus à GitHub, Notion, Vercel, Railway, Supabase ou à tes propres outils via MCP.",
-    Icone: Plug,
-  },
-  {
-    slug: "usages",
-    href: ROUTES_DECOUVRIR.usages.accueil,
-    titre: "Ce que tu peux faire avec Classinus",
-    description: "Découvre comment utiliser les modèles d'IA de Classinus pour créer des agents, rechercher, produire des documents, développer et connecter tes outils.",
-    Icone: Sparkles,
-  },
-  {
-    slug: "personnaliser",
-    href: ROUTES_DECOUVRIR.personnaliser.accueil,
-    titre: "Personnaliser Classinus",
-    description: "Crée tes propres consignes, découvre les skills partagées et gère les informations conservées dans la mémoire.",
-    Icone: SlidersHorizontal,
-  },
-  {
-    slug: "produits",
-    href: ROUTES_DECOUVRIR.produits,
-    titre: "Produits publiés par la communauté",
-    description: "Publie ton site, ton appli ou ta plateforme avec des images et une description, et découvre ceux des autres.",
-    Icone: Rocket,
-  },
-  {
-    slug: "higgsfield",
-    href: ROUTES_DECOUVRIR.higgsfield,
-    titre: "Higgsfield : effets d'image et de vidéo",
-    description: "Parcours le catalogue d'effets Higgsfield (Genjutsu, Viral, Soul, Marketing Studio) et lance une génération depuis Classinus.",
-    Icone: Film,
-  },
-  {
-    slug: "profil",
-    href: ROUTES_DECOUVRIR.profil,
-    titre: "Ta page profil publique",
-    description: "Crée ta page publique classinus.com/ton-nom avec ta bio, tes liens, tes contacts et tes produits, visible seulement si ton profil est public.",
-    Icone: UserRound,
-  },
-  {
-    slug: "bibliotheque",
-    href: ROUTES_DECOUVRIR.bibliotheque.accueil,
-    titre: "Bibliothèque",
-    description: "Retrouve tes documents personnels, explore les ressources partagées par la communauté et demande à Classinus de s'appuyer dessus.",
-    Icone: Library,
-  },
+/** Carte d'un guide décrit dans lib/guidesDecouvrir/ (04/12/2026). */
+export function carteDuGuide(guide: GuideDecouvrir): CarteDecouvrir {
+  return {
+    slug: guide.slug,
+    href: guide.href,
+    titre: guide.titre,
+    description: guide.resume,
+    facultatif: guide.facultatif,
+    Icone: guide.Icone,
+  };
+}
+
+// Ordre voulu (04/12/2026, demande Bourama : la page Découvrir suit l'organisation de la base de connaissance) :
+// Classinus, Éditeur, Communauté, Higgsfield, Perso, Tableau de bord, Paramètres, Abonnements, Connexions externes.
+// Les usages (ce que tu peux faire avec Classinus) viennent juste après la présentation de Classinus, et les
+// outils facultatifs en dernier.
+const GUIDES_AVANT_USAGES = ["classinus"];
+
+const CARTE_USAGES: CarteDecouvrir = {
+  slug: "usages",
+  href: ROUTES_DECOUVRIR.usages.accueil,
+  titre: "Ce que tu peux faire avec Classinus",
+  description: "Découvre comment utiliser les modèles d'IA de Classinus pour créer des agents, rechercher, produire des documents, développer et connecter tes outils.",
+  Icone: Sparkles,
+};
+
+const CARTES_FACULTATIVES: CarteDecouvrir[] = [
   {
     slug: "concentration",
     href: ROUTES_DECOUVRIR.concentration.accueil,
@@ -109,59 +84,11 @@ const TOUTES_SECTIONS_DECOUVRIR: CarteDecouvrir[] = [
   },
 ];
 
-const TOUTES_SOUS_PAGES_DECOUVRIR_BIBLIOTHEQUE: CarteDecouvrir[] = [
-  {
-    slug: "perso",
-    href: ROUTES_DECOUVRIR.bibliotheque.perso,
-    titre: "Bibliothèque personnelle",
-    description: "Importe et organise tes documents, puis demande à Classinus de les retrouver, les analyser ou de travailler à partir de leur contenu.",
-  },
-  {
-    slug: "publique",
-    href: ROUTES_DECOUVRIR.bibliotheque.publique,
-    titre: "Bibliothèque publique",
-    description: "Explore les ressources partagées par la communauté, consulte leurs informations et note celles que tu as utilisées.",
-  },
-  {
-    slug: "telephone",
-    href: ROUTES_DECOUVRIR.bibliotheque.telephone,
-    titre: "Dossiers du téléphone",
-    description: "Sur mobile, désigne les dossiers auxquels Classinus peut accéder pour retrouver et organiser tes fichiers.",
-    masquePar: "telephone",
-  },
-];
-
-const TOUTES_SOUS_PAGES_DECOUVRIR_PERSONNALISER: CarteDecouvrir[] = [
-  {
-    slug: "mes-skills",
-    href: ROUTES_DECOUVRIR.personnaliser.mesSkills,
-    titre: "Mes skills",
-    description: "Crée et ajuste des consignes personnelles pour orienter les réponses de Classinus selon tes besoins.",
-  },
-  {
-    slug: "skills-publics",
-    href: ROUTES_DECOUVRIR.personnaliser.skillsPublics,
-    titre: "Skills publics",
-    description: "Parcours les skills partagés par la communauté, lis tous leurs fichiers et ajoute une copie pour l'adapter à tes besoins.",
-  },
-  {
-    slug: "memoire",
-    href: ROUTES_DECOUVRIR.personnaliser.memoire,
-    titre: "Ma mémoire",
-    description: "Consulte les informations retenues par Classinus et gère celles que tu souhaites conserver ou supprimer.",
-  },
-  {
-    slug: "configuration",
-    href: ROUTES_DECOUVRIR.personnaliser.configuration,
-    titre: "Configuration",
-    description: "Définis des procédures, règles, comportements et styles pour guider les réponses de Classinus.",
-  },
-  {
-    slug: "applications-connectees",
-    href: ROUTES_DECOUVRIR.personnaliser.applicationsConnectees,
-    titre: "Applications connectées",
-    description: "Connecte les applications et services proposés, ajoute tes propres serveurs MCP et gère les autorisations depuis ton compte.",
-  },
+const TOUTES_SECTIONS_DECOUVRIR: CarteDecouvrir[] = [
+  ...GUIDES_PREMIER_NIVEAU.filter((guide) => GUIDES_AVANT_USAGES.includes(guide.slug)).map(carteDuGuide),
+  CARTE_USAGES,
+  ...GUIDES_PREMIER_NIVEAU.filter((guide) => !GUIDES_AVANT_USAGES.includes(guide.slug)).map(carteDuGuide),
+  ...CARTES_FACULTATIVES,
 ];
 
 const TOUTES_SOUS_PAGES_DECOUVRIR_CONCENTRATION: CarteDecouvrir[] = [
@@ -217,17 +144,13 @@ const TOUTES_SOUS_PAGES_DECOUVRIR_BUREAU: CarteDecouvrir[] = [
     description: "Examine les problèmes signalés par les utilisateurs de tes codes et échange avec Classinus pour les analyser. Réservé aux enseignants.",
     masquePar: "bureau",
   },
-  {
-    slug: "editeur",
-    href: ROUTES_DECOUVRIR.bureau.editeur,
-    titre: "Éditeur de code",
-    description: "Écris du code, exécute les programmes Python pris en charge et enregistre tes fichiers dans ta bibliothèque. Classinus voit ton code et peut le modifier avec toi.",
-  },
 ];
 
 // Listes publiées : les cartes d'une partie masquée de l'appli n'y figurent pas (voir `masquePar`).
 export const SECTIONS_DECOUVRIR = cartesVisibles(TOUTES_SECTIONS_DECOUVRIR);
-export const SOUS_PAGES_DECOUVRIR_BIBLIOTHEQUE = cartesVisibles(TOUTES_SOUS_PAGES_DECOUVRIR_BIBLIOTHEQUE);
-export const SOUS_PAGES_DECOUVRIR_PERSONNALISER = cartesVisibles(TOUTES_SOUS_PAGES_DECOUVRIR_PERSONNALISER);
+/** Sous-pages des guides mères, tirées de lib/guidesDecouvrir/ (plan du site, /llms.txt, données structurées). */
+export const SOUS_PAGES_DECOUVRIR_GUIDES: CarteDecouvrir[] = GUIDES_PREMIER_NIVEAU.flatMap((guide) =>
+  sousGuides(guide.href).map(carteDuGuide),
+);
 export const SOUS_PAGES_DECOUVRIR_CONCENTRATION = cartesVisibles(TOUTES_SOUS_PAGES_DECOUVRIR_CONCENTRATION);
 export const SOUS_PAGES_DECOUVRIR_BUREAU = cartesVisibles(TOUTES_SOUS_PAGES_DECOUVRIR_BUREAU);

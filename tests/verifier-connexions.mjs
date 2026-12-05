@@ -7,7 +7,7 @@ const [catalogue, espace, barre, api, aide, packageJson, guideClaude] = await Pr
   lire("../components/connexions/EspaceConnexions.tsx"),
   lire("../components/chat/BarreDeSaisie.tsx"),
   lire("../lib/api.ts"),
-  lire("../app/decouvrir/personnaliser/applications-connectees/page.tsx"),
+  lire("../lib/guidesDecouvrir/perso.ts"),
   lire("../package.json"),
   lire("../components/EspaceConnecterClaude.tsx"),
 ]);
