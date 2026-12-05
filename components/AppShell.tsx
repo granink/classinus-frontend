@@ -22,7 +22,6 @@ import { MenuHamburgerWeb } from "@/components/mobile/MenuHamburgerWeb";
 import { TransitionPage } from "@/components/TransitionPage";
 import { GardeSectionsMasquees } from "@/components/GardeSectionsMasquees";
 import { BoutonNotifications } from "@/components/BoutonNotifications";
-import { BoutonDecouvrir } from "@/components/BoutonDecouvrir";
 import { EnTeteApp } from "@/components/EnTeteApp";
 import { ContexteEnTete, useFournirEnTete } from "@/lib/contexteEnTete";
 import { SyncTempsReelCache } from "@/components/SyncTempsReelCache";
@@ -243,10 +242,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <DockMinuteurs />
             </MasquerSiLecteurOuvert>
           )}
-          {/* 18/10/2026, demande Bourama : bouton vers la page générale
-              /decouvrir, à gauche de l'horloge des minuteurs, masqué dans le
-              chat (voir BoutonDecouvrir.tsx). */}
-          <BoutonDecouvrir connecte={connecte} />
           <SyncTempsReelCache connecte={connecte} />
           {/* 07/09/2026, décision Bourama (bug PC web signalé : profil et
               "..." affichés en double) : cette instance-ci d'AppSidebar

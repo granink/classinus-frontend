@@ -378,7 +378,7 @@ export const QUESTIONS_GENERALES_CLASSINUS: QuestionReponse[] = [
   {
     question: "Où trouver les pages de présentation de Classinus ?",
     reponse:
-      "Dans l'application, le bouton en forme de boussole, en haut à droite, à gauche de l'horloge des minuteurs, ouvre la page Découvrir Classinus. Il n'apparaît pas quand Classinus est en plein écran. Chaque page de présentation propose des boutons pour revenir à Classinus ou ouvrir la section dont elle parle.",
+      "Dans l'application, ouvre le menu Plus puis choisis Découvrir : la page Découvrir Classinus s'ouvre. Chaque page de présentation propose des boutons pour revenir à Classinus ou ouvrir la section dont elle parle.",
   },
 ];
 
