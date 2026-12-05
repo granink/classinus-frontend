@@ -15,6 +15,9 @@ export type RaccourciChat = {
   prompt: string;
   promptEn: string;
   Icone: LucideIcon;
+  // Couleur de l'icône (06/12/2026, demande Bourama : une couleur différente par raccourci). Tons moyens,
+  // lisibles sur le thème clair comme sur le thème sombre.
+  couleur: string;
   // Montre devant le nom quelques logos d'applications connectées, pris au hasard.
   avecLogosApplis?: boolean;
 };
@@ -25,6 +28,7 @@ export const RACCOURCIS_CHAT: readonly RaccourciChat[] = [
     label: "Recherche web",
     labelEn: "Web search",
     Icone: Globe,
+    couleur: "#3B82F6",
     prompt:
       "Je veux que tu fasses une recherche sur le web.\n\n" +
       "Avant de chercher, pose-moi les questions nécessaires :\n" +
@@ -47,6 +51,7 @@ export const RACCOURCIS_CHAT: readonly RaccourciChat[] = [
     label: "Diapositives",
     labelEn: "Slides",
     Icone: Presentation,
+    couleur: "#F97316",
     prompt:
       "Je veux créer une présentation (des diapositives).\n\n" +
       "Avant de la générer, pose-moi les questions nécessaires :\n" +
@@ -69,6 +74,7 @@ export const RACCOURCIS_CHAT: readonly RaccourciChat[] = [
     label: "Skills",
     labelEn: "Skills",
     Icone: ScrollText,
+    couleur: "#A855F7",
     prompt:
       "Je veux créer un skill pour personnaliser Classinus.\n\n" +
       "Avant de le rédiger, pose-moi les questions nécessaires :\n" +
@@ -91,6 +97,7 @@ export const RACCOURCIS_CHAT: readonly RaccourciChat[] = [
     label: "Création de site",
     labelEn: "Site creation",
     Icone: LayoutTemplate,
+    couleur: "#10B981",
     prompt:
       "Je veux créer un site web.\n\n" +
       "Avant de le générer, pose-moi les questions nécessaires :\n" +
@@ -113,6 +120,7 @@ export const RACCOURCIS_CHAT: readonly RaccourciChat[] = [
     label: "MCP",
     labelEn: "MCP",
     Icone: Plug,
+    couleur: "#EC4899",
     avecLogosApplis: true,
     prompt:
       "Je veux utiliser mes applications connectées (MCP) dans cette conversation.\n\n" +

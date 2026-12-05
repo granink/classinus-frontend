@@ -43,7 +43,7 @@ const NOMBRE_LOGOS_APPLIS = 3;
 // Trois applications connectables au hasard (celles du menu Applications du chat).
 // Tirées après l'affichage seulement, pour que le rendu serveur et le premier
 // rendu restent identiques ; en attendant, l'icône générique tient la place.
-function LogosApplis({ taille, ecart, IconeAttente }: { taille: number; ecart: string; IconeAttente: typeof Plug }) {
+function LogosApplis({ taille, ecart, IconeAttente, couleur }: { taille: number; ecart: string; IconeAttente: typeof Plug; couleur: string }) {
   const [applis, setApplis] = useState<AppliDisponible[]>([]);
   useEffect(() => {
     const pool = APPLIS_DISPONIBLES.filter((a) => a.visibleDansBoutonApplications);
@@ -54,11 +54,14 @@ function LogosApplis({ taille, ecart, IconeAttente }: { taille: number; ecart: s
     setApplis(pool.slice(0, NOMBRE_LOGOS_APPLIS));
   }, []);
 
-  if (applis.length === 0) return <IconeAttente size={taille} aria-hidden className="flex-shrink-0" />;
+  if (applis.length === 0) return <IconeAttente size={taille} aria-hidden className="flex-shrink-0" style={{ color: couleur }} />;
   return (
     <span aria-hidden className={`flex flex-shrink-0 animate-dj-fade-in-rapide items-center ${ecart}`}>
       {applis.map((a) => (
-        <a.Icone key={a.nom} size={taille} className="flex-shrink-0" />
+        // Les logos de marque colorés (Supabase, Higgsfield) gardent leurs couleurs. Les logos monochromes
+        // (GitHub, Notion, Vercel, Railway) prennent la couleur pleine du texte du thème, et non le gris des
+        // boutons : noirs sur fond clair, blancs sur fond sombre, comme leur marque.
+        <a.Icone key={a.nom} size={taille} className="flex-shrink-0 text-dj-texte" />
       ))}
     </span>
   );
@@ -79,9 +82,9 @@ export function RaccourcisChat({ variante, onChoisir, visible = true }: Props) {
             className="inline-flex flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-dj-bordure bg-dj-surface px-2.5 py-1.5 text-xs text-dj-texte-muet transition-colors hover:border-dj-bordure-forte hover:text-dj-texte"
           >
             {r.avecLogosApplis ? (
-              <LogosApplis taille={14} ecart="gap-1" IconeAttente={r.Icone} />
+              <LogosApplis taille={14} ecart="gap-1" IconeAttente={r.Icone} couleur={r.couleur} />
             ) : (
-              <r.Icone size={14} aria-hidden className="flex-shrink-0" />
+              <r.Icone size={14} aria-hidden className="flex-shrink-0" style={{ color: r.couleur }} />
             )}
             {en ? r.labelEn : r.label}
           </button>
@@ -110,9 +113,9 @@ export function RaccourcisChat({ variante, onChoisir, visible = true }: Props) {
               >
                 <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center">
                   {r.avecLogosApplis ? (
-                    <LogosApplis taille={12} ecart="gap-0.5" IconeAttente={r.Icone} />
+                    <LogosApplis taille={12} ecart="gap-0.5" IconeAttente={r.Icone} couleur={r.couleur} />
                   ) : (
-                    <r.Icone size={18} aria-hidden />
+                    <r.Icone size={18} aria-hidden style={{ color: r.couleur }} />
                   )}
                 </span>
                 {en ? r.labelEn : r.label}
