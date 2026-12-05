@@ -40,6 +40,8 @@ export type SourcePuce = {
   url: string;
   extrait?: string;
   url_extrait?: string;
+  // Début du texte d'une page web, lu seulement ici (pas par la ligne d'outils).
+  apercu?: string;
   reperage?: string;
   position_type?: "page" | "timestamp";
   position_valeur?: number;
@@ -77,6 +79,11 @@ function sousLigneSource(source: SourcePuce): string {
   if (hote && !estDocument(source) && hote !== libelleSource(source)) morceaux.push(hote);
   if (source.reperage) morceaux.push(source.reperage);
   return morceaux.join(" · ");
+}
+
+// Passage montré dans le panneau : celui utilisé (bibliothèque) ou le début de la page (web).
+function passageSource(source: SourcePuce): string {
+  return (source.extrait || source.apercu || "").replace(/\s+/g, " ").trim();
 }
 
 function Logo({ source }: { source: SourcePuce }) {
@@ -154,7 +161,7 @@ export function PuceSource({ sources }: { sources: SourcePuce[] }) {
     if (!r) return;
     const largeur = Math.min(320, window.innerWidth * 0.9);
     const x = Math.max(8, Math.min(r.left, window.innerWidth - largeur - 8));
-    const hauteurEstimee = Math.min(sources.length * 52 + 8, window.innerHeight * 0.5);
+    const hauteurEstimee = Math.min(sources.reduce((h, s) => h + (passageSource(s) ? 100 : 52), 8), window.innerHeight * 0.5);
     const dessus = r.bottom + hauteurEstimee > window.innerHeight && r.top > hauteurEstimee;
     setPanneau({ x, y: dessus ? r.top : r.bottom, dessus });
   }
@@ -264,6 +271,7 @@ export function PuceSource({ sources }: { sources: SourcePuce[] }) {
           >
             {sources.map((cible, i) => {
               const sousLigne = sousLigneSource(cible);
+              const passage = passageSource(cible);
               return (
                 <button
                   key={`${cible.numero}-${i}`}
@@ -282,6 +290,9 @@ export function PuceSource({ sources }: { sources: SourcePuce[] }) {
                       {libelleSource(cible)}
                     </span>
                     {sousLigne && <span className="block truncate text-[11px] text-dj-texte-muet">{sousLigne}</span>}
+                    {passage && (
+                      <span className="mt-0.5 line-clamp-3 break-words text-[11px] text-dj-texte-muet">{passage}</span>
+                    )}
                   </span>
                 </button>
               );

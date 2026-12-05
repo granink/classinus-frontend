@@ -33,6 +33,8 @@ Le moteur de rendu du texte (`react-markdown`) vide toute adresse de lien dont l
 
 - Même panneau (survol et clic, reste ouvert au clic) pour une source seule ; la bulle de survol de la puce est retirée.
 
+- Extraits dans le panneau, source seule ou multiple (`extrait` ou `apercu`).
+
 ## Ce qui reste à faire
 1. Bourama vérifie sur staging avec une vraie recherche web : puces au bon endroit, survol, clic.
 2. Si certains modèles oublient les marqueurs, renforcer la consigne ou la note.
