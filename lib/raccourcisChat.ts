@@ -123,20 +123,20 @@ export const RACCOURCIS_CHAT: readonly RaccourciChat[] = [
     couleur: "#EC4899",
     avecLogosApplis: true,
     prompt:
-      "Je veux utiliser mes applications connectées (MCP) dans cette conversation.\n\n" +
-      "Avant d'agir, pose-moi les questions nécessaires :\n" +
-      "1. L'application à utiliser\n" +
-      "2. Ce que je veux accomplir avec elle\n" +
-      "3. Les éléments précis concernés (dépôt, page, projet, base de données)\n" +
-      "4. Si l'action peut modifier des données ou seulement les consulter\n\n" +
-      "Quand tu as mes réponses, fais-le, en me demandant confirmation avant toute action qui modifie quelque chose.",
+      "Je veux connecter un MCP à Classinus.\n\n" +
+      "Avant de commencer, pose-moi les questions nécessaires :\n" +
+      "1. L'application ou le service à connecter (GitHub, Notion, Vercel, Railway, Supabase, ou un serveur MCP à moi)\n" +
+      "2. Si c'est un serveur à moi : son adresse et sa méthode de connexion (autorisation en ligne ou jeton)\n" +
+      "3. Ce que je veux pouvoir faire avec une fois connecté\n" +
+      "4. Si Classinus doit seulement consulter mes données ou aussi pouvoir les modifier\n\n" +
+      "Quand tu as mes réponses, guide-moi pas à pas pour le connecter.",
     promptEn:
-      "I want to use my connected apps (MCP) in this conversation.\n\n" +
-      "Before acting, ask me the questions you need:\n" +
-      "1. The app to use\n" +
-      "2. What I want to accomplish with it\n" +
-      "3. The exact items involved (repository, page, project, database)\n" +
-      "4. Whether the action may change data or only read it\n\n" +
-      "Once you have my answers, do it, and ask me to confirm before any action that changes something.",
+      "I want to connect an MCP to Classinus.\n\n" +
+      "Before we start, ask me the questions you need:\n" +
+      "1. The app or service to connect (GitHub, Notion, Vercel, Railway, Supabase, or an MCP server of my own)\n" +
+      "2. If it is my own server: its address and its sign-in method (online authorization or token)\n" +
+      "3. What I want to be able to do with it once connected\n" +
+      "4. Whether Classinus should only read my data or also be allowed to change it\n\n" +
+      "Once you have my answers, guide me step by step to connect it.",
   },
 ];
