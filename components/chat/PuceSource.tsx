@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { ExternalLink, FileText } from "lucide-react";
 import { ouvrirPosition } from "./visionneurPositionEvenement";
 import { BulleSurvol } from "@/components/BulleSurvol";
+import { CerclesSources } from "./CerclesSources";
 import { COUCHE_MAX_APPLICATION } from "@/lib/couchesAgent";
 
 // Puce de source dans le texte de la réponse : l'IA écrit [[n]] après le passage qui
@@ -114,8 +115,9 @@ function Logo({ source }: { source: SourcePuce }) {
 }
 
 export function PuceSource({ sources }: { sources: SourcePuce[] }) {
-  // Plusieurs sources sur le même passage : UNE seule puce (logo et titre de la première,
-  // puis +N). Au clic, un petit panneau s'ouvre sous la puce et liste toutes les sources
+  // Plusieurs sources sur le même passage : UNE seule puce (logos en cercles qui se
+  // chevauchent comme sur les lignes d'outils, titre de la première, puis +N). Au survol
+  // comme au clic, un petit panneau liste toutes les sources et chaque ligne est cliquable
   // (demande Bourama, 05/12/2026). Une puce à source unique ouvre directement sa source.
   const source = sources[0];
   const autres = sources.length - 1;
@@ -146,11 +148,23 @@ export function PuceSource({ sources }: { sources: SourcePuce[] }) {
     });
   }
 
-  function basculerPanneau() {
-    if (panneau) {
-      setPanneau(null);
-      return;
-    }
+  // epingle : ouvert par un clic, il reste jusqu'au clic ailleurs. Ouvert au survol, il se
+  // ferme quand la souris quitte la puce et le panneau, après un court délai qui laisse le
+  // temps de passer de l'un à l'autre.
+  const epingle = useRef(false);
+  const minuterie = useRef<number | undefined>(undefined);
+
+  function annulerFermeture() {
+    window.clearTimeout(minuterie.current);
+  }
+
+  function fermerPanneau() {
+    annulerFermeture();
+    epingle.current = false;
+    setPanneau(null);
+  }
+
+  function ouvrirPanneau() {
     const r = refBouton.current?.getBoundingClientRect();
     if (!r) return;
     const largeur = Math.min(320, window.innerWidth * 0.9);
@@ -160,6 +174,31 @@ export function PuceSource({ sources }: { sources: SourcePuce[] }) {
     setPanneau({ x, y: dessus ? r.top : r.bottom, dessus });
   }
 
+  function auClicPuce() {
+    annulerFermeture();
+    if (panneau && epingle.current) {
+      fermerPanneau();
+      return;
+    }
+    epingle.current = true;
+    if (!panneau) ouvrirPanneau();
+  }
+
+  // Survol à la souris seulement : au doigt, c'est le clic qui ouvre.
+  function auSurvol(e: React.PointerEvent) {
+    if (e.pointerType !== "mouse") return;
+    annulerFermeture();
+    if (!panneau) ouvrirPanneau();
+  }
+
+  function finSurvol(e: React.PointerEvent) {
+    if (e.pointerType !== "mouse" || epingle.current) return;
+    annulerFermeture();
+    minuterie.current = window.setTimeout(() => setPanneau(null), 200);
+  }
+
+  useEffect(() => () => window.clearTimeout(minuterie.current), []);
+
   // Le panneau est en position fixe : il se ferme au clic ailleurs, à Échap, au défilement de
   // la page ou au redimensionnement, plutôt que de rester collé à un endroit qui a bougé.
   useEffect(() => {
@@ -167,18 +206,18 @@ export function PuceSource({ sources }: { sources: SourcePuce[] }) {
     function auClicAilleurs(e: MouseEvent) {
       const cible = e.target as Node;
       if (refPanneau.current?.contains(cible) || refBouton.current?.contains(cible)) return;
-      setPanneau(null);
+      fermerPanneau();
     }
     function auClavier(e: KeyboardEvent) {
       if (e.key !== "Escape") return;
-      setPanneau(null);
+      fermerPanneau();
       refBouton.current?.focus();
     }
     function auDefilement(e: Event) {
       if (refPanneau.current?.contains(e.target as Node)) return;
-      setPanneau(null);
+      fermerPanneau();
     }
-    const fermer = () => setPanneau(null);
+    const fermer = () => fermerPanneau();
     document.addEventListener("mousedown", auClicAilleurs);
     document.addEventListener("keydown", auClavier);
     window.addEventListener("scroll", auDefilement, true);
@@ -195,13 +234,17 @@ export function PuceSource({ sources }: { sources: SourcePuce[] }) {
     <button
       ref={refBouton}
       type="button"
-      onClick={autres > 0 ? basculerPanneau : () => ouvrirSource(source)}
+      onClick={autres > 0 ? auClicPuce : () => ouvrirSource(source)}
+      onPointerEnter={autres > 0 ? auSurvol : undefined}
+      onPointerLeave={autres > 0 ? finSurvol : undefined}
       aria-label={autres > 0 ? `${titreOuvert} +${autres}` : titreOuvert}
       aria-haspopup={autres > 0 ? "dialog" : undefined}
       aria-expanded={autres > 0 ? !!panneau : undefined}
-      className="inline-flex max-w-[110px] items-center gap-1 rounded-full bg-dj-surface-haute px-2 py-0.5 text-[11px] font-medium leading-none text-dj-texte-muet no-underline transition-colors hover:bg-dj-bordure hover:text-dj-texte"
+      className={`inline-flex items-center gap-1 rounded-full bg-dj-surface-haute ${
+        autres > 0 ? "max-w-[190px] pl-0.5 pr-2" : "max-w-[110px] px-2"
+      } py-0.5 text-[11px] font-medium leading-none text-dj-texte-muet no-underline transition-colors hover:bg-dj-bordure hover:text-dj-texte`}
     >
-      <Logo source={source} />
+      {autres > 0 ? <CerclesSources sources={sources} compteur={false} /> : <Logo source={source} />}
       <span
         ref={refTexte}
         className={`block max-w-[60px] overflow-hidden whitespace-nowrap ${deborde ? "dj-fondu-puce" : ""}`}
@@ -234,6 +277,8 @@ export function PuceSource({ sources }: { sources: SourcePuce[] }) {
           <div
             ref={refPanneau}
             role="dialog"
+            onPointerEnter={annulerFermeture}
+            onPointerLeave={finSurvol}
             aria-label={`${libelle} +${autres}`}
             style={{
               position: "fixed",
@@ -251,7 +296,7 @@ export function PuceSource({ sources }: { sources: SourcePuce[] }) {
                   key={`${cible.numero}-${i}`}
                   type="button"
                   onClick={() => {
-                    setPanneau(null);
+                    fermerPanneau();
                     ouvrirSource(cible);
                   }}
                   className="flex w-full items-start gap-2 rounded-cgpt-bouton px-2 py-1.5 text-left transition-colors hover:bg-dj-surface-haute"
