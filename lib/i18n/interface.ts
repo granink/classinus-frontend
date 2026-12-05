@@ -4,6 +4,7 @@ import { EN_PRODUITS } from "@/lib/i18n/textesProduits";
 import { EN_PROFILS } from "@/lib/i18n/textesProfils";
 import { EN_BLOG } from "@/lib/i18n/textesBlog";
 import { EN_EDITEUR_BLOG } from "@/lib/i18n/textesEditeurBlog";
+import { EN_AFFICHAGES_RICHES } from "@/lib/i18n/textesAffichagesRiches";
 
 /**
  * Dictionnaire de l'interface Classinus.
@@ -3013,7 +3014,7 @@ function normaliser(texte: string): string {
 const INDEX_EN_EXACT = new Map(
   Object.entries(EN).map(([fr, en]) => [normaliserCasse(fr), en])
 );
-const INDEX_EN = new Map(Object.entries({ ...EN, ...EN_POSITIONNEMENT_DECOUVRIR, ...EN_PRODUITS, ...EN_PROFILS, ...EN_BLOG, ...EN_EDITEUR_BLOG }).map(([fr, en]) => [normaliser(fr), en]));
+const INDEX_EN = new Map(Object.entries({ ...EN, ...EN_POSITIONNEMENT_DECOUVRIR, ...EN_PRODUITS, ...EN_PROFILS, ...EN_BLOG, ...EN_EDITEUR_BLOG, ...EN_AFFICHAGES_RICHES }).map(([fr, en]) => [normaliser(fr), en]));
 
 export function traduireTexteInterface(texte: string, locale: Locale): string {
   if (locale !== "en") return texte;

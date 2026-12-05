@@ -42,6 +42,7 @@ import { NoteTexteChip, estNoteTexteBibliotheque } from "./NoteTexteChip";
 import { LinkPreview } from "./LinkPreview";
 import { LienSitePublie } from "./LienSitePublie";
 import { idPartageDepuisLien } from "@/lib/partagesVisuels";
+import { rendreAffichageRiche } from "./affichages/rendreAffichageRiche";
 import { Skeleton } from "../Skeleton";
 import { SourcesBulle } from "./SourcesBulle";
 import { GalerieImagesBulle } from "./GalerieImagesBulle";
@@ -102,7 +103,9 @@ function creerComposants({ conversationId, sources, onRepondreQuestion, question
         case "html":
           return <WidgetSandbox code={code} />;
         default:
-          return <BlocCode langage={langage} code={code} conversationId={conversationId} />;
+          return rendreAffichageRiche(langage, code) ?? (
+            <BlocCode langage={langage} code={code} conversationId={conversationId} />
+          );
       }
     },
     code({ children }: { children?: ReactNode }) {

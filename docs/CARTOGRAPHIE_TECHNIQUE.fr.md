@@ -11,6 +11,7 @@ Ce document est une carte de navigation du code : il aide à trouver le bon fich
 | Page ou URL | **app/** |
 | Navigation générale | **components/AppShell.tsx**, **components/AppSidebar.tsx** |
 | Chat, saisie, messages | **components/chat/** |
+| Cartes météo, recette, itinéraire, produits et étapes | **components/chat/affichages/** et **lib/affichagesRiches.ts** |
 | État partagé et logique cliente | **lib/** |
 | Bibliothèque, notes, comportements | **app/(app)/** et composants associés |
 | Connexions externes | **components/connexions/**, **lib/connexionsApplis.ts** |

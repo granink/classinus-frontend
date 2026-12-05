@@ -252,7 +252,9 @@ console.log("OK — " + codesServeur5xx.length + " codes serveur 5xx présents e
 const clesTextesAffiches = [
   "AFFICHAGE_CARTE_INVALIDE", "AFFICHAGE_FICHE_INVALIDE", "AFFICHAGE_GRAPHIQUE_INVALIDE",
   "AFFICHAGE_DIAGRAMME_INVALIDE", "AFFICHAGE_QCM_INVALIDE", "AFFICHAGE_QUESTION_INVALIDE",
-  "AFFICHAGE_SCHEMA_INVALIDE", "CONNEXION_GOOGLE_PREPARATION_ECHEC", "PLUGIN_ERREUR_GENERIQUE",
+  "AFFICHAGE_SCHEMA_INVALIDE", "AFFICHAGE_METEO_INVALIDE", "AFFICHAGE_RECETTE_INVALIDE",
+  "AFFICHAGE_ITINERAIRE_INVALIDE", "AFFICHAGE_PRODUITS_INVALIDE", "AFFICHAGE_ETAPES_INVALIDE",
+  "CONNEXION_GOOGLE_PREPARATION_ECHEC", "PLUGIN_ERREUR_GENERIQUE",
   "PLUGIN_PERMISSION_REFUSEE", "PLUGIN_INDISPONIBLE", "PLUGIN_EXECUTION_ECHEC",
 ];
 for (const cle of clesTextesAffiches) {
@@ -262,7 +264,7 @@ for (const cle of clesTextesAffiches) {
 for (const chemin of [
   "components/chat/CarteMessage.tsx", "components/chat/FicheRevision.tsx", "components/chat/GraphiqueDonnees.tsx",
   "components/chat/Mermaid.tsx", "components/chat/QCMInteractif.tsx", "components/chat/QuestionInteractive.tsx",
-  "components/chat/SchemaGeometrique.tsx", "components/BoutonGoogle.tsx",
+  "components/chat/SchemaGeometrique.tsx", "components/chat/affichages/AffichageRiche.tsx", "components/BoutonGoogle.tsx",
 ]) {
   const source = await readFile(new URL("../" + chemin, import.meta.url), "utf8");
   assert.doesNotMatch(source, /setErreur\(\s*["`][^"`]/, chemin + " : message d'erreur écrit en dur");
