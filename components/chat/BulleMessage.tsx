@@ -808,6 +808,8 @@ function BulleMessageInterne({
   navigationVersionsBloquee,
   peutSuggererSuivi,
   onChoisirSuggestion,
+  onApercuSuggestion,
+  onFinApercuSuggestion,
 }: {
   message: MessageAffiche;
   onRegenerer?: () => void;
@@ -827,6 +829,9 @@ function BulleMessageInterne({
   peutSuggererSuivi?: boolean;
   // Un clic sur une suggestion place la question dans la zone de saisie, sans l'envoyer.
   onChoisirSuggestion?: (question: string) => void;
+  // Survol d'une suggestion : apercu dans la zone de saisie, puis retour au texte d'avant.
+  onApercuSuggestion?: (question: string) => void;
+  onFinApercuSuggestion?: () => void;
   // Ajouté 20/09/2026 (demande Bourama, bouton "Modifier" du bandeau
   // "Réponse interrompue" sur le message ASSISTANT suivant, voir
   // BandeauReponseInterrompue.tsx et ChatIA.tsx:modifierApresInterruption)
@@ -1632,7 +1637,12 @@ function BulleMessageInterne({
       )}
 
       {suggestionsSuivi && onChoisirSuggestion && (
-        <SuggestionsSuivi questions={suggestionsSuivi} onChoisir={onChoisirSuggestion} />
+        <SuggestionsSuivi
+          questions={suggestionsSuivi}
+          onChoisir={onChoisirSuggestion}
+          onApercu={onApercuSuggestion}
+          onFinApercu={onFinApercuSuggestion}
+        />
       )}
 
       {texteColleOuvertIndex !== null && message.piecesJointes?.[texteColleOuvertIndex]?.contenu !== undefined && (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Pin, Mic, Square, AudioLines, ArrowUp, X, MapPin, FileText, ArrowUpRight, Minimize2, Code, PenLine, Wrench, FileSearch, Map, FileType, FileSpreadsheet, Presentation, FolderSearch, Package, Archive, Download, Image as IconImage, Bell, FolderTree, FileCode, Edit3, Sigma, Check, LayoutGrid } from "lucide-react";
 import { statutConnexion, demarrerConnexion, deconnecterPlateformeMcp, depotsGithub, pagesNotion, lignesBaseNotion, creerPageNotion, extraireFormuleImage, lireOutilsChatAgent } from "@/lib/api";
 import { APPLIS_DISPONIBLES, SERVICES_MCP_OAUTH, useOutilsRegistre } from "@/lib/outils";
@@ -211,7 +211,9 @@ export function BarreDeSaisie({
   // 05/12/2026 : question de suite choisie sous la derniere reponse (voir ChatIA.tsx : choisirSuggestionSuivi).
   // Remplace le contenu du champ, met le curseur a la fin et ne l'envoie pas. Chaque clic change le jeton,
   // meme pour un texte identique. Contrairement a texteInitial, il s'applique en cours de conversation.
-  texteAInserer?: { texte: string; jeton: number } | null;
+  // mode : apercu (survol, sans focus, l'ancien texte est gardé), fin (fin du survol, l'ancien texte revient
+  // sauf si la question a été choisie), choix (clic : la question reste, focus, curseur en fin de ligne).
+  texteAInserer?: { texte: string; jeton: number; mode: "apercu" | "choix" | "fin" } | null;
 }) {
   const [texte, setTexte] = useState(() => texteInitial ?? "");
   // Longueur et « Sans enseignant » vivent dans lib/reglagesProchainMessage.ts (03/10/2026,
@@ -605,6 +607,11 @@ export function BarreDeSaisie({
     for (const ref of [zoneTexteRef, zoneTexteMobileRef]) {
       const el = ref.current;
       if (!el) continue;
+      // Champ caché (l'autre version, PC ou mobile) : sa hauteur mesurée vaudrait 0 et resterait bloquée.
+      if (el.getClientRects().length === 0) {
+        el.style.height = "";
+        continue;
+      }
       el.style.height = "auto";
       el.style.height = `${el.scrollHeight}px`;
       // Barre de défilement visible seulement quand le texte atteint vraiment
@@ -617,7 +624,19 @@ export function BarreDeSaisie({
   }
 
   useEffect(() => {
-    ajusterHauteurTexte();
+    if (typeof ResizeObserver === "undefined") return;
+    const largeurs = new WeakMap<Element, number>();
+    const observateur = new ResizeObserver((entrees) => {
+      let change = false;
+      for (const e of entrees) {
+        const largeur = Math.round(e.contentRect.width);
+        if (largeurs.get(e.target) !== largeur) change = true;
+        largeurs.set(e.target, largeur);
+      }
+      if (change) ajusterHauteurTexte();
+    });
+    for (const ref of [zoneTexteRef, zoneTexteMobileRef]) if (ref.current) observateur.observe(ref.current);
+    return () => observateur.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -627,11 +646,23 @@ export function BarreDeSaisie({
   // neuve ne doit jamais se remplir toute seule.
   const jetonInsertion = texteAInserer?.jeton;
   const jetonAuMontageRef = useRef(jetonInsertion);
+  // Texte qui était dans la barre avant le survol d'une suggestion (null hors survol).
+  const avantApercuRef = useRef<string | null>(null);
   useEffect(() => {
     if (!texteAInserer || jetonInsertion === jetonAuMontageRef.current) return;
+    if (texteAInserer.mode === "fin") {
+      if (avantApercuRef.current !== null) setTexte(avantApercuRef.current);
+      avantApercuRef.current = null;
+      return;
+    }
+    if (texteAInserer.mode === "apercu") {
+      if (avantApercuRef.current === null) avantApercuRef.current = texte;
+      setTexte(texteAInserer.texte);
+      return;
+    }
+    avantApercuRef.current = null;
     setTexte(texteAInserer.texte);
     const cadre = requestAnimationFrame(() => {
-      ajusterHauteurTexte();
       const visible = [zoneTexteRef.current, zoneTexteMobileRef.current].find((el) => el && el.getClientRects().length > 0);
       if (!visible) return;
       visible.focus();
@@ -665,6 +696,14 @@ export function BarreDeSaisie({
   const apercuDictee = dictee.apercu;
   const separateurApercu = texte && !/\s$/.test(texte) ? " " : "";
   const texteAffiche = apercuDictee ? `${texte}${separateurApercu}${apercuDictee}` : texte;
+
+  // La hauteur suit le texte quelle que soit son origine (frappe, collage, dictée, suggestion, vidage après envoi)
+  // et la largeur du champ (retour à la ligne qui change en tournant le téléphone, en ouvrant un volet, ou quand
+  // le champ passe de caché à visible). 05/12/2026 : sur téléphone la barre ne s'agrandissait pas au retour à la ligne.
+  useLayoutEffect(() => {
+    ajusterHauteurTexte();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [texteAffiche]);
   useEffect(() => {
     if (!apercuDictee) return;
     requestAnimationFrame(() => {
