@@ -12,17 +12,14 @@ Request of 4 December 2026. The backend part (the instruction and the numbers gi
 - Hovering the chip shows the title of the page, the site, the page or minute when there is one, and the beginning of the passage when the source has one.
 - Clicking the chip opens the source in the in-app viewer.
 - For a file from the library, the chip shows the file title with a document icon.
-- On a tool line, the sources of that tool are shown as small overlapping site logos; a click on them opens the same sources panel. The "Sources (N)" line at the bottom of the tools opens it too, with the sources of every tool of the turn.
+- On a tool line, the sources of that tool are shown as small overlapping site logos; a click on them unfolds the sources under the line, going down in the chat like a tool result (no panel on top of the page). The "Sources (N)" line at the bottom of the tools unfolds the same block, with the sources of every tool of the turn.
 
-## One sources panel
+## One sources list
 
-Request of 5 December 2026. Wherever sources can be opened, the same panel appears: one single list, the sources stacked one under the other, each with its logo, its title and its site (or locator). It is `PanneauSources.tsx`, opened from three places:
+Request of 5 December 2026. Wherever sources can be opened, they look the same: one single list, the sources stacked one under the other, each with its logo, its title and its site (or locator). The list is `ListeSources` in `PanneauSources.tsx`. It is shown in two ways:
 
-- the chip of a passage that relies on several sources (`PuceSource.tsx`);
-- the circles of sources on a tool line (`LigneOutil.tsx`), with the sources of that tool;
-- the "Sources (N)" line below the tools (`LigneSourcesTour.tsx`), with the sources of the whole turn.
-
-The panel is placed by `FlottantAncre`, so it never goes beyond the screen, on a phone or a large screen: it opens below its button when there is room, otherwise above, and it scrolls inside itself when the list is long. It follows its button when the page scrolls. It closes on a click elsewhere, on Escape, or on a second click on its button, with a short fade (never abruptly). A click on a row opens that source in the in-app viewer. `usePanneauSources` (same file) handles the open state and the animated closing.
+- **Under the tool lines**: `BlocSources.tsx` unfolds it downwards in the chat, in the same frame and with the same animated unfolding as the result of a tool (`BlocRequeteResultat.tsx`), from the circles of a tool line (`LigneOutil.tsx`, sources of that tool) or from the "Sources (N)" line (`LigneSourcesTour.tsx`, sources of the whole turn). A click on a row opens that source in the in-app viewer.
+- **In the text**: the chip of a passage that relies on several sources (`PuceSource.tsx`) opens a floating panel (`PanneauSources`, placed by `FlottantAncre`, so it never goes beyond the screen). It closes on a click elsewhere, on Escape, or on a second click on the chip, with a short fade. `usePanneauSources` handles its open state and animated closing.
 
 `SourcesBulle.tsx` (the wrapping list of chips) is no longer used by the tool lines; only the standalone markdown renderer (`RenduMarkdownAutonome.tsx`) still uses it.
 

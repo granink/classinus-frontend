@@ -5,7 +5,7 @@ import type { ComponentProps } from "react";
 import { CheckCircle2, ChevronDown, ChevronRight, Loader2, Pencil } from "lucide-react";
 import { BlocRequeteResultat } from "./BlocRequeteResultat";
 import type { SourcesBulle } from "./SourcesBulle";
-import { PanneauSources, usePanneauSources } from "./PanneauSources";
+import { BlocSources } from "./BlocSources";
 import { GalerieImagesBulle } from "./GalerieImagesBulle";
 import { CartesVideosBulle } from "./CartesVideosBulle";
 import { masquerLigneRessource, type RessourceUi } from "@/lib/mcpUi";
@@ -108,10 +108,9 @@ export function LigneOutil({
   const debutEffecteeRef = useRef<number | null>(phase === "effectuee" ? Date.now() : null);
   const [demarreEnFinal] = useState(() => phaseInitiale(etat) === "final");
   const [ouvert, setOuvert] = useState(false);
-  // Les cercles de sources ouvrent le panneau commun de sources (PanneauSources.tsx), le même
-  // que celui de la puce du texte et de la ligne « Sources » du tour.
-  const refCercles = useRef<HTMLButtonElement>(null);
-  const panneauSources = usePanneauSources();
+  // Les cercles de sources déplient, sous la ligne, le bloc des sources de cet outil (BlocSources.tsx),
+  // vers le bas dans le fil, comme le résultat de l'outil.
+  const [sourcesOuvert, setSourcesOuvert] = useState(false);
   // Vrai quand le libellé de l'outil est coupé par le fondu : une fois la ligne dépliée, la ligne
   // elle-même s'étale pour montrer tout son texte, sans le répéter en dessous (28/11/2026, puis
   // 04/12/2026, demande Bourama : le début apparaissait deux fois).
@@ -325,25 +324,14 @@ export function LigneOutil({
               {aDesSources && (
                 <>
                   <button
-                    ref={refCercles}
                     type="button"
-                    onClick={panneauSources.basculer}
-                    aria-expanded={panneauSources.ouvert}
-                    aria-haspopup="dialog"
+                    onClick={() => setSourcesOuvert((precedent) => !precedent)}
+                    aria-expanded={sourcesOuvert}
                     aria-label="Sources"
-                    className={`shrink-0 rounded-full transition-opacity hover:opacity-80 ${panneauSources.ouvert ? "opacity-100" : ""}`}
+                    className={`shrink-0 rounded-full transition-opacity hover:opacity-80 ${sourcesOuvert ? "opacity-100" : ""}`}
                   >
                     <CerclesSources sources={sources!} />
                   </button>
-                  {panneauSources.ouvert && (
-                    <PanneauSources
-                      sources={sources!}
-                      ancreRef={refCercles}
-                      enSortie={panneauSources.enSortie}
-                      onFermer={panneauSources.fermer}
-                      libelle="Sources"
-                    />
-                  )}
                   <button
                     type="button"
                     onClick={() => setOuvert((precedent) => !precedent)}
@@ -376,6 +364,7 @@ export function LigneOutil({
                 />
               </div>
             </div>
+            {aDesSources && <BlocSources sources={sources!} ouvert={sourcesOuvert} />}
           </div>
         )}
       </div>

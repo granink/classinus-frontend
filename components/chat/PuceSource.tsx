@@ -11,8 +11,8 @@ import type { SourcePanneau } from "./PanneauSources";
 // s'appuie sur la source n, et ce marqueur s'affiche ici (voir a() dans
 // composantsMarkdownRiches.tsx). Demande Bourama (04/12/2026) : logo et nom du site,
 // un fond qui la fait remarquer, aucune bordure, et le détail (site, repère, début du
-// passage) dans la bulle au survol. Le panneau qui liste plusieurs sources est le même que
-// celui des lignes d'outils : voir PanneauSources.tsx.
+// passage) dans la bulle au survol. Le panneau qui liste plusieurs sources montre la même liste
+// que le bloc des lignes d'outils : voir PanneauSources.tsx.
 
 // Adresse d'un marqueur de citation : citation:3 (une source) ou citation:3,4,5 (plusieurs
 // sources qui s'appuient sur le même passage, regroupées en UNE seule puce).

@@ -6,12 +6,12 @@ import { FlottantAncre } from "@/components/FlottantAncre";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { ouvrirPosition } from "./visionneurPositionEvenement";
 
-// Panneau unique de sources (05/12/2026, demande de Bourama) : une seule liste, les sources
-// empilées les unes sous les autres, chacune avec son logo, son titre et son site. Le même
-// panneau s'ouvre depuis trois endroits : la puce d'un passage qui s'appuie sur plusieurs
-// sources (PuceSource.tsx), les cercles de sources d'une ligne d'outil (LigneOutil.tsx) et la
-// ligne « Sources » en bas des outils du tour (LigneSourcesTour.tsx). Il est posé par
-// FlottantAncre : il ne déborde jamais de l'écran, ni sur téléphone, ni sur grand écran.
+// Liste unique de sources (05/12/2026, demande de Bourama) : les sources empilées les unes sous
+// les autres, chacune avec son logo, son titre et son site. La même liste (ListeSources) sert à
+// deux endroits : le panneau flottant de la puce d'un passage qui s'appuie sur plusieurs sources
+// (PanneauSources, posé par FlottantAncre : il ne déborde jamais de l'écran), et le bloc qui se
+// déplie vers le bas sous une ligne d'outil ou sous la ligne « Sources » du tour (BlocSources.tsx,
+// LigneOutil.tsx, LigneSourcesTour.tsx), là où un panneau par-dessus n'a pas sa place.
 
 export type SourcePanneau = {
   numero: number;
@@ -89,6 +89,47 @@ export function LogoSource({ source }: { source: SourcePanneau }) {
       className="shrink-0 rounded-[2px]"
       onError={() => setEnErreur(true)}
     />
+  );
+}
+
+// Liste des sources empilées : logo, titre, puis le site ou le repère en dessous. Utilisée par le
+// panneau flottant de la puce du texte (PanneauSources ci-dessous) et par le bloc des lignes
+// d'outils (BlocSources.tsx), pour que les deux se ressemblent trait pour trait.
+export function ListeSources({
+  sources,
+  onChoisir,
+  tabulable = true,
+}: {
+  sources: SourcePanneau[];
+  onChoisir: (source: SourcePanneau) => void;
+  /** Faux quand la liste est repliée : ses lignes ne reçoivent plus le focus du clavier. */
+  tabulable?: boolean;
+}) {
+  return (
+    <>
+      {sources.map((cible, i) => {
+        const sousLigne = sousLigneSource(cible);
+        return (
+          <button
+            key={`${cible.numero}-${cible.url}-${i}`}
+            type="button"
+            tabIndex={tabulable ? undefined : -1}
+            onClick={() => onChoisir(cible)}
+            className="flex w-full items-start gap-2 rounded-cgpt-bouton px-2 py-1.5 text-left transition-colors hover:bg-dj-surface-haute"
+          >
+            <span className="mt-0.5 shrink-0">
+              <LogoSource source={cible} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="line-clamp-2 block break-words text-[12px] font-medium text-dj-texte">
+                {libelleSource(cible)}
+              </span>
+              {sousLigne && <span className="block truncate text-[11px] text-dj-texte-muet">{sousLigne}</span>}
+            </span>
+          </button>
+        );
+      })}
+    </>
   );
 }
 
@@ -173,30 +214,13 @@ export function PanneauSources({
       {/* Le remplissage est sur ce bloc intérieur : il couvre tout le panneau, donc la souris
           n'en sort pas en passant sur le bord (important pour l'ouverture au survol). */}
       <div aria-label={libelle} className="p-1" onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave}>
-        {sources.map((cible, i) => {
-          const sousLigne = sousLigneSource(cible);
-          return (
-            <button
-              key={`${cible.numero}-${cible.url}-${i}`}
-              type="button"
-              onClick={() => {
-                onFermer();
-                ouvrirSourceEnApp(cible);
-              }}
-              className="flex w-full items-start gap-2 rounded-cgpt-bouton px-2 py-1.5 text-left transition-colors hover:bg-dj-surface-haute"
-            >
-              <span className="mt-0.5 shrink-0">
-                <LogoSource source={cible} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="line-clamp-2 block break-words text-[12px] font-medium text-dj-texte">
-                  {libelleSource(cible)}
-                </span>
-                {sousLigne && <span className="block truncate text-[11px] text-dj-texte-muet">{sousLigne}</span>}
-              </span>
-            </button>
-          );
-        })}
+        <ListeSources
+          sources={sources}
+          onChoisir={(cible) => {
+            onFermer();
+            ouvrirSourceEnApp(cible);
+          }}
+        />
       </div>
     </FlottantAncre>
   );

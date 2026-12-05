@@ -12,17 +12,14 @@ Demande du 4 décembre 2026. La partie serveur (la consigne et les numéros donn
 - Au survol de la puce : le titre de la page, le site, la page ou la minute quand il y en a une, et le début du passage quand la source en a un.
 - Un clic sur la puce ouvre la source dans le lecteur de l'appli.
 - Pour un fichier de la bibliothèque, la puce affiche le titre du fichier avec une icône de document.
-- Sur une ligne d'outil, les sources de cet outil s'affichent en petits logos de sites qui se chevauchent ; un clic dessus ouvre le même panneau de sources. La ligne « Sources (N) » tout en bas des outils l'ouvre aussi, avec les sources de tous les outils du tour.
+- Sur une ligne d'outil, les sources de cet outil s'affichent en petits logos de sites qui se chevauchent ; un clic dessus déplie les sources sous la ligne, vers le bas dans le chat comme un résultat d'outil (pas de panneau par-dessus la page). La ligne « Sources (N) » tout en bas des outils déplie le même bloc, avec les sources de tous les outils du tour.
 
-## Un seul panneau de sources
+## Une seule liste de sources
 
-Demande du 5 décembre 2026. Partout où l'on peut ouvrir des sources, c'est le même panneau qui apparaît : une seule liste, les sources empilées les unes sous les autres, chacune avec son logo, son titre et son site (ou son repère). C'est `PanneauSources.tsx`, ouvert depuis trois endroits :
+Demande du 5 décembre 2026. Partout où l'on peut ouvrir des sources, elles se présentent de la même façon : une seule liste, les sources empilées les unes sous les autres, chacune avec son logo, son titre et son site (ou son repère). La liste est `ListeSources`, dans `PanneauSources.tsx`. Elle s'affiche de deux façons :
 
-- la puce d'un passage qui s'appuie sur plusieurs sources (`PuceSource.tsx`) ;
-- les cercles de sources d'une ligne d'outil (`LigneOutil.tsx`), avec les sources de cet outil ;
-- la ligne « Sources (N) » sous les outils (`LigneSourcesTour.tsx`), avec les sources de tout le tour.
-
-Le panneau est posé par `FlottantAncre` : il ne dépasse jamais de l'écran, sur téléphone comme sur grand écran. Il s'ouvre sous son bouton quand il y a la place, sinon au-dessus, et défile en lui-même quand la liste est longue. Il suit son bouton quand la page défile. Il se ferme au clic ailleurs, à Échap, ou à un second clic sur son bouton, avec un court fondu (jamais brutalement). Un clic sur une ligne ouvre cette source dans le lecteur de l'appli. `usePanneauSources` (même fichier) gère l'ouverture et la fermeture animée.
+- **Sous les lignes d'outils** : `BlocSources.tsx` la déplie vers le bas dans le chat, dans le même cadre et avec le même dépliage animé que le résultat d'un outil (`BlocRequeteResultat.tsx`), depuis les cercles d'une ligne d'outil (`LigneOutil.tsx`, sources de cet outil) ou depuis la ligne « Sources (N) » (`LigneSourcesTour.tsx`, sources de tout le tour). Un clic sur une ligne ouvre cette source dans le lecteur de l'appli.
+- **Dans le texte** : la puce d'un passage qui s'appuie sur plusieurs sources (`PuceSource.tsx`) ouvre un panneau flottant (`PanneauSources`, posé par `FlottantAncre`, donc jamais hors de l'écran). Il se ferme au clic ailleurs, à Échap, ou à un second clic sur la puce, avec un court fondu. `usePanneauSources` gère son ouverture et sa fermeture animée.
 
 `SourcesBulle.tsx` (la liste de puces qui passent à la ligne) n'est plus utilisée par les lignes d'outils ; seul le rendu de texte autonome (`RenduMarkdownAutonome.tsx`) s'en sert encore.
 

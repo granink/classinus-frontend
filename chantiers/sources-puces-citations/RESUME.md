@@ -32,15 +32,15 @@ Le moteur de rendu du texte (`react-markdown`) vide toute adresse de lien dont l
 - Backend : consigne `<citations_sources>` réécrite plus courte (placement et traitement des sources).
 
 ## Ajouté le 05/12 (quatrième retour de Bourama : un seul panneau partout)
-- Les sources des lignes d'outils et celles de la ligne « Sources (N) » de fin s'ouvrent maintenant dans le même panneau que la puce du texte : une liste, logo, titre et site empilés (`components/chat/PanneauSources.tsx`). Bourama a demandé ce changement, donc `SourcesBulle.tsx` n'est plus utilisée par les lignes d'outils (`LigneOutil.tsx`, `LigneSourcesTour.tsx`).
-- Le panneau est posé par `FlottantAncre` (plus de position calculée à la main dans `PuceSource.tsx`), suit son bouton au défilement et se ferme avec un fondu. L'ouverture au survol et au clic de la puce du texte est conservée.
+- Les sources des lignes d'outils et celles de la ligne « Sources (N) » de fin se déplient vers le bas, sous la ligne, comme un résultat d'outil (`components/chat/BlocSources.tsx`, même cadre et même dépliage que `BlocRequeteResultat.tsx`). Première version faite en panneau flottant par-dessus, refusée par Bourama : il veut le même rendu que les résultats d'outils, pas un panneau par-dessus. `SourcesBulle.tsx` n'est plus utilisée par les lignes d'outils (`LigneOutil.tsx`, `LigneSourcesTour.tsx`).
+- La liste (logo, titre, site, empilés) est commune : `ListeSources` dans `PanneauSources.tsx`. La puce du texte garde son panneau flottant, posé par `FlottantAncre` (plus de position calculée à la main dans `PuceSource.tsx`), avec l'ouverture au survol et au clic.
 - Branche de ce travail : `feat/panneau-sources-unique` (créée à partir de `main`).
 
 ## Ce qui reste à faire
 1. Bourama vérifie sur staging avec une vraie recherche web : puces au bon endroit, survol, clic.
-1bis. Bourama regarde le nouveau panneau depuis une ligne d'outil et depuis la ligne « Sources (N) », sur téléphone et sur PC.
+1bis. Bourama regarde le bloc de sources déplié depuis une ligne d'outil et depuis la ligne « Sources (N) », sur téléphone et sur PC.
 2. Si certains modèles oublient les marqueurs, renforcer la consigne ou la note.
 
 ## Pour l'IA qui reprend ce chantier
-- Ne pas refaire de placement automatique. Les lignes d'outils utilisent le panneau commun `PanneauSources.tsx` depuis le 05/12 (demande de Bourama) ; `SourcesBulle.tsx` reste utilisée seulement par `RenduMarkdownAutonome.tsx`.
+- Ne pas refaire de placement automatique. Les lignes d'outils utilisent le bloc `BlocSources.tsx` (liste commune de `PanneauSources.tsx`) depuis le 05/12 (demande de Bourama) ; `SourcesBulle.tsx` reste utilisée seulement par `RenduMarkdownAutonome.tsx`.
 - Les modèles de la liste peuvent ne pas tous suivre la consigne de la même façon : regarder une vraie réponse avant de conclure.
