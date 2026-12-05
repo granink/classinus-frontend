@@ -9,7 +9,8 @@ import { GroupeFournisseur } from "./barre/GroupeFournisseur";
 import { obtenirLocale } from "@/lib/i18n/locale";
 import { useRouter } from "next/navigation";
 import { noterEtapeListeAttente, urlPageAbonnements } from "@/lib/listeAttente";
-import { effortApplique } from "@/lib/effortModele";
+import { effortApplique, effortsDuModele } from "@/lib/effortModele";
+import { definirEffortProchainMessage } from "@/lib/reglagesProchainMessage";
 import { useReglagesProchainMessage } from "@/lib/useReglagesProchainMessage";
 
 // libelles_bientot : l'info-bulle du verrou d'un modèle à crédit, par langue (le mot "Bientôt" n'est plus
@@ -54,8 +55,9 @@ function libelleBadge(libelles?: Record<string, string>): string {
  *
  * Le niveau d'effort de réflexion du modèle actif suit son nom, en gris, séparé par un point au milieu,
  * et sans chevron (30/11/2026, demande Bourama, comme le sélecteur de Claude) : c'est l'effort réellement appliqué (lib/effortModele.ts),
- * donc il change avec le modèle et avec le bouton Effort de la barre de saisie. Rien n'est affiché
- * quand le modèle n'a aucun réglage d'effort.
+ * donc il change avec le modèle et avec la ligne d'efforts tout en haut du panneau (05/12/2026, demande Bourama,
+ * l'effort a quitté la barre de saisie) : les niveaux du modèle actif côte à côte, rien quand le modèle n'a
+ * aucun réglage d'effort.
  *
  * Il remplace la ligne "Modèle" du bouton Réglages de la barre de saisie. Les données
  * (liste, modèle choisi) et le stockage du choix (lib/reglagesProchainMessage.ts)
@@ -174,13 +176,32 @@ export function SelecteurModeleHaut({
                 : "absolute left-1/2 top-full z-30 mt-1 w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2"
             }>
             <motion.div
-              id={idListe}
-              role="listbox"
               initial={{ opacity: 0, y: -6, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -6, scale: 0.98 }}
               transition={{ duration: 0.15, ease: "easeOut" }}
-              className="max-h-[min(24rem,60vh)] overflow-y-auto rounded-2xl border border-dj-bordure bg-dj-surface p-1 shadow-lg">
+              className="overflow-hidden rounded-2xl border border-dj-bordure bg-dj-surface shadow-lg">
+              {effortAffiche && (
+                <div role="radiogroup" aria-label="Effort de réflexion" className="flex flex-wrap gap-1 border-b border-dj-bordure p-1.5">
+                  {effortsDuModele(modeleActif ?? undefined).map((niveau) => (
+                    <button
+                      key={niveau}
+                      type="button"
+                      role="radio"
+                      aria-checked={effortAffiche === niveau}
+                      onClick={() => definirEffortProchainMessage(niveau)}
+                      className={
+                        "rounded-lg px-2 py-1 text-xs transition-colors " +
+                        (effortAffiche === niveau
+                          ? "bg-dj-surface-haute font-medium text-dj-accent-1-texte"
+                          : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte")
+                      }>
+                      {LABELS_EFFORT[niveau]}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div id={idListe} role="listbox" className="max-h-[min(24rem,60vh)] overflow-y-auto p-1">
               {ORDRE_DISTRIBUTEURS_AFFICHAGE.filter(
                 (d) => modelesDisponibles.some((m) => m.distributeur === d) || modelesBientot.some((m) => m.distributeur === d)
               ).map(
@@ -214,6 +235,7 @@ export function SelecteurModeleHaut({
                   </GroupeFournisseur>
                 )
               )}
+              </div>
             </motion.div>
           </div>
         )}

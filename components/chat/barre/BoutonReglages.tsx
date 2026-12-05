@@ -103,8 +103,9 @@ export function BoutonReglages({
 }: {
   variante: "bureau" | "mobile";
   // 03/12/2026, demande Bourama : dans la barre de saisie du chat, seul le Mode pédagogique (avec Modes
-  // ressources et Code enseignant) revient, quand la personne l'a activé. Le modèle, la longueur et l'effort
-  // ont leur place ailleurs (voir BoutonEffort.tsx) : ce bouton ne montre alors que les trois lignes de mode,
+  // ressources et Code enseignant) revient, quand la personne l'a activé. Le modèle et l'effort sont dans
+  // le sélecteur du haut (SelecteurModeleHaut.tsx), le mode de réponse a son propre bouton
+  // (BoutonModeReponse.tsx) : ce bouton ne montre alors que les trois lignes de mode,
   // et disparaît s'il n'y en a aucune.
   seulementModes?: boolean;
   // Côté d'ancrage du panneau et de l'info-bulle (variante bureau). "droite" : le panneau

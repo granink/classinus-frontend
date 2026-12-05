@@ -23,6 +23,7 @@
 import { createContext, useCallback, useEffect, useState } from "react";
 import { obtenirMonStatut, enregistrerMonProfil } from "@/lib/api";
 import { hydraterModelePrefere } from "@/lib/modeleActif";
+import { hydraterModeReponse } from "@/lib/modeReponse";
 import { aChoisiLocale, definirLocale, obtenirLocale, type Locale } from "@/lib/i18n/locale";
 
 export type ValeurStatutUtilisateur = {
@@ -109,6 +110,8 @@ export function useFournirStatutUtilisateur(): ValeurStatutUtilisateur {
         setModePedagogiqueActif(Boolean(s.mode_pedagogique_actif));
         // 15/10/2026 : le dernier modèle choisi, retrouvé sur n'importe quel appareil.
         hydraterModelePrefere(s.modele_prefere);
+        // 05/12/2026 : le dernier mode de réponse choisi (Concis, Neutre, Détaillé), retrouvé sur n'importe quel appareil.
+        hydraterModeReponse(s.mode_reponse);
         // 22/10/2026 : la langue du compte l'emporte sur celle de l'appareil.
         // Compte sans langue : on n'enregistre que si la personne en avait
         // déjà choisi une sur cet appareil (jamais le simple français par défaut).

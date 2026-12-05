@@ -20,7 +20,8 @@ import { ContexteChat } from "@/lib/contexteChat";
 import { conversationActive } from "@/lib/conversationPartagee";
 import { useOutilsRegistre } from "@/lib/outils";
 import { useReglagesProchainMessage } from "@/lib/useReglagesProchainMessage";
-import { definirEffortProchainMessage, definirLongueurProchainMessage } from "@/lib/reglagesProchainMessage";
+import { definirEffortProchainMessage } from "@/lib/reglagesProchainMessage";
+import { choisirModeReponse } from "@/lib/modeReponse";
 import { choisirModele, useModeleActif } from "@/lib/modeleActif";
 
 const CLASSE_ROND =
@@ -47,7 +48,7 @@ export function BoutonReglagesCanal({ conversationId }: { conversationId: string
         modeleSelectionne={modeleActif}
         onModeleChange={choisirModele}
         longueur={reglages.longueur}
-        onLongueurChange={definirLongueurProchainMessage}
+        onLongueurChange={choisirModeReponse}
         effort={reglages.effort}
         onEffortChange={definirEffortProchainMessage}
         eleveChoisitMode={modeActif.eleveChoisitMode}

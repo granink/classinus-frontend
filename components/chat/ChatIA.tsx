@@ -1359,7 +1359,7 @@ export function ChatIA({
     texteTourVoixRef.current = "";
     voixEnCoursRef.current = demande;
     clientTourRef.current = demande.client ?? null;
-    envoyerMessage(demande.texte, "moyenne", [])
+    envoyerMessage(demande.texte, "neutre", [])
       .then(() => demande.resoudre(texteTourVoixRef.current.trim()))
       .catch((e) => demande.rejeter(e instanceof Error ? e : new Error("Erreur lors de l'envoi à Classinus.")))
       .finally(() => {
@@ -1387,7 +1387,7 @@ export function ChatIA({
     if (!ctxMinuteurs || nbFinsMinuteurs === 0) return;
     if (genEnCours || affichageEnCours || accesBloqueMineur) return;
     const fin = ctxMinuteurs.prendreFinEnAttente();
-    if (fin) void envoyerMessage(texteMessageAutomatique(fin), "moyenne", [], null, [], false, false, true);
+    if (fin) void envoyerMessage(texteMessageAutomatique(fin), "neutre", [], null, [], false, false, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- envoyerMessage est recréée à chaque rendu, seuls la file et l'état d'occupation du chat doivent déclencher cet envoi.
   }, [nbFinsMinuteurs, genEnCours, affichageEnCours, accesBloqueMineur]);
 
@@ -1786,7 +1786,7 @@ export function ChatIA({
           conversation_id: conversationId,
           parent_id: parentIdPourApi,
           regenerer: questionEnregistree,
-          longueur_reponse: "moyenne",
+          longueur_reponse: "neutre",
           sans_enseignant: false,
           // Champs ajoutés côté main pendant que cette branche vivait à part
           // (minuteurs, canal en direct, appli installée) : repris ici pour
@@ -1888,7 +1888,7 @@ export function ChatIA({
           historique: historiquePourApi,
           conversation_id: conversationId,
           parent_id: parentIdPourNouvelle,
-          longueur_reponse: "moyenne",
+          longueur_reponse: "neutre",
           sans_enseignant: false,
           // Même raison que dans regenererDepuis ci-dessus.
           natif,
@@ -1978,7 +1978,7 @@ export function ChatIA({
     // Signal non textuel (sélection de souris/tactile dans une réponse
     // assistant) converti en message texte classique -- pas de nouveau
     // champ backend, juste un prompt construit côté frontend.
-    envoyerMessage(`Peux-tu expliquer ce passage : "${texteSelectionne}"`, "moyenne", []);
+    envoyerMessage(`Peux-tu expliquer ce passage : "${texteSelectionne}"`, "neutre", []);
   }
 
   // Ajouté 20/09/2026 (demande Bourama : "les boutons pour l'arrêter, là
@@ -2124,7 +2124,7 @@ export function ChatIA({
   function continuerApresInterruption() {
     // Le nettoyage de `interrompue` est déjà géré par envoyerMessage
     // lui-même (voir plus haut, même filet que pour repriseDisponible).
-    envoyerMessage("Continue exactement où tu t'es arrêté, sans tout reprendre depuis le début.", "moyenne", []);
+    envoyerMessage("Continue exactement où tu t'es arrêté, sans tout reprendre depuis le début.", "neutre", []);
   }
 
   // Canal en direct (02/10/2026, demande Bourama : bouton arrêter) : tant que ce
@@ -2500,7 +2500,7 @@ export function ChatIA({
                 // confondre deux questions au texte proche, et corrige le
                 // défaut de QCMInteractif.tsx qui redevenait cliquable à
                 // chaque rechargement.
-                onRepondreQuestion={(texte) => envoyerMessage(texte, "moyenne", [])}
+                onRepondreQuestion={(texte) => envoyerMessage(texte, "neutre", [])}
                 questionDejaRepondue={message.role === "assistant" && messages[index + 1]?.role === "user"}
                 // Questions de suite (bloc ```suivi) : seulement sous la derniere reponse d'un tour termine,
                 // jamais pendant l'ecriture, une confirmation d'outil ou une erreur. Des que la personne envoie
@@ -2547,7 +2547,7 @@ export function ChatIA({
                   ? () => regenererDepuis(index)
                   : messages[index + 1]?.role === "assistant"
                     ? () => regenererDepuis(index + 1)
-                    : () => envoyerMessage(message.content, "moyenne", [], null, [], false, false, false, undefined, message)
+                    : () => envoyerMessage(message.content, "neutre", [], null, [], false, false, false, undefined, message)
               }
               onEditer={message.role === "user" ? (texte) => editerMessage(index, texte) : undefined}
               onLike={

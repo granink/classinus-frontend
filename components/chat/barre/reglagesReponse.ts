@@ -2,14 +2,18 @@
 // (BoutonReglages.tsx) et par BarreDeSaisie.tsx. Source unique : ne plus
 // redéfinir ces listes ailleurs.
 
-export type LongueurReponse = "courte" | "moyenne" | "longue";
+// Mode de réponse (05/12/2026, demande Bourama) : Concis, Neutre ou Détaillé. Mêmes clés que
+// INSTRUCTIONS_LONGUEUR_REPONSE côté backend (core/profils_agents.py). Concis est le mode par défaut,
+// Neutre n'ajoute aucune consigne. Le type garde son ancien nom LongueurReponse, et l'API son champ
+// longueur_reponse.
+export type LongueurReponse = "concis" | "neutre" | "detaille";
 
-export const NIVEAUX_LONGUEUR: LongueurReponse[] = ["courte", "moyenne", "longue"];
+export const NIVEAUX_LONGUEUR: LongueurReponse[] = ["concis", "neutre", "detaille"];
 
 export const LABELS_LONGUEUR: Record<LongueurReponse, string> = {
-  courte: "Courte",
-  moyenne: "Moyenne",
-  longue: "Longue",
+  concis: "Concis",
+  neutre: "Neutre",
+  detaille: "Détaillé",
 };
 
 // Effort de réflexion (04/10/2026 pour DeepSeek, étendu à chaque fournisseur le 20/10/2026) :
@@ -28,7 +32,7 @@ export const LABELS_EFFORT: Record<EffortReflexion, string> = {
   medium: "Moyen",
   high: "Élevé",
   xhigh: "Très élevé",
-  max: "Maximum",
+  max: "Max",
 };
 
 // Modèle du sélecteur, tel que le serveur le décrit (core/fournisseurs_llm.py).

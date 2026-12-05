@@ -259,8 +259,8 @@ export const EN_GUIDES_DECOUVRIR: Record<string, string> = {
     "The Plans page presents the model categories (Very low cost, Light, Mid range, High end, and Elite) and shows which are available with Pro, Max, and Ultra, and which use the model credit.",
   "Effort de réflexion":
     "Thinking effort",
-  "Certains modèles permettent de régler la profondeur de réflexion : le bouton Effort apparaît alors dans la barre de saisie. Les niveaux possibles vont de Aucun à Maximum (Minimal, Faible, Moyen, Élevé, Très élevé), mais tous les modèles ne proposent pas les sept.":
-    "Some models let you adjust the depth of thinking: the Effort button then appears in the input bar. The possible levels go from None to Maximum (Minimal, Low, Medium, High, Very high), but not every model offers all seven.",
+  "Certains modèles permettent de régler la profondeur de réflexion : une ligne d'efforts apparaît alors tout en haut du sélecteur de modèle. Les niveaux possibles vont de Aucun à Max (Minimal, Faible, Moyen, Élevé, Très élevé), mais tous les modèles ne proposent pas les sept.":
+    "Some models let you adjust the depth of thinking: a row of effort levels then appears at the very top of the model picker. The possible levels go from None to Max (Minimal, Low, Medium, High, Very high), but not every model offers all seven.",
   "Voir les abonnements":
     "See the plans",
   "Pourquoi un modèle est-il grisé avec un cadenas ?":

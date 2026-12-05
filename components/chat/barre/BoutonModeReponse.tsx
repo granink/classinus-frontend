@@ -1,32 +1,26 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Gauge } from "lucide-react";
-import {
-  LABELS_EFFORT,
-  type EffortReflexion,
-  type ModeleDisponible,
-} from "./reglagesReponse";
-import { effortApplique, effortsDuModele } from "@/lib/effortModele";
+import { Check } from "lucide-react";
+import { LABELS_LONGUEUR, NIVEAUX_LONGUEUR, type LongueurReponse } from "./reglagesReponse";
 
-export function BoutonEffort({
+/**
+ * Bouton du mode de réponse dans la barre de saisie (05/12/2026, demande Bourama, remplace le
+ * bouton Effort) : il affiche seulement le mot du mode actif, sans icône, et ouvre le choix entre
+ * Concis, Neutre et Détaillé. L'effort de réflexion se règle maintenant dans le panneau des modèles
+ * en haut du chat (SelecteurModeleHaut.tsx).
+ */
+export function BoutonModeReponse({
   variante,
-  effort,
-  onEffortChange,
-  modelesDisponibles,
-  modeleSelectionne,
+  mode,
+  onModeChange,
 }: {
   variante: "bureau" | "mobile";
-  effort: EffortReflexion;
-  onEffortChange: (effort: EffortReflexion) => void;
-  modelesDisponibles?: ModeleDisponible[];
-  modeleSelectionne?: string | null;
+  mode: LongueurReponse;
+  onModeChange: (mode: LongueurReponse) => void;
 }) {
   const [ouvert, setOuvert] = useState(false);
   const racineRef = useRef<HTMLDivElement>(null);
-  const modele = modelesDisponibles?.find((m) => m.modele_id === modeleSelectionne);
-  const niveaux = effortsDuModele(modele);
-  const actif = effortApplique(modele, effort);
 
   useEffect(() => {
     if (!ouvert) return;
@@ -44,25 +38,22 @@ export function BoutonEffort({
     };
   }, [ouvert]);
 
-  if (!actif || niveaux.length === 0) return null;
-
   return (
     <div ref={racineRef} className="relative flex-shrink-0">
       <button
         type="button"
         onClick={() => setOuvert((v) => !v)}
-        aria-label={`Effort de réflexion : ${LABELS_EFFORT[actif]}`}
+        aria-label={`Mode de réponse : ${LABELS_LONGUEUR[mode]}`}
         aria-haspopup="menu"
         aria-expanded={ouvert}
-        title={`Effort : ${LABELS_EFFORT[actif]}`}
+        title={`Mode de réponse : ${LABELS_LONGUEUR[mode]}`}
         className={
-          "flex items-center justify-center gap-1.5 rounded-cgpt-bouton text-dj-texte-muet transition-colors hover:bg-dj-surface hover:text-dj-texte " +
-          (variante === "mobile" ? "h-11 px-3 text-sm " : "px-2 py-1.5 text-xs ") +
-          (ouvert ? "bg-dj-surface-haute text-dj-texte" : "")
+          "flex items-center justify-center rounded-cgpt-bouton font-semibold transition-colors " +
+          (variante === "mobile" ? "h-11 px-2.5 text-sm " : "px-1.5 py-1 text-xs ") +
+          (ouvert ? "text-dj-texte" : "text-dj-texte-muet hover:text-dj-texte")
         }
       >
-        <Gauge size={variante === "mobile" ? 17 : 16} />
-        <span>Effort</span>
+        {LABELS_LONGUEUR[mode]}
       </button>
 
       <div
@@ -73,23 +64,23 @@ export function BoutonEffort({
           (ouvert ? "visible translate-y-0 scale-100 opacity-100" : "invisible translate-y-1 scale-95 opacity-0")
         }
       >
-        {niveaux.map((niveau) => (
+        {NIVEAUX_LONGUEUR.map((valeur) => (
           <button
-            key={niveau}
+            key={valeur}
             type="button"
             role="menuitemradio"
-            aria-checked={actif === niveau}
+            aria-checked={mode === valeur}
             onClick={() => {
-              onEffortChange(niveau);
+              onModeChange(valeur);
               setOuvert(false);
             }}
             className={
               "flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors hover:bg-dj-surface-haute " +
-              (actif === niveau ? "text-dj-accent-1-texte" : "text-dj-texte")
+              (mode === valeur ? "text-dj-accent-1-texte" : "text-dj-texte")
             }
           >
-            <span>{LABELS_EFFORT[niveau]}</span>
-            {actif === niveau && <Check size={14} />}
+            <span>{LABELS_LONGUEUR[valeur]}</span>
+            {mode === valeur && <Check size={14} />}
           </button>
         ))}
       </div>

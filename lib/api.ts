@@ -2200,6 +2200,8 @@ export async function enregistrerMonProfil(payload: {
   langue_interface?: "fr" | "en";
   // 02/12/2026, voir api/profiles.py:MettreAJourProfilPayload : Mode pédagogique (Paramètres > Préférences).
   mode_pedagogique_actif?: boolean;
+  // 05/12/2026, voir api/profiles.py:MettreAJourProfilPayload : mode de réponse (Concis, Neutre, Détaillé).
+  mode_reponse?: "concis" | "neutre" | "detaille";
   // 30/11/2026, page profil publique : contacts facultatifs, chaîne vide = effacer.
   // Le compte GitHub ne passe jamais ici (voir lib/apiProfilsPublics.ts).
   lien_linkedin?: string;
@@ -2232,6 +2234,8 @@ export async function obtenirMonStatut() {
     langue_interface: "fr" | "en" | null;
     // 02/12/2026, voir api/profiles.py:MonStatutReponse : true = le bureau et les codes reviennent pour cette personne.
     mode_pedagogique_actif: boolean;
+    // 05/12/2026, voir api/profiles.py:MonStatutReponse : null = jamais choisi.
+    mode_reponse: "concis" | "neutre" | "detaille" | null;
   }>;
 }
 

@@ -22,7 +22,7 @@ import { PleinEcranApercu } from "./PleinEcranApercu";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { BoutonRetour } from "@/components/BoutonRetour";
 import { ouvrirPosition } from "./visionneurPositionEvenement";
-import { BoutonEffort } from "./barre/BoutonEffort";
+import { BoutonModeReponse } from "./barre/BoutonModeReponse";
 import { BoutonReglages } from "./barre/BoutonReglages";
 import { useReglagesPedagogiques } from "./barre/useReglagesPedagogiques";
 import { MenuPlus, type EntreeMenuPlus } from "./barre/MenuPlus";
@@ -31,6 +31,7 @@ import { useModeActif } from "./barre/useModeActif";
 import type { LongueurReponse, ModeleDisponible } from "./barre/reglagesReponse";
 import { useReglagesProchainMessage } from "@/lib/useReglagesProchainMessage";
 import { definirEffortProchainMessage, definirSansEnseignantProchainMessage } from "@/lib/reglagesProchainMessage";
+import { choisirModeReponse } from "@/lib/modeReponse";
 import { ContexteChat } from "@/lib/contexteChat";
 import { detecterLangageCode, type TexteColle } from "@/lib/texteColle";
 import { ContexteVoixDirecte } from "@/lib/contexteVoixDirecte";
@@ -1775,13 +1776,7 @@ export function BarreDeSaisie({
               pedagogie={pedagogie}
               modeActif={modeActif}
             />
-            <BoutonEffort
-              variante="bureau"
-              effort={effort}
-              onEffortChange={setEffort}
-              modelesDisponibles={modelesDisponibles}
-              modeleSelectionne={modeleSelectionne}
-            />
+            <BoutonModeReponse variante="bureau" mode={longueur} onModeChange={choisirModeReponse} />
             {AFFICHER_BOUTON_APPLICATIONS && applisPourAgent.length > 0 && (
               <div className="relative">
                 <button
@@ -1851,7 +1846,7 @@ export function BarreDeSaisie({
         </div>
       </div>
 
-      {/* Composeur mobile : "+" à gauche, champ de texte, puis Effort et
+      {/* Composeur mobile : "+" à gauche, champ de texte, puis le mode de réponse et
           Applications à droite, avant la dictée ou l'envoi. Ref de textarea séparée
           (zoneTexteMobileRef) mais MÊME état `texte` que la version
           desktop -- les deux restent synchronisés même si un seul est
@@ -1968,13 +1963,7 @@ export function BarreDeSaisie({
           pedagogie={pedagogie}
           modeActif={modeActif}
         />
-        <BoutonEffort
-          variante="mobile"
-          effort={effort}
-          onEffortChange={setEffort}
-          modelesDisponibles={modelesDisponibles}
-          modeleSelectionne={modeleSelectionne}
-        />
+        <BoutonModeReponse variante="mobile" mode={longueur} onModeChange={choisirModeReponse} />
         {AFFICHER_BOUTON_APPLICATIONS && applisPourAgent.length > 0 && (
           <button
             ref={boutonAppliMobileRef}
