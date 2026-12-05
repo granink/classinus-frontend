@@ -1786,7 +1786,7 @@ export function ChatIA({
           conversation_id: conversationId,
           parent_id: parentIdPourApi,
           regenerer: questionEnregistree,
-          longueur_reponse: "neutre",
+          longueur_reponse: lireReglagesProchainMessage().longueur,
           sans_enseignant: false,
           // Champs ajoutés côté main pendant que cette branche vivait à part
           // (minuteurs, canal en direct, appli installée) : repris ici pour
@@ -1888,7 +1888,7 @@ export function ChatIA({
           historique: historiquePourApi,
           conversation_id: conversationId,
           parent_id: parentIdPourNouvelle,
-          longueur_reponse: "neutre",
+          longueur_reponse: lireReglagesProchainMessage().longueur,
           sans_enseignant: false,
           // Même raison que dans regenererDepuis ci-dessus.
           natif,
@@ -1978,7 +1978,7 @@ export function ChatIA({
     // Signal non textuel (sélection de souris/tactile dans une réponse
     // assistant) converti en message texte classique -- pas de nouveau
     // champ backend, juste un prompt construit côté frontend.
-    envoyerMessage(`Peux-tu expliquer ce passage : "${texteSelectionne}"`, "neutre", []);
+    envoyerMessage(`Peux-tu expliquer ce passage : "${texteSelectionne}"`, lireReglagesProchainMessage().longueur, []);
   }
 
   // Ajouté 20/09/2026 (demande Bourama : "les boutons pour l'arrêter, là
@@ -2501,7 +2501,7 @@ export function ChatIA({
                 // confondre deux questions au texte proche, et corrige le
                 // défaut de QCMInteractif.tsx qui redevenait cliquable à
                 // chaque rechargement.
-                onRepondreQuestion={(texte) => envoyerMessage(texte, "neutre", [])}
+                onRepondreQuestion={(texte) => envoyerMessage(texte, lireReglagesProchainMessage().longueur, [])}
                 questionDejaRepondue={message.role === "assistant" && messages[index + 1]?.role === "user"}
                 // Questions de suite (bloc ```suivi) : seulement sous la derniere reponse d'un tour termine,
                 // jamais pendant l'ecriture, une confirmation d'outil ou une erreur. Des que la personne envoie
@@ -2548,7 +2548,7 @@ export function ChatIA({
                   ? () => regenererDepuis(index)
                   : messages[index + 1]?.role === "assistant"
                     ? () => regenererDepuis(index + 1)
-                    : () => envoyerMessage(message.content, "neutre", [], null, [], false, false, false, undefined, message)
+                    : () => envoyerMessage(message.content, lireReglagesProchainMessage().longueur, [], null, [], false, false, false, undefined, message)
               }
               onEditer={message.role === "user" ? (texte) => editerMessage(index, texte) : undefined}
               onLike={
