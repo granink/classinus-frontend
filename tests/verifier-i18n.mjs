@@ -25,6 +25,7 @@ const produits = charger("lib/i18n/textesProduits.ts");
 const profils = charger("lib/i18n/textesProfils.ts");
 const blog = charger("lib/i18n/textesBlog.ts");
 const editeurBlog = charger("lib/i18n/textesEditeurBlog.ts");
+const affichagesRiches = charger("lib/i18n/textesAffichagesRiches.ts");
 const module = charger("lib/i18n/interface.ts", {
   "@/lib/i18n/positionnementDecouvrir": positionnement.exports,
   "@/lib/i18n/textesGuidesDecouvrir": guides.exports,
@@ -32,6 +33,7 @@ const module = charger("lib/i18n/interface.ts", {
   "@/lib/i18n/textesProfils": profils.exports,
   "@/lib/i18n/textesBlog": blog.exports,
   "@/lib/i18n/textesEditeurBlog": editeurBlog.exports,
+  "@/lib/i18n/textesAffichagesRiches": affichagesRiches.exports,
 });
 
 const { traduireTexteInterface } = module.exports;
@@ -55,6 +57,11 @@ assert.equal(traduireTexteInterface("Publier mon produit", "en"), "Publish my pr
 assert.equal(traduireTexteInterface("Retour au blog", "en"), "Back to the blog");
 assert.equal(traduireTexteInterface("Autres articles", "en"), "More articles");
 assert.equal(traduireTexteInterface("Aucun article publié pour le moment", "en"), "No article published yet");
+// FAQ des affichages riches (04/12/2026).
+assert.equal(
+  traduireTexteInterface("Classinus peut-il afficher une météo, une recette, un itinéraire ou un comparatif de produits ?", "en"),
+  "Can Classinus display weather, a recipe, an itinerary or a product comparison?"
+);
 // Clics d'un produit (29/11/2026).
 assert.equal(traduireTexteInterface("Clics sur le produit", "en"), "Product clicks");
 assert.equal(traduireTexteInterface("Clics vers le site", "en"), "Clicks to the website");

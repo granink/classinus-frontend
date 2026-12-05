@@ -11,6 +11,7 @@ This document is a map of the codebase. It helps you find the right file without
 | A page or URL | **app/** |
 | Global navigation | **components/AppShell.tsx**, **components/AppSidebar.tsx** |
 | Chat, input, and messages | **components/chat/** |
+| Weather, recipe, itinerary, product and step cards | **components/chat/affichages/** and **lib/affichagesRiches.ts** |
 | Shared state and client-side logic | **lib/** |
 | Library, notes, and behaviors | **app/(app)/** and related components |
 | External connections | **components/connexions/**, **lib/connexionsApplis.ts** |

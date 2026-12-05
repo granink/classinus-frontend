@@ -15,6 +15,7 @@
     "build:capacitor": "node tests/verifier-composants-natifs.mjs && node tests/verifier-couleurs-theme.mjs && cross-env CAPACITOR_BUILD=true next build && npx cap sync",
     "build:capacitor:test": "node tests/verifier-composants-natifs.mjs && node tests/verifier-couleurs-theme.mjs && cross-env CAPACITOR_BUILD=true CLASSINUS_CIBLE_TEST=true next build && npx cap sync",
     "test:widget-mcp-ui": "node tests/verifier-widget-mcp-ui.mjs",
+    "test:affichages-riches": "node tests/verifier-affichages-riches.mjs",
     "test:entete-skill": "node tests/verifier-entete-skill.mjs",
     "test:titre-reflexion": "node tests/verifier-titre-reflexion.mjs",
     "test:arborescence-fichiers": "node tests/verifier-arborescence-fichiers.mjs",

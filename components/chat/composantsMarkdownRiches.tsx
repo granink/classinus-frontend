@@ -50,6 +50,7 @@ import { NoteTexteChip, estNoteTexteBibliotheque } from "./NoteTexteChip";
 import { LinkPreview, idYoutube } from "./LinkPreview";
 import { LienSitePublie } from "./LienSitePublie";
 import { idPartageDepuisLien } from "@/lib/partagesVisuels";
+import { rendreAffichageRiche } from "./affichages/rendreAffichageRiche";
 import { ouvrirPosition } from "./visionneurPositionEvenement";
 import { PuceSource, numerosCitation, sourcesDuMarqueur } from "./PuceSource";
 import { texteBrut } from "./texteBrut";
@@ -137,7 +138,9 @@ function PreMarkdown({ children }: { children?: ReactNode }) {
     case "html":
       return <WidgetSandbox code={code} />;
     default:
-      return <BlocCode langage={langage} code={code} conversationId={etat?.conversationId} />;
+      return rendreAffichageRiche(langage, code) ?? (
+        <BlocCode langage={langage} code={code} conversationId={etat?.conversationId} />
+      );
   }
 }
 

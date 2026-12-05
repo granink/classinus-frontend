@@ -371,6 +371,11 @@ export const QUESTIONS_GENERALES_CLASSINUS: QuestionReponse[] = [
       "Tu peux demander des fiches, des QCM interactifs avec correction expliquée ou des animations explicatives. Certaines animations peuvent être téléchargées en MP4, selon les outils disponibles.",
   },
   {
+    question: "Classinus peut-il afficher une météo, une recette, un itinéraire ou un comparatif de produits ?",
+    reponse:
+      "Oui. Dans la conversation, Classinus peut présenter la météo d'un lieu avec ses prévisions, une recette dont les quantités se recalculent quand tu changes le nombre de portions, un itinéraire jour par jour, un comparatif de 2 à 4 produits côte à côte et une marche à suivre en étapes numérotées. Chaque carte peut être téléchargée en image. Les chiffres et les prix viennent des outils de recherche de Classinus : vérifie-les avant une décision importante.",
+  },
+  {
     question: "Où trouver les pages de présentation de Classinus ?",
     reponse:
       "Dans l'application, le bouton en forme de boussole, en haut à droite, à gauche de l'horloge des minuteurs, ouvre la page Découvrir Classinus. Il n'apparaît pas quand Classinus est en plein écran. Chaque page de présentation propose des boutons pour revenir à Classinus ou ouvrir la section dont elle parle.",
