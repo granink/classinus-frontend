@@ -342,7 +342,7 @@ export function OutilResultatBulle({
   poserCommentaires(Number.POSITIVE_INFINITY);
 
   // `estGroupe` reste décidé sur le nombre d'APPELS et de notes (deux appels identiques = une seule
-  // ligne, mais sous l'en-tête « 1 outil utilisé »). Sans aucun outil (que des notes), pas de
+  // ligne, mais sous l'en-tête de résumé). Sans aucun outil (que des notes), pas de
   // groupe : les notes s'affichent simplement l'une sous l'autre.
   const nbElementsBruts = rangees.length + (commentaires?.length ?? 0);
   const estGroupe = groupe && rangees.length >= 1 && nbElementsBruts >= 2;
