@@ -9,6 +9,8 @@ import remarkGfm from "remark-gfm";
 import { LinkPreview } from "./chat/LinkPreview";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { telecharger } from "@/lib/telecharger";
+import { envoyerDocumentUneFois, fichierLocal } from "@/lib/preparerPiecesJointes";
+import { Skeleton } from "./Skeleton";
 import { nomAffichageFichier } from "@/lib/nomFichierBibliotheque";
 import {
   IconeTelechargement,
@@ -421,14 +423,42 @@ function useTropGrosPourApercu(href: string, actif: boolean): boolean {
   return tropGros;
 }
 
+// Fichier encore dans la barre de saisie (adresse "blob:") : on l'envoie à l'ouverture de
+// l'aperçu pour obtenir une adresse que la visionneuse peut lire.
+function useAdresseLisible(href: string): { adresse: string | null; echec: boolean } {
+  const [etat, setEtat] = useState<{ cle: string; adresse: string | null; echec: boolean } | null>(null);
+  const local = href.startsWith("blob:");
+  useEffect(() => {
+    if (!local) return;
+    let annule = false;
+    const fichier = fichierLocal(href);
+    const envoi = fichier ? envoyerDocumentUneFois(fichier) : Promise.reject();
+    envoi
+      .then((r) => !annule && setEtat({ cle: href, adresse: r.url, echec: false }))
+      .catch(() => !annule && setEtat({ cle: href, adresse: null, echec: true }));
+    return () => {
+      annule = true;
+    };
+  }, [href, local]);
+  if (!local) return { adresse: href, echec: false };
+  return etat?.cle === href ? etat : { adresse: null, echec: false };
+}
+
 export function ContenuOffice({ href, titre }: { href: string; titre: string }) {
   const [charge, setCharge] = useState(false);
-  const surAppareil = href.startsWith("blob:");
-  const tropGros = useTropGrosPourApercu(href, !surAppareil);
-  const urlVisionneuse = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(href)}`;
+  const { adresse, echec } = useAdresseLisible(href);
+  const tropGros = useTropGrosPourApercu(adresse ?? "", !!adresse);
+  const urlVisionneuse = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(adresse ?? "")}`;
 
-  if (surAppareil) {
-    return <AvisSansApercu href={href} nom={titre} message="L'aperçu de ce fichier sera disponible après l'envoi du message." />;
+  if (echec) {
+    return <AvisSansApercu href={href} nom={titre} message="L'aperçu n'a pas pu être préparé. Ferme-le puis rouvre-le pour réessayer." />;
+  }
+  if (!adresse) {
+    return (
+      <div className="h-[75vh] w-full p-4 [[data-lecteur-lateral]_&]:h-full">
+        <Skeleton className="h-full w-full rounded-xl" />
+      </div>
+    );
   }
   if (tropGros) {
     return <AvisSansApercu href={href} nom={titre} message="Ce fichier est trop lourd pour l'aperçu. Télécharge-le pour l'ouvrir." />;

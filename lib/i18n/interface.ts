@@ -2050,7 +2050,7 @@ const EN: Record<string, string> = {
   "Affichage du fichier": "File view",
   "Ce fichier est vide. Passe en Brut pour écrire.": "This file is empty. Switch to Raw to write.",
   "Aperçu non disponible pour ce type de fichier.": "Preview is not available for this file type.",
-  "L'aperçu de ce fichier sera disponible après l'envoi du message.": "You can preview this file after sending the message.",
+  "L'aperçu n'a pas pu être préparé. Ferme-le puis rouvre-le pour réessayer.": "The preview could not be prepared. Close it and open it again to retry.",
   "Ce fichier est trop lourd pour l'aperçu. Télécharge-le pour l'ouvrir.": "This file is too large to preview. Download it to open it.",
   "supplémentaires": "additional",
   "Copier formaté": "Copy formatted",

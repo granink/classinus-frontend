@@ -24,6 +24,7 @@ import { BoutonRetour } from "@/components/BoutonRetour";
 import { ouvrirPosition } from "./visionneurPositionEvenement";
 import { BoutonModeReponse } from "./barre/BoutonModeReponse";
 import { infosFichierJoint } from "./typeMimePieceJointe";
+import { adresseLocaleDe } from "@/lib/preparerPiecesJointes";
 import { BoutonReglages } from "./barre/BoutonReglages";
 import { useReglagesPedagogiques } from "./barre/useReglagesPedagogiques";
 import { MenuPlus, type EntreeMenuPlus } from "./barre/MenuPlus";
@@ -1476,7 +1477,7 @@ export function BarreDeSaisie({
         // vide (markdown, code) ou faux (un CSV annoncé comme Excel sous Windows).
         const infos = infosFichierJoint(f.fichier.name);
         ouvrirPosition({
-          url: URL.createObjectURL(f.fichier),
+          url: adresseLocaleDe(f.fichier),
           titre: f.fichier.name,
           typeMime: infos.extension ? infos.typeMime : f.fichier.type || infos.typeMime,
           extension: infos.extension,
