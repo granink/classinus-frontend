@@ -31,6 +31,8 @@ Le moteur de rendu du texte (`react-markdown`) vide toute adresse de lien dont l
 - Puce à plusieurs sources : panneau au survol et au clic, lignes cliquables dans les deux cas ; icônes en cercles qui se chevauchent (`CerclesSources.tsx`, comme les lignes d'outils).
 - Backend : consigne `<citations_sources>` réécrite plus courte (placement et traitement des sources).
 
+- Même panneau (survol et clic, reste ouvert au clic) pour une source seule ; la bulle de survol de la puce est retirée.
+
 ## Ce qui reste à faire
 1. Bourama vérifie sur staging avec une vraie recherche web : puces au bon endroit, survol, clic.
 2. Si certains modèles oublient les marqueurs, renforcer la consigne ou la note.

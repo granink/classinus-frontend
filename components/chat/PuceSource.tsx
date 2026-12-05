@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ExternalLink, FileText } from "lucide-react";
 import { ouvrirPosition } from "./visionneurPositionEvenement";
-import { BulleSurvol } from "@/components/BulleSurvol";
 import { CerclesSources } from "./CerclesSources";
 import { COUCHE_MAX_APPLICATION } from "@/lib/couchesAgent";
 
@@ -70,20 +69,6 @@ export function libelleSource(source: SourcePuce): string {
   return hoteDe(source.url) ?? titre ?? source.url;
 }
 
-// Texte de la bulle de survol : ce que le nom affiché ne dit pas (le titre de la page
-// est déjà en tête de bulle), le repère (page ou minute) et le début du passage utilisé.
-function detailSource(source: SourcePuce): string | undefined {
-  const lignes: string[] = [];
-  const hote = hoteDe(source.url);
-  if (hote && !estDocument(source)) lignes.push(hote);
-  if (source.reperage) lignes.push(source.reperage);
-  if (source.extrait) {
-    const extrait = source.extrait.replace(/\s+/g, " ").trim();
-    if (extrait) lignes.push(extrait.length > 140 ? `${extrait.slice(0, 140).trimEnd()}...` : extrait);
-  }
-  return lignes.length ? lignes.join("\n") : undefined;
-}
-
 // Deuxième ligne d'une source dans le panneau : le site (pour une page web) et le repère
 // (page ou minute). Rien quand le titre affiché est déjà le nom du site.
 function sousLigneSource(source: SourcePuce): string {
@@ -115,10 +100,10 @@ function Logo({ source }: { source: SourcePuce }) {
 }
 
 export function PuceSource({ sources }: { sources: SourcePuce[] }) {
-  // Plusieurs sources sur le même passage : UNE seule puce (logos en cercles qui se
-  // chevauchent comme sur les lignes d'outils, titre de la première, puis +N). Au survol
-  // comme au clic, un petit panneau liste toutes les sources et chaque ligne est cliquable
-  // (demande Bourama, 05/12/2026). Une puce à source unique ouvre directement sa source.
+  // Au survol comme au clic, un petit panneau liste la ou les sources et chaque ligne est
+  // cliquable, pour une source seule aussi (demande Bourama, 05/12/2026). Plusieurs sources sur
+  // le même passage : UNE seule puce (logos en cercles qui se chevauchent comme sur les lignes
+  // d'outils, titre de la première, puis +N).
   const source = sources[0];
   const autres = sources.length - 1;
   const libelle = libelleSource(source);
@@ -234,12 +219,12 @@ export function PuceSource({ sources }: { sources: SourcePuce[] }) {
     <button
       ref={refBouton}
       type="button"
-      onClick={autres > 0 ? auClicPuce : () => ouvrirSource(source)}
-      onPointerEnter={autres > 0 ? auSurvol : undefined}
-      onPointerLeave={autres > 0 ? finSurvol : undefined}
+      onClick={auClicPuce}
+      onPointerEnter={auSurvol}
+      onPointerLeave={finSurvol}
       aria-label={autres > 0 ? `${titreOuvert} +${autres}` : titreOuvert}
-      aria-haspopup={autres > 0 ? "dialog" : undefined}
-      aria-expanded={autres > 0 ? !!panneau : undefined}
+      aria-haspopup="dialog"
+      aria-expanded={!!panneau}
       className={`inline-flex items-center gap-1 rounded-full bg-dj-surface-haute ${
         autres > 0 ? "max-w-[190px] pl-0.5 pr-2" : "max-w-[110px] px-2"
       } py-0.5 text-[11px] font-medium leading-none text-dj-texte-muet no-underline transition-colors hover:bg-dj-bordure hover:text-dj-texte`}
@@ -258,19 +243,7 @@ export function PuceSource({ sources }: { sources: SourcePuce[] }) {
   return (
     // Flex pour centrer la puce sur la ligne de texte, sans la remonter ni la descendre.
     <span className="mx-0.5 inline-flex max-w-full items-center align-middle animate-dj-fade-in-rapide">
-      {autres > 0 ? (
-        bouton
-      ) : (
-        <BulleSurvol
-          texte={source.titre}
-          detail={detailSource(source) || undefined}
-          className="inline-flex"
-          revelerAuClic={false}
-          flottante
-        >
-          {bouton}
-        </BulleSurvol>
-      )}
+      {bouton}
       {panneau &&
         typeof document !== "undefined" &&
         createPortal(
@@ -279,7 +252,7 @@ export function PuceSource({ sources }: { sources: SourcePuce[] }) {
             role="dialog"
             onPointerEnter={annulerFermeture}
             onPointerLeave={finSurvol}
-            aria-label={`${libelle} +${autres}`}
+            aria-label={autres > 0 ? `${libelle} +${autres}` : libelle}
             style={{
               position: "fixed",
               left: panneau.x,
