@@ -361,18 +361,10 @@ export function ChatIA({
   // Question de suite choisie sous la derniere reponse (05/12/2026) : placee dans la zone de saisie par
   // BarreDeSaisie, sans rien envoyer. Le jeton change a chaque clic, pour que deux clics sur la meme
   // question rejouent le remplissage meme si la personne a efface le champ entre les deux.
-  const [suggestionASaisir, setSuggestionASaisir] = useState<{
-    texte: string;
-    jeton: number;
-    mode: "apercu" | "choix" | "fin";
-  } | null>(null);
-  // Survol : la question s'affiche dans la barre ; la souris part : l'ancien texte revient ; clic : elle reste.
-  const envoyerSuggestionSuivi = useCallback((texte: string, mode: "apercu" | "choix" | "fin") => {
-    setSuggestionASaisir((prec) => ({ texte, mode, jeton: (prec?.jeton ?? 0) + 1 }));
+  const [suggestionASaisir, setSuggestionASaisir] = useState<{ texte: string; jeton: number } | null>(null);
+  const choisirSuggestionSuivi = useCallback((texte: string) => {
+    setSuggestionASaisir((prec) => ({ texte, jeton: (prec?.jeton ?? 0) + 1 }));
   }, []);
-  const choisirSuggestionSuivi = useCallback((texte: string) => envoyerSuggestionSuivi(texte, "choix"), [envoyerSuggestionSuivi]);
-  const apercuSuggestionSuivi = useCallback((texte: string) => envoyerSuggestionSuivi(texte, "apercu"), [envoyerSuggestionSuivi]);
-  const finApercuSuggestionSuivi = useCallback(() => envoyerSuggestionSuivi("", "fin"), [envoyerSuggestionSuivi]);
   const [popupFeedback, setPopupFeedback] = useState<{
     type: "positif" | "negatif";
     messageId: number;
@@ -2523,8 +2515,6 @@ export function ChatIA({
                   !confirmation
                 }
                 onChoisirSuggestion={choisirSuggestionSuivi}
-                onApercuSuggestion={apercuSuggestionSuivi}
-                onFinApercuSuggestion={finApercuSuggestionSuivi}
               // Rattachés à CE message précis plutôt qu'en bloc séparé plus
               // bas dans la liste (retour Bourama 24/07 : trop loin du
               // message, le raisonnement semblait "disparaître" une fois

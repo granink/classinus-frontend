@@ -59,15 +59,10 @@ assert.match(bulle, /precedent\.peutSuggererSuivi === suivant\.peutSuggererSuivi
 const chat = await lire("../components/chat/ChatIA.tsx");
 assert.match(chat, /peutSuggererSuivi=\{/);
 assert.match(chat, /texteAInserer=\{suggestionASaisir\}/);
-assert.match(chat, /onApercuSuggestion=\{apercuSuggestionSuivi\}/);
 const suggestions = await lire("../components/chat/SuggestionsSuivi.tsx");
-assert.match(suggestions, /onMouseEnter=\{\(\) => onApercu\?\.\(q\)\}/);
-assert.match(suggestions, /onMouseLeave=\{\(\) => onFinApercu\?\.\(\)\}/);
+assert.doesNotMatch(suggestions, /onMouseEnter/, "pas de remplissage au survol : la page tremblait");
 const saisie = await lire("../components/chat/BarreDeSaisie.tsx");
-assert.match(saisie, /mode === "apercu"/);
-assert.match(saisie, /mode === "fin"/);
 assert.match(saisie, /\}, \[texteAffiche\]\);/, "la hauteur suit le texte");
 assert.match(saisie, /new ResizeObserver/, "la hauteur suit la largeur");
-assert.match(saisie, /function ajusterHauteurTexte\(\) \{[^}]*?if \(avantApercuRef\.current !== null\) return;/s, "hauteur gelée pendant le survol, sinon la page tremble");
 
 console.log("suggestions de suite : OK");

@@ -211,9 +211,7 @@ export function BarreDeSaisie({
   // 05/12/2026 : question de suite choisie sous la derniere reponse (voir ChatIA.tsx : choisirSuggestionSuivi).
   // Remplace le contenu du champ, met le curseur a la fin et ne l'envoie pas. Chaque clic change le jeton,
   // meme pour un texte identique. Contrairement a texteInitial, il s'applique en cours de conversation.
-  // mode : apercu (survol, sans focus, l'ancien texte est gardé), fin (fin du survol, l'ancien texte revient
-  // sauf si la question a été choisie), choix (clic : la question reste, focus, curseur en fin de ligne).
-  texteAInserer?: { texte: string; jeton: number; mode: "apercu" | "choix" | "fin" } | null;
+  texteAInserer?: { texte: string; jeton: number } | null;
 }) {
   const [texte, setTexte] = useState(() => texteInitial ?? "");
   // Longueur et « Sans enseignant » vivent dans lib/reglagesProchainMessage.ts (03/10/2026,
@@ -604,10 +602,6 @@ export function BarreDeSaisie({
   // zoneTexteMobileRef plus haut), donc on ajuste les deux à chaque
   // appel plutôt que de dupliquer la fonction.
   function ajusterHauteurTexte() {
-    // Pendant l'aperçu d'une suggestion (survol), la hauteur ne bouge JAMAIS : sinon la liste des suggestions
-    // se décale sous la souris, la souris la quitte, le texte revient, la barre rétrécit, la souris la retouche,
-    // et toute la page tremble en boucle (05/12/2026). La hauteur s'ajuste au clic ou à la fin du survol.
-    if (avantApercuRef.current !== null) return;
     for (const ref of [zoneTexteRef, zoneTexteMobileRef]) {
       const el = ref.current;
       if (!el) continue;
@@ -650,22 +644,8 @@ export function BarreDeSaisie({
   // neuve ne doit jamais se remplir toute seule.
   const jetonInsertion = texteAInserer?.jeton;
   const jetonAuMontageRef = useRef(jetonInsertion);
-  // Texte qui était dans la barre avant le survol d'une suggestion (null hors survol).
-  const avantApercuRef = useRef<string | null>(null);
   useEffect(() => {
     if (!texteAInserer || jetonInsertion === jetonAuMontageRef.current) return;
-    if (texteAInserer.mode === "fin") {
-      const avant = avantApercuRef.current;
-      avantApercuRef.current = null;
-      if (avant !== null) setTexte(avant);
-      return;
-    }
-    if (texteAInserer.mode === "apercu") {
-      if (avantApercuRef.current === null) avantApercuRef.current = texte;
-      setTexte(texteAInserer.texte);
-      return;
-    }
-    avantApercuRef.current = null;
     setTexte(texteAInserer.texte);
     const cadre = requestAnimationFrame(() => {
       const visible = [zoneTexteRef.current, zoneTexteMobileRef.current].find((el) => el && el.getClientRects().length > 0);
