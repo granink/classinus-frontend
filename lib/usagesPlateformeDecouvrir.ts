@@ -25,19 +25,19 @@ export const USAGES_PLATEFORME_DECOUVRIR: UsageDecouvrir[] = [
       {
         titre: "Écrire tes propres consignes",
         texte:
-          "Crée et ajuste des consignes personnelles pour orienter les réponses de Classinus selon tes besoins.",
+          "Crée des skills : chacun contient des consignes et, si besoin, des fichiers de référence que Classinus utilise quand ils correspondent à ta demande. Tu peux aussi importer ceux de Claude, ChatGPT ou Gemini, les activer ou les désactiver, et les publier dans le catalogue public.",
         lien: { href: ROUTES_DECOUVRIR.perso.skills, libelle: "Voir le guide Mes skills" },
       },
       {
         titre: "Définir des règles et des styles",
         texte:
-          "Dans la configuration, définis des procédures, des règles, des comportements et des styles pour guider les réponses de Classinus.",
+          "Dans la configuration, définis des procédures (des étapes à suivre dans l'ordre), des règles, des comportements pour une situation précise et des styles de rédaction. Tu peux les activer ou les désactiver à tout moment, ou importer ta configuration depuis une autre IA.",
         lien: { href: ROUTES_DECOUVRIR.perso.configuration, libelle: "Voir le guide Configuration" },
       },
       {
         titre: "Garder la main sur la mémoire",
         texte:
-          "Consulte les informations retenues par Classinus et choisis celles que tu souhaites conserver ou supprimer.",
+          "La mémoire se construit automatiquement au fil des conversations. Tu peux consulter ce que Classinus retient, modifier ou supprimer des lignes, oublier un fichier entier, importer ta mémoire depuis une autre IA ou tout effacer depuis les Paramètres.",
         lien: { href: ROUTES_DECOUVRIR.perso.memoire, libelle: "Voir le guide Ma mémoire" },
       },
       {
@@ -55,7 +55,7 @@ export const USAGES_PLATEFORME_DECOUVRIR: UsageDecouvrir[] = [
       {
         question: "Puis-je supprimer ce que Classinus retient ?",
         reponse:
-          "Oui. La mémoire te permet de consulter les informations retenues et de choisir celles que tu souhaites conserver ou supprimer.",
+          "Oui. Tu peux modifier ou supprimer des lignes, oublier un fichier de mémoire (avec une double confirmation) ou effacer toute ta mémoire depuis les Paramètres. L'effacement est définitif.",
       },
       {
         question: "Les consignes remplacent-elles la vérification des réponses ?",
@@ -79,7 +79,7 @@ export const USAGES_PLATEFORME_DECOUVRIR: UsageDecouvrir[] = [
       {
         titre: "Connecter les applications proposées",
         texte:
-          "Connecte les applications et services proposés, comme GitHub, Notion, Railway ou Supabase, puis gère les autorisations depuis ton compte.",
+          "Connecte les applications et services proposés, comme GitHub, Notion, Higgsfield, Vercel, Railway, Supabase ou Render. Certaines demandent une autorisation sur le site du service, d'autres un jeton personnel à coller dans le champ prévu. Tu peux ensuite gérer ou retirer la connexion depuis la carte de l'application.",
         lien: {
           href: ROUTES_DECOUVRIR.perso.appliMcp,
           libelle: "Voir le guide Applications connectées",
@@ -88,24 +88,24 @@ export const USAGES_PLATEFORME_DECOUVRIR: UsageDecouvrir[] = [
       {
         titre: "Ajouter tes propres serveurs MCP",
         texte:
-          "Si tu disposes d'un serveur MCP, tu peux l'ajouter pour que Classinus puisse travailler avec tes propres outils et services.",
+          "Si tu disposes d'un serveur MCP avec une adresse HTTPS publique, tu peux l'ajouter pour que Classinus travaille avec tes propres outils et services, avec ou sans authentification (jeton Bearer ou OAuth). Tu peux aussi demander à Classinus de chercher le serveur d'un service : rien n'est ajouté sans ton accord.",
       },
       {
         titre: "Utiliser Classinus depuis Claude",
-        texte: "Le connecteur dédié permet d'utiliser Classinus depuis Claude.",
+        texte: "Dans Claude, ajoute un connecteur personnalisé nommé Classinus avec l'adresse du serveur MCP indiquée dans le guide, puis autorise l'accès à ton compte. Tu peux ensuite confier des tâches à Classinus depuis une conversation Claude.",
         lien: { href: "/connecter-claude", libelle: "Voir le guide de connexion" },
       },
       {
         titre: "Agir sur des services compatibles",
         texte:
-          "Avec Classinus, certains outils peuvent agir sur des services compatibles, comme GitHub, Notion ou Google Drive, après configuration et autorisation.",
+          "Avec Classinus, certains outils peuvent agir sur des services compatibles, comme GitHub, Notion ou Google Drive, après configuration et autorisation. Pour un serveur personnalisé, Classinus demande ta confirmation avant d'exécuter un outil ; tu peux autoriser d'un coup les outils non sensibles en lecture seule, mais les actions sensibles demandent toujours ton accord.",
       },
     ],
     questions: [
       {
         question: "Que peut-on connecter à Classinus ?",
         reponse:
-          "Classinus propose des connecteurs vers des applications et des services, comme GitHub, Notion, Railway ou Supabase. Tu peux aussi ajouter tes propres serveurs MCP. La liste exacte des connecteurs disponibles est indiquée dans l'application.",
+          "Classinus propose des connecteurs vers des applications et des services, comme GitHub, Notion, Higgsfield, Vercel, Railway, Supabase ou Render. Cette liste n'est pas exhaustive : tu peux aussi ajouter tes propres serveurs MCP. La liste exacte des connecteurs disponibles est indiquée dans l'application.",
       },
       {
         question: "Qu'est-ce que MCP ?",
@@ -134,7 +134,7 @@ export const USAGES_PLATEFORME_DECOUVRIR: UsageDecouvrir[] = [
       {
         titre: "Choisir le bon format",
         texte:
-          "Classinus peut créer et exporter des documents PDF, Word, Excel, PowerPoint, LaTeX, CSV et JSON, selon ta demande et les outils disponibles.",
+          "Classinus peut créer et exporter des documents PDF, Word, Excel, PowerPoint et LaTeX, des fichiers de données comme CSV, JSON ou XML, des fichiers de code et des projets complets en archive ZIP, selon ta demande et les outils disponibles. Le fichier est joint à la réponse avec un lien pour le récupérer, et certaines créations peuvent être enregistrées dans la bibliothèque.",
       },
       {
         titre: "Partir de tes contenus",

@@ -56,12 +56,12 @@ export const USAGES_DECOUVRIR: UsageDecouvrir[] = [
       {
         titre: "Parcourir le catalogue partagé",
         texte:
-          "La bibliothèque publique rassemble des ressources ajoutées par la communauté Classinus. Tu peux rechercher un document, consulter ses informations, découvrir le profil de la personne qui l'a partagé et noter les contenus. Si tu ajoutes toi-même un fichier, assure-toi d'avoir le droit de le partager.",
+          "La bibliothèque publique rassemble des ressources ajoutées par la communauté Classinus : documents, images, audio, vidéos, liens et textes. Tu peux la consulter sans compte, rechercher et filtrer les ressources, consulter le profil de la personne qui en est à l'origine, mettre une ressource en favori ou l'ajouter à ta bibliothèque. Classinus ne lit pas ces ressources automatiquement : demande-lui de rechercher ou de lire une ressource précise. Pour publier, il faut être connecté, et tu dois avoir le droit de partager le fichier.",
       },
       {
         titre: "Retrouver tes documents personnels",
         texte:
-          "Ta bibliothèque personnelle te permet de ranger tes fichiers par dossier. Tu peux demander à Classinus de s'appuyer sur ces documents pour préparer un travail, analyser un contenu ou faire avancer un projet.",
+          "Ta bibliothèque personnelle te permet de ranger tes fichiers dans des dossiers et des sous-dossiers. Une fois leur traitement terminé, Classinus peut s'appuyer sur ces documents dans tes conversations, sans que tu aies à les joindre à nouveau, pour préparer un travail, analyser un contenu ou faire avancer un projet.",
       },
       {
         titre: "Compléter la recherche sur le web",
@@ -88,7 +88,7 @@ export const USAGES_DECOUVRIR: UsageDecouvrir[] = [
       {
         question: "Puis-je partager un PDF avec les autres utilisateurs ?",
         reponse:
-          "Oui. Tu peux ajouter une ressource au catalogue public si tu disposes des droits nécessaires pour la partager. Les autres utilisateurs peuvent la retrouver, consulter ses informations et la noter.",
+          "Oui. Une fois connecté, tu peux ajouter une ressource au catalogue public si tu disposes des droits nécessaires pour la partager. Les autres utilisateurs peuvent la retrouver, consulter ses informations, la mettre en favori ou l'ajouter à leur bibliothèque.",
       },
       {
         question: "Les documents trouvés sont-ils tous gratuits ?",
@@ -122,7 +122,12 @@ export const USAGES_DECOUVRIR: UsageDecouvrir[] = [
       {
         titre: "Exécuter du Python dans Classinus",
         texte:
-          "Les blocs Python pris en charge proposent une action Exécuter. Le programme s'exécute sur ton appareil dans l'environnement prévu par Classinus, sans te demander d'installer Python séparément. Cette exécution intégrée concerne Python, pas tous les langages que l'IA peut expliquer.",
+          "Les blocs Python pris en charge proposent une action Exécuter. Le programme s'exécute dans ton navigateur, sans te demander d'installer Python séparément ; le premier lancement peut prendre quelques secondes. Les textes, les erreurs, les graphiques et les images produits apparaissent sous le bloc, et un programme est interrompu s'il dépasse 30 secondes d'exécution effective. Cette exécution intégrée concerne Python, pas tous les langages que l'IA peut expliquer.",
+      },
+      {
+        titre: "Traduire les erreurs et réutiliser le code",
+        texte:
+          "Sous le code, le bouton Traduire permet de lire un message d'erreur dans la langue de ton choix. Chaque bloc permet aussi de copier ou de télécharger le code, de l'ouvrir dans l'Éditeur de Classinus pour le modifier, ou de l'agrandir en plein écran.",
       },
       {
         titre: "Travailler directement dans Thonny",
@@ -145,12 +150,12 @@ export const USAGES_DECOUVRIR: UsageDecouvrir[] = [
       {
         question: "Puis-je exécuter du code directement dans Classinus ?",
         reponse:
-          "Oui, l'exécution intégrée dans Classinus prend en charge Python. Classinus peut aussi expliquer ou générer du code dans d'autres langages, mais cela ne signifie pas que ces langages peuvent être exécutés directement.",
+          "Oui, l'exécution intégrée dans Classinus prend en charge Python. Classinus peut aussi expliquer ou générer du code dans d'autres langages, mais cela ne signifie pas que ces langages peuvent être exécutés directement. Un programme est interrompu s'il dépasse 30 secondes d'exécution effective.",
       },
       {
         question: "Dois-je installer Python pour lancer les exemples de Classinus ?",
         reponse:
-          "L'exécution Python intégrée à Classinus est prévue pour fonctionner sur ton appareil sans installation séparée de Python. Pour exécuter un projet dans un autre environnement, les prérequis de cet environnement peuvent toutefois s'appliquer.",
+          "L'exécution Python intégrée à Classinus fonctionne dans ton navigateur, sans installation séparée de Python. Pour exécuter un projet dans un autre environnement, les prérequis de cet environnement peuvent toutefois s'appliquer.",
       },
       {
         question: "Comment utiliser Classinus dans Thonny ?",
@@ -184,12 +189,22 @@ export const USAGES_DECOUVRIR: UsageDecouvrir[] = [
       {
         titre: "Faire expliquer une notion par une animation",
         texte:
-          "Demande une animation lorsque tu veux visualiser un phénomène, une transformation ou une idée abstraite. Les animations proposées disposent de commandes de lecture, de pause et de progression pour avancer à ton rythme.",
+          "Demande une animation lorsque tu veux visualiser un phénomène, une transformation ou une idée abstraite. Les animations s'affichent dans un lecteur dédié, avec des commandes de lecture pour avancer à ton rythme.",
       },
       {
         titre: "Télécharger l'animation en MP4",
         texte:
-          "Les animations prises en charge peuvent être téléchargées en vidéo MP4, au format horizontal 16:9 ou vertical 9:16. Choisis le format en fonction de l'écran sur lequel tu souhaites revoir la vidéo.",
+          "Les animations prises en charge peuvent être téléchargées en vidéo MP4, au format horizontal 16:9 ou vertical 9:16 lorsque ces options sont proposées. Choisis le format en fonction de l'écran sur lequel tu souhaites revoir la vidéo.",
+      },
+      {
+        titre: "Créer ou monter une vidéo",
+        texte:
+          "Selon les outils disponibles, Classinus peut créer des animations et des vidéos par programmation, notamment avec Remotion, et intervenir sur des vidéos existantes avec des outils de montage. Les vidéos produites se récupèrent sous forme de fichiers ; certaines productions prennent plus de temps et sont disponibles après leur traitement.",
+      },
+      {
+        titre: "Faire analyser une vidéo que tu joins",
+        texte:
+          "Tu peux joindre une vidéo MP4, WebM ou MOV, dans la limite de 40 Mo et de 2 minutes. Classinus peut ensuite en lire la piste audio, transcrite, et des images représentatives pour répondre à tes questions.",
       },
     ],
     questions: [
@@ -206,7 +221,7 @@ export const USAGES_DECOUVRIR: UsageDecouvrir[] = [
       {
         question: "Puis-je télécharger les animations créées par Classinus ?",
         reponse:
-          "Oui. Les animations prises en charge peuvent être téléchargées au format vidéo MP4, en horizontal 16:9 ou en vertical 9:16.",
+          "Oui. Les animations prises en charge peuvent être téléchargées au format vidéo MP4, en horizontal 16:9 ou en vertical 9:16 lorsque ces options sont proposées.",
       },
     ],
   },
@@ -231,7 +246,7 @@ export const USAGES_DECOUVRIR: UsageDecouvrir[] = [
       {
         titre: "Préparer des fiches",
         texte:
-          "Demande une fiche structurée à partir d'un sujet ou de documents. Classinus peut produire des documents de synthèse dans des formats tels que PDF, Word ou PowerPoint, selon le résultat demandé et les fonctions disponibles.",
+          "Demande une fiche structurée à partir d'un sujet ou de documents. Classinus peut l'afficher dans la conversation (formules, dates, vocabulaire, cartes mentales, tableaux comparatifs) ou produire un document de synthèse dans des formats tels que PDF, Word ou PowerPoint, selon le résultat demandé et les fonctions disponibles.",
       },
       {
         titre: "T'entraîner avec des QCM interactifs",
@@ -251,7 +266,7 @@ export const USAGES_DECOUVRIR: UsageDecouvrir[] = [
       {
         titre: "Utiliser la voix et les outils de calcul",
         texte:
-          "Le mode vocal permet de parler à Classinus et d'écouter sa réponse. Pour les exercices adaptés, l'IA peut aussi aider avec le calcul symbolique ; un éditeur est disponible pour écrire des formules et des réactions chimiques.",
+          "Le microphone de la zone de saisie transcrit ta voix en texte que tu peux relire avant d'envoyer, et le bouton Lire à voix haute fait écouter une réponse. Le Mode vocal sert à tenir une conversation orale ; une première conversation doit d'abord avoir été envoyée pour le lancer. Pour les exercices adaptés, l'IA peut aussi aider avec le calcul symbolique ; un éditeur est disponible pour écrire des formules et des réactions chimiques.",
       },
     ],
     questions: [
@@ -268,7 +283,7 @@ export const USAGES_DECOUVRIR: UsageDecouvrir[] = [
       {
         question: "Puis-je parler à Classinus au lieu de taper ?",
         reponse:
-          "Oui. Le mode vocal permet de dicter une demande et d'écouter la réponse. La disponibilité de la voix peut dépendre de l'appareil et de sa configuration.",
+          "Oui. Le microphone de la zone de saisie dicte ta demande en texte, le bouton Lire à voix haute lit une réponse, et le Mode vocal permet une conversation orale. La disponibilité de la voix peut dépendre de l'appareil et de sa configuration.",
       },
       {
         question: "Classinus peut-il utiliser mes propres documents ?",

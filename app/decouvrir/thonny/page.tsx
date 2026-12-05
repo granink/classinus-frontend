@@ -134,13 +134,14 @@ export default function PageDecouvrirThonny() {
       <section className="mt-8">
         <h2 className="font-display text-lg font-semibold text-dj-texte">Faire analyser ton code</h2>
         <p className="mt-2 text-sm leading-relaxed text-dj-texte-muet">
-          Tu peux poser une question libre dans le panneau, puis utiliser les actions dédiées selon ton besoin :
+          Tu peux poser une question libre dans le panneau et recevoir la réponse au fur et à mesure de sa rédaction, puis utiliser les actions dédiées selon ton besoin :
         </p>
         <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-dj-texte-muet">
           <li><strong className="text-dj-texte">Envoyer mon code :</strong> transmet le fichier ouvert, la sélection, la dernière erreur et la sortie du programme pour donner du contexte à Classinus.</li>
           <li><strong className="text-dj-texte">Corriger mon code :</strong> demande une version corrigée dans un bloc Python et une explication des changements.</li>
           <li><strong className="text-dj-texte">Expliquer cette erreur :</strong> demande à Classinus d’expliquer l’erreur détectée après l’exécution du programme.</li>
           <li><strong className="text-dj-texte">Expliquer ma sélection :</strong> envoie uniquement la partie du code que tu as sélectionnée dans l’éditeur.</li>
+          <li><strong className="text-dj-texte">Nouvelle conversation :</strong> démarre une nouvelle discussion avec Classinus.</li>
           <li><strong className="text-dj-texte">Lignes du débogueur :</strong> si tu avances pas à pas avec le débogueur de Thonny, Classinus reçoit aussi la ligne où l’exécution est arrêtée.</li>
         </ul>
         <p className="mt-3 text-sm leading-relaxed text-dj-texte-muet">
