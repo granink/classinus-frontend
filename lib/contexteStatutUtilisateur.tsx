@@ -23,7 +23,7 @@
 import { createContext, useCallback, useEffect, useState } from "react";
 import { obtenirMonStatut, enregistrerMonProfil } from "@/lib/api";
 import { hydraterModelePrefere } from "@/lib/modeleActif";
-import { hydraterModeReponse } from "@/lib/modeReponse";
+import { hydraterModeReponse, hydraterModeReponseLocal } from "@/lib/modeReponse";
 import { aChoisiLocale, definirLocale, obtenirLocale, type Locale } from "@/lib/i18n/locale";
 
 export type ValeurStatutUtilisateur = {
@@ -101,6 +101,9 @@ export function useFournirStatutUtilisateur(): ValeurStatutUtilisateur {
   // compte (voir le catch ci-dessous), pas besoin de le deviner avant.
   useEffect(() => {
     let annule = false;
+    // 05/12/2026 : le mode de réponse gardé sur l'appareil, pour qu'un visiteur sans compte le retrouve
+    // aussi. Le mode du compte, lu juste après, l'emporte quand la personne est connectée.
+    hydraterModeReponseLocal();
     obtenirMonStatut()
       .then((s) => {
         if (annule) return;

@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check } from "lucide-react";
+import { AlignLeft, Check } from "lucide-react";
 import { LABELS_LONGUEUR, NIVEAUX_LONGUEUR, type LongueurReponse } from "./reglagesReponse";
 
 /**
  * Bouton du mode de réponse dans la barre de saisie (05/12/2026, demande Bourama, remplace le
- * bouton Effort) : il affiche seulement le mot du mode actif, sans icône, et ouvre le choix entre
- * Concis, Neutre et Détaillé. L'effort de réflexion se règle maintenant dans le panneau des modèles
- * en haut du chat (SelecteurModeleHaut.tsx).
+ * bouton Effort) : il affiche une petite icône suivie du mot du mode actif (icône ajoutée le 05/12/2026,
+ * demande Bourama, qui l'avait d'abord voulu sans icône), et ouvre le choix entre Concis, Neutre et
+ * Détaillé. L'effort de réflexion se règle maintenant dans le panneau des modèles en haut du chat
+ * (SelecteurModeleHaut.tsx).
  */
 export function BoutonModeReponse({
   variante,
@@ -43,16 +44,17 @@ export function BoutonModeReponse({
       <button
         type="button"
         onClick={() => setOuvert((v) => !v)}
-        aria-label={`Mode de réponse : ${LABELS_LONGUEUR[mode]}`}
+        aria-label="Mode de réponse"
         aria-haspopup="menu"
         aria-expanded={ouvert}
-        title={`Mode de réponse : ${LABELS_LONGUEUR[mode]}`}
+        title="Mode de réponse"
         className={
-          "flex items-center justify-center rounded-cgpt-bouton font-semibold transition-colors " +
+          "flex items-center justify-center gap-1.5 rounded-cgpt-bouton font-semibold transition-colors " +
           (variante === "mobile" ? "h-11 px-2.5 text-sm " : "px-1.5 py-1 text-xs ") +
           (ouvert ? "text-dj-texte" : "text-dj-texte-muet hover:text-dj-texte")
         }
       >
+        <AlignLeft size={variante === "mobile" ? 16 : 14} aria-hidden="true" />
         {LABELS_LONGUEUR[mode]}
       </button>
 
