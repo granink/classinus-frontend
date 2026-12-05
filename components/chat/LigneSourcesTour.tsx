@@ -3,12 +3,15 @@
 import { useState } from "react";
 import type { ComponentProps } from "react";
 import { ChevronDown, ChevronRight, Link2 } from "lucide-react";
-import { SourcesBulle } from "./SourcesBulle";
+import type { SourcesBulle } from "./SourcesBulle";
+import { BlocSources } from "./BlocSources";
 
 // Ligne « Sources » tout en bas des outils d'un tour (28/11/2026, demande Bourama) : une seule
-// ligne, dans la même colonne icône/ligne connectrice que les lignes d'outils, qui déplie la liste
-// de TOUTES les sources de TOUS les outils du tour. Chaque outil garde en plus ses propres sources,
-// dépliées par ses petits cercles (voir LigneOutil.tsx).
+// ligne, dans la même colonne icône/ligne connectrice que les lignes d'outils. Depuis le
+// 05/12/2026 (demande Bourama), un clic déplie dessous le bloc des sources (BlocSources.tsx), vers
+// le bas dans le fil comme un résultat d'outil : les sources de TOUS les outils du tour, empilées
+// dans une seule liste. Chaque outil garde en plus son propre bloc, déplié par ses petits cercles
+// (voir LigneOutil.tsx).
 export function LigneSourcesTour({ sources }: { sources: NonNullable<ComponentProps<typeof SourcesBulle>["sources"]> }) {
   const [ouvert, setOuvert] = useState(false);
   return (
@@ -28,15 +31,7 @@ export function LigneSourcesTour({ sources }: { sources: NonNullable<ComponentPr
           <span>Sources ({sources.length})</span>
           {ouvert ? <ChevronDown size={13} className="shrink-0" /> : <ChevronRight size={13} className="shrink-0" />}
         </button>
-        <div
-          className={`grid transition-[grid-template-rows] duration-300 ease-out ${
-            ouvert ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-          }`}
-        >
-          <div className="overflow-hidden">
-            <SourcesBulle sources={sources} />
-          </div>
-        </div>
+        <BlocSources sources={sources} ouvert={ouvert} />
       </div>
     </div>
   );

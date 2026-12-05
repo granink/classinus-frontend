@@ -10,6 +10,7 @@ Ce dossier contient la liste des chantiers **commencés mais pas terminés** de 
 4. Dans tes réponses, le produit s'appelle « Classinus ». Les identifiants du code restent tels qu'ils sont dans les dépôts.
 5. **Règle d'obligation : celui qui termine un chantier a l'obligation de le supprimer.** Dès que le chantier est fini et vérifié par Bourama, la même personne ou la même IA qui le termine supprime son sous-dossier et sa ligne dans la liste ci-dessous, dans la même livraison (même commit ou même fusion). Un chantier terminé qui reste dans ce dossier est une erreur : la suppression fait partie du travail, elle n'est jamais laissée à quelqu'un d'autre.
 6. **Règle des branches (obligation et ordre de Bourama).** Toute branche créée pendant un chantier, ou sur laquelle on a travaillé pendant ce chantier, doit être supprimée (en local et sur GitHub) dès que le chantier est terminé et fusionné dans `main`. C'est une obligation, pas un conseil. Tant que la branche d'un chantier n'est pas supprimée, ne jamais en créer une autre : tout le travail se fait sur cette même branche.
+   Si une branche ne peut pas être supprimée, l'ajouter au dossier `branches-a-supprimer/` (voir `CLAUDE.fr.md`).
 
 ## Qu'est-ce qu'un chantier ?
 

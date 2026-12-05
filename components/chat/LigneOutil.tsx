@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import type { ComponentProps } from "react";
 import { CheckCircle2, ChevronDown, ChevronRight, Loader2, Pencil } from "lucide-react";
 import { BlocRequeteResultat } from "./BlocRequeteResultat";
-import { SourcesBulle } from "./SourcesBulle";
+import type { SourcesBulle } from "./SourcesBulle";
+import { BlocSources } from "./BlocSources";
 import { GalerieImagesBulle } from "./GalerieImagesBulle";
 import { CartesVideosBulle } from "./CartesVideosBulle";
 import { masquerLigneRessource, type RessourceUi } from "@/lib/mcpUi";
@@ -107,6 +108,8 @@ export function LigneOutil({
   const debutEffecteeRef = useRef<number | null>(phase === "effectuee" ? Date.now() : null);
   const [demarreEnFinal] = useState(() => phaseInitiale(etat) === "final");
   const [ouvert, setOuvert] = useState(false);
+  // Les cercles de sources déplient, sous la ligne, le bloc des sources de cet outil (BlocSources.tsx),
+  // vers le bas dans le fil, comme le résultat de l'outil.
   const [sourcesOuvert, setSourcesOuvert] = useState(false);
   // Vrai quand le libellé de l'outil est coupé par le fondu : une fois la ligne dépliée, la ligne
   // elle-même s'étale pour montrer tout son texte, sans le répéter en dessous (28/11/2026, puis
@@ -361,17 +364,7 @@ export function LigneOutil({
                 />
               </div>
             </div>
-            {aDesSources && (
-              <div
-                className={`grid transition-[grid-template-rows] duration-300 ease-out ${
-                  sourcesOuvert ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-                }`}
-              >
-                <div className="overflow-hidden">
-                  <SourcesBulle sources={sources} />
-                </div>
-              </div>
-            )}
+            {aDesSources && <BlocSources sources={sources!} ouvert={sourcesOuvert} />}
           </div>
         )}
       </div>

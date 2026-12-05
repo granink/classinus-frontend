@@ -7,12 +7,21 @@ Request of 4 December 2026. The backend part (the instruction and the numbers gi
 ## What the user sees
 
 - When the AI relies on a source, a small chip appears right after the passage: the logo and the title of the page, on a filled background, with no border. A long title is not cut with dots: it fades out at the edge. When the tool gives no real title, the name of the site is shown instead.
-- When several sources rely on the same passage (`[[3, 4]]`, or `[[3]] [[4]]` side by side on one line), there is a single chip: the site logos as overlapping circles (the same as on tool lines, `CerclesSources.tsx`, one circle per site, five at most), the title of the first source, then `+N` (the number of other sources). Hovering or clicking opens a small panel under the chip listing all the sources (logo, title, site or locator); clicking a row opens that source. Opened by hover, it closes when the mouse leaves the chip and the panel; opened by click, it stays until a click elsewhere. In both cases it also closes on Escape or on scroll. A single-source chip opens the same panel, on hover and on click, with its single row.
+- When several sources rely on the same passage (`[[3, 4]]`, or `[[3]] [[4]]` side by side on one line), there is a single chip: the site logos as overlapping circles (the same as on tool lines, `CerclesSources.tsx`, one circle per site, five at most), the title of the first source, then `+N` (the number of other sources). Hovering or clicking opens the sources panel under the chip (see "One sources panel" below); clicking a row opens that source. Opened by hover, it closes when the mouse leaves the chip and the panel; opened by click, it stays until a click elsewhere. In both cases it also closes on Escape or on scroll. A single-source chip opens the same panel, on hover and on click, with its single row.
 - The chip is short: the title fades out after 60 pixels at most (`max-w-[60px]` in `PuceSource.tsx`) and the chip takes the width of its title when it is shorter.
 - In the panel, each source also shows its passage (three lines at most) when there is one: the passage used (`extrait`, library) or the start of the page (`apercu`, web search).
 - Clicking a row in the panel opens the source in the in-app viewer.
 - For a file from the library, the chip shows the file title with a document icon.
-- The list of sources inside each tool bubble (`SourcesBulle.tsx`) is not part of this and keeps its own style.
+- On a tool line, the sources of that tool are shown as small overlapping site logos; a click on them unfolds the sources under the line, going down in the chat like a tool result (no panel on top of the page). The "Sources (N)" line at the bottom of the tools unfolds the same block, with the sources of every tool of the turn.
+
+## One sources list
+
+Request of 5 December 2026. Wherever sources can be opened, they look the same: one single list, the sources stacked one under the other, each with its logo, its title, its site (or locator) and, when there is one, its passage (three lines at most). The list is `ListeSources` in `PanneauSources.tsx`. It is shown in two ways:
+
+- **Under the tool lines**: `BlocSources.tsx` unfolds it downwards in the chat, in the same frame and with the same animated unfolding as the result of a tool (`BlocRequeteResultat.tsx`), from the circles of a tool line (`LigneOutil.tsx`, sources of that tool) or from the "Sources (N)" line (`LigneSourcesTour.tsx`, sources of the whole turn). A click on a row opens that source in the in-app viewer.
+- **In the text**: the chip of a passage (`PuceSource.tsx`, one source or several) opens a floating panel (`PanneauSources`, placed by `FlottantAncre`, so it never goes beyond the screen). It closes on a click elsewhere, on Escape, or on a second click on the chip, with a short fade. `usePanneauSources` handles its open state and animated closing.
+
+`SourcesBulle.tsx` (the wrapping list of chips) is no longer used by the tool lines; only the standalone markdown renderer (`RenduMarkdownAutonome.tsx`) still uses it.
 
 ## How it works
 
