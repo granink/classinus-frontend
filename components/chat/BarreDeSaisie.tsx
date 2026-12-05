@@ -140,6 +140,7 @@ export function BarreDeSaisie({
   conversationId,
   onAccesBloqueChange,
   flotteSurListe = false,
+  texteAInserer = null,
 }: {
   onEnvoyer: (
     texte: string,
@@ -207,6 +208,10 @@ export function BarreDeSaisie({
   // tout autour et en dessous. Son cadre reste plein, avec une ombre douce pour montrer qu'elle
   // flotte au-dessus. Sans effet sur PC ni dans la popup.
   flotteSurListe?: boolean;
+  // 05/12/2026 : question de suite choisie sous la derniere reponse (voir ChatIA.tsx : choisirSuggestionSuivi).
+  // Remplace le contenu du champ, met le curseur a la fin et ne l'envoie pas. Chaque clic change le jeton,
+  // meme pour un texte identique. Contrairement a texteInitial, il s'applique en cours de conversation.
+  texteAInserer?: { texte: string; jeton: number } | null;
 }) {
   const [texte, setTexte] = useState(() => texteInitial ?? "");
   // Longueur et « Sans enseignant » vivent dans lib/reglagesProchainMessage.ts (03/10/2026,
@@ -615,6 +620,27 @@ export function BarreDeSaisie({
     ajusterHauteurTexte();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Question de suite choisie : le champ visible (PC ou mobile, les deux sont montes) recoit le texte,
+  // le focus et le curseur en fin de ligne, pour envoyer d'une touche ou modifier avant.
+  // Le jeton deja present au montage (choisi dans une conversation precedente) est ignore : une barre
+  // neuve ne doit jamais se remplir toute seule.
+  const jetonInsertion = texteAInserer?.jeton;
+  const jetonAuMontageRef = useRef(jetonInsertion);
+  useEffect(() => {
+    if (!texteAInserer || jetonInsertion === jetonAuMontageRef.current) return;
+    setTexte(texteAInserer.texte);
+    const cadre = requestAnimationFrame(() => {
+      ajusterHauteurTexte();
+      const visible = [zoneTexteRef.current, zoneTexteMobileRef.current].find((el) => el && el.getClientRects().length > 0);
+      if (!visible) return;
+      visible.focus();
+      visible.setSelectionRange(texteAInserer.texte.length, texteAInserer.texte.length);
+    });
+    return () => cancelAnimationFrame(cadre);
+    // Rejoue seulement quand le jeton change, jamais a cause d'un autre rendu.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [jetonInsertion]);
 
   // Dictée vocale (2026-07-20) : enregistrement micro réel, transcrit par
   // Whisper/Groq (api/uploads.py:uploader_audio_chat) puis ajouté au texte.

@@ -62,6 +62,8 @@ assert.equal(
   traduireTexteInterface("Classinus peut-il afficher une météo, une recette, un itinéraire ou un comparatif de produits ?", "en"),
   "Can Classinus display weather, a recipe, an itinerary or a product comparison?"
 );
+// FAQ des questions de suite (05/12/2026).
+assert.equal(traduireTexteInterface("Classinus propose-t-il des questions pour continuer la conversation ?", "en"), "Does Classinus suggest questions to continue the conversation?");
 // Clics d'un produit (29/11/2026).
 assert.equal(traduireTexteInterface("Clics sur le produit", "en"), "Product clicks");
 assert.equal(traduireTexteInterface("Clics vers le site", "en"), "Clicks to the website");

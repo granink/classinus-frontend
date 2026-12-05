@@ -95,6 +95,9 @@ function creerComposants({ conversationId, sources, onRepondreQuestion, question
           return <CarteServeurMcp code={code} onUtiliser={onRepondreQuestion} />;
         case "fiche":
           return <FicheRevision code={code} />;
+        case "suivi":
+          // Pas de suggestions dans la bulle du canal en direct : le bloc reste invisible.
+          return null;
         case "svg":
           return <DessinSvg code={code} />;
         case "animation":

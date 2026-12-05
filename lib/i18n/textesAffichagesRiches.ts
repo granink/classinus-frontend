@@ -8,4 +8,8 @@ export const EN_AFFICHAGES_RICHES: Record<string, string> = {
     "Can Classinus display weather, a recipe, an itinerary or a product comparison?",
   "Oui. Dans la conversation, Classinus peut présenter la météo d'un lieu avec ses prévisions, une recette dont les quantités se recalculent quand tu changes le nombre de portions, un itinéraire jour par jour, un comparatif de 2 à 4 produits côte à côte et une marche à suivre en étapes numérotées. Chaque carte peut être téléchargée en image. Les chiffres et les prix viennent des outils de recherche de Classinus : vérifie-les avant une décision importante.":
     "Yes. In the conversation, Classinus can show the weather of a place with its forecast, a recipe whose quantities update when you change the number of servings, a day by day itinerary, a side by side comparison of 2 to 4 products and a numbered step by step guide. Each card can be downloaded as an image. Figures and prices come from Classinus search tools: check them before an important decision.",
+  "Classinus propose-t-il des questions pour continuer la conversation ?":
+    "Does Classinus suggest questions to continue the conversation?",
+  "Oui. Sous la dernière réponse de Classinus, 2 à 4 questions de suite peuvent apparaître. Un clic place la question dans la zone de saisie sans l'envoyer : tu peux la modifier avant de l'envoyer. Elles disparaissent dès que tu envoies un message.":
+    "Yes. Under the latest answer from Classinus, 2 to 4 follow-up questions can appear. A click puts the question in the input box without sending it: you can edit it before sending. They disappear as soon as you send a message.",
 };

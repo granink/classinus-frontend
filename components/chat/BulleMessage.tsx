@@ -28,6 +28,8 @@ import { ouvrirDansLecteur } from "@/lib/lecteurLateral";
 import { infosFichierJoint } from "./typeMimePieceJointe";
 import { detecterLangageCode } from "@/lib/texteColle";
 import { RaisonnementBulle } from "./RaisonnementBulle";
+import { SuggestionsSuivi } from "./SuggestionsSuivi";
+import { extraireSuggestionsSuivi, retirerBlocSuivi } from "@/lib/suggestionsSuivi";
 import { OutilResultatBulle, OutilEnCours } from "./OutilResultatBulle";
 import { ouvrirPosition } from "./visionneurPositionEvenement";
 import { COMPOSANTS_MARKDOWN, ContexteRenduBulle, type EtatRenduBulle } from "./composantsMarkdownRiches";
@@ -804,6 +806,8 @@ function BulleMessageInterne({
   declencherEdition,
   onNaviguerVersion,
   navigationVersionsBloquee,
+  peutSuggererSuivi,
+  onChoisirSuggestion,
 }: {
   message: MessageAffiche;
   onRegenerer?: () => void;
@@ -818,6 +822,11 @@ function BulleMessageInterne({
   // recue en entier : les fleches sont alors grisees. Faux des que la reponse
   // est complete, la navigation est immediate (voir ChatIA.tsx:naviguerVersion).
   navigationVersionsBloquee?: boolean;
+  // 05/12/2026 : vrai seulement pour la DERNIERE reponse d'un tour termine (calcule dans ChatIA.tsx).
+  // Les questions de suite du bloc ```suivi sont alors affichees sous la reponse ; sinon le bloc reste invisible.
+  peutSuggererSuivi?: boolean;
+  // Un clic sur une suggestion place la question dans la zone de saisie, sans l'envoyer.
+  onChoisirSuggestion?: (question: string) => void;
   // Ajouté 20/09/2026 (demande Bourama, bouton "Modifier" du bandeau
   // "Réponse interrompue" sur le message ASSISTANT suivant, voir
   // BandeauReponseInterrompue.tsx et ChatIA.tsx:modifierApresInterruption)
@@ -1052,7 +1061,7 @@ function BulleMessageInterne({
   }, [onExpliquerSelection, estUtilisateur]);
 
   function copier() {
-    navigator.clipboard.writeText(message.content).then(() => {
+    navigator.clipboard.writeText(retirerBlocSuivi(message.content)).then(() => {
       setCopie(true);
       setTimeout(() => setCopie(false), 1500);
     });
@@ -1075,7 +1084,7 @@ function BulleMessageInterne({
     // Un seul message lu à la fois sur toute la page -- annule toute
     // lecture en cours (y compris d'un autre message) avant de démarrer.
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(nettoyerMarkdownPourLecture(message.content));
+    const utterance = new SpeechSynthesisUtterance(nettoyerMarkdownPourLecture(retirerBlocSuivi(message.content)));
     utterance.lang = "fr-FR";
     utterance.onend = () => setEnLecture(false);
     utterance.onerror = () => setEnLecture(false);
@@ -1093,6 +1102,12 @@ function BulleMessageInterne({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Les questions de suite ne se lisent que quand elles sont affichables : jamais pendant l'arrivee du texte.
+  const suggestionsSuivi = useMemo(
+    () => (peutSuggererSuivi && !estUtilisateur ? extraireSuggestionsSuivi(message.content) : null),
+    [peutSuggererSuivi, estUtilisateur, message.content]
+  );
 
   if (enEdition) {
     return (
@@ -1616,6 +1631,10 @@ function BulleMessageInterne({
         </div>
       )}
 
+      {suggestionsSuivi && onChoisirSuggestion && (
+        <SuggestionsSuivi questions={suggestionsSuivi} onChoisir={onChoisirSuggestion} />
+      )}
+
       {texteColleOuvertIndex !== null && message.piecesJointes?.[texteColleOuvertIndex]?.contenu !== undefined && (
         <FenetreTexteColle
           texte={message.piecesJointes[texteColleOuvertIndex].contenu ?? ""}
@@ -1679,7 +1698,8 @@ function memeApparence(
     precedent.conversationId === suivant.conversationId &&
     precedent.questionDejaRepondue === suivant.questionDejaRepondue &&
     precedent.declencherEdition === suivant.declencherEdition &&
-    precedent.navigationVersionsBloquee === suivant.navigationVersionsBloquee
+    precedent.navigationVersionsBloquee === suivant.navigationVersionsBloquee &&
+    precedent.peutSuggererSuivi === suivant.peutSuggererSuivi
   );
 }
 

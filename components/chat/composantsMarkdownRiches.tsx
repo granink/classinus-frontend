@@ -130,6 +130,9 @@ function PreMarkdown({ children }: { children?: ReactNode }) {
       return <CarteServeurMcp code={code} onUtiliser={etat?.onRepondreQuestion} />;
     case "fiche":
       return <FicheRevision code={code} />;
+    case "suivi":
+      // Affiche sous la reponse par BulleMessage.tsx (SuggestionsSuivi), jamais dans le texte.
+      return null;
     case "svg":
       return <DessinSvg code={code} />;
     case "animation":

@@ -29,6 +29,16 @@ The model learns the formats from `INSTRUCTIONS_FORMATS_AFFICHAGE` in the backen
 - `produits`: `{ "titre"?, "produits": [{ "nom", "prix"?, "lien"?, "resume"?, "recommande"?, "attributs"?: [{ "label", "valeur" }], "avantages"?, "inconvenients"? }] }`. At least two products are needed; more than four are cut. The rows are the union of the labels, aligned by product; a yes or no value shows a tick or a cross.
 - `etapes`: `{ "titre"?, "etapes": [{ "titre", "description"? }] }` (a step can also be a plain string).
 
+## Follow-up questions (`suivi`)
+
+Added on 2026-12-05. Under the latest answer of a finished turn, Classinus can show 2 to 4 follow-up questions, one per line with an arrow, with no card or frame. The model writes them itself as a last ```` ```suivi ```` block of its answer, in the same stream (no second model call, so nothing waits): `{ "questions": ["...", "..."] }`.
+
+- The block is never shown in the text. `components/chat/BulleMessage.tsx` reads it with `lib/suggestionsSuivi.ts` and draws `components/chat/SuggestionsSuivi.tsx` under the answer, only when `ChatIA.tsx` says it is the last answer, the turn is finished, and there is no error or tool confirmation. An unfinished or broken block shows nothing, never raw JSON.
+- A click puts the question in the input box (`BarreDeSaisie.tsx`, prop `texteAInserer`), replaces what was there, puts the cursor at the end and focuses the field. Nothing is sent.
+- Sending any message makes the answer no longer the last one, so the list disappears.
+- Copying and reading aloud an answer leave the block out. The live channel bubble never shows it.
+- Questions are cut to 160 characters, duplicates are dropped, and at most 4 are kept.
+
 ## Safety and limits
 
 The content comes from a language model, so it is never trusted. Texts are cut to a sensible length, lists are capped, and links keep only `http` and `https` (a `javascript:` or `data:` link is dropped). Nothing is injected as HTML and no storage is used. The cards use only the theme colors and have no horizontal scroll, on phone and desktop.
@@ -38,3 +48,4 @@ The content comes from a language model, so it is never trusted. Texts are cut t
 - `npm run test:affichages-riches`: reading and limits of each format, weather icons, recipe maths, link filtering, French and English texts with the same keys, and the wiring of the two dispatchers.
 - `node tests/verifier-gestion-erreurs.mjs`: the five error messages exist in both languages.
 - `node tests/verifier-i18n.mjs`: the English version of the FAQ entry about these cards.
+- `npm run test:suggestions-suivi`: reading of the `suivi` block, limits, removal from copied text, and the wiring.

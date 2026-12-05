@@ -376,6 +376,11 @@ export const QUESTIONS_GENERALES_CLASSINUS: QuestionReponse[] = [
       "Oui. Dans la conversation, Classinus peut présenter la météo d'un lieu avec ses prévisions, une recette dont les quantités se recalculent quand tu changes le nombre de portions, un itinéraire jour par jour, un comparatif de 2 à 4 produits côte à côte et une marche à suivre en étapes numérotées. Chaque carte peut être téléchargée en image. Les chiffres et les prix viennent des outils de recherche de Classinus : vérifie-les avant une décision importante.",
   },
   {
+    question: "Classinus propose-t-il des questions pour continuer la conversation ?",
+    reponse:
+      "Oui. Sous la dernière réponse de Classinus, 2 à 4 questions de suite peuvent apparaître. Un clic place la question dans la zone de saisie sans l'envoyer : tu peux la modifier avant de l'envoyer. Elles disparaissent dès que tu envoies un message.",
+  },
+  {
     question: "Où trouver les pages de présentation de Classinus ?",
     reponse:
       "Dans l'application, ouvre le menu Plus puis choisis Découvrir : la page Découvrir Classinus s'ouvre. Chaque page de présentation propose des boutons pour revenir à Classinus ou ouvrir la section dont elle parle.",

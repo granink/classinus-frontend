@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { createPortal } from "react-dom";
 import { appelerApi, appelerApiStream, lireEtatTourEnCours, signalerPedagogique, suivreTourEnCours } from "@/lib/api";
@@ -358,6 +358,13 @@ export function ChatIA({
     }, 50);
     return () => window.clearTimeout(minuteur);
   }, [confirmation]);
+  // Question de suite choisie sous la derniere reponse (05/12/2026) : placee dans la zone de saisie par
+  // BarreDeSaisie, sans rien envoyer. Le jeton change a chaque clic, pour que deux clics sur la meme
+  // question rejouent le remplissage meme si la personne a efface le champ entre les deux.
+  const [suggestionASaisir, setSuggestionASaisir] = useState<{ texte: string; jeton: number } | null>(null);
+  const choisirSuggestionSuivi = useCallback((texte: string) => {
+    setSuggestionASaisir((prec) => ({ texte, jeton: (prec?.jeton ?? 0) + 1 }));
+  }, []);
   const [popupFeedback, setPopupFeedback] = useState<{
     type: "positif" | "negatif";
     messageId: number;
@@ -2495,6 +2502,19 @@ export function ChatIA({
                 // chaque rechargement.
                 onRepondreQuestion={(texte) => envoyerMessage(texte, "moyenne", [])}
                 questionDejaRepondue={message.role === "assistant" && messages[index + 1]?.role === "user"}
+                // Questions de suite (bloc ```suivi) : seulement sous la derniere reponse d'un tour termine,
+                // jamais pendant l'ecriture, une confirmation d'outil ou une erreur. Des que la personne envoie
+                // un message, cette reponse n'est plus la derniere et la liste disparait.
+                peutSuggererSuivi={
+                  estDernier &&
+                  message.role === "assistant" &&
+                  message.id !== null &&
+                  !message.erreurTour &&
+                  !genEnCours &&
+                  !affichageEnCours &&
+                  !confirmation
+                }
+                onChoisirSuggestion={choisirSuggestionSuivi}
               // Rattachés à CE message précis plutôt qu'en bloc séparé plus
               // bas dans la liste (retour Bourama 24/07 : trop loin du
               // message, le raisonnement semblait "disparaître" une fois
@@ -2687,6 +2707,7 @@ export function ChatIA({
             conversationId={conversationId}
             onAccesBloqueChange={setAccesBloqueMineur}
             flotteSurListe={pleinEcran}
+            texteAInserer={suggestionASaisir}
           />
         </div>
       </div>

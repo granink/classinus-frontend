@@ -29,6 +29,16 @@ Le modèle apprend les formats dans `INSTRUCTIONS_FORMATS_AFFICHAGE` du backend 
 - `produits` : `{ "titre"?, "produits": [{ "nom", "prix"?, "lien"?, "resume"?, "recommande"?, "attributs"?: [{ "label", "valeur" }], "avantages"?, "inconvenients"? }] }`. Il faut au moins deux produits ; au delà de quatre, la suite est coupée. Les lignes sont l'union des libellés, alignées par produit ; une valeur oui ou non s'affiche en coche ou en croix.
 - `etapes` : `{ "titre"?, "etapes": [{ "titre", "description"? }] }` (une étape peut aussi être un simple texte).
 
+## Questions de suite (`suivi`)
+
+Ajouté le 05/12/2026. Sous la dernière réponse d'un tour terminé, Classinus peut montrer 2 à 4 questions de suite, une par ligne avec une flèche, sans carte ni cadre. Le modèle les écrit lui-même dans un dernier bloc ```` ```suivi ```` de sa réponse, dans le même flux (aucun second appel au modèle, donc rien n'attend) : `{ "questions": ["...", "..."] }`.
+
+- Le bloc n'est jamais montré dans le texte. `components/chat/BulleMessage.tsx` le lit avec `lib/suggestionsSuivi.ts` et dessine `components/chat/SuggestionsSuivi.tsx` sous la réponse, seulement quand `ChatIA.tsx` dit que c'est la dernière réponse, que le tour est terminé et qu'il n'y a ni erreur ni confirmation d'outil. Un bloc inachevé ou cassé n'affiche rien, jamais de JSON brut.
+- Un clic place la question dans la zone de saisie (`BarreDeSaisie.tsx`, prop `texteAInserer`), remplace ce qui y était, met le curseur à la fin et donne le focus au champ. Rien n'est envoyé.
+- Dès que tu envoies un message, cette réponse n'est plus la dernière et la liste disparaît.
+- La copie et la lecture à voix haute d'une réponse laissent le bloc de côté. La bulle du canal en direct ne l'affiche jamais.
+- Les questions sont coupées à 160 caractères, les doublons sont retirés et 4 au maximum sont gardées.
+
 ## Sécurité et limites
 
 Le contenu vient d'un modèle de langage, donc il n'est jamais cru sur parole. Les textes sont coupés à une longueur raisonnable, les listes sont plafonnées et les liens ne gardent que `http` et `https` (un lien `javascript:` ou `data:` est retiré). Rien n'est injecté en HTML et aucun stockage n'est utilisé. Les cartes n'emploient que les couleurs du thème et n'ont aucun défilement horizontal, sur téléphone comme sur ordinateur.
@@ -38,3 +48,4 @@ Le contenu vient d'un modèle de langage, donc il n'est jamais cru sur parole. L
 - `npm run test:affichages-riches` : lecture et limites de chaque format, icônes météo, calcul des recettes, filtrage des liens, textes français et anglais avec les mêmes clés, et branchement des deux dispatchers.
 - `node tests/verifier-gestion-erreurs.mjs` : les cinq messages d'erreur existent dans les deux langues.
 - `node tests/verifier-i18n.mjs` : la version anglaise de l'entrée de FAQ sur ces cartes.
+- `npm run test:suggestions-suivi` : lecture du bloc `suivi`, limites, retrait du texte copié et câblage.
