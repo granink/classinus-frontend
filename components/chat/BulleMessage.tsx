@@ -1,7 +1,7 @@
 "use client";
 
 import type { RessourceUi } from "@/lib/mcpUi";
-import { useEffect, useRef, useState, useMemo, useCallback, isValidElement, ReactNode, memo } from "react";
+import { useEffect, useRef, useState, useMemo, useCallback, isValidElement, ReactNode, memo, useContext } from "react";
 import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import type { PluggableList } from "unified";
 import remarkGfm from "remark-gfm";
@@ -32,6 +32,7 @@ import { OutilResultatBulle, OutilEnCours } from "./OutilResultatBulle";
 import { ouvrirPosition } from "./visionneurPositionEvenement";
 import { COMPOSANTS_MARKDOWN, ContexteRenduBulle, type EtatRenduBulle } from "./composantsMarkdownRiches";
 import { numerosCitation } from "./PuceSource";
+import { ContexteSourcesConversation, sourcesPourMarqueurs } from "./ContexteSourcesConversation";
 import { texteBrut } from "./texteBrut";
 import { Skeleton } from "../Skeleton";
 import type { CodeErreurTour } from "@/lib/erreurTour";
@@ -920,6 +921,13 @@ function BulleMessageInterne({
     }
     return toutes;
   }, [outilsResultats]);
+  // Les marqueurs [[n]] de ce message peuvent aussi désigner des sources trouvées dans un
+  // message précédent (numérotation sur toute la conversation).
+  const sourcesConversation = useContext(ContexteSourcesConversation);
+  const sourcesDesMarqueurs = useMemo(
+    () => sourcesPourMarqueurs(sourcesAplaties, sourcesConversation),
+    [sourcesAplaties, sourcesConversation],
+  );
   const [texteEdition, setTexteEdition] = useState(message.content);
   // 24/09/2026 (bug remonté par Bourama : le champ "Modifier le message" restait
   // sur quelques lignes, plus petit que le message affiché) : la zone grandit
@@ -1140,7 +1148,7 @@ function BulleMessageInterne({
     reponsesGroupeesEnvoyees,
     modeQuestionsGroupees,
     enregistrerReponseGroupee,
-    sourcesAplaties,
+    sourcesAplaties: sourcesDesMarqueurs,
     estUtilisateur,
   };
 

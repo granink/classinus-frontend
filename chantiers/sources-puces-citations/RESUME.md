@@ -1,7 +1,7 @@
 # Sources du chat : puces dans le texte
 
 - **Statut** : cause trouvée et corrigée le 04/12 (poussée sur staging), à vérifier en production par Bourama
-- **Dernière mise à jour** : 2026-12-05
+- **Dernière mise à jour** : 2026-12-05 (numérotation de toute la conversation et panneau au clic)
 - **Dépôts concernés** : classinus-frontend et classinus-backend
 - **Branche** : `staging`
 
@@ -21,6 +21,11 @@ Le moteur de rendu du texte (`react-markdown`) vide toute adresse de lien dont l
 - Plusieurs sources sur le même passage : une seule puce (logo et titre de la première, puis `+N`), la liste de toutes les sources dans la bulle au survol. Les marqueurs voisins `[[3]] [[4]]` ou `[[3, 4]]` sont fusionnés en `citation:3,4` par `normaliserCitations`.
 - Puce plus courte : titre limité à 120 px avec fondu au bord.
 - Le titre affiché est celui de la page (vérifié en base : la recherche web renvoie de vrais titres) ; le nom du site ne sert que si la source n'a pas de titre.
+
+## Ajouté le 05/12 (deuxième retour de Bourama)
+- Une puce à plusieurs sources ouvre, au clic, un petit panneau sous la puce qui liste toutes les sources (PC et téléphone). La bulle au survol ne reste que pour une source unique.
+- Puce deux fois plus courte : titre limité à 60 px, largeur du titre quand il est plus court.
+- Citer de nouveau les sources d'anciens messages : numérotation sur toute la conversation côté backend, et `ContexteSourcesConversation` côté appli pour retrouver les sources des autres messages.
 
 ## Ce qui reste à faire
 1. Bourama vérifie sur staging avec une vraie recherche web : puces au bon endroit, survol, clic.

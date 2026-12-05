@@ -9,6 +9,7 @@ import { RAISON_DEMONTAGE, demontageDemande } from "@/lib/repriseFluxChat";
 import { dernierIdEnregistre, versionsAvecActiveMiseAJour, versionsExistantesPour } from "@/lib/versionsConversation";
 import { useNotificationsPush, proposerNotificationsPushUneFois } from "@/lib/useNotificationsPush";
 import { BulleMessage, MessageAffiche, SegmentMessage } from "./BulleMessage";
+import { ContexteSourcesConversation, useSourcesConversation } from "./ContexteSourcesConversation";
 import { useOuvertureAutoReponse } from "./useOuvertureAutoReponse";
 import type { OutilEnCours } from "./OutilResultatBulle";
 import { BarreDeSaisie, LongueurReponse, LocalisationJointe } from "./BarreDeSaisie";
@@ -239,6 +240,7 @@ export function ChatIA({
   // vide, voir le commentaire de l'écran de démarrage plus bas).
   const [saisieActive, setSaisieActive] = useState(false);
   const [messages, setMessages] = useState<MessageAffiche[]>(messagesInitiaux);
+  const sourcesConversation = useSourcesConversation(messages);
   // Correctif mobile (2026-07-30, demande Bourama) : aucun scroll auto
   // n'existait avant -- sur desktop le "scroll anchoring" natif du
   // navigateur masquait le problème la plupart du temps, mais sur mobile
@@ -2466,6 +2468,7 @@ export function ChatIA({
           // rangée du modèle (même position qu'avant, via --dj-chat-haut).
           (pleinEcran && !enteteReservee ? "pb-6 pt-[calc(var(--dj-chat-haut)+1.5rem)]" : "py-6")
         }>
+        <ContexteSourcesConversation.Provider value={sourcesConversation}>
         {messages.map((message, index) => {
           const estDernier = index === messages.length - 1;
           // Message envoyé par l'appli (fin de minuteur), jamais montré comme
@@ -2592,6 +2595,7 @@ export function ChatIA({
             </div>
           );
         })}
+        </ContexteSourcesConversation.Provider>
 
         <BandeauReconnexionFlux />
 

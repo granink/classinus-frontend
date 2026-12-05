@@ -7,8 +7,8 @@ Request of 4 December 2026. The backend part (the instruction and the numbers gi
 ## What the user sees
 
 - When the AI relies on a source, a small chip appears right after the passage: the logo and the title of the page, on a filled background, with no border. A long title is not cut with dots: it fades out at the edge. When the tool gives no real title, the name of the site is shown instead.
-- When several sources rely on the same passage (`[[3, 4]]`, or `[[3]] [[4]]` side by side on one line), there is a single chip: the logo and title of the first source, followed by `+N` (the number of the others). Hovering shows a bubble listing all the sources. A click opens the first one.
-- The chip is short: the title fades out after about 120 pixels (`max-w-[120px]` in `PuceSource.tsx`).
+- When several sources rely on the same passage (`[[3, 4]]`, or `[[3]] [[4]]` side by side on one line), there is a single chip: the logo and title of the first source, followed by `+N` (the number of the others). A click opens a small panel under the chip listing all the sources (logo, title, site or locator); clicking a row opens that source. The panel closes on a click elsewhere, on Escape or on scroll. A single-source chip keeps its hover bubble and opens its source directly.
+- The chip is short: the title fades out after 60 pixels at most (`max-w-[60px]` in `PuceSource.tsx`) and the chip takes the width of its title when it is shorter.
 - Hovering the chip shows the title of the page, the site, the page or minute when there is one, and the beginning of the passage when the source has one.
 - Clicking the chip opens the source in the in-app viewer.
 - For a file from the library, the chip shows the file title with a document icon.
@@ -29,5 +29,8 @@ The AI writes the markers itself. An automatic placement by the app was tried on
 
 ## Known limits
 
-- It depends on the AI following the instruction. A number that matches no source shows as a plain digit. On touch screens the hover list of sources cannot be reached (a tap opens the first source).
+- It depends on the AI following the instruction. A number that matches no source shows as a plain digit. Markers can also point to sources of an earlier message: see "Sources of the whole conversation".
 - The Thonny panel does not receive the instruction, since it shows no site elements.
+
+## Sources of the whole conversation
+The backend numbers sources across the whole conversation (see the backend's `docs/chantiers/SOURCES_CONVERSATION.md`): the AI can cite again, in a later message, a source found earlier. `ChatIA.tsx` provides the list of all the conversation's sources (`ContexteSourcesConversation.tsx`, `useSourcesConversation`); each message first looks up the sources of its own message, then those of the rest of the conversation (`sourcesPourMarqueurs`). In an older conversation where the same number appears in several messages, the source of the most recent message wins, but the message that ran the search always finds its own.

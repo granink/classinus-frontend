@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ExternalLink, FileText } from "lucide-react";
 import { ouvrirPosition } from "./visionneurPositionEvenement";
 import { BulleSurvol } from "@/components/BulleSurvol";
+import { COUCHE_MAX_APPLICATION } from "@/lib/couchesAgent";
 
 // Puce de source dans le texte de la réponse : l'IA écrit [[n]] après le passage qui
 // s'appuie sur la source n, et ce marqueur s'affiche ici (voir a() dans
@@ -81,16 +83,14 @@ function detailSource(source: SourcePuce): string | undefined {
   return lignes.length ? lignes.join("\n") : undefined;
 }
 
-// Bulle d'une puce qui regroupe plusieurs sources : le détail de la première (le titre est
-// déjà en tête de bulle), puis les autres sources, une par ligne (titre et site).
-function detailPlusieursSources(sources: SourcePuce[]): string {
-  const [premiere, ...autres] = sources;
-  const lignes = autres.map((source) => {
-    const titre = source.titre?.trim() || source.url;
-    const hote = hoteDe(source.url);
-    return hote && !estDocument(source) && hote !== titre ? `${titre} · ${hote}` : titre;
-  });
-  return [detailSource(premiere), lignes.join("\n")].filter(Boolean).join("\n\n");
+// Deuxième ligne d'une source dans le panneau : le site (pour une page web) et le repère
+// (page ou minute). Rien quand le titre affiché est déjà le nom du site.
+function sousLigneSource(source: SourcePuce): string {
+  const hote = hoteDe(source.url);
+  const morceaux: string[] = [];
+  if (hote && !estDocument(source) && hote !== libelleSource(source)) morceaux.push(hote);
+  if (source.reperage) morceaux.push(source.reperage);
+  return morceaux.join(" · ");
 }
 
 function Logo({ source }: { source: SourcePuce }) {
@@ -115,13 +115,15 @@ function Logo({ source }: { source: SourcePuce }) {
 
 export function PuceSource({ sources }: { sources: SourcePuce[] }) {
   // Plusieurs sources sur le même passage : UNE seule puce (logo et titre de la première,
-  // puis +N), la liste complète est dans la bulle au survol (demande Bourama, 05/12/2026).
+  // puis +N). Au clic, un petit panneau s'ouvre sous la puce et liste toutes les sources
+  // (demande Bourama, 05/12/2026). Une puce à source unique ouvre directement sa source.
   const source = sources[0];
   const autres = sources.length - 1;
   const libelle = libelleSource(source);
   // Un titre trop long n'est pas coupé par des points de suspension : il s'estompe sur le
   // bord (classe dj-fondu-puce). Le fondu n'est appliqué que si le texte déborde vraiment,
-  // pour qu'un titre court garde sa dernière lettre bien nette.
+  // pour qu'un titre court garde sa dernière lettre bien nette. La puce est courte (titre
+  // limité à 60 px) et prend la largeur de son titre quand il est plus court.
   const refTexte = useRef<HTMLSpanElement>(null);
   const [deborde, setDeborde] = useState(false);
   useEffect(() => {
@@ -129,44 +131,146 @@ export function PuceSource({ sources }: { sources: SourcePuce[] }) {
     if (el) setDeborde(el.scrollWidth > el.clientWidth + 1);
   }, [libelle]);
   const titreOuvert = source.reperage ? `${source.titre}, ${source.reperage}` : source.titre;
-  const detail = autres > 0 ? detailPlusieursSources(sources) : detailSource(source);
 
-  function ouvrir() {
+  const refBouton = useRef<HTMLButtonElement>(null);
+  const refPanneau = useRef<HTMLDivElement>(null);
+  const [panneau, setPanneau] = useState<{ x: number; y: number; dessus: boolean } | null>(null);
+
+  function ouvrirSource(cible: SourcePuce) {
     ouvrirPosition({
-      url: source.url,
-      titre: titreOuvert,
-      positionType: source.position_type,
-      positionValeur: source.position_valeur,
-      typeMime: source.type_mime,
+      url: cible.url,
+      titre: cible.reperage ? `${cible.titre}, ${cible.reperage}` : cible.titre,
+      positionType: cible.position_type,
+      positionValeur: cible.position_valeur,
+      typeMime: cible.type_mime,
     });
   }
+
+  function basculerPanneau() {
+    if (panneau) {
+      setPanneau(null);
+      return;
+    }
+    const r = refBouton.current?.getBoundingClientRect();
+    if (!r) return;
+    const largeur = Math.min(320, window.innerWidth * 0.9);
+    const x = Math.max(8, Math.min(r.left, window.innerWidth - largeur - 8));
+    const hauteurEstimee = Math.min(sources.length * 52 + 8, window.innerHeight * 0.5);
+    const dessus = r.bottom + hauteurEstimee > window.innerHeight && r.top > hauteurEstimee;
+    setPanneau({ x, y: dessus ? r.top : r.bottom, dessus });
+  }
+
+  // Le panneau est en position fixe : il se ferme au clic ailleurs, à Échap, au défilement de
+  // la page ou au redimensionnement, plutôt que de rester collé à un endroit qui a bougé.
+  useEffect(() => {
+    if (!panneau) return;
+    function auClicAilleurs(e: MouseEvent) {
+      const cible = e.target as Node;
+      if (refPanneau.current?.contains(cible) || refBouton.current?.contains(cible)) return;
+      setPanneau(null);
+    }
+    function auClavier(e: KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      setPanneau(null);
+      refBouton.current?.focus();
+    }
+    function auDefilement(e: Event) {
+      if (refPanneau.current?.contains(e.target as Node)) return;
+      setPanneau(null);
+    }
+    const fermer = () => setPanneau(null);
+    document.addEventListener("mousedown", auClicAilleurs);
+    document.addEventListener("keydown", auClavier);
+    window.addEventListener("scroll", auDefilement, true);
+    window.addEventListener("resize", fermer);
+    return () => {
+      document.removeEventListener("mousedown", auClicAilleurs);
+      document.removeEventListener("keydown", auClavier);
+      window.removeEventListener("scroll", auDefilement, true);
+      window.removeEventListener("resize", fermer);
+    };
+  }, [panneau]);
+
+  const bouton = (
+    <button
+      ref={refBouton}
+      type="button"
+      onClick={autres > 0 ? basculerPanneau : () => ouvrirSource(source)}
+      aria-label={autres > 0 ? `${titreOuvert} +${autres}` : titreOuvert}
+      aria-haspopup={autres > 0 ? "dialog" : undefined}
+      aria-expanded={autres > 0 ? !!panneau : undefined}
+      className="inline-flex max-w-[110px] items-center gap-1 rounded-full bg-dj-surface-haute px-2 py-0.5 text-[11px] font-medium leading-none text-dj-texte-muet no-underline transition-colors hover:bg-dj-bordure hover:text-dj-texte"
+    >
+      <Logo source={source} />
+      <span
+        ref={refTexte}
+        className={`block max-w-[60px] overflow-hidden whitespace-nowrap ${deborde ? "dj-fondu-puce" : ""}`}
+      >
+        {libelle}
+      </span>
+      {autres > 0 && <span className="shrink-0 text-[10px] font-semibold">+{autres}</span>}
+    </button>
+  );
 
   return (
     // Flex pour centrer la puce sur la ligne de texte, sans la remonter ni la descendre.
     <span className="mx-0.5 inline-flex max-w-full items-center align-middle animate-dj-fade-in-rapide">
-      <BulleSurvol
-        texte={source.titre}
-        detail={detail || undefined}
-        className="inline-flex"
-        revelerAuClic={false}
-        flottante
-      >
-        <button
-          type="button"
-          onClick={ouvrir}
-          aria-label={autres > 0 ? `${titreOuvert} +${autres}` : titreOuvert}
-          className="inline-flex max-w-[170px] items-center gap-1 rounded-full bg-dj-surface-haute px-2 py-0.5 text-[11px] font-medium leading-none text-dj-texte-muet no-underline transition-colors hover:bg-dj-bordure hover:text-dj-texte"
+      {autres > 0 ? (
+        bouton
+      ) : (
+        <BulleSurvol
+          texte={source.titre}
+          detail={detailSource(source) || undefined}
+          className="inline-flex"
+          revelerAuClic={false}
+          flottante
         >
-          <Logo source={source} />
-          <span
-            ref={refTexte}
-            className={`block max-w-[120px] overflow-hidden whitespace-nowrap ${deborde ? "dj-fondu-puce" : ""}`}
+          {bouton}
+        </BulleSurvol>
+      )}
+      {panneau &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            ref={refPanneau}
+            role="dialog"
+            aria-label={`${libelle} +${autres}`}
+            style={{
+              position: "fixed",
+              left: panneau.x,
+              top: panneau.y,
+              transform: panneau.dessus ? "translateY(calc(-100% - 4px))" : "translateY(4px)",
+              zIndex: COUCHE_MAX_APPLICATION - 1,
+            }}
+            className="max-h-[50vh] w-80 max-w-[90vw] overflow-y-auto rounded-cgpt-bouton border border-dj-bordure bg-dj-surface p-1 shadow-xl animate-dj-fade-in-rapide"
           >
-            {libelle}
-          </span>
-          {autres > 0 && <span className="shrink-0 text-[10px] font-semibold">+{autres}</span>}
-        </button>
-      </BulleSurvol>
+            {sources.map((cible, i) => {
+              const sousLigne = sousLigneSource(cible);
+              return (
+                <button
+                  key={`${cible.numero}-${i}`}
+                  type="button"
+                  onClick={() => {
+                    setPanneau(null);
+                    ouvrirSource(cible);
+                  }}
+                  className="flex w-full items-start gap-2 rounded-cgpt-bouton px-2 py-1.5 text-left transition-colors hover:bg-dj-surface-haute"
+                >
+                  <span className="mt-0.5 shrink-0">
+                    <Logo source={cible} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="line-clamp-2 block break-words text-[12px] font-medium text-dj-texte">
+                      {libelleSource(cible)}
+                    </span>
+                    {sousLigne && <span className="block truncate text-[11px] text-dj-texte-muet">{sousLigne}</span>}
+                  </span>
+                </button>
+              );
+            })}
+          </div>,
+          document.body
+        )}
     </span>
   );
 }

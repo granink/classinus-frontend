@@ -7,8 +7,8 @@ Demande du 4 décembre 2026. La partie serveur (la consigne et les numéros donn
 ## Ce que voit la personne
 
 - Quand l'IA s'appuie sur une source, une petite puce apparaît juste après le passage : le logo et le titre de la page, sur un fond plein, sans bordure. Un titre long n'est pas coupé par des points de suspension : il s'estompe sur le bord. Quand l'outil ne donne pas de vrai titre, le nom du site s'affiche à la place.
-- Quand plusieurs sources s'appuient sur le même passage (`[[3, 4]]`, ou `[[3]] [[4]]` côte à côte sur une ligne), il n'y a qu'une seule puce : le logo et le titre de la première source, suivis de `+N` (le nombre des autres). Au survol, la bulle liste toutes les sources. Un clic ouvre la première.
-- La puce est courte : le titre s'estompe au bout d'environ 120 pixels (`max-w-[120px]` dans `PuceSource.tsx`).
+- Quand plusieurs sources s'appuient sur le même passage (`[[3, 4]]`, ou `[[3]] [[4]]` côte à côte sur une ligne), il n'y a qu'une seule puce : le logo et le titre de la première source, suivis de `+N` (le nombre des autres). Au clic, un petit panneau s'ouvre sous la puce et liste toutes les sources (logo, titre, site ou repère) ; un clic sur une ligne ouvre cette source. Le panneau se ferme au clic ailleurs, à Échap ou au défilement. Une puce à source unique garde sa bulle au survol et ouvre directement sa source.
+- La puce est courte : le titre s'estompe au bout de 60 pixels au plus (`max-w-[60px]` dans `PuceSource.tsx`) et la puce prend la largeur de son titre quand il est plus court.
 - Au survol de la puce : le titre de la page, le site, la page ou la minute quand il y en a une, et le début du passage quand la source en a un.
 - Un clic sur la puce ouvre la source dans le lecteur de l'appli.
 - Pour un fichier de la bibliothèque, la puce affiche le titre du fichier avec une icône de document.
@@ -29,5 +29,8 @@ C'est l'IA qui écrit les marqueurs elle-même. Un placement automatique par l'a
 
 ## Limites connues
 
-- Cela dépend de l'IA qui suit la consigne. Un numéro qui ne correspond à aucune source s'affiche comme un simple chiffre. Sur écran tactile, la liste des sources au survol n'est pas atteignable (le clic ouvre la première source).
+- Cela dépend de l'IA qui suit la consigne. Un numéro qui ne correspond à aucune source s'affiche comme un simple chiffre. Les marqueurs peuvent aussi désigner des sources d'un message précédent : voir « Sources de toute la conversation ».
 - Le panneau Thonny ne reçoit pas la consigne, puisqu'il n'affiche aucun élément du site.
+
+## Sources de toute la conversation
+Le backend numérote les sources sur la conversation entière (voir `docs/chantiers/SOURCES_CONVERSATION.fr.md` du backend) : l'IA peut citer de nouveau, dans un message ultérieur, une source trouvée plus tôt. `ChatIA.tsx` fournit la liste de toutes les sources de la conversation (`ContexteSourcesConversation.tsx`, `useSourcesConversation`) ; chaque message cherche d'abord les sources de son propre message, puis celles du reste de la conversation (`sourcesPourMarqueurs`). Dans une ancienne conversation où un même numéro revient dans plusieurs messages, la source du message le plus récent l'emporte, mais le message qui a lancé la recherche retrouve toujours la sienne.
