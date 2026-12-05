@@ -23,6 +23,7 @@ import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { BoutonRetour } from "@/components/BoutonRetour";
 import { ouvrirPosition } from "./visionneurPositionEvenement";
 import { BoutonModeReponse } from "./barre/BoutonModeReponse";
+import { infosFichierJoint } from "./typeMimePieceJointe";
 import { BoutonReglages } from "./barre/BoutonReglages";
 import { useReglagesPedagogiques } from "./barre/useReglagesPedagogiques";
 import { MenuPlus, type EntreeMenuPlus } from "./barre/MenuPlus";
@@ -1470,7 +1471,17 @@ export function BarreDeSaisie({
       // Le blob local est intrinsèquement sûr (fichier choisi par
       // l'utilisateur, pas encore envoyé) : pas de vérification d'origine.
       const f = fichiers.find((x) => x.id === piece.id);
-      if (f) ouvrirPosition({ url: URL.createObjectURL(f.fichier), titre: f.fichier.name, typeMime: f.fichier.type });
+      if (f) {
+        // Le type se déduit du nom, comme après l'envoi : celui du navigateur est souvent
+        // vide (markdown, code) ou faux (un CSV annoncé comme Excel sous Windows).
+        const infos = infosFichierJoint(f.fichier.name);
+        ouvrirPosition({
+          url: URL.createObjectURL(f.fichier),
+          titre: f.fichier.name,
+          typeMime: infos.extension ? infos.typeMime : f.fichier.type || infos.typeMime,
+          extension: infos.extension,
+        });
+      }
     }
   }
 

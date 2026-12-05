@@ -57,7 +57,9 @@ export function typeApercu(detail: ApercuFichier) {
   const estImage = typeMime.startsWith("image/");
   const estAudio = typeMime.startsWith("audio/") || detail.positionType === "timestamp";
   const estPdf = typeMime === "application/pdf" || detail.positionType === "page" || extension === "pdf";
-  const estOffice = TYPES_MIME_OFFICE.has(typeMime);
+  // Un CSV envoyé depuis Windows porte le type Excel : c'est du texte.
+  const estCsv = extension === "csv" || /\.csv$/i.test(detail.titre);
+  const estOffice = !estCsv && TYPES_MIME_OFFICE.has(typeMime);
   const estLien = typeMime === "text/uri-list";
   // Code source (py, js, ts, html...) : reconnu par l'extension, celle donnée ou
   // celle du nom du fichier (une pièce jointe n'a souvent qu'un type MIME générique).
@@ -66,7 +68,7 @@ export function typeApercu(detail: ApercuFichier) {
   const estCode =
     !estLien && !estPdf && !estLivre && !estImage && !estAudio && !estOffice && langageDeCode(extensionCodeFichier) !== null;
   const estMarkdown = !estLien && !estCode && estFichierMarkdown(detail.titre, typeMime);
-  const estTexte = !estLien && !estCode && !estMarkdown && estTypeTexteLisible(typeMime);
+  const estTexte = !estLien && !estCode && !estMarkdown && (estCsv || estTypeTexteLisible(typeMime));
   // Aucun type MIME du tout : pas un fichier de bibliothèque, donc une source
   // web (résultat de recherche), affichée en carte de site, jamais en iframe.
   const estSiteWeb = !detail.typeMime && !estPdf && !estAudio && !estLivre && !estCode;

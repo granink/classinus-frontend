@@ -16,6 +16,7 @@ Request of 27 November 2026. Like Claude, ChatGPT and Gemini, a file opened from
 - The pane closes when the conversation changes.
 - The "Opened on the right" line appears on the file card while that file is displayed in the pane.
 - Files you attach yourself open in the pane with the right preview: the type is guessed from the file name (`components/chat/typeMimePieceJointe.ts`). Before, only PDFs did; Word, Excel, Markdown, EPUB and code showed "Preview not available".
+- Before sending, a Word, Excel or PowerPoint file cannot be displayed (it is still on the device): the reader says so and offers the download. Same above 10 MB (Word, PowerPoint) or 5 MB (Excel), the limits of the Microsoft viewer.
 
 ## Automatic opening
 

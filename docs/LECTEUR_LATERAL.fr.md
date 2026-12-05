@@ -16,6 +16,7 @@ Demande du 27 novembre 2026. Comme Claude, ChatGPT et Gemini, un fichier ouvert 
 - Le volet se ferme quand on change de conversation.
 - La ligne « Ouvert à droite » apparaît sur la carte du fichier tant qu'il est affiché dans le volet.
 - Les fichiers que tu joins toi-même s'ouvrent dans le volet avec le bon aperçu : le type est déduit du nom du fichier (`components/chat/typeMimePieceJointe.ts`). Avant, seul le PDF le faisait ; Word, Excel, Markdown, EPUB et code affichaient « Aperçu non disponible ».
+- Avant l'envoi, un Word, Excel ou PowerPoint ne peut pas être affiché (il est encore sur l'appareil) : le volet le dit et propose le téléchargement. Même chose au delà de 10 Mo (Word, PowerPoint) ou 5 Mo (Excel), limites de la visionneuse Microsoft.
 
 ## Ouverture automatique
 

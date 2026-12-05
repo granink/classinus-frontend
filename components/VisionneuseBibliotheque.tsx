@@ -27,6 +27,17 @@ import { useFichierBibliothequeDansLecteur } from "./useFichierBibliothequeDansL
 // (donc rendu au SSR), alors que react-pdf/pdfjs-dist (utilisé par
 // VisionneurPdf) accède à des API navigateur au chargement -- même
 // raison que pour le viewer PDF du chat (voir ChatIA.tsx).
+// Livres (EPUB, MOBI) et code source dont le type enregistré est générique : même choix
+// d'aperçu que dans le lecteur. Chargé à la demande (il importe ce fichier-ci).
+const ContenuFichierApercu = dynamic(() => import("./chat/ContenuFichierApercu").then((m) => m.ContenuFichierApercu), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center p-10">
+      <Loader2 size={20} className="animate-spin text-dj-texte-muet" />
+    </div>
+  ),
+});
+
 const VisionneurPdf = dynamic(() => import("./VisionneurPdf").then((m) => m.VisionneurPdf), {
   ssr: false,
   loading: () => (
@@ -382,12 +393,49 @@ export function ContenuMarkdown({
   );
 }
 
+// La visionneuse Microsoft lit le fichier depuis son adresse publique. Deux cas où elle
+// ne peut pas l'afficher : un fichier encore sur l'appareil (adresse "blob:", avant
+// l'envoi) et un fichier trop gros (10 Mo pour Word et PowerPoint, 5 Mo pour Excel).
+const TAILLE_MAX_APERCU_OFFICE_OCTETS = 10 * 1024 * 1024;
+const TAILLE_MAX_APERCU_EXCEL_OCTETS = 5 * 1024 * 1024;
+
+function useTropGrosPourApercu(href: string, actif: boolean): boolean {
+  const [tropGros, setTropGros] = useState(false);
+  useEffect(() => {
+    setTropGros(false);
+    if (!actif) return;
+    let annule = false;
+    // En parallèle de l'aperçu, sans le retarder. Taille inconnue : on ne dit rien.
+    fetch(href, { method: "HEAD" })
+      .then((r) => {
+        if (annule || !r.ok) return;
+        const taille = Number(r.headers.get("content-length") || 0);
+        const estExcel = /spreadsheet|ms-excel/.test(r.headers.get("content-type") || "") || /\.xlsx?($|\?)/i.test(href);
+        setTropGros(taille > (estExcel ? TAILLE_MAX_APERCU_EXCEL_OCTETS : TAILLE_MAX_APERCU_OFFICE_OCTETS));
+      })
+      .catch(() => {});
+    return () => {
+      annule = true;
+    };
+  }, [href, actif]);
+  return tropGros;
+}
+
 export function ContenuOffice({ href, titre }: { href: string; titre: string }) {
   const [charge, setCharge] = useState(false);
+  const surAppareil = href.startsWith("blob:");
+  const tropGros = useTropGrosPourApercu(href, !surAppareil);
   const urlVisionneuse = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(href)}`;
 
+  if (surAppareil) {
+    return <AvisSansApercu href={href} nom={titre} message="L'aperçu de ce fichier sera disponible après l'envoi du message." />;
+  }
+  if (tropGros) {
+    return <AvisSansApercu href={href} nom={titre} message="Ce fichier est trop lourd pour l'aperçu. Télécharge-le pour l'ouvrir." />;
+  }
+
   return (
-    <div className="relative h-[75vh] w-full [[data-lecteur-lateral]_&]:h-full">
+    <div className="relative h-[75vh] w-full animate-dj-fade-in-rapide [[data-lecteur-lateral]_&]:h-full">
       {!charge && (
         <div className="absolute inset-0 flex items-center justify-center">
           <Loader2 size={20} className="animate-spin text-dj-texte-muet" />
@@ -403,12 +451,12 @@ export function ContenuOffice({ href, titre }: { href: string; titre: string }) 
   );
 }
 
-export function ContenuNonPrevisualisable({ href, nom }: { href: string; nom: string }) {
+function AvisSansApercu({ href, nom, message }: { href: string; nom: string; message: string }) {
   const etat = useEtatTelechargement(href);
   return (
-    <div className="flex flex-col items-center gap-3 p-10 text-center">
+    <div className="flex animate-dj-fade-in-rapide flex-col items-center gap-3 p-10 text-center">
       <IconFichier size={28} className="text-dj-texte-muet" />
-      <p className="text-sm text-dj-texte-muet">Aperçu non disponible pour ce type de fichier.</p>
+      <p className="text-sm text-dj-texte-muet">{message}</p>
       <button
         onClick={() => void telecharger(href, nom)}
         className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte ${classeEtatTelechargement(etat)}`}
@@ -418,6 +466,10 @@ export function ContenuNonPrevisualisable({ href, nom }: { href: string; nom: st
       <MessageEchecTelechargement href={href} />
     </div>
   );
+}
+
+export function ContenuNonPrevisualisable({ href, nom }: { href: string; nom: string }) {
+  return <AvisSansApercu href={href} nom={nom} message="Aperçu non disponible pour ce type de fichier." />;
 }
 
 export function VisionneuseBibliotheque({
@@ -502,8 +554,10 @@ export function VisionneuseBibliotheque({
   const estPdf = f.type_mime === "application/pdf";
   const estLien = f.type_mime === "text/uri-list";
   const estMarkdown = !estLien && estFichierMarkdown(f.nom_fichier, f.type_mime);
-  const estOffice = TYPES_MIME_OFFICE.has(f.type_mime);
-  const estTexte = !estLien && !estMarkdown && estTypeTexteLisible(f.type_mime);
+  // Un CSV envoyé depuis Windows porte le type Excel : c'est du texte.
+  const estCsv = /\.csv$/i.test(f.nom_fichier);
+  const estOffice = !estCsv && TYPES_MIME_OFFICE.has(f.type_mime);
+  const estTexte = !estLien && !estMarkdown && (estCsv || estTypeTexteLisible(f.type_mime));
   const estAutre =
     !estPdf && !estImage && !estAudio && !estVideo && !estTexte && !estMarkdown && !estLien && !estOffice;
   const titre = nomAffichageFichier(f);
@@ -606,7 +660,16 @@ export function VisionneuseBibliotheque({
 
           {estOffice && <ContenuOffice href={f.url_publique} titre={titre} />}
 
-          {estAutre && <ContenuNonPrevisualisable href={f.url_publique} nom={f.nom_fichier} />}
+          {estAutre && (
+            <ContenuFichierApercu
+              detail={{
+                url: f.url_publique,
+                titre: f.nom_fichier,
+                typeMime: f.type_mime || "application/octet-stream",
+                extension: f.nom_fichier.split(".").pop()?.toLowerCase(),
+              }}
+            />
+          )}
 
           {estLien && (
             <div className="p-5" data-apercu-actif>
