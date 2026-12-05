@@ -1,43 +1,134 @@
-import { Brain, ClipboardList, Code, Hourglass, Library, ScrollText, Smartphone, type LucideIcon } from "lucide-react";
-import { ROUTES_BIBLIOTHEQUE } from "@/lib/routesBibliotheque";
-import { ROUTES_BUREAU } from "@/lib/routesBureau";
-import { ROUTES_CONCENTRATION } from "@/lib/routesConcentration";
-import { ROUTES_PERSONNALISER } from "@/lib/routesPersonnaliser";
-import { MASQUAGE } from "@/lib/sectionsMasquees";
+import { Globe, LayoutTemplate, Plug, Presentation, ScrollText, type LucideIcon } from "lucide-react";
 
-// 01/10/2026, demande Bourama : raccourcis directs vers des sous-sections
-// utiles, affichés autour de la barre de saisie sur l'écran vide du chat
-// (voir components/chat/RaccourcisChat.tsx). Les adresses viennent des
-// fichiers de routes de chaque section, jamais écrites en dur ici.
-//
-// Deux listes, car les deux appareils n'ont pas les mêmes besoins (demande
-// de Bourama). "Temps d'écran" et "Dossier du phone", propres au téléphone,
-// sont masqués depuis le 28/11/2026 (lib/sectionsMasquees.ts).
+// 05/12/2026, demande Bourama : les raccourcis de l'écran vide du chat (voir
+// components/chat/RaccourcisChat.tsx) ne mènent plus vers des pages. Chacun
+// remplit la zone de saisie avec un prompt structuré, sans rien envoyer et sans
+// forcer d'outil (c'est le routeur automatique qui choisit, règle du 28/10).
+// Comme le chat est vide, aucun contexte n'existe : chaque prompt demande
+// d'abord à l'IA de poser ses questions à la personne, puis d'agir.
+// Une seule liste pour PC et mobile. Chaque texte existe en français et en
+// anglais (règle du 07/11) : l'écran choisit selon la langue des Réglages.
 export type RaccourciChat = {
   id: string;
   label: string;
-  href: string;
+  labelEn: string;
+  prompt: string;
+  promptEn: string;
   Icone: LucideIcon;
+  // Montre devant le nom quelques logos d'applications connectées, pris au hasard.
+  avecLogosApplis?: boolean;
 };
 
-// PC : une seule ligne de petits rectangles arrondis sous la barre de saisie.
-export const RACCOURCIS_CHAT_BUREAU: readonly RaccourciChat[] = [
-  { id: "documents", label: "Bibliothèque", href: ROUTES_BIBLIOTHEQUE.perso, Icone: Library },
-  { id: "editeur", label: "Éditeur", href: ROUTES_BUREAU.editeur, Icone: Code },
-  { id: "memoire", label: "Mémoire", href: ROUTES_PERSONNALISER.memoire, Icone: Brain },
-  { id: "configuration", label: "Configuration", href: ROUTES_PERSONNALISER.configuration, Icone: ClipboardList },
-  { id: "mes-skills", label: "Skills", href: ROUTES_PERSONNALISER.comportements, Icone: ScrollText },
-];
-
-// Mobile : liste au-dessus de la barre de saisie.
-export const RACCOURCIS_CHAT_MOBILE: readonly RaccourciChat[] = [
-  { id: "configuration", label: "Configuration", href: ROUTES_PERSONNALISER.configuration, Icone: ClipboardList },
-  ...(MASQUAGE.telephone
-    ? []
-    : [{ id: "dossier-phone", label: "Dossier du phone", href: ROUTES_BIBLIOTHEQUE.telephone, Icone: Smartphone }]),
-  ...(MASQUAGE.concentration
-    ? []
-    : [{ id: "temps-ecran", label: "Temps d'écran", href: ROUTES_CONCENTRATION.tempsEcran, Icone: Hourglass }]),
-  { id: "editeur", label: "Éditeur", href: ROUTES_BUREAU.editeur, Icone: Code },
-  { id: "memoire", label: "Mémoire", href: ROUTES_PERSONNALISER.memoire, Icone: Brain },
+export const RACCOURCIS_CHAT: readonly RaccourciChat[] = [
+  {
+    id: "recherche-web",
+    label: "Recherche web",
+    labelEn: "Web search",
+    Icone: Globe,
+    prompt:
+      "Je veux que tu fasses une recherche sur le web.\n\n" +
+      "Avant de chercher, pose-moi les questions nécessaires :\n" +
+      "1. Le sujet précis de la recherche\n" +
+      "2. Mon but (comprendre, comparer, décider, écrire)\n" +
+      "3. La période ou les sources à privilégier\n" +
+      "4. Le format de réponse voulu (résumé court, rapport détaillé, liste de sources)\n\n" +
+      "Quand tu as mes réponses, lance la recherche et cite tes sources.",
+    promptEn:
+      "I want you to run a web search.\n\n" +
+      "Before searching, ask me the questions you need:\n" +
+      "1. The exact topic of the search\n" +
+      "2. My goal (understand, compare, decide, write)\n" +
+      "3. The time period or the sources to favor\n" +
+      "4. The answer format I want (short summary, detailed report, list of sources)\n\n" +
+      "Once you have my answers, run the search and cite your sources.",
+  },
+  {
+    id: "diapositives",
+    label: "Diapositives",
+    labelEn: "Slides",
+    Icone: Presentation,
+    prompt:
+      "Je veux créer une présentation (des diapositives).\n\n" +
+      "Avant de la générer, pose-moi les questions nécessaires :\n" +
+      "1. Le sujet et le public visé\n" +
+      "2. Le nombre de diapositives et la durée de la présentation\n" +
+      "3. Le ton et le style visuel\n" +
+      "4. Les éléments à inclure (chiffres, images, plan imposé)\n\n" +
+      "Quand tu as mes réponses, génère la présentation.",
+    promptEn:
+      "I want to create a presentation (slides).\n\n" +
+      "Before generating it, ask me the questions you need:\n" +
+      "1. The topic and the audience\n" +
+      "2. The number of slides and the length of the talk\n" +
+      "3. The tone and the visual style\n" +
+      "4. The elements to include (figures, images, required outline)\n\n" +
+      "Once you have my answers, generate the presentation.",
+  },
+  {
+    id: "skills",
+    label: "Skills",
+    labelEn: "Skills",
+    Icone: ScrollText,
+    prompt:
+      "Je veux créer un skill pour personnaliser Classinus.\n\n" +
+      "Avant de le rédiger, pose-moi les questions nécessaires :\n" +
+      "1. Ce que le skill doit faire et dans quelles situations il doit s'activer\n" +
+      "2. Le ton et le style de réponse attendus\n" +
+      "3. Les règles à toujours respecter et ce qu'il doit éviter\n" +
+      "4. Un exemple de bonne réponse\n\n" +
+      "Quand tu as mes réponses, rédige le skill et propose-le-moi pour validation.",
+    promptEn:
+      "I want to create a skill to personalize Classinus.\n\n" +
+      "Before writing it, ask me the questions you need:\n" +
+      "1. What the skill must do and in which situations it should apply\n" +
+      "2. The tone and style of answer I expect\n" +
+      "3. The rules it must always follow and what it must avoid\n" +
+      "4. An example of a good answer\n\n" +
+      "Once you have my answers, write the skill and submit it to me for approval.",
+  },
+  {
+    id: "creation-site",
+    label: "Création de site",
+    labelEn: "Site creation",
+    Icone: LayoutTemplate,
+    prompt:
+      "Je veux créer un site web.\n\n" +
+      "Avant de le générer, pose-moi les questions nécessaires :\n" +
+      "1. Le type de site (vitrine, portfolio, boutique, blog) et son objectif\n" +
+      "2. Le public visé et les pages souhaitées\n" +
+      "3. Le style visuel (couleurs, ambiance, exemples de sites que j'aime)\n" +
+      "4. Le contenu disponible (textes, logo, images)\n\n" +
+      "Quand tu as mes réponses, génère le site.",
+    promptEn:
+      "I want to create a website.\n\n" +
+      "Before generating it, ask me the questions you need:\n" +
+      "1. The type of site (showcase, portfolio, shop, blog) and its goal\n" +
+      "2. The audience and the pages I want\n" +
+      "3. The visual style (colors, mood, examples of sites I like)\n" +
+      "4. The content I already have (texts, logo, images)\n\n" +
+      "Once you have my answers, generate the site.",
+  },
+  {
+    id: "mcp",
+    label: "MCP",
+    labelEn: "MCP",
+    Icone: Plug,
+    avecLogosApplis: true,
+    prompt:
+      "Je veux utiliser mes applications connectées (MCP) dans cette conversation.\n\n" +
+      "Avant d'agir, pose-moi les questions nécessaires :\n" +
+      "1. L'application à utiliser\n" +
+      "2. Ce que je veux accomplir avec elle\n" +
+      "3. Les éléments précis concernés (dépôt, page, projet, base de données)\n" +
+      "4. Si l'action peut modifier des données ou seulement les consulter\n\n" +
+      "Quand tu as mes réponses, fais-le, en me demandant confirmation avant toute action qui modifie quelque chose.",
+    promptEn:
+      "I want to use my connected apps (MCP) in this conversation.\n\n" +
+      "Before acting, ask me the questions you need:\n" +
+      "1. The app to use\n" +
+      "2. What I want to accomplish with it\n" +
+      "3. The exact items involved (repository, page, project, database)\n" +
+      "4. Whether the action may change data or only read it\n\n" +
+      "Once you have my answers, do it, and ask me to confirm before any action that changes something.",
+  },
 ];

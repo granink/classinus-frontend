@@ -1306,6 +1306,7 @@ const EN: Record<string, string> = {
   "Calcul symbolique": "Symbolic calculation",
   "Calcul Wolfram": "Wolfram calculation",
   "Recherche web": "Web search",
+  "Création de site": "Site creation",
   "Extraction d'une page": "Extract page content",
   "Exploration d'un site": "Explore a website",
   "Cartographie d'un site": "Map a website",

@@ -215,6 +215,10 @@ export const EN_GUIDES_DECOUVRIR: Record<string, string> = {
     "Write and send",
   "La zone de saisie est en bas. Entrée ou le bouton d'envoi envoie le message, et un bouton d'arrêt interrompt une réponse en cours. Tu peux agrandir la zone de saisie en plein écran. Un texte très long collé peut devenir une pièce jointe que tu peux consulter ou retirer avant l'envoi.":
     "The input area is at the bottom. Enter or the send button sends the message, and a stop button interrupts an answer in progress. You can expand the input area to full screen. A very long pasted text can become an attachment you can view or remove before sending.",
+  "Les raccourcis de départ":
+    "Starter shortcuts",
+  "Sur l'écran vide de la conversation, cinq raccourcis se trouvent sous la zone de saisie : Recherche web, Diapositives, Skills, Création de site et MCP (ce dernier montre quelques logos d'applications connectées, tirés au hasard). Un clic remplit la zone de saisie avec une demande structurée, sans rien envoyer : Classinus te pose d'abord ses questions, puis agit. Tu peux modifier le texte avant de l'envoyer.":
+    "On the empty conversation screen, five shortcuts sit under the input area: Web search, Slides, Skills, Site creation, and MCP (the last one shows a few logos of connected apps, picked at random). One click fills the input area with a structured request, without sending anything: Classinus first asks you its questions, then acts. You can edit the text before sending it.",
   "Le menu plus":
     "The plus menu",
   "Le bouton plus donne accès à l'ajout de fichiers et à plusieurs fonctions : Photo, Mode vocal (une première conversation doit avoir été envoyée), Dessin, Recherche et Localisation. Le micro de la zone de saisie sert à dicter un message, ce qui est différent du Mode vocal, qui est une conversation orale.":

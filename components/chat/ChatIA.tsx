@@ -2365,7 +2365,7 @@ export function ChatIA({
               (!raccourcis || saisieActive ? "grow-0" : "grow md:grow-0")
             }
           />
-          {raccourcis && <RaccourcisChat variante="mobile" visible={!saisieActive} />}
+          {raccourcis && <RaccourcisChat variante="mobile" visible={!saisieActive} onChoisir={choisirSuggestionSuivi} />}
           <div
             onFocusCapture={(e) => {
               if (e.target instanceof HTMLTextAreaElement) setSaisieActive(true);
@@ -2390,9 +2390,10 @@ export function ChatIA({
               outilsActifsAgent={outilsActifsAgent}
               conversationId={conversationId}
               onAccesBloqueChange={setAccesBloqueMineur}
+              texteAInserer={suggestionASaisir}
             />
           </div>
-          {raccourcis && <RaccourcisChat variante="bureau" />}
+          {raccourcis && <RaccourcisChat variante="bureau" onChoisir={choisirSuggestionSuivi} />}
           <div
             className={
               "shrink-0 basis-0 transition-[flex-grow] duration-300 ease-cgpt-doux " +
