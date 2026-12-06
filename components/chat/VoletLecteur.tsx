@@ -190,6 +190,17 @@ export function VoletLecteur({
   // pendant l'étirement, la colonne suit.
   const mesurePleineRef = useRef({ largeur: 0, fenetre: 0 });
 
+  // Le même site rouvert (fin d'une réponse qui l'a mis à jour) : il est relu et rechargé, comme un clic sur Actualiser.
+  const dernierSiteRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (contenu?.genre === "site") {
+      if (dernierSiteRef.current === contenu.id) setActualisationSite((n) => n + 1);
+      dernierSiteRef.current = contenu.id;
+    } else {
+      dernierSiteRef.current = null;
+    }
+  }, [contenu]);
+
   useEffect(() => {
     if (contenu) {
       setRendu(contenu);
