@@ -8,6 +8,9 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { LinkPreview } from "./chat/LinkPreview";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
+import { ApercuOffice } from "./lecteurs/office/ApercuOffice";
+import { LecteurAudioClassinus } from "./lecteurs/media/LecteurAudioClassinus";
+import { LecteurVideoClassinus } from "./lecteurs/media/LecteurVideoClassinus";
 import { telecharger } from "@/lib/telecharger";
 import { nomAffichageFichier } from "@/lib/nomFichierBibliotheque";
 import {
@@ -382,25 +385,10 @@ export function ContenuMarkdown({
   );
 }
 
-export function ContenuOffice({ href, titre }: { href: string; titre: string }) {
-  const [charge, setCharge] = useState(false);
-  const urlVisionneuse = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(href)}`;
-
-  return (
-    <div className="relative h-[75vh] w-full [[data-lecteur-lateral]_&]:h-full">
-      {!charge && (
-        <div className="absolute inset-0 flex items-center justify-center">
-          <Loader2 size={20} className="animate-spin text-dj-texte-muet" />
-        </div>
-      )}
-      <iframe
-        src={urlVisionneuse}
-        title={titre}
-        onLoad={() => setCharge(true)}
-        className={`h-full w-full border-0 transition-opacity duration-300 ${charge ? "opacity-100" : "opacity-0"}`}
-      />
-    </div>
-  );
+// Aperçu Word, Excel et PowerPoint : dessiné par Classinus depuis le 05/12/2026 (components/lecteurs/office),
+// l'ancien lecteur en ligne de Microsoft n'est gardé que pour les formats d'avant 2007.
+export function ContenuOffice({ href, titre, typeMime }: { href: string; titre: string; typeMime?: string | null }) {
+  return <ApercuOffice href={href} titre={titre} typeMime={typeMime} />;
 }
 
 export function ContenuNonPrevisualisable({ href, nom }: { href: string; nom: string }) {
@@ -591,20 +579,20 @@ export function VisionneuseBibliotheque({
           )}
 
           {estAudio && (
-            <div className="p-6">
-              <audio controls src={f.url_publique} style={{ colorScheme: "dark" }} className="w-full" />
+            <div className="mx-auto w-full max-w-xl p-6">
+              <LecteurAudioClassinus src={f.url_publique} titre={titre} />
             </div>
           )}
 
           {estVideo && (
-            <video controls src={f.url_publique} style={{ colorScheme: "dark" }} className="max-h-[75vh] w-full" />
+            <LecteurVideoClassinus src={f.url_publique} titre={titre} className={pleinEcran ? "h-full" : ""} />
           )}
 
           {estTexte && <ContenuTexte href={f.url_publique} />}
 
           {estMarkdown && <ContenuMarkdown href={f.url_publique} />}
 
-          {estOffice && <ContenuOffice href={f.url_publique} titre={titre} />}
+          {estOffice && <ContenuOffice href={f.url_publique} titre={titre} typeMime={f.type_mime} />}
 
           {estAutre && <ContenuNonPrevisualisable href={f.url_publique} nom={f.nom_fichier} />}
 
