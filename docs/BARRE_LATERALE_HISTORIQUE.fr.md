@@ -10,7 +10,8 @@ Demande du 27 novembre 2026.
 - **La barre ouverte pousse tout vers la droite**, que ce soit une page, le lecteur ou le chat. La barre s'ouvre au survol et ne recouvre rien : le contenu se rétrécit de la même largeur, avec une transition fluide. (Le chat le 27 novembre 2026, partout depuis le 5 décembre 2026.)
 - **Un rail étroit d'icônes reste visible quand la barre est fermée.** Il n'y a pas de bouton « Historique » : le survol ouvre la barre et la liste apparaît.
 - **Seuls le haut et le bas de la barre restent fixes.** En haut, le nom Classinus et son trait. En bas, un trait puis Installer, Plus et le profil, avec la pastille « S'abonner » à sa droite quand la barre est ouverte. « Télécharger pour PC » est dans « Plus ». Tout ce qui est entre les deux traits (sections, historique) défile ensemble et disparaît net au trait, sans fondu. (Demande du 28 novembre 2026.)
-- **« Nouveau chat »** est une icône crayon à droite du nom Classinus (sous le logo quand la barre est fermée, à droite du nom dans le menu du téléphone). Seules les conversations épinglées gardent la petite bulle devant leur titre. (Demande du 6 décembre 2026.)
+- **« Créer »** (icône crayon) ouvre une nouvelle conversation depuis n'importe quelle page : à droite du nom Classinus, sous le logo quand la barre est fermée. Sur grand écran le chat neuf s'ouvre à droite ; sur téléphone, en grand (bouton aussi en tête du menu Plus). Barre fermée, les boutons sans sous-section (Créer, Tableau de bord, Éditeur) montrent leur nom au survol. Seules les conversations épinglées gardent la petite bulle devant leur titre. (Demande du 6 décembre 2026.)
+- **Chat fermé**, une tête d'oiseau collée au bord droit l'ouvre ; le chat glisse depuis la droite et y retourne à la fermeture.
 - **Au survol d'une conversation** (souris), une bulle montre son nom complet et, en dessous, la date complète avec le jour et l'heure.
 - **Une conversation du jour** affiche le temps écoulé (« à l'instant », « il y a 12 min », « il y a 3 h ») au lieu d'une date, sur la ligne et dans la bulle ; il se met à jour chaque minute.
 - **La barre reste ouverte pendant la modification d'une conversation** (menu des trois points ouvert, champ de renommage, confirmation de suppression), même si la souris la quitte. Elle se replie quand la modification est finie et que la souris est partie.
@@ -20,7 +21,7 @@ Sur un écran très peu haut, la partie qui défile garde une hauteur minimale e
 ## Sur téléphone
 
 - **La liste des conversations est affichée directement dans le menu**, sous les sections, sans bouton « Historique ». Comme sur ordinateur, le nom Classinus et son trait restent en haut, un trait puis Télécharger, Plus et le profil restent en bas, et tout le reste défile ensemble.
-- **Toucher « Nouveau chat » referme le menu** et affiche le chat vide. (Demande du 28 novembre 2026.)
+- **Toucher « Créer » referme le menu** et affiche le chat vide. (Demande du 28 novembre 2026.)
 - **Un appui long sur une conversation** montre la bulle (nom complet et date) au dessus de la ligne ; elle se ferme quand on touche ailleurs ou qu'on fait défiler. Un appui court ouvre la conversation.
 - **Le menu se referme dès qu'on choisit une conversation**, dans sa liste comme dans l'historique en plein écran. Toucher la conversation déjà ouverte le referme aussi. (Demande du 28 novembre 2026.)
 - **Un glissement du doigt vers la droite ouvre le menu**, depuis n'importe où sur l'écran du chat, en plus du bouton. (Demande du 28 novembre 2026.)

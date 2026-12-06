@@ -37,6 +37,8 @@ import {
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useMonProfilAffiche } from "@/lib/useMonProfilAffiche";
+import { useBulleRail } from "@/components/BulleRail";
+import { useCreerConversation } from "@/lib/contexteChat";
 import { MenuProfil } from "@/components/MenuProfil";
 import { NoteAgent } from "@/components/NoteAgent";
 import { CommentairesAgent } from "@/components/CommentairesAgent";
@@ -177,19 +179,36 @@ function IconePanneau({ className = "" }: { className?: string }) {
   );
 }
 
-// Bouton « Nouveau chat » (06/12/2026, demande de Bourama) : une icône seule,
-// à côté du nom Classinus ; le texte s'affiche au survol.
-function BoutonNouveauChat({ onClick, className = "" }: { onClick?: () => void; className?: string }) {
+// Bouton « Créer » (06/12/2026, demande de Bourama) : ouvre une nouvelle
+// conversation depuis n'importe quelle page. Une icône seule à côté du nom
+// Classinus ; son nom s'affiche au survol.
+function BoutonCreer({ onClick, className = "", repliee = false }: { onClick: () => void; className?: string; repliee?: boolean }) {
+  const { gestes, bulle } = useBulleRail("Créer", repliee);
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      title="Nouveau chat"
-      aria-label="Nouveau chat"
-      className={`group flex h-8 w-8 flex-shrink-0 animate-dj-fade-in-rapide items-center justify-center rounded-lg text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte ${className}`}
-    >
-      <SquarePen size={TAILLE_ICONE_RAIL} strokeWidth={TRAIT_ICONE_RAIL} className="transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110" />
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={onClick}
+        {...gestes}
+        title={repliee ? undefined : "Créer"}
+        aria-label="Créer"
+        className={`group flex h-8 w-8 flex-shrink-0 animate-dj-fade-in-rapide items-center justify-center rounded-lg text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte ${className}`}
+      >
+        <SquarePen size={TAILLE_ICONE_RAIL} strokeWidth={TRAIT_ICONE_RAIL} className="transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110" />
+      </button>
+      {bulle}
+    </>
+  );
+}
+
+// Lien « Tableau de bord » du rail : rail replié, son nom s'affiche au survol.
+function BulleAuSurvol({ texte, actif, children }: { texte: string; actif: boolean; children: React.ReactNode }) {
+  const { gestes, bulle } = useBulleRail(texte, actif);
+  return (
+    <div {...gestes}>
+      {children}
+      {bulle}
+    </div>
   );
 }
 
@@ -214,7 +233,6 @@ export function AppSidebar({
   historique = [],
   onConversationSupprimee,
   conversationActiveId = null,
-  aDesMessages = false,
   onNouvelleConversation,
   onSelectionnerConversation,
   masquerChromeMobile = false,
@@ -247,7 +265,6 @@ export function AppSidebar({
   contexteChat?: boolean;
   historique?: FilConversation[];
   conversationActiveId?: string | null;
-  aDesMessages?: boolean;
   onNouvelleConversation?: () => void;
   onSelectionnerConversation?: (fil: FilConversation) => void;
   // Appelee apres la suppression definitive d'une conversation de l'historique.
@@ -286,6 +303,10 @@ export function AppSidebar({
   // `ouverte`, qui ne sert que pour le tiroir mobile du chat.
   const [survolRail, setSurvolRail] = useState(false);
   const railOuvert = survolRail;
+  // Sur la page du chat, le parent remet sa conversation à zéro ; ailleurs,
+  // un chat neuf s'ouvre (voir useCreerConversation).
+  const creerAilleurs = useCreerConversation();
+  const creer = onNouvelleConversation ?? creerAilleurs;
   // Fondu de fermeture du tiroir mobile (30/08/2026, audit "aucune
   // transition" -- même mécanisme que le chat lui-même et les popups de
   // sections, voir useFermetureAnimee.ts). `ouverte` reste vrai pendant
@@ -682,9 +703,7 @@ export function AppSidebar({
           </span>
           <LibelleRail ouverte={railOuvert} titre>Classinus</LibelleRail>
         </button>
-        {contexteChat && aDesMessages && railOuvert && (
-          <BoutonNouveauChat onClick={onNouvelleConversation} className="absolute right-0 top-px" />
-        )}
+        {railOuvert && <BoutonCreer onClick={creer} className="absolute right-0 top-px" />}
         </div>
 
         {/* Ce trait tombe à 40 px du haut (2 px de marge, cellule de 34 px, 3 px
@@ -700,12 +719,14 @@ export function AppSidebar({
         <div ref={setZoneRail} className="dj-scroll-isole min-h-24 flex-1 overflow-y-auto overflow-x-hidden">
         <div className="flex flex-col py-2">
 
-        {/* Rail replié : « Nouveau chat » se place sous le logo. */}
-        {contexteChat && aDesMessages && !railOuvert && (
-          <BoutonNouveauChat onClick={onNouvelleConversation} className="mb-2 ml-1" />
-        )}
+        {/* Rail replié : « Créer » se place sous le logo. */}
+        {!railOuvert && <BoutonCreer onClick={creer} repliee className="mb-2 ml-1" />}
 
-        {navComplete.map((o) => rendreLienOnglet({ onglet: o, mouvement: MOUVEMENT_NAV }))}
+        {navComplete.map((o) => (
+          <BulleAuSurvol key={o.href} texte={o.label} actif={!railOuvert}>
+            {rendreLienOnglet({ onglet: o, mouvement: MOUVEMENT_NAV })}
+          </BulleAuSurvol>
+        ))}
 
         {estDesktop && groupesDuRail.map((g) => (
           <MenuGroupe
@@ -1019,19 +1040,17 @@ export function AppSidebar({
             <div className="flex h-8 items-center gap-2 pl-10 pr-2">
               <Logo taille={28} sansFond />
               <span className="text-base font-semibold text-dj-texte">Classinus</span>
-              {contexteChat && aDesMessages && (
-                <BoutonNouveauChat
-                  className="ml-auto"
-                  // Le menu se ferme d'abord (28/11/2026, demande Bourama) : la
-                  // nouvelle conversation attend la fin du fondu.
-                  onClick={() =>
-                    fermerTiroirMobile(() => {
-                      setOuverte(false);
-                      onNouvelleConversation?.();
-                    })
-                  }
-                />
-              )}
+              <BoutonCreer
+                className="ml-auto"
+                // Le menu se ferme d'abord (28/11/2026, demande Bourama) : la
+                // nouvelle conversation attend la fin du fondu.
+                onClick={() =>
+                  fermerTiroirMobile(() => {
+                    setOuverte(false);
+                    creer();
+                  })
+                }
+              />
             </div>
             <div className="-mx-2 mt-2 h-px bg-dj-bordure" />
           </div>

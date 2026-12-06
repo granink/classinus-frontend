@@ -213,7 +213,6 @@ export function ChatSection() {
           connecte={connecte}
           onOuvrirCatalogue={ouvrirCatalogue}
           contexteChat
-          aDesMessages={nbMessages > 0}
           conversationActiveId={cle}
           historique={historique}
           onNouvelleConversation={nouvelleConversation}
