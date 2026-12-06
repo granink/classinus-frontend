@@ -1,5 +1,7 @@
 # Page bambara : réponse plus rapide
 
+> **Vérifié le 06/12/2026** : les fichiers cités ci-dessous (`lib/voixBambaraFlux.ts`, `lib/pageBambaraVisuels.ts`, `lib/lectureBlocsBambara.ts`, `lib/blocsBambara.ts`) ne sont ni dans `main` ni dans `staging`. On ne les trouve que sur les branches `chantier/messages-questions-en-cours`, `chantier/parrainage-credits-images`, `chantier/tableaux-barres-defilement` et `feat/mes-creations`. La branche `feat/bambara-vitesse` n'existe plus sur le dépôt. Ce résumé décrit donc un travail qui n'est pas dans le code de `main`.
+
 - **Statut** : en attente d'une décision de Bourama (comment fusionner avec la lecture par blocs de l'autre session)
 - **Dernière mise à jour** : 2026-11-24
 - **Dépôts concernés** : classinus-frontend (aucun changement backend ni Supabase)

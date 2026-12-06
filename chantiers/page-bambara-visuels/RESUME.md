@@ -1,5 +1,7 @@
 # Page bambara : images et vidéos façon Google
 
+> **Vérifié le 06/12/2026** : les fichiers cités ci-dessous (`components/bambara/EffetConstruction.tsx`, `components/bambara/rangeesImages.ts`) ne sont ni dans `main` ni dans `staging`. On ne les trouve que sur les branches `chantier/messages-questions-en-cours`, `chantier/parrainage-credits-images`, `chantier/tableaux-barres-defilement` et `feat/mes-creations`. La branche `feature/galerie-images-multiples-sources` n'existe plus sur le dépôt. Le mot « staging » ci-dessous ne correspond donc plus à l'état réel du code.
+
 - **Statut** : en cours (l'essentiel est dans staging ; une partie attend une décision de Bourama, voir « Points ouverts »)
 - **Dernière mise à jour** : 2026-11-27
 - **Dépôts concernés** : classinus-frontend et classinus-backend (le résumé côté backend est dans `classinus-backend/chantiers/page-bambara-visuels/`)
