@@ -24,12 +24,12 @@ Decisions already approved by Bourama for this project:
 
 ## Repositories involved
 
-Two GitHub repositories under the `petitboura` account:
+Current repository ownership, checked on 6 December 2026: both Classinus repositories are under the `granink` organization.
 
-- Backend: formerly `clovis-backend`, now redirected to `petitboura/classinus-backend` (renamed 23–25 September 2026).
-- Frontend: formerly `clovis-frontend`, similarly renamed to `petitboura/classinus-frontend`.
+- Backend: formerly `clovis-backend`, now redirected to `granink/classinus-backend` (renamed 23–25 September 2026).
+- Frontend: formerly `clovis-frontend`, similarly renamed to `granink/classinus-frontend`.
 
-**Before cloning, verify the actual repository names** (GitHub redirects or a subsequent rename may have changed them again). These renames are recent and may have changed since this note was written.
+**Before cloning, verify the actual repository names** (GitHub redirects or a subsequent rename may have changed them again). The earlier account and repository names above are historical context only. Use the current `granink` repository URLs when cloning or linking.
 
 ## What already exists: the application-agent channel ("live channel")
 

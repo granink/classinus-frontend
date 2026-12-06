@@ -1,6 +1,8 @@
-# Higgsfield: status of branch `feature/higgsfield-catalogue-generation`
+# Higgsfield: historical implementation notes (November 2026)
 
 [English version] · [Français](HIGGSFIELD_TODO.fr.md)
+
+> **Scope:** this is a dated implementation log from 6–8 November 2026, not a live feature-availability report. It includes historical branch names and test observations. For the current source-level generation gate and hidden sections, see [Feature availability inventory](FEATURES_STATUS.md). Production credentials, provider quota, and successful live generations are not certified here.
 
 Updated 8 November 2026: the four Higgsfield tabs (Catalogue, Genjutsu, Viral, Marketing Studio) now use one shared section, `components/higgsfield/SectionEffetsHiggsfield.tsx`, with the filter bar in `BarreFiltresHiggsfield.tsx` and the card in `CarteEffetHiggsfield.tsx`. The Image / Video row stays visible next to the Filters button, and the counter is hidden on phones. The tabs must never differ (see `CLAUDE.md`).
 

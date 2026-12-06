@@ -1,50 +1,34 @@
-# Sources du chat : puces dans le texte
+# Conversation sources: citation markers in message text
 
-- **Statut** : cause trouvée et corrigée le 04/12 (poussée sur staging), à vérifier en production par Bourama
-- **Dernière mise à jour** : 2026-12-05 (numérotation de toute la conversation et panneau au clic)
-- **Dépôts concernés** : classinus-frontend et classinus-backend
-- **Branche** : `staging`
+[English version] · [Français](RESUME.fr.md)
 
-## Le but, en langage clair
-Quand l'IA s'appuie sur une source, une puce avec le logo et le nom du site, sur un fond plein (le fond la fait remarquer), sans bordure ni carte, avec les détails au survol. C'est **l'IA qui place les marqueurs**, pas l'appli (décision de Bourama le 04/12, après l'échec d'un placement automatique).
+- **Status:** the work log records the rendering cause as fixed on 4 December and the multi-source panel refinements as merged into `main` on 5 December. A live production check by the project owner remains pending.
+- **Last note update:** 5 December 2026.
+- **Repositories:** `granink/classinus-frontend` and `granink/classinus-backend`.
+- **Historical branch:** the original note refers to `staging`; later changes recorded in the same note were merged into `main`. Do not treat the old branch label as the current state.
 
-## Pourquoi ça n'avait jamais marché
-Le moteur de rendu du texte (`react-markdown`) vide toute adresse de lien dont le protocole n'est pas http, https, mailto, irc ou xmpp. Le lien `citation:5` arrivait vide, donc un simple chiffre s'affichait. Correction : `transformerAdresse` dans `BulleMessage.tsx`, passée en `urlTransform`. Vérifié sur un exemple : avant, adresse vide ; après, `citation:5` ; un lien `javascript:` reste bloqué.
+## Goal
 
-## Ce qui est fait
-- Frontend : `transformerAdresse` (cause de l'échec), `components/chat/PuceSource.tsx` (puce du texte uniquement).
-- Backend : consigne de base `<citations_sources>` (`REGLE_CITATIONS_SOURCES`, `core/profils_agents.py`, branchée dans `core/construction_system_prompt.py`) et note avec les numéros ajoutée à chaque résultat sourcé (`core/execution_outils.py`).
-- La ligne d'outils (`SourcesBulle.tsx`) n'est pas touchée : Bourama ne voulait pas qu'on y change quoi que ce soit.
-- Documentation : `docs/SOURCES_CHAT.md` et `.fr.md`.
+When the AI uses a source, show a compact badge with the source site's logo and title in the answer text. The AI writes the citation marker; the application renders it. Automatic placement by the application was rejected after it produced incorrect positions.
 
-## Ajusté le 05/12 (retour de Bourama après test)
-- Plusieurs sources sur le même passage : une seule puce (logo et titre de la première, puis `+N`), la liste de toutes les sources dans la bulle au survol. Les marqueurs voisins `[[3]] [[4]]` ou `[[3, 4]]` sont fusionnés en `citation:3,4` par `normaliserCitations`.
-- Puce plus courte : titre limité à 120 px avec fondu au bord.
-- Le titre affiché est celui de la page (vérifié en base : la recherche web renvoie de vrais titres) ; le nom du site ne sert que si la source n'a pas de titre.
+## Why the original display failed
 
-## Ajouté le 05/12 (deuxième retour de Bourama)
-- Une puce à plusieurs sources ouvre, au clic, un petit panneau sous la puce qui liste toutes les sources (PC et téléphone). La bulle au survol ne reste que pour une source unique.
-- Puce deux fois plus courte : titre limité à 60 px, largeur du titre quand il est plus court.
-- Citer de nouveau les sources d'anciens messages : numérotation sur toute la conversation côté backend, et `ContexteSourcesConversation` côté appli pour retrouver les sources des autres messages.
+The `react-markdown` renderer removed link addresses whose protocol was not in its allowed list. The `citation:5` address therefore arrived empty and only a number appeared. The recorded fix adds `transformerAdresse` in `BulleMessage.tsx` and passes it as `urlTransform`. The original check reported that `citation:5` was preserved while `javascript:` links remained blocked. This test was not rerun during the repository cleanup.
 
-## Ajouté le 05/12 (troisième retour de Bourama, dans main)
-- Puce à plusieurs sources : panneau au survol et au clic, lignes cliquables dans les deux cas ; icônes en cercles qui se chevauchent (`CerclesSources.tsx`, comme les lignes d'outils).
-- Backend : consigne `<citations_sources>` réécrite plus courte (placement et traitement des sources).
+## Frontend implementation recorded in the work log
 
-- Même panneau (survol et clic, reste ouvert au clic) pour une source seule ; la bulle de survol de la puce est retirée.
+- `transformerAdresse` handles the custom citation address.
+- `components/chat/PuceSource.tsx` renders the in-text source badge.
+- Multiple sources supporting the same passage are grouped into one badge, with a count and a panel listing the sources.
+- The panel is available on hover and click, including for a single source. It displays the page title, domain, passage excerpt, and source indicator.
+- Adjacent citation markers such as `[[3]] [[4]]` or `[[3, 4]]` are normalized into a combined citation.
+- `ContexteSourcesConversation` restores source information for earlier messages so the AI can cite sources from previous turns.
+- The tool row and final “Sources (N)” section use the shared source-list component `BlocSources.tsx` / `PanneauSources.tsx`; this work log says their layout was changed to expand below the row rather than as an overlay.
 
-- Extraits dans le panneau, source seule ou multiple (`extrait` ou `apercu`).
+## Backend dependencies
 
-## Ajouté le 05/12 (quatrième retour de Bourama : un seul panneau partout)
-- Les sources des lignes d'outils et celles de la ligne « Sources (N) » de fin se déplient vers le bas, sous la ligne, comme un résultat d'outil (`components/chat/BlocSources.tsx`, même cadre et même dépliage que `BlocRequeteResultat.tsx`). Première version faite en panneau flottant par-dessus, refusée par Bourama : il veut le même rendu que les résultats d'outils, pas un panneau par-dessus. `SourcesBulle.tsx` n'est plus utilisée par les lignes d'outils (`LigneOutil.tsx`, `LigneSourcesTour.tsx`).
-- La liste (logo, titre, site, passage, empilés) est commune : `ListeSources` dans `PanneauSources.tsx`. La puce du texte garde son panneau flottant, posé par `FlottantAncre` (plus de position calculée à la main dans `PuceSource.tsx`), avec l'ouverture au survol et au clic, aussi pour une source seule ; les extraits (`extrait` ou `apercu`) sont affichés dans cette liste commune.
-- Fusionné dans `main` le 05/12/2026 (branche `feat/panneau-sources-unique`), en gardant les décisions déjà dans `main` : panneau aussi pour une source seule, extraits dans la liste.
+The backend supplies the citation instructions and source numbering. See [the backend work note](https://github.com/granink/classinus-backend/blob/main/chantiers/sources-puces-citations/RESUME.md), `REGLE_CITATIONS_SOURCES` in `core/profils_agents.py`, and the source-numbering context passed to the model.
 
-## Ce qui reste à faire
-1. Bourama vérifie sur staging avec une vraie recherche web : puces au bon endroit, survol, clic.
-1bis. Bourama regarde le bloc de sources déplié depuis une ligne d'outil et depuis la ligne « Sources (N) », sur téléphone et sur PC.
-2. Si certains modèles oublient les marqueurs, renforcer la consigne ou la note.
+## Remaining verification
 
-## Pour l'IA qui reprend ce chantier
-- Ne pas refaire de placement automatique. Les lignes d'outils utilisent le bloc `BlocSources.tsx` (liste commune de `PanneauSources.tsx`) depuis le 05/12 (demande de Bourama) ; `SourcesBulle.tsx` reste utilisée seulement par `RenduMarkdownAutonome.tsx`.
-- Les modèles de la liste peuvent ne pas tous suivre la consigne de la même façon : regarder une vraie réponse avant de conclure.
+The original work log asks the project owner to test a real web search on staging and inspect the expanded source panels on desktop and phone. It also notes that some models may not reliably follow citation-marker instructions. These checks are not certified by this repository cleanup.

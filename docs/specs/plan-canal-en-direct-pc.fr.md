@@ -22,11 +22,11 @@ Décisions déjà actées par Bourama pour ce chantier :
 
 ## Dépôts concernés
 
-Deux dépôts GitHub, compte `petitboura` :
-- Backend : anciennement `clovis-backend`, redirige maintenant vers `petitboura/classinus-backend` (renommage du 23-25/09/2026).
-- Frontend : anciennement `clovis-frontend`, même mouvement vers `petitboura/classinus-frontend`.
+Propriété actuelle des dépôts, vérifiée le 6 décembre 2026 : les deux dépôts Classinus appartiennent à l'organisation `granink`.
+- Backend : anciennement `clovis-backend`, redirige maintenant vers `granink/classinus-backend` (renommage du 23-25/09/2026).
+- Frontend : anciennement `clovis-frontend`, même mouvement vers `granink/classinus-frontend`.
 
-**Avant de cloner, vérifie le nom réel du dépôt** (redirection GitHub ou nom déjà changé une nouvelle fois) : ces renommages sont récents et peuvent avoir encore bougé.
+**Avant de cloner, vérifie le nom réel du dépôt** (redirection GitHub ou nom déjà changé une nouvelle fois) : Les anciens noms de compte et de dépôts sont uniquement un contexte historique. Utiliser les URL actuelles de l'organisation `granink` pour cloner ou créer des liens.
 
 ## Ce qui existe déjà : le canal agent applicatif ("canal en direct")
 
