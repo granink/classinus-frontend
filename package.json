@@ -53,7 +53,7 @@
     "test:montage-video": "node tests/verifier-montage-video.mjs",
     "test:carte-connecteur": "node tests/verifier-carte-connecteur.mjs",
     "test:logos-sites": "node tests/verifier-logos-sites.mjs",
-    "test:echapper-montants": "node tests/verifier-echapper-montants.mjs",
+    "test:formules-dollar": "node tests/verifier-formules-dollar.mjs",
     "test:markdown-produit": "node tests/verifier-markdown-produit.mjs"
   },
   "dependencies": {
@@ -117,6 +117,8 @@
     "lucide-react": "^0.383.0",
     "mathlive": "^0.110.0",
     "mermaid": "^11.16.0",
+    "micromark-util-character": "^2.1.1",
+    "micromark-util-types": "^2.0.3",
     "next": "^14.2.0",
     "pdfjs-dist": "^4.10.38",
     "qrcode.react": "^4.2.0",
@@ -129,8 +131,10 @@
     "rehype-sanitize": "^6.0.0",
     "remark-gfm": "^4.0.0",
     "remark-math": "^6.0.0",
+    "remark-parse": "^11.0.0",
     "sharp": "^0.35.3",
     "tiptap-markdown": "^0.8.10",
+    "unified": "^11.0.5",
     "vh-sticky-table-header": "^1.9.3"
   },
   "devDependencies": {
