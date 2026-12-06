@@ -18,7 +18,7 @@ import { StatutOutil, EtatStatut } from "./StatutOutil";
 import { ConfirmationOutil } from "./ConfirmationOutil";
 import { BoutonRepriseAgent } from "./BoutonRepriseAgent";
 import { arreterToutLocalEtServeur, mettreAJourSourceTache, retirerSourceTache } from "@/lib/tacheCanal";
-import { traiterFichiersJoints, typeDeFichier } from "@/lib/preparerPiecesJointes";
+import { adresseLocaleDe, traiterFichiersJoints, typeDeFichier } from "@/lib/preparerPiecesJointes";
 import { choisirModele, useModeleActif } from "@/lib/modeleActif";
 import { SelecteurModeleHaut } from "./SelecteurModeleHaut";
 import { lireReglagesProchainMessage, consommerReglagesUniquesProchainMessage } from "@/lib/reglagesProchainMessage";
@@ -1452,7 +1452,7 @@ export function ChatIA({
       piecesJointes:
         fichiers.length || textesColles.length
           ? [
-              ...fichiers.map((f) => ({ nom: f.name, type: typeDeFichier(f), previewUrl: URL.createObjectURL(f) })),
+              ...fichiers.map((f) => ({ nom: f.name, type: typeDeFichier(f), previewUrl: adresseLocaleDe(f) })),
               ...textesColles.map((contenu) => ({
                 nom: "Texte collé",
                 type: "texte" as const,
