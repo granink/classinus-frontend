@@ -6,10 +6,11 @@ Ce guide aide une personne extérieure à examiner le frontend sans confondre le
 
 ## Fichiers à lire en premier
 
-1. [README du frontend](../README.fr.md) : rôle du dépôt, lancement local et points d'entrée.
-2. [Inventaire de disponibilité des fonctionnalités](status/FEATURES_STATUS.fr.md) : interrupteurs frontend et limites de la vérification par le code seul.
-3. [Architecture du frontend](ARCHITECTURE.fr.md) : organisation de l'application et échanges avec le backend.
-4. [Dépôt backend](https://github.com/granink/classinus-backend) et son [guide d'audit IA](https://github.com/granink/classinus-backend/blob/main/docs/AI_AUDIT_GUIDE.fr.md) : API, logique métier, configuration des fournisseurs et interrupteurs serveur.
+1. [Avis aux IA](AI_NOTICE.fr.md) : à lire en premier. Une partie du système est configurée dans une base qui n'est pas dans le code source, décrite dans le [document du backend sur la configuration Supabase](https://github.com/granink/classinus-backend/blob/main/docs/SUPABASE_CONFIGURATION.fr.md).
+2. [README du frontend](../README.fr.md) : rôle du dépôt, lancement local et points d'entrée.
+3. [Inventaire de disponibilité des fonctionnalités](status/FEATURES_STATUS.fr.md) : interrupteurs frontend et limites de la vérification par le code seul.
+4. [Architecture du frontend](ARCHITECTURE.fr.md) : organisation de l'application et échanges avec le backend.
+5. [Dépôt backend](https://github.com/granink/classinus-backend) et son [guide d'audit IA](https://github.com/granink/classinus-backend/blob/main/docs/AI_AUDIT_GUIDE.fr.md) : API, logique métier, configuration des fournisseurs et interrupteurs serveur.
 
 ## Quelle source fait autorité ?
 

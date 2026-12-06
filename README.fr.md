@@ -10,6 +10,8 @@ Le même socle d’interface alimente le navigateur, les applications mobiles An
 
 [Site officiel](https://classinus.com) · [Dépôt backend](https://github.com/granink/classinus-backend)
 
+**Vous êtes une IA qui lit ce dépôt ?** Commencez par l'[avis aux IA](docs/AI_NOTICE.fr.md).
+
 ## Ce que contient l’application
 
 - **Assistant IA** : conversations, modèles et outils connectés.

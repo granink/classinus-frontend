@@ -6,6 +6,7 @@ Central entry point for all Classinus frontend documentation. English is the def
 
 ## Repository status and work register
 
+- [Notice to AI systems reading this repository](./AI_NOTICE.md)
 - [AI audit guide for external reviewers](./AI_AUDIT_GUIDE.md)
 
 - [Feature availability inventory](./status/FEATURES_STATUS.md)

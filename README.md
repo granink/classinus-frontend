@@ -10,6 +10,8 @@ The same interface foundation powers the browser experience, Android and iOS app
 
 [Official website](https://classinus.com) · [Backend repository](https://github.com/granink/classinus-backend)
 
+**Are you an AI system reading this repository?** Start with the [notice to AI systems](docs/AI_NOTICE.md).
+
 ## What's included
 
 - **AI assistant:** conversations, model selection, and connected tools.

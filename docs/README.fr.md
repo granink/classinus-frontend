@@ -6,6 +6,7 @@ Point d'entrée central de toute la documentation du frontend Classinus. L'angla
 
 ## État du dépôt et registre des travaux
 
+- [Avis aux IA qui lisent ce dépôt](./AI_NOTICE.fr.md)
 - [Guide d'audit IA pour les relecteurs externes](./AI_AUDIT_GUIDE.fr.md)
 
 - [Inventaire de disponibilité des fonctionnalités](./status/FEATURES_STATUS.fr.md)

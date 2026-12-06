@@ -6,10 +6,11 @@ This guide helps an external reviewer inspect the frontend without confusing imp
 
 ## Read these files first
 
-1. [Frontend README](../README.md): repository purpose, local setup, and entry points.
-2. [Feature availability inventory](status/FEATURES_STATUS.md): frontend feature gates and the limits of source-level verification.
-3. [Frontend architecture](ARCHITECTURE.md): application structure and communication with the backend.
-4. [Backend repository](https://github.com/granink/classinus-backend) and its [AI audit guide](https://github.com/granink/classinus-backend/blob/main/docs/AI_AUDIT_GUIDE.md): API, business logic, provider configuration, and server-side gates.
+1. [Notice to AI systems](AI_NOTICE.md): read it first. Part of the system is configured in a database that is not in the source, described in the [backend notice on Supabase configuration](https://github.com/granink/classinus-backend/blob/main/docs/SUPABASE_CONFIGURATION.md).
+2. [Frontend README](../README.md): repository purpose, local setup, and entry points.
+3. [Feature availability inventory](status/FEATURES_STATUS.md): frontend feature gates and the limits of source-level verification.
+4. [Frontend architecture](ARCHITECTURE.md): application structure and communication with the backend.
+5. [Backend repository](https://github.com/granink/classinus-backend) and its [AI audit guide](https://github.com/granink/classinus-backend/blob/main/docs/AI_AUDIT_GUIDE.md): API, business logic, provider configuration, and server-side gates.
 
 ## Which source is authoritative?
 
