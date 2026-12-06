@@ -47,7 +47,6 @@ import type { MessageAudioBambara } from "@/lib/audioMessageBambara";
 import type { EtatVoixDirecte } from "@/lib/contexteVoixDirecte";
 import { messageErreurVoix } from "@/lib/erreurs";
 import { useLocale } from "@/lib/i18n/useLocale";
-import { estMaameDansNavigateur } from "@/lib/maame";
 import { demanderPageBambara } from "@/lib/pageBambara";
 import { effetsActifs, effetsAffiches, fusionnerVisuels, modifierTour, retirerTour, visuelsDepuisMessageGarde, type EffetConstruction as EffetOutil, type TourBambara } from "@/lib/pageBambaraVisuels";
 import {
@@ -112,8 +111,6 @@ export default function PageBambaraClient() {
   const [connecte, setConnecte] = useState(false);
   const [etat, setEtat] = useState<EtatVoixDirecte>("inactif");
   const [erreur, setErreur] = useState<string | null>(null);
-  // Sur Maame, le logo prend la place de l'icône du bouton du haut (page chargée côté navigateur seulement, window existe).
-  const surMaame = useMemo(() => estMaameDansNavigateur(), []);
   const [tours, setTours] = useState<TourBambara[]>([]);
   const [outils, setOutils] = useState<string[]>([]);
   const [champOuvert, setChampOuvert] = useState(false);
@@ -321,27 +318,15 @@ export default function PageBambaraClient() {
     zone.scrollTo({ top: zone.scrollHeight, behavior: reduit ? "auto" : "smooth" });
   }, [tours, outils]);
 
-  // Page réservée aux utilisateurs connectés : sans session, retour à la connexion. Sur Maame (lib/maame.ts), il n'y a ni
-  // inscription ni connexion : au premier passage, un compte anonyme est créé en silence et gardé sur le téléphone, la
-  // page s'ouvre donc directement. Si la création échoue, la page reste ouverte avec le message d'erreur habituel.
+  // Page réservée aux utilisateurs connectés : sans session, retour à la connexion.
   useEffect(() => {
     let annule = false;
     void supabase.auth
       .getSession()
-      .then(async ({ data }) => {
+      .then(({ data }) => {
         if (annule) return;
-        if (data.session) {
-          setConnecte(true);
-          return;
-        }
-        if (!estMaameDansNavigateur()) {
-          router.replace("/connexion");
-          return;
-        }
-        const { data: anonyme, error } = await supabase.auth.signInAnonymously();
-        if (annule) return;
-        if (error || !anonyme.session) setErreur(TEXTES[locale].erreur);
-        else setConnecte(true);
+        if (data.session) setConnecte(true);
+        else router.replace("/connexion");
       })
       .catch(() => {
         if (!annule) setErreur(TEXTES[locale].erreur);
@@ -834,7 +819,6 @@ export default function PageBambaraClient() {
         changerMessageEnLecture={changerMessageEnLecture}
         videoEnLecture={videoEnLecture}
         changerVideoEnLecture={changerVideoEnLecture}
-        logoMaame={surMaame}
       />
 
       {/* En bas, par dessus le contenu : le champ d'écriture (caché par défaut), puis le micro avec le petit bouton clavier

@@ -43,8 +43,7 @@ if (
 // STAGING SEULEMENT : la copie de test ne doit pas être indexée.
 // Le garde empêche ce bloc de se retrouver sur main ou en production.
 // Ce bloc avait disparu de staging le 05/11/2026 (alignement sur main) ; remis le 24/11/2026.
-// L'en-tête ne vise QUE l'adresse de staging et les adresses *.vercel.app : l'adresse de Maame
-// (maame.classinus.com), servie par la même branche, doit rester indexable.
+// L'en-tête ne vise que l'adresse de staging et les adresses *.vercel.app.
 console.log(
   "[garde-staging] VERCEL_ENV=" +
     process.env.VERCEL_ENV +
@@ -93,30 +92,9 @@ const redirectionsWeb =
         },
       };
 
-// Maame (23/11/2026, demande de Bourama) : sur l'adresse de Maame, la racine "/" ouvre directement la page
-// bambara, sans rien d'autre de Classinus. Le début de l'adresse doit rester identique à DEBUT_HOTE_MAAME
-// (lib/maame.ts). Ignoré dans l'export statique Capacitor, qui ne gère pas les réécritures.
-const reecrituresWeb =
-  process.env.CAPACITOR_BUILD === "true"
-    ? {}
-    : {
-        async rewrites() {
-          return {
-            beforeFiles: [
-              { source: "/", has: [{ type: "host", value: "maame\\..*" }], destination: "/bambara" },
-              // 24/11/2026, demande de Bourama : Maame se présente elle même aux robots et aux IA. Sur son adresse,
-              // /llms.txt et /robots.txt viennent de leurs propres routes, pas de ceux de Classinus.
-              { source: "/llms.txt", has: [{ type: "host", value: "maame\\..*" }], destination: "/maame-llms.txt" },
-              { source: "/robots.txt", has: [{ type: "host", value: "maame\\..*" }], destination: "/maame-robots.txt" },
-            ],
-          };
-        },
-      };
-
 const nextConfig = {
   ...(process.env.CAPACITOR_BUILD === "true" ? { output: "export" } : {}),
   ...redirectionsWeb,
-  ...reecrituresWeb,
   ...enteteNoindexStaging,
   // Heure de construction (millisecondes), lue par lib/miseAJourOta.ts pour
   // savoir si un bundle OTA publié est plus récent que le code qui tourne.

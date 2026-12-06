@@ -9,7 +9,7 @@ import { installerClassinus, useInstallationWeb } from "@/lib/installationWeb";
 //
 // Depuis le 25/11/2026 (demande de Bourama) : l'appli APK est abandonnée, le bouton installe Classinus depuis le
 // navigateur (PWA), sur Android et sur iPhone, au lieu d'envoyer vers /telecharger. Il reste caché sur ordinateur,
-// dans une appli native, sur Maame, quand Classinus est déjà installé, et après « Je n'arrive pas à l'installer »
+// dans une appli native, quand Classinus est déjà installé, et après « Je n'arrive pas à l'installer »
 // (voir lib/installationWeb.ts).
 //
 // Le bouton reste déplaçable (voir lib/useDeplacable.ts), position mémorisée via la clé de stockage ci-dessous.

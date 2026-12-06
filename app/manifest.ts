@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
 import { headers } from "next/headers";
-import { estHoteMaame } from "@/lib/maame";
 
 // Ajouté le 09/08 (Bourama, priorité #2 après le correctif de la barre
 // latérale) : jusqu'ici BoutonInstaller.tsx et useNotificationsPush.ts
@@ -40,41 +39,11 @@ import { estHoteMaame } from "@/lib/maame";
 // Installation depuis le navigateur (25/11/2026, demande de Bourama) : l'appli APK est abandonnée, Classinus est de
 // nouveau installable partout, téléphones Android compris (la désactivation du 06/09/2026, "display: browser", est
 // retirée), ce qui fait revenir le bandeau d'installation de Chrome. Voir lib/installationWeb.ts.
-//
-// Maame (23/11/2026, demande de Bourama) : sur l'adresse de Maame, le manifeste est celui de Maame (nom, icônes en noir et
-// blanc, fond blanc) et l'installation est toujours proposée, y compris sur Android mobile : Maame n'a pas d'appli native,
-// la PWA est sa seule façon d'être installée. Voir lib/maame.ts.
-function manifesteMaame(hote: string): MetadataRoute.Manifest {
-  return {
-    id: "/",
-    name: "Maame",
-    short_name: "Maame",
-    description: "Parle, Maame te répond.",
-    lang: "fr",
-    start_url: "/",
-    scope: "/",
-    display: "standalone",
-    orientation: "portrait",
-    background_color: "#ffffff",
-    theme_color: "#ffffff",
-    // Permet à la page de savoir, depuis le navigateur, que Maame est déjà installée (getInstalledRelatedApps, voir
-    // components/bambara/PorteInstallationMaame.tsx).
-    related_applications: [{ platform: "webapp", url: `https://${hote}/manifest.webmanifest` }],
-    icons: [
-      { src: "/maame/icone-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/maame/icone-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/maame/icone-192-maskable.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
-      { src: "/maame/icone-512-maskable.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
-    ],
-  };
-}
 
 export default function manifest(): MetadataRoute.Manifest {
   // headers() est incompatible avec l'export statique (build:capacitor) : son seul appel fait planter tout l'export
   // (constaté le 11/09/2026). Ce fichier ne sert de toute façon qu'au web, l'appli native n'a pas d'adresse à lire.
   const hote = process.env.CAPACITOR_BUILD === "true" ? "" : headers().get("host") || "";
-  if (estHoteMaame(hote)) return manifesteMaame(hote);
-
   return {
     id: "/",
     name: "Classinus",

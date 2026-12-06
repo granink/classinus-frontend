@@ -1,5 +1,4 @@
-// Règles d'exploration partagées par app/robots.ts (Classinus) et app/maame-robots.txt/route.ts (Maame).
-// Une seule source : ajouter une page privée ou un robot ici le prend en compte sur les deux adresses.
+// Règles d'exploration lues par app/robots.ts. Maame (dépôt maame-frontend) en a gardé une copie.
 
 // Écrans "espace personnel" (chat, bureau, réglages...) : aucun contenu à indexer, et ce n'est pas un espace public.
 export const PAGES_PRIVEES = [

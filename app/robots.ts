@@ -7,8 +7,7 @@ import { PAGES_PRIVEES, TOUS_LES_ROBOTS_IA } from "@/lib/robotsAdresses";
 // Interdits : les écrans "espace personnel" (voir lib/robotsAdresses.ts). Le reste (accueil, bibliothèque, skills,
 // établissements, dossiers, et toutes leurs pages de détail) reste autorisé.
 //
-// Sur l'adresse de Maame, /robots.txt est réécrit vers app/maame-robots.txt/route.ts (voir next.config.mjs).
-// Les règles des robots (noms, pages privées) viennent de lib/robotsAdresses.ts pour les deux adresses.
+// Les règles des robots (noms, pages privées) viennent de lib/robotsAdresses.ts.
 const URL_BASE = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
 export default function robots(): MetadataRoute.Robots {

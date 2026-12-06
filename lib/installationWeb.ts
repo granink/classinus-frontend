@@ -8,19 +8,18 @@
 // la relancer depuis nos boutons, SANS jamais appeler preventDefault() (c'est ce qui masquerait son bandeau).
 //
 // L'écoute démarre dès le chargement de ce module (importé par le layout racine) : la proposition n'est envoyée
-// qu'une fois, souvent avant l'ouverture de la barre latérale. Rien ne se passe sur ordinateur ni sur Maame, qui
-// gardent leur propre fonctionnement.
+// qu'une fois, souvent avant l'ouverture de la barre latérale. Rien ne se passe sur ordinateur, qui
+// garde son propre fonctionnement.
 
 import { useSyncExternalStore } from "react";
 import { Capacitor } from "@capacitor/core";
-import { estMaameDansNavigateur } from "@/lib/maame";
 
 export const CLE_BOUTON_MASQUE = "classinus.installation.bouton_masque";
 
 export type PlateformeInstallation = "android" | "ios";
 
 export type EtatInstallation = {
-  /** null tant qu'on ne sait pas, sur ordinateur, dans une appli native et sur Maame. */
+  /** null tant qu'on ne sait pas, sur ordinateur, et dans une appli native. */
   plateforme: PlateformeInstallation | null;
   /** Classinus est ouvert depuis l'écran d'accueil : plus rien à proposer. */
   ouvertCommeAppli: boolean;
@@ -64,7 +63,7 @@ function lireBoutonMasque(): boolean {
 }
 
 function plateformeActuelle(): PlateformeInstallation | null {
-  if (Capacitor.isNativePlatform() || estMaameDansNavigateur()) return null;
+  if (Capacitor.isNativePlatform()) return null;
   if (/Android/i.test(navigator.userAgent)) return "android";
   if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) return "ios";
   return null;
