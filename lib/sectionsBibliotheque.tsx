@@ -1,4 +1,4 @@
-import { Earth, FolderLock, TabletSmartphone } from "lucide-react";
+import { Earth, FolderLock, Shapes, TabletSmartphone } from "lucide-react";
 import { ROUTES_BIBLIOTHEQUE } from "./routesBibliotheque";
 import { construireGroupe, type SectionDeGroupe } from "./groupeSections";
 
@@ -30,6 +30,14 @@ export const SECTIONS_BIBLIOTHEQUE: SectionDeGroupe[] = [
     label: "Dossiers du téléphone",
     description: "Les dossiers de ton téléphone, uniquement depuis l'appli mobile",
     Icone: TabletSmartphone,
+  },
+  {
+    // 22/10/2026, demande Bourama : un seul espace, avec deux onglets
+    // (animations, fiches), qui range tout ce que l'IA a créé.
+    href: ROUTES_BIBLIOTHEQUE.mesCreations,
+    label: "Mes créations",
+    description: "Les animations et les fiches que Classinus a créées pour toi",
+    Icone: Shapes,
   },
 ];
 

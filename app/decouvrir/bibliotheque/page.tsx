@@ -22,7 +22,7 @@ export default function PageDecouvrirBibliotheque() {
         <p className="text-xs font-semibold uppercase tracking-wider text-dj-texte-muet">Documents et ressources</p>
         <h1 className="mt-2 font-display text-2xl font-bold text-dj-texte">La bibliothèque Classinus</h1>
         <p className="mt-3 text-base leading-relaxed text-dj-texte">
-          La bibliothèque rassemble les documents dont tu te sers au quotidien et les ressources que la communauté partage. Elle comprend un espace personnel, un catalogue public et, sur mobile, un accès aux dossiers que tu choisis sur ton téléphone. Chaque espace a un rôle différent : sélectionne le guide correspondant à ce que tu veux faire.
+          La bibliothèque rassemble les documents dont tu te sers au quotidien et les ressources que la communauté partage. Elle comprend un espace personnel, un catalogue public, un espace Mes créations qui range les animations et les fiches de Classinus et, sur mobile, un accès aux dossiers que tu choisis sur ton téléphone. Chaque espace a un rôle différent : sélectionne le guide correspondant à ce que tu veux faire.
         </p>
       </header>
       <nav className="mt-8" aria-label="Espaces de la bibliothèque">

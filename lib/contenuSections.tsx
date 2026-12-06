@@ -17,6 +17,7 @@ import { EditeurCode } from "@/components/bureau/EditeurCode";
 import { ConfigurationBureau } from "@/components/bureau/ConfigurationBureau";
 import { EspaceBibliotheque } from "@/components/EspaceBibliotheque";
 import { BibliothequePublique } from "@/components/BibliothequePublique";
+import { EspaceMesCreations } from "@/components/creations/EspaceMesCreations";
 import { EspaceDossiers } from "@/components/EspaceDossiers";
 import { EspaceControleSession } from "@/components/EspaceControleSession";
 import { EspaceTempsEcran } from "@/components/EspaceTempsEcran";
@@ -90,6 +91,12 @@ const CONTENU_SECTIONS: Record<CleSection, () => ReactNode> = {
     </>
   ),
   [ROUTES_BIBLIOTHEQUE.telephone]: () => <EspaceDossiers />,
+  [ROUTES_BIBLIOTHEQUE.mesCreations]: () => (
+    <>
+      <DefinirInfoSection id="bibliotheque-mes-creations" />
+      <EspaceMesCreations />
+    </>
+  ),
 
   [ROUTES_CONCENTRATION.session]: () => (
     <>

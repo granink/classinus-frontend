@@ -11,6 +11,9 @@ export const ROUTES_BIBLIOTHEQUE = {
   perso: "/bibliotheque/perso",
   publique: "/bibliotheque/publique",
   telephone: "/bibliotheque/telephone",
+  // 22/10/2026, demande Bourama : les animations et fiches créées par
+  // l'IA. L'adresse reprend le nom affiché (« Mes créations »).
+  mesCreations: "/bibliotheque/mes-creations",
 } as const;
 
 /** Les pages filles de la Bibliothèque, sans la page d'accueil. */
@@ -18,4 +21,5 @@ export const PAGES_FILLES_BIBLIOTHEQUE: readonly string[] = [
   ROUTES_BIBLIOTHEQUE.perso,
   ROUTES_BIBLIOTHEQUE.publique,
   ROUTES_BIBLIOTHEQUE.telephone,
+  ROUTES_BIBLIOTHEQUE.mesCreations,
 ];

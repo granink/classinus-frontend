@@ -44,6 +44,7 @@ const APPLI_PAR_PAGE_DECOUVRIR: Record<string, string> = {
   [ROUTES_DECOUVRIR.bibliotheque.perso]: ROUTES_BIBLIOTHEQUE.perso,
   [ROUTES_DECOUVRIR.bibliotheque.publique]: ROUTES_BIBLIOTHEQUE.publique,
   [ROUTES_DECOUVRIR.bibliotheque.telephone]: ROUTES_BIBLIOTHEQUE.telephone,
+  [ROUTES_DECOUVRIR.bibliotheque.mesCreations]: ROUTES_BIBLIOTHEQUE.mesCreations,
   [ROUTES_DECOUVRIR.personnaliser.accueil]: ROUTES_PERSONNALISER.accueil,
   [ROUTES_DECOUVRIR.personnaliser.mesSkills]: ROUTES_PERSONNALISER.comportements,
   [ROUTES_DECOUVRIR.personnaliser.skillsPublics]: ROUTES_PERSONNALISER.skillsPublics,

@@ -64,6 +64,7 @@ export const ONGLETS_LARGES = new Set<CleFenetre>([
   ROUTES_BIBLIOTHEQUE.perso,
   ROUTES_BIBLIOTHEQUE.publique,
   ROUTES_BIBLIOTHEQUE.telephone,
+  ROUTES_BIBLIOTHEQUE.mesCreations,
 ]);
 const TAILLE_NORMALE = { width: 480, height: 560 };
 const TAILLE_LARGE = { width: 760, height: 640 };

@@ -20,6 +20,7 @@ Point d'entrée central de toute la documentation du frontend Classinus. L'angla
 - [Barre latérale : historique dans la barre, chat poussé vers la droite](./BARRE_LATERALE_HISTORIQUE.fr.md)
 - [Lecteur à côté du chat](./LECTEUR_LATERAL.fr.md)
 - [Archive zip jointe](./ZIP_JOINT.fr.md)
+- [Mes créations (Bibliothèque) : animations et fiches rangées automatiquement](./MES_CREATIONS.fr.md)
 - [Écran des permissions des outils](./PERMISSIONS_OUTILS.fr.md)
 
 ## Historique et spécifications du projet

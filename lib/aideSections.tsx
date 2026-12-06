@@ -254,6 +254,15 @@ export const RUBRIQUES_AIDE: RubriqueAide[] = [
     lienDecouvrir: ROUTES_DECOUVRIR.bibliotheque.telephone,
   },
   {
+    // Ajoutée le 22/10/2026, demande Bourama (espace Mes créations).
+    id: "bibliotheque-mes-creations",
+    titre: "Mes créations",
+    texteCourt: "Retrouve ici les animations et les fiches que Classinus a créées dans tes conversations, rangées toutes seules.",
+    texteComplet:
+      "Chaque animation et chaque fiche créée par Classinus dans le chat apparaît ici automatiquement, dans l'onglet qui lui correspond, de la plus récente à la plus ancienne. Si tu supprimes une conversation, ses animations et ses fiches disparaissent aussi de cette page.",
+    lienDecouvrir: ROUTES_DECOUVRIR.bibliotheque.mesCreations,
+  },
+  {
     // Ajoutée le 28/11/2026 (section Produits, demande de Bourama).
     id: "produits",
     titre: "Produits",

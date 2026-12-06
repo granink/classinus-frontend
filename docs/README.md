@@ -20,6 +20,7 @@ Central entry point for all Classinus frontend documentation. English is the def
 - [Sidebar: history in the sidebar, chat pushed to the right](./BARRE_LATERALE_HISTORIQUE.md)
 - [Reader beside the chat](./LECTEUR_LATERAL.md)
 - [Attached zip archive](./ZIP_JOINT.md)
+- [My creations (Library): animations and sheets filed automatically](./MES_CREATIONS.md)
 - [Tool permissions screen](./PERMISSIONS_OUTILS.md)
 
 ## Project history and specifications

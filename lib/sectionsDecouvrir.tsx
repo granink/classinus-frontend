@@ -89,6 +89,12 @@ export const SOUS_PAGES_DECOUVRIR_BIBLIOTHEQUE: CarteDecouvrir[] = [
     titre: "Dossiers du téléphone",
     description: "Sur mobile, désigne les dossiers auxquels Classinus peut accéder pour retrouver et organiser tes fichiers.",
   },
+  {
+    slug: "mes-creations",
+    href: ROUTES_DECOUVRIR.bibliotheque.mesCreations,
+    titre: "Mes créations",
+    description: "Retrouve les animations et les fiches que Classinus a créées pour toi, rangées automatiquement.",
+  },
 ];
 
 export const SOUS_PAGES_DECOUVRIR_PERSONNALISER: CarteDecouvrir[] = [

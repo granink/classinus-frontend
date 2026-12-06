@@ -24,6 +24,7 @@ export const ROUTES_DECOUVRIR = {
     perso: "/decouvrir/bibliotheque/perso",
     publique: "/decouvrir/bibliotheque/publique",
     telephone: "/decouvrir/bibliotheque/telephone",
+    mesCreations: "/decouvrir/bibliotheque/mes-creations",
   },
   personnaliser: {
     accueil: "/decouvrir/personnaliser",
