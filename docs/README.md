@@ -26,7 +26,6 @@ Central entry point for all Classinus frontend documentation. English is the def
 
 - [Branch consolidation, 31 October 2026](./project-history/BRANCHES-CONSOLIDATION-2026-10-31.md)
 - [Higgsfield catalogue status](./status/HIGGSFIELD_TODO.md)
-- [Referral and free image credits, step 5](./chantiers/parrainage-credits-images.md)
 - [Public products (list, product page, My products)](./chantiers/produits-publics/README.md)
 - [Public skills (catalogue and My skills)](./chantiers/skills-publics/README.md)
 - [Programme feature deactivation](./archive/PROGRAMME_DESACTIVE.md)
