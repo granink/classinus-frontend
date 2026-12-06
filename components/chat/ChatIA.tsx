@@ -1359,7 +1359,7 @@ export function ChatIA({
     texteTourVoixRef.current = "";
     voixEnCoursRef.current = demande;
     clientTourRef.current = demande.client ?? null;
-    envoyerMessage(demande.texte, "neutre", [])
+    envoyerMessage(demande.texte, lireReglagesProchainMessage().longueur, [])
       .then(() => demande.resoudre(texteTourVoixRef.current.trim()))
       .catch((e) => demande.rejeter(e instanceof Error ? e : new Error("Erreur lors de l'envoi à Classinus.")))
       .finally(() => {
