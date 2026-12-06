@@ -10,11 +10,6 @@ import { EN_PROFILS } from "@/lib/i18n/textesProfils";
  * l'IA ne sont pas traduits par cette couche.
  */
 const EN: Record<string, string> = {
-  // Flèches des barres de défilement (27/11/2026).
-  "Défiler vers le haut": "Scroll up",
-  "Défiler vers le bas": "Scroll down",
-  "Défiler vers la gauche": "Scroll left",
-  "Défiler vers la droite": "Scroll right",
   // Ouverture automatique du lecteur et code dans le lecteur (28/11/2026).
   "Ouverture automatique du lecteur": "Automatic reader opening",
   "À la fin d'une réponse, ouvre à droite du chat le premier fichier qu'elle contient (document, code, note, image, audio ou vidéo). Ordinateur seulement, réglage propre à cet appareil.": "When an answer ends, opens the first file it contains (document, code, note, image, audio or video) to the right of the chat. Computer only, a setting of this device.",
