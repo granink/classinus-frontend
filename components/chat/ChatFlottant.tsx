@@ -522,12 +522,13 @@ export function ChatFlottant({
         onClick={() => setEtat("mini")}
         aria-label="Ouvrir Classinus"
         title="Ouvrir Classinus"
-        // Levée au-dessus de BarreOngletsWeb via --dj-barre-onglets-web.
-        className="group fixed bottom-[calc(1.25rem+var(--dj-barre-onglets-web,0px))] right-0 z-40 animate-dj-entree-droite overflow-hidden pl-2 text-dj-accent-1 drop-shadow-[0_3px_10px_rgba(0,0,0,0.3)]"
+        // Au milieu du bord droit, à la taille d'un bouton. Le centrage passe par
+        // "top" : "transform" est pris par l'animation d'entrée.
+        className="group fixed right-0 top-[calc(50%-1.125rem)] z-40 flex h-9 items-center animate-dj-entree-droite overflow-hidden pl-2 text-dj-accent-1 drop-shadow-[0_3px_10px_rgba(0,0,0,0.3)]"
       >
         <TeteOiseau
-          largeur={54}
-          className="block translate-x-1.5 transition-transform duration-300 ease-cgpt-doux group-hover:translate-x-0 group-focus-visible:translate-x-0 group-active:translate-x-3"
+          largeur={36}
+          className="block translate-x-1 transition-transform duration-300 ease-cgpt-doux group-hover:translate-x-0 group-focus-visible:translate-x-0 group-active:translate-x-2"
         />
       </button>
     );
