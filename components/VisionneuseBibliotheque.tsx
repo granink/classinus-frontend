@@ -21,6 +21,7 @@ import {
 import { useEtatTelechargement } from "@/lib/etatTelechargements";
 import { ouvrirSiteExterieur } from "@/lib/liensSortants";
 import { copierMarkdownFormate } from "@/lib/copierMarkdown";
+import { langageDeCode } from "@/lib/langagesCode";
 import { TelechargerCopierModal } from "./TelechargerCopierModal";
 import { useFichierBibliothequeDansLecteur } from "./useFichierBibliothequeDansLecteur";
 
@@ -81,6 +82,14 @@ const TYPES_MIME_TEXTE_SUPPLEMENTAIRES = new Set([
 
 export function estTypeTexteLisible(typeMime: string) {
   return typeMime.startsWith("text/") || TYPES_MIME_TEXTE_SUPPLEMENTAIRES.has(typeMime);
+}
+
+// Un fichier de code, un patch ou un fichier de configuration arrive souvent avec un type
+// vide ou "application/octet-stream" (selon le navigateur et le système qui l'a envoyé) :
+// le type seul le ferait passer pour un binaire. On le reconnaît donc aussi par l'extension
+// de son nom (liste dans lib/langagesCode.ts).
+export function estFichierTexteParExtension(nomFichier: string) {
+  return langageDeCode(nomFichier.includes(".") ? nomFichier.split(".").pop() : null) !== null;
 }
 
 // Détection markdown volontairement basée sur l'EXTENSION du nom de
@@ -587,7 +596,7 @@ export function VisionneuseBibliotheque({
   // Un CSV envoyé depuis Windows porte le type Excel : c'est du texte.
   const estCsv = /\.csv$/i.test(f.nom_fichier);
   const estOffice = !estCsv && TYPES_MIME_OFFICE.has(f.type_mime);
-  const estTexte = !estLien && !estMarkdown && (estCsv || estTypeTexteLisible(f.type_mime));
+  const estTexte = !estLien && !estMarkdown && (estCsv || estTypeTexteLisible(f.type_mime) || estFichierTexteParExtension(f.nom_fichier));
   const estAutre =
     !estPdf && !estImage && !estAudio && !estVideo && !estTexte && !estMarkdown && !estLien && !estOffice;
   const titre = nomAffichageFichier(f);

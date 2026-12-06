@@ -25,6 +25,8 @@ import { useLienRelaisExterne } from "@/lib/useLienRelaisExterne";
 import { Skeleton } from "../Skeleton";
 import { FichierConnexionRequise } from "./FichierConnexionRequise";
 import { extensionDepuisTexte } from "@/lib/extensionDepuisTexte";
+import { langageDeCode } from "@/lib/langagesCode";
+import { ContenuCode } from "./ContenuCode";
 import { TelechargerCopierModal } from "@/components/TelechargerCopierModal";
 
 // CORRECTIF 2026-09-10 (demande Bourama : le nouveau lecteur -- PDF
@@ -137,6 +139,26 @@ export const EXTENSIONS_FICHIER: Record<string, { icone: typeof File; libelle: s
   mpeg: { icone: Film, libelle: "Vidéo MPEG" },
   aiff: { icone: Music, libelle: "Audio AIFF" },
   mid: { icone: Music, libelle: "Audio MIDI" },
+  // Patchs Git, configuration et données en texte : le relais les accepte (texte brut,
+  // jamais du code qui s'exécute) et ils s'ouvrent colorés (voir lib/langagesCode.ts).
+  // Libellés identiques en français et en anglais (noms de formats).
+  patch: { icone: FileCode, libelle: "Patch" },
+  diff: { icone: FileCode, libelle: "Diff" },
+  yaml: { icone: FileCode, libelle: "YAML" },
+  yml: { icone: FileCode, libelle: "YAML" },
+  toml: { icone: FileCode, libelle: "TOML" },
+  ini: { icone: FileCode, libelle: "INI" },
+  cfg: { icone: FileCode, libelle: "Config" },
+  conf: { icone: FileCode, libelle: "Config" },
+  properties: { icone: FileCode, libelle: "Properties" },
+  jsonl: { icone: FileJson, libelle: "JSON Lines" },
+  ndjson: { icone: FileJson, libelle: "NDJSON" },
+  geojson: { icone: FileJson, libelle: "GeoJSON" },
+  ipynb: { icone: FileJson, libelle: "Jupyter" },
+  rst: { icone: FileText, libelle: "reStructuredText" },
+  adoc: { icone: FileText, libelle: "AsciiDoc" },
+  lock: { icone: FileCode, libelle: "Lock" },
+  gitignore: { icone: FileCode, libelle: "Gitignore" },
 };
 
 export const EXTENSIONS_IMAGE = new Set(["png", "jpg", "jpeg", "webp", "gif", "bmp", "avif"]);
@@ -419,6 +441,14 @@ export function FichierChip({ href, nom, extensionForcee }: { href: string; nom:
   if (infos === "epub" || infos === "mobi") {
     return (
       <BlocExpansible titre={nom} icone={Icone} sousTitre={sousTitre} hrefTelechargement={relais.href} idBibliothequePublique={idBibliothequePublique} surCopie={surCopieExterne} enfant={<VisionneurLivre url={relais.href} nom={nom} extension={infos} />} />
+    );
+  }
+
+  // Patchs Git, configuration, données : texte coloré (lignes ajoutées en vert,
+  // retirées en rouge pour un patch), déplié dans le fil comme le reste.
+  if (infos && langageDeCode(infos)) {
+    return (
+      <BlocExpansible titre={nom} icone={Icone} sousTitre={sousTitre} hrefTelechargement={relais.href} idBibliothequePublique={idBibliothequePublique} surCopie={surCopieExterne} enfant={<ContenuCode href={relais.href} extension={infos} />} />
     );
   }
 

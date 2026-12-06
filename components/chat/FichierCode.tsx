@@ -7,33 +7,21 @@ import { BlocExpansible } from "./BlocExpansible";
 import { CarteFichierLecteur } from "./CarteFichierLecteur";
 import { useLecteurDisponible, type ContenuLecteur } from "@/lib/lecteurLateral";
 import { estOrigineDeConfiance } from "@/lib/originesFiables";
+import { LANGAGE_PAR_EXTENSION, langageDeCode } from "@/lib/langagesCode";
 
-// Extensions de code reconnues -> langage highlight.js. Un fichier de
-// code livré seul (voir le fix backend generation_code.py, 2026-07-20 :
-// un .py seul n'est plus forcé dans un .zip) s'ouvre dans le lecteur à côté
-// du chat quand il existe (page du chat, voir VoletLecteur.tsx), et se
-// déroule dans le fil au clic (voir BlocExpansible.tsx) partout ailleurs.
+// Un fichier de code livré seul (voir le fix backend generation_code.py, 2026-07-20 :
+// un .py seul n'est plus forcé dans un .zip) s'ouvre dans le lecteur à côté du chat
+// quand il existe (page du chat, voir VoletLecteur.tsx), et se déroule dans le fil au
+// clic (voir BlocExpansible.tsx) partout ailleurs. Les extensions reconnues et leur
+// langage de coloration sont dans lib/langagesCode.ts.
 //
-// 20/09/2026, demande Bourama : "md" n'est plus dans cette liste. Un
-// fichier .md passait ici (texte brut, police à chasse fixe, lignes jamais
-// coupées donc défilement sur le côté) AVANT d'atteindre le lecteur de
-// texte formaté de FichierChip.tsx (vrais titres et tableaux, boutons
-// Formaté/Brut, Brut qui coupe les lignes) : ce dernier n'était donc jamais
-// utilisé pour les .md venant de notre stockage. Sans "md" ici,
-// estFichierCodeAffichable() répond faux et le fichier tombe sur
-// FichierChip, dans BulleMessage.tsx comme dans RenduMarkdownAutonome.tsx.
-const LANGAGE_PAR_EXTENSION: Record<string, string> = {
-  py: "python", js: "javascript", jsx: "javascript", ts: "typescript", tsx: "typescript",
-  html: "xml", css: "css", sh: "bash", bash: "bash", sql: "sql", java: "java", c: "c",
-  cpp: "cpp", go: "go", rs: "rust", php: "php", rb: "ruby", yml: "yaml", yaml: "yaml",
-  toml: "ini",
-};
-
-/** Langage highlight.js d'une extension de code (py, ts...), ou null si ce n'est pas du code. */
-export function langageDeCode(extension: string | null | undefined): string | null {
-  const ext = (extension || "").toLowerCase();
-  return ext && ext in LANGAGE_PAR_EXTENSION ? LANGAGE_PAR_EXTENSION[ext] : null;
-}
+// 20/09/2026, demande Bourama : "md" n'est pas dans cette table. Un fichier .md
+// passait ici (texte brut, police à chasse fixe, lignes jamais coupées) AVANT
+// d'atteindre le lecteur de texte formaté de FichierChip.tsx (vrais titres et
+// tableaux, boutons Formaté/Brut) : sans "md" ici, estFichierCodeAffichable() répond
+// faux et le fichier tombe sur FichierChip, dans BulleMessage.tsx comme dans
+// RenduMarkdownAutonome.tsx.
+export { langageDeCode };
 
 /** HTML coloré d'un code source. Même rendu dans le fil (FichierCode) et dans le lecteur (ContenuCode.tsx). */
 export function colorierCode(contenu: string, langage: string): string {

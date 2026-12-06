@@ -49,6 +49,12 @@ const LANGAGE_PAR_EXTENSION: Record<string, string> = {
   css: "css", sh: "bash", sql: "sql", java: "java", c: "c", cpp: "cpp",
   go: "go", rs: "rust", php: "php", rb: "ruby", yml: "yaml", yaml: "yaml",
   md: "markdown", toml: "ini", json: "json",
+  // Variantes courantes d'un même langage. Pas de coloration dédiée pour JSX (tsx, jsx)
+  // ni pour les autres langages sans extension CodeMirror installée : ils s'ouvrent,
+  // et l'enregistrement garde leur extension (voir EditeurCode.tsx).
+  tsx: "typescript", jsx: "javascript", mjs: "javascript", cjs: "javascript",
+  h: "c", hpp: "cpp", cc: "cpp", cxx: "cpp", hh: "cpp",
+  svg: "xml", xml: "xml", scss: "css", jsonl: "json", geojson: "json", ndjson: "json",
 };
 
 /** Langage déduit de l'extension d'un fichier ouvert depuis la bibliothèque. */

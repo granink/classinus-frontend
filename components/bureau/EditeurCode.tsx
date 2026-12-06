@@ -64,10 +64,19 @@ function lirePayloadSession(): PayloadEditeur | null {
   }
 }
 
+function extensionDuNomFichier(nom: string): string | null {
+  const extension = nom.includes(".") ? nom.split(".").pop()?.toLowerCase() : null;
+  return extension && /^[a-z0-9]{1,10}$/.test(extension) ? extension : null;
+}
+
 export function EditeurCode() {
   const [code, setCode] = useState("");
   const [langage, setLangage] = useState("python");
   const [nomFichierOuvert, setNomFichierOuvert] = useState<string | null>(null);
+  // Extension réelle du fichier ouvert (patch, tsx, mjs...) : l'enregistrement la garde au lieu
+  // de la déduire du langage, qui l'aurait changée en .txt ou .ts. Remise à zéro quand la
+  // personne change le langage elle-même.
+  const [extensionOuverte, setExtensionOuverte] = useState<string | null>(null);
   const [origineConversationId, setOrigineConversationId] = useState<string | null>(null);
   const [dialogueOuvrirVisible, setDialogueOuvrirVisible] = useState(false);
   const [dialogueEnregistrerVisible, setDialogueEnregistrerVisible] = useState(false);
@@ -105,9 +114,15 @@ export function EditeurCode() {
     erreurExecution: execution.erreur,
   });
 
+  function choisirLangage(nouveau: string) {
+    setLangage(nouveau);
+    setExtensionOuverte(null);
+  }
+
   function ouvrirFichier(fichier: FichierBibliothequePersonnelle, contenu: string) {
     setCode(contenu);
     setLangage(detecterLangage(fichier.nom_fichier));
+    setExtensionOuverte(extensionDuNomFichier(fichier.nom_fichier));
     const sansExtension = fichier.nom_fichier.replace(/\.[^./]+$/, "");
     setNomFichierOuvert(sansExtension);
     setDialogueOuvrirVisible(false);
@@ -116,6 +131,7 @@ export function EditeurCode() {
   function importerFichierLocal(nomFichier: string, contenu: string) {
     setCode(contenu);
     setLangage(detecterLangage(nomFichier));
+    setExtensionOuverte(extensionDuNomFichier(nomFichier));
     setNomFichierOuvert(nomFichier.replace(/\.[^./]+$/, ""));
     setDialogueOuvrirVisible(false);
   }
@@ -210,7 +226,7 @@ export function EditeurCode() {
           sansCadre
           options={LANGAGES_EDITEUR.map((l) => ({ id: l.valeur, label: l.libelle }))}
           valeur={langage}
-          onChange={setLangage}
+          onChange={choisirLangage}
         />
       </div>
       {boutonsBarre}
@@ -263,7 +279,7 @@ export function EditeurCode() {
       {dialogueEnregistrerVisible && (
         <DialogueEnregistrerEditeur
           nomParDefaut={nomFichierOuvert || "code"}
-          extension={EXTENSION_PAR_LANGAGE[langage] || "txt"}
+          extension={extensionOuverte ?? (EXTENSION_PAR_LANGAGE[langage] || "txt")}
           contenu={code}
           onEnregistre={apresEnregistrement}
           onFermer={() => setDialogueEnregistrerVisible(false)}
@@ -291,7 +307,7 @@ export function EditeurCode() {
                 sansCadre
                 options={LANGAGES_EDITEUR.map((l) => ({ id: l.valeur, label: l.libelle }))}
                 valeur={langage}
-                onChange={setLangage}
+                onChange={choisirLangage}
               />
             </div>
             {boutonsBarre}
