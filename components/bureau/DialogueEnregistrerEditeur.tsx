@@ -77,7 +77,9 @@ export function DialogueEnregistrerEditeur({
         dossierParentId = dossierChoisi;
       }
 
-      const nomFichier = nomPropre.toLowerCase().endsWith(`.${extension}`) ? nomPropre : `${nomPropre}.${extension}`;
+      // Extension vide : fichier sans extension (Dockerfile, Makefile), enregistré sous son nom exact.
+      const nomFichier =
+        !extension || nomPropre.toLowerCase().endsWith(`.${extension}`) ? nomPropre : `${nomPropre}.${extension}`;
       const fichierBlob = new File([contenu], nomFichier, { type: "text/plain;charset=utf-8" });
       const resultat = await ajouterFichierBibliothequePersonnelle(fichierBlob, "", nomFichier, dossierParentId);
       // Le backend peut renvoyer une forme "zip déplié" pour un .zip -- ne

@@ -51,6 +51,7 @@ Request of 28 November 2026. On the app pages, the chat is docked to the right o
 - `components/chat/ContenuImagesLecteur.tsx`: the image content (zoom, thumbnails, arrows).
 - `components/chat/ContenuCode.tsx`: the source code content (same colouring as `FichierCode.tsx`).
 - `lib/langagesCode.ts`: the single list of code and technical text extensions, with the colouring language of each one.
+- `lib/langagesEditeur.ts`: the languages of the Desk code editor (CodeMirror). Languages without a dedicated package (C#, Kotlin, Scala, Dart, Swift, Lua, R, PowerShell, Dockerfile, Makefile, patch, TOML, INI) go through `@codemirror/legacy-modes`, JSX and TSX through the JavaScript mode with JSX on, Vue through `@codemirror/lang-vue`. `Dockerfile` and `Makefile` have no extension: the editor recognises them by name and saves them under that exact name.
 - `components/chat/CarteFichierLecteur.tsx`: the card shared by files, code and library notes.
 - `components/chat/contenuLecteurFichier.ts`: the single rule "this file opens in the pane" (used by the card and by automatic opening).
 - Openers: `FichierChip.tsx` (files and generated images), `FichierCode.tsx` (code), `NoteTexteChip.tsx` (library notes), `ImageMessage.tsx`, `GalerieImagesBulle.tsx`, `BulleMessage.tsx` (attachments) and `VisionneurPositionGlobal.tsx` (the "Open here" event of cited sources).

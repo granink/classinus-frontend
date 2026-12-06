@@ -51,6 +51,7 @@ Demande du 28 novembre 2026. Sur les pages de l'app, le chat est collé à droit
 - `components/chat/ContenuImagesLecteur.tsx` : le contenu image (zoom, vignettes, flèches).
 - `components/chat/ContenuCode.tsx` : le contenu code source (même coloration que `FichierCode.tsx`).
 - `lib/langagesCode.ts` : la liste unique des extensions de code et de texte technique, avec le langage de coloration de chacune.
+- `lib/langagesEditeur.ts` : les langages de l'éditeur de code du Bureau (CodeMirror). Les langages sans paquet dédié (C#, Kotlin, Scala, Dart, Swift, Lua, R, PowerShell, Dockerfile, Makefile, patch, TOML, INI) passent par `@codemirror/legacy-modes`, JSX et TSX par le mode JavaScript avec JSX, Vue par `@codemirror/lang-vue`. `Dockerfile` et `Makefile` n'ont pas d'extension : l'éditeur les reconnaît par leur nom et les enregistre sous ce nom exact.
 - `components/chat/CarteFichierLecteur.tsx` : la carte partagée par les fichiers, le code et les notes de la bibliothèque.
 - `components/chat/contenuLecteurFichier.ts` : la règle unique « ce fichier s'ouvre dans le volet » (utilisée par la carte et par l'ouverture automatique).
 - Points d'ouverture : `FichierChip.tsx` (fichiers et images générées), `FichierCode.tsx` (code), `NoteTexteChip.tsx` (notes de la bibliothèque), `ImageMessage.tsx`, `GalerieImagesBulle.tsx`, `BulleMessage.tsx` (pièces jointes) et `VisionneurPositionGlobal.tsx` (l'événement « Ouvrir à cet endroit » des sources citées).

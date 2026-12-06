@@ -11,7 +11,13 @@ import { SelectPersonnalise } from "@/components/SelectPersonnalise";
 import { useExecutionPython } from "@/lib/useExecutionPython";
 import { useTheme } from "@/lib/useTheme";
 import { useNouvelleConversationPleinEcran, useOuvrirConversationPleinEcran } from "@/lib/contexteChat";
-import { detecterLangage, extensionsLangage, LANGAGES_EDITEUR } from "@/lib/langagesEditeur";
+import {
+  detecterLangage,
+  EXTENSION_EDITEUR_PAR_LANGAGE,
+  extensionsLangage,
+  LANGAGES_EDITEUR,
+  nomParDefautSansExtension,
+} from "@/lib/langagesEditeur";
 import { extensionsAgentEditeur } from "@/lib/operationsEditeurAgent";
 import { usePontEditeurAgent } from "@/lib/usePontEditeurAgent";
 import type { FichierBibliothequePersonnelle } from "@/lib/api";
@@ -62,6 +68,19 @@ function lirePayloadSession(): PayloadEditeur | null {
   } catch {
     return null;
   }
+}
+
+// Extension d'enregistrement quand le fichier n'a pas gardé la sienne : celle propre à
+// l'éditeur (tsx, cs, patch, ou "" pour Dockerfile et Makefile) puis celle du chat.
+function extensionParDefaut(langage: string): string {
+  if (langage in EXTENSION_EDITEUR_PAR_LANGAGE) return EXTENSION_EDITEUR_PAR_LANGAGE[langage];
+  return EXTENSION_PAR_LANGAGE[langage] || "txt";
+}
+
+// Nom sans son extension finale. Un fichier caché comme .gitignore garde son nom entier,
+// sinon l'enregistrement le renommerait en code.gitignore.
+function nomSansExtension(nom: string): string {
+  return nom.replace(/\.[^./]+$/, "") || nom;
 }
 
 function extensionDuNomFichier(nom: string): string | null {
@@ -123,8 +142,7 @@ export function EditeurCode() {
     setCode(contenu);
     setLangage(detecterLangage(fichier.nom_fichier));
     setExtensionOuverte(extensionDuNomFichier(fichier.nom_fichier));
-    const sansExtension = fichier.nom_fichier.replace(/\.[^./]+$/, "");
-    setNomFichierOuvert(sansExtension);
+    setNomFichierOuvert(nomSansExtension(fichier.nom_fichier));
     setDialogueOuvrirVisible(false);
   }
 
@@ -132,13 +150,12 @@ export function EditeurCode() {
     setCode(contenu);
     setLangage(detecterLangage(nomFichier));
     setExtensionOuverte(extensionDuNomFichier(nomFichier));
-    setNomFichierOuvert(nomFichier.replace(/\.[^./]+$/, ""));
+    setNomFichierOuvert(nomSansExtension(nomFichier));
     setDialogueOuvrirVisible(false);
   }
 
   function apresEnregistrement(fichier: FichierBibliothequePersonnelle) {
-    const sansExtension = fichier.nom_fichier.replace(/\.[^./]+$/, "");
-    setNomFichierOuvert(sansExtension);
+    setNomFichierOuvert(nomSansExtension(fichier.nom_fichier));
     setDialogueEnregistrerVisible(false);
     setMessageEnregistre(`Enregistré dans la bibliothèque sous « ${fichier.nom_fichier} ».`);
   }
@@ -278,8 +295,8 @@ export function EditeurCode() {
       )}
       {dialogueEnregistrerVisible && (
         <DialogueEnregistrerEditeur
-          nomParDefaut={nomFichierOuvert || "code"}
-          extension={extensionOuverte ?? (EXTENSION_PAR_LANGAGE[langage] || "txt")}
+          nomParDefaut={nomFichierOuvert || nomParDefautSansExtension(langage) || "code"}
+          extension={extensionOuverte ?? extensionParDefaut(langage)}
           contenu={code}
           onEnregistre={apresEnregistrement}
           onFermer={() => setDialogueEnregistrerVisible(false)}
