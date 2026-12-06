@@ -180,19 +180,25 @@ function IconePanneau({ className = "" }: { className?: string }) {
 }
 
 // Bouton « Créer » (06/12/2026, demande de Bourama) : ouvre une nouvelle
-// conversation depuis n'importe quelle page. Une icône seule à côté du nom
-// Classinus, donc visible seulement quand la barre est dépliée.
-function BoutonCreer({ onClick, className = "" }: { onClick: () => void; className?: string }) {
+// conversation. Barre dépliée : à côté du nom Classinus, sur toutes les pages.
+// Barre repliée : sous le logo, sur la page du chat seulement, avec son nom au
+// survol.
+function BoutonCreer({ onClick, className = "", repliee = false }: { onClick: () => void; className?: string; repliee?: boolean }) {
+  const { gestes, bulle } = useBulleRail("Créer", repliee);
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      title="Créer"
-      aria-label="Créer"
-      className={`group flex h-8 w-8 flex-shrink-0 animate-dj-fade-in-rapide items-center justify-center rounded-lg text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte ${className}`}
-    >
-      <SquarePen size={TAILLE_ICONE_RAIL} strokeWidth={TRAIT_ICONE_RAIL} className="transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110" />
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={onClick}
+        {...gestes}
+        title={repliee ? undefined : "Créer"}
+        aria-label="Créer"
+        className={`group flex h-8 w-8 flex-shrink-0 animate-dj-fade-in-rapide items-center justify-center rounded-lg text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte ${className}`}
+      >
+        <SquarePen size={TAILLE_ICONE_RAIL} strokeWidth={TRAIT_ICONE_RAIL} className="transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110" />
+      </button>
+      {bulle}
+    </>
   );
 }
 
@@ -713,6 +719,8 @@ export function AppSidebar({
             ecran tres peu haut, c'est la barre qui defile. */}
         <div ref={setZoneRail} className="dj-scroll-isole min-h-24 flex-1 overflow-y-auto overflow-x-hidden">
         <div className="flex flex-col py-2">
+
+        {contexteChat && !railOuvert && <BoutonCreer onClick={creer} repliee className="mb-2 ml-1" />}
 
         {navComplete.map((o) => (
           <BulleAuSurvol key={o.href} texte={o.label} actif={!railOuvert}>
