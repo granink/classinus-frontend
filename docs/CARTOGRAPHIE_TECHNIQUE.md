@@ -11,6 +11,7 @@ This document is a map of the codebase. It helps you find the right file without
 | A page or URL | **app/** |
 | Global navigation | **components/AppShell.tsx**, **components/AppSidebar.tsx** |
 | Chat, input, and messages | **components/chat/** |
+| Weather, recipe, itinerary, product and step cards | **components/chat/affichages/** and **lib/affichagesRiches.ts** |
 | Shared state and client-side logic | **lib/** |
 | Library, notes, and behaviors | **app/(app)/** and related components |
 | External connections | **components/connexions/**, **lib/connexionsApplis.ts** |
@@ -43,7 +44,7 @@ The **app/** directory uses the Next.js App Router.
 | Authenticated app | **app/(app)/** |
 | Sign-in and registration | **app/connexion/**, **app/inscription/** |
 | Public discovery pages | **app/decouvrir/** |
-| Search engine and AI files | **app/sitemap.ts** (rebuilt automatically every hour, with a real last modified date only where the data has one), **app/robots.ts**, **app/llms.txt/**. Crawler rules are in **lib/robotsAdresses.ts**. Canonical addresses come from `alternates` in `app/layout.tsx`. The `staging` branch alone also sends `X-Robots-Tag: noindex, nofollow` for the staging and `*.vercel.app` addresses (STAGING ONLY block in `next.config.mjs`, never in `main`) |
+| Search engine and AI files | **app/sitemap.ts** (rebuilt automatically every hour, with a real last modified date only where the data has one), **app/robots.ts**, **app/llms.txt/** |
 | Public space | **app/mon-espace/** |
 | OAuth return and consent | **app/oauth/** |
 | Downloads | **app/telecharger/** |
@@ -104,8 +105,6 @@ Shared contexts and hooks coordinate state across components. Avoid recreating l
 - Global styles: **app/globals.css**.
 - Shared theme and colors: **lib/useTheme.ts** and utilities in **lib/**.
 - Logo: **components/Logo.tsx** and assets in **public/**.
-- Share images (link previews): **app/opengraph-image.png** is the default, with its own image next to the page for **app/decouvrir/**, **app/decouvrir/thonny/** and **app/telecharger/**. Next.js picks the closest one for each link. Keep the wording in line with the current positioning (multi-AI platform with tools). Link previews carry one language only (French).
-- Public library pages (25/11/2026): **/bibliotheque/[id]** and **/dossiers/[id]** are real server-rendered pages (name, description, content, an "Open in Classinus" button to enter the app), built by **components/PagePubliqueBibliotheque.tsx**. If the API is down they redirect to the app; an unknown id gives a 404. They are listed in the sitemap and carry a canonical address. Text is French plus English.
 - Markdown in chat messages: the style of every element (quotes, headings 4 to 6, nested lists, task lists, horizontal rule, footnotes, collapsible blocks, keys, highlighted text) lives in **app/globals.css**, under the `.dj-markdown` container shared by the chat, the live channel, and skill previews. Elements that need code (task-list checkboxes, in-message links such as footnote references) are in **components/chat/composantsMarkdownRiches.tsx**. The HTML allow-list is in **components/chat/BulleMessage.tsx** (`SCHEMA_SANITIZE`); an HTML tag must be added there before it can be styled. Clicking a footnote reference scrolls only the message area, through **lib/defilerDansConteneur.ts**; never use `scrollIntoView` for this, because it also scrolls the fixed page and shifts the input bar. The document itself is locked while the app shell is mounted (`.dj-coque-appli` in **components/AppShell.tsx**, rules in **app/globals.css**): `html` is `overflow: hidden`, `body` is `position: relative; height: 100dvh; overflow: clip`, so nothing can scroll the page by code. Only inner areas such as `main` scroll. Pages outside the shell keep normal scrolling.
 - Money amounts and LaTeX (14 November 2026): `remark-math` reads any text between two `$` as a formula, so "0.01$/min (0.60$/h)" was rendered as maths. Before rendering, **lib/echapperMontants.ts** writes `\$` for the `$` of a money amount ("$5", "3.50$/h", "3,50 $") and leaves formulas, code, `$$...$$` blocks and already escaped `$` untouched. It is called from `normaliserLatex` in **components/chat/BulleMessage.tsx** (chat bubbles and the standalone renderer) and from **components/chat/TexteMath.tsx** (quizzes). It is a heuristic that follows what `remark-math` does; its cases are checked by `npm run test:echapper-montants` (**tests/verifier-echapper-montants.mjs**). Any new place that renders Markdown with `remark-math` must go through `normaliserLatex`.
 

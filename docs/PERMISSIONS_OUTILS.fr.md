@@ -20,4 +20,4 @@ Ouvrir une application connectée (écran Connexions) ou un serveur MCP personna
 - Utilisé par `PanneauConnexion.tsx` (applications connectées seulement) et `CarteMcpPersonnalise.tsx`.
 - Remplace l'ancienne liste « Actions toujours autorisées » et la case « Autoriser d'un coup les outils non sensibles » du panneau et du formulaire des serveurs personnalisés. La carte de confirmation du chat garde son bouton « Toujours autoriser ».
 - Textes : français dans le code, anglais dans `lib/i18n/interface.ts` ; codes d'erreur `OUTIL_BLOQUE` et `PERMISSIONS_OUTILS_*` dans `lib/erreurs.ts`.
-- Aide publique : `app/decouvrir/personnaliser/applications-connectees/page.tsx`.
+- Aide publique : `lib/guidesDecouvrir/perso.ts` (guide Appli MCP).

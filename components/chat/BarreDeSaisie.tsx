@@ -1,8 +1,8 @@
 "use client";
 
-import { useContext, useEffect, useRef, useState } from "react";
-import { Pin, Mic, Square, AudioLines, ArrowUp, X, MapPin, FileText, ArrowUpRight, Minimize2, Search, Code, PenLine, Wrench, FileSearch, Globe, Map, FileType, FileSpreadsheet, Presentation, FolderSearch, Package, Archive, Download, Image as IconImage, Bell, FolderTree, FileCode, Edit3, Sigma, Check, LayoutGrid, SlidersHorizontal, UserX, Radio } from "lucide-react";
-import { transcrireAudioChat, statutConnexion, demarrerConnexion, deconnecterPlateformeMcp, depotsGithub, pagesNotion, lignesBaseNotion, creerPageNotion, extraireFormuleImage, lireOutilsChatAgent } from "@/lib/api";
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Pin, Mic, Square, AudioLines, ArrowUp, X, MapPin, FileText, ArrowUpRight, Minimize2, Code, PenLine, Wrench, FileSearch, Map, FileType, FileSpreadsheet, Presentation, FolderSearch, Package, Archive, Download, Image as IconImage, Bell, FolderTree, FileCode, Edit3, Sigma, Check, LayoutGrid } from "lucide-react";
+import { statutConnexion, demarrerConnexion, deconnecterPlateformeMcp, depotsGithub, pagesNotion, lignesBaseNotion, creerPageNotion, extraireFormuleImage, lireOutilsChatAgent } from "@/lib/api";
 import { APPLIS_DISPONIBLES, SERVICES_MCP_OAUTH, useOutilsRegistre } from "@/lib/outils";
 import { LecteurMedia } from "./LecteurMedia";
 import { CanvasDessin } from "./CanvasDessin";
@@ -22,20 +22,18 @@ import { PleinEcranApercu } from "./PleinEcranApercu";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { BoutonRetour } from "@/components/BoutonRetour";
 import { ouvrirPosition } from "./visionneurPositionEvenement";
+import { BoutonModeReponse } from "./barre/BoutonModeReponse";
+import { infosFichierJoint } from "./typeMimePieceJointe";
+import { adresseLocaleDe } from "@/lib/preparerPiecesJointes";
 import { BoutonReglages } from "./barre/BoutonReglages";
+import { useReglagesPedagogiques } from "./barre/useReglagesPedagogiques";
 import { MenuPlus, type EntreeMenuPlus } from "./barre/MenuPlus";
 import { BandeauAccesBloque } from "./barre/BandeauAccesBloque";
 import { useModeActif } from "./barre/useModeActif";
-import { useReglagesPedagogiques } from "./barre/useReglagesPedagogiques";
 import type { LongueurReponse, ModeleDisponible } from "./barre/reglagesReponse";
 import { useReglagesProchainMessage } from "@/lib/useReglagesProchainMessage";
-import {
-  definirEffortProchainMessage,
-  definirLongueurProchainMessage,
-  definirSansEnseignantProchainMessage,
-  lireReglagesProchainMessage,
-} from "@/lib/reglagesProchainMessage";
-import { ContexteCanalEnDirect } from "@/lib/contexteCanalEnDirect";
+import { definirEffortProchainMessage, definirSansEnseignantProchainMessage } from "@/lib/reglagesProchainMessage";
+import { choisirModeReponse } from "@/lib/modeReponse";
 import { ContexteChat } from "@/lib/contexteChat";
 import { detecterLangageCode, type TexteColle } from "@/lib/texteColle";
 import { ContexteVoixDirecte } from "@/lib/contexteVoixDirecte";
@@ -43,6 +41,10 @@ import { entreeDoitEnvoyer } from "@/lib/toucheEntreeEnvoi";
 import { TRAIT_ICONE_SECTION } from "@/lib/styleLignes";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { textesLimitesChat } from "@/lib/textesLimitesChat";
+import { textesDictee } from "@/lib/textesDictee";
+import { useDicteeBarre } from "@/lib/useDicteeBarre";
+import { ZoneDictee } from "./barre/ZoneDictee";
+import { BandeauErreurDictee } from "./barre/BandeauErreurDictee";
 
 // EditeurMathsRiche (tiptap + mathlive) et EditeurFormule (mathlive) ne
 // montent que quand leur modale respective s'ouvre (voir
@@ -61,8 +63,7 @@ const EditeurFormule = dynamic(() => import("./EditeurFormule").then((m) => m.Ed
   ssr: false,
 });
 
-// Le type et les listes de réglages de réponse (longueur, modèles, modes) vivent
-// dans barre/reglagesReponse.ts, source unique partagée avec BoutonReglages.
+// Les types de réponse et d'effort vivent dans barre/reglagesReponse.ts.
 export type { LongueurReponse } from "./barre/reglagesReponse";
 export type LocalisationJointe = { latitude: number; longitude: number } | null;
 
@@ -137,13 +138,12 @@ export function BarreDeSaisie({
   agentId,
   modelesDisponibles = [],
   modeleSelectionne = null,
-  onModeleChange,
-  boutonSansEnseignant = false,
   outilsActifsAgent = null,
   texteInitial,
   conversationId,
   onAccesBloqueChange,
   flotteSurListe = false,
+  texteAInserer = null,
 }: {
   onEnvoyer: (
     texte: string,
@@ -211,16 +211,17 @@ export function BarreDeSaisie({
   // tout autour et en dessous. Son cadre reste plein, avec une ombre douce pour montrer qu'elle
   // flotte au-dessus. Sans effet sur PC ni dans la popup.
   flotteSurListe?: boolean;
+  // 05/12/2026 : question de suite choisie sous la derniere reponse (voir ChatIA.tsx : choisirSuggestionSuivi).
+  // Remplace le contenu du champ, met le curseur a la fin et ne l'envoie pas. Chaque clic change le jeton,
+  // meme pour un texte identique. Contrairement a texteInitial, il s'applique en cours de conversation.
+  texteAInserer?: { texte: string; jeton: number } | null;
 }) {
   const [texte, setTexte] = useState(() => texteInitial ?? "");
   // Longueur et « Sans enseignant » vivent dans lib/reglagesProchainMessage.ts (03/10/2026,
   // demande Bourama) : le canal en direct les modifie aussi, ils doivent rester communs.
   const { longueur, effort, sansEnseignant } = useReglagesProchainMessage();
-  const setLongueur = definirLongueurProchainMessage;
-  // Effort de réflexion de DeepSeek (04/10/2026) : lu à l'envoi par ChatIA.tsx, pas via onEnvoyer.
   const setEffort = definirEffortProchainMessage;
-  const setSansEnseignant = (valeur: boolean | ((v: boolean) => boolean)) =>
-    definirSansEnseignantProchainMessage(typeof valeur === "function" ? valeur(lireReglagesProchainMessage().sansEnseignant) : valeur);
+  const setSansEnseignant = definirSansEnseignantProchainMessage;
   // Devenu un TABLEAU le 17/08 (demande Bourama : "permet l'upload de
   // plusieurs fichiers dans le chat" -- avant, un seul fichier possible
   // par message). Chaque entrée garde son propre aperçu (image only, même
@@ -294,16 +295,9 @@ export function BarreDeSaisie({
   // Google Drive reste masqué ici selon la décision du 19/09/2026.
   const applisPourAgent = APPLIS_DISPONIBLES.filter((a) => a.visibleDansBoutonApplications);
 
-  // Bouton "Utilitaires" (2026-08-01, demande Bourama : "seront un autre
-  // bouton à part, plus dans outils") -- ex-onglet "utilitaires" du menu
-  // Outils, sorti dans son propre bouton dédié. Même liste/filtre agent
-  // que les autres (outilAutorisePourAgent), juste un sous-ensemble de
-  // outilsPourAgent au lieu d'un onglet parmi d'autres.
-  const outilsUtilitairesPourAgent = outilsPourAgent.filter((o) => o.onglet === "utilitaires");
-  // Prendre une photo et Mode vocal vivent dans le menu du "+" (01/10/2026),
-  // la liste du bouton Utilitaires ne les répète pas.
-  const OUTILS_DU_MENU_PLUS = ["ui_photo", "ui_mode_vocal"];
-  const utilitairesBouton = outilsUtilitairesPourAgent.filter((o) => !OUTILS_DU_MENU_PLUS.includes(o.nom));
+  // Le menu "+" accueille les trois actions déplacées depuis Utilitaires,
+  // sans déplacer les autres outils.
+  const OUTILS_DU_MENU_PLUS = ["ui_photo", "ui_mode_vocal", "ui_dessin", "ui_recherche", "ui_localisation"];
 
   // Interrupteur (13/08/2026, demande Bourama) -- désactive l'AFFICHAGE du
   // bouton "Applications" (menu complet, application seule, raccourci "dernier
@@ -324,7 +318,6 @@ export function BarreDeSaisie({
   const AFFICHER_BOUTON_APPLICATIONS = true;
 
   const appliButtonVisible = AFFICHER_BOUTON_APPLICATIONS && applisPourAgent.length > 1;
-  const appliSlotUnique = AFFICHER_BOUTON_APPLICATIONS && applisPourAgent.length === 1 ? applisPourAgent[0] : null;
   // Booléens stables (contrairement à applisPourAgent, un nouveau tableau
   // à chaque rendu) pour les deps des useEffect de statut plus bas --
   // équivalent de appliSlotUnique?.nom === "x" mais qui reste vrai aussi
@@ -337,29 +330,16 @@ export function BarreDeSaisie({
   const cleServicesMcpDisponibles = AFFICHER_BOUTON_APPLICATIONS
     ? applisPourAgent.filter((a) => SERVICES_MCP_OAUTH.includes(a.nom)).map((a) => a.nom).join(",")
     : "";
-  // Les réglages de réponse (modèle, longueur, mode pédagogique, modes
-  // ressources, code enseignant) vivent dans le bouton Réglages
-  // (barre/BoutonReglages.tsx). Leurs données sont chargées une seule fois
-  // ici, les deux instances du bouton (PC et mobile) les partagent.
-  const pedagogie = useReglagesPedagogiques(conversationId);
   const modeActif = useModeActif(conversationId, onAccesBloqueChange);
-  // Menu du bouton "Utilitaires" (2026-08-01) -- multi-sélection cumulative
-  // via estOutilActif/executerActionOutil déjà génériques, pas d'onglets :
-  // une seule liste plate (utilitairesBouton).
-  const [menuUtilitairesOuvert, setMenuUtilitairesOuvert] = useState(false);
-  const menuUtilitairesRef = useRef<HTMLDivElement>(null);
-  const menuUtilitairesMobileRef = useRef<HTMLDivElement>(null);
-  const boutonUtilitairesRef = useRef<HTMLButtonElement>(null);
-  const boutonUtilitairesMobileRef = useRef<HTMLButtonElement>(null);
+  // 03/12/2026 : Mode pédagogique, Modes ressources et Code enseignant reviennent dans la barre, sous un
+  // seul bouton, pour la personne qui a activé son Mode pédagogique (lib/sectionsMasquees.ts).
+  const pedagogie = useReglagesPedagogiques(conversationId);
   const [menuAppliOuvert, setMenuAppliOuvert] = useState(false);
   const menuAppliRef = useRef<HTMLDivElement>(null);
   const menuAppliMobileRef = useRef<HTMLDivElement>(null);
-  // Canal en direct, chantier L (19/09/2026) : point d'entrée depuis le chat,
-  // dans le menu du "+", en plus du bouton flottant (masqué sur /chat).
-  // Contexte nullable : la barre de saisie peut être montée hors AppShell.
-  const canalEnDirect = useContext(ContexteCanalEnDirect);
-  // Mode vocal du menu des utilitaires : conversation vocale Gemini Live
-  // liée à la conversation du chat affichée.
+  const boutonAppliRef = useRef<HTMLButtonElement>(null);
+  const boutonAppliMobileRef = useRef<HTMLButtonElement>(null);
+  // Mode vocal du menu "+" : conversation vocale Gemini Live liée au chat.
   // Depuis le 02/10/2026, la voix est une pièce partagée montée dans InteractionGlobale
   // (lib/contexteVoixDirecte.tsx) : cette barre ne fait que la piloter.
   const voixDirecte = useContext(ContexteVoixDirecte);
@@ -382,6 +362,8 @@ export function BarreDeSaisie({
       const cible = e.target as Node;
       if (menuAppliRef.current?.contains(cible)) return;
       if (menuAppliMobileRef.current?.contains(cible)) return;
+      if (boutonAppliRef.current?.contains(cible)) return;
+      if (boutonAppliMobileRef.current?.contains(cible)) return;
       setMenuAppliOuvert(false);
     }
     document.addEventListener("mousedown", gererClicExterieur);
@@ -392,25 +374,6 @@ export function BarreDeSaisie({
   // outils backend forcés mais d'anciennes icônes autonomes de la barre --
   // ces deux fonctions font le routage, que l'entrée soit cliquée depuis le
   // menu "Outils" ou depuis un raccourci de la rangée du "+" (même comportement).
-  function estOutilActif(nom: string): boolean {
-    switch (nom) {
-      case "ui_localisation":
-        return !!localisation;
-      case "ui_recherche":
-        return rechercheForcee;
-      case "ui_formule":
-        return editeurFormuleOuvert;
-      case "ui_editeur_maths":
-        return editeurMathsRicheOuvert;
-      case "ui_dessin":
-        return canvasOuvert;
-      case "ui_mode_vocal":
-        return geminiLive.etat !== "inactif" && geminiLive.etat !== "erreur";
-      default:
-        return false;
-    }
-  }
-
   function executerActionOutil(nom: string) {
     switch (nom) {
       case "ui_localisation":
@@ -459,19 +422,6 @@ export function BarreDeSaisie({
     }
   }
 
-  useEffect(() => {
-    if (!menuUtilitairesOuvert) return;
-    function gererClicExterieur(e: MouseEvent) {
-      const cible = e.target as Node;
-      if (menuUtilitairesRef.current?.contains(cible)) return;
-      if (boutonUtilitairesRef.current?.contains(cible)) return;
-      if (boutonUtilitairesMobileRef.current?.contains(cible)) return;
-      if (menuUtilitairesMobileRef.current?.contains(cible)) return;
-      setMenuUtilitairesOuvert(false);
-    }
-    document.addEventListener("mousedown", gererClicExterieur);
-    return () => document.removeEventListener("mousedown", gererClicExterieur);
-  }, [menuUtilitairesOuvert]);
   // Collage long -> pièce jointe texte (2026-07-23, demande de Bourama :
   // comportement Claude -- coller un gros pavé de texte ne l'insère pas
   // tel quel dans le champ, ça devient une pièce jointe séparée qu'on
@@ -658,6 +608,11 @@ export function BarreDeSaisie({
     for (const ref of [zoneTexteRef, zoneTexteMobileRef]) {
       const el = ref.current;
       if (!el) continue;
+      // Champ caché (l'autre version, PC ou mobile) : sa hauteur mesurée vaudrait 0 et resterait bloquée.
+      if (el.getClientRects().length === 0) {
+        el.style.height = "";
+        continue;
+      }
       el.style.height = "auto";
       el.style.height = `${el.scrollHeight}px`;
       // Barre de défilement visible seulement quand le texte atteint vraiment
@@ -670,18 +625,87 @@ export function BarreDeSaisie({
   }
 
   useEffect(() => {
-    ajusterHauteurTexte();
+    if (typeof ResizeObserver === "undefined") return;
+    const largeurs = new WeakMap<Element, number>();
+    const observateur = new ResizeObserver((entrees) => {
+      let change = false;
+      for (const e of entrees) {
+        const largeur = Math.round(e.contentRect.width);
+        if (largeurs.get(e.target) !== largeur) change = true;
+        largeurs.set(e.target, largeur);
+      }
+      if (change) ajusterHauteurTexte();
+    });
+    for (const ref of [zoneTexteRef, zoneTexteMobileRef]) if (ref.current) observateur.observe(ref.current);
+    return () => observateur.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Dictée vocale (2026-07-20) : enregistrement micro réel via
-  // MediaRecorder, transcrit par Whisper/Groq (api/uploads.py:
-  // uploader_audio_chat) puis ajouté au texte -- pas d'envoi automatique,
-  // l'étudiant garde la main pour relire/corriger avant d'envoyer.
-  const [dictant, setDictant] = useState(false);
-  const [transcriptionEnCours, setTranscriptionEnCours] = useState(false);
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const chunksRef = useRef<BlobPart[]>([]);
+  // Question de suite choisie : le champ visible (PC ou mobile, les deux sont montes) recoit le texte,
+  // le focus et le curseur en fin de ligne, pour envoyer d'une touche ou modifier avant.
+  // Le jeton deja present au montage (choisi dans une conversation precedente) est ignore : une barre
+  // neuve ne doit jamais se remplir toute seule.
+  const jetonInsertion = texteAInserer?.jeton;
+  const jetonAuMontageRef = useRef(jetonInsertion);
+  useEffect(() => {
+    if (!texteAInserer || jetonInsertion === jetonAuMontageRef.current) return;
+    setTexte(texteAInserer.texte);
+    const cadre = requestAnimationFrame(() => {
+      const visible = [zoneTexteRef.current, zoneTexteMobileRef.current].find((el) => el && el.getClientRects().length > 0);
+      if (!visible) return;
+      visible.focus();
+      visible.setSelectionRange(texteAInserer.texte.length, texteAInserer.texte.length);
+    });
+    return () => cancelAnimationFrame(cadre);
+    // Rejoue seulement quand le jeton change, jamais a cause d'un autre rendu.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [jetonInsertion]);
+
+  // Dictée vocale (2026-07-20) : enregistrement micro réel, transcrit par
+  // Whisper/Groq (api/uploads.py:uploader_audio_chat) puis ajouté au texte.
+  // Pas d'envoi automatique : l'étudiant garde la main pour relire/corriger
+  // avant d'envoyer. Refonte de l'interface le 03/12/2026 : toute la logique
+  // vit dans lib/useDicteeBarre.ts, l'affichage dans barre/ZoneDictee.tsx
+  // (écoute et transcription) et barre/BandeauErreurDictee.tsx (erreurs).
+  const dictee = useDicteeBarre({
+    surTexte: (transcrit) => {
+      setTexte((prec) => (prec.trim() ? `${prec} ${transcrit}` : transcrit));
+      requestAnimationFrame(ajusterHauteurTexte);
+    },
+  });
+  const dicteeActive = dictee.etat !== "repos";
+  const transcriptionEnCours = dictee.etat === "transcription";
+  const textesDicteeActifs = textesDictee(useLocale());
+
+  // Texte en direct (03/12/2026) : pendant l'écoute, le texte provisoire
+  // reconnu s'affiche à la suite du texte déjà écrit, en grisé, et le champ est
+  // en lecture seule. Il n'entre dans `texte` qu'à la validation, quand la
+  // transcription finale arrive.
+  const apercuDictee = dictee.apercu;
+  const separateurApercu = texte && !/\s$/.test(texte) ? " " : "";
+  const texteAffiche = apercuDictee ? `${texte}${separateurApercu}${apercuDictee}` : texte;
+
+  // La hauteur suit le texte quelle que soit son origine (frappe, collage, dictée, suggestion, vidage après envoi)
+  // et la largeur du champ (retour à la ligne qui change en tournant le téléphone, en ouvrant un volet, ou quand
+  // le champ passe de caché à visible). 05/12/2026 : sur téléphone la barre ne s'agrandissait pas au retour à la ligne.
+  useLayoutEffect(() => {
+    ajusterHauteurTexte();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [texteAffiche]);
+  useEffect(() => {
+    if (!apercuDictee) return;
+    requestAnimationFrame(() => {
+      ajusterHauteurTexte();
+      for (const ref of [zoneTexteRef, zoneTexteMobileRef]) {
+        const el = ref.current;
+        if (el) el.scrollTop = el.scrollHeight;
+      }
+      if (calqueRef.current && zoneTexteRef.current) {
+        calqueRef.current.scrollTop = zoneTexteRef.current.scrollTop;
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [apercuDictee]);
 
   // Localisation (2026-07-20) : jointe explicitement via ce bouton, jamais
   // capturée en silence -- voir core/main.py:chat(), paramètre
@@ -1369,49 +1393,6 @@ export function BarreDeSaisie({
     setTimeout(() => { envoiEnCoursRef.current = false; }, 600);
   }
 
-  async function demarrerDictee() {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const recorder = new MediaRecorder(stream);
-      chunksRef.current = [];
-
-      recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) chunksRef.current.push(e.data);
-      };
-
-      recorder.onstop = async () => {
-        stream.getTracks().forEach((piste) => piste.stop());
-        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "audio/webm" });
-        setTranscriptionEnCours(true);
-        try {
-          const fichierAudio = new File([blob], "dictee.webm", { type: blob.type });
-          const { texte: transcrit } = await transcrireAudioChat(fichierAudio);
-          setTexte((prec) => (prec.trim() ? `${prec} ${transcrit}` : transcrit));
-          requestAnimationFrame(ajusterHauteurTexte);
-        } catch (e) {
-          // Message générique remplacé le 2026-07-20 : masquait la vraie
-          // cause (non connecté / audio vide-silencieux / vraie erreur
-          // serveur) derrière un seul texte, impossible à diagnostiquer
-          // depuis le retour utilisateur.
-          alert(messageErreur(e));
-        } finally {
-          setTranscriptionEnCours(false);
-        }
-      };
-
-      recorder.start();
-      mediaRecorderRef.current = recorder;
-      setDictant(true);
-    } catch {
-      alert("Micro indisponible ou refusé.");
-    }
-  }
-
-  function arreterDictee() {
-    mediaRecorderRef.current?.stop();
-    setDictant(false);
-  }
-
   function toggleLocalisation() {
     if (localisation) {
       setLocalisation(null);
@@ -1434,64 +1415,15 @@ export function BarreDeSaisie({
     );
   }
 
-  // Entrées du menu "+" (01/10/2026), dans l'ordre : Joindre un fichier,
-  // Prendre une photo, Mode vocal, Canal en direct, Application. Dicter et
-  // Utilitaires ont leur bouton permanent à droite, Longueur / Mode
-  // pédagogique sont dans Réglages et Plein écran est collé au coin de la
-  // barre : aucun doublon ici. Photo et Mode vocal sont des entrées du
-  // registre des utilitaires (lib/outils.ts) : elles ne sont proposées que si
-  // l'agent les autorise, et ne figurent plus dans la liste d'Utilitaires.
+  // Les trois actions demandées sont proposées dans le menu "+". Le canal
+  // en direct et les applications n'y figurent plus.
   function entreesMenuPlus(): EntreeMenuPlus[] {
     const entrees: EntreeMenuPlus[] = [
-      {
-        cle: "fichier",
-        Icone: Pin,
-        libelle: "Joindre un fichier",
-        onClick: () => inputFichierRef.current?.click(),
-      },
+      { cle: "fichier", Icone: Pin, libelle: "Joindre un fichier", onClick: () => inputFichierRef.current?.click() },
     ];
     for (const nom of OUTILS_DU_MENU_PLUS) {
-      const outil = outilsUtilitairesPourAgent.find((o) => o.nom === nom);
-      if (!outil) continue;
-      entrees.push({ cle: nom, Icone: outil.Icone, libelle: outil.label, onClick: () => executerActionOutil(nom) });
-    }
-    // Guide/Démo retirés du chat (25/09/2026, demande Bourama). Canal en
-    // direct (chantier L, 19/09/2026) : contexte nullable, la barre peut être
-    // montée hors AppShell.
-    if (canalEnDirect) {
-      entrees.push({
-        cle: "canal",
-        Icone: Radio,
-        libelle: canalEnDirect.actif ? "Désactiver le canal en direct" : "Activer le canal en direct",
-        onClick: () => {
-          if (canalEnDirect.actif) canalEnDirect.desactiver();
-          else canalEnDirect.activer();
-        },
-      });
-    }
-    // Plusieurs applications : une entrée qui ouvre leur liste. Une seule :
-    // une entrée directe vers cette application.
-    if (appliButtonVisible) {
-      entrees.push({
-        cle: "applications",
-        Icone: LayoutGrid,
-        libelle: "Applications",
-        onClick: () => setMenuAppliOuvert(true),
-      });
-    }
-    if (appliSlotUnique) {
-      entrees.push({
-        cle: "application",
-        Icone: appliSlotUnique.Icone,
-        libelle: appliSlotUnique.label,
-        onClick: () => executerActionAppli(appliSlotUnique.nom),
-        // Mêmes protections que l'ancien bouton dédié : dépôts GitHub en
-        // cours de chargement, Google Drive en cours de connexion ou déjà
-        // connecté (aucun choix à faire dans ce cas).
-        desactive:
-          (appliSlotUnique.nom === "github" && githubEnCours) ||
-          (appliSlotUnique.nom === "google_drive" && (driveEnCours || !!driveConnecte)),
-      });
+      const outil = outilsPourAgent.find((o) => o.nom === nom);
+      if (outil) entrees.push({ cle: nom, Icone: outil.Icone, libelle: outil.label, onClick: () => executerActionOutil(nom) });
     }
     return entrees;
   }
@@ -1540,7 +1472,17 @@ export function BarreDeSaisie({
       // Le blob local est intrinsèquement sûr (fichier choisi par
       // l'utilisateur, pas encore envoyé) : pas de vérification d'origine.
       const f = fichiers.find((x) => x.id === piece.id);
-      if (f) ouvrirPosition({ url: URL.createObjectURL(f.fichier), titre: f.fichier.name, typeMime: f.fichier.type });
+      if (f) {
+        // Le type se déduit du nom, comme après l'envoi : celui du navigateur est souvent
+        // vide (markdown, code) ou faux (un CSV annoncé comme Excel sous Windows).
+        const infos = infosFichierJoint(f.fichier.name);
+        ouvrirPosition({
+          url: adresseLocaleDe(f.fichier),
+          titre: f.fichier.name,
+          typeMime: infos.extension ? infos.typeMime : f.fichier.type || infos.typeMime,
+          extension: infos.extension,
+        });
+      }
     }
   }
 
@@ -1673,11 +1615,15 @@ export function BarreDeSaisie({
             {/* Espace de fin pour que le calque ait la même hauteur que le
                 textarea même quand le texte se termine par un retour à la
                 ligne (sinon scrollHeight des deux diverge légèrement). */}
-            {texte.endsWith("\n") && "\u200b"}
+            {apercuDictee && (
+              <span className="text-dj-texte-muet">{separateurApercu + apercuDictee}</span>
+            )}
+            {texteAffiche.endsWith("\n") && "\u200b"}
           </div>
           <textarea
             ref={zoneTexteRef}
-            value={texte}
+            value={texteAffiche}
+            readOnly={dicteeActive}
             onChange={(e) => {
               setTexte(e.target.value);
               ajusterHauteurTexte();
@@ -1692,7 +1638,7 @@ export function BarreDeSaisie({
                 envoyer();
               }
             }}
-            placeholder={transcriptionEnCours ? "Transcription en cours..." : "Pose ta question..."}
+            placeholder={transcriptionEnCours ? textesDicteeActifs.transcription : "Pose ta question..."}
             rows={1}
             className="relative max-h-64 w-full resize-none overflow-y-auto bg-transparent text-[15px] leading-normal text-transparent caret-dj-texte outline-none placeholder:text-dj-texte-muet"
           />
@@ -1717,50 +1663,28 @@ export function BarreDeSaisie({
           />
         )}
 
+        <BandeauErreurDictee message={dictee.erreur} onFermer={dictee.fermerErreur} />
+
         <div className="mt-2 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-3">
-            {/* Bouton "+" (01/10/2026, refonte de la barre de saisie) : un
-                seul bouton à gauche. Son menu contient Joindre un fichier,
-                Prendre une photo, Mode vocal, Canal en direct et
-                Application (voir barre/MenuPlus.tsx). Joindre un fichier
-                n'a aucun filtre de type dans le sélecteur : un format
-                refusé par le serveur s'affiche en erreur sur sa pièce
-                après l'envoi. */}
+          {/* Dictée active : la zone d'enregistrement prend la place de toute la ligne d'actions.
+              Les deux groupes restent montés (simplement masqués) pour garder leurs états et
+              leurs références. */}
+          <ZoneDictee
+            etat={dictee.etat}
+            analyseur={dictee.analyseur}
+            variante="bureau"
+            onValider={dictee.valider}
+            onAnnuler={dictee.annuler}
+          />
+          <div className={"flex items-center gap-3" + (dicteeActive ? " hidden" : "")}>
+            {/* Bouton "+" à gauche : fichiers, photo, mode vocal et les trois
+                actions déplacées (dessin, recherche web forcée, localisation).
+                Le canal et les applications n'y figurent plus. */}
             <MenuPlus
               variante="bureau"
               entrees={entreesMenuPlus()}
               enfantsAncres={
                 <>
-                  {/* Liste des applications (plusieurs applis actives),
-                      ouverte depuis l'entrée "Applications" du menu "+". */}
-                  {appliButtonVisible && (
-                    <div
-                      ref={menuAppliRef}
-                      className={
-                        "absolute bottom-full left-0 z-30 mb-2 max-h-72 w-56 origin-bottom-left overflow-y-auto rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-1 shadow-lg transition-all duration-150 ease-cgpt-doux " +
-                        (menuAppliOuvert
-                          ? "visible translate-y-0 scale-100 opacity-100"
-                          : "invisible translate-y-1 scale-95 opacity-0")
-                      }
-                    >
-                      {[...applisPourAgent]
-                        .sort((a, b) => a.label.localeCompare(b.label, "fr"))
-                        .map(({ nom, label, Icone }) => (
-                          <button
-                            key={nom}
-                            onClick={() => {
-                              executerActionAppli(nom);
-                              setMenuAppliOuvert(false);
-                            }}
-                            className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs text-dj-texte transition-colors hover:bg-dj-surface-haute"
-                          >
-                            <Icone size={14} />
-                            <span className="flex-1">{label}</span>
-                            {etiquetteConnexionMcp(nom) && <span className="text-xs text-dj-texte-muet">{etiquetteConnexionMcp(nom)}</span>}
-                          </button>
-                        ))}
-                    </div>
-                  )}
                   {/* Sélecteur de pages Notion : ouvert par cliquerNotion()
                       (via executerActionAppli), que Notion soit l'application
                       seule ou l'une de plusieurs. Le panneau mobile
@@ -1848,111 +1772,55 @@ export function BarreDeSaisie({
               }}
             />
 
-            {/* Bouton "Sans enseignant" (06/08/2026, demande Bourama) --
-                uniquement pour les agents à contenu dynamique par matière
-                (Classinus) : force le prompt généraliste pour le prochain
-                message, sans utiliser le contenu d'aucun enseignant même
-                si l'étudiant a des matières débloquées. Même pattern
-                d'icône que rechercheForcee juste au-dessus. */}
-            {boutonSansEnseignant && (
-              <button
-                onClick={() => setSansEnseignant((v) => !v)}
-                aria-label="Répondre sans utiliser le contenu d'un enseignant"
-                title="Répondre sans utiliser le contenu d'un enseignant"
-                className={
-                  "relative rounded-cgpt-bouton p-1 transition-colors " +
-                  (sansEnseignant
-                    ? "bg-dj-accent-1/10 text-dj-accent-1-texte"
-                    : "text-dj-texte-muet hover:text-dj-texte")
-                }
-              >
-                <UserX size={18} strokeWidth={TRAIT_ICONE_SECTION} />
-              </button>
-            )}
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className={"flex items-center gap-3" + (dicteeActive ? " hidden" : "")}>
             <BoutonReglages
+              seulementModes
               variante="bureau"
-              afficherChoixModele={false}
               modelesDisponibles={modelesDisponibles}
               modeleSelectionne={modeleSelectionne}
-              onModeleChange={onModeleChange}
               longueur={longueur}
-              onLongueurChange={setLongueur}
+              onLongueurChange={() => {}}
               effort={effort}
               onEffortChange={setEffort}
               eleveChoisitMode={modeActif.eleveChoisitMode}
               pedagogie={pedagogie}
               modeActif={modeActif}
             />
-            {/* Bouton Utilitaires (2026-08-01, demande Bourama : "seront
-                un autre bouton à part, plus dans outils") -- ex-onglet
-                "utilitaires" du menu Outils, sorti dans son propre bouton
-                dédié. MÊME logique de multi-sélection cumulative que le
-                bouton Outils (estOutilActif/executerActionOutil déjà
-                génériques, y compris pour les entrées "ui_" locales) --
-                juste pas d'onglets ici, une seule liste plate. Masqué si
-                l'agent n'a aucune entrée utilitaire autorisée. */}
-            {utilitairesBouton.length > 0 && (
-            <div className="relative">
-              <button
-                ref={boutonUtilitairesRef}
-                onClick={() => setMenuUtilitairesOuvert((v) => !v)}
-                aria-label="Choisir un ou plusieurs utilitaires"
-                title="Choisir un ou plusieurs utilitaires"
-                className={
-                  "relative rounded-cgpt-bouton p-1 transition-colors " +
-                  (menuUtilitairesOuvert || utilitairesBouton.some((o) => estOutilActif(o.nom))
-                    ? "bg-dj-accent-1/10 text-dj-accent-1-texte"
-                    : "text-dj-texte-muet hover:text-dj-texte")
-                }
-              >
-                <SlidersHorizontal size={18} strokeWidth={TRAIT_ICONE_SECTION} />
-              </button>
-              <div
-                ref={menuUtilitairesRef}
-                className={
-                  "absolute bottom-full right-0 z-20 mb-2 max-h-64 w-56 max-w-[calc(100vw-2rem)] origin-bottom-right overflow-y-auto rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-1 shadow-lg transition-all duration-150 ease-cgpt-doux " +
-                  (menuUtilitairesOuvert
-                    ? "translate-y-0 scale-100 opacity-100"
-                    : "pointer-events-none translate-y-1 scale-95 opacity-0")
-                }
-              >
-                {[...utilitairesBouton]
-                  .sort((a, b) => a.label.localeCompare(b.label, "fr"))
-                  .map(({ nom, label, Icone }) => {
-                    const actif = estOutilActif(nom);
-                    return (
-                      <button
-                        key={nom}
-                        onClick={() => executerActionOutil(nom)}
-                        disabled={nom === "ui_localisation" && localisationEnCours}
-                        className={
-                          "flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-left text-xs transition-colors " +
-                          (actif ? "bg-dj-accent-1/10 text-dj-accent-1-texte" : "text-dj-texte hover:bg-dj-surface-haute")
-                        }
-                      >
+            <BoutonModeReponse variante="bureau" mode={longueur} onModeChange={choisirModeReponse} />
+            {AFFICHER_BOUTON_APPLICATIONS && applisPourAgent.length > 0 && (
+              <div className="relative">
+                <button
+                  ref={boutonAppliRef}
+                  type="button"
+                  onClick={() => {
+                    if (appliButtonVisible) setMenuAppliOuvert((v) => !v);
+                    else executerActionAppli(applisPourAgent[0].nom);
+                  }}
+                  aria-label="Applications"
+                  title="Applications"
+                  className={"relative rounded-cgpt-bouton p-1 transition-colors " + (menuAppliOuvert ? "bg-dj-accent-1/10 text-dj-accent-1-texte" : "text-dj-texte-muet hover:text-dj-texte")}
+                >
+                  <LayoutGrid size={18} strokeWidth={TRAIT_ICONE_SECTION} />
+                </button>
+                {appliButtonVisible && (
+                  <div
+                    ref={menuAppliRef}
+                    className={"absolute bottom-full right-0 z-30 mb-2 max-h-72 w-56 origin-bottom-right overflow-y-auto rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-1 shadow-lg transition-all duration-150 ease-cgpt-doux " + (menuAppliOuvert ? "visible translate-y-0 scale-100 opacity-100" : "invisible translate-y-1 scale-95 opacity-0")}
+                  >
+                    {[...applisPourAgent].sort((a, b) => a.label.localeCompare(b.label, "fr")).map(({ nom, label, Icone }) => (
+                      <button key={nom} type="button" onClick={() => { executerActionAppli(nom); setMenuAppliOuvert(false); }} className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs text-dj-texte transition-colors hover:bg-dj-surface-haute">
                         <Icone size={14} />
                         <span className="flex-1">{label}</span>
                         {etiquetteConnexionMcp(nom) && <span className="text-xs text-dj-texte-muet">{etiquetteConnexionMcp(nom)}</span>}
-                        {actif && <Check size={13} />}
                       </button>
-                    );
-                  })}
+                    ))}
+                  </div>
+                )}
               </div>
-            </div>
             )}
-
-            {dictant ? (
-              <button
-                onClick={arreterDictee}
-                aria-label="Arrêter la dictée"
-                className="flex h-8 w-8 items-center justify-center rounded-cgpt-bouton bg-dj-accent-2 text-white"
-              >
-                <Square size={14} />
-              </button>
-            ) : genererEnCours ? (
+            {genererEnCours ? (
               <button
                 onClick={onArreter}
                 aria-label="Arrêter la génération"
@@ -1972,12 +1840,12 @@ export function BarreDeSaisie({
             ) : (
               <>
                 {/* Micro = dictée vocale, branché le 2026-07-20 (voir
-                    demarrerDictee/arreterDictee ci-dessus). Waveform = mode
-                    vocal complet (conversation continue) -- PAS branché,
-                    portée bien plus large qu'une simple dictée, laissé de
-                    côté pour l'instant. */}
+                    useDicteeBarre). Waveform = mode vocal complet
+                    (conversation continue) : PAS branché, portée bien plus
+                    large qu'une simple dictée, laissé de côté pour
+                    l'instant. */}
                 <button
-                  onClick={demarrerDictee}
+                  onClick={() => void dictee.demarrer()}
                   disabled={transcriptionEnCours}
                   aria-label="Dictée vocale"
                   className="text-dj-texte-muet transition-colors hover:text-dj-texte disabled:opacity-60"
@@ -1990,10 +1858,8 @@ export function BarreDeSaisie({
         </div>
       </div>
 
-      {/* Composeur mobile (2026-07-28, refonte demandée par Bourama) --
-          une seule ligne : "+" (regroupe Joindre un fichier / Outils /
-          Applications) / champ de texte / 2 boutons (Dictée + 1 slot
-          variable "dernier outil utilisé"). Ref de textarea séparée
+      {/* Composeur mobile : "+" à gauche, champ de texte, puis le mode de réponse et
+          Applications à droite, avant la dictée ou l'envoi. Ref de textarea séparée
           (zoneTexteMobileRef) mais MÊME état `texte` que la version
           desktop -- les deux restent synchronisés même si un seul est
           visible à la fois (l'autre est juste caché en CSS, pas
@@ -2037,7 +1903,8 @@ export function BarreDeSaisie({
         </button>
         <textarea
           ref={zoneTexteMobileRef}
-          value={texte}
+          value={texteAffiche}
+          readOnly={dicteeActive}
           onChange={(e) => {
             setTexte(e.target.value);
             ajusterHauteurTexte();
@@ -2059,9 +1926,12 @@ export function BarreDeSaisie({
             const el = e.currentTarget;
             setTimeout(() => el.scrollIntoView({ block: "end", behavior: "smooth" }), 300);
           }}
-          placeholder={transcriptionEnCours ? "Transcription en cours..." : "Pose ta question..."}
+          placeholder={transcriptionEnCours ? textesDicteeActifs.transcription : "Pose ta question..."}
           rows={1}
-          className="max-h-32 min-h-8 w-full resize-none overflow-y-auto bg-transparent px-1 py-1 text-base leading-normal text-dj-texte outline-none placeholder:text-dj-texte-muet"
+          className={
+            "max-h-32 min-h-8 w-full resize-none overflow-y-auto bg-transparent px-1 py-1 text-base leading-normal outline-none placeholder:text-dj-texte-muet " +
+            (apercuDictee ? "text-dj-texte-muet" : "text-dj-texte")
+          }
         />
 
 
@@ -2075,50 +1945,53 @@ export function BarreDeSaisie({
             sous le minimum recommandé Material/Apple/WCAG pour une
             cible tactile principale (44-48px) -- relevés à h-11 w-11
             (44px), sans changer leur position ni leur icône. */}
-        <div className="flex items-center justify-between gap-1">
-          <MenuPlus variante="mobile" entrees={entreesMenuPlus()} />
+        <BandeauErreurDictee message={dictee.erreur} onFermer={dictee.fermerErreur} />
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center justify-between gap-1">
+          {/* Dictée active : la zone d'enregistrement prend la place de toute la ligne d'actions.
+              Les éléments restent montés (simplement masqués) pour garder leurs états. */}
+          <ZoneDictee
+            etat={dictee.etat}
+            analyseur={dictee.analyseur}
+            variante="mobile"
+            onValider={dictee.valider}
+            onAnnuler={dictee.annuler}
+          />
+          <div className={dicteeActive ? "hidden" : "contents"}>
+            <MenuPlus variante="mobile" entrees={entreesMenuPlus()} />
+          </div>
+
+        <div className={"flex items-center gap-1" + (dicteeActive ? " hidden" : "")}>
         <BoutonReglages
+          seulementModes
           variante="mobile"
-          afficherChoixModele={false}
           modelesDisponibles={modelesDisponibles}
           modeleSelectionne={modeleSelectionne}
-          onModeleChange={onModeleChange}
           longueur={longueur}
-          onLongueurChange={setLongueur}
+          onLongueurChange={() => {}}
           effort={effort}
           onEffortChange={setEffort}
           eleveChoisitMode={modeActif.eleveChoisitMode}
           pedagogie={pedagogie}
           modeActif={modeActif}
         />
-        {utilitairesBouton.length > 0 && (
+        <BoutonModeReponse variante="mobile" mode={longueur} onModeChange={choisirModeReponse} />
+        {AFFICHER_BOUTON_APPLICATIONS && applisPourAgent.length > 0 && (
           <button
-            ref={boutonUtilitairesMobileRef}
+            ref={boutonAppliMobileRef}
             type="button"
-            onClick={() => setMenuUtilitairesOuvert((v) => !v)}
-            aria-label="Choisir un ou plusieurs utilitaires"
-            title="Utilitaires"
-            className={
-              "flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-cgpt-bouton transition-colors " +
-              (menuUtilitairesOuvert || utilitairesBouton.some((o) => estOutilActif(o.nom))
-                ? "bg-dj-accent-1/10 text-dj-accent-1-texte"
-                : "text-dj-texte-muet hover:bg-dj-surface hover:text-dj-texte")
-            }
+            onClick={() => {
+              if (appliButtonVisible) setMenuAppliOuvert((v) => !v);
+              else executerActionAppli(applisPourAgent[0].nom);
+            }}
+            aria-label="Applications"
+            title="Applications"
+            className={"flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-cgpt-bouton transition-colors " + (menuAppliOuvert ? "bg-dj-accent-1/10 text-dj-accent-1-texte" : "text-dj-texte-muet hover:bg-dj-surface hover:text-dj-texte")}
           >
-            <SlidersHorizontal size={18} strokeWidth={TRAIT_ICONE_SECTION} />
+            <LayoutGrid size={18} strokeWidth={TRAIT_ICONE_SECTION} />
           </button>
         )}
-        {dictant ? (
-          <button
-            onClick={arreterDictee}
-            aria-label="Arrêter la dictée"
-            className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-cgpt-bouton bg-dj-accent-2 text-white"
-          >
-            <Square size={14} />
-          </button>
-        ) : genererEnCours ? (
+        {genererEnCours ? (
           <button
             onClick={onArreter}
             aria-label="Arrêter la génération"
@@ -2138,7 +2011,7 @@ export function BarreDeSaisie({
         ) : (
           <>
             <button
-              onClick={demarrerDictee}
+              onClick={() => void dictee.demarrer()}
               disabled={transcriptionEnCours}
               aria-label="Dictée vocale"
               className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-cgpt-bouton text-dj-texte-muet transition-colors hover:bg-dj-surface hover:text-dj-texte disabled:opacity-60"
@@ -2172,70 +2045,9 @@ export function BarreDeSaisie({
         </div>
       )}
 
-      {/* Panneau Utilitaires mobile (2026-08-01) -- sans onglets (liste
-          plate). Panneau Outils mobile équivalent retiré le 2026-08-20
-          (mort, kill-switch AFFICHER_BOUTON_OUTILS du 13/08 jamais
-          réactivé).
-          bottom-[calc(6rem+var(--safe-bottom))]
-          (26/08/2026, correctif "boutons qui se cachent derrière" en app
-          native) : ces 4 panneaux (celui-ci + les 3 qui suivent) étaient
-          ancrés à 6rem du bas de la WebView, juste au-dessus de la
-          barre de saisie en web, mais sous la barre d'onglets native
-          (calque par-dessus la WebView, voir BarreOngletsNative.tsx) en
-          app installée, qui les recouvrait partiellement.
-          Correctif (05/09/2026, Bourama : "l'appli deborde en haut et en
-          bas") : ces panneaux ne vivent que dans le chat, toujours plein
-          écran sur natif (BarreOngletsNative.tsx masque alors la barre
-          d'onglets) -- l'ancienne variable --cap-native-navigation-bottom
-          y valait donc toujours 0px (voir explication complète dans
-          app/globals.css), le besoin réel ici est juste la barre système/
-          de gestes du bas, couverte par --safe-bottom. Vaut 0px sur le
-          web (hors encoche/île), donc purement additif ailleurs. */}
-      {menuUtilitairesOuvert && (
-        <div
-          ref={menuUtilitairesMobileRef}
-          data-sans-glissement=""
-          className="fixed bottom-[calc(6rem+var(--safe-bottom))] right-4 z-40 flex max-h-[45vh] w-64 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-dj-bordure bg-dj-surface shadow-xl md:hidden"
-        >
-          <div className="flex items-center justify-between border-b border-dj-bordure px-3 py-1.5">
-            <span className="text-xs font-medium text-dj-texte-muet">Utilitaires</span>
-            <button
-              onClick={() => setMenuUtilitairesOuvert(false)}
-              aria-label="Fermer"
-              className="flex-shrink-0 text-dj-texte-muet hover:text-dj-texte"
-            >
-              <X size={16} />
-            </button>
-          </div>
-          <div className="overflow-y-auto p-1">
-            {[...utilitairesBouton]
-              .sort((a, b) => a.label.localeCompare(b.label, "fr"))
-              .map(({ nom, label, Icone }) => {
-                const actif = estOutilActif(nom);
-                return (
-                  <button
-                    key={nom}
-                    onClick={() => executerActionOutil(nom)}
-                    disabled={nom === "ui_localisation" && localisationEnCours}
-                    className={
-                      "flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors " +
-                      (actif ? "bg-dj-accent-1/10 text-dj-accent-1-texte" : "text-dj-texte hover:bg-dj-surface-haute")
-                    }
-                  >
-                    <Icone size={15} />
-                    <span className="flex-1">{label}</span>
-                    {etiquetteConnexionMcp(nom) && <span className="text-xs text-dj-texte-muet">{etiquetteConnexionMcp(nom)}</span>}
-                    {actif && <Check size={14} />}
-                  </button>
-                );
-              })}
-          </div>
-        </div>
-      )}
-
       {/* Panneau Applications mobile (2026-07-28) -- même principe,
           même état `menuAppliOuvert` que l'icône desktop. */}
-      {menuAppliOuvert && (
+      {menuAppliOuvert && appliButtonVisible && (
         <div
           ref={menuAppliMobileRef}
           data-sans-glissement=""
@@ -2427,8 +2239,8 @@ export function BarreDeSaisie({
           onFermer={() => fermerEditeurMathsAnime(() => setEditeurMathsRicheOuvert(false))}
           onInserer={(texteSerialise) => {
             // Seul point de contact avec le composer existant : on
-            // rejoint `texte` exactement comme la dictée classique
-            // (demarrerDictee) ou le collage -- rien d'autre du textarea
+            // rejoint `texte` exactement comme la dictée vocale
+            // (useDicteeBarre) ou le collage : rien d'autre du textarea
             // n'est modifié.
             setTexte((prec) => (prec.trim() ? `${prec} ${texteSerialise}` : texteSerialise));
             fermerEditeurMathsAnime(() => setEditeurMathsRicheOuvert(false));

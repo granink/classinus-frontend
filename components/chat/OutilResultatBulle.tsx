@@ -1,17 +1,22 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ChevronDown, ChevronRight, Layers } from "lucide-react";
+import type { ComponentProps } from "react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { iconePrincipalePour, sousIconePour, useOutilsRegistre } from "@/lib/outils";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { titreReflexion } from "@/lib/titreReflexion";
+import { resumeOutils } from "@/lib/resumeOutils";
 import { GalerieImagesBulle } from "./GalerieImagesBulle";
 import { CartesVideosBulle } from "./CartesVideosBulle";
 import { LigneOutil, DonneesLigneOutil } from "./LigneOutil";
 import { LigneCommentaire } from "./LigneCommentaire";
+import { LigneSourcesTour } from "./LigneSourcesTour";
+import type { SourcesBulle } from "./SourcesBulle";
 import { LigneReflexion } from "./LigneReflexion";
 import { RoueOutils, type ElementRoue } from "./RoueOutils";
 import { TexteFondu } from "./TexteFondu";
+import { CompteurTemps, useChronoSerie } from "./CompteurTemps";
 import { imagesNonPlacees, videosNonPlacees } from "./mediasNonPlaces";
 import { WidgetsMcpUi } from "./WidgetMcpUi";
 import type { RessourceUi } from "@/lib/mcpUi";
@@ -35,7 +40,9 @@ import type { RessourceUi } from "@/lib/mcpUi";
 // l'événement "statut" du backend, pour fusionner les appels identiques à la
 // suite et poser la petite icône d'action dès la phase "en cours".
 // `domaines` (21/10/2026) : sites visés par l'appel, pour afficher leur logo dès la phase "en cours".
-export type OutilEnCours = { id: string; nomOutil?: string; nomLisible?: string; action?: string; domaines?: string[]; langage?: string; texte: string; etat?: "en_cours" | "termine" };
+// `requete` et `ecriture` : texte de la requête déjà écrit par le modèle et vrai tant qu'il l'écrit encore
+// (événements "outil_ecriture", voir ChatIA.tsx) : la ligne montre alors un crayon qui écrit.
+export type OutilEnCours = { id: string; nomOutil?: string; nomLisible?: string; action?: string; domaines?: string[]; langage?: string; texte: string; etat?: "en_cours" | "termine"; requete?: string; ecriture?: boolean };
 
 // Affiche, pour CHAQUE outil utilisé, ce qu'il a concrètement exécuté /
 // retourné -- dans sa propre section, avec l'icône de cet outil précis,
@@ -89,6 +96,11 @@ type ResultatOutil = {
   // texteTermine est le texte "effectuée" reçu juste avant le résultat.
   idAppel?: string;
   texteTermine?: string;
+  // Requête de l'appel (champs sensibles déjà masqués), résultat complet et taille réelle du résultat,
+  // pour le bloc Requête / Résultat de la ligne (voir BlocRequeteResultat.tsx).
+  requete?: string;
+  resultatComplet?: string;
+  resultatTaille?: number;
   sources?: { numero: number; titre: string; url: string; extrait?: string; url_extrait?: string; reperage?: string; position_type?: "page" | "timestamp"; position_valeur?: number; type_mime?: string | null }[];
   images?: { titre: string; url: string; miniature: string; credit?: string | null }[];
   videos?: { titre: string; url: string; miniature?: string | null; chaine?: string | null; duree?: string | null; id_video?: string | null }[];
@@ -144,6 +156,12 @@ function donneesDeLigne(ligne: Ligne): DonneesLigneOutil {
       etat: "resultat",
       nomLisible: membres[0].donnees.nomLisible,
       resultat: termines.map((m, i) => `(${i + 1}/${total})\n${m.donnees.resultat ?? ""}`).join("\n\n"),
+      resultatComplet: termines.some((m) => m.donnees.resultatComplet)
+        ? termines.map((m, i) => `(${i + 1}/${total})\n${m.donnees.resultatComplet ?? m.donnees.resultat ?? ""}`).join("\n\n")
+        : undefined,
+      requete: termines.some((m) => m.donnees.requete)
+        ? termines.map((m, i) => `(${i + 1}/${total})\n${m.donnees.requete ?? ""}`).join("\n\n")
+        : undefined,
       sources: sources.length ? sources : undefined,
       images: images.length ? images : undefined,
       videos: videos.length ? videos : undefined,
@@ -161,8 +179,11 @@ export function OutilResultatBulle({
   enCours,
   groupe = false,
   travailFini = true,
+  dureeEnregistree,
   texteMessage = "",
   reponseTerminee = true,
+  sourcesTour,
+  afficherSourcesTour = false,
 }: {
   resultats?: ResultatOutil[];
   // Notes de l'IA entre deux outils (25/11/2026, demande Bourama) : des lignes à point, jamais des
@@ -178,6 +199,11 @@ export function OutilResultatBulle({
   // réponse terminée.
   texteMessage?: string;
   reponseTerminee?: boolean;
+  // Toutes les sources du message (28/11/2026, demande Bourama) : la ligne « Sources » posée tout
+  // en bas des outils les déplie ; `afficherSourcesTour` n'est vrai que pour le dernier bloc d'outils
+  // du message, pour qu'il n'y ait qu'une seule ligne.
+  sourcesTour?: ComponentProps<typeof SourcesBulle>["sources"];
+  afficherSourcesTour?: boolean;
   // Outils encore en train de s'exécuter, à afficher DANS la même colonne
   // icône/ligne que les outils déjà terminés (15/09/2026, demande
   // Bourama) -- peu importe le mélange (que des en cours, que des
@@ -187,7 +213,7 @@ export function OutilResultatBulle({
   // Ajouté (12/09/2026, demande Bourama) : quand plusieurs outils s'enchaînent
   // sans texte de réponse entre eux dans la timeline en direct (voir le
   // regroupement dans BulleMessage.tsx), ils se replient en une seule
-  // ligne "X outils utilisés" au lieu d'une ligne par outil. Sans effet
+  // ligne de résumé au participe passé (voir lib/resumeOutils.ts) au lieu d'une ligne par outil. Sans effet
   // si un seul outil au total (affichage simple inchangé). Depuis le
   // 15/09/2026, s'applique aussi à un fil rechargé depuis l'historique
   // QUAND message.segments est présent (voir BulleMessage.tsx) -- seul un
@@ -195,9 +221,12 @@ export function OutilResultatBulle({
   // encore sur l'ancien affichage groupé, qui ne passe jamais cette prop.
   groupe?: boolean;
   // Faux tant que la réponse de ce message n'est pas finie (outils, réflexion, texte ou
-  // confirmation en attente). Le résumé « X outils utilisés » n'apparaît qu'ensuite
-  // (26/11/2026, demande Bourama) : avant, la dernière ligne reste affichée jusqu'à la suivante.
+  // confirmation en attente). Le résumé n'apparaît qu'ensuite (26/11/2026, demande Bourama).
+  // Un groupe suivi de texte est déjà terminé (voir BulleMessage.tsx, 05/12/2026).
   travailFini?: boolean;
+  // Durée en secondes de cette suite d'outils, enregistrée avec le message (06/12/2026) : affichée
+  // par le compteur quand le fil est rouvert depuis l'historique, où il n'y a rien à compter.
+  dureeEnregistree?: number;
 }) {
   const { outils, verbes, prefixes } = useOutilsRegistre();
   const locale = useLocale();
@@ -237,6 +266,9 @@ export function OutilResultatBulle({
         etat: "resultat" as const,
         nomLisible: r.nomLisible,
         resultat: r.resultat,
+        requete: r.requete,
+        resultatComplet: r.resultatComplet,
+        resultatTaille: r.resultatTaille,
         sources: r.sources,
         images: r.images,
         videos: r.videos,
@@ -255,19 +287,30 @@ export function OutilResultatBulle({
         langage: e.langage,
         donnees:
           e.etat === "termine"
-            ? { etat: "termine" as const, texteTermine: e.texte }
-            : { etat: "en_cours" as const, texteEnCours: e.texte },
+            ? { etat: "termine" as const, texteTermine: e.texte, requete: e.requete }
+            : { etat: "en_cours" as const, texteEnCours: e.texte, requete: e.requete, ecriture: e.ecriture },
       })),
   ];
 
   const nbEnCours = rangees.filter((r) => r.donnees.etat !== "resultat").length;
 
+  // Le travail est-il encore en cours ? Un outil tourne, ou la réponse n'est pas finie (l'IA
+  // réfléchit ou écrit entre deux outils) : la roue reste là, et le compteur de temps tourne.
+  const enDirect = nbEnCours > 0 || !travailFini;
+  // Chrono de la suite d'outils (06/12/2026) : appelé avant tout retour anticipé, pour garder le même
+  // ordre de hooks à chaque rendu.
+  const chrono = useChronoSerie(enDirect);
+
   // Ligne groupée (25/11/2026, la roue) : toujours repliée par défaut. Pendant que l'IA travaille,
   // la ligne est une roue qui montre une ligne à la fois ; une fois le travail fini, elle devient
-  // « X outils utilisés », comme avant. Seul un clic la déplie (liste complète dans l'ordre).
+  // le résumé au participe passé (« Lu 2 documents, cherché sur le web »). Seul un clic la déplie (liste complète dans l'ordre).
   const [groupeOuvert, setGroupeOuvert] = useState(false);
   // Ligne seule montrée avant l'arrivée de la deuxième : la roue part d'elle pour tourner vers la suivante.
   const ligneSeuleRef = useRef<string | null>(null);
+  // Vrai si le bloc est apparu déjà groupé : lui seul fait son fondu d'entrée. Un bloc qui devient
+  // groupé après avoir été une ligne seule (la deuxième ligne arrive) ne refait pas de fondu depuis
+  // zéro, ce qui le faisait clignoter.
+  const nacquitGroupeRef = useRef<boolean | null>(null);
 
   if (rangees.length === 0 && !(commentaires && commentaires.length > 0)) return null;
 
@@ -311,21 +354,37 @@ export function OutilResultatBulle({
   poserCommentaires(Number.POSITIVE_INFINITY);
 
   // `estGroupe` reste décidé sur le nombre d'APPELS et de notes (deux appels identiques = une seule
-  // ligne, mais sous l'en-tête « 1 outil utilisé »). Sans aucun outil (que des notes), pas de
+  // ligne, mais sous l'en-tête de résumé). Sans aucun outil (que des notes), pas de
   // groupe : les notes s'affichent simplement l'une sous l'autre.
   const nbElementsBruts = rangees.length + (commentaires?.length ?? 0);
   const estGroupe = groupe && rangees.length >= 1 && nbElementsBruts >= 2;
-  const nbLignesOutils = elements.filter((e) => e.genre === "ligne").length;
-
-  // Le travail est-il encore en cours ? Un outil tourne, ou la réponse n'est pas finie (l'IA
-  // réfléchit ou écrit entre deux outils) : la roue reste là.
-  const enDirect = nbEnCours > 0 || !travailFini;
+  // Phrase du résumé replié : ce que l'IA a fait, au participe passé (voir lib/resumeOutils.ts).
+  const appelsResume = elements.flatMap((e) => {
+    if (e.genre !== "ligne") return [];
+    const { appli } = iconePrincipalePour(outils, e.ligne.nomOutil, e.ligne.action, prefixes);
+    return e.ligne.membres.map(() => ({ nomOutil: e.ligne.nomOutil, action: e.ligne.action, appli }));
+  });
+  const phraseResume = resumeOutils(appelsResume, locale);
+  if (nacquitGroupeRef.current === null) nacquitGroupeRef.current = estGroupe;
 
   // Même icône d'outil dès qu'on la connaît (nomOutil transmis dès
   // l'événement "statut" par ChatIA.tsx). Repli Wrench pour tout outil
   // absent du registre (voir iconePourOutil).
+  const sourcesTourUniques = (() => {
+    const vues = new Set<string>();
+    return (sourcesTour ?? []).filter((source) => {
+      const cle = `${source.numero}|${source.url}`;
+      if (vues.has(cle)) return false;
+      vues.add(cle);
+      return true;
+    });
+  })();
+  const ligneSourcesTour =
+    afficherSourcesTour && sourcesTourUniques.length > 0 ? <LigneSourcesTour key="sources-tour" sources={sourcesTourUniques} /> : null;
+
   const elementsResultats = elements.map((element, position) => {
-    const estDerniere = position === elements.length - 1;
+    // La ligne « Sources » du bas prolonge la ligne connectrice : le dernier élément n'est plus le dernier.
+    const estDerniere = position === elements.length - 1 && !ligneSourcesTour;
     if (element.genre === "commentaire") {
       return <LigneCommentaire key={element.cle} texte={element.texte} estDerniere={estDerniere} />;
     }
@@ -357,11 +416,27 @@ export function OutilResultatBulle({
     );
   });
 
+  // Widgets MCP-UI : rendus HORS de la timeline des outils (ni plafond à 85 %, ni colonne de
+  // l'icône), pour prendre toute la largeur du message, que les outils soient groupés ou non.
+  const widgetsMcp = (resultats ?? []).map((r, index) =>
+    r.ressourcesUi && r.ressourcesUi.length ? (
+      <WidgetsMcpUi key={`widgets-${index}`} ressources={r.ressourcesUi} texteRepli={r.resultat} />
+    ) : null,
+  );
+
   if (!estGroupe) {
     const premier = elements[0];
     ligneSeuleRef.current =
       enDirect && premier?.genre === "ligne" ? premier.ligne.cle : enDirect && premier?.genre === "reflexion" ? premier.cle : null;
-    return <div className="my-1.5 flex max-w-[85%] flex-col">{elementsResultats}</div>;
+    return (
+      <>
+        <div className="my-1.5 flex max-w-[85%] flex-col">
+          {elementsResultats}
+          {ligneSourcesTour}
+        </div>
+        {widgetsMcp}
+      </>
+    );
   }
 
   // Ce que montre la roue : une ligne par élément, avec le texte que montrerait la liste dépliée
@@ -390,6 +465,7 @@ export function OutilResultatBulle({
       enCours: enCoursLigne,
       Icone,
       domaine: ligne.domaines && ligne.domaines.length === 1 ? ligne.domaines[0] : null,
+      ecriture: ligne.membres.some((m) => m.donnees.ecriture),
     };
   });
 
@@ -404,27 +480,36 @@ export function OutilResultatBulle({
     toutesImages.length ? <GalerieImagesBulle key="galerie-images" images={toutesImages} /> : null,
     ...(resultats ?? []).flatMap((r, index) => [
       r.videos && r.videos.length ? <CartesVideosBulle key={`videos-${index}`} videos={r.videos} /> : null,
-      r.ressourcesUi && r.ressourcesUi.length ? <WidgetsMcpUi key={`widgets-${index}`} ressources={r.ressourcesUi} texteRepli={r.resultat} /> : null,
     ]),
   ].filter(Boolean);
 
+  // Compteur de temps puis flèche de dépliage de la ligne groupée (06/12/2026, demande Bourama) : la
+  // roue les rend elle-même, dans cet ordre, pour faire glisser le texte qui se fond dans le compteur.
+  const flecheGroupe = (
+    <span className="flex shrink-0 items-center gap-1.5">
+      <CompteurTemps chrono={chrono} secondesEnregistrees={dureeEnregistree} />
+      {groupeOuvert ? <ChevronDown size={13} className="shrink-0" /> : <ChevronRight size={13} className="shrink-0" />}
+    </span>
+  );
+
   return (
-    <div className="my-1.5 flex max-w-[85%] flex-col gap-1 animate-dj-fade-in">
+    <>
+    <div className={`my-1.5 flex max-w-[85%] flex-col gap-1 ${nacquitGroupeRef.current ? "animate-dj-fade-in" : ""}`}>
       <button
         onClick={() => setGroupeOuvert((precedent) => !precedent)}
         className="flex w-full min-w-0 items-center gap-1.5 text-[13px] text-dj-texte-muet transition-colors hover:text-dj-texte"
       >
         {enDirect ? (
-          <RoueOutils elements={elementsRoue} depart={ligneSeuleRef.current} />
+          <RoueOutils elements={elementsRoue} depart={ligneSeuleRef.current} fleche={flecheGroupe} />
         ) : (
-          <span key="resume" className="flex min-w-0 animate-dj-fade-in-rapide items-center gap-1.5">
-            <Layers size={13} className="shrink-0 text-dj-texte" />
-            {/* Un seul nœud de texte (26/11/2026) : en morceaux, la traduction anglaise de
-                l'interface donnait « 2Toolsuseds ». */}
-            <TexteFondu texte={nbLignesOutils > 1 ? `${nbLignesOutils} outils utilisés` : `${nbLignesOutils} outil utilisé`} />
-          </span>
+          <>
+            <span key="resume" className="flex min-w-0 animate-dj-fade-in-rapide items-center">
+              {/* Un seul nœud de texte : en morceaux, la traduction de l'interface le cassait. */}
+              <TexteFondu texte={phraseResume} />
+            </span>
+            {flecheGroupe}
+          </>
         )}
-        {groupeOuvert ? <ChevronDown size={13} className="shrink-0" /> : <ChevronRight size={13} className="shrink-0" />}
       </button>
       {/* La ligne connectrice entre les lignes individuelles reste bien
           présente une fois le groupe déplié (demande Bourama, 15/09) --
@@ -437,11 +522,16 @@ export function OutilResultatBulle({
           groupeOuvert ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
         }`}
       >
-        <div className="overflow-hidden flex flex-col">{elementsResultats}</div>
+        <div className="overflow-hidden flex flex-col">
+          {elementsResultats}
+          {ligneSourcesTour}
+        </div>
       </div>
       {galeriesExternes.length > 0 && (
         <div className="flex flex-col gap-1.5">{galeriesExternes}</div>
       )}
     </div>
+    {widgetsMcp}
+    </>
   );
 }

@@ -9,6 +9,7 @@ import {
   obtenirMonStatut,
   type RattachementCode,
 } from "@/lib/api";
+import { useMasquage } from "@/lib/useMasquage";
 
 /**
  * Code enseignant actif sur une conversation (Partie 6, plan confiance
@@ -46,6 +47,7 @@ export function useModeActif(
   conversationId: string | undefined,
   onAccesBloqueChange?: (bloque: boolean) => void
 ) {
+  const codesMasques = useMasquage().codes;
   const [rattachements, setRattachements] = useState<RattachementCode[]>([]);
   const [modeActifId, setModeActifId] = useState<string | null>(null);
   // true si un choix explicite existe déjà pour cette conversation (y compris
@@ -58,7 +60,11 @@ export function useModeActif(
   const [enCours, setEnCours] = useState(false);
 
   useEffect(() => {
-    if (!conversationId) {
+    // 28/11/2026, demande Bourama : les codes sont masqués (voir
+    // lib/sectionsMasquees.ts). Rien n'est chargé : aucun code actif, et
+    // aucun blocage pour un mineur, qui ne pourrait plus en saisir.
+    // 02/12/2026 : les codes reviennent pour la personne qui a activé son Mode pédagogique.
+    if (codesMasques || !conversationId) {
       setChargement(false);
       return;
     }
@@ -89,7 +95,10 @@ export function useModeActif(
           setChoisi(mode.choisi);
         }
 
-        onAccesBloqueChange?.(estMineur && rat.length === 0);
+        // 02/12/2026 : jamais de blocage du chat à cause des codes. Le Mode pédagogique est un réglage
+        // personnel, il ne doit pas pouvoir enfermer un compte hors du chat (le serveur applique la même
+        // règle, voir core/restriction_mineur.py).
+        onAccesBloqueChange?.(false);
       })
       .catch(() => {
         // Silencieux : l'absence de ce réglage ne doit jamais bloquer la
@@ -102,7 +111,7 @@ export function useModeActif(
       annule = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conversationId]);
+  }, [conversationId, codesMasques]);
 
   // Choix fait ailleurs (ex. Réglages du canal en direct) : même conversation, même mode.
   useEffect(() => {
@@ -141,7 +150,8 @@ export function useModeActif(
 
   const actif = rattachements.find((r) => r.rattachement_id === modeActifId) ?? null;
   const eleveChoisitMode = actif ? actif.eleve_choisit_mode !== false : true;
-  const accesBloque = !chargement && mineur && rattachements.length === 0;
+  // Jamais bloqué, voir plus haut (02/12/2026).
+  const accesBloque = false;
 
   return {
     rattachements,

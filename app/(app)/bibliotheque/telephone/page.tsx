@@ -1,7 +1,7 @@
 import { SectionPage } from "@/components/SectionPage";
 import { contenuSection, titreSection } from "@/lib/contenuSections";
 import { ROUTES_BIBLIOTHEQUE } from "@/lib/routesBibliotheque";
-import { groupeBibliotheque } from "@/lib/sectionsBibliotheque";
+import { groupePersonnaliser } from "@/lib/sectionsPersonnaliser";
 
 // 19/09/2026, demande Bourama : ancien onglet Dossiers du téléphone de la
 // Bibliothèque, devenu une vraie page. Le composant gère lui même le cas
@@ -11,7 +11,7 @@ import { groupeBibliotheque } from "@/lib/sectionsBibliotheque";
 export default function PageBibliothequeTelephone() {
   const cle = ROUTES_BIBLIOTHEQUE.telephone;
   return (
-    <SectionPage title={titreSection(cle)} groupe={groupeBibliotheque()}>
+    <SectionPage title={titreSection(cle)} groupe={groupePersonnaliser()}>
       {contenuSection(cle)}
     </SectionPage>
   );

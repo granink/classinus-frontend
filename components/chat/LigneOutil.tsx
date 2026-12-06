@@ -2,13 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ComponentProps } from "react";
-import { CheckCircle2, ChevronDown, ChevronRight, Link2, Loader2 } from "lucide-react";
-import { SourcesBulle } from "./SourcesBulle";
+import { CheckCircle2, ChevronDown, ChevronRight, Loader2 } from "lucide-react";
+import { BlocRequeteResultat } from "./BlocRequeteResultat";
+import { IconeCrayon } from "./IconeCrayon";
+import type { SourcesBulle } from "./SourcesBulle";
+import { BlocSources } from "./BlocSources";
 import { GalerieImagesBulle } from "./GalerieImagesBulle";
 import { CartesVideosBulle } from "./CartesVideosBulle";
-import { WidgetsMcpUi } from "./WidgetMcpUi";
 import { masquerLigneRessource, type RessourceUi } from "@/lib/mcpUi";
 import { LogoSite, LogosSites } from "./LogoSite";
+import { CerclesSources } from "./CerclesSources";
 import { TexteFondu } from "./TexteFondu";
 import { logoPourLangage } from "@/lib/logosLangages";
 import { couleurMarque } from "@/lib/couleursIcones";
@@ -19,7 +22,9 @@ import { couleurMarque } from "@/lib/couleursIcones";
 // la ligne "en cours" disparaissait et une ligne "terminé" apparaissait à
 // côté avec sa propre animation, d'où l'impression d'en prendre un pour en
 // amener un nouveau. Ici, UNE SEULE ligne par outil, du début à la fin,
-// jamais remplacée : seul son contenu change, en fondu.
+// jamais remplacée : seul son contenu change. Le texte ne refait pas de fondu depuis zéro à chaque
+// phase (04/12/2026, demande Bourama : l'outil de recherche d'outils clignotait, ses trois phases
+// se suivant en quelques millisecondes) ; les icônes, elles, se fondent l'une dans l'autre.
 //
 // Trois phases visibles, dans cet ordre :
 //   en_cours : le rond qui tourne (À LA PLACE de l'icône, plus par dessus
@@ -48,6 +53,13 @@ export type DonneesLigneOutil = {
   texteTermine?: string;
   nomLisible?: string;
   resultat?: string;
+  // Requête de l'appel (arguments envoyés à l'outil, champs sensibles déjà masqués par le serveur),
+  // résultat complet et sa taille réelle : montrés dans le bloc Requête / Résultat. Pendant que le
+  // modèle écrit encore sa requête (ecriture), `requete` est le texte déjà arrivé.
+  requete?: string;
+  resultatComplet?: string;
+  resultatTaille?: number;
+  ecriture?: boolean;
   sources?: ComponentProps<typeof SourcesBulle>["sources"];
   images?: ComponentProps<typeof GalerieImagesBulle>["images"];
   videos?: ComponentProps<typeof CartesVideosBulle>["videos"];
@@ -90,14 +102,20 @@ export function LigneOutil({
   estDerniere: boolean;
   estGroupe: boolean;
 }) {
-  const { etat, texteEnCours, texteTermine, nomLisible, resultat, sources, images, videos, ressourcesUi } = donnees;
+  const { etat, texteEnCours, texteTermine, nomLisible, resultat, requete, resultatComplet, resultatTaille, ecriture, sources, images, videos, ressourcesUi } = donnees;
 
   const [phase, setPhase] = useState<Phase>(() => phaseInitiale(etat));
   const phaseRef = useRef<Phase>(phase);
   const debutEffecteeRef = useRef<number | null>(phase === "effectuee" ? Date.now() : null);
   const [demarreEnFinal] = useState(() => phaseInitiale(etat) === "final");
   const [ouvert, setOuvert] = useState(false);
+  // Les cercles de sources déplient, sous la ligne, le bloc des sources de cet outil (BlocSources.tsx),
+  // vers le bas dans le fil, comme le résultat de l'outil.
   const [sourcesOuvert, setSourcesOuvert] = useState(false);
+  // Vrai quand le libellé de l'outil est coupé par le fondu : une fois la ligne dépliée, la ligne
+  // elle-même s'étale pour montrer tout son texte, sans le répéter en dessous (28/11/2026, puis
+  // 04/12/2026, demande Bourama : le début apparaissait deux fois).
+  const [nomCoupe, setNomCoupe] = useState(false);
 
   // Les textes reçus une fois restent disponibles : au moment où le
   // résultat arrive, l'entrée "en cours" n'existe plus côté parent, mais la
@@ -158,6 +176,11 @@ export function LigneOutil({
       visible ? "scale-100 opacity-100" : "pointer-events-none scale-75 opacity-0"
     }`;
 
+  // Crayon qui écrit, à la place de l'icône de l'outil tant que le modèle écrit sa requête.
+  const iconeCrayon = <IconeCrayon />;
+  const ecritureVisible = phase === "en_cours" && !!ecriture;
+  const requeteVisibleEnCours = phase !== "final" && !!requete;
+
   const pastille =
     nombre > 1 ? (
       <span className="shrink-0 rounded-full border border-dj-bordure px-1.5 text-[11px] leading-4 text-dj-texte-muet">
@@ -204,8 +227,11 @@ export function LigneOutil({
     <div className={`flex gap-2.5 ${demarreEnFinal ? "animate-dj-fade-in" : "animate-dj-fade-in-rapide"}`}>
       <div className="flex w-4 flex-col items-center">
         <div className="relative mt-0.5 h-4 w-4 shrink-0">
-          <span className={couche(phase === "en_cours")} aria-hidden={phase !== "en_cours"}>
+          <span className={couche(phase === "en_cours" && !ecritureVisible)} aria-hidden={phase !== "en_cours" || ecritureVisible}>
             {iconeOutil}
+          </span>
+          <span className={couche(ecritureVisible)} aria-hidden={!ecritureVisible}>
+            {iconeCrayon}
           </span>
           <span className={couche(phase === "effectuee")} aria-hidden={phase !== "effectuee"}>
             <CheckCircle2 size={16} className="text-dj-succes" />
@@ -228,39 +254,88 @@ export function LigneOutil({
 
       <div className={`min-w-0 flex-1 ${estDerniere ? "" : "pb-3"}`}>
         {phase !== "final" ? (
-          <span key={phase} className="flex min-w-0 animate-dj-fade-in-rapide items-center gap-x-2 text-[13px] text-dj-texte-muet">
+          <div className="animate-dj-fade-in-rapide">
             {/* Une seule ligne qui finit en fondu au lieu de passer à la ligne (27/11/2026, demande Bourama). */}
-            <TexteFondu
-              texte={texteAffiche ?? ""}
-              className={
-                phase === "en_cours"
-                  ? "animate-dj-shimmer bg-dj-shimmer-texte bg-[length:200%_100%] bg-clip-text text-transparent"
-                  : ""
-              }
-            />
-            {pastille}
-          </span>
+            {(() => {
+              const texteLigne = (
+                <>
+                  <TexteFondu
+                    texte={texteAffiche ?? ""}
+                    className={
+                      phase === "en_cours"
+                        ? "animate-dj-shimmer bg-dj-shimmer-texte bg-[length:200%_100%] bg-clip-text text-transparent"
+                        : ""
+                    }
+                  />
+                  {pastille}
+                </>
+              );
+              // Dès que la requête est connue, un clic sur la ligne montre le texte qui arrive.
+              return requeteVisibleEnCours ? (
+                <button
+                  type="button"
+                  onClick={() => setOuvert((precedent) => !precedent)}
+                  aria-expanded={ouvert}
+                  className="flex min-w-0 max-w-full items-center gap-x-2 text-left text-[13px] text-dj-texte-muet transition-colors hover:text-dj-texte"
+                >
+                  {texteLigne}
+                  {ouvert ? <ChevronDown size={13} className="shrink-0" /> : <ChevronRight size={13} className="shrink-0" />}
+                </button>
+              ) : (
+                <span className="flex min-w-0 items-center gap-x-2 text-[13px] text-dj-texte-muet">{texteLigne}</span>
+              );
+            })()}
+            {requeteVisibleEnCours && (
+              <div className={`grid transition-[grid-template-rows] duration-300 ease-out ${ouvert ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+                <div className="overflow-hidden">
+                  <BlocRequeteResultat requete={requete} enDirect={!!ecriture} />
+                </div>
+              </div>
+            )}
+          </div>
         ) : (
           <div className={demarreEnFinal ? "" : "animate-dj-fade-in-rapide"}>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            {/* Une seule ligne (28/11/2026, demande Bourama) : le texte de l'outil se fond là où
+                commencent les cercles des sources de cet outil, puis la flèche. Les cercles sont le
+                bouton qui déplie les sources de cet outil ; la liste de toutes les sources du tour
+                est une ligne à part, tout en bas des outils (LigneSourcesTour.tsx). */}
+            <div className="flex min-w-0 items-center gap-x-2">
               <button
                 onClick={() => setOuvert((precedent) => !precedent)}
-                className="flex min-w-0 max-w-full items-center gap-1.5 text-left text-[13px] text-dj-texte-muet transition-colors hover:text-dj-texte"
+                className={`flex min-w-0 shrink gap-1.5 text-left text-[13px] text-dj-texte-muet transition-colors hover:text-dj-texte ${
+                  ouvert && nomCoupe ? "items-start" : "items-center"
+                }`}
               >
-                <TexteFondu texte={nomLisible ?? ""} />
+                <TexteFondu texte={nomLisible ?? ""} deplie={ouvert} onDebordement={setNomCoupe} />
                 {plusieursLogos && <LogosSites domaines={domaines!} />}
                 {pastille}
-                {ouvert ? <ChevronDown size={13} className="shrink-0" /> : <ChevronRight size={13} className="shrink-0" />}
+                {!aDesSources &&
+                  (ouvert ? (
+                    <ChevronDown size={13} className={`shrink-0 ${ouvert && nomCoupe ? "mt-[3px]" : ""}`} />
+                  ) : (
+                    <ChevronRight size={13} className={`shrink-0 ${ouvert && nomCoupe ? "mt-[3px]" : ""}`} />
+                  ))}
               </button>
               {aDesSources && (
-                <button
-                  onClick={() => setSourcesOuvert((precedent) => !precedent)}
-                  className="flex items-center gap-1.5 text-[13px] text-dj-texte-muet transition-colors hover:text-dj-texte"
-                >
-                  <Link2 size={13} />
-                  <span>Sources ({sources!.length})</span>
-                  {sourcesOuvert ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setSourcesOuvert((precedent) => !precedent)}
+                    aria-expanded={sourcesOuvert}
+                    aria-label="Sources"
+                    className={`shrink-0 rounded-full transition-opacity hover:opacity-80 ${sourcesOuvert ? "opacity-100" : ""}`}
+                  >
+                    <CerclesSources sources={sources!} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setOuvert((precedent) => !precedent)}
+                    aria-expanded={ouvert}
+                    className="shrink-0 text-dj-texte-muet transition-colors hover:text-dj-texte"
+                  >
+                    {ouvert ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+                  </button>
+                </>
               )}
             </div>
             {/* Galerie d'images (01/09) : TOUJOURS visible, contrairement au
@@ -270,29 +345,21 @@ export function LigneOutil({
                 hors du repli automatique du groupe. */}
             {!estGroupe && <GalerieImagesBulle images={images} />}
             {!estGroupe && <CartesVideosBulle videos={videos} />}
-            {!estGroupe && <WidgetsMcpUi ressources={ressourcesUi} texteRepli={resultat} />}
             <div
               className={`grid transition-[grid-template-rows] duration-300 ease-out ${
                 ouvert ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
               }`}
             >
               <div className="overflow-hidden">
-                <pre className="mt-1.5 max-h-64 overflow-auto rounded-xl border border-dj-bordure bg-dj-surface p-2.5 text-[12px] leading-relaxed text-dj-texte-muet">
-                  {masquerLigneRessource(resultat ?? "", ressourcesUi)}
-                </pre>
+                <BlocRequeteResultat
+                  requete={requete}
+                  resultat={masquerLigneRessource(resultat ?? "", ressourcesUi)}
+                  resultatComplet={resultatComplet ? masquerLigneRessource(resultatComplet, ressourcesUi) : undefined}
+                  resultatTaille={resultatTaille}
+                />
               </div>
             </div>
-            {aDesSources && (
-              <div
-                className={`grid transition-[grid-template-rows] duration-300 ease-out ${
-                  sourcesOuvert ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-                }`}
-              >
-                <div className="overflow-hidden">
-                  <SourcesBulle sources={sources} />
-                </div>
-              </div>
-            )}
+            {aDesSources && <BlocSources sources={sources!} ouvert={sourcesOuvert} />}
           </div>
         )}
       </div>

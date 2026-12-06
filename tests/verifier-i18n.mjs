@@ -18,18 +18,31 @@ function charger(chemin, dependances = {}) {
   return module;
 }
 
-// interface.ts fusionne les tables du repositionnement et des produits publics : le test charge les trois fichiers.
+// interface.ts fusionne la table du repositionnement : le test charge les deux fichiers.
 const positionnement = charger("lib/i18n/positionnementDecouvrir.ts");
+const guides = charger("lib/i18n/textesGuidesDecouvrir.ts");
 const produits = charger("lib/i18n/textesProduits.ts");
+const profils = charger("lib/i18n/textesProfils.ts");
+const blog = charger("lib/i18n/textesBlog.ts");
+const editeurBlog = charger("lib/i18n/textesEditeurBlog.ts");
+const affichagesRiches = charger("lib/i18n/textesAffichagesRiches.ts");
 const module = charger("lib/i18n/interface.ts", {
   "@/lib/i18n/positionnementDecouvrir": positionnement.exports,
+  "@/lib/i18n/textesGuidesDecouvrir": guides.exports,
   "@/lib/i18n/textesProduits": produits.exports,
+  "@/lib/i18n/textesProfils": profils.exports,
+  "@/lib/i18n/textesBlog": blog.exports,
+  "@/lib/i18n/textesEditeurBlog": editeurBlog.exports,
+  "@/lib/i18n/textesAffichagesRiches": affichagesRiches.exports,
 });
 
 const { traduireTexteInterface } = module.exports;
 assert.equal(typeof traduireTexteInterface, "function");
 
 assert.equal(traduireTexteInterface("Bibliothèque", "en"), "Library");
+assert.equal(traduireTexteInterface("Nouvel article", "en"), "New article");
+assert.equal(traduireTexteInterface("Couverture sombre", "en"), "Dark cover");
+assert.equal(traduireTexteInterface("Remplis le titre, le résumé et le texte en français et en anglais.", "en"), "Fill in the title, summary and text in French and in English.");
 assert.equal(traduireTexteInterface("Langue de l’interface", "en"), "Interface language");
 assert.equal(traduireTexteInterface("Étape 3", "en"), "Step 3");
 assert.equal(traduireTexteInterface("Âge", "en"), "Age");
@@ -38,12 +51,19 @@ assert.equal(traduireTexteInterface("Installer Classinus sur Android", "en"), "I
 assert.equal(traduireTexteInterface("Accéder à l'application Classinus", "en"), "Open the Classinus app");
 assert.equal(traduireTexteInterface("« Windows a protégé votre ordinateur »", "en"), "“Windows protected your PC”");
 assert.equal(traduireTexteInterface("Bibliothèque", "fr"), "Bibliothèque");
-
-// Produits publics : étiquettes, pays et filtres (29/11/2026).
-assert.equal(traduireTexteInterface("Filtres", "en"), "Filters");
-assert.equal(traduireTexteInterface("Effacer les filtres", "en"), "Clear filters");
-assert.equal(traduireTexteInterface("Appuie sur Entrée pour enregistrer l'étiquette.", "en"), "Press Enter to save the tag.");
-assert.equal(traduireTexteInterface("Pays (facultatif, 5 au maximum)", "en"), "Country (optional, 5 at most)");
+assert.equal(traduireTexteInterface("Tous les produits", "en"), "All products");
+assert.equal(traduireTexteInterface("Publier mon produit", "en"), "Publish my product");
+// Blog public (02/12/2026).
+assert.equal(traduireTexteInterface("Retour au blog", "en"), "Back to the blog");
+assert.equal(traduireTexteInterface("Autres articles", "en"), "More articles");
+assert.equal(traduireTexteInterface("Aucun article publié pour le moment", "en"), "No article published yet");
+// FAQ des affichages riches (04/12/2026).
+assert.equal(
+  traduireTexteInterface("Classinus peut-il afficher une météo, une recette, un itinéraire ou un comparatif de produits ?", "en"),
+  "Can Classinus display weather, a recipe, an itinerary or a product comparison?"
+);
+// FAQ des questions de suite (05/12/2026).
+assert.equal(traduireTexteInterface("Classinus propose-t-il des questions pour continuer la conversation ?", "en"), "Does Classinus suggest questions to continue the conversation?");
 // Clics d'un produit (29/11/2026).
 assert.equal(traduireTexteInterface("Clics sur le produit", "en"), "Product clicks");
 assert.equal(traduireTexteInterface("Clics vers le site", "en"), "Clicks to the website");

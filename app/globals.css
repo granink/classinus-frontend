@@ -514,20 +514,126 @@ select:focus-visible {
   outline: none;
 }
 
+/* Barres de défilement (27/11/2026) : les barres natives sont masquées
+   partout et remplacées par les barres de lib/barresDefilement.ts, posées par
+   dessus le contenu (aucune place réservée, plus de "trou"), avec une flèche à
+   chaque bout. Les zones qui cachent déjà leur barre (dj-scrollbar-cachee,
+   dj-table-piste, scrollbar-width: none) restent sans barre. */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  display: none;
+  width: 0;
+  height: 0;
 }
-::-webkit-scrollbar-track {
-  background: var(--dj-fond);
+[data-dj-barre] {
+  scrollbar-width: none;
 }
-::-webkit-scrollbar-thumb {
-  background: var(--dj-surface-haute);
+
+#dj-barres-couche {
+  --dj-barre-e: 12px;
+  /* Une seule couleur pour le curseur et les flèches. */
+  --dj-barre-couleur: color-mix(in srgb, var(--dj-texte-muet) 55%, transparent);
+  --dj-barre-couleur-survol: color-mix(in srgb, var(--dj-texte-muet) 85%, transparent);
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+}
+.dj-barre {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, visibility 0s linear 0.15s;
+}
+.dj-barre[data-visible="1"] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.15s ease, visibility 0s;
+}
+.dj-barre-y {
+  flex-direction: column;
+  width: var(--dj-barre-e);
+}
+.dj-barre-x {
+  flex-direction: row;
+  height: var(--dj-barre-e);
+}
+.dj-barre-piste {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  background: transparent;
+}
+.dj-barre-pouce {
+  position: absolute;
   border-radius: 999px;
-  border: 2px solid var(--dj-fond);
+  background: var(--dj-barre-couleur);
+  pointer-events: auto;
+  touch-action: none;
+  transition: background-color 0.15s ease;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: var(--dj-bordure-forte);
+.dj-barre-y .dj-barre-pouce {
+  left: 3px;
+  right: 3px;
+  top: 0;
+}
+.dj-barre-x .dj-barre-pouce {
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+}
+.dj-barre-pouce:hover,
+.dj-barre-pouce[data-actif="1"] {
+  background: var(--dj-barre-couleur-survol);
+}
+.dj-barre-fleche {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--dj-barre-e);
+  height: var(--dj-barre-e);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--dj-barre-couleur);
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+}
+.dj-barre-fleche:hover {
+  color: var(--dj-barre-couleur-survol);
+  background: color-mix(in srgb, var(--dj-texte-muet) 14%, transparent);
+}
+.dj-barre-fleche[aria-disabled="true"] {
+  opacity: 0.35;
+  cursor: default;
+  background: transparent;
+}
+.dj-barre-fleche[data-sens="droite"] svg {
+  transform: rotate(90deg);
+}
+.dj-barre-fleche[data-sens="bas"] svg {
+  transform: rotate(180deg);
+}
+.dj-barre-fleche[data-sens="gauche"] svg {
+  transform: rotate(270deg);
+}
+/* Au doigt, la piste laisse passer le toucher vers le contenu : seuls le
+   pouce et les flèches captent le doigt. À la souris, un clic sur la piste
+   fait défiler d'une page. */
+@media (pointer: fine) {
+  .dj-barre-piste {
+    pointer-events: auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -602,31 +708,6 @@ select:focus-visible {
 .dj-scroll-isole {
   transform: translateZ(0);
   contain: paint;
-}
-
-/* Haut et bas d'une liste qui defile (historique de la barre laterale) : le
-   contenu se fond au lieu d'etre coupe net. Les hauteurs des fondus sont des
-   proprietes declarees pour pouvoir apparaitre et disparaitre en douceur. */
-@property --dj-fondu-haut {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-@property --dj-fondu-bas {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-.dj-fondu-vertical {
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--dj-fondu-haut), #000 calc(100% - var(--dj-fondu-bas)), transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 var(--dj-fondu-haut), #000 calc(100% - var(--dj-fondu-bas)), transparent);
-  transition: --dj-fondu-haut 0.2s ease-out, --dj-fondu-bas 0.2s ease-out;
-}
-.dj-fondu-haut-actif {
-  --dj-fondu-haut: 3rem;
-}
-.dj-fondu-bas-actif {
-  --dj-fondu-bas: 3rem;
 }
 
 /* 08/09/2026, demande Bourama (Bureau + tous les autres écrans utilisant
@@ -1030,30 +1111,23 @@ html[data-ouverture-vue="1"] #clovis-splash {
 }
 
 /* Tableaux du chat (TableauMessage.tsx, FicheTableauComparatif.tsx) : une seule
-   couleur partout, pas de cadre exterieur, seules les lignes entre les cases
-   restent. Les bordures des quatre bords sont retirees. */
+   couleur partout, pas de cadre exterieur, pas de trait vertical entre les
+   colonnes. Seules les lignes horizontales entre les rangees restent. Chaque
+   colonne prend la largeur que son contenu demande (mise en page automatique). */
 .dj-table-chat {
   width: 100%;
   border-collapse: collapse;
 }
 .dj-table-chat th,
 .dj-table-chat td {
-  border: 1px solid var(--dj-bordure);
+  border: 0;
+  border-top: 1px solid var(--dj-bordure);
   padding: 0.375rem 0.625rem;
   text-align: left;
   overflow-wrap: break-word;
 }
 .dj-table-chat thead tr:first-child > * {
   border-top: 0;
-}
-.dj-table-chat tbody tr:last-child > * {
-  border-bottom: 0;
-}
-.dj-table-chat tr > :first-child {
-  border-left: 0;
-}
-.dj-table-chat tr > :last-child {
-  border-right: 0;
 }
 /* Piste du tableau, voir lib/useTableLargeur.ts. Quand le tableau ne tient pas,
    seule la piste defile de gauche a droite : pas de barre, un fondu sur les
@@ -1071,6 +1145,14 @@ html[data-ouverture-vue="1"] #clovis-splash {
 }
 .dj-table-piste[data-defile="1"]::-webkit-scrollbar {
   display: none;
+}
+
+/* Diagrammes Mermaid : hauteur maximale d'un diagramme dans le chat (60 % de
+   la hauteur de l'ecran, jamais plus de 560px). Un diagramme plus haut
+   rapetisse pour tenir. Seul endroit a changer pour ajuster cette limite, elle
+   s'applique pareil sur mobile et sur PC (voir components/chat/Mermaid.tsx). */
+.dj-mermaid {
+  --dj-diagramme-hauteur-max: min(60vh, 560px);
 }
 
 /* Diagrammes Mermaid : coins arrondis sur les boites (noeuds, groupes,
@@ -1151,4 +1233,39 @@ html[data-ouverture-vue="1"] #clovis-splash {
 }
 .hf-point {
   animation: hf-point 1.4s ease-in-out infinite;
+}
+
+/* Chat collé à droite des pages (28/11/2026, voir lib/chatLateral.ts) : les
+   éléments fixés à droite de l'écran se décalent de la largeur du chat via
+   var(--dj-chat-lateral). Leur déplacement suit l'ouverture du chat (même
+   durée et même courbe que la colonne, CadreChatLateral.tsx), mais colle au
+   doigt pendant que la barre est tirée. */
+.dj-decale-chat {
+  transition: right 280ms cubic-bezier(0.25, 0.8, 0.35, 1);
+}
+html[data-chat-glisse="true"] .dj-decale-chat {
+  transition: none;
+}
+
+/* Images à deux versions (blog, 03/12/2026) : l'une pour le thème clair, l'autre pour le thème sombre. Même logique
+   que les variables de couleur ci-dessus : thème choisi à la main (data-theme) ou, sans choix, préférence du système. */
+.dj-image-clair {
+  display: block;
+}
+.dj-image-sombre {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .dj-image-clair {
+    display: none;
+  }
+  :root:not([data-theme="light"]) .dj-image-sombre {
+    display: block;
+  }
+}
+[data-theme="dark"] .dj-image-clair {
+  display: none;
+}
+[data-theme="dark"] .dj-image-sombre {
+  display: block;
 }

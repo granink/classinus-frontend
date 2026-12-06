@@ -18,14 +18,14 @@ import type { Locale } from "@/lib/i18n/locale";
 import { dateBulleFil, dateCourteFil } from "@/lib/datesHistorique";
 import { BulleFil, useBulleSurvolFil } from "@/components/chat/BulleFil";
 
-const LONGUEUR_MAX_TITRE = 80;
+export const LONGUEUR_MAX_TITRE = 80;
 // Distance (px) avant la fin de la liste a laquelle on charge deja la suite,
 // pour que le defilement ne bute jamais sur un vide.
 const MARGE_CHARGEMENT_PX = 160;
 // Rythme de mise a jour des "il y a X min" tant que la liste est affichee.
 const RAFRAICHISSEMENT_DATES_MS = 60_000;
-const LARGEUR_MENU_PX = 192;
-const HAUTEUR_MENU_PX = 140;
+export const LARGEUR_MENU_PX = 192;
+export const HAUTEUR_MENU_PX = 140;
 
 function cleFil(fil: FilConversation): string {
   return fil.conversation_id ?? "legacy";
@@ -98,9 +98,10 @@ type PropsListe = {
   // ouverte tant qu'une edition est en cours (le menu est pose dans le body,
   // donc la souris quitte la barre en l'utilisant).
   onOccupe?: (occupe: boolean) => void;
-  // Fond le haut et le bas de la liste tant qu'il reste des conversations de
-  // ce cote, au lieu de la couper net. Chaque fondu s'efface une fois au bout.
-  fondu?: boolean;
+  // Fourni quand la liste ne defile pas elle-meme : c'est la zone du parent qui
+  // defile (barre laterale et menu du telephone). null tant que cette zone
+  // n'est pas encore affichee.
+  defilementParent?: HTMLElement | null;
   // Fourni quand toucher la conversation deja ouverte doit faire quelque chose
   // (sur telephone : refermer le menu) ; sinon cette ligne reste inactive.
   onChoisirActive?: () => void;
@@ -113,7 +114,7 @@ export function ListeHistorique({
   variante = "popup",
   className = "",
   onOccupe,
-  fondu = false,
+  defilementParent,
   onChoisirActive,
 }: PropsListe) {
   const locale = useLocale();
@@ -155,9 +156,10 @@ export function ListeHistorique({
   }
 
   // Charge la page suivante quand le bas de la liste approche (defilement
-  // progressif). La liste elle-meme est le conteneur observe.
+  // progressif). Le conteneur observe est celui qui defile : la liste, ou la
+  // zone du parent.
   useEffect(() => {
-    const racine = racineRef.current;
+    const racine = defilementParent === undefined ? racineRef.current : defilementParent;
     const sentinelle = sentinelleRef.current;
     if (!racine || !sentinelle || !chargementAutorise || !aPlus || erreurPlus || !chargerPlus) return;
     const observateur = new IntersectionObserver(
@@ -170,32 +172,9 @@ export function ListeHistorique({
     return () => observateur.disconnect();
     // historique.length : apres chaque page recue la sentinelle est
     // observee a nouveau (elle est deja visible si la liste reste courte).
-  }, [chargementAutorise, aPlus, erreurPlus, chargerPlus, historique.length]);
+  }, [chargementAutorise, aPlus, erreurPlus, chargerPlus, historique.length, defilementParent]);
 
   const grand = variante === "pleinEcran";
-
-  // Reste-t-il quelque chose au dessus ou en dessous de la zone visible ? On
-  // remesure au defilement et quand la liste ou son contenu change de taille
-  // (section pliee, page suivante recue, fenetre redimensionnee).
-  const contenuRef = useRef<HTMLDivElement>(null);
-  const [reste, setReste] = useState({ haut: false, bas: false });
-  const mesurerBords = useCallback(() => {
-    const racine = racineRef.current;
-    if (!racine) return;
-    // 1 px de marge : les hauteurs fractionnaires (zoom) ne tombent pas juste.
-    const haut = racine.scrollTop > 1;
-    const bas = racine.scrollHeight - racine.scrollTop - racine.clientHeight > 1;
-    setReste((avant) => (avant.haut === haut && avant.bas === bas ? avant : { haut, bas }));
-  }, []);
-  useEffect(() => {
-    const racine = racineRef.current;
-    const contenu = contenuRef.current;
-    if (!fondu || !racine || !contenu) return;
-    const observateur = new ResizeObserver(mesurerBords);
-    observateur.observe(racine);
-    observateur.observe(contenu);
-    return () => observateur.disconnect();
-  }, [fondu, mesurerBords]);
 
   const [maintenant, setMaintenant] = useState(() => new Date());
   useEffect(() => {
@@ -241,12 +220,10 @@ export function ListeHistorique({
   return (
     <div
       ref={racineRef}
-      onScroll={fondu ? mesurerBords : undefined}
-      className={`dj-scroll-isole overflow-y-auto ${fondu ? "dj-fondu-vertical" : ""} ${
-        fondu && reste.haut ? "dj-fondu-haut-actif" : ""
-      } ${fondu && reste.bas ? "dj-fondu-bas-actif" : ""} ${className}`}
+      data-dj-sans-barre-mobile=""
+      className={`${defilementParent === undefined ? "dj-scroll-isole overflow-y-auto " : ""}${className}`}
     >
-      <div ref={contenuRef}>
+      <div>
         {erreurAction && (
           <p role="alert" className="animate-dj-fade-in-rapide px-2.5 pb-1.5 pt-1 text-xs text-red-500">
             {erreurAction}
@@ -517,7 +494,8 @@ function LigneFil({
             estActive ? "text-dj-accent-1-texte" : "text-dj-texte"
           }`}
         >
-          <MessageSquare size={11} strokeWidth={2} className={`flex-shrink-0 ${estActive ? "" : "text-dj-texte-muet"}`} />
+          {/* Petite bulle réservée aux conversations épinglées (06/12/2026, demande Bourama). */}
+          {fil.epingle && <MessageSquare size={11} strokeWidth={2} className={`flex-shrink-0 ${estActive ? "" : "text-dj-texte-muet"}`} />}
           <span className="min-w-0 flex-1 truncate">{fil.titre}</span>
           <span className="flex-shrink-0 pl-2 text-xs text-dj-texte-muet">{dateCourteFil(fil.derniere_activite, maintenant, locale)}</span>
         </button>
@@ -588,7 +566,10 @@ type PropsMenu = {
 
 // Menu des trois points. Rendu dans document.body : la liste est dans un
 // conteneur qui defile et qui rognerait un menu positionne a l'interieur.
-function MenuFil({ position, enSortie, epingle, onFermer, onEpingler, onRenommer, onSupprimer }: PropsMenu) {
+// Exporté (28/11/2026) : la ligne du haut du chat plein écran (EnTeteChatPleinEcran.tsx)
+// réutilise exactement ce menu pour le titre de la conversation ouverte.
+export function MenuFil({ position, enSortie, epingle, onFermer, onEpingler, onRenommer, onSupprimer }: PropsMenu) {
+  const locale = useLocale();
   const menuRef = useRef<HTMLDivElement>(null);
   const [monte, setMonte] = useState(false);
   useLayoutEffect(() => setMonte(true), []);
@@ -626,6 +607,7 @@ function MenuFil({ position, enSortie, epingle, onFermer, onEpingler, onRenommer
     <div
       ref={menuRef}
       role="menu"
+      data-menu-ligne-historique
       style={{ position: "fixed", top: position.haut, left: position.gauche, width: LARGEUR_MENU_PX }}
       className={`z-[170] rounded-xl border border-dj-bordure bg-dj-surface p-1 shadow-lg ${
         enSortie ? "animate-cgpt-sortie-modal" : "animate-dj-fade-in-rapide"
@@ -633,15 +615,15 @@ function MenuFil({ position, enSortie, epingle, onFermer, onEpingler, onRenommer
     >
       <button role="menuitem" onClick={onEpingler} className={`${classeItem} text-dj-texte`}>
         {epingle ? <PinOff size={16} /> : <Pin size={16} />}
-        {epingle ? "Désépingler" : "Épingler"}
+        {locale === "en" ? (epingle ? "Unpin" : "Pin") : epingle ? "Désépingler" : "Épingler"}
       </button>
       <button role="menuitem" onClick={onRenommer} className={`${classeItem} text-dj-texte`}>
         <Pencil size={16} />
-        Renommer
+        {locale === "en" ? "Rename" : "Renommer"}
       </button>
       <button role="menuitem" onClick={onSupprimer} className={`${classeItem} text-red-500`}>
         <Trash2 size={16} />
-        Supprimer
+        {locale === "en" ? "Delete" : "Supprimer"}
       </button>
     </div>,
     document.body

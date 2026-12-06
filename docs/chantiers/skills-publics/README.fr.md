@@ -26,4 +26,4 @@ Décision de Bourama : un skill public n'est pas un fichier .md.
 - **API :** `lireFichierSkillPublic`, et `nb_fichiers` sur chaque skill public.
 - **Test :** `npm run test:arborescence-fichiers`.
 - **Corrigé au passage :** le bandeau « Ouvrir dans l'appli Classinus » était décalé vers la droite (son animation écrasait le centrage).
-- **À reporter :** la branche des sections Communauté et Perso part de `main` et modifie l'ancien `ComportementsPublics.tsx`. Au moment de réunir les deux, garder cette version et y reporter l'affichage initial côté serveur et les nouvelles adresses.
+- **Réunion avec `main` (1er décembre 2026) :** l'affichage initial côté serveur et les nouvelles adresses de la section Communauté sont reportés sur cette version. Préparé sur la branche `skills-publics-vers-main`, à mettre dans `main` seulement après la mise à jour de la base et du backend de production.

@@ -1,11 +1,13 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import {
   ArrowRight,
   Bell,
   BookOpen,
   Bot,
   Brain,
+  Clapperboard,
   ChevronLeft,
   ChevronRight,
   Code,
@@ -24,12 +26,13 @@ import type { LucideIcon } from "lucide-react";
 import { DonneesStructurees } from "@/components/DonneesStructurees";
 import { ListeQuestionsReponses, donneesFaq } from "@/components/PageUsageDecouvrir";
 import { ROUTES_DECOUVRIR } from "@/lib/routesDecouvrir";
+import { MASQUAGE } from "@/lib/sectionsMasquees";
 import { QUESTIONS_GENERALES_CLASSINUS, RESUME_CLASSINUS, USAGES_DECOUVRIR } from "@/lib/usagesDecouvrir";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = metadonneesDecouvrir({
   title: "Classinus : modèles d'IA, connecteurs, création et développement",
   description: RESUME_CLASSINUS.description,
-};
+});
 
 const ICONES_USAGE: Record<(typeof USAGES_DECOUVRIR)[number]["slug"], LucideIcon> = {
   agents: Bot,
@@ -49,14 +52,16 @@ type Parcours = {
   Icone: LucideIcon;
   /** Outil facultatif : il ne fait pas partie du cœur de Classinus et passe dans la liste du bas. */
   facultatif?: boolean;
+  /** Clé de lib/sectionsMasquees.ts : le parcours disparaît tant que cette partie de l'appli est masquée. */
+  masquePar?: keyof typeof MASQUAGE;
 };
 
 const AUTRES_PARCOURS: Parcours[] = [
   {
     titre: "Retrouver et organiser tes documents",
     description:
-      "Range tes documents dans ta bibliothèque personnelle, explore les ressources partagées et, sur mobile, donne accès aux dossiers utiles de ton téléphone.",
-    href: ROUTES_DECOUVRIR.bibliotheque.accueil,
+      "Range tes documents dans ta bibliothèque personnelle, explore les ressources partagées par la communauté.",
+    href: ROUTES_DECOUVRIR.perso.bibliotheque,
     lien: "Explorer la bibliothèque",
     Icone: Library,
   },
@@ -64,14 +69,14 @@ const AUTRES_PARCOURS: Parcours[] = [
     titre: "Adapter l'assistant à ta façon de travailler",
     description:
       "Choisis un modèle d'IA parmi ceux activés, prépare tes consignes avec les skills et consulte les informations enregistrées dans ta mémoire.",
-    href: ROUTES_DECOUVRIR.personnaliser.accueil,
+    href: ROUTES_DECOUVRIR.perso.accueil,
     lien: "Découvrir la personnalisation",
     Icone: SlidersHorizontal,
   },
   {
     titre: "Connecter Classinus à Claude et à des outils",
     description:
-      "Le connecteur dédié permet d'utiliser Classinus depuis Claude. Dans le chat, certains outils peuvent aussi agir sur des services compatibles, comme GitHub, Notion ou Google Drive, après configuration et autorisation.",
+      "Le connecteur dédié permet d'utiliser Classinus depuis Claude. Avec Classinus, certains outils peuvent aussi agir sur des services compatibles, comme GitHub, Notion ou Google Drive, après configuration et autorisation.",
     href: "/connecter-claude",
     lien: "Voir le guide de connexion",
     Icone: Plug,
@@ -83,13 +88,22 @@ const AUTRES_PARCOURS: Parcours[] = [
     href: "/rappels",
     lien: "Découvrir les rappels",
     Icone: Bell,
+    masquePar: "rappels",
+  },
+  {
+    titre: "Créer des images et des vidéos avec Higgsfield",
+    description:
+      "Parcours le catalogue d'effets Higgsfield et lance une génération d'image ou de vidéo depuis Classinus.",
+    href: ROUTES_DECOUVRIR.higgsfield,
+    lien: "Découvrir Higgsfield",
+    Icone: Clapperboard,
   },
   {
     titre: "Travailler avec différents formats",
     description:
       "Envoie des documents, des images, du code ou des médias dans la conversation. Selon ta demande et les outils disponibles, Classinus peut aussi créer ou modifier des documents, des images ou des animations.",
     href: "/",
-    lien: "Voir les possibilités du chat",
+    lien: "Voir les possibilités de Classinus",
     Icone: FileText,
   },
   {
@@ -109,6 +123,7 @@ const AUTRES_PARCOURS: Parcours[] = [
     lien: "Explorer le Bureau",
     Icone: Users,
     facultatif: true,
+    masquePar: "bureau",
   },
   {
     titre: "Protéger tes moments de concentration",
@@ -118,11 +133,13 @@ const AUTRES_PARCOURS: Parcours[] = [
     lien: "Découvrir les outils de concentration",
     Icone: Timer,
     facultatif: true,
+    masquePar: "concentration",
   },
 ];
 
-const PARCOURS_PRINCIPAUX = AUTRES_PARCOURS.filter((parcours) => !parcours.facultatif);
-const PARCOURS_FACULTATIFS = AUTRES_PARCOURS.filter((parcours) => parcours.facultatif);
+const PARCOURS_VISIBLES = AUTRES_PARCOURS.filter((parcours) => !(parcours.masquePar && MASQUAGE[parcours.masquePar]));
+const PARCOURS_PRINCIPAUX = PARCOURS_VISIBLES.filter((parcours) => !parcours.facultatif);
+const PARCOURS_FACULTATIFS = PARCOURS_VISIBLES.filter((parcours) => parcours.facultatif);
 
 function ListeParcours({ parcours }: { parcours: Parcours[] }) {
   return (
@@ -178,8 +195,8 @@ export default function PageDecouvrirUsages() {
         <p className="mt-4 max-w-2xl text-base leading-relaxed text-dj-texte">
           Tu peux partir d'une idée, d'un document, d'un projet, d'un code à analyser ou d'un service à connecter.
           Classinus te permet de choisir un modèle d'IA, de configurer des agents, de rechercher des informations,
-          de créer des fichiers, de programmer et d'utiliser tes applications connectées. Les outils d'étude, de
-          concentration et de partage par code sont facultatifs : ils ne sont pas le cœur de Classinus. Choisis ton objectif
+          de créer des fichiers, de programmer et d'utiliser tes applications connectées. Les outils d'étude sont
+          facultatifs : ils ne sont pas le cœur de Classinus. Choisis ton objectif
           pour découvrir les fonctions et leurs limites.
         </p>
       </header>
@@ -318,7 +335,7 @@ export default function PageDecouvrirUsages() {
       <div className="mt-8 flex items-center gap-2 rounded-xl bg-dj-surface-haute p-4">
         <Smartphone size={18} className="flex-shrink-0 text-dj-texte-muet" aria-hidden="true" />
         <p className="text-sm leading-relaxed text-dj-texte-muet">
-          Classinus fonctionne dans un navigateur sur ordinateur et téléphone, et s'installe depuis le navigateur sur Android et iPhone. Certaines fonctions sont propres à un appareil, comme le suivi du temps d'écran sur Android.
+          Classinus fonctionne dans un navigateur sur ordinateur et téléphone, et s'installe depuis le navigateur sur Android et iPhone.
         </p>
       </div>
 

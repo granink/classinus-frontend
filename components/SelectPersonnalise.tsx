@@ -27,6 +27,7 @@ export function SelectPersonnalise({
   placeholder = "Choisir…",
   maxLongueurLabel = 50,
   compact = false,
+  sansCadre = false,
 }: {
   options: OptionMenu[];
   valeur: string;
@@ -35,6 +36,8 @@ export function SelectPersonnalise({
   maxLongueurLabel?: number;
   /** Version basse (h-8, texte xs) pour les barres d'outils et rangées serrées. */
   compact?: boolean;
+  /** Déclencheur sans cadre ni fond (texte seul avec sa flèche), pour les barres d'outils. */
+  sansCadre?: boolean;
 }) {
   const [ouvert, setOuvert] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -89,9 +92,11 @@ export function SelectPersonnalise({
       <button
         type="button"
         onClick={() => (ouvert ? fermer() : ouvrirMenu())}
-        className={`flex w-full items-center justify-between gap-2 rounded-lg border border-dj-bordure bg-dj-surface text-left text-dj-texte outline-none focus:border-dj-bordure-forte ${
-          compact ? "h-8 px-2 text-xs" : "px-3 py-2 text-sm"
-        }`}
+        className={`flex w-full items-center justify-between gap-2 rounded-lg text-left outline-none ${
+          sansCadre
+            ? "text-dj-texte-muet transition-colors hover:text-dj-texte"
+            : "border border-dj-bordure bg-dj-surface text-dj-texte focus:border-dj-bordure-forte"
+        } ${compact ? "h-8 px-2 text-xs" : "px-3 py-2 text-sm"}`}
       >
         <span className="min-w-0 truncate">{choisi ? tronquer(choisi.label) : placeholder}</span>
         <ChevronDown size={14} className="flex-shrink-0 text-dj-texte-muet" />

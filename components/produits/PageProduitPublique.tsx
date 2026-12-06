@@ -6,6 +6,8 @@ import { GalerieProduit } from "@/components/produits/GalerieProduit";
 import { BoutonSignalerProduit } from "@/components/produits/BoutonSignalerProduit";
 import { LigneProduit } from "@/components/produits/LigneProduit";
 import { VignetteLogoProduit } from "@/components/produits/VignetteLogoProduit";
+import { DescriptionProduit } from "@/components/produits/DescriptionProduit";
+import { MarkdownProduit } from "@/components/produits/MarkdownProduit";
 import { FournisseurClicsProduit, LienVisiterProduit, LignesClicsProduit } from "@/components/produits/ClicsProduit";
 import { BarreCommunauteProduit } from "@/components/produits/BarreCommunauteProduit";
 import { SectionCommentairesProduit } from "@/components/produits/SectionCommentairesProduit";
@@ -36,12 +38,6 @@ function ContenuProduit({ produit, autres }: { produit: ProduitPublic; autres: P
 
   return (
     <article className="space-y-8 pt-4">
-      <nav className="text-sm text-dj-texte-muet">
-        <Link href="/" className="hover:text-dj-texte">Classinus</Link>
-        <span aria-hidden> / </span>
-        <Link href={ROUTES_PRODUITS.accueil} className="hover:text-dj-texte">Produits</Link>
-      </nav>
-
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <div className="flex min-w-0 flex-1 items-center gap-4">
           <VignetteLogoProduit nom={produit.nom} logoUrl={produit.logo_url} taille={56} />
@@ -50,7 +46,7 @@ function ContenuProduit({ produit, autres }: { produit: ProduitPublic; autres: P
             <p className="mt-1 break-words text-sm text-dj-texte-muet">{produit.accroche}</p>
           </div>
         </div>
-        <div className="flex-shrink-0">
+        <div className="flex flex-shrink-0 items-center gap-2">
           <LienVisiterProduit url={produit.url} domaine={domaine} />
         </div>
       </header>
@@ -67,7 +63,9 @@ function ContenuProduit({ produit, autres }: { produit: ProduitPublic; autres: P
       {produit.description ? (
         <section aria-label="Description">
           <h2 className="mb-2 text-sm font-bold text-dj-texte">À propos</h2>
-          <p className="whitespace-pre-line break-words text-sm leading-relaxed text-dj-texte">{produit.description}</p>
+          <DescriptionProduit signature={produit.description}>
+            <MarkdownProduit markdown={produit.description} />
+          </DescriptionProduit>
         </section>
       ) : null}
 

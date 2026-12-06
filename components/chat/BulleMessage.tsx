@@ -1,7 +1,7 @@
 "use client";
 
 import type { RessourceUi } from "@/lib/mcpUi";
-import { useEffect, useRef, useState, useMemo, useCallback, isValidElement, ReactNode, memo } from "react";
+import { useEffect, useRef, useState, useMemo, useCallback, isValidElement, ReactNode, memo, useContext } from "react";
 import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import type { PluggableList } from "unified";
 import remarkGfm from "remark-gfm";
@@ -28,10 +28,13 @@ import { ouvrirDansLecteur } from "@/lib/lecteurLateral";
 import { infosFichierJoint } from "./typeMimePieceJointe";
 import { detecterLangageCode } from "@/lib/texteColle";
 import { RaisonnementBulle } from "./RaisonnementBulle";
+import { SuggestionsSuivi } from "./SuggestionsSuivi";
+import { extraireSuggestionsSuivi, retirerBlocSuivi } from "@/lib/suggestionsSuivi";
 import { OutilResultatBulle, OutilEnCours } from "./OutilResultatBulle";
 import { ouvrirPosition } from "./visionneurPositionEvenement";
 import { COMPOSANTS_MARKDOWN, ContexteRenduBulle, type EtatRenduBulle } from "./composantsMarkdownRiches";
 import { numerosCitation } from "./PuceSource";
+import { ContexteSourcesConversation, sourcesPourMarqueurs } from "./ContexteSourcesConversation";
 import { texteBrut } from "./texteBrut";
 import { Skeleton } from "../Skeleton";
 import type { CodeErreurTour } from "@/lib/erreurTour";
@@ -296,7 +299,7 @@ export interface MessageAffiche {
   // séparé du message) : elles doivent apparaître juste après le
   // résultat de leur outil, pas dans un bloc "Sources" à part à la fin
   // -- voir OutilResultatBulle.tsx.
-  outilsResultats?: { nomOutil: string; nomLisible: string; resultat: string; arguments?: string; resultatComplet?: string; action?: string; domaines?: string[]; langage?: string; idAppel?: string; texteTermine?: string; sources?: { numero: number; titre: string; url: string; extrait?: string; url_extrait?: string; reperage?: string; position_type?: "page" | "timestamp"; position_valeur?: number; type_mime?: string | null }[]; images?: { titre: string; url: string; miniature: string; credit?: string | null }[]; videos?: { titre: string; url: string; miniature?: string | null; chaine?: string | null; duree?: string | null; id_video?: string | null }[]; ressourcesUi?: RessourceUi[] }[];
+  outilsResultats?: { nomOutil: string; nomLisible: string; resultat: string; arguments?: string; argumentsAffiches?: string; resultatComplet?: string; resultatTaille?: number; action?: string; domaines?: string[]; langage?: string; idAppel?: string; texteTermine?: string; sources?: { numero: number; titre: string; url: string; extrait?: string; url_extrait?: string; reperage?: string; position_type?: "page" | "timestamp"; position_valeur?: number; type_mime?: string | null }[]; images?: { titre: string; url: string; miniature: string; credit?: string | null }[]; videos?: { titre: string; url: string; miniature?: string | null; chaine?: string | null; duree?: string | null; id_video?: string | null }[]; ressourcesUi?: RessourceUi[] }[];
   // Réponse coupée par une erreur (serveur ou connexion) : le texte déjà reçu reste affiché,
   // ce champ affiche le bandeau d'erreur adapté sous ce message (BandeauErreurReponse.tsx).
   // Il découple aussi "action possible" de "réponse persistée en base" : une réponse en
@@ -377,13 +380,17 @@ export interface VersionAlternative {
 // la même forme qu'une entrée de outilsResultats, un nouveau segment par
 // appel (jamais fusionné, même nom d'outil répété).
 export type SegmentMessage =
-  | { type: "raisonnement"; texte: string }
+  // `duree` (06/12/2026, demande Bourama) : durée en secondes de la suite d'outils, portée par le
+  // premier segment de chaque suite (mesurée par le serveur, core/duree_series_outils.py), pour que
+  // le compteur de temps survive à la réouverture du fil.
+  | { type: "raisonnement"; texte: string; duree?: number }
   | { type: "texte"; texte: string }
   // Note de l'IA entre deux outils (25/11/2026, demande Bourama) : une ligne à point dans la
   // timeline des outils, jamais un outil. Voir OutilResultatBulle.tsx.
-  | { type: "commentaire"; texte: string }
+  | { type: "commentaire"; texte: string; duree?: number }
   | {
       type: "outil";
+      duree?: number;
       nomOutil: string;
       nomLisible: string;
       resultat: string;
@@ -397,6 +404,12 @@ export type SegmentMessage =
       langage?: string;
       idAppel?: string;
       texteTermine?: string;
+      // Requête de l'appel (champs sensibles masqués), résultat complet et taille réelle : voir
+      // BlocRequeteResultat.tsx. Remplis en direct par ChatIA.tsx et, au rechargement d'un fil,
+      // depuis meta.outils par ligneVersMessage.
+      requete?: string;
+      resultatComplet?: string;
+      resultatTaille?: number;
       sources?: { numero: number; titre: string; url: string; extrait?: string; url_extrait?: string; reperage?: string; position_type?: "page" | "timestamp"; position_valeur?: number; type_mime?: string | null }[];
       images?: { titre: string; url: string; miniature: string; credit?: string | null }[];
       videos?: { titre: string; url: string; miniature?: string | null; chaine?: string | null; duree?: string | null; id_video?: string | null }[];
@@ -547,6 +560,28 @@ export interface LigneHistorique {
   } | null;
 }
 
+// Au rechargement d'un fil, les segments enregistrés ne portent ni la requête ni le résultat complet
+// (gardés une seule fois dans meta.outils pour ne pas stocker deux fois les mêmes gros textes). Le
+// n-ième segment outil correspond à la n-ième entrée de meta.outils : les deux sont écrits ensemble
+// par le serveur. Si les comptes ne concordent pas, rien n'est rattaché plutôt que de se tromper.
+function segmentsAvecRequetes(segments: SegmentMessage[] | undefined, outils: MessageAffiche["outilsResultats"]): SegmentMessage[] | undefined {
+  if (!segments || segments.length === 0) return undefined;
+  if (!outils || outils.length === 0) return segments;
+  if (segments.filter((segment) => segment.type === "outil").length !== outils.length) return segments;
+  let rang = 0;
+  return segments.map((segment) => {
+    if (segment.type !== "outil") return segment;
+    const outil = outils[rang++];
+    const requete = outil.argumentsAffiches || outil.arguments;
+    return {
+      ...segment,
+      ...(requete ? { requete } : {}),
+      ...(outil.resultatComplet ? { resultatComplet: outil.resultatComplet } : {}),
+      ...(outil.resultatTaille ? { resultatTaille: outil.resultatTaille } : {}),
+    };
+  });
+}
+
 function ligneVersMessage(l: LigneHistorique): MessageAffiche {
   if (l.role !== "user") {
     return {
@@ -555,7 +590,7 @@ function ligneVersMessage(l: LigneHistorique): MessageAffiche {
       content: l.content,
       created_at: l.created_at,
       outilsResultats: l.meta?.outils ?? undefined,
-      segments: l.meta?.segments && l.meta.segments.length > 0 ? l.meta.segments : undefined,
+      segments: segmentsAvecRequetes(l.meta?.segments, l.meta?.outils ?? undefined),
     };
   }
   const { texte, piecesJointes } = nettoyerMessageHistorique(l.content);
@@ -775,6 +810,8 @@ function BulleMessageInterne({
   declencherEdition,
   onNaviguerVersion,
   navigationVersionsBloquee,
+  peutSuggererSuivi,
+  onChoisirSuggestion,
 }: {
   message: MessageAffiche;
   onRegenerer?: () => void;
@@ -789,6 +826,11 @@ function BulleMessageInterne({
   // recue en entier : les fleches sont alors grisees. Faux des que la reponse
   // est complete, la navigation est immediate (voir ChatIA.tsx:naviguerVersion).
   navigationVersionsBloquee?: boolean;
+  // 05/12/2026 : vrai seulement pour la DERNIERE reponse d'un tour termine (calcule dans ChatIA.tsx).
+  // Les questions de suite du bloc ```suivi sont alors affichees sous la reponse ; sinon le bloc reste invisible.
+  peutSuggererSuivi?: boolean;
+  // Un clic sur une suggestion place la question dans la zone de saisie, sans l'envoyer.
+  onChoisirSuggestion?: (question: string) => void;
   // Ajouté 20/09/2026 (demande Bourama, bouton "Modifier" du bandeau
   // "Réponse interrompue" sur le message ASSISTANT suivant, voir
   // BandeauReponseInterrompue.tsx et ChatIA.tsx:modifierApresInterruption)
@@ -830,7 +872,7 @@ function BulleMessageInterne({
   travailEnCours?: boolean;
   raisonnement?: string;
   raisonnementEnCours?: boolean;
-  outilsResultats?: { nomOutil: string; nomLisible: string; resultat: string; arguments?: string; resultatComplet?: string; action?: string; domaines?: string[]; langage?: string; idAppel?: string; texteTermine?: string; sources?: { numero: number; titre: string; url: string; extrait?: string; url_extrait?: string; reperage?: string; position_type?: "page" | "timestamp"; position_valeur?: number; type_mime?: string | null }[]; images?: { titre: string; url: string; miniature: string; credit?: string | null }[]; videos?: { titre: string; url: string; miniature?: string | null; chaine?: string | null; duree?: string | null; id_video?: string | null }[]; ressourcesUi?: RessourceUi[] }[];
+  outilsResultats?: { nomOutil: string; nomLisible: string; resultat: string; arguments?: string; argumentsAffiches?: string; resultatComplet?: string; resultatTaille?: number; action?: string; domaines?: string[]; langage?: string; idAppel?: string; texteTermine?: string; sources?: { numero: number; titre: string; url: string; extrait?: string; url_extrait?: string; reperage?: string; position_type?: "page" | "timestamp"; position_valeur?: number; type_mime?: string | null }[]; images?: { titre: string; url: string; miniature: string; credit?: string | null }[]; videos?: { titre: string; url: string; miniature?: string | null; chaine?: string | null; duree?: string | null; id_video?: string | null }[]; ressourcesUi?: RessourceUi[] }[];
   outilsEnCours?: OutilEnCours[];
   // Persona pédagogique / jonction "QCM complet" (14/09/2026) : transmis
   // tel quel à QCMInteractif (voir le case "qcm" du switch plus bas) --
@@ -892,6 +934,13 @@ function BulleMessageInterne({
     }
     return toutes;
   }, [outilsResultats]);
+  // Les marqueurs [[n]] de ce message peuvent aussi désigner des sources trouvées dans un
+  // message précédent (numérotation sur toute la conversation).
+  const sourcesConversation = useContext(ContexteSourcesConversation);
+  const sourcesDesMarqueurs = useMemo(
+    () => sourcesPourMarqueurs(sourcesAplaties, sourcesConversation),
+    [sourcesAplaties, sourcesConversation],
+  );
   const [texteEdition, setTexteEdition] = useState(message.content);
   // 24/09/2026 (bug remonté par Bourama : le champ "Modifier le message" restait
   // sur quelques lignes, plus petit que le message affiché) : la zone grandit
@@ -1016,7 +1065,7 @@ function BulleMessageInterne({
   }, [onExpliquerSelection, estUtilisateur]);
 
   function copier() {
-    navigator.clipboard.writeText(message.content).then(() => {
+    navigator.clipboard.writeText(retirerBlocSuivi(message.content)).then(() => {
       setCopie(true);
       setTimeout(() => setCopie(false), 1500);
     });
@@ -1039,7 +1088,7 @@ function BulleMessageInterne({
     // Un seul message lu à la fois sur toute la page -- annule toute
     // lecture en cours (y compris d'un autre message) avant de démarrer.
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(nettoyerMarkdownPourLecture(message.content));
+    const utterance = new SpeechSynthesisUtterance(nettoyerMarkdownPourLecture(retirerBlocSuivi(message.content)));
     utterance.lang = "fr-FR";
     utterance.onend = () => setEnLecture(false);
     utterance.onerror = () => setEnLecture(false);
@@ -1057,6 +1106,12 @@ function BulleMessageInterne({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Les questions de suite ne se lisent que quand elles sont affichables : jamais pendant l'arrivee du texte.
+  const suggestionsSuivi = useMemo(
+    () => (peutSuggererSuivi && !estUtilisateur ? extraireSuggestionsSuivi(message.content) : null),
+    [peutSuggererSuivi, estUtilisateur, message.content]
+  );
 
   if (enEdition) {
     return (
@@ -1112,7 +1167,7 @@ function BulleMessageInterne({
     reponsesGroupeesEnvoyees,
     modeQuestionsGroupees,
     enregistrerReponseGroupee,
-    sourcesAplaties,
+    sourcesAplaties: sourcesDesMarqueurs,
     estUtilisateur,
   };
 
@@ -1327,6 +1382,9 @@ function BulleMessageInterne({
                     const elements: ReactNode[] = [];
                     let i = 0;
                     let enCoursAttache = false;
+                    // Dernier segment qui n'est pas du texte : le bloc d'outils qui le contient est le
+                    // dernier, c'est lui qui porte la ligne « Sources » du tour (28/11/2026).
+                    const derniereIdxHorsTexte = segments.reduce((acc, seg, idx) => (seg.type !== "texte" ? idx : acc), -1);
                     while (i < segments.length) {
                       const segment = segments[i];
 
@@ -1402,9 +1460,14 @@ function BulleMessageInterne({
                             commentaires={commentairesDuRun.length ? commentairesDuRun : undefined}
                             enCours={enCoursDuRun}
                             groupe={total > 1}
-                            travailFini={!travailEnCours}
+                            // Un groupe suivi de texte est terminé dès que l'IA reprend la parole,
+                            // seul le dernier groupe attend la fin de la réponse.
+                            travailFini={!travailEnCours || !dernierRun}
+                            dureeEnregistree={segments[debutRun].type === "texte" ? undefined : segments[debutRun].duree}
                             texteMessage={message.content}
                             reponseTerminee={!estEnCoursDeGeneration}
+                            sourcesTour={sourcesAplaties}
+                            afficherSourcesTour={i > derniereIdxHorsTexte}
                           />,
                         );
                       }
@@ -1468,7 +1531,7 @@ function BulleMessageInterne({
       </div>
 
       {!estUtilisateur && !enTimeline && outilsResultats && outilsResultats.length > 0 && (
-        <OutilResultatBulle resultats={outilsResultats} texteMessage={message.content} reponseTerminee={!estEnCoursDeGeneration} />
+        <OutilResultatBulle resultats={outilsResultats} texteMessage={message.content} reponseTerminee={!estEnCoursDeGeneration} sourcesTour={sourcesAplaties} afficherSourcesTour />
       )}
       {/* Bloc "Fichier(s) généré(s)" retiré (04/09/2026, demande Bourama) :
           ne reste plus que le lien que le modèle écrit lui-même dans sa
@@ -1575,6 +1638,10 @@ function BulleMessageInterne({
         </div>
       )}
 
+      {suggestionsSuivi && onChoisirSuggestion && (
+        <SuggestionsSuivi questions={suggestionsSuivi} onChoisir={onChoisirSuggestion} />
+      )}
+
       {texteColleOuvertIndex !== null && message.piecesJointes?.[texteColleOuvertIndex]?.contenu !== undefined && (
         <FenetreTexteColle
           texte={message.piecesJointes[texteColleOuvertIndex].contenu ?? ""}
@@ -1638,7 +1705,8 @@ function memeApparence(
     precedent.conversationId === suivant.conversationId &&
     precedent.questionDejaRepondue === suivant.questionDejaRepondue &&
     precedent.declencherEdition === suivant.declencherEdition &&
-    precedent.navigationVersionsBloquee === suivant.navigationVersionsBloquee
+    precedent.navigationVersionsBloquee === suivant.navigationVersionsBloquee &&
+    precedent.peutSuggererSuivi === suivant.peutSuggererSuivi
   );
 }
 

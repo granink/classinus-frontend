@@ -1,12 +1,15 @@
 "use client";
 
-import { useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { createPortal } from "react-dom";
 import { appelerApi, appelerApiStream, lireEtatTourEnCours, signalerPedagogique, suivreTourEnCours } from "@/lib/api";
+import { useMasquage } from "@/lib/useMasquage";
 import { RAISON_DEMONTAGE, demontageDemande } from "@/lib/repriseFluxChat";
 import { dernierIdEnregistre, versionsAvecActiveMiseAJour, versionsExistantesPour } from "@/lib/versionsConversation";
 import { useNotificationsPush, proposerNotificationsPushUneFois } from "@/lib/useNotificationsPush";
 import { BulleMessage, MessageAffiche, SegmentMessage } from "./BulleMessage";
+import { ContexteSourcesConversation, useSourcesConversation } from "./ContexteSourcesConversation";
 import { useOuvertureAutoReponse } from "./useOuvertureAutoReponse";
 import type { OutilEnCours } from "./OutilResultatBulle";
 import { BarreDeSaisie, LongueurReponse, LocalisationJointe } from "./BarreDeSaisie";
@@ -15,7 +18,7 @@ import { StatutOutil, EtatStatut } from "./StatutOutil";
 import { ConfirmationOutil } from "./ConfirmationOutil";
 import { BoutonRepriseAgent } from "./BoutonRepriseAgent";
 import { arreterToutLocalEtServeur, mettreAJourSourceTache, retirerSourceTache } from "@/lib/tacheCanal";
-import { traiterFichiersJoints, typeDeFichier } from "@/lib/preparerPiecesJointes";
+import { adresseLocaleDe, traiterFichiersJoints, typeDeFichier } from "@/lib/preparerPiecesJointes";
 import { choisirModele, useModeleActif } from "@/lib/modeleActif";
 import { SelecteurModeleHaut } from "./SelecteurModeleHaut";
 import { lireReglagesProchainMessage, consommerReglagesUniquesProchainMessage } from "@/lib/reglagesProchainMessage";
@@ -24,6 +27,7 @@ import { BandeauErreurReponse } from "./BandeauErreurReponse";
 import { codeDepuisException, codeErreurValide } from "@/lib/erreurTour";
 import { BandeauReconnexionFlux } from "./BandeauReconnexionFlux";
 import { RaccourcisChat } from "./RaccourcisChat";
+import { marquerTitreAccueilRevele, titreAccueilDejaRevele } from "@/lib/revelationTitreAccueil";
 import { messageErreur } from "@/lib/erreurs";
 import { ContexteChat, type DemandeVoixEnAttente } from "@/lib/contexteChat";
 import { ContexteCanalEnDirect } from "@/lib/contexteCanalEnDirect";
@@ -67,6 +71,12 @@ const DELAI_ATTENTE_ARRET_MS = 2500;
 // historique : un message d'assistant vide serait refusé par certains fournisseurs.
 function garderDansHistorique(m: MessageAffiche) {
   return !(m.erreurTour && !m.content.trim());
+}
+
+// Ce qui a été ajouté au texte affiché d'une question avant son envoi (textes collés et blocs
+// des pièces jointes avec leur lien réel). Sert à renvoyer la même question sans perdre ses fichiers.
+function blocsJoints(m: MessageAffiche) {
+  return m.contenuEnvoye?.startsWith(m.content) ? m.contenuEnvoye.slice(m.content.length) : "";
 }
 
 // Ce que le modèle doit revoir d'un message assistant au tour suivant : pour chaque outil, son résultat
@@ -125,6 +135,8 @@ export function ChatIA({
   pleinEcran = false,
   natif = false,
   raccourcis = false,
+  emplacementModele = null,
+  enteteReservee = false,
 }: {
   agentId: string;
   nomAgent: string;
@@ -206,7 +218,18 @@ export function ChatIA({
   // sous-sections (RaccourcisChat.tsx) sur l'écran vide. Seulement pour la
   // vraie page du chat (ChatSection.tsx), jamais pour la popup mini.
   raccourcis?: boolean;
+  // Chat collé à droite (28/11/2026, demande Bourama) : élément de l'en-tête de ChatFlottant.tsx où
+  // afficher le bouton du modèle, à côté du titre et des boutons. Quand il est donné, la rangée du
+  // modèle en haut au milieu du chat n'est pas affichée. null : comportement d'avant.
+  emplacementModele?: HTMLElement | null;
+  // Chat plein écran sur PC (28/11/2026, demande Bourama) : la page réserve une vraie ligne en haut
+  // (EnTeteChatPleinEcran.tsx, montée par ChatSection.tsx) avec le bouton du modèle dedans. Le chat n'a
+  // alors plus rien à poser en haut : ni rangée flottante du modèle, ni voile, ni marge en plus au dessus
+  // des messages. Faux (téléphone, chat collé, mini chat) : comportement d'avant.
+  enteteReservee?: boolean;
 }) {
+  // 02/12/2026 : le masquage de la personne connectée (le Mode pédagogique rouvre les codes et le bureau).
+  const masquage = useMasquage();
   // Modèle actif (15/10/2026, demande Bourama, plus de choix "Auto") : le dernier choix de
   // l'élève, sinon DeepSeek Flash, sinon le premier de la liste (lib/modeleActif.ts). Le choix
   // est partagé avec la barre de saisie et le canal en direct (lib/reglagesProchainMessage.ts)
@@ -217,6 +240,7 @@ export function ChatIA({
   // vide, voir le commentaire de l'écran de démarrage plus bas).
   const [saisieActive, setSaisieActive] = useState(false);
   const [messages, setMessages] = useState<MessageAffiche[]>(messagesInitiaux);
+  const sourcesConversation = useSourcesConversation(messages);
   // Correctif mobile (2026-07-30, demande Bourama) : aucun scroll auto
   // n'existait avant -- sur desktop le "scroll anchoring" natif du
   // navigateur masquait le problème la plupart du temps, mais sur mobile
@@ -269,7 +293,7 @@ export function ChatIA({
   // statut sans id (chemins plus anciens/rares : lecture d'image,
   // "niveau2" dans main.py -- toujours un seul à la fois, jamais de
   // vrai parallélisme) garde l'ancien comportement par repli.
-  const [statuts, setStatuts] = useState<{ id?: string; nomOutil?: string; nomLisible?: string; action?: string; domaines?: string[]; langage?: string; texte: string; etat: EtatStatut; libelleIa?: boolean }[]>([]);
+  const [statuts, setStatuts] = useState<{ id?: string; nomOutil?: string; nomLisible?: string; action?: string; domaines?: string[]; langage?: string; texte: string; etat: EtatStatut; libelleIa?: boolean; requete?: string; ecriture?: boolean }[]>([]);
   // Ajouté (18/09/2026, demande Bourama : statut d'outil incohérent) :
   // texte "X effectuée" reçu dans "statut_termine", gardé par id_appel
   // jusqu'à l'événement "outil_resultat" du même appel, qui l'emporte avec
@@ -334,6 +358,13 @@ export function ChatIA({
     }, 50);
     return () => window.clearTimeout(minuteur);
   }, [confirmation]);
+  // Question de suite choisie sous la derniere reponse (05/12/2026) : placee dans la zone de saisie par
+  // BarreDeSaisie, sans rien envoyer. Le jeton change a chaque clic, pour que deux clics sur la meme
+  // question rejouent le remplissage meme si la personne a efface le champ entre les deux.
+  const [suggestionASaisir, setSuggestionASaisir] = useState<{ texte: string; jeton: number } | null>(null);
+  const choisirSuggestionSuivi = useCallback((texte: string) => {
+    setSuggestionASaisir((prec) => ({ texte, jeton: (prec?.jeton ?? 0) + 1 }));
+  }, []);
   const [popupFeedback, setPopupFeedback] = useState<{
     type: "positif" | "negatif";
     messageId: number;
@@ -347,13 +378,21 @@ export function ChatIA({
   // grandir juste le texte progressivement suffit à obtenir l'effet
   // demandé, l'icône se déplaçant seule vers la gauche à mesure que le
   // bloc entier se recentre.
-  const [titreRevele, setTitreRevele] = useState("");
+  // 28/11/2026, demande Bourama : le titre ne s'anime qu'une fois, à l'ouverture
+  // de la page ou à l'ouverture du chat après l'avoir fermé (mémoire dans
+  // lib/revelationTitreAccueil.ts). Les autres fois (chat collé, plein écran,
+  // nouvelle conversation), il s'affiche d'un coup, sans bouger.
+  const [titreRevele, setTitreRevele] = useState(() => (titreAccueilDejaRevele() ? (titreAccueil ?? "") : ""));
   const idIntervalTitreRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   function jouerRevelationTitre() {
     if (idIntervalTitreRef.current) clearInterval(idIntervalTitreRef.current);
     if (!titreAccueil) {
       setTitreRevele("");
+      return;
+    }
+    if (titreAccueilDejaRevele()) {
+      setTitreRevele(titreAccueil);
       return;
     }
     setTitreRevele("");
@@ -364,12 +403,13 @@ export function ChatIA({
       if (i >= titreAccueil.length && idIntervalTitreRef.current) {
         clearInterval(idIntervalTitreRef.current);
         idIntervalTitreRef.current = null;
+        marquerTitreAccueilRevele();
       }
     }, 35);
   }
 
-  // Relance au montage et à chaque nouveau titreAccueil (nouvelle
-  // conversation ou nouvelle heure).
+  // Au montage et à chaque nouveau titreAccueil (nouvelle heure) : animé la
+  // première fois seulement, voir jouerRevelationTitre.
   useEffect(() => {
     jouerRevelationTitre();
     return () => {
@@ -377,22 +417,6 @@ export function ChatIA({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [titreAccueil]);
-
-  // Relance spécifiquement à l'ENTRÉE en plein écran (18/08/2026, demande
-  // Bourama) -- ChatIA reste monté en continu entre mini/plein écran pour
-  // préserver la conversation (voir ChatFlottant.tsx), donc l'effet
-  // ci-dessus ne se redéclenche pas tout seul au changement d'état. Ne se
-  // relance PAS en sortant du plein écran (retour au mini) : seule
-  // l'entrée est concernée, via le ref qui retient l'état précédent.
-  const pleinEcranPrecedentRef = useRef(pleinEcran);
-  useEffect(() => {
-    const entreEnPleinEcran = pleinEcran && !pleinEcranPrecedentRef.current;
-    pleinEcranPrecedentRef.current = pleinEcran;
-    if (entreEnPleinEcran) {
-      jouerRevelationTitre();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pleinEcran]);
 
   function majMessages(fabriqueSuivant: (prec: MessageAffiche[]) => MessageAffiche[]) {
     setMessages((prec) => {
@@ -597,22 +621,66 @@ export function ChatIA({
   function appliquerEvenementOutil(item: { type: string; evenement: any }) {
     const evenement = item.evenement;
     if (item.type === "statut") {
-      setStatuts((prec) => [
-        ...prec,
-        {
-          id: evenement.id_appel,
-          nomOutil: evenement.nom_outil,
-          nomLisible: evenement.nom_lisible,
-          action: evenement.action,
-          domaines: listeDomaines(evenement.domaines),
-          langage: lireLangage(evenement.langage),
-          texte: evenement.texte,
-          etat: "en_cours" as EtatStatut,
-          // Phrase écrite par l'IA (23/10/2026) : le texte peut contenir n'importe quel mot,
-          // il ne faut jamais la lire comme un échec ou une annulation.
-          libelleIa: !!evenement.libelle_ia,
-        },
-      ]);
+      const nouveauStatut = {
+        id: evenement.id_appel,
+        nomOutil: evenement.nom_outil,
+        nomLisible: evenement.nom_lisible,
+        action: evenement.action,
+        domaines: listeDomaines(evenement.domaines),
+        langage: lireLangage(evenement.langage),
+        texte: evenement.texte,
+        etat: "en_cours" as EtatStatut,
+        // Phrase écrite par l'IA (23/10/2026) : le texte peut contenir n'importe quel mot,
+        // il ne faut jamais la lire comme un échec ou une annulation.
+        libelleIa: !!evenement.libelle_ia,
+      };
+      setStatuts((prec) => {
+        // La ligne existe déjà quand le modèle vient d'écrire la requête (événements
+        // "outil_ecriture") : on la complète au lieu d'en ajouter une deuxième, en gardant le
+        // texte de la requête déjà reçu.
+        const i = evenement.id_appel ? prec.findIndex((s) => s.id === evenement.id_appel) : -1;
+        if (i === -1) return [...prec, nouveauStatut];
+        const copie = [...prec];
+        copie[i] = { ...copie[i], ...nouveauStatut, requete: copie[i].requete, ecriture: false };
+        return copie;
+      });
+    } else if (item.type === "outil_ecriture") {
+      // Le modèle écrit la requête d'un outil (core/ecriture_outils.py) : la ligne apparaît dès le
+      // premier morceau, avec un crayon, et le texte arrive au fil de l'eau (masqué côté serveur).
+      const idAppel = typeof evenement.id_appel === "string" ? evenement.id_appel : "";
+      if (!idAppel) return;
+      setStatuts((prec) => {
+        const i = prec.findIndex((s) => s.id === idAppel);
+        if (evenement.debut) {
+          if (i !== -1) return prec;
+          const nom = typeof evenement.nom_lisible === "string" && evenement.nom_lisible ? evenement.nom_lisible : (evenement.nom_outil as string | undefined) ?? "";
+          return [
+            ...prec,
+            {
+              id: idAppel,
+              nomOutil: evenement.nom_outil,
+              nomLisible: nom,
+              texte: obtenirLocale() === "en" ? `${nom}, writing...` : `${nom}, écriture en cours...`,
+              etat: "en_cours" as EtatStatut,
+              requete: "",
+              ecriture: true,
+            },
+          ];
+        }
+        if (i === -1) return prec;
+        const copie = [...prec];
+        const courant = copie[i];
+        if (evenement.fin) {
+          copie[i] = { ...courant, ecriture: false, texte: courant.nomLisible ? `${courant.nomLisible}...` : courant.texte };
+          return copie;
+        }
+        const requete =
+          typeof evenement.remplace === "string"
+            ? evenement.remplace
+            : (courant.requete ?? "") + (typeof evenement.ajout === "string" ? evenement.ajout : "");
+        copie[i] = { ...courant, requete };
+        return copie;
+      });
     } else if (item.type === "statut_termine") {
       setStatuts((prec) => {
         const copie = [...prec];
@@ -766,6 +834,17 @@ export function ChatIA({
           resultat: evenement.resultat,
           idAppel: evenement.id_appel as string | undefined,
           texteTermine,
+          // Bloc Requête / Résultat de la ligne d'outil : la requête a ses champs sensibles masqués
+          // (arguments_affiches) quand il y en avait, sinon ce sont les arguments tels quels.
+          requete:
+            typeof evenement.arguments_affiches === "string" && evenement.arguments_affiches
+              ? evenement.arguments_affiches
+              : typeof evenement.arguments === "string" && evenement.arguments
+                ? evenement.arguments
+                : undefined,
+          resultatComplet:
+            typeof evenement.resultat_complet === "string" && evenement.resultat_complet ? evenement.resultat_complet : undefined,
+          resultatTaille: typeof evenement.resultat_taille === "number" ? evenement.resultat_taille : undefined,
         };
         // Arguments de l'appel et résultat complet : gardés dans outilsResultats seulement (renvoyés au
         // modèle au tour suivant), pas dans les segments d'affichage.
@@ -1018,6 +1097,7 @@ export function ChatIA({
       });
     } else if (
       evenement.type === "statut" ||
+      evenement.type === "outil_ecriture" ||
       evenement.type === "statut_termine" ||
       evenement.type === "sources" ||
       evenement.type === "images" ||
@@ -1279,9 +1359,9 @@ export function ChatIA({
     texteTourVoixRef.current = "";
     voixEnCoursRef.current = demande;
     clientTourRef.current = demande.client ?? null;
-    envoyerMessage(demande.texte, "moyenne", [])
+    envoyerMessage(demande.texte, lireReglagesProchainMessage().longueur, [])
       .then(() => demande.resoudre(texteTourVoixRef.current.trim()))
-      .catch((e) => demande.rejeter(e instanceof Error ? e : new Error("Erreur lors de l'envoi au chat.")))
+      .catch((e) => demande.rejeter(e instanceof Error ? e : new Error("Erreur lors de l'envoi à Classinus.")))
       .finally(() => {
         if (voixEnCoursRef.current === demande) voixEnCoursRef.current = null;
         clientTourRef.current = null;
@@ -1307,7 +1387,7 @@ export function ChatIA({
     if (!ctxMinuteurs || nbFinsMinuteurs === 0) return;
     if (genEnCours || affichageEnCours || accesBloqueMineur) return;
     const fin = ctxMinuteurs.prendreFinEnAttente();
-    if (fin) void envoyerMessage(texteMessageAutomatique(fin), "moyenne", [], null, [], false, false, true);
+    if (fin) void envoyerMessage(texteMessageAutomatique(fin), "neutre", [], null, [], false, false, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- envoyerMessage est recréée à chaque rendu, seuls la file et l'état d'occupation du chat doivent déclencher cet envoi.
   }, [nbFinsMinuteurs, genEnCours, affichageEnCours, accesBloqueMineur]);
 
@@ -1325,7 +1405,9 @@ export function ChatIA({
     // bulle de l'étudiant, ni maintenant ni au rechargement.
     automatique: boolean = false,
     // Atelier vidéo contextuel : absent pour les messages classiques.
-    contexteVideo?: ContexteVideoMontage
+    contexteVideo?: ContexteVideoMontage,
+    // Question déjà envoyée qu'on renvoie : ses pièces jointes repartent avec elle.
+    questionRenvoyee?: MessageAffiche
   ) {
     // Doit être le tout premier test de la fonction : si le parent
     // bloque (limite invité atteinte), on sort avant de toucher à quoi
@@ -1370,7 +1452,7 @@ export function ChatIA({
       piecesJointes:
         fichiers.length || textesColles.length
           ? [
-              ...fichiers.map((f) => ({ nom: f.name, type: typeDeFichier(f), previewUrl: URL.createObjectURL(f) })),
+              ...fichiers.map((f) => ({ nom: f.name, type: typeDeFichier(f), previewUrl: adresseLocaleDe(f) })),
               ...textesColles.map((contenu) => ({
                 nom: "Texte collé",
                 type: "texte" as const,
@@ -1378,7 +1460,7 @@ export function ChatIA({
                 langage: detecterLangageCode(contenu),
               })),
             ]
-          : null,
+          : questionRenvoyee?.piecesJointes ?? null,
     };
     // Ajouté 15/09/2026 (demande Bourama) : avant, seul le texte final
     // (role/content) partait au backend -- tout résultat d'outil obtenu à
@@ -1464,6 +1546,7 @@ export function ChatIA({
     // plus faire échouer tout le message si une image valide l'accompagne.
     const imageUrls: string[] = [];
     let texteEnrichi = texte + textesColles.map((contenu) => `\n\n[Texte collé joint]\n${contenu}`).join("");
+    if (questionRenvoyee) texteEnrichi += blocsJoints(questionRenvoyee);
 
     if (fichiers.length) {
       // Envoi et préparation de chaque fichier : lib/preparerPiecesJointes.ts (partagé
@@ -1703,7 +1786,7 @@ export function ChatIA({
           conversation_id: conversationId,
           parent_id: parentIdPourApi,
           regenerer: questionEnregistree,
-          longueur_reponse: "moyenne",
+          longueur_reponse: lireReglagesProchainMessage().longueur,
           sans_enseignant: false,
           // Champs ajoutés côté main pendant que cette branche vivait à part
           // (minuteurs, canal en direct, appli installée) : repris ici pour
@@ -1771,14 +1854,22 @@ export function ChatIA({
       content: m.contenuEnvoye ?? m.content,
       outils: outilsPourHistorique(m),
     }));
+    // Seul le texte est modifiable : les pièces jointes de la question restent avec elle.
+    const blocs = blocsJoints(ancienMessage);
+    const texteEnvoye = nouveauTexte + blocs;
+    const questionModifiee: MessageAffiche = {
+      id: null,
+      role: "user",
+      content: nouveauTexte,
+      contenuEnvoye: blocs ? texteEnvoye : undefined,
+      piecesJointes: ancienMessage.piecesJointes,
+    };
 
     majMessages((prec) => [
       ...prec.slice(0, index),
       {
-        id: null,
-        role: "user",
-        content: nouveauTexte,
-        versions: [...versionsExistantes, { message: { id: null, role: "user", content: nouveauTexte }, suite: [] }],
+        ...questionModifiee,
+        versions: [...versionsExistantes, { message: questionModifiee, suite: [] }],
         versionActive: nouvelIndex,
       },
       { id: null, role: "assistant", content: "", segments: [] },
@@ -1792,12 +1883,12 @@ export function ChatIA({
       await lireFluxChat(
         {
           erreurs_typees: true,
-          message: nouveauTexte,
+          message: texteEnvoye,
           agent_id: agentId,
           historique: historiquePourApi,
           conversation_id: conversationId,
           parent_id: parentIdPourNouvelle,
-          longueur_reponse: "moyenne",
+          longueur_reponse: lireReglagesProchainMessage().longueur,
           sans_enseignant: false,
           // Même raison que dans regenererDepuis ci-dessus.
           natif,
@@ -1887,7 +1978,7 @@ export function ChatIA({
     // Signal non textuel (sélection de souris/tactile dans une réponse
     // assistant) converti en message texte classique -- pas de nouveau
     // champ backend, juste un prompt construit côté frontend.
-    envoyerMessage(`Peux-tu expliquer ce passage : "${texteSelectionne}"`, "moyenne", []);
+    envoyerMessage(`Peux-tu expliquer ce passage : "${texteSelectionne}"`, lireReglagesProchainMessage().longueur, []);
   }
 
   // Ajouté 20/09/2026 (demande Bourama : "les boutons pour l'arrêter, là
@@ -2033,7 +2124,7 @@ export function ChatIA({
   function continuerApresInterruption() {
     // Le nettoyage de `interrompue` est déjà géré par envoyerMessage
     // lui-même (voir plus haut, même filet que pour repriseDisponible).
-    envoyerMessage("Continue exactement où tu t'es arrêté, sans tout reprendre depuis le début.", "moyenne", []);
+    envoyerMessage("Continue exactement où tu t'es arrêté, sans tout reprendre depuis le début.", lireReglagesProchainMessage().longueur, []);
   }
 
   // Canal en direct (02/10/2026, demande Bourama : bouton arrêter) : tant que ce
@@ -2190,6 +2281,24 @@ export function ChatIA({
   // l'envoi du premier message, messages.length > 0 et on retombe sur la
   // mise en page normale (liste défilante + barre fixée en bas) plus
   // bas dans ce fichier.
+  // Le bouton du modèle vit dans une ligne posée par la page (chat collé ou ligne réservée du plein écran) :
+  // tant que l'emplacement n'est pas encore monté, rien n'est affiché à la place (pas de bouton qui saute).
+  const modeleDansLigneExterne = Boolean(emplacementModele) || enteteReservee;
+  // Chat collé : le bouton du modèle va dans l'en-tête (emplacementModele), pas en haut au milieu.
+  const modeleDansEntete =
+    emplacementModele && modelesDisponibles.length > 0
+      ? createPortal(
+          <SelecteurModeleHaut
+            modelesDisponibles={modelesDisponibles}
+            modelesBientot={modelesBientot}
+            modeleSelectionne={modeleSelectionne}
+            onModeleChange={setModeleSelectionne}
+            dansEntete
+          />,
+          emplacementModele
+        )
+      : null;
+
   if (messages.length === 0) {
     return (
       <div
@@ -2197,27 +2306,31 @@ export function ChatIA({
           "relative mx-auto flex h-full w-full max-w-3xl flex-col items-center px-4 [padding-bottom:calc(var(--safe-bottom)+0.75rem)] md:pb-0" +
           // Le chat plein écran va jusqu'au bord haut de l'écran (voir AppShell.tsx) :
           // l'écran d'accueil garde ici la place qu'il avait avant, pour rester centré pareil.
-          (pleinEcran ? " pt-[calc(var(--safe-top)+var(--dj-hamburger-espace))]" : "")
+          (pleinEcran && !enteteReservee ? " pt-[calc(var(--safe-top)+var(--dj-hamburger-espace))]" : "")
         }>
         {/* Sur téléphone, le bouton du modèle reste sous le voile du tiroir (z-30) et le tiroir
             lui même (z-40, AppSidebar.tsx) : à z-40 il restait visible par dessus le tiroir ouvert.
             14/10/2026, demande Bourama : bouton du modèle en haut au milieu du chat.
             15/10/2026 : sur téléphone (chat plein écran), il est posé tout en haut de l'écran,
             sur la ligne du bouton hamburger (même décalage, voir AppSidebar.tsx). */}
-        <div
-          className={
-            "pointer-events-none absolute inset-x-0 top-0 z-20 flex h-11 items-center justify-center" +
-            (pleinEcran
-              ? " md:top-[var(--safe-top)] max-md:fixed max-md:top-[calc(0.5rem+var(--safe-top))] max-md:z-[25] max-md:h-8"
-              : "")
-          }>
-          <SelecteurModeleHaut
-            modelesDisponibles={modelesDisponibles}
-            modelesBientot={modelesBientot}
-            modeleSelectionne={modeleSelectionne}
-            onModeleChange={setModeleSelectionne}
-          />
-        </div>
+        {modeleDansLigneExterne ? (
+          modeleDansEntete
+        ) : (
+          <div
+            className={
+              "pointer-events-none absolute inset-x-0 top-0 z-20 flex h-11 items-center justify-center" +
+              (pleinEcran
+                ? " md:top-[var(--safe-top)] max-md:fixed max-md:top-[calc(0.5rem+var(--safe-top))] max-md:z-[25] max-md:h-8"
+                : "")
+            }>
+            <SelecteurModeleHaut
+              modelesDisponibles={modelesDisponibles}
+              modelesBientot={modelesBientot}
+              modeleSelectionne={modeleSelectionne}
+              onModeleChange={setModeleSelectionne}
+            />
+          </div>
+        )}
         {/* 01/10/2026, demande Bourama (raccourcis, voir RaccourcisChat.tsx).
             Le centrage vertical passe de justify-center à trois espaceurs
             dont la croissance s'anime : sur PC rien ne change (titre + barre
@@ -2252,7 +2365,7 @@ export function ChatIA({
               (!raccourcis || saisieActive ? "grow-0" : "grow md:grow-0")
             }
           />
-          {raccourcis && <RaccourcisChat variante="mobile" visible={!saisieActive} />}
+          {raccourcis && <RaccourcisChat variante="mobile" visible={!saisieActive} onChoisir={choisirSuggestionSuivi} />}
           <div
             onFocusCapture={(e) => {
               if (e.target instanceof HTMLTextAreaElement) setSaisieActive(true);
@@ -2277,9 +2390,10 @@ export function ChatIA({
               outilsActifsAgent={outilsActifsAgent}
               conversationId={conversationId}
               onAccesBloqueChange={setAccesBloqueMineur}
+              texteAInserer={suggestionASaisir}
             />
           </div>
-          {raccourcis && <RaccourcisChat variante="bureau" />}
+          {raccourcis && <RaccourcisChat variante="bureau" onChoisir={choisirSuggestionSuivi} />}
           <div
             className={
               "shrink-0 basis-0 transition-[flex-grow] duration-300 ease-cgpt-doux " +
@@ -2314,6 +2428,8 @@ export function ChatIA({
       langage: s.langage,
       texte: s.texte,
       etat: s.etat === "termine" ? ("termine" as const) : ("en_cours" as const),
+      requete: s.requete || undefined,
+      ecriture: s.ecriture,
     }));
   const statutsFlottants = statuts.filter((s) => !s.id);
 
@@ -2331,7 +2447,8 @@ export function ChatIA({
           liste (plus de ligne à part) : le texte des messages passe derrière, adouci par le
           voile du haut (voir plus bas). Elle laisse passer les clics et la molette, seul le
           bouton du modèle les reçoit. */}
-      {modelesDisponibles.length > 0 && (
+      {modeleDansLigneExterne && modeleDansEntete}
+      {!modeleDansLigneExterne && modelesDisponibles.length > 0 && (
         <div
           className={
             pleinEcran
@@ -2349,15 +2466,17 @@ export function ChatIA({
       <div
         ref={conteneurMessagesRef}
         data-zone-chat
+        data-dj-sans-barre-mobile=""
         onScroll={() => {
           collePresBasRef.current = estPresDuBas();
         }}
         className={
-          "flex-1 space-y-5 overflow-y-auto [padding-inline:max(1rem,calc((100%_-_48rem)/2_+_1rem))] " +
+          "relative flex-1 space-y-5 overflow-y-auto [padding-inline:max(1rem,calc((100%_-_48rem)/2_+_1rem))] " +
           // Chat plein écran : la liste va jusqu'au bord haut, le premier message démarre sous la
           // rangée du modèle (même position qu'avant, via --dj-chat-haut).
-          (pleinEcran ? "pb-6 pt-[calc(var(--dj-chat-haut)+1.5rem)]" : "py-6")
+          (pleinEcran && !enteteReservee ? "pb-6 pt-[calc(var(--dj-chat-haut)+1.5rem)]" : "py-6")
         }>
+        <ContexteSourcesConversation.Provider value={sourcesConversation}>
         {messages.map((message, index) => {
           const estDernier = index === messages.length - 1;
           // Message envoyé par l'appli (fin de minuteur), jamais montré comme
@@ -2382,8 +2501,21 @@ export function ChatIA({
                 // confondre deux questions au texte proche, et corrige le
                 // défaut de QCMInteractif.tsx qui redevenait cliquable à
                 // chaque rechargement.
-                onRepondreQuestion={(texte) => envoyerMessage(texte, "moyenne", [])}
+                onRepondreQuestion={(texte) => envoyerMessage(texte, lireReglagesProchainMessage().longueur, [])}
                 questionDejaRepondue={message.role === "assistant" && messages[index + 1]?.role === "user"}
+                // Questions de suite (bloc ```suivi) : seulement sous la derniere reponse d'un tour termine,
+                // jamais pendant l'ecriture, une confirmation d'outil ou une erreur. Des que la personne envoie
+                // un message, cette reponse n'est plus la derniere et la liste disparait.
+                peutSuggererSuivi={
+                  estDernier &&
+                  message.role === "assistant" &&
+                  message.id !== null &&
+                  !message.erreurTour &&
+                  !genEnCours &&
+                  !affichageEnCours &&
+                  !confirmation
+                }
+                onChoisirSuggestion={choisirSuggestionSuivi}
               // Rattachés à CE message précis plutôt qu'en bloc séparé plus
               // bas dans la liste (retour Bourama 24/07 : trop loin du
               // message, le raisonnement semblait "disparaître" une fois
@@ -2416,7 +2548,7 @@ export function ChatIA({
                   ? () => regenererDepuis(index)
                   : messages[index + 1]?.role === "assistant"
                     ? () => regenererDepuis(index + 1)
-                    : () => envoyerMessage(message.content, "moyenne", [])
+                    : () => envoyerMessage(message.content, lireReglagesProchainMessage().longueur, [], null, [], false, false, false, undefined, message)
               }
               onEditer={message.role === "user" ? (texte) => editerMessage(index, texte) : undefined}
               onLike={
@@ -2435,8 +2567,10 @@ export function ChatIA({
                         : alert("Connecte-toi pour noter Classinus.")
                   : undefined
               }
+              // 28/11/2026 : le signalement envoyé à l'enseignant part
+              // avec le Bureau (voir lib/sectionsMasquees.ts).
               onSignalerCorrection={
-                message.role === "assistant" && message.id
+                !masquage.bureau && message.role === "assistant" && message.id
                   ? (choix) =>
                       signalerPedagogique({
                         agent_id: agentId,
@@ -2482,6 +2616,7 @@ export function ChatIA({
             </div>
           );
         })}
+        </ContexteSourcesConversation.Provider>
 
         <BandeauReconnexionFlux />
 
@@ -2524,7 +2659,7 @@ export function ChatIA({
           rangée du modèle, le hamburger, la cloche et le minuteur, sur PC comme sur téléphone.
           Posé après la liste pour passer par-dessus, sous la rangée du modèle (z-20) et sous
           les boutons globaux (z-40). Il ne reçoit aucun clic. */}
-      {pleinEcran && <div aria-hidden className="voile-chat-haut absolute inset-x-0 top-0 z-10" />}
+      {pleinEcran && !enteteReservee && <div aria-hidden className="voile-chat-haut absolute inset-x-0 top-0 z-10" />}
 
       {/* Voile du bas (19/10/2026, demande Bourama) : sur téléphone, le texte s'estompe
           doucement en descendant vers la barre de saisie, sans aucun flou. Posé juste avant
@@ -2573,6 +2708,7 @@ export function ChatIA({
             conversationId={conversationId}
             onAccesBloqueChange={setAccesBloqueMineur}
             flotteSurListe={pleinEcran}
+            texteAInserer={suggestionASaisir}
           />
         </div>
       </div>

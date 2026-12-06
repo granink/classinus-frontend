@@ -165,6 +165,15 @@ const config: Config = {
         // brut et un panneau sans easing sur mesure). Même principe que
         // cgpt-entree-message, léger scale en plus du glissement pour
         // renforcer la sensation de profondeur à l'ouverture.
+        // Chat et languette qui arrivent depuis le bord droit (06/12/2026).
+        "dj-entree-droite": {
+          from: { transform: "translateX(100%)" },
+          to: { transform: "translateX(0)" },
+        },
+        "dj-chat-droite": {
+          from: { opacity: "0", transform: "translateX(100%)" },
+          to: { opacity: "1", transform: "translateX(0)" },
+        },
         "cgpt-entree-modal": {
           from: { opacity: "0", transform: "translateY(12px) scale(.96)" },
           to: { opacity: "1", transform: "translateY(0) scale(1)" },
@@ -220,7 +229,7 @@ const config: Config = {
         },
         // Roue des outils en fondu (28/11/2026, demande Bourama) : la ligne qui arrive monte de 5 px en
         // apparaissant, celle qui part monte de 5 px en s'estompant, au lieu du défilement sur toute
-        // la hauteur. Les keyframes dj-roue-entree/sortie restent pour le message d'attente.
+        // la hauteur. Le message d'attente du chat utilise les mêmes animations (28/11/2026).
         "dj-roue-fondu-entree": {
           from: { opacity: "0", transform: "translateY(5px)" },
           to: { opacity: "1", transform: "translateY(0)" },
@@ -228,21 +237,6 @@ const config: Config = {
         "dj-roue-fondu-sortie": {
           from: { opacity: "1", transform: "translateY(0)" },
           to: { opacity: "0", transform: "translateY(-5px)" },
-        },
-        // Message d'attente (27/11/2026) : lettres une par une, vague, et
-        // reflet qui passe de lettre en lettre.
-        "dj-lettre-apparait": {
-          from: { opacity: "0" },
-          to: { opacity: "1" },
-        },
-        "dj-vague-entree": {
-          "0%": { opacity: "0", transform: "translateY(100%)" },
-          "70%": { opacity: "1", transform: "translateY(-4px)" },
-          "100%": { opacity: "1", transform: "translateY(0)" },
-        },
-        "dj-vague-sortie": {
-          from: { opacity: "1", transform: "translateY(0)" },
-          to: { opacity: "0", transform: "translateY(-100%)" },
         },
         // Icônes de la réflexion (27/11/2026).
         "dj-icone-etincelle": {
@@ -257,12 +251,24 @@ const config: Config = {
           "0%, 100%": { transform: "rotate(-10deg)" },
           "50%": { transform: "rotate(8deg) translateX(2px)" },
         },
-        "dj-lettre-reflet": {
-          "0%, 30%, 100%": { color: "var(--dj-texte-muet)" },
-          "15%": { color: "var(--dj-texte)" },
+        // Crayon qui écrit pendant que le modèle écrit la requête d'un outil (LigneOutil.tsx) :
+        // la pointe avance le long du trait qui se dessine en dessous (dj-crayon-trait).
+        "dj-crayon": {
+          "0%": { transform: "translate(0, 0) rotate(-8deg)" },
+          "25%": { transform: "translate(1.5px, -1px) rotate(5deg)" },
+          "50%": { transform: "translate(3px, 0) rotate(-5deg)" },
+          "75%": { transform: "translate(4.5px, -1px) rotate(4deg)" },
+          "100%": { transform: "translate(0, 0) rotate(-8deg)" },
+        },
+        "dj-crayon-trait": {
+          "0%": { transform: "scaleX(0)", opacity: "0.9" },
+          "70%": { transform: "scaleX(1)", opacity: "0.9" },
+          "100%": { transform: "scaleX(1)", opacity: "0" },
         },
       },
       animation: {
+        "dj-crayon": "dj-crayon 1.1s ease-in-out infinite",
+        "dj-crayon-trait": "dj-crayon-trait 1.1s ease-in-out infinite",
         "dj-fade-up": "dj-fade-up 0.5s ease both",
         "dj-fade-in": "dj-fade-in 0.8s ease both",
         "dj-fade-in-rapide": "dj-fade-in-rapide 0.18s ease both",
@@ -271,6 +277,8 @@ const config: Config = {
         "dj-orbit": "dj-orbit 18s linear infinite",
         "dj-glow": "dj-glow 3.2s ease-in-out infinite",
         "cgpt-entree-message": "cgpt-entree-message 0.4s cubic-bezier(.25,.8,.35,1) both",
+        "dj-entree-droite": "dj-entree-droite 0.35s cubic-bezier(.25,.8,.35,1) both",
+        "dj-chat-droite": "dj-chat-droite 0.3s cubic-bezier(.25,.8,.35,1) both",
         "cgpt-entree-modal": "cgpt-entree-modal 0.35s cubic-bezier(.25,.8,.35,1) both",
         // Durée alignée sur DUREE_FERMETURE_MS dans useFermetureAnimee.ts
         // -- si l'une change, changer l'autre (le hook attend cette durée
@@ -287,14 +295,6 @@ const config: Config = {
         "dj-roue-sortie": "dj-roue-sortie 0.16s ease-in both",
         "dj-roue-fondu-entree": "dj-roue-fondu-entree 0.2s ease-out both",
         "dj-roue-fondu-sortie": "dj-roue-fondu-sortie 0.2s ease-in both",
-        // Mêmes mouvements que la roue des outils, plus posés pour le message
-        // d'attente.
-        "dj-attente-roue-entree": "dj-roue-entree 0.38s cubic-bezier(.25,.8,.35,1) both",
-        "dj-attente-roue-sortie": "dj-roue-sortie 0.38s cubic-bezier(.25,.8,.35,1) both",
-        "dj-lettre-apparait": "dj-lettre-apparait 0.06s linear both",
-        "dj-vague-entree": "dj-vague-entree 0.38s cubic-bezier(.25,.8,.35,1) both",
-        "dj-vague-sortie": "dj-vague-sortie 0.24s ease-in both",
-        "dj-lettre-reflet": "dj-lettre-reflet 2.2s ease-in-out infinite",
         "dj-icone-etincelle": "dj-icone-etincelle 1.8s ease-in-out infinite",
         "dj-icone-lueur": "dj-icone-lueur 1.6s ease-in-out infinite",
         "dj-icone-tour": "dj-orbit 4s linear infinite",

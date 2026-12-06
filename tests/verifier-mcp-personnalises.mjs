@@ -8,7 +8,7 @@ const [panel, connections, api, tools, oauth, guide, labels] = await Promise.all
   read("../lib/api.ts"),
   read("../lib/outils.ts"),
   read("../app/oauth/retour/page.tsx"),
-  read("../app/decouvrir/personnaliser/applications-connectees/page.tsx"),
+  read("../lib/guidesDecouvrir/perso.ts"),
   read("../lib/i18n/interface.ts"),
 ]);
 
@@ -41,7 +41,7 @@ assert.ok(tools.includes("invaliderRegistreOutils"), "les changements doivent in
 assert.ok(tools.includes("SIGNED_IN") && tools.includes("SIGNED_OUT"), "le cache personnel doit être invalidé au changement de compte");
 assert.ok(oauth.includes('mcp_personnalise: "Serveur MCP personnalisé"'), "le retour OAuth doit reconnaître le serveur personnalisé");
 assert.ok(oauth.includes('r.service === "mcp_personnalise"'), "le retour OAuth doit rafraîchir les outils");
-assert.ok(guide.includes("Serveurs MCP personnalisés"), "la page Découvrir doit documenter les MCP personnalisés");
+assert.ok(guide.includes("Onglet Personnalisés") && guide.includes("serveur MCP"), "la page Découvrir doit documenter les MCP personnalisés");
 assert.ok(labels.includes('"serveurs mcp personnalisés": "Custom MCP servers"'), "le panneau doit avoir sa traduction anglaise");
 assert.ok(labels.includes("function normaliserCasse(texte: string): string"), "le dictionnaire doit conserver sa signature TypeScript");
 

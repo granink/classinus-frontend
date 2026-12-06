@@ -12,6 +12,7 @@ import { Skeleton } from "@/components/Skeleton";
 import { extraireCorpsSkill } from "@/components/VoirSkillRecuModal";
 import { obtenirComportementConsultation, type ComportementConsultation } from "@/lib/api";
 import { ErreurApi, messageErreur } from "@/lib/erreurs";
+import { ROUTES_PERSONNALISER } from "@/lib/routesPersonnaliser";
 
 // Même agent générique que MesComportements.tsx (app/(app)/comportements/page.tsx).
 const AGENT_ID = "clovis";
@@ -59,7 +60,7 @@ export function ConsultationSkillPerso({ id }: { id: string }) {
 
   if (sansCompte) {
     return (
-      <SectionPage title="Skill partagée" retour="/comportements">
+      <SectionPage title="Skill partagée" retour={ROUTES_PERSONNALISER.comportements}>
         <CTACompteRequis texte="Crée un compte pour consulter cette skill." />
       </SectionPage>
     );
@@ -67,7 +68,7 @@ export function ConsultationSkillPerso({ id }: { id: string }) {
 
   if (erreur) {
     return (
-      <SectionPage title="Skill partagée" retour="/comportements">
+      <SectionPage title="Skill partagée" retour={ROUTES_PERSONNALISER.comportements}>
         <p className="rounded-xl border border-dashed border-dj-bordure px-3 py-4 text-center text-xs text-dj-texte-muet">{erreur}</p>
       </SectionPage>
     );
@@ -75,7 +76,7 @@ export function ConsultationSkillPerso({ id }: { id: string }) {
 
   if (skill === undefined) {
     return (
-      <SectionPage title="Skill partagée" retour="/comportements">
+      <SectionPage title="Skill partagée" retour={ROUTES_PERSONNALISER.comportements}>
         <Skeleton className="h-32 w-full rounded-cgpt-carte" />
       </SectionPage>
     );
@@ -83,7 +84,7 @@ export function ConsultationSkillPerso({ id }: { id: string }) {
 
   if (skill === null) {
     return (
-      <SectionPage title="Skill introuvable" retour="/comportements">
+      <SectionPage title="Skill introuvable" retour={ROUTES_PERSONNALISER.comportements}>
         <p className="rounded-xl border border-dashed border-dj-bordure px-3 py-4 text-center text-xs text-dj-texte-muet">
           Cette skill est introuvable, ou a été supprimée par son propriétaire.
         </p>
@@ -92,7 +93,7 @@ export function ConsultationSkillPerso({ id }: { id: string }) {
   }
 
   return (
-    <SectionPage title={skill.nom} retour="/comportements">
+    <SectionPage title={skill.nom} retour={ROUTES_PERSONNALISER.comportements}>
       <section className="rounded-cgpt-carte border border-dj-bordure bg-dj-surface px-3 py-5">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">

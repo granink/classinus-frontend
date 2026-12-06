@@ -2,13 +2,16 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, ChevronDown, Lock } from "lucide-react";
+import { Check, Lock } from "lucide-react";
 import { IconeFournisseur } from "./IconeFournisseur";
-import { ORDRE_DISTRIBUTEURS_AFFICHAGE, nomDistributeur } from "./barre/reglagesReponse";
+import { LABELS_EFFORT, ORDRE_DISTRIBUTEURS_AFFICHAGE, nomDistributeur } from "./barre/reglagesReponse";
 import { GroupeFournisseur } from "./barre/GroupeFournisseur";
 import { obtenirLocale } from "@/lib/i18n/locale";
 import { useRouter } from "next/navigation";
 import { noterEtapeListeAttente, urlPageAbonnements } from "@/lib/listeAttente";
+import { effortApplique, effortsDuModele } from "@/lib/effortModele";
+import { definirEffortProchainMessage } from "@/lib/reglagesProchainMessage";
+import { useReglagesProchainMessage } from "@/lib/useReglagesProchainMessage";
 
 // libelles_bientot : l'info-bulle du verrou d'un modèle à crédit, par langue (le mot "Bientôt" n'est plus
 // affiché depuis le 17/11/2026). libelles_badge : le badge à droite à la place du verrou, par langue (Max pour les modèles
@@ -20,6 +23,9 @@ type ModeleDisponible = {
   distributeur: string;
   nom_distributeur?: string | null;
   palier: string;
+  // Efforts de réflexion acceptés par le modèle et celui par défaut, envoyés par le backend (lib/effortModele.ts).
+  efforts?: string[];
+  effort_defaut?: string | null;
   libelles_bientot?: Record<string, string>;
   groupe?: number | null;
   libelles_badge?: Record<string, string>;
@@ -47,6 +53,12 @@ function libelleBadge(libelles?: Record<string, string>): string {
  * fournisseur dans le même ordre que partout ailleurs (reglagesReponse.ts). Chaque
  * fournisseur est une liste dépliable, dépliée par défaut (GroupeFournisseur.tsx).
  *
+ * Le niveau d'effort de réflexion du modèle actif suit son nom, en gris, séparé par un point au milieu,
+ * et sans chevron (30/11/2026, demande Bourama, comme le sélecteur de Claude) : c'est l'effort réellement appliqué (lib/effortModele.ts),
+ * donc il change avec le modèle et avec la ligne d'efforts tout en haut du panneau (05/12/2026, demande Bourama,
+ * l'effort a quitté la barre de saisie) : les niveaux du modèle actif côte à côte, rien quand le modèle n'a
+ * aucun réglage d'effort.
+ *
  * Il remplace la ligne "Modèle" du bouton Réglages de la barre de saisie. Les données
  * (liste, modèle choisi) et le stockage du choix (lib/reglagesProchainMessage.ts)
  * sont ceux d'avant : seul l'endroit où l'on choisit change. Les modèles pas encore
@@ -62,6 +74,7 @@ export function SelecteurModeleHaut({
   modelesBientot = [],
   modeleSelectionne,
   onModeleChange,
+  dansEntete = false,
 }: {
   modelesDisponibles: ModeleDisponible[];
   // Modèles à crédit montrés grisés avec un verrou, jamais choisissables.
@@ -69,11 +82,17 @@ export function SelecteurModeleHaut({
   // Modèle actif déjà résolu (lib/modeleActif.ts), toujours présent dans la liste.
   modeleSelectionne: string | null;
   onModeleChange: (modeleId: string) => void;
+  // Chat collé à droite (28/11/2026, demande Bourama) : le bouton est dans l'en-tête, à côté du
+  // titre de la conversation et des boutons, toujours au centre. Son nom se coupe par des points de
+  // suspension quand la place manque (30/11/2026), sans jamais passer sous les boutons. La liste s'ouvre sous l'en-tête, centrée (la colonne du chat coupe ce qui
+  // dépasse, voir CadreChatLateral.tsx). Aussi dans la fenêtre flottante (paramètres).
+  dansEntete?: boolean;
 }) {
   const [ouvert, setOuvert] = useState(false);
   const router = useRouter();
   const idListe = useId();
   const racineRef = useRef<HTMLDivElement>(null);
+  const { effort } = useReglagesProchainMessage();
 
   useEffect(() => {
     if (!ouvert) return;
@@ -110,6 +129,8 @@ export function SelecteurModeleHaut({
   if (modelesDisponibles.length === 0) return null;
 
   const modeleActif = modelesDisponibles.find((m) => m.modele_id === modeleSelectionne) ?? null;
+  // Le modèle n'a aucun réglage d'effort (null) : pas de niveau à côté du nom.
+  const effortAffiche = effortApplique(modeleActif ?? undefined, effort);
 
   function choisir(modeleId: string) {
     onModeleChange(modeleId);
@@ -117,34 +138,70 @@ export function SelecteurModeleHaut({
   }
 
   return (
-    <div ref={racineRef} className="pointer-events-auto relative">
+    <div ref={racineRef} className={"pointer-events-auto" + (dansEntete ? " min-w-0 max-w-full" : " relative")}>
       <button
         type="button"
         onClick={() => setOuvert((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={ouvert}
         aria-controls={idListe}
-        className="flex max-w-[70vw] items-center gap-2 rounded-xl px-3 py-1.5 text-sm font-medium text-dj-texte transition-colors hover:bg-dj-surface-haute"
+        className={
+          "flex items-center rounded-xl text-sm font-medium text-dj-texte transition-colors hover:bg-dj-surface-haute " +
+          (dansEntete ? "max-w-full gap-1.5 whitespace-nowrap px-2 py-1" : "max-w-[70vw] gap-2 px-3 py-1.5")
+        }
       >
         <IconeFournisseur distributeur={modeleActif?.distributeur ?? null} />
-        <span className="truncate">{modeleActif?.label ?? ""}</span>
-        <ChevronDown
-          size={14}
-          className={"flex-shrink-0 text-dj-texte-muet transition-transform duration-200 " + (ouvert ? "rotate-180" : "")}
-        />
+        <span className="flex min-w-0 items-baseline gap-1.5">
+          <span className="truncate whitespace-nowrap">{modeleActif?.label ?? ""}</span>
+          {effortAffiche && (
+            <motion.span
+              key={effortAffiche}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.15, ease: "easeOut" }}
+              className="flex flex-shrink-0 items-baseline gap-1.5 whitespace-nowrap font-normal text-dj-texte-muet">
+              <span aria-hidden="true">·</span>
+              <span>{LABELS_EFFORT[effortAffiche]}</span>
+            </motion.span>
+          )}
+        </span>
       </button>
 
       <AnimatePresence>
         {ouvert && (
-          <div className="absolute left-1/2 top-full z-30 mt-1 w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2">
+          <div
+            className={
+              dansEntete
+                ? "absolute left-1/2 top-full z-30 mt-1 w-72 max-w-[calc(100%-1.5rem)] -translate-x-1/2"
+                : "absolute left-1/2 top-full z-30 mt-1 w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2"
+            }>
             <motion.div
-              id={idListe}
-              role="listbox"
               initial={{ opacity: 0, y: -6, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -6, scale: 0.98 }}
               transition={{ duration: 0.15, ease: "easeOut" }}
-              className="max-h-[min(24rem,60vh)] overflow-y-auto rounded-2xl border border-dj-bordure bg-dj-surface p-1 shadow-lg">
+              className="overflow-hidden rounded-2xl border border-dj-bordure bg-dj-surface shadow-lg">
+              {effortAffiche && (
+                <div role="radiogroup" aria-label="Effort de réflexion" className="flex flex-wrap gap-1 border-b border-dj-bordure p-1.5">
+                  {effortsDuModele(modeleActif ?? undefined).map((niveau) => (
+                    <button
+                      key={niveau}
+                      type="button"
+                      role="radio"
+                      aria-checked={effortAffiche === niveau}
+                      onClick={() => definirEffortProchainMessage(niveau)}
+                      className={
+                        "rounded-lg px-2 py-1 text-xs transition-colors " +
+                        (effortAffiche === niveau
+                          ? "bg-dj-surface-haute font-medium text-dj-accent-1-texte"
+                          : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte")
+                      }>
+                      {LABELS_EFFORT[niveau]}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div id={idListe} role="listbox" className="max-h-[min(24rem,60vh)] overflow-y-auto p-1">
               {ORDRE_DISTRIBUTEURS_AFFICHAGE.filter(
                 (d) => modelesDisponibles.some((m) => m.distributeur === d) || modelesBientot.some((m) => m.distributeur === d)
               ).map(
@@ -178,6 +235,7 @@ export function SelecteurModeleHaut({
                   </GroupeFournisseur>
                 )
               )}
+              </div>
             </motion.div>
           </div>
         )}

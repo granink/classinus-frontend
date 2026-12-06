@@ -7,6 +7,8 @@ import { lireMonProfil, mettreAJourMonProfil } from "@/lib/api";
 import { AppSidebar } from "@/components/AppSidebar";
 import { ChatFlottant } from "@/components/chat/ChatFlottant";
 import { FenetresSections } from "@/components/chat/FenetresSections";
+import { LecteurPage } from "@/components/chat/LecteurPage";
+import { MasquerSiLecteurOuvert } from "@/components/MasquerSiLecteurOuvert";
 import { CatalogueClovis } from "@/components/CatalogueClovis";
 import { PaletteCommandes } from "@/components/PaletteCommandes";
 import { ContexteChat } from "@/lib/contexteChat";
@@ -18,9 +20,8 @@ import { BarreOngletsWeb } from "@/components/mobile/BarreOngletsWeb";
 import { MenuHamburgerNatif } from "@/components/mobile/MenuHamburgerNatif";
 import { MenuHamburgerWeb } from "@/components/mobile/MenuHamburgerWeb";
 import { TransitionPage } from "@/components/TransitionPage";
+import { GardeSectionsMasquees } from "@/components/GardeSectionsMasquees";
 import { BoutonNotifications } from "@/components/BoutonNotifications";
-import { MasquerSiLecteurOuvert } from "@/components/MasquerSiLecteurOuvert";
-import { BoutonDecouvrir } from "@/components/BoutonDecouvrir";
 import { EnTeteApp } from "@/components/EnTeteApp";
 import { ContexteEnTete, useFournirEnTete } from "@/lib/contexteEnTete";
 import { SyncTempsReelCache } from "@/components/SyncTempsReelCache";
@@ -93,7 +94,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const statutUtilisateurValeur = useFournirStatutUtilisateur();
   // Ajouté le 21/09/2026 (connexion Google) : un compte cree via "Continuer
   // avec Google" n'a jamais rempli le formulaire d'inscription (qui est ce
-  // qui donne d'habitude nom_affiche, voir app/inscription/page.tsx), donc
+  // qui donne d'habitude nom_affiche, voir app/(app)/inscription/page.tsx), donc
   // sans ca son nom reste vide partout dans l'app. On complete une seule
   // fois avec le nom que Google a fourni. Ne fait rien pour un compte deja
   // nomme (email/telephone ou reconnexion Google), ni si Google n'a donne
@@ -241,10 +242,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <DockMinuteurs />
             </MasquerSiLecteurOuvert>
           )}
-          {/* 18/10/2026, demande Bourama : bouton vers la page générale
-              /decouvrir, à gauche de l'horloge des minuteurs, masqué dans le
-              chat (voir BoutonDecouvrir.tsx). */}
-          <BoutonDecouvrir connecte={connecte} />
           <SyncTempsReelCache connecte={connecte} />
           {/* 07/09/2026, décision Bourama (bug PC web signalé : profil et
               "..." affichés en double) : cette instance-ci d'AppSidebar
@@ -297,7 +294,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               Avant l'en-tête vivait DANS le scroll (sticky bricolé) -> les
               cartes passaient dessous avec leur bord carré visible. Maintenant
               l'en-tête est AU-DESSUS du scroll, il ne bouge jamais. */}
-          <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+          {/* 28/11/2026, demande Bourama : "relative" pour que le lecteur
+              (LecteurPage) se pose sur toute cette colonne et prenne la place de
+              la page, le chat collé à droite restant à côté. */}
+          <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden transition-[padding-right] duration-[280ms] ease-[cubic-bezier(.25,.8,.35,1)]">
             {!estPageChat(pathname) && <EnTeteApp />}
             <main
               data-agent-zone="Page"
@@ -307,8 +307,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 paddingBottom: estPageChat(pathname) ? "0px" : "var(--dj-barre-onglets-web, 0px)",
               }}
             >
-              <TransitionPage>{children}</TransitionPage>
+              <TransitionPage>
+                <GardeSectionsMasquees>{children}</GardeSectionsMasquees>
+              </TransitionPage>
             </main>
+            {!estPageChat(pathname) && <LecteurPage />}
           </div>
           <ChatFlottant
             connecte={connecte}

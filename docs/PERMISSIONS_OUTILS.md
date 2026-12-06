@@ -20,4 +20,4 @@ Opening a connected app (Connections screen) or a custom MCP server shows a **To
 - Used by `PanneauConnexion.tsx` (connected apps only) and `CarteMcpPersonnalise.tsx`.
 - It replaces the old "Always-allowed actions" list and the "Allow non-sensitive tools at once" checkbox of the custom server panel and form. The chat confirmation card keeps its "Always allow" button.
 - Texts: French in the code, English in `lib/i18n/interface.ts`; error codes `OUTIL_BLOQUE` and `PERMISSIONS_OUTILS_*` in `lib/erreurs.ts`.
-- Public help: `app/decouvrir/personnaliser/applications-connectees/page.tsx`.
+- Public help: `lib/guidesDecouvrir/perso.ts` (Appli MCP guide).

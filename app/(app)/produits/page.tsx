@@ -3,7 +3,7 @@ import { DefinirInfoSection } from "@/components/DefinirInfoSection";
 import { SectionPage } from "@/components/SectionPage";
 import { DonneesStructurees } from "@/components/DonneesStructurees";
 import { ListeProduits } from "@/components/produits/ListeProduits";
-import { groupeProduits } from "@/lib/sectionsProduits";
+import { groupeCommunaute } from "@/lib/sectionsCommunaute";
 import { adresseProduit } from "@/lib/routesProduits";
 import { URL_BASE_SITE, lireListeProduitsServeur } from "@/lib/serveurProduits";
 
@@ -45,7 +45,7 @@ export default async function PageProduits() {
     },
   };
   return (
-    <SectionPage title="Produits" groupe={groupeProduits()}>
+    <SectionPage title="Produits" groupe={groupeCommunaute()}>
       <DefinirInfoSection id="produits" />
       <DonneesStructurees donnees={donnees} />
       <ListeProduits produitsInitiaux={produits} />

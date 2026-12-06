@@ -39,11 +39,12 @@ import { headers } from "next/headers";
 // Installation depuis le navigateur (25/11/2026, demande de Bourama) : l'appli APK est abandonnée, Classinus est de
 // nouveau installable partout, téléphones Android compris (la désactivation du 06/09/2026, "display: browser", est
 // retirée), ce qui fait revenir le bandeau d'installation de Chrome. Voir lib/installationWeb.ts.
-
+//
 export default function manifest(): MetadataRoute.Manifest {
   // headers() est incompatible avec l'export statique (build:capacitor) : son seul appel fait planter tout l'export
   // (constaté le 11/09/2026). Ce fichier ne sert de toute façon qu'au web, l'appli native n'a pas d'adresse à lire.
   const hote = process.env.CAPACITOR_BUILD === "true" ? "" : headers().get("host") || "";
+
   return {
     id: "/",
     name: "Classinus",

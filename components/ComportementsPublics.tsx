@@ -21,8 +21,11 @@ const GRILLE = "grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] g
 // comme des fichiers .md. Le catalogue est une grille de cartes ; toucher une carte ouvre la page
 // du skill (components/skills-publics/PageSkillPublic.tsx), à la place de la grille.
 // Recherche publique (pas de compte requis pour consulter), ajout et publication avec un compte.
-export function ComportementsPublics({ onActive }: { onActive: () => void }) {
-  const [liste, setListe] = useState<SkillPublic[] | undefined>(undefined);
+// `listeInitiale` (28/11/2026, demande Bourama, correction de l'audit SEO) : la liste déjà lue côté serveur par la
+// page /communaute/skills (lib/amorceCatalogue.ts), affichée dès le premier rendu pour que le catalogue soit présent
+// dans le HTML initial. La requête habituelle part quand même au montage et remplace cette liste en douceur.
+export function ComportementsPublics({ onActive, listeInitiale }: { onActive: () => void; listeInitiale?: SkillPublic[] }) {
+  const [liste, setListe] = useState<SkillPublic[] | undefined>(listeInitiale);
   const [recherche, setRecherche] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
   const [publicationOuverte, setPublicationOuverte] = useState(false);

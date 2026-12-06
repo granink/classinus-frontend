@@ -51,10 +51,6 @@ The app will be available at `http://localhost:3000`. The backend must be reacha
 
 The APK app is no longer offered. On Android and iPhone, Classinus is installed from the browser. The draggable floating button (`components/BoutonFlottantTelecharger.tsx`) and the sidebar button (`components/BoutonInstaller.tsx`) open the phone's install dialog, or the steps panel when there is none (`components/PanneauInstallation.tsx`). On that panel, "I can't install it" permanently hides the floating button on that phone; the sidebar button stays. The shared state lives in `lib/installationWeb.ts`, which deliberately never calls `preventDefault()` on the install offer, so Chrome keeps its own banner. None of this applies on desktop or in a native app.
 
-## Maame (separate app)
-
-Maame, the installable app made from the Bambara page (`maame.classinus.com`), lives in its own repository, `maame-frontend`. This repository no longer contains the page: all of Maame's frontend is there, and Classinus only provides the backend it calls (`classinus-backend`).
-
 ## Useful commands
 
 | Command | Purpose |

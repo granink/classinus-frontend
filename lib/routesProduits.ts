@@ -2,7 +2,7 @@
 // comptes). Seule source de ces adresses : aucune page ni aucun composant ne les écrit en dur.
 export const ROUTES_PRODUITS = {
   accueil: "/produits",
-  mesProduits: "/produits/mes-produits",
+  mesProduits: "/perso/produits",
 } as const;
 
 /**

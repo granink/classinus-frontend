@@ -27,6 +27,7 @@ import { BulleSurvol } from "./BulleSurvol";
 import { ButtonPartager, lienPartage } from "./ButtonPartager";
 import { BoutonAvecIA } from "./BoutonAvecIA";
 import { SelecteurCodesPartage } from "./SelecteurCodesPartage";
+import { useMasquage } from "@/lib/useMasquage";
 import { PopupProposerProfilPublic } from "./PopupProposerProfilPublic";
 import { usePremierePublicationCatalogue } from "@/lib/usePremierePublicationCatalogue";
 
@@ -117,6 +118,8 @@ export function EditeurComportement({
    * ("skill" comme aujourd'hui, pour un skill classique). */
   IconeCategorie?: LucideIcon;
 }) {
+  // 02/12/2026 : le masquage de la personne connectée (le Mode pédagogique rouvre les codes et le bureau).
+  const masquage = useMasquage();
   const estCreation = comportement === null;
 
   const [comportementActuel, setComportementActuel] = useState(comportement);
@@ -396,13 +399,14 @@ export function EditeurComportement({
               : [
                   { valeur: "texte", libelle: "Texte" },
                   { valeur: "skill", libelle: categoriePreset ? "Voir le contenu généré" : "Voir le skill généré", icone: FileCode2 },
-                  { valeur: "codes", libelle: "Codes", icone: Link2 },
+                  // 28/11/2026 : codes masqués (voir lib/sectionsMasquees.ts).
+                  ...(masquage.codes ? [] : [{ valeur: "codes", libelle: "Codes", icone: Link2 }]),
                 ]
           }
         />
       </div>
 
-      {onglet === "codes" && !estCreation && comportementActuel && (
+      {!masquage.codes && onglet === "codes" && !estCreation && comportementActuel && (
         <SelecteurCodesPartage type="comportement" id={comportementActuel.id} />
       )}
 

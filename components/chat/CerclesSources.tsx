@@ -1,0 +1,74 @@
+"use client";
+
+import { FileText } from "lucide-react";
+import { LogoSite } from "./LogoSite";
+
+// Petits cercles de sources posés sur la ligne d'un outil (28/11/2026, demande Bourama) : plus de
+// noms ni de puces, seulement les logos des sites en cercles qui se chevauchent, puis le nombre
+// de sites restants (« +2 »). Posés sur la ligne de l'outil juste avant la flèche, ils servent de
+// bouton pour déplier les sources de CET outil : le bouton est dans LigneOutil.tsx, les cercles
+// eux-mêmes sont purement visuels.
+
+// Nombre maximal de cercles montrés avant le compteur.
+const CERCLES_MAX = 5;
+const TAILLE_CERCLE = 16;
+const TAILLE_LOGO = 12;
+const CLE_DOCUMENT = "document:";
+
+function domaineDe(url: string): string | null {
+  try {
+    return new URL(url).hostname.toLowerCase().replace(/^www\./, "") || null;
+  } catch {
+    return null;
+  }
+}
+
+// Aussi utilisé par la puce à plusieurs sources dans le texte (PuceSource.tsx, 05/12/2026) :
+// `compteur` à false car la puce affiche son propre « +N », et un fichier de la bibliothèque
+// (`type_mime`, passé par la puce seulement) y montre une icône de document.
+export function CerclesSources({
+  sources,
+  compteur = true,
+}: {
+  sources: { url: string; type_mime?: string | null }[];
+  compteur?: boolean;
+}) {
+  // Un cercle par site, dans l'ordre des sources : deux pages du même site ne donnent qu'un logo.
+  const domaines: string[] = [];
+  const documents = new Set<string>();
+  for (const source of sources) {
+    const domaine = domaineDe(source.url);
+    // Un seul cercle « document » pour tous les fichiers.
+    const cle = source.type_mime ? CLE_DOCUMENT : domaine;
+    if (source.type_mime) documents.add(CLE_DOCUMENT);
+    if (cle && !domaines.includes(cle)) domaines.push(cle);
+  }
+  if (!domaines.length) return null;
+
+  const montres = domaines.slice(0, CERCLES_MAX);
+  // Le compteur compte les sites, comme les cercles : « +2 » = deux sites de plus que ceux dont
+  // le logo est visible.
+  const reste = domaines.length - montres.length;
+
+  return (
+    <span className="flex shrink-0 items-center" aria-hidden="true">
+      <span className="flex items-center">
+        {montres.map((domaine, index) => (
+          <span
+            key={domaine}
+            title={documents.has(domaine) ? undefined : domaine}
+            style={{ width: TAILLE_CERCLE, height: TAILLE_CERCLE, marginLeft: index === 0 ? 0 : -5, zIndex: montres.length - index }}
+            className="relative flex items-center justify-center overflow-hidden rounded-full border border-dj-bordure bg-dj-fond"
+          >
+            {documents.has(domaine) ? (
+              <FileText size={TAILLE_LOGO - 2} />
+            ) : (
+              <LogoSite domaine={domaine} size={TAILLE_LOGO} />
+            )}
+          </span>
+        ))}
+      </span>
+      {compteur && reste > 0 && <span className="ml-1.5 text-[12px] leading-none text-dj-texte-muet">+{reste}</span>}
+    </span>
+  );
+}

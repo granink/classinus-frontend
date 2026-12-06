@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowRight, LogIn, RotateCw } from "lucide-react";
 import { useLocale } from "@/lib/i18n/useLocale";
+import { useGarderLeChatOuvert } from "@/lib/useGarderLeChatOuvert";
 import type { CodeErreurTour } from "@/lib/erreurTour";
 
 const TEXTES = {
@@ -65,6 +66,7 @@ export function BandeauErreurReponse({
 }) {
   const textes = TEXTES[useLocale()];
   const router = useRouter();
+  const garderLeChatOuvert = useGarderLeChatOuvert();
   const [enLigne, setEnLigne] = useState(true);
 
   useEffect(() => {
@@ -90,7 +92,10 @@ export function BandeauErreurReponse({
         {textes.message[code]}
       </span>
       {doitSeConnecter && (
-        <button onClick={() => router.push("/connexion")} className={CLASSE_BOUTON}>
+        <button onClick={() => {
+            garderLeChatOuvert("/connexion");
+            router.push("/connexion");
+          }} className={CLASSE_BOUTON}>
           <LogIn size={13} />
           {textes.seConnecter}
         </button>

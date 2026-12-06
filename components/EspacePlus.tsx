@@ -8,6 +8,8 @@ import { CommentairesAgent } from "@/components/CommentairesAgent";
 import { useOuvrirCatalogue } from "@/lib/contexteCatalogue";
 import { LIGNE_TRAIT_ICONE_18, TRAIT_ICONE_SECTION } from "@/lib/styleLignes";
 import { ROUTES_APP } from "@/lib/routesApp";
+import { MASQUAGE } from "@/lib/sectionsMasquees";
+import { useLienDecouvrir } from "@/lib/useLienDecouvrir";
 import {
   CELLULE_ICONE_TACTILE,
   ECART_ELEMENTS_TIROIR,
@@ -38,10 +40,11 @@ import {
 // mobile), donc l'ajouter maintenant serait construire du neuf, pas
 // ranger. À trancher avec Bourama avant de l'ajouter.
 //
-// Partager, Avis sur Classinus et "Pourquoi Classinus ?" restent dans le bloc
+// Partager, Avis sur Classinus et Découvrir restent dans le bloc
 // d'actions ci-dessous (ajoutés le 28/08/2026 pour rester atteignables
 // sur mobile, natif ET web, pas seulement sur desktop). "Pourquoi
-// Classinus ?" ouvre CatalogueClovis via lib/contexteCatalogue.tsx.
+// Classinus ?" (CatalogueClovis, via lib/contexteCatalogue.tsx) est masqué
+// depuis le 05/12/2026, voir lib/sectionsMasquees.ts.
 
 // Exporté (pas seulement local) : MenuHamburgerNatif.tsx et
 // MenuHamburgerWeb.tsx réutilisent ce même tableau tel quel, pour ne
@@ -65,7 +68,7 @@ export const SECTIONS_BASE: { icone: LucideIcon; titre: string; sousTitre?: stri
   { icone: Home, titre: "Tableau de bord", sousTitre: "Mon espace", href: ROUTES_APP.tableauDeBord },
   { icone: Plug, titre: "Connecter Claude", sousTitre: "Utiliser Classinus dans Claude", href: "/connecter-claude" },
   { icone: Code2, titre: "Connecter Thonny", sousTitre: "Utiliser Classinus dans Thonny", href: "/connecter-thonny" },
-  { icone: Bell, titre: "Rappels", sousTitre: "Notifications programmées", href: "/rappels" },
+  ...(MASQUAGE.rappels ? [] : [{ icone: Bell, titre: "Rappels", sousTitre: "Notifications programmées", href: "/rappels" }]),
 ];
 
 // Un groupe de lignes du panneau Plus est enfermé dans un cadre arrondi ; les
@@ -176,6 +179,7 @@ export function BlocsMenuPlus({
   const [copie, setCopie] = useState(false);
   const [avisDeplie, setAvisDeplie] = useState(false);
   const ouvrirCatalogue = useOuvrirCatalogue();
+  const lienDecouvrir = useLienDecouvrir();
   const naviguer = onNaviguer ?? ((href: string) => router.push(href));
   // Repris à l'identique de la fonction `partager` d'AppSidebar.tsx.
   // Corrigé le 31/08/2026 (même raison qu'AppSidebar.tsx) : partage
@@ -222,7 +226,10 @@ export function BlocsMenuPlus({
           <CommentairesAgent agentId={AGENT_ID} />
         </div>
       )}
-      <LigneSection icone={Compass} titre="Pourquoi Classinus ?" onClick={ouvrirCatalogue} plat={plat} />
+      <LigneSection icone={Compass} titre="Découvrir" onClick={() => naviguer(lienDecouvrir)} plat={plat} />
+      {!MASQUAGE.pourquoi_classinus && (
+        <LigneSection icone={Compass} titre="Pourquoi Classinus ?" onClick={ouvrirCatalogue} plat={plat} />
+      )}
     </>
   );
 

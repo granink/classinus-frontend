@@ -19,7 +19,7 @@ import { Bouton } from "@/components/Bouton";
 // numéro de téléphone n'a pas d'email où envoyer le lien.
 
 // useSearchParams() oblige à isoler le formulaire dans un composant enveloppé
-// de Suspense, sinon `next build` échoue (même règle que app/connexion).
+// de Suspense, sinon `next build` échoue (même règle que app/(app)/connexion).
 export default function PageMotDePasseOublie() {
   return (
     <Suspense

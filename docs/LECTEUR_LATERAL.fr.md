@@ -9,12 +9,14 @@ Demande du 27 novembre 2026. Comme Claude, ChatGPT et Gemini, un fichier ouvert 
 - Un seul volet pour tous les contenus : PDF, livres numériques (EPUB, MOBI), Word, Excel, PowerPoint, texte, Markdown (vue formatée ou brute), code source (avec coloration et bouton Copier), notes de la bibliothèque, images, audio et vidéo.
 - Cliquer sur un autre fichier remplace celui qui est déjà ouvert. Pas d'onglets.
 - Sur ordinateur (fenêtre d'au moins 1024 px de large) : le volet est à droite du chat. Tirer la barre entre les deux l'élargit ou le rétrécit (les flèches du clavier marchent aussi, un double clic remet la largeur d'origine). La largeur choisie est mémorisée. Le chat ne descend jamais sous 340 px, le volet jamais sous 360 px.
-- Le bouton plein écran transforme le volet en calque sur toute la fenêtre. Échap quitte le plein écran.
+- Le volet s'ouvre sous la ligne réservée du haut de la page du chat (voir [Ligne réservée du haut du chat plein écran](./LIGNE_CHAT_PLEIN_ECRAN.fr.md)) : il ne recouvre donc jamais la cloche des notifications ni les minuteurs, qui restent visibles et ne sont plus masqués tant que le lecteur est ouvert (28/11/2026).
+- Le bouton à flèche vers la gauche (comme celui du chat collé) étire la même colonne vers la gauche sur toute la place disponible, en glissant, et sur la page du chat le chat s'efface en fondu : rien n'est remonté, le fichier ne se recharge pas. Le même bouton, flèche vers la droite, ramène le lecteur à sa largeur. Échap fait pareil. Pendant l'étirement la barre à tirer est retirée. Quand le lecteur prend la place de la page (chat collé), le plein écran reste un calque sur la fenêtre.
 - Sur téléphone, ou dans une fenêtre de moins de 1024 px : le lecteur s'ouvre en plein écran avec une flèche de retour vers la conversation. Le bouton retour du téléphone le ferme.
 - Images : les miniatures restent dans le chat, celle qu'on regarde est entourée de doré. Dans le volet, les flèches et une rangée de vignettes passent d'une image à l'autre de la même rangée ou galerie. Le balayage marche sur téléphone.
 - Le volet se ferme quand on change de conversation.
 - La ligne « Ouvert à droite » apparaît sur la carte du fichier tant qu'il est affiché dans le volet.
 - Les fichiers que tu joins toi-même s'ouvrent dans le volet avec le bon aperçu : le type est déduit du nom du fichier (`components/chat/typeMimePieceJointe.ts`). Avant, seul le PDF le faisait ; Word, Excel, Markdown, EPUB et code affichaient « Aperçu non disponible ».
+- Avant l'envoi du message, ouvrir un Word, Excel ou PowerPoint envoie le fichier au serveur pour l'afficher ; cet envoi est réutilisé à l'envoi du message. Pas d'aperçu au delà de 10 Mo (Word, PowerPoint) ou 5 Mo (Excel), limites de la visionneuse Microsoft.
 
 ## Ouverture automatique
 
@@ -26,10 +28,25 @@ Demande du 28 novembre 2026. Quand une réponse se termine, le premier fichier q
 - Seuls les fichiers de notre propre stockage s'ouvrent d'eux-mêmes (générés ou enregistrés ici). Un fichier hébergé ailleurs, ou une image d'illustration trouvée sur le web, reste une carte à cliquer : l'ouvrir demanderait le relais du serveur et parfois une connexion.
 - Réglage : Paramètres > Préférences > « Ouverture automatique du lecteur ». Actif par défaut, mémorisé par appareil (`lib/lecteurLateral.ts`, `useOuvertureAuto`).
 
+## Sur les autres pages (bibliothèque, etc.)
+
+Demande du 28 novembre 2026. Sur les pages de l'app, le chat est collé à droite de la page (voir `docs/CHAT_LATERAL.fr.md`). Le lecteur y prend la place de la page, juste à gauche du chat : la page reste montée dessous, donc en fermant le lecteur on la retrouve exactement comme on l'avait laissée (dossier ouvert, défilement).
+
+- Concerne les fichiers de la bibliothèque (perso, publique, dossiers) et les fichiers générés dans le chat collé. Les images, l'audio et la vidéo de la bibliothèque s'ouvrent aussi dans le lecteur.
+- Quand le lecteur prend la place de la page (chat collé), une flèche de retour en haut à gauche ramène à la page ; en colonne à droite (chat fermé), la croix le ferme. Le menu « ... » de l'en-tête reprend les actions de la carte du fichier (Discuter avec l'IA, Partager, Ranger dans un dossier, etc.). Le plein écran marche comme dans le chat.
+- Chat collé : la largeur du lecteur est celle de la page, on la règle en tirant la barre du chat. Chat fermé : on la règle en tirant la barre du lecteur.
+- Le lecteur se ferme quand on change de page. Quand on change de conversation, il se ferme aussi, sauf pour un fichier de la bibliothèque.
+- La cloche des notifications et les minuteurs sont masqués tant que le lecteur est ouvert sur ces pages (`MasquerSiLecteurOuvert.tsx`), parce que le lecteur recouvre toute la colonne de la page, en-tête compris. Sur la page du chat ils ne sont jamais masqués : le lecteur y s'ouvre sous la ligne réservée du haut.
+- Chat fermé : le fichier s'ouvre à droite, en colonne qui pousse la page, au lieu de prendre toute la page. La page reste à gauche et on règle la largeur en tirant la barre du lecteur (les flèches du clavier et un double clic marchent aussi, la page garde au moins 320 px). Chat collé à droite : le lecteur reste à sa gauche, à la place de la page. Si la colonne de la page fait moins de 640 px, le lecteur prend toute la page comme avant.
+- L'en-tête du lecteur a la même hauteur et le même trait du bas que l'en-tête des pages et celui du chat collé, pour que les trois lignes se prolongent.
+- Téléphone, page de moins de 480 px de large, paramètres et abonnements : le lecteur n'est pas disponible, l'ancienne fenêtre centrée de la bibliothèque s'affiche comme avant.
+
 ## Où est le code
 
 - `lib/lecteurLateral.ts` : la seule source de vérité (ce qui est ouvert, la largeur mémorisée, le seuil des deux colonnes). Tout ce qui veut ouvrir un fichier appelle `ouvrirDansLecteur()`. Elle renvoie `false` quand aucun volet n'est monté, et l'appelant garde alors son ancien comportement.
-- `components/chat/VoletLecteur.tsx` : le volet lui-même (en-tête, barre à tirer, plein écran, calque téléphone). Monté seulement par `ChatSection.tsx`, la page du chat.
+- `components/chat/VoletLecteur.tsx` : le lecteur lui-même (en-tête, menu d'actions, barre à tirer, étirement vers la gauche, plein écran quand il prend la place de la page, calque téléphone). Deux emplacements : à droite du chat, monté par `ChatSection.tsx` (la page du chat), ou à la place de la page (`emplacement="page"`), monté par `LecteurPage.tsx`.
+- `components/chat/LecteurPage.tsx` : monte le lecteur sur les pages de l'app, dans la colonne de la page (`AppShell.tsx`). Il mesure cette colonne, ne se déclare disponible que si elle fait au moins 480 px, et ferme le lecteur quand on change de page (ou de conversation, sauf pour un fichier de la bibliothèque).
+- `components/useFichierBibliothequeDansLecteur.tsx` : appelé par `VisionneuseBibliotheque.tsx`, il envoie le fichier de la bibliothèque dans le lecteur quand il est disponible. Tous les écrans de la bibliothèque (perso, publique, dossiers) passent par cette fenêtre, donc aucun n'a changé.
 - `components/chat/ContenuFichierApercu.tsx` : choisit l'aperçu selon le type du fichier. Partagé par le volet et par la fenêtre des sources citées (`VisionneurPositionGlobal.tsx`).
 - `components/chat/ContenuImagesLecteur.tsx` : le contenu image (zoom, vignettes, flèches).
 - `components/chat/ContenuCode.tsx` : le contenu code source (même coloration que `FichierCode.tsx`).
@@ -40,8 +57,23 @@ Demande du 28 novembre 2026. Quand une réponse se termine, le premier fichier q
 
 ## Ce qui n'a pas changé
 
-Là où le volet n'est pas monté (le chat flottant sur les autres pages, la fenêtre de superposition du PC), l'ancien comportement reste : le bloc dépliable dans le fil, la fenêtre d'image, la fenêtre média, la fenêtre des sources. Les fichiers en cours de jointure dans la barre de saisie s'ouvrent toujours dans leur propre fenêtre.
+Là où le lecteur n'est pas disponible (téléphone, page de moins de 480 px de large, chat flottant des paramètres et des abonnements), l'ancien comportement reste : le bloc dépliable dans le fil, la fenêtre d'image, la fenêtre média, la fenêtre des sources. Les fichiers en cours de jointure dans la barre de saisie s'ouvrent toujours dans leur propre fenêtre.
 
 ## Couches
 
-Le calque du volet utilise `z-[160]`, sous la couche de l'agent (`lib/couchesAgent.ts`).
+Le calque du volet utilise `z-[160]`, sous la couche de l'agent (`lib/couchesAgent.ts`). Sur une page de l'app, le lecteur est un calque `z-[45]` posé sur la colonne de la page : au dessus des boutons fixés de la page (`z-40`), sous les fenêtres (`z-50` et plus). Le rail de la barre latérale (`AppSidebar.tsx`) est en `z-[46]` : déplié, il pousse le lecteur vers la droite, et ses menus (profil, réglages) passent au dessus. La colonne du chat collé (`CadreChatLateral.tsx`) est en `z-[47]` et ne coupe plus ce qui dépasse une fois en place : ses boutons, panneaux de réglages et menus passent au dessus du lecteur et de la page.
+
+## Site publié par Classinus dans le volet
+
+Quand Classinus publie une page avec l'action `publier_page` de son workspace, le lien est de la forme `/partage/<id>`. Ce lien s'ouvre dans le même volet que les fichiers (colonne à droite du chat sur ordinateur, plein écran sur téléphone), et non dans un nouvel onglet :
+
+- `lib/partagesVisuels.ts` (`idPartageDepuisLien`) reconnaît un tel lien (adresse de l'appli ou du site public, chemin `/partage/<id>`). Tout autre lien reste un lien ordinaire.
+- `components/chat/LienSitePublie.tsx` affiche le lien dans la réponse et l'ouvre par `ouvrirDansLecteur`. Il porte `data-lien-libre` pour que `GardienLiensSortants` ne le prenne pas pour un lien qui sort de l'appli. Là où le volet n'existe pas, il s'ouvre dans un nouvel onglet. L'ouverture automatique en fin de réponse (`premierContenuReponse.ts`) l'ouvre aussi tout seul.
+- Le contenu est un nouveau genre `site` du lecteur (`lib/lecteurLateral.ts`, constructeur `components/chat/contenuLecteurSite.ts`). `ContenuSiteLecteur.tsx` lit le lien et l'affiche dans les mêmes composants que la page publique (`WidgetSandbox`, `DessinSvg`, `AnimationLecteur`, avec `partageable` à faux), donc dans l'iframe isolée.
+- En-tête : « Copier le lien » et « Partager » (partage natif, sinon copie) toujours visibles, y compris sur téléphone. Le menu « ... » (`useActionsSiteLecteur.tsx`) contient « Actualiser », « Ouvrir dans le navigateur » et « Arrêter le partage ». L'étirement vers la gauche et le plein écran sont ceux des autres contenus.
+- « Arrêter le partage » appelle `DELETE /api/partages-visuels/<id>`. Le serveur répond 404 à quelqu'un qui n'est pas le propriétaire : le volet l'explique par un message, sans rien fermer.
+- Textes en français et en anglais dans `lib/textesLecteurSite.ts`.
+
+## Les pages web ne s'ouvrent plus dans le lecteur
+
+Une source web (puce de source, citation) s'ouvrait dans le volet, surtout sur téléphone où il est en plein écran. `estPageWeb` (`lib/liensSortants.ts`) reconnaît une page de site : adresse http(s) d'une autre origine, sans type MIME, sans repère de page ou de minute, sans extension de fichier. `VisionneurPositionGlobal` l'envoie alors dans la fenêtre d'aperçu des sites, comme tout lien cliqué. Les fichiers de bibliothèque, qui portent toujours leur type MIME, restent dans le lecteur.

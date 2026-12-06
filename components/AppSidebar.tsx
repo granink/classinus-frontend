@@ -2,22 +2,26 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { PAGES_FILLES_BIBLIOTHEQUE } from "@/lib/routesBibliotheque";
-import { PAGES_FILLES_BUREAU } from "@/lib/routesBureau";
-import { PAGES_FILLES_CONCENTRATION } from "@/lib/routesConcentration";
+import { ROUTES_BIBLIOTHEQUE } from "@/lib/routesBibliotheque";
+import { ROUTES_BUREAU } from "@/lib/routesBureau";
+import { ROUTES_COMMUNAUTE } from "@/lib/routesCommunaute";
+import { PAGES_FILLES_CONCENTRATION, ROUTES_CONCENTRATION } from "@/lib/routesConcentration";
+import { ROUTES_PERSONNALISER } from "@/lib/routesPersonnaliser";
+import { MASQUAGE } from "@/lib/sectionsMasquees";
+import { useLienDecouvrir } from "@/lib/useLienDecouvrir";
 import { usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { useFenetres } from "@/lib/contexteFenetres";
 import { MenuGroupe } from "@/components/MenuGroupeRail";
-import { GROUPE_BIBLIOTHEQUE, GROUPE_BUREAU, GROUPE_CONCENTRATION, GROUPE_HIGGSFIELD, GROUPE_PERSONNALISER, GROUPE_PRODUITS, GROUPES_RAIL } from "@/lib/groupesRail";
+import { GROUPE_CONCENTRATION, groupesRailPour, groupeContient } from "@/lib/groupesRail";
+import { useModePedagogique } from "@/lib/useMasquage";
 import { Logo } from "@/components/Logo";
 import {
   UserRound,
   Home,
-  Briefcase,
-  ScrollText,
-  Download,
+  Code,
+  Users,
   Library,
+  ScrollText,
   Brain,
   MoreHorizontal,
   Share2,
@@ -25,8 +29,7 @@ import {
   Compass,
   Plug,
   Code2,
-  MessageSquarePlus,
-  PanelLeft,
+  SquarePen,
   ArrowUpRight,
   Hourglass,
   MonitorDown,
@@ -34,6 +37,8 @@ import {
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useMonProfilAffiche } from "@/lib/useMonProfilAffiche";
+import { useBulleRail } from "@/components/BulleRail";
+import { useCreerConversation } from "@/lib/contexteChat";
 import { MenuProfil } from "@/components/MenuProfil";
 import { NoteAgent } from "@/components/NoteAgent";
 import { CommentairesAgent } from "@/components/CommentairesAgent";
@@ -48,6 +53,7 @@ import { ListeHistorique } from "@/components/chat/ListeHistorique";
 import { HistoriquePleinEcran } from "@/components/chat/HistoriquePleinEcran";
 import { useMiseAJourDisponible } from "@/lib/useMiseAJourDisponible";
 import { ROUTES_APP } from "@/lib/routesApp";
+import { useGarderLeChatOuvert } from "@/lib/useGarderLeChatOuvert";
 import {
   CELLULE_ICONE_RAIL,
   CELLULE_ICONE_TACTILE,
@@ -106,38 +112,33 @@ type FilConversation = {
 };
 
 export type OngletId =
-  | "bureau"
+  | "editeur"
+  | "communaute"
+  | "documents"
   | "comportements"
-  | "skills-publics"
-  | "bibliotheque"
   | "memoire"
   | "claude"
   | "thonny"
   | "controle-session";
 
-// `routesFilles` (19/09/2026, demande Bourama : la Bibliothèque fonctionne
-// comme Personnaliser Clovis) : pages filles d'une section, pour que son
-// bouton reste en surbrillance quand on est sur l'une d'elles et pas
-// seulement sur la page d'accueil de la section.
+// Raccourcis vers les sections, lus par le tableau de bord (EcranAccueil.tsx), la palette de
+// commandes (PaletteCommandes.tsx) et le menu "Plus" ci-dessous.
+// `routesFilles` : pages filles d'une section, pour que son bouton reste en surbrillance quand on
+// est sur l'une d'elles et pas seulement sur la page d'accueil de la section.
 export const ONGLETS: {
   id: OngletId;
   href: string;
   label: string;
-  Icone: typeof Briefcase;
+  Icone: typeof Code;
   routesFilles?: readonly string[];
 }[] = [
-  { id: "bureau", href: "/bureau", label: "Bureau", Icone: Briefcase, routesFilles: PAGES_FILLES_BUREAU },
-  // Texte affiché "Mes skills" (21/08/2026, demande Bourama) : en
-  // interne (route, code, BDD, outils MCP) ça reste "comportement",
-  // voir la note dans lib/api.ts. Seul le mot vu par l'utilisateur change.
-  { id: "comportements", href: "/comportements", label: "Mes skills", Icone: ScrollText },
-  // Ajouté le 19/09/2026 (ancien onglet "Public" de Mes skills, devenu sa
-  // propre page /skills-publics, voir lib/sectionsPersonnaliser.tsx) --
-  // membre du groupe "Personnaliser Classinus" (lib/groupesRail.ts), pas
-  // un bouton direct du rail (même traitement que "comportements"/"memoire").
-  { id: "skills-publics", href: "/skills-publics", label: "Skills publics", Icone: Download },
-  { id: "bibliotheque", href: "/bibliotheque", label: "Bibliothèque", Icone: Library, routesFilles: PAGES_FILLES_BIBLIOTHEQUE },
-  { id: "memoire", href: "/memoire", label: "Ma mémoire", Icone: Brain },
+  { id: "editeur", href: ROUTES_BUREAU.editeur, label: "Éditeur", Icone: Code },
+  { id: "communaute", href: ROUTES_COMMUNAUTE.accueil, label: "Communauté", Icone: Users },
+  { id: "documents", href: ROUTES_BIBLIOTHEQUE.perso, label: "Bibliothèque", Icone: Library },
+  // Texte affiché "Skills" : en interne (route, code, BDD, outils MCP) ça
+  // reste "comportement", voir la note dans lib/api.ts.
+  { id: "comportements", href: ROUTES_PERSONNALISER.comportements, label: "Skills", Icone: ScrollText },
+  { id: "memoire", href: ROUTES_PERSONNALISER.memoire, label: "Mémoire", Icone: Brain },
   // Guide "Utiliser Classinus dans Claude" (18/08, demande Bourama) :
   // icône Plug ("branchement", demande explicite Bourama) plutôt que le
   // logo Claude, propriété d'Anthropic.
@@ -145,13 +146,9 @@ export const ONGLETS: {
   // Guide "Utiliser Classinus dans Thonny" (19/10/2026, demande Bourama), placé
   // juste à côté de celui pour Claude et ouvert de la même façon.
   { id: "thonny", href: "/connecter-thonny", label: "Utiliser Classinus dans Thonny", Icone: Code2 },
-  // 30/08/2026, audit navigation web mobile vs natif, étape 2 : Concentration
-  // (Contrôle de session + Temps d'écran, voir EspaceConcentration.tsx)
-  // était un onglet direct côté natif et web mobile mais totalement
-  // inatteignable sur PC (signalé par Bourama comme écran orphelin).
-  // Ajouté ici pour que le PC ait, au minimum, le même accès de
-  // consultation que les deux autres plateformes.
-  { id: "controle-session", href: "/controle-session", label: "Concentration", Icone: Hourglass, routesFilles: PAGES_FILLES_CONCENTRATION },
+  ...(MASQUAGE.concentration
+    ? []
+    : [{ id: "controle-session" as const, href: ROUTES_CONCENTRATION.accueil, label: "Concentration", Icone: Hourglass, routesFilles: PAGES_FILLES_CONCENTRATION }]),
 ];
 
 // Rotation des mouvements pour les icônes de nav (Accueil + les 7
@@ -160,11 +157,67 @@ export const ONGLETS: {
 // index) pour que chaque section garde toujours le même mouvement.
 const MOUVEMENT_NAV = "group-hover:translate-x-0.5";
 
+// Icône du bouton qui ouvre le rail sur ordinateur : un panneau très arrondi
+// avec un petit trait à gauche (06/12/2026, choix de Bourama).
+function IconePanneau({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={TAILLE_ICONE_RAIL}
+      height={TAILLE_ICONE_RAIL}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={TRAIT_ICONE_RAIL}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <rect x="3" y="4" width="18" height="16" rx="5" />
+      <path d="M8 8v8" />
+    </svg>
+  );
+}
+
+// Bouton « Créer » (06/12/2026, demande de Bourama) : ouvre une nouvelle
+// conversation. Barre dépliée : à côté du nom Classinus, sur toutes les pages.
+// Barre repliée : sous le logo, sur la page du chat seulement, avec son nom au
+// survol.
+function BoutonCreer({ onClick, className = "", repliee = false }: { onClick: () => void; className?: string; repliee?: boolean }) {
+  const { gestes, bulle } = useBulleRail("Créer", repliee);
+  return (
+    <>
+      <button
+        type="button"
+        onClick={onClick}
+        {...gestes}
+        title={repliee ? undefined : "Créer"}
+        aria-label="Créer"
+        className={`group flex h-8 w-8 flex-shrink-0 animate-dj-fade-in-rapide items-center justify-center rounded-lg text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte ${className}`}
+      >
+        <SquarePen size={TAILLE_ICONE_RAIL} strokeWidth={TRAIT_ICONE_RAIL} className="transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110" />
+      </button>
+      {bulle}
+    </>
+  );
+}
+
+// Lien « Tableau de bord » du rail : rail replié, son nom s'affiche au survol.
+function BulleAuSurvol({ texte, actif, children }: { texte: string; actif: boolean; children: React.ReactNode }) {
+  const { gestes, bulle } = useBulleRail(texte, actif);
+  return (
+    <div {...gestes}>
+      {children}
+      {bulle}
+    </div>
+  );
+}
+
 function LibelleRail({ ouverte, children, titre = false }: { ouverte: boolean; children: React.ReactNode; titre?: boolean }) {
   return (
     <span
-      className={`${RAPPROCHE_LIBELLE_RAIL} overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-300 ease-out ${
-        titre ? "font-display text-lg font-bold text-dj-texte" : "text-sm font-semibold"
+      className={`${RAPPROCHE_LIBELLE_RAIL} overflow-hidden text-ellipsis whitespace-nowrap transition-[max-width,opacity] duration-300 ease-out ${
+        titre ? "font-display text-lg font-bold text-dj-texte" : "text-sm font-medium"
       } ${
         ouverte ? "max-w-[180px] opacity-100" : "max-w-0 opacity-0"
       }`}
@@ -181,7 +234,6 @@ export function AppSidebar({
   historique = [],
   onConversationSupprimee,
   conversationActiveId = null,
-  aDesMessages = false,
   onNouvelleConversation,
   onSelectionnerConversation,
   masquerChromeMobile = false,
@@ -214,23 +266,15 @@ export function AppSidebar({
   contexteChat?: boolean;
   historique?: FilConversation[];
   conversationActiveId?: string | null;
-  aDesMessages?: boolean;
   onNouvelleConversation?: () => void;
   onSelectionnerConversation?: (fil: FilConversation) => void;
   // Appelee apres la suppression definitive d'une conversation de l'historique.
   onConversationSupprimee?: (fil: FilConversation) => void;
 }) {
   const pathname = usePathname();
+  const lienDecouvrir = useLienDecouvrir();
   const router = useRouter();
   const queryClient = useQueryClient();
-  // 22/08/2026, demande Bourama : remplace le comportement précédent
-  // (fermer le chat plein écran au clic sur une section, cf. commit du
-  // même jour) -- désormais le clic ouvre la section dans une fenêtre
-  // flottante PAR-DESSUS le chat plein écran, qui reste ouvert. Voir
-  // lib/contexteFenetres.tsx + components/chat/FenetresSections.tsx.
-  // Seulement en contexteChat=true (l'autre instance, hors chat, garde
-  // sa vraie navigation classique par route).
-  const { ouvrir: ouvrirFenetre } = useFenetres();
   // Le rail ordinateur et le tiroir mobile sont tous deux montes dans le DOM,
   // l'un masque par CSS. Chacun a ses propres boutons de groupe, qui ecoutent
   // les appuis sur le document : seul celui qui est visible doit etre monte.
@@ -238,12 +282,6 @@ export function AppSidebar({
   // Bouton "Télécharger pour PC" de la barre latérale : navigateur sur Windows
   // seulement (voir lib/useProposerTelechargementPc.ts).
   const proposerTelechargementPc = useProposerTelechargementPc();
-  // 03/09/2026, demande Bourama, audit "clic sur une section ne fait
-  // rien en plein écran mobile web/natif" : la fenêtre flottante
-  // (ouvrirFenetre ci-dessus) ne fonctionne que sur desktop. Sur mobile
-  // (tiroir du chat, mobile=true plus bas dans ce fichier), le clic doit
-  // naviguer vraiment vers la page, même mécanique que
-  // naviguerDepuisPlusMobile plus bas.
   // 07/09/2026, demande Bourama (chantier "chat plein écran = vraie
   // section" terminé, étape 5) : ex-fermerChatEtNaviguer. Avant, /chat
   // était un calque flottant par-dessus l'app qu'il fallait fermer
@@ -251,7 +289,13 @@ export function AppSidebar({
   // naviguer, sinon la page cible se chargeait invisible derrière lui.
   // /chat est désormais une vraie route comme les autres : il n'y a plus
   // de calque à fermer, juste une navigation normale.
+  // 28/11/2026, demande Bourama : le chat ne se ferme que par son bouton
+  // Fermer. Depuis le chat plein écran, cliquer une section ouvre le chat collé
+  // à droite et la section à gauche (voir lib/useGarderLeChatOuvert.ts). Sans
+  // effet hors du chat plein écran, sur téléphone et dans une fenêtre étroite.
+  const garderLeChatOuvert = useGarderLeChatOuvert();
   function naviguerVersSection(href: string) {
+    garderLeChatOuvert(href);
     router.push(href);
   }
   const [ouverte, setOuverte] = useState(false);
@@ -260,6 +304,10 @@ export function AppSidebar({
   // `ouverte`, qui ne sert que pour le tiroir mobile du chat.
   const [survolRail, setSurvolRail] = useState(false);
   const railOuvert = survolRail;
+  // Sur la page du chat, le parent remet sa conversation à zéro ; ailleurs,
+  // un chat neuf s'ouvre (voir useCreerConversation).
+  const creerAilleurs = useCreerConversation();
+  const creer = onNouvelleConversation ?? creerAilleurs;
   // Fondu de fermeture du tiroir mobile (30/08/2026, audit "aucune
   // transition" -- même mécanisme que le chat lui-même et les popups de
   // sections, voir useFermetureAnimee.ts). `ouverte` reste vrai pendant
@@ -374,6 +422,12 @@ export function AppSidebar({
     fermerMenuApresChoix();
   }
 
+  // Zones qui defilent entre le haut (nom et trait) et le bas (trait et boutons
+  // fixes), sur ordinateur et dans le menu du telephone. En etat, pour que
+  // l'historique charge la suite quand la zone est affichee.
+  const [zoneRail, setZoneRail] = useState<HTMLDivElement | null>(null);
+  const [zoneTiroir, setZoneTiroir] = useState<HTMLDivElement | null>(null);
+
   function basculerActions() {
     setActionsDeplie((v) => !v);
   }
@@ -437,6 +491,9 @@ export function AppSidebar({
   // ne pas garder en mémoire celles du compte qui vient de sortir (le
   // rechargement complet qui existait avant n'était pas fiable pour ça).
   async function seDeconnecter() {
+    // 30/11/2026, demande Bourama : la page de connexion s'ouvre à gauche et le chat reste collé à
+    // droite (voir lib/useGarderLeChatOuvert.ts), il ne se ferme pas.
+    garderLeChatOuvert("/connexion");
     if (!connecte) {
       // 19/10/2026 : un visiteur qui touche "Se connecter" passe par la
       // navigation normale de l'appli, plus par un rechargement complet de
@@ -465,7 +522,7 @@ export function AppSidebar({
     mobile = false,
     actifSupplementaire = false,
   }: {
-    onglet: { id?: OngletId; href: string; label: string; Icone: typeof Briefcase; routesFilles?: readonly string[] };
+    onglet: { id?: OngletId; href: string; label: string; Icone: typeof Code; routesFilles?: readonly string[] };
     mouvement: string;
     mobile?: boolean;
     /** Pour les liens de groupe (Personnaliser Classinus, Scolarité) : reste
@@ -490,23 +547,10 @@ export function AppSidebar({
             marquerTiroirSansHistorique();
             fermerTiroirMobile(() => setOuverte(false));
           }
-          // En contexteChat=true, une vraie "section" (id présent --
-          // "Accueil" n'en a pas, cf. navComplete plus bas, et garde sa
-          // navigation classique) s'ouvre en fenêtre flottante par-dessus
-          // le chat au lieu de naviguer -- SEULEMENT sur desktop
-          // (mobile=false, rail). 03/09/2026, demande Bourama : sur
-          // mobile web et natif (mobile=true, tiroir du chat), la
-          // fenêtre flottante ne fonctionne pas -- comportement aligné
-          // sur naviguerDepuisPlusMobile, naviguer vraiment, comme depuis
-          // la barre du bas.
-          if (contexteChat && onglet.id) {
-            e.preventDefault();
-            if (!mobile && (onglet.id === "claude" || onglet.id === "thonny")) {
-              ouvrirFenetre(onglet.id);
-            } else {
-              naviguerVersSection(onglet.href);
-            }
-          }
+          // Même comportement partout (28/11/2026, demande Bourama) : le lien
+          // navigue comme une vraie page, et depuis le chat plein écran le chat se
+          // colle à droite (sans effet ailleurs, voir useGarderLeChatOuvert).
+          garderLeChatOuvert(onglet.href);
         }}
         className={`group relative ${mobile ? ECART_ELEMENTS_TIROIR : ECART_ELEMENTS_RAIL} flex w-full items-center ${mobile ? ECART_LIBELLE_TIROIR : "gap-2"} rounded-xl transition-colors ${
           actif ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
@@ -515,38 +559,21 @@ export function AppSidebar({
         <span className={mobile ? CELLULE_ICONE_TACTILE : CELLULE_ICONE_RAIL}>
           <onglet.Icone size={TAILLE_ICONE_RAIL} strokeWidth={TRAIT_ICONE_RAIL} className={`transition-transform duration-200 ${mouvement}`} />
         </span>
-        {mobile ? <span className="text-sm font-semibold">{onglet.label}</span> : <LibelleRail ouverte={railOuvert}>{onglet.label}</LibelleRail>}
+        {mobile ? <span className="text-sm font-medium">{onglet.label}</span> : <LibelleRail ouverte={railOuvert}>{onglet.label}</LibelleRail>}
       </Link>
     );
   }
 
-  // Accès direct sur le rail : Bureau, Bibliothèque, Concentration (usage
-  // quotidien). Mes skills, Ma mémoire et Plugins vivent sous le groupe
-  // "Personnaliser Classinus" ; Mon programme et Audits sous "Scolarité"
-  // (voir lib/groupesRail.ts). "Utiliser Classinus dans Claude" vit dans le
-  // menu "Plus". En contexte chat plein écran, Bureau et Concentration
-  // descendent aussi dans "Plus" (place prise par Nouvelle conversation +
-  // Historique, élargi le 22/08/2026, demande Bourama) : même traitement
-  // pour Concentration (30/08/2026, audit navigation, étape 2) que pour
-  // Bureau, ajouté ce jour-là au rail desktop.
-  // Bureau, Bibliothèque, Concentration et Personnaliser Classinus ne sont
-  // plus des liens simples : ce sont des groupes (MenuGroupeRail.tsx) qui
-  // ouvrent leurs sous-sections en accordéon quand la barre est dépliée, et
-  // dans un panneau au survol quand elle est repliée. Dans le chat, Bureau
-  // est dans le rail comme les autres ; Concentration reste dans "Plus", avec
-  // sa liste sur le côté.
+  // Les entrées du menu principal (lib/groupesRail.ts) ne sont pas des liens
+  // simples : ce sont des groupes (MenuGroupeRail.tsx) qui ouvrent leurs
+  // sous-sections en accordéon quand la barre est dépliée, et dans un panneau au
+  // survol quand elle est repliée. "Utiliser Classinus dans Claude" et celui
+  // pour Thonny vivent dans le menu "Plus".
   const idsPlusFlat: OngletId[] = ["claude", "thonny"];
   const ongletsDansActions = ONGLETS.filter((o) => idsPlusFlat.includes(o.id));
-  const groupesDuRail = contexteChat ? [GROUPE_BUREAU, GROUPE_BIBLIOTHEQUE, GROUPE_PRODUITS, GROUPE_HIGGSFIELD, GROUPE_PERSONNALISER] : GROUPES_RAIL;
+  // 02/12/2026 : le bureau revient dans le menu pour la personne qui a activé son Mode pédagogique.
+  const groupesDuRail = groupesRailPour(useModePedagogique());
   const navComplete = [{ href: ROUTES_APP.tableauDeBord, label: "Tableau de bord", Icone: Home }];
-
-  // Tiroir mobile du chat : les groupes de la barre d'onglets mobile,
-  // dans l'ordre Bibliothèque, Concentration, Bureau, Personnaliser Classinus,
-  // Higgsfield, chacun avec ses sous-sections (MenuGroupe, variante mobile). Sans Accueil
-  // (rejoint le "Plus" unifié) ni Chat (on y est déjà). Mobile uniquement :
-  // ne touche pas navComplete/groupesDuRail ci-dessus, qui restent la version
-  // ordinateur.
-  const groupesTiroirMobile = [GROUPE_BIBLIOTHEQUE, GROUPE_PRODUITS, GROUPE_CONCENTRATION, GROUPE_HIGGSFIELD, GROUPE_BUREAU, GROUPE_PERSONNALISER];
 
   // Navigation depuis le "Plus" unifié du tiroir mobile (BlocsMenuPlus
   // + SECTIONS_BASE, voir plus bas) : "Connecter Claude" a un vrai id
@@ -560,10 +587,6 @@ export function AppSidebar({
     // router.push de naviguerVersSection juste en dessous.
     marquerTiroirSansHistorique();
     fermerTiroirMobile(() => setOuverte(false));
-    // 03/09/2026, demande Bourama : "Connecter Claude" avait un cas
-    // spécial ici (ouvrirFenetre, fenêtre flottante), qui ne fonctionne
-    // pas sur mobile -- retiré, traité maintenant comme tous les autres
-    // liens du menu Plus (navigue vraiment).
     naviguerVersSection(href);
   }
 
@@ -618,7 +641,7 @@ export function AppSidebar({
       {!masquerChromeMobile && (
         <button
           onClick={() => (ouverte ? fermerTiroirMobile(() => setOuverte(false)) : setOuverte(true))}
-          aria-label={ouverte ? "Replier le panneau du chat" : "Déplier le panneau du chat"}
+          aria-label={ouverte ? "Replier le panneau de Classinus" : "Déplier le panneau de Classinus"}
           className="group fixed left-2 top-[calc(0.5rem+var(--safe-top))] z-40 flex h-8 w-8 items-center justify-center text-dj-texte md:hidden"
         >
           <svg viewBox="0 0 24 24" width={24} height={24} aria-hidden="true" className="transition-transform duration-200 group-hover:scale-95">
@@ -629,15 +652,16 @@ export function AppSidebar({
         </button>
       )}
 
+      {/* Couche du rail : z-[46], juste au dessus du lecteur posé sur la page
+          (z-[45], voir VoletLecteur.tsx) et sous les fenêtres (z-50). Avant, le
+          rail déplié et ses menus (profil, réglages) passaient derrière le
+          lecteur (28/11/2026, demande de Bourama). */}
       <div
-        // Cette boite reserve la place du rail. Hors chat elle garde la
-        // largeur du rail replie (la page ne bouge pas, le rail deplie passe
-        // par-dessus). Dans le chat (27/11/2026, demande Bourama) elle suit
-        // la largeur du rail : le rail ouvert pousse le chat vers la droite.
+        // Cette boite reserve la largeur du rail, replie ou deplie : en s'ouvrant, la
+        // barre pousse vers la droite la page, le lecteur ou le chat, sans rien
+        // recouvrir (05/12/2026, demande Bourama). Ordinateur seulement.
         data-rail-lateral
-        className={`relative hidden flex-shrink-0 transition-[width] duration-300 ease-out md:block ${
-          contexteChat && railOuvert ? "md:w-72" : "md:w-14"
-        }`}
+        className={`relative hidden flex-shrink-0 transition-[width] duration-300 ease-out md:block ${railOuvert ? "md:w-72" : "md:w-14"}`}
       >
       <div
         ref={asideRef}
@@ -649,12 +673,11 @@ export function AppSidebar({
           sourisSurRail.current = false;
           if (!(actionsDeplie || groupeOuvertId || profilDeplie || listeHistoriqueOccupee)) setSurvolRail(false);
         }}
-        className={`absolute inset-y-0 left-0 z-40 hidden flex-shrink-0 flex-col border-r border-dj-bordure bg-dj-rail px-2 pb-3 pt-[calc(0.375rem_+_var(--safe-top,0px))] transition-[width,box-shadow] duration-300 ease-out [--dj-surface-haute:var(--dj-rail-survol)] [--dj-texte-muet:var(--dj-rail-texte)] md:flex ${
-          railOuvert && !contexteChat ? "shadow-xl" : ""
-        } ${
+        className={`absolute inset-y-0 left-0 z-[46] hidden flex-shrink-0 flex-col border-r border-dj-bordure bg-dj-rail px-2 pb-3 pt-[calc(0.125rem_+_var(--safe-top,0px))] transition-[width] duration-300 ease-out [--dj-surface-haute:var(--dj-rail-survol)] [--dj-texte-muet:var(--dj-rail-texte)] md:flex ${
           actionsDeplie || profilDeplie ? "overflow-visible" : "overflow-y-auto overflow-x-hidden"
         } ${railOuvert ? "md:w-72" : "md:w-14"}`}
       >
+        <div className="relative flex-shrink-0">
         <button
           onClick={() => setSurvolRail(true)}
           onMouseEnter={() => setSurvolRail(true)}
@@ -666,9 +689,7 @@ export function AppSidebar({
               Classinus prend sa place, à gauche du nom (16/10/2026, demande de
               Bourama). Les deux se fondent l'une dans l'autre. */}
           <span className={`relative ${CELLULE_ICONE_RAIL}`}>
-            <PanelLeft
-              size={TAILLE_ICONE_RAIL}
-              strokeWidth={TRAIT_ICONE_RAIL}
+            <IconePanneau
               className={`absolute transition-opacity duration-200 ${railOuvert ? "opacity-0" : "opacity-100"}`}
             />
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -683,30 +704,29 @@ export function AppSidebar({
           </span>
           <LibelleRail ouverte={railOuvert} titre>Classinus</LibelleRail>
         </button>
+        {railOuvert && <BoutonCreer onClick={creer} className="absolute right-0 top-px" />}
+        </div>
 
-        {/* Ce trait tombe à 40 px du haut (plus --safe-top), exactement là où
+        {/* Ce trait tombe à 40 px du haut (2 px de marge, cellule de 34 px, 3 px
+            avant le trait, plus --safe-top), exactement là où
             l'en-tête des pages (EnTeteApp, h-10) a sa bordure du bas : les deux
             lignes se rejoignent. Si la hauteur de l'en-tête change, changer
             aussi le haut du rail ci-dessus. */}
-        <div className="mb-2 mt-[5px] h-px w-full bg-dj-bordure" />
+        <div className="-mx-2 mt-[3px] h-px flex-shrink-0 bg-dj-bordure" />
 
-        {contexteChat && aDesMessages && (
-          <>
-            <button
-              onClick={onNouvelleConversation}
-              className="group flex w-full items-center gap-2 rounded-xl text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
-            >
-              <span className={CELLULE_ICONE_RAIL}>
-                <MessageSquarePlus size={TAILLE_ICONE_RAIL} strokeWidth={TRAIT_ICONE_RAIL} className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:rotate-6" />
-              </span>
-              <LibelleRail ouverte={railOuvert}>Nouvelle conversation</LibelleRail>
-            </button>
+        {/* 28/11/2026, demande Bourama : tout ce qui est entre les deux traits defile
+            ensemble et disparait net au trait, sans fondu. Hauteur plancher : sur un
+            ecran tres peu haut, c'est la barre qui defile. */}
+        <div ref={setZoneRail} className="dj-scroll-isole min-h-24 flex-1 overflow-y-auto overflow-x-hidden">
+        <div className="flex flex-col py-2">
 
-            <div className="my-2 h-px w-full bg-dj-bordure" />
-          </>
-        )}
+        {contexteChat && !railOuvert && <BoutonCreer onClick={creer} repliee className="mb-2 ml-1" />}
 
-        {navComplete.map((o) => rendreLienOnglet({ onglet: o, mouvement: MOUVEMENT_NAV }))}
+        {navComplete.map((o) => (
+          <BulleAuSurvol key={o.href} texte={o.label} actif={!railOuvert}>
+            {rendreLienOnglet({ onglet: o, mouvement: MOUVEMENT_NAV })}
+          </BulleAuSurvol>
+        ))}
 
         {estDesktop && groupesDuRail.map((g) => (
           <MenuGroupe
@@ -715,8 +735,6 @@ export function AppSidebar({
             ouverte={railOuvert}
             LibelleRail={LibelleRail}
             pathname={pathname}
-            contexteChat={contexteChat}
-            ouvrirFenetre={ouvrirFenetre}
             naviguerVersSection={naviguerVersSection}
             ouvert={groupeOuvertId === g.id}
             onOuvrir={() => setGroupeOuvertId(g.id)}
@@ -725,17 +743,13 @@ export function AppSidebar({
           />
         ))}
 
-        {/* Historique (27/11/2026, demande Bourama) : sous les icones de navigation, il prend tout
-            l'espace restant au milieu de la barre et defile seul. S'abonner, Plus et le profil restent
-            en bas. Barre repliee : rien ici, pas de bouton Historique, le survol ouvre la barre. */}
+        {/* Historique (27/11/2026, demande Bourama) : sous les icones de navigation, dans la meme
+            zone qui defile. Barre repliee : rien ici, pas de bouton Historique, le survol ouvre
+            la barre. */}
         {contexteChat && railOuvert && historique.length > 0 && (
           <>
-            <div className="my-2 h-px w-full bg-dj-bordure" />
-            {/* Liste des conversations (27/11/2026, demande Bourama) : elle defile seule, charge la
-                suite au defilement, son haut et son bas se fondent (ListeHistorique). Hauteur plancher (titre plus
-                min-h-24 de la liste) : sur un ecran tres peu haut, c'est la barre qui defile, la liste
-                ne passe jamais sur le bas. */}
-            <div className="flex min-h-[7.875rem] flex-1 animate-dj-fade-in-rapide flex-col">
+            <div className="h-2" />
+            <div className="animate-dj-fade-in-rapide">
               <div className="flex items-center justify-between px-1.5 pb-1 pt-0.5">
                 <span className="text-xs font-semibold text-dj-texte-muet">Historique</span>
                 <button
@@ -753,71 +767,26 @@ export function AppSidebar({
                 onSelectionner={(fil) => onSelectionnerConversation?.(fil)}
                 onSupprimee={onConversationSupprimee}
                 onOccupe={setListeHistoriqueOccupee}
-                fondu
-                className="min-h-24 flex-1"
+                defilementParent={zoneRail}
               />
             </div>
           </>
         )}
+        </div>
+        </div>
+
+        {/* Bas fixe : trait, Installer, Plus, puis profil avec « S'abonner ». */}
+        <div className="-mx-2 mb-2 h-px flex-shrink-0 bg-dj-bordure" />
 
         {railOuvert && (
-          <div className="mt-auto flex justify-center pt-2">
+          <div className="flex flex-shrink-0 justify-center pb-2 empty:hidden">
             <BoutonInstaller />
           </div>
         )}
 
-        {/* 20/11/2026, demande de Bourama : bouton « S'abonner » dans la barre latérale, hors du panneau du
-            sélecteur de modèle. Refait le même jour : la première version (une ligne grise) était trop
-            discrète. C'est maintenant un bouton plein couleur d'accent avec une couronne pleine, comme le
-            bouton d'abonnement des autres applications de chat. Ouvre la page des abonnements sans modèle.
-            Il prend la place du mt-auto quand la barre est repliée, pour que ce bloc du bas (S'abonner,
-            Télécharger, Plus) reste collé en bas. */}
-        <Link
-          href="/abonnements"
-          title="S'abonner"
-          aria-current={pathname === "/abonnements" ? "page" : undefined}
-          className={`group flex w-full items-center gap-2 rounded-xl bg-dj-accent-1 text-[#1A0D02] transition-colors hover:bg-dj-accent-2 ${
-            railOuvert ? "mt-2" : "mt-auto"
-          } ${pathname === "/abonnements" ? "ring-2 ring-dj-accent-1 ring-offset-2 ring-offset-dj-rail" : ""}`}
-        >
-          <span className={CELLULE_ICONE_RAIL}>
-            <Crown
-              size={TAILLE_ICONE_RAIL}
-              strokeWidth={1.75}
-              fill="currentColor"
-              className="transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110"
-            />
-          </span>
-          <LibelleRail ouverte={railOuvert}>
-            <span className="font-bold">S'abonner</span>
-          </LibelleRail>
-        </Link>
-
-        {/* 20/10/2026, demande de Bourama : le bouton "Télécharger pour PC" est une
-            ligne de la barre, juste au dessus de "Plus". Visible seulement dans
-            un navigateur sur Windows (voir lib/useProposerTelechargementPc.ts).
-            Il prend la place du mt-auto de "Plus" quand la barre est repliée,
-            pour que les deux restent collés en bas. */}
-        {proposerTelechargementPc && (
-          <Link
-            href="/telecharger"
-            title="Télécharger pour PC"
-            className="group mt-2 flex w-full animate-dj-fade-in-rapide items-center gap-2 rounded-xl text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
-          >
-            <span className={CELLULE_ICONE_RAIL}>
-              <MonitorDown
-                size={TAILLE_ICONE_RAIL}
-                strokeWidth={TRAIT_ICONE_RAIL}
-                className="transition-transform duration-200 group-hover:translate-y-0.5"
-              />
-            </span>
-            <LibelleRail ouverte={railOuvert}>Télécharger pour PC</LibelleRail>
-          </Link>
-        )}
-
         <div
           ref={actionsRef}
-          className="relative mt-2 rounded-xl"
+          className="relative mt-2 flex-shrink-0 rounded-xl"
         >
           <button
             onClick={basculerActions}
@@ -832,7 +801,7 @@ export function AppSidebar({
             <LibelleRail ouverte={railOuvert}>Plus</LibelleRail>
           </button>
           {actionsDeplie && (
-            <div className="absolute bottom-full left-0 z-50 mb-2 w-64 animate-dj-fade-in-rapide rounded-cgpt-carte border border-dj-bordure bg-dj-rail p-2 shadow-[0_8px_30px_rgba(0,0,0,0.35)]">
+            <div className="absolute bottom-full left-0 z-50 mb-2 w-64 animate-dj-fade-in-rapide rounded-cgpt-carte border border-dj-bordure bg-dj-fond p-2 shadow-[0_8px_30px_rgba(0,0,0,0.35)]">
               <div className="flex flex-col gap-2">
                 {ongletsDansActions.map((o) => {
                     const actif = pathname === o.href;
@@ -853,11 +822,7 @@ export function AppSidebar({
                           // place pour le tiroir/le groupe/le menu profil.
                           marquerActionsSansHistorique();
                           setActionsDeplie(false);
-                          if (contexteChat) {
-                            e.preventDefault();
-                            if (o.id === "claude" || o.id === "thonny") ouvrirFenetre(o.id);
-                            else naviguerVersSection(o.href);
-                          }
+                          garderLeChatOuvert(o.href);
                         }}
                         className={`group relative flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm transition-colors ${
                           actif ? "text-dj-accent-1-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
@@ -868,23 +833,6 @@ export function AppSidebar({
                       </Link>
                     );
                   })}
-                {estDesktop && contexteChat && (
-                  <MenuGroupe
-                    variante="plus"
-                    groupe={GROUPE_CONCENTRATION}
-                    ouverte={railOuvert}
-                    LibelleRail={LibelleRail}
-                    pathname={pathname}
-                    contexteChat={contexteChat}
-                    ouvrirFenetre={ouvrirFenetre}
-                    naviguerVersSection={naviguerVersSection}
-                    ouvert={groupeOuvertId === "controle-session"}
-                    onOuvrir={() => setGroupeOuvertId("controle-session")}
-                    onFermer={() => setGroupeOuvertId((v) => (v === "controle-session" ? null : v))}
-                    onNaviguer={() => marquerGroupeSansHistorique()}
-                  />
-                )}
-
                 <button
                   onClick={partager}
                   className="group flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
@@ -917,13 +865,44 @@ export function AppSidebar({
                   </div>
                 </div>
 
-                <button
-                  onClick={onOuvrirCatalogue}
+                {/* Visible seulement dans un navigateur sur Windows (voir
+                    lib/useProposerTelechargementPc.ts). */}
+                {proposerTelechargementPc && (
+                  <Link
+                    href="/telecharger"
+                    onClick={() => {
+                      marquerActionsSansHistorique();
+                      setActionsDeplie(false);
+                    }}
+                    className="group flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
+                  >
+                    <MonitorDown size={16} className="flex-shrink-0 transition-transform duration-200 group-hover:translate-y-0.5" />
+                    Télécharger pour PC
+                  </Link>
+                )}
+
+                <Link
+                  href={lienDecouvrir}
+                  onClick={() => {
+                    // Même raison que les liens du dessus : marquer avant de fermer.
+                    marquerActionsSansHistorique();
+                    setActionsDeplie(false);
+                  }}
                   className="group flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
                 >
                   <Compass size={16} className="flex-shrink-0 transition-transform duration-300 group-hover:rotate-45" />
-                  Pourquoi Classinus ?
-                </button>
+                  Découvrir
+                </Link>
+
+                {!MASQUAGE.pourquoi_classinus && (
+                  <button
+                    onClick={onOuvrirCatalogue}
+                    className="group flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
+                  >
+                    <Compass size={16} className="flex-shrink-0 transition-transform duration-300 group-hover:rotate-45" />
+                    Pourquoi Classinus ?
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -953,6 +932,11 @@ export function AppSidebar({
             de MenuProfil, pour que la place du profil montre toujours un
             profil, vide ici faute de compte. aria-label/title ajoutés
             pour que le libellé reste lisible même rail replié. */}
+        {/* « S'abonner » : pastille à droite du profil (ou de « Se connecter »),
+            visible quand le rail est ouvert (06/12/2026, demande de Bourama :
+            trop de lignes en bas). */}
+        <div className="flex flex-shrink-0 items-center gap-2">
+        <div className="min-w-0 flex-1">
         {connecte ? (
           <MenuProfil
             avatarUrl={avatarUrl}
@@ -971,12 +955,14 @@ export function AppSidebar({
               // dans MenuProfil, ce callback ne gère plus que l'effet de
               // bord (fermeture du menu profil).
               marquerProfilSansHistorique();
+              garderLeChatOuvert("/parametres");
             }}
             onNaviguerVersProfil={() => {
               // Même besoin que onNaviguerVersParametres juste au dessus,
               // mais vers la section Profil directement (/parametres/profil,
               // voir lib/sectionsParametres.tsx).
               marquerProfilSansHistorique();
+              garderLeChatOuvert("/parametres/profil");
             }}
             onSeDeconnecter={seDeconnecter}
           />
@@ -995,6 +981,18 @@ export function AppSidebar({
             <LibelleRail ouverte={railOuvert}>Se connecter</LibelleRail>
           </button>
         )}
+        </div>
+        {railOuvert && (
+          <Link
+            href="/abonnements"
+            aria-current={pathname === "/abonnements" ? "page" : undefined}
+            className="mt-0.5 flex flex-shrink-0 animate-dj-fade-in-rapide items-center gap-1 whitespace-nowrap rounded-full border border-dj-bordure px-2.5 py-1 text-xs font-semibold text-dj-texte transition-colors hover:bg-dj-surface-haute"
+          >
+            <Crown size={12} strokeWidth={TRAIT_ICONE_RAIL} aria-hidden="true" />
+            S'abonner
+          </Link>
+        )}
+        </div>
       </div>
       </div>
 
@@ -1024,6 +1022,7 @@ export function AppSidebar({
       {(ouverte || tiroirEnSortie) && !masquerChromeMobile && (
         <div
           data-agent-zone="Menu latéral"
+          data-dj-sans-barre-mobile=""
           className={
             `fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-dj-bordure bg-dj-surface px-2 pt-2 pb-[calc(0.75rem+var(--safe-bottom))] md:hidden ${
               profilDeplie ? "overflow-visible" : "overflow-y-auto overflow-x-hidden"
@@ -1033,7 +1032,7 @@ export function AppSidebar({
               : " animate-cgpt-entree-modal transition-all duration-200 ease-cgpt-doux")
           }
         >
-          <div className="mt-[var(--safe-top)]">
+          <div className="mt-[var(--safe-top)] flex-shrink-0">
             {/* Identité en tête du panneau : même logo que le reste de l'appli,
                 suivi du nom, avec le même séparateur que le rail desktop. Le
                 pl-10 garde le logo à droite du bouton hamburger flottant, sur la même
@@ -1041,22 +1040,30 @@ export function AppSidebar({
             <div className="flex h-8 items-center gap-2 pl-10 pr-2">
               <Logo taille={28} sansFond />
               <span className="text-base font-semibold text-dj-texte">Classinus</span>
+              <BoutonCreer
+                className="ml-auto"
+                // Le menu se ferme d'abord (28/11/2026, demande Bourama) : la
+                // nouvelle conversation attend la fin du fondu.
+                onClick={() =>
+                  fermerTiroirMobile(() => {
+                    setOuverte(false);
+                    creer();
+                  })
+                }
+              />
             </div>
-            <div className="my-2 h-px w-full bg-dj-bordure" />
-            {contexteChat && aDesMessages && (
-              <>
-                <button
-                  onClick={onNouvelleConversation}
-                  className="group flex w-full items-center gap-2 rounded-xl px-2 py-2 text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
-                >
-                  <MessageSquarePlus size={TAILLE_ICONE_RAIL} strokeWidth={TRAIT_ICONE_RAIL} className="flex-shrink-0" />
-                  <span className="text-sm font-semibold">Nouvelle conversation</span>
-                </button>
-                <div className="my-2 h-px w-full bg-dj-bordure" />
-              </>
-            )}
+            <div className="-mx-2 mt-2 h-px bg-dj-bordure" />
+          </div>
 
-            {groupesTiroirMobile.map((g) =>
+          {/* 28/11/2026, demande Bourama : comme sur ordinateur, tout ce qui est entre
+              les deux traits defile ensemble et disparait net au trait. */}
+          <div ref={setZoneTiroir} className="dj-scroll-isole min-h-24 flex-1 overflow-y-auto overflow-x-hidden">
+          <div className="py-2">
+            {/* Tiroir mobile du chat : les mêmes entrées, dans le même ordre, que
+                la barre d'onglets mobile, chacune avec ses sous-sections
+                (MenuGroupe, variante mobile). Sans Accueil (rejoint le "Plus"
+                unifié) ni Chat (on y est déjà). */}
+            {groupesDuRail.map((g) =>
               contexteChat ? (
                 <MenuGroupe
                   key={g.id}
@@ -1065,8 +1072,6 @@ export function AppSidebar({
                   ouverte
                   LibelleRail={LibelleRail}
                   pathname={pathname}
-                  contexteChat={contexteChat}
-                  ouvrirFenetre={ouvrirFenetre}
                   naviguerVersSection={naviguerVersSection}
                   ouvert={groupeOuvertId === g.id}
                   onOuvrir={() => setGroupeOuvertId(g.id)}
@@ -1084,20 +1089,17 @@ export function AppSidebar({
                   onglet: { href: g.href, label: g.label, Icone: g.Icone },
                   mouvement: MOUVEMENT_NAV,
                   mobile: true,
-                  actifSupplementaire: g.sections.some((sec) => pathname === sec.href),
+                  actifSupplementaire: groupeContient(g, pathname),
                 })
               )
             )}
-          </div>
 
           {/* Historique (27/11/2026, demande Bourama) : comme sur ordinateur, la liste est affichee
-              directement sous les sections, sans bouton Historique. Elle prend la place restante,
-              defile seule et se fond en haut et en bas. Hauteur plancher : sur un ecran tres peu
-              haut, c'est tout le menu qui defile, la liste ne passe jamais sur le bas. */}
+              directement sous les sections, sans bouton Historique. */}
           {contexteChat && historique.length > 0 && (
             <>
               <div className="my-2 h-px w-full flex-shrink-0 bg-dj-bordure" />
-              <div className="flex min-h-[7.875rem] flex-1 animate-dj-fade-in-rapide flex-col">
+              <div className="animate-dj-fade-in-rapide">
                 <div className="flex items-center justify-between pb-1 pl-2 pt-0.5">
                   <span className="text-xs font-semibold text-dj-texte-muet">Historique</span>
                   <button
@@ -1115,14 +1117,18 @@ export function AppSidebar({
                   onSelectionner={choisirConversationMobile}
                   onChoisirActive={fermerMenuApresChoix}
                   onSupprimee={onConversationSupprimee}
-                  fondu
-                  className="min-h-24 flex-1"
+                  defilementParent={zoneTiroir}
                 />
               </div>
             </>
           )}
+          </div>
+          </div>
 
-          <div className="mt-2 flex justify-center">
+          {/* Bas fixe : trait, Télécharger, Plus et profil. */}
+          <div className="-mx-2 mb-2 h-px flex-shrink-0 bg-dj-bordure" />
+
+          <div className="flex flex-shrink-0 justify-center pb-2 empty:hidden">
             <BoutonInstaller />
           </div>
 
@@ -1131,7 +1137,7 @@ export function AppSidebar({
               Concentration, Claude, Partager, Avis, Pourquoi Classinus),
               divergent de celui du menu principal mobile (SECTIONS_BASE,
               voir EspacePlus.tsx). Bureau et Concentration ont rejoint
-              les groupes juste au dessus (groupesTiroirMobile) ;
+              les groupes juste au dessus ;
               pour le reste, ce bloc réutilise BlocsMenuPlus tel quel
               (même composant que MenuHamburgerNatif.tsx/
               MenuHamburgerWeb.tsx), pour ne plus jamais avoir deux
@@ -1157,7 +1163,7 @@ export function AppSidebar({
               déconnecter) qui refaisaient à la main ce que MenuProfil
               fait déjà proprement côté desktop : c'est ce doublon qui
               faisait déborder le panneau mobile. */}
-          <div className="mt-auto">
+          <div className="flex-shrink-0">
             {connecte ? (
               <MenuProfil
                 avatarUrl={avatarUrl}

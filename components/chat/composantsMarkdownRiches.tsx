@@ -47,7 +47,11 @@ import { FichierChip, extensionFichier } from "./FichierChip";
 import { FichierCode, estFichierCodeAffichable } from "./FichierCode";
 import { LecteurMedia, typeMedia } from "./LecteurMedia";
 import { NoteTexteChip, estNoteTexteBibliotheque } from "./NoteTexteChip";
-import { LinkPreview, idYoutube } from "./LinkPreview";
+import { LinkPreview, idYoutube, estPlateformeVideo } from "./LinkPreview";
+import { LienSitePublie } from "./LienSitePublie";
+import { idPartageDepuisLien } from "@/lib/partagesVisuels";
+import { rendreAffichageRiche } from "./affichages/rendreAffichageRiche";
+import { ouvrirPosition } from "./visionneurPositionEvenement";
 import { PuceSource, numerosCitation, sourcesDuMarqueur } from "./PuceSource";
 import { texteBrut } from "./texteBrut";
 import { Skeleton } from "../Skeleton";
@@ -126,6 +130,9 @@ function PreMarkdown({ children }: { children?: ReactNode }) {
       return <CarteServeurMcp code={code} onUtiliser={etat?.onRepondreQuestion} />;
     case "fiche":
       return <FicheRevision code={code} />;
+    case "suivi":
+      // Affiche sous la reponse par BulleMessage.tsx (SuggestionsSuivi), jamais dans le texte.
+      return null;
     case "svg":
       return <DessinSvg code={code} />;
     case "animation":
@@ -134,7 +141,9 @@ function PreMarkdown({ children }: { children?: ReactNode }) {
     case "html":
       return <WidgetSandbox code={code} />;
     default:
-      return <BlocCode langage={langage} code={code} conversationId={etat?.conversationId} />;
+      return rendreAffichageRiche(langage, code) ?? (
+        <BlocCode langage={langage} code={code} conversationId={etat?.conversationId} />
+      );
   }
 }
 
@@ -146,14 +155,8 @@ function CodeMarkdown({ children }: { children?: ReactNode }) {
   );
 }
 
-function ImgMarkdown({ src, alt, title }: { src?: string | Blob; alt?: string; title?: string }) {
-  return (
-    <ImageMessage
-      src={typeof src === "string" ? src : undefined}
-      alt={alt}
-      sourceUrl={typeof title === "string" ? title : undefined}
-    />
-  );
+function ImgMarkdown({ src, alt }: { src?: string | Blob; alt?: string }) {
+  return <ImageMessage src={typeof src === "string" ? src : undefined} alt={alt} />;
 }
 
 function TableMarkdown({ children }: { children?: ReactNode }) {
@@ -234,6 +237,8 @@ function LienMarkdown({
   if (extensionFichier(href, texteBrut(children))) {
     return <FichierChip href={href} nom={texteBrut(children) || href} />;
   }
+  const idSitePublie = idPartageDepuisLien(href);
+  if (idSitePublie) return <LienSitePublie partageId={idSitePublie} texte={texteBrut(children)} />;
   if (/^https?:\/\//i.test(href)) {
     const texteDuLien = texteBrut(children);
     return (
@@ -266,16 +271,7 @@ function estMediaPlace(enfant: ReactNode): boolean {
   if (!isValidElement(enfant)) return false;
   const props = enfant.props as { href?: string; src?: unknown };
   if (enfant.type === ImgMarkdown) return typeof props.src === "string";
-  if (enfant.type === LienMarkdown && typeof props.href === "string") {
-    if (idYoutube(props.href)) return true;
-    try {
-      const hote = new URL(props.href).hostname.replace(/^www\\./, "");
-      return ["vimeo.com", "dailymotion.com", "dai.ly", "tiktok.com", "facebook.com", "fb.watch", "twitch.tv", "instagram.com", "streamable.com", "rumble.com"]
-        .some((domaine) => hote === domaine || hote.endsWith("." + domaine));
-    } catch {
-      return false;
-    }
-  }
+  if (enfant.type === LienMarkdown && typeof props.href === "string") return idYoutube(props.href) !== null || estPlateformeVideo(props.href);
   return false;
 }
 
@@ -284,7 +280,6 @@ function ParagrapheMarkdown({ children }: { children?: ReactNode }) {
     (e) => !(typeof e === "string" && e.trim() === "") && !(isValidElement(e) && e.type === "br"),
   );
   if (enfants.length >= 2 && enfants.every(estMediaPlace)) {
-    const uniquementImages = enfants.every((enfant) => isValidElement(enfant) && enfant.type === ImgMarkdown);
     const imagesDeLaRangee: ImageDeRangee[] = enfants.flatMap((e) => {
       if (!isValidElement(e) || e.type !== ImgMarkdown) return [];
       const props = e.props as { src?: unknown; alt?: string };
@@ -292,21 +287,11 @@ function ParagrapheMarkdown({ children }: { children?: ReactNode }) {
     });
     return (
       <ContexteRangeeImages.Provider value={imagesDeLaRangee}>
-      <div
-        className={
-          uniquementImages
-            ? "my-3 grid w-full grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
-            : "my-2 flex w-full snap-x items-start gap-3 overflow-x-auto overscroll-x-contain pb-1"
-        }
-      >
+      <div className="my-2 flex w-full snap-x items-start gap-3 overflow-x-auto overscroll-x-contain pb-1">
         {enfants.map((enfant, i) => (
           <div
             key={i}
-            className={
-              uniquementImages
-                ? "min-w-0"
-                : `shrink-0 snap-start ${isValidElement(enfant) && enfant.type === ImgMarkdown ? "" : "w-72 sm:w-80"}`
-            }
+            className={`shrink-0 snap-start ${isValidElement(enfant) && enfant.type === ImgMarkdown ? "" : "w-72 sm:w-80"}`}
           >
             {enfant}
           </div>

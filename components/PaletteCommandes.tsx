@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { MASQUAGE } from "@/lib/sectionsMasquees";
+import { useLienDecouvrir } from "@/lib/useLienDecouvrir";
 import {
   Search,
   Home,
@@ -22,6 +24,7 @@ import type { EtatChat } from "@/lib/contexteChat";
 import { useFermetureAuRetour } from "@/lib/contexteRetour";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { ROUTES_APP } from "@/lib/routesApp";
+import { useGarderLeChatOuvert } from "@/lib/useGarderLeChatOuvert";
 
 // Palette de commandes (Cmd+K / Ctrl+K), 22/08/2026, demande Bourama --
 // un des chantiers "grandes applis" (avec fil d'Ariane et historique dans
@@ -61,6 +64,7 @@ export function PaletteCommandes({
   nouvelleConversationRef: React.MutableRefObject<(() => void) | null>;
 }) {
   const router = useRouter();
+  const lienDecouvrir = useLienDecouvrir();
   const { choix, changerTheme } = useTheme();
   const [ouverte, setOuverte] = useState(false);
   const [requete, setRequete] = useState("");
@@ -103,6 +107,8 @@ export function PaletteCommandes({
   }, [ouverte]);
 
   async function seDeconnecterOuConnecter() {
+    // Le chat reste collé à droite pendant que la page de connexion s'ouvre (30/11/2026).
+    garderLeChatOuvert("/connexion");
     if (!connecte) {
       router.push("/connexion");
       return;
@@ -116,14 +122,29 @@ export function PaletteCommandes({
     changerTheme(ORDRE_THEME[(i + 1) % ORDRE_THEME.length]);
   }
 
+  // Depuis le chat plein écran, aller à une section ouvre le chat collé à droite
+  // au lieu de le laisser derrière (28/11/2026, voir lib/useGarderLeChatOuvert.ts).
+  const garderLeChatOuvert = useGarderLeChatOuvert();
+
   const commandes: Commande[] = useMemo(() => {
     const nav: Commande[] = [
-      { id: "tableau-de-bord", label: "Aller au tableau de bord", Icone: Home, action: () => router.push(ROUTES_APP.tableauDeBord) },
+      {
+        id: "tableau-de-bord",
+        label: "Aller au tableau de bord",
+        Icone: Home,
+        action: () => {
+          garderLeChatOuvert(ROUTES_APP.tableauDeBord);
+          router.push(ROUTES_APP.tableauDeBord);
+        },
+      },
       ...ONGLETS.map((o) => ({
         id: `nav-${o.id}`,
         label: `Aller à ${o.label}`,
         Icone: o.Icone,
-        action: () => router.push(o.href),
+        action: () => {
+          garderLeChatOuvert(o.href);
+          router.push(o.href);
+        },
       })),
     ];
 
@@ -138,7 +159,7 @@ export function PaletteCommandes({
           setEtatChat(etatChat === "fermee" ? "mini" : etatChat);
         },
       },
-      { id: "ouvrir-chat", label: "Ouvrir le chat", Icone: MessageCircle, action: () => setEtatChat("mini") },
+      { id: "ouvrir-chat", label: "Ouvrir Classinus", Icone: MessageCircle, action: () => setEtatChat("mini") },
       {
         id: "chat-plein-ecran",
         label: "Ouvrir Classinus en plein écran",
@@ -161,7 +182,10 @@ export function PaletteCommandes({
         Icone: ICONE_THEME[choix],
         action: suivantTheme,
       },
-      { id: "pourquoi-clovis", label: "Pourquoi Classinus ?", Icone: Compass, action: onOuvrirCatalogue },
+      { id: "decouvrir", label: "Découvrir", Icone: Compass, action: () => router.push(lienDecouvrir) },
+      ...(MASQUAGE.pourquoi_classinus
+        ? []
+        : [{ id: "pourquoi-clovis", label: "Pourquoi Classinus ?", Icone: Compass, action: onOuvrirCatalogue }]),
       {
         id: "compte",
         label: connecte ? "Se déconnecter" : "Se connecter",
@@ -172,7 +196,7 @@ export function PaletteCommandes({
 
     return [...nav, ...actions];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [choix, connecte, etatChat]);
+  }, [choix, connecte, etatChat, lienDecouvrir]);
 
   const filtrees = useMemo(() => {
     const q = requete.trim().toLowerCase();

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Share2 } from "lucide-react";
 import { incrementerPartageCatalogue, type TypeElementCataloguePublic } from "@/lib/api";
+import { ROUTES_BIBLIOTHEQUE } from "@/lib/routesBibliotheque";
 import {
   adresseOuvertureDossierPublic,
   adresseOuvertureFichierPublic,
@@ -146,7 +147,7 @@ export function lienPartage(
   const base = process.env.NEXT_PUBLIC_APP_URL || "";
   switch (type) {
     case "fichier-perso":
-      return `${base}/bibliotheque/perso/${id}`;
+      return `${base}${ROUTES_BIBLIOTHEQUE.perso}/${id}`;
     case "dossier-perso":
       return `${base}/dossiers/perso/${id}`;
     case "skill-perso":

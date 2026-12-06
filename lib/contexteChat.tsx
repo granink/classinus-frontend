@@ -13,6 +13,7 @@ import { supabase } from "@/lib/supabase";
 import { useCanalEnDirect } from "@/lib/contexteCanalEnDirect";
 import { envoyerMessageEtudiant } from "@/lib/canalAgentApplicatif";
 import { ROUTES_APP } from "@/lib/routesApp";
+import { useGrandEcranChat } from "@/lib/chatLateral";
 import { useConversationEnCoursMemorisee } from "@/lib/conversationEnCoursMemorisee";
 
 // "plein_ecran" retiré du type le 07/09/2026 (chantier "chat plein écran
@@ -220,7 +221,7 @@ type ContexteChatValeur = {
 // avant de l'avoir prise (page quittée, popup fermé).
 export class ChatIndisponiblePourVoix extends Error {
   constructor() {
-    super("Le chat n'est plus disponible pour la voix.");
+    super("Classinus n'est plus disponible pour la voix.");
     this.name = "ChatIndisponiblePourVoix";
   }
 }
@@ -1024,4 +1025,30 @@ export function useFermerChat() {
 export function useFermerChatAvecFondu() {
   const ctx = useContext(ContexteChat);
   return () => ctx?.fermerAvecFondu();
+}
+
+// Remet le chat sur une conversation neuve et vide, sans l'ouvrir.
+export function useReinitialiserConversation() {
+  const ctx = useContext(ContexteChat);
+  return () => {
+    ctx?.setCle(crypto.randomUUID());
+    ctx?.setMessagesInitiaux([]);
+    ctx?.setNbMessages(0);
+    ctx?.setTexteInitialConversation(null);
+  };
+}
+
+// Bouton « Créer » hors de la page du chat (06/12/2026, demande de Bourama) : sur
+// grand écran le chat neuf s'ouvre à droite sans quitter la page ; sur téléphone
+// il s'ouvre en grand, sur la page du chat.
+export function useCreerConversation() {
+  const ctx = useContext(ContexteChat);
+  const router = useRouter();
+  const grandEcran = useGrandEcranChat();
+  const reinitialiser = useReinitialiserConversation();
+  return () => {
+    reinitialiser();
+    if (grandEcran) ctx?.setEtat("mini");
+    else router.push(ROUTES_APP.chat);
+  };
 }

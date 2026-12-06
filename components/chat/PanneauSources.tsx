@@ -1,0 +1,222 @@
+"use client";
+
+import { PointerEvent, RefObject, useCallback, useEffect, useRef, useState } from "react";
+import { ExternalLink, FileText } from "lucide-react";
+import { FlottantAncre } from "@/components/FlottantAncre";
+import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
+import { ouvrirPosition } from "./visionneurPositionEvenement";
+
+// Liste unique de sources (05/12/2026, demande de Bourama) : les sources empilées les unes sous
+// les autres, chacune avec son logo, son titre, son site et le passage utilisé. La même liste (ListeSources) sert à
+// deux endroits : le panneau flottant de la puce d'un passage
+// (PanneauSources, posé par FlottantAncre : il ne déborde jamais de l'écran ; il s'ouvre aussi pour une source seule), et le bloc qui se
+// déplie vers le bas sous une ligne d'outil ou sous la ligne « Sources » du tour (BlocSources.tsx,
+// LigneOutil.tsx, LigneSourcesTour.tsx), là où un panneau par-dessus n'a pas sa place.
+
+export type SourcePanneau = {
+  numero: number;
+  titre: string;
+  url: string;
+  extrait?: string;
+  url_extrait?: string;
+  // Début du texte d'une page web, lu seulement par la puce du texte (pas par la ligne d'outils).
+  apercu?: string;
+  reperage?: string;
+  position_type?: "page" | "timestamp";
+  position_valeur?: number;
+  type_mime?: string | null;
+};
+
+function hoteDe(url: string): string | null {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return null;
+  }
+}
+
+// Un fichier de la bibliothèque porte un type MIME : on y affiche son titre. Une page
+// web (ou un dépôt) affiche le nom du site.
+function estDocument(source: SourcePanneau): boolean {
+  return !!source.type_mime;
+}
+
+// Ce qui s'écrit pour une source : le titre de la page ou du fichier. Quand l'outil n'a pas
+// de vrai titre (il renvoie l'adresse à la place), on se rabat sur le nom du site.
+export function libelleSource(source: SourcePanneau): string {
+  const titre = source.titre?.trim();
+  if (titre && titre !== source.url && !/^https?:\/\//i.test(titre)) return titre;
+  if (estDocument(source)) return titre || source.url;
+  return hoteDe(source.url) ?? titre ?? source.url;
+}
+
+// Deuxième ligne d'une source dans le panneau : le site (pour une page web) et le repère
+// (page ou minute). Rien quand le titre affiché est déjà le nom du site.
+function sousLigneSource(source: SourcePanneau): string {
+  const hote = hoteDe(source.url);
+  const morceaux: string[] = [];
+  if (hote && !estDocument(source) && hote !== libelleSource(source)) morceaux.push(hote);
+  if (source.reperage) morceaux.push(source.reperage);
+  return morceaux.join(" · ");
+}
+
+// Passage montré dans le panneau : celui utilisé (bibliothèque) ou le début de la page (web).
+function passageSource(source: SourcePanneau): string {
+  return (source.extrait || source.apercu || "").replace(/\s+/g, " ").trim();
+}
+
+export function LogoSource({ source }: { source: SourcePanneau }) {
+  const [enErreur, setEnErreur] = useState(false);
+
+  if (estDocument(source)) return <FileText size={12} className="shrink-0" />;
+
+  const hote = hoteDe(source.url);
+  if (!hote || enErreur) return <ExternalLink size={12} className="shrink-0" />;
+
+  return (
+    <img
+      src={`https://www.google.com/s2/favicons?sz=32&domain=${hote}`}
+      alt=""
+      width={12}
+      height={12}
+      className="shrink-0 rounded-[2px]"
+      onError={() => setEnErreur(true)}
+    />
+  );
+}
+
+// Liste des sources empilées : logo, titre, puis le site ou le repère et le passage en dessous. Utilisée par le
+// panneau flottant de la puce du texte (PanneauSources ci-dessous) et par le bloc des lignes
+// d'outils (BlocSources.tsx), pour que les deux se ressemblent trait pour trait.
+export function ListeSources({
+  sources,
+  onChoisir,
+  tabulable = true,
+}: {
+  sources: SourcePanneau[];
+  onChoisir: (source: SourcePanneau) => void;
+  /** Faux quand la liste est repliée : ses lignes ne reçoivent plus le focus du clavier. */
+  tabulable?: boolean;
+}) {
+  return (
+    <>
+      {sources.map((cible, i) => {
+        const sousLigne = sousLigneSource(cible);
+        const passage = passageSource(cible);
+        return (
+          <button
+            key={`${cible.numero}-${cible.url}-${i}`}
+            type="button"
+            tabIndex={tabulable ? undefined : -1}
+            onClick={() => onChoisir(cible)}
+            className="flex w-full items-start gap-2 rounded-cgpt-bouton px-2 py-1.5 text-left transition-colors hover:bg-dj-surface-haute"
+          >
+            <span className="mt-0.5 shrink-0">
+              <LogoSource source={cible} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="line-clamp-2 block break-words text-[12px] font-medium text-dj-texte">
+                {libelleSource(cible)}
+              </span>
+              {sousLigne && <span className="block truncate text-[11px] text-dj-texte-muet">{sousLigne}</span>}
+              {passage && <span className="mt-0.5 line-clamp-3 block break-words text-[11px] text-dj-texte-muet">{passage}</span>}
+            </span>
+          </button>
+        );
+      })}
+    </>
+  );
+}
+
+export function ouvrirSourceEnApp(cible: SourcePanneau) {
+  ouvrirPosition({
+    url: cible.url,
+    titre: cible.reperage ? `${cible.titre}, ${cible.reperage}` : cible.titre,
+    positionType: cible.position_type,
+    positionValeur: cible.position_valeur,
+    typeMime: cible.type_mime,
+  });
+}
+
+// État d'ouverture du panneau, avec fermeture animée (jamais de disparition brute). Le bouton
+// qui ouvre le panneau appelle `basculer` ; le panneau reste monté (`ouvert`) le temps que
+// l'animation de sortie (`enSortie`) se joue.
+export function usePanneauSources() {
+  const [ouvert, setOuvert] = useState(false);
+  const { enSortie, demarrerFermeture } = useFermetureAnimee();
+  const fermer = useCallback(() => demarrerFermeture(() => setOuvert(false)), [demarrerFermeture]);
+  const ouvrir = useCallback(() => setOuvert(true), []);
+  const basculer = useCallback(() => {
+    if (ouvert) fermer();
+    else setOuvert(true);
+  }, [ouvert, fermer]);
+  return { ouvert, enSortie, ouvrir, basculer, fermer };
+}
+
+export function PanneauSources({
+  sources,
+  ancreRef,
+  enSortie,
+  onFermer,
+  libelle,
+  onPointerEnter,
+  onPointerLeave,
+}: {
+  sources: SourcePanneau[];
+  /** Le bouton qui ouvre le panneau : le panneau se pose à côté de lui. */
+  ancreRef: RefObject<HTMLElement | null>;
+  enSortie: boolean;
+  onFermer: () => void;
+  /** Nom du panneau pour les lecteurs d'écran. */
+  libelle: string;
+  /** Pour un panneau ouvert au survol (puce du texte) : la souris entre dans le panneau ou le quitte. */
+  onPointerEnter?: (e: PointerEvent<HTMLDivElement>) => void;
+  onPointerLeave?: (e: PointerEvent<HTMLDivElement>) => void;
+}) {
+  const refPanneau = useRef<HTMLDivElement | null>(null);
+
+  // Le panneau n'est plus un enfant DOM de son bouton : un clic ailleurs doit tester le panneau
+  // ET le bouton. Échap le ferme et rend le focus au bouton. Le défilement de la page ne le
+  // ferme pas : FlottantAncre le replace à côté de son bouton.
+  useEffect(() => {
+    function auClicAilleurs(e: MouseEvent) {
+      const cible = e.target as Node;
+      if (refPanneau.current?.contains(cible) || ancreRef.current?.contains(cible)) return;
+      onFermer();
+    }
+    function auClavier(e: KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      onFermer();
+      ancreRef.current?.focus();
+    }
+    document.addEventListener("mousedown", auClicAilleurs);
+    document.addEventListener("keydown", auClavier);
+    return () => {
+      document.removeEventListener("mousedown", auClicAilleurs);
+      document.removeEventListener("keydown", auClavier);
+    };
+  }, [ancreRef, onFermer]);
+
+  return (
+    <FlottantAncre
+      ancreRef={ancreRef}
+      innerRef={refPanneau}
+      role="dialog"
+      className={`max-h-[50vh] w-80 max-w-[90vw] rounded-cgpt-bouton border border-dj-bordure bg-dj-surface shadow-xl ${
+        enSortie ? "animate-cgpt-sortie-modal" : "animate-cgpt-entree-modal"
+      }`}
+    >
+      {/* Le remplissage est sur ce bloc intérieur : il couvre tout le panneau, donc la souris
+          n'en sort pas en passant sur le bord (important pour l'ouverture au survol). */}
+      <div aria-label={libelle} className="p-1" onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave}>
+        <ListeSources
+          sources={sources}
+          onChoisir={(cible) => {
+            onFermer();
+            ouvrirSourceEnApp(cible);
+          }}
+        />
+      </div>
+    </FlottantAncre>
+  );
+}

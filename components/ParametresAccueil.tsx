@@ -15,6 +15,8 @@ import { CTACompteRequis } from "./CTACompteRequis";
 import { ROUTES_PARAMETRES } from "@/lib/routesParametres";
 import { LIGNE_TRAIT_ICONE_18, TRAIT_ICONE_SECTION } from "@/lib/styleLignes";
 import { useSurAppliPc } from "@/lib/useSurAppliPc";
+import { MASQUAGE } from "@/lib/sectionsMasquees";
+import { MiseAJourCarte } from "@/components/MiseAJourCarte";
 
 // 19/09/2026, demande Bourama : Paramètres fonctionne maintenant comme
 // Personnaliser Classinus/Bibliothèque/Bureau/Concentration -- cette page
@@ -259,12 +261,18 @@ export function ParametresAccueil() {
           propre état "disponible seulement sur mobile" (usePluginNatif),
           donc rien à faire ici pour le web. Ces deux lignes sont retirées dans l'appli PC
           installée (20/10/2026, demande de Bourama), où ces plugins n'existent pas. */}
-      {!surAppliPc && (
+      {!surAppliPc && !(MASQUAGE.telephone && MASQUAGE.accessibilite) && (
         <Liste enferme>
-          <LigneLien icone={Smartphone} titre="Capacités du téléphone" sousTitre="Connecteurs, mise à jour, nom de l'appareil" href={ROUTES_PARAMETRES.capacitesTelephone} />
-          <LigneLien icone={Accessibility} titre="Accessibilité" href={ROUTES_PARAMETRES.accessibilite} />
+          {!MASQUAGE.telephone && (
+            <LigneLien icone={Smartphone} titre="Capacités du téléphone" sousTitre="Connecteurs, mise à jour, nom de l'appareil" href={ROUTES_PARAMETRES.capacitesTelephone} />
+          )}
+          {!MASQUAGE.accessibilite && <LigneLien icone={Accessibility} titre="Accessibilité" href={ROUTES_PARAMETRES.accessibilite} />}
         </Liste>
       )}
+
+      {/* 28/11/2026, demande de Bourama : « Capacités du téléphone » est masquée, sa carte de
+          mise à jour est posée directement ici, dans l'application du téléphone. */}
+      {MASQUAGE.telephone && !surAppliPc && <MiseAJourCarte seulementDansLAppli />}
 
       <Liste enferme>
         <LigneAction

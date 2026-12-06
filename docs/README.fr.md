@@ -20,13 +20,24 @@ Point d'entrée central de toute la documentation du frontend Classinus. L'angla
 - [Barre latérale : historique dans la barre, chat poussé vers la droite](./BARRE_LATERALE_HISTORIQUE.fr.md)
 - [Lecteur à côté du chat](./LECTEUR_LATERAL.fr.md)
 - [Archive zip jointe](./ZIP_JOINT.fr.md)
+- [Chat collé à droite des pages](./CHAT_LATERAL.fr.md)
+- [Inscription et connexion en pages, plus un panneau](./CONNEXION_EN_PAGE.fr.md)
+- [Ligne réservée du haut du chat plein écran](./LIGNE_CHAT_PLEIN_ECRAN.fr.md)
+- [Blog public (classinus.com/blog)](./BLOG.fr.md)
+- [Dictée vocale de la barre de saisie](./DICTEE_VOCALE.fr.md)
+- [Affichages riches du chat : météo, recette, itinéraire, produits, étapes](./AFFICHAGES_RICHES.fr.md)
+
+## Chantiers
+
+- [Sections masquées, Communauté et Perso](./chantiers/sections-communaute-perso/README.fr.md)
+- [Produits publics](./chantiers/produits-publics/README.fr.md)
 - [Écran des permissions des outils](./PERMISSIONS_OUTILS.fr.md)
 
 ## Historique et spécifications du projet
 
 - [Consolidation des branches, 31 octobre 2026](./project-history/BRANCHES-CONSOLIDATION-2026-10-31.fr.md)
 - [État du catalogue Higgsfield](./status/HIGGSFIELD_TODO.fr.md)
-- [Produits publics (liste, page produit, Mes produits)](./chantiers/produits-publics/README.fr.md)
+- [Parrainage et crédits d'images gratuits, étape 5](./chantiers/parrainage-credits-images.fr.md)
 - [Skills publics (catalogue et Mes skills)](./chantiers/skills-publics/README.fr.md)
 - [Désactivation de la fonctionnalité Programme](./archive/PROGRAMME_DESACTIVE.fr.md)
 - [Plan du canal en direct sur PC](./specs/plan-canal-en-direct-pc.fr.md)

@@ -5,17 +5,21 @@ import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import {
   ArrowLeft,
+  ArrowLeftToLine,
+  ArrowRightToLine,
   Check,
   Code2,
   Copy,
   Eye,
   File as IconeFichier,
   Film,
+  Globe,
   Image as IconeImage,
   Loader2,
   Maximize2,
   Minimize2,
   Music,
+  Share2,
   X,
 } from "lucide-react";
 import {
@@ -36,8 +40,14 @@ import { copierVersBibliothequePersonnelle } from "@/lib/api";
 import { IconeTelechargement, classeEtatTelechargement } from "@/components/EtatTelechargement";
 import { useEtatTelechargement } from "@/lib/etatTelechargements";
 import { TelechargerCopierModal } from "@/components/TelechargerCopierModal";
+import { MenuActionsCarte } from "@/components/MenuActionsCarte";
 import { estFichierMarkdown } from "@/components/VisionneuseBibliotheque";
 import { BoutonCopierLien } from "./BoutonCopierLien";
+import { ContenuSiteLecteur } from "./ContenuSiteLecteur";
+import { useActionsSiteLecteur } from "./useActionsSiteLecteur";
+import { partagerOuCopierLien } from "@/components/ButtonPartager";
+import { useLocale } from "@/lib/i18n/useLocale";
+import { textesLecteurSite } from "@/lib/textesLecteurSite";
 import { LecteurMedia } from "./LecteurMedia";
 import { ContenuImagesLecteur } from "./ContenuImagesLecteur";
 
@@ -52,10 +62,22 @@ import { ContenuImagesLecteur } from "./ContenuImagesLecteur";
 //
 // Trois présentations du même contenu :
 //   1. ordinateur : colonne à droite du chat, largeur réglable (mémorisée) ;
-//   2. plein écran (bouton, ordinateur) : calque sur toute la fenêtre ;
+//   2. étirement (bouton à flèche vers la gauche, ordinateur) : comme le bouton du
+//      chat collé (ChatFlottant.tsx), la MÊME colonne s'élargit en glissant vers la
+//      gauche jusqu'à toute la place disponible. Rien n'est remonté : le fichier ne se
+//      recharge pas. Le même bouton, flèche vers la droite, la ramène à sa largeur.
+//      Sur la page du chat, le chat s'efface en fondu pendant l'étirement. Quand le
+//      lecteur prend la place de la page (chat collé), le plein écran reste un calque ;
 //   3. téléphone ou fenêtre étroite (moins de 1024 px) : pas la place pour deux
 //      colonnes, calque plein écran avec une flèche de retour vers le chat (le
 //      bouton retour du téléphone aussi).
+//
+// Deuxième emplacement (28/11/2026, demande de Bourama) : sur les autres pages
+// de l'app, où le chat est collé à droite de la page, le même lecteur prend la
+// place de la page (calque posé sur la colonne de la page, le chat reste à
+// droite). La page dessous reste montée : en fermant le lecteur, on la retrouve
+// telle qu'on l'a laissée. Pas de barre à tirer : la largeur est celle de la page,
+// que l'on règle en tirant la barre du chat. Voir LecteurPage.tsx, qui le monte.
 //
 // Le calque est monté par un portail dans <body>, comme PleinEcranApercu.tsx :
 // un parent animé (transform) recadrerait sinon un "position: fixed".
@@ -83,9 +105,14 @@ const LARGEUR_ZONE_TIREE = 8;
 // Le chat garde toujours au moins cette largeur quand on élargit le volet.
 const LARGEUR_CHAT_MIN = 340;
 const PAS_CLAVIER = 24;
+// Lecteur en colonne à droite de la page (chat fermé) : la page garde au moins cette largeur.
+const LARGEUR_PAGE_DROITE_MIN = 320;
+
+// Même courbe que le chat collé (lib/useChatLateral.ts).
+const COURBE_LARGEUR = "cubic-bezier(.25,.8,.35,1)";
 
 const classeBouton =
-  "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-dj-texte-muet transition-colors hover:text-dj-texte";
+  "group flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-dj-texte-muet transition-colors hover:text-dj-texte";
 
 function titreDe(c: ContenuLecteur): string {
   if (c.genre === "images") return c.liste[c.index]?.alt || "Image";
@@ -95,12 +122,14 @@ function titreDe(c: ContenuLecteur): string {
 function sousTitreDe(c: ContenuLecteur): string {
   if (c.genre === "images") return c.liste.length > 1 ? `Image ${c.index + 1} sur ${c.liste.length}` : "Image";
   if (c.genre === "media") return c.media === "video" ? "Vidéo" : "Audio";
+  if (c.genre === "site") return textesLecteurSite().sousTitre;
   return c.sousTitre ?? "";
 }
 
 function IconeDe({ contenu }: { contenu: ContenuLecteur }) {
   if (contenu.genre === "images") return <IconeImage size={18} />;
   if (contenu.genre === "media") return contenu.media === "video" ? <Film size={18} /> : <Music size={18} />;
+  if (contenu.genre === "site") return <Globe size={18} />;
   const Icone = contenu.icone ?? IconeFichier;
   return <Icone size={18} />;
 }
@@ -109,18 +138,39 @@ function estMarkdown(c: ContenuLecteur): boolean {
   return c.genre === "fichier" && c.typeMime !== "text/uri-list" && estFichierMarkdown(c.titre, c.typeMime || "");
 }
 
-export function VoletLecteur() {
+export function VoletLecteur({
+  emplacement = "chat",
+  hote = true,
+  colonneDroite = false,
+}: {
+  /** "chat" : colonne à droite du chat (page du chat). "page" : prend la place de la page. */
+  emplacement?: "chat" | "page";
+  /** Faux : le lecteur ne se déclare pas, ouvrirDansLecteur() renvoie false (page trop étroite). */
+  hote?: boolean;
+  /**
+   * Seulement avec emplacement "page" : le chat est fermé, le lecteur s'ouvre à
+   * droite en colonne qui pousse la page, au lieu de la recouvrir en entier.
+   */
+  colonneDroite?: boolean;
+}) {
   // Se déclare comme hôte : tant que ce composant est monté, ouvrirDansLecteur() réussit.
-  useEffect(() => enregistrerHoteLecteur(), []);
+  useEffect(() => (hote ? enregistrerHoteLecteur() : undefined), [hote]);
 
+  const surPage = emplacement === "page";
   const contenu = useContenuLecteur();
-  const deuxColonnes = useDeuxColonnes();
+  const largeFenetre = useDeuxColonnes();
+  // Sur la page, le lecteur n'a pas besoin de deux colonnes de 1024 px : c'est
+  // LecteurPage qui ne le déclare que si la colonne de la page est assez large.
+  const deuxColonnes = surPage || largeFenetre;
 
   // `rendu` est ce qui est affiché : il garde le dernier contenu le temps de la
   // transition de sortie, alors que `contenu` (le store) est déjà revenu à null.
   const [rendu, setRendu] = useState<ContenuLecteur | null>(null);
   const [deploye, setDeploye] = useState(false);
+  // Étirement (ou calque plein écran quand le lecteur prend la place de la page).
   const [pleinEcran, setPleinEcran] = useState(false);
+  // Largeur de la colonne étirée, mesurée au clic.
+  const [largeurPleine, setLargeurPleine] = useState(0);
   const [largeur, setLargeur] = useState(() =>
     typeof window === "undefined" ? LARGEUR_LECTEUR_DEFAUT : lireLargeurLecteur()
   );
@@ -129,9 +179,27 @@ export function VoletLecteur() {
   const [texteMarkdown, setTexteMarkdown] = useState<string | null>(null);
   const [copie, setCopie] = useState(false);
   const [modalTelechargementOuverte, setModalTelechargementOuverte] = useState(false);
+  // Site publié : change à chaque clic sur Actualiser, le site est relu et rechargé (ContenuSiteLecteur.tsx).
+  const [actualisationSite, setActualisationSite] = useState(0);
+  const textesSite = textesLecteurSite(useLocale());
   const racineRef = useRef<HTMLElement | null>(null);
   const largeurRef = useRef(largeur);
   largeurRef.current = largeur;
+  const etirementRef = useRef(false);
+  // Largeur pleine mesurée et largeur de la fenêtre à ce moment : si la fenêtre change
+  // pendant l'étirement, la colonne suit.
+  const mesurePleineRef = useRef({ largeur: 0, fenetre: 0 });
+
+  // Le même site rouvert (fin d'une réponse qui l'a mis à jour) : il est relu et rechargé, comme un clic sur Actualiser.
+  const dernierSiteRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (contenu?.genre === "site") {
+      if (dernierSiteRef.current === contenu.id) setActualisationSite((n) => n + 1);
+      dernierSiteRef.current = contenu.id;
+    } else {
+      dernierSiteRef.current = null;
+    }
+  }, [contenu]);
 
   useEffect(() => {
     if (contenu) {
@@ -168,7 +236,10 @@ export function VoletLecteur() {
   // largeur mémorisée sur un grand écran peut être trop large ici) et quand la
   // fenêtre rétrécit. La largeur du volet recule du dépassement.
   useEffect(() => {
+    if (surPage) return;
     function ajusterAuChat() {
+      // Étiré : le chat est volontairement à 0, ce n'est pas un dépassement.
+      if (etirementRef.current) return;
       const volet = racineRef.current;
       const chat = volet?.previousElementSibling as HTMLElement | null;
       if (!volet || !chat) return;
@@ -182,27 +253,146 @@ export function VoletLecteur() {
       window.removeEventListener("resize", ajusterAuChat);
       if (minuteur) clearTimeout(minuteur);
     };
-  }, [deploye]);
+  }, [deploye, surPage]);
 
   const fermer = useCallback(() => fermerLecteur(), []);
 
-  // Calque sur toute la fenêtre : téléphone, fenêtre étroite, ou plein écran demandé sur ordinateur.
-  const surcouche = !deuxColonnes || pleinEcran;
+  // Étirement vers la gauche : la colonne à droite du chat (page du chat) ou à droite
+  // de la page (chat fermé). Quand le lecteur prend la place de la page (chat collé),
+  // il couvre déjà toute la page : le plein écran y reste un calque sur la fenêtre.
+  const peutEtirer = deuxColonnes && (!surPage || colonneDroite);
+  const etirement = pleinEcran && peutEtirer;
+  etirementRef.current = etirement;
+
+  // Calque sur toute la fenêtre : téléphone, fenêtre étroite, ou plein écran demandé
+  // quand le lecteur prend la place de la page.
+  const surcouche = !deuxColonnes || (pleinEcran && !peutEtirer);
+
+  // Chat fermé, sur une page de l'app (28/11/2026, demande de Bourama) : le lecteur
+  // s'ouvre à droite, en colonne qui pousse la page, au lieu de la recouvrir en
+  // entier. La page reste montée à gauche.
+  const surDroite = surPage && !surcouche && colonneDroite;
+  const regionDroiteRef = useRef<HTMLDivElement | null>(null);
+  const colonnePageRef = useRef<HTMLElement | null>(null);
+  const maximumDroite = useCallback(
+    () =>
+      Math.max(
+        LARGEUR_LECTEUR_MIN,
+        (colonnePageRef.current?.clientWidth ?? 0) - LARGEUR_PAGE_DROITE_MIN - LARGEUR_POIGNEE
+      ),
+    []
+  );
+  // La page se rétrécit de la largeur du lecteur (padding de sa colonne, qui glisse
+  // avec le lecteur) et retrouve toute sa largeur à la fermeture.
+  useEffect(() => {
+    if (!surDroite) return;
+    const colonne = regionDroiteRef.current?.parentElement;
+    if (!colonne) return;
+    colonnePageRef.current = colonne;
+    colonne.style.transition = glisse ? "none" : "";
+    colonne.style.paddingRight = deploye ? `${largeur + LARGEUR_POIGNEE}px` : "0px";
+  }, [surDroite, deploye, largeur, glisse]);
+  useEffect(() => {
+    if (!surDroite) return;
+    const colonne = regionDroiteRef.current?.parentElement;
+    return () => {
+      if (!colonne) return;
+      colonne.style.paddingRight = "";
+      colonne.style.transition = "";
+    };
+  }, [surDroite]);
+  // La page ne descend jamais sous sa largeur minimale, même si la fenêtre rétrécit.
+  useEffect(() => {
+    if (!surDroite) return;
+    const colonne = regionDroiteRef.current?.parentElement;
+    if (!colonne) return;
+    const ajuster = () => setLargeur((l) => Math.min(l, maximumDroite()));
+    ajuster();
+    const observateur = new ResizeObserver(ajuster);
+    observateur.observe(colonne);
+    return () => observateur.disconnect();
+  }, [surDroite, maximumDroite]);
+
+  // Fenêtre trop étroite pour deux colonnes, ou chat qui s'ouvre ou se ferme : plus d'étirement.
+  useEffect(() => {
+    setPleinEcran(false);
+  }, [deuxColonnes, colonneDroite]);
+
+  // Étiré, la colonne suit la fenêtre quand elle change de taille.
+  useEffect(() => {
+    if (!etirement) return;
+    function suivre() {
+      const m = mesurePleineRef.current;
+      setLargeurPleine(Math.max(LARGEUR_LECTEUR_MIN, m.largeur + (window.innerWidth - m.fenetre)));
+    }
+    window.addEventListener("resize", suivre);
+    return () => window.removeEventListener("resize", suivre);
+  }, [etirement]);
+
+  // Sur la page du chat, le chat (la colonne juste avant le volet) est écrasé à 0 pendant
+  // l'étirement : il s'efface en fondu et n'est plus atteignable, mais reste monté, donc
+  // la conversation et une réponse en cours ne bougent pas. Il revient en fondu au retour.
+  const chatEfface = etirement && deploye && !surPage;
+  useEffect(() => {
+    const chat = racineRef.current?.previousElementSibling as HTMLElement | null;
+    if (!chatEfface || !chat) return;
+    chat.style.transition = `opacity ${DUREE_TRANSITION_MS}ms ease-out`;
+    chat.style.opacity = "0";
+    chat.style.pointerEvents = "none";
+    chat.style.overflow = "hidden";
+    chat.setAttribute("inert", "");
+    return () => {
+      chat.style.opacity = "";
+      chat.style.pointerEvents = "";
+      chat.style.overflow = "";
+      chat.removeAttribute("inert");
+      // La transition reste le temps du fondu de retour, puis disparaît.
+      window.setTimeout(() => {
+        chat.style.transition = "";
+      }, DUREE_TRANSITION_MS);
+    };
+  }, [chatEfface]);
+
+  function basculerPleinEcran() {
+    if (pleinEcran) {
+      setPleinEcran(false);
+      return;
+    }
+    if (peutEtirer) {
+      let pleine = 0;
+      if (surDroite) {
+        pleine = colonnePageRef.current?.clientWidth ?? 0;
+      } else {
+        const volet = racineRef.current;
+        const chat = volet?.previousElementSibling as HTMLElement | null;
+        if (volet && chat) pleine = chat.offsetWidth + volet.offsetWidth;
+      }
+      if (pleine <= 0) return;
+      mesurePleineRef.current = { largeur: pleine, fenetre: window.innerWidth };
+      setLargeurPleine(pleine);
+    }
+    setPleinEcran(true);
+  }
 
   // Bouton retour du téléphone, du navigateur et d'Android : ferme le lecteur au
   // lieu de quitter la page (même pile que PanneauFlottant.tsx).
   useFermetureAuRetour(surcouche && !!contenu, fermer);
 
+  // Menu "..." et message d'un site publié (actualiser, ouvrir dans le navigateur, arrêter le partage).
+  const { actions: actionsSite, message: messageSite } = useActionsSiteLecteur(rendu, () =>
+    setActualisationSite((n) => n + 1),
+  );
+
   useEffect(() => {
-    if (!surcouche || !rendu) return;
+    if (!(surcouche || etirement) || !rendu) return;
     function surTouche(e: KeyboardEvent) {
       if (e.key !== "Escape") return;
-      if (pleinEcran && deuxColonnes) setPleinEcran(false);
+      if (pleinEcran) setPleinEcran(false);
       else fermer();
     }
     window.addEventListener("keydown", surTouche);
     return () => window.removeEventListener("keydown", surTouche);
-  }, [surcouche, rendu, pleinEcran, deuxColonnes, fermer]);
+  }, [surcouche, etirement, rendu, pleinEcran, fermer]);
 
   // Même téléchargement que les autres aperçus : avec la copie vers la
   // bibliothèque quand elle est possible, directement sinon.
@@ -213,6 +403,7 @@ export function VoletLecteur() {
       return image ? { url: image.src, nom: image.alt || "image", surCopie: image.surCopie } : null;
     }
     if (rendu.genre === "media") return { url: rendu.url, nom: rendu.titre, surCopie: undefined };
+    if (rendu.genre === "site") return null;
     if (!rendu.telechargeable) return null;
     const surCopie =
       rendu.surCopie ??
@@ -232,15 +423,15 @@ export function VoletLecteur() {
   function demarrerRedimensionnement(e: React.PointerEvent) {
     const volet = racineRef.current;
     const chat = volet?.previousElementSibling as HTMLElement | null;
-    if (!volet || !chat) return;
+    if ((!surDroite && (!volet || !chat)) || etirementRef.current) return;
     e.preventDefault();
     const departX = e.clientX;
     const departLargeur = largeurRef.current;
-    // Largeur maximale : tout l'espace du chat, sauf son minimum.
-    const maximum = Math.max(
-      LARGEUR_LECTEUR_MIN,
-      chat.offsetWidth + volet.offsetWidth - LARGEUR_CHAT_MIN - LARGEUR_POIGNEE
-    );
+    // Largeur maximale : tout l'espace du chat, sauf son minimum (en colonne à
+    // droite de la page : tout l'espace de la page, sauf son minimum).
+    const maximum = surDroite
+      ? maximumDroite()
+      : Math.max(LARGEUR_LECTEUR_MIN, chat!.offsetWidth + volet!.offsetWidth - LARGEUR_CHAT_MIN - LARGEUR_POIGNEE);
     setGlisse(true);
     function bouger(ev: PointerEvent) {
       const prochaine = Math.min(maximum, Math.max(LARGEUR_LECTEUR_MIN, departLargeur + (departX - ev.clientX)));
@@ -266,9 +457,11 @@ export function VoletLecteur() {
     const sens = e.key === "ArrowLeft" ? 1 : -1;
     const volet = racineRef.current;
     const chat = volet?.previousElementSibling as HTMLElement | null;
-    const maximum = volet && chat
-      ? Math.max(LARGEUR_LECTEUR_MIN, chat.offsetWidth + volet.offsetWidth - LARGEUR_CHAT_MIN - LARGEUR_POIGNEE)
-      : LARGEUR_LECTEUR_DEFAUT;
+    const maximum = surDroite
+      ? maximumDroite()
+      : volet && chat
+        ? Math.max(LARGEUR_LECTEUR_MIN, chat.offsetWidth + volet.offsetWidth - LARGEUR_CHAT_MIN - LARGEUR_POIGNEE)
+        : LARGEUR_LECTEUR_DEFAUT;
     const prochaine = Math.min(maximum, Math.max(LARGEUR_LECTEUR_MIN, largeurRef.current + sens * PAS_CLAVIER));
     setLargeur(prochaine);
     ecrireLargeurLecteur(prochaine);
@@ -278,17 +471,36 @@ export function VoletLecteur() {
 
   const titre = titreDe(rendu);
   const sousTitre = sousTitreDe(rendu);
+  const actionsEntete = rendu.genre === "site" ? actionsSite : rendu.actions;
   const avecCopierLien =
     rendu.genre === "fichier" && !rendu.telechargeable && rendu.typeMime !== "text/uri-list" && !!(rendu.typeMime || rendu.positionType);
 
+  // Sur une page de l'app (28/11/2026, demande de Bourama), le lecteur prend la
+  // place de la page : son en-tête a la même hauteur et le même trait du bas que
+  // l'en-tête des pages (EnTeteApp.tsx) et que celui du chat collé à droite
+  // (ChatFlottant.tsx), pour que les trois lignes se prolongent.
+  const enteteAligne = surPage && !surcouche;
+
   const entete = (
-    <div className="flex shrink-0 items-center gap-2 border-b border-dj-bordure px-3 py-2.5">
-      {surcouche && !deuxColonnes && (
-        <button type="button" onClick={fermer} aria-label="Retour à la conversation" title="Retour à la conversation" className={classeBouton}>
+    <div
+      className={
+        enteteAligne
+          ? "flex h-[calc(2.5rem_+_var(--safe-top,0px))] shrink-0 items-center gap-2 border-b border-dj-bordure px-3 pt-[var(--safe-top,0px)]"
+          : "flex shrink-0 items-center gap-2 border-b border-dj-bordure px-3 py-2.5"
+      }
+    >
+      {((surPage && !surDroite) || (surcouche && !deuxColonnes)) && (
+        <button
+          type="button"
+          onClick={fermer}
+          aria-label={surPage ? "Retour" : "Retour à la conversation"}
+          title={surPage ? "Retour" : "Retour à la conversation"}
+          className={classeBouton}
+        >
           <ArrowLeft size={16} />
         </button>
       )}
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-dj-accent-1/15 text-dj-accent-1-texte">
+      <span className={`flex shrink-0 items-center justify-center rounded-[10px] bg-dj-accent-1/15 text-dj-accent-1-texte ${enteteAligne ? "h-7 w-7" : "h-9 w-9"}`}>
         <IconeDe contenu={rendu} />
       </span>
       <div className="min-w-0 flex-1">
@@ -330,6 +542,21 @@ export function VoletLecteur() {
           </button>
         )}
         {avecCopierLien && <BoutonCopierLien href={rendu.url} variante="texte" />}
+        {/* Site publié : Copier le lien et Partager toujours sous le doigt, y compris sur téléphone. */}
+        {rendu.genre === "site" && (
+          <>
+            <BoutonCopierLien href={rendu.url} variante="texte" />
+            <button
+              type="button"
+              onClick={() => void partagerOuCopierLien(rendu.url, rendu.titre)}
+              aria-label={textesSite.partager}
+              title={textesSite.partager}
+              className={classeBouton}
+            >
+              <Share2 size={16} />
+            </button>
+          </>
+        )}
         {cibleTelechargement && (
           <button
             type="button"
@@ -345,10 +572,26 @@ export function VoletLecteur() {
             <IconeTelechargement href={cibleTelechargement.url} size={16} />
           </button>
         )}
-        {deuxColonnes && (
+        {actionsEntete && actionsEntete.length > 0 && <MenuActionsCarte ariaLabel="Actions" actions={actionsEntete} />}
+        {deuxColonnes && peutEtirer && (
           <button
             type="button"
-            onClick={() => setPleinEcran((v) => !v)}
+            onClick={basculerPleinEcran}
+            aria-label={pleinEcran ? "Ramener le lecteur" : "Étendre le lecteur vers la gauche"}
+            title={pleinEcran ? "Ramener le lecteur" : "Étendre le lecteur vers la gauche"}
+            className={classeBouton}
+          >
+            {pleinEcran ? (
+              <ArrowRightToLine size={16} className="transition-transform duration-200 group-hover:translate-x-0.5" />
+            ) : (
+              <ArrowLeftToLine size={16} className="transition-transform duration-200 group-hover:-translate-x-0.5" />
+            )}
+          </button>
+        )}
+        {deuxColonnes && !peutEtirer && (
+          <button
+            type="button"
+            onClick={basculerPleinEcran}
             aria-label={pleinEcran ? "Quitter le plein écran" : "Plein écran"}
             title={pleinEcran ? "Quitter le plein écran" : "Plein écran"}
             className={classeBouton}
@@ -367,6 +610,14 @@ export function VoletLecteur() {
     // data-lecteur-lateral : les aperçus à hauteur fixe dans le fil (Word, Excel,
     // PowerPoint : 75vh) prennent ici toute la hauteur du volet.
     <div data-lecteur-lateral="" className="relative min-h-0 flex-1">
+      {rendu.genre === "site" && messageSite && (
+        <p
+          role="status"
+          className="absolute inset-x-3 top-2 z-10 animate-dj-fade-in rounded-lg border border-dj-bordure bg-dj-surface-haute px-3 py-2 text-center text-xs text-dj-texte"
+        >
+          {messageSite}
+        </p>
+      )}
       <div
         key={rendu.id}
         className="absolute inset-0 animate-dj-fade-in overflow-y-auto overflow-x-hidden font-lecture text-[16px] leading-relaxed"
@@ -379,6 +630,8 @@ export function VoletLecteur() {
           />
         ) : rendu.genre === "images" ? (
           <ContenuImagesLecteur liste={rendu.liste} index={rendu.index} surChoisir={allerALImage} />
+        ) : rendu.genre === "site" ? (
+          <ContenuSiteLecteur partageId={rendu.partageId} actualisation={actualisationSite} />
         ) : (
           <div key={rendu.id} className="flex h-full items-center justify-center p-4">
             <div className="w-full max-w-xl">
@@ -389,6 +642,10 @@ export function VoletLecteur() {
       </div>
     </div>
   );
+
+  // Largeur de la colonne : la largeur choisie, ou toute la place une fois étirée.
+  const largeurColonne = etirement ? largeurPleine : largeur;
+  const transitionLargeur = glisse ? "none" : `width ${DUREE_TRANSITION_MS}ms ${COURBE_LARGEUR}`;
 
   const modaleTelechargement = modalTelechargementOuverte && cibleTelechargement && (
     <TelechargerCopierModal
@@ -407,6 +664,7 @@ export function VoletLecteur() {
         aria-modal="true"
         aria-label={titre}
         data-contenant-flottant=""
+        data-dj-sans-barre-mobile=""
         onClick={(e) => e.stopPropagation()}
         className={`fixed inset-0 z-[160] flex flex-col bg-dj-fond pb-[var(--safe-bottom)] pt-[var(--safe-top)] text-dj-texte transition-opacity duration-200 ease-out ${
           deploye ? "opacity-100" : "opacity-0"
@@ -420,19 +678,96 @@ export function VoletLecteur() {
     );
   }
 
+  if (surDroite) {
+    // Chat fermé : colonne à droite, collée au bord de la page, qui se rétrécit
+    // d'autant (voir l'effet du padding plus haut). Même couche que le calque
+    // ci-dessous : au dessus des boutons fixés de la page, sous les fenêtres.
+    return (
+      <>
+        <div
+          ref={regionDroiteRef}
+          role="region"
+          aria-label={titre}
+          data-contenant-flottant=""
+          className="absolute inset-y-0 right-0 z-[45] flex overflow-hidden bg-dj-fond text-dj-texte"
+          style={{
+            width: deploye ? largeurColonne + LARGEUR_POIGNEE : 0,
+            transition: transitionLargeur,
+          }}
+        >
+          {/* Barre à tirer pour élargir ou rétrécir (retirée pendant l'étirement). Un double clic remet la largeur d'origine. */}
+          {!etirement && (
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Redimensionner le lecteur"
+            aria-valuenow={largeur}
+            aria-valuemin={LARGEUR_LECTEUR_MIN}
+            tabIndex={0}
+            onPointerDown={demarrerRedimensionnement}
+            onKeyDown={surToucheRedimensionnement}
+            onDoubleClick={() => {
+              setLargeur(LARGEUR_LECTEUR_DEFAUT);
+              ecrireLargeurLecteur(LARGEUR_LECTEUR_DEFAUT);
+            }}
+            className="absolute inset-y-0 left-0 z-10 cursor-col-resize outline-none"
+            style={{ width: LARGEUR_ZONE_TIREE, touchAction: "none" }}
+          />
+          )}
+          {/* Largeur fixe à l'intérieur : le contenu ne se recalcule pas pendant que le volet glisse
+              (sauf à l'étirement, où il suit la colonne, comme le chat collé). */}
+          <div
+            className="flex min-h-0 shrink-0 flex-col border-l border-dj-bordure bg-dj-fond"
+            style={{ width: largeurColonne, transition: transitionLargeur }}
+          >
+            {entete}
+            {corps}
+          </div>
+          {glisse && <div className="fixed inset-0 z-[160] cursor-col-resize" />}
+        </div>
+        {modaleTelechargement}
+      </>
+    );
+  }
+
+  if (surPage) {
+    // Calque posé sur la colonne de la page (qui est en position relative) : la
+    // page reste montée dessous. Au dessus des boutons fixés de la bibliothèque
+    // (z-40), sous les fenêtres (z-50 et plus). La modale de téléchargement est
+    // posée à côté, pas dedans, pour ne pas rester enfermée sous ce niveau.
+    return (
+      <>
+        <div
+          role="region"
+          aria-label={titre}
+          data-contenant-flottant=""
+          className={`absolute inset-0 z-[45] flex flex-col bg-dj-fond text-dj-texte transition-opacity duration-200 ease-out ${
+            deploye ? "opacity-100" : "pointer-events-none opacity-0"
+          }`}
+        >
+          {entete}
+          {corps}
+        </div>
+        {modaleTelechargement}
+      </>
+    );
+  }
+
   return (
     <aside
       ref={racineRef}
       aria-label={titre}
       data-contenant-flottant=""
+      data-dj-sans-barre-mobile=""
       className="relative flex min-h-0 shrink-0 overflow-hidden bg-dj-fond"
       style={{
-        width: deploye ? largeur + LARGEUR_POIGNEE : 0,
+        width: deploye ? largeurColonne + LARGEUR_POIGNEE : 0,
         // Pendant le glissement de la barre, la largeur suit le doigt sans retard.
-        transition: glisse ? "none" : `width ${DUREE_TRANSITION_MS}ms cubic-bezier(.25,.8,.35,1)`,
+        transition: transitionLargeur,
       }}
     >
-      {/* Barre à tirer pour élargir ou rétrécir. Un double clic remet la largeur d'origine. */}
+      {/* Barre à tirer pour élargir ou rétrécir (retirée pendant l'étirement). Un double clic remet la largeur d'origine. */}
+      {!etirement && (
       <div
         role="separator"
         aria-orientation="vertical"
@@ -449,8 +784,13 @@ export function VoletLecteur() {
         className="absolute inset-y-0 left-0 z-10 cursor-col-resize outline-none"
         style={{ width: LARGEUR_ZONE_TIREE, touchAction: "none" }}
       />
-      {/* Largeur fixe à l'intérieur : le contenu ne se recalcule pas pendant que le volet glisse. */}
-      <div className="flex min-h-0 shrink-0 flex-col border-l border-dj-bordure bg-dj-surface" style={{ width: largeur }}>
+      )}
+      {/* Largeur fixe à l'intérieur : le contenu ne se recalcule pas pendant que le volet glisse
+          (sauf à l'étirement, où il suit la colonne, comme le chat collé). */}
+      <div
+        className="flex min-h-0 shrink-0 flex-col border-l border-dj-bordure bg-dj-fond"
+        style={{ width: largeurColonne, transition: transitionLargeur }}
+      >
         {entete}
         {corps}
       </div>

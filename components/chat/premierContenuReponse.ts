@@ -5,6 +5,8 @@ import { contenuLecteurNote, estNoteTexteBibliotheque } from "./NoteTexteChip";
 import { contenuLecteurCode, estFichierCodeAffichable } from "./FichierCode";
 import { EXTENSIONS_FICHIER, EXTENSIONS_IMAGE, extensionFichier } from "./FichierChip";
 import { contenuLecteurFichier } from "./contenuLecteurFichier";
+import { contenuLecteurSite } from "./contenuLecteurSite";
+import { idPartageDepuisLien } from "@/lib/partagesVisuels";
 
 // Premier fichier ouvrable d'une réponse, dans l'ordre où il est écrit. Sert à
 // l'ouverture automatique du lecteur à la fin de la réponse (useOuvertureAutoReponse.ts).
@@ -73,6 +75,9 @@ export function premierContenuReponse(markdown: string): ContenuLecteur | null {
     }
 
     for (const element of elements) {
+      // Un site publié par Classinus s'ouvre aussi tout seul dans le volet (04/12/2026, demande de Bourama).
+      const idSite = element.image ? null : idPartageDepuisLien(element.href);
+      if (idSite) return contenuLecteurSite(idSite, nettoyerTexte(element.texte) || undefined);
       if (!/^https?:\/\//i.test(element.href) || !estOrigineDeConfiance(element.href)) continue;
       if (element.image) {
         return {

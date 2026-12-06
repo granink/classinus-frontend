@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
+import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import { MiseEnPageDecouvrirBureau } from "@/components/EnTeteDecouvrirBureau";
+import { renvoyerSiMasquee } from "@/lib/renvoyerSiMasquee";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = metadonneesDecouvrir({
   title: "Signalements Classinus : examiner les retours sur les réponses",
   description: "Les enseignants peuvent ouvrir un signalement, examiner le problème avec Classinus et décider des suites à donner. Rien n'est corrigé automatiquement.",
-};
+});
 
 export default function PageDecouvrirBureauSignalements() {
+  renvoyerSiMasquee("bureau");
   return (
     <MiseEnPageDecouvrirBureau>
       <h1 className="font-display text-2xl font-bold text-dj-texte">Signalements</h1>

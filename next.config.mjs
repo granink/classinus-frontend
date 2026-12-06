@@ -40,38 +40,6 @@ if (
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY =
     "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InByY2hyY3ptY29xbmdlc2J6emZpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA3MDc5NTksImV4cCI6MjEwNjI4Mzk1OX0.zvWXP16CL8MIyLcRkXMUZwrArQNhKOSQkyriVweEUW0";
 }
-// STAGING SEULEMENT : la copie de test ne doit pas être indexée.
-// Le garde empêche ce bloc de se retrouver sur main ou en production.
-// Ce bloc avait disparu de staging le 05/11/2026 (alignement sur main) ; remis le 24/11/2026.
-// L'en-tête ne vise que l'adresse de staging et les adresses *.vercel.app.
-console.log(
-  "[garde-staging] VERCEL_ENV=" +
-    process.env.VERCEL_ENV +
-    " VERCEL_GIT_COMMIT_REF=" +
-    process.env.VERCEL_GIT_COMMIT_REF,
-);
-if (
-  process.env.VERCEL_ENV === "production" ||
-  process.env.VERCEL_GIT_COMMIT_REF === "main"
-) {
-  throw new Error(
-    "Le blocage d'indexation de staging est présent dans une construction main ou production. Retirer le bloc STAGING SEULEMENT de next.config.mjs.",
-  );
-}
-const enteteNoindexStaging =
-  process.env.CAPACITOR_BUILD === "true"
-    ? {}
-    : {
-        async headers() {
-          return [
-            {
-              source: "/:path*",
-              has: [{ type: "host", value: "(staging\\..*|.*\\.vercel\\.app)" }],
-              headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
-            },
-          ];
-        },
-      };
 // 30/09/2026, demande Bourama : le chat a pris l'adresse "/" (voir
 // lib/routesApp.ts). L'ancienne adresse /chat redirige vers "/" pour ne
 // pas casser un lien ou un marque-page existant. Ignoré (et donc non
@@ -84,10 +52,41 @@ const redirectionsWeb =
         async redirects() {
           return [
             { source: "/chat", destination: "/", permanent: true },
+            // 03/12/2026, demande Bourama : Classinus est l'IA, l'article du blog change d'adresse.
+            { source: "/blog/le-chat", destination: "/blog/classinus", permanent: true },
             { source: "/decouvrir/accueil", destination: "/decouvrir/usages", permanent: true },
             // 28/10/2026, demande Bourama : la Configuration passe de Bureau à Personnaliser.
             { source: "/bureau/configuration", destination: "/configuration", permanent: true },
-            { source: "/decouvrir/bureau/configuration", destination: "/decouvrir/personnaliser/configuration", permanent: true },
+            { source: "/decouvrir/bureau/configuration", destination: "/decouvrir/perso/configuration", permanent: true },
+            // 04/12/2026, demande Bourama : la page Découvrir suit l'organisation de la base de connaissance.
+            // Les anciennes adresses renvoient vers leur nouveau guide (le référencement est conservé).
+            { source: "/decouvrir/bibliotheque", destination: "/decouvrir/perso/bibliotheque", permanent: true },
+            { source: "/decouvrir/bibliotheque/perso", destination: "/decouvrir/perso/bibliotheque", permanent: true },
+            { source: "/decouvrir/bibliotheque/publique", destination: "/decouvrir/communaute/bibliotheque", permanent: true },
+            { source: "/decouvrir/bibliotheque/telephone", destination: "/decouvrir/perso/bibliotheque", permanent: true },
+            { source: "/decouvrir/personnaliser", destination: "/decouvrir/perso", permanent: true },
+            { source: "/decouvrir/personnaliser/mes-skills", destination: "/decouvrir/perso/skills", permanent: true },
+            { source: "/decouvrir/personnaliser/skills-publics", destination: "/decouvrir/communaute/skills", permanent: true },
+            { source: "/decouvrir/personnaliser/memoire", destination: "/decouvrir/perso/memoire", permanent: true },
+            { source: "/decouvrir/personnaliser/configuration", destination: "/decouvrir/perso/configuration", permanent: true },
+            { source: "/decouvrir/personnaliser/applications-connectees", destination: "/decouvrir/perso/appli-mcp", permanent: true },
+            { source: "/decouvrir/produits", destination: "/decouvrir/communaute/produits", permanent: true },
+            { source: "/decouvrir/profil", destination: "/decouvrir/parametres/profil", permanent: true },
+            { source: "/decouvrir/bureau/editeur", destination: "/decouvrir/editeur", permanent: true },
+            // 29/11/2026, demande Bourama : nouvelles adresses Perso et Communauté. Les paramètres
+            // (?fichier=, ?dossier=, ?skill=) sont gardés par Next.js. Sans ces lignes,
+            // /bibliotheque/perso serait lu comme un fichier public d'identifiant « perso ».
+            { source: "/bibliotheque/publique", destination: "/communaute/bibliotheque", permanent: true },
+            { source: "/skills-publics", destination: "/communaute/skills", permanent: true },
+            { source: "/personnaliser", destination: "/perso", permanent: true },
+            { source: "/personnaliser/:path*", destination: "/perso/:path*", permanent: true },
+            { source: "/comportements", destination: "/perso/skills", permanent: true },
+            { source: "/memoire", destination: "/perso/memoire", permanent: true },
+            { source: "/configuration", destination: "/perso/configuration", permanent: true },
+            { source: "/applications-connectees", destination: "/perso/appli-mcp", permanent: true },
+            { source: "/bibliotheque/perso", destination: "/perso/bibliotheque", permanent: true },
+            { source: "/produits/mes-produits", destination: "/perso/produits", permanent: true },
+            { source: "/bibliotheque/perso/:id", destination: "/perso/bibliotheque/:id", permanent: true },
           ];
         },
       };
@@ -95,7 +94,6 @@ const redirectionsWeb =
 const nextConfig = {
   ...(process.env.CAPACITOR_BUILD === "true" ? { output: "export" } : {}),
   ...redirectionsWeb,
-  ...enteteNoindexStaging,
   // Heure de construction (millisecondes), lue par lib/miseAJourOta.ts pour
   // savoir si un bundle OTA publié est plus récent que le code qui tourne.
   // Le workflow .github/workflows/ota.yml la fixe lui-même pour qu'elle soit

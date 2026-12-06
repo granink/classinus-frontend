@@ -9,6 +9,8 @@ import remarkGfm from "remark-gfm";
 import { LinkPreview } from "./chat/LinkPreview";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { telecharger } from "@/lib/telecharger";
+import { envoyerDocumentUneFois, fichierLocal } from "@/lib/preparerPiecesJointes";
+import { Skeleton } from "./Skeleton";
 import { nomAffichageFichier } from "@/lib/nomFichierBibliotheque";
 import {
   IconeTelechargement,
@@ -20,12 +22,24 @@ import { useEtatTelechargement } from "@/lib/etatTelechargements";
 import { ouvrirSiteExterieur } from "@/lib/liensSortants";
 import { copierMarkdownFormate } from "@/lib/copierMarkdown";
 import { TelechargerCopierModal } from "./TelechargerCopierModal";
+import { useFichierBibliothequeDansLecteur } from "./useFichierBibliothequeDansLecteur";
 
 // Chargé dynamiquement, ssr:false (01/09) : ce fichier-ci est importé
 // STATIQUEMENT par EspaceBibliotheque.tsx / BibliothequePublique.tsx
 // (donc rendu au SSR), alors que react-pdf/pdfjs-dist (utilisé par
 // VisionneurPdf) accède à des API navigateur au chargement -- même
 // raison que pour le viewer PDF du chat (voir ChatIA.tsx).
+// Livres (EPUB, MOBI) et code source dont le type enregistré est générique : même choix
+// d'aperçu que dans le lecteur. Chargé à la demande (il importe ce fichier-ci).
+const ContenuFichierApercu = dynamic(() => import("./chat/ContenuFichierApercu").then((m) => m.ContenuFichierApercu), {
+  ssr: false,
+  loading: () => (
+    <div className="flex items-center justify-center p-10">
+      <Loader2 size={20} className="animate-spin text-dj-texte-muet" />
+    </div>
+  ),
+});
+
 const VisionneurPdf = dynamic(() => import("./VisionneurPdf").then((m) => m.VisionneurPdf), {
   ssr: false,
   loading: () => (
@@ -381,12 +395,77 @@ export function ContenuMarkdown({
   );
 }
 
+// La visionneuse Microsoft lit le fichier depuis son adresse publique. Deux cas où elle
+// ne peut pas l'afficher : un fichier encore sur l'appareil (adresse "blob:", avant
+// l'envoi) et un fichier trop gros (10 Mo pour Word et PowerPoint, 5 Mo pour Excel).
+const TAILLE_MAX_APERCU_OFFICE_OCTETS = 10 * 1024 * 1024;
+const TAILLE_MAX_APERCU_EXCEL_OCTETS = 5 * 1024 * 1024;
+
+function useTropGrosPourApercu(href: string, actif: boolean): boolean {
+  const [tropGros, setTropGros] = useState(false);
+  useEffect(() => {
+    setTropGros(false);
+    if (!actif) return;
+    let annule = false;
+    // En parallèle de l'aperçu, sans le retarder. Taille inconnue : on ne dit rien.
+    fetch(href, { method: "HEAD" })
+      .then((r) => {
+        if (annule || !r.ok) return;
+        const taille = Number(r.headers.get("content-length") || 0);
+        const estExcel = /spreadsheet|ms-excel/.test(r.headers.get("content-type") || "") || /\.xlsx?($|\?)/i.test(href);
+        setTropGros(taille > (estExcel ? TAILLE_MAX_APERCU_EXCEL_OCTETS : TAILLE_MAX_APERCU_OFFICE_OCTETS));
+      })
+      .catch(() => {});
+    return () => {
+      annule = true;
+    };
+  }, [href, actif]);
+  return tropGros;
+}
+
+// Fichier encore dans la barre de saisie (adresse "blob:") : on l'envoie à l'ouverture de
+// l'aperçu pour obtenir une adresse que la visionneuse peut lire.
+function useAdresseLisible(href: string): { adresse: string | null; echec: boolean } {
+  const [etat, setEtat] = useState<{ cle: string; adresse: string | null; echec: boolean } | null>(null);
+  const local = href.startsWith("blob:");
+  useEffect(() => {
+    if (!local) return;
+    let annule = false;
+    const fichier = fichierLocal(href);
+    const envoi = fichier ? envoyerDocumentUneFois(fichier) : Promise.reject();
+    envoi
+      .then((r) => !annule && setEtat({ cle: href, adresse: r.url, echec: false }))
+      .catch(() => !annule && setEtat({ cle: href, adresse: null, echec: true }));
+    return () => {
+      annule = true;
+    };
+  }, [href, local]);
+  if (!local) return { adresse: href, echec: false };
+  return etat?.cle === href ? etat : { adresse: null, echec: false };
+}
+
 export function ContenuOffice({ href, titre }: { href: string; titre: string }) {
   const [charge, setCharge] = useState(false);
-  const urlVisionneuse = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(href)}`;
+  const { adresse, echec } = useAdresseLisible(href);
+  const tropGros = useTropGrosPourApercu(adresse ?? "", !!adresse);
+  const urlVisionneuse = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(adresse ?? "")}`;
+
+  if (echec) {
+    return <AvisSansApercu href={href} nom={titre} message="L'aperçu n'a pas pu être préparé. Ferme-le puis rouvre-le pour réessayer." />;
+  }
+  if (!adresse) {
+    return (
+      <div className="h-[75vh] w-full p-4 [[data-lecteur-lateral]_&]:h-full">
+        <Skeleton className="h-full w-full rounded-xl" />
+      </div>
+    );
+  }
+  if (tropGros) {
+    return <AvisSansApercu href={href} nom={titre} message="Ce fichier est trop lourd pour l'aperçu. Télécharge-le pour l'ouvrir." />;
+  }
 
   return (
-    <div className="relative h-[75vh] w-full [[data-lecteur-lateral]_&]:h-full">
+    <div className="relative h-[75vh] w-full animate-dj-fade-in-rapide [[data-lecteur-lateral]_&]:h-full">
       {!charge && (
         <div className="absolute inset-0 flex items-center justify-center">
           <Loader2 size={20} className="animate-spin text-dj-texte-muet" />
@@ -402,12 +481,12 @@ export function ContenuOffice({ href, titre }: { href: string; titre: string }) 
   );
 }
 
-export function ContenuNonPrevisualisable({ href, nom }: { href: string; nom: string }) {
+function AvisSansApercu({ href, nom, message }: { href: string; nom: string; message: string }) {
   const etat = useEtatTelechargement(href);
   return (
-    <div className="flex flex-col items-center gap-3 p-10 text-center">
+    <div className="flex animate-dj-fade-in-rapide flex-col items-center gap-3 p-10 text-center">
       <IconFichier size={28} className="text-dj-texte-muet" />
-      <p className="text-sm text-dj-texte-muet">Aperçu non disponible pour ce type de fichier.</p>
+      <p className="text-sm text-dj-texte-muet">{message}</p>
       <button
         onClick={() => void telecharger(href, nom)}
         className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte ${classeEtatTelechargement(etat)}`}
@@ -417,6 +496,10 @@ export function ContenuNonPrevisualisable({ href, nom }: { href: string; nom: st
       <MessageEchecTelechargement href={href} />
     </div>
   );
+}
+
+export function ContenuNonPrevisualisable({ href, nom }: { href: string; nom: string }) {
+  return <AvisSansApercu href={href} nom={nom} message="Aperçu non disponible pour ce type de fichier." />;
 }
 
 export function VisionneuseBibliotheque({
@@ -479,6 +562,19 @@ export function VisionneuseBibliotheque({
   // plante à l'ouverture d'un aperçu). Ne jamais le redescendre sous un return.
   const f = fichier ?? dernierFichier;
   const etatTelechargementFichier = useEtatTelechargement(f?.url_publique);
+  // 28/11/2026, demande Bourama : quand le lecteur est disponible (à côté du chat),
+  // le fichier s'y ouvre et cette fenêtre centrée ne s'affiche pas. Sinon (téléphone,
+  // page étroite), rien ne change. Même règle de hooks que ci-dessus : avant tout retour.
+  const dansLecteur = useFichierBibliothequeDansLecteur({
+    fichier,
+    titre: fichier ? nomAffichageFichier(fichier) : "",
+    estMarkdown: fichier ? estFichierMarkdown(fichier.nom_fichier, fichier.type_mime) : false,
+    onFermer,
+    onRanger,
+    onCopierVersBibliotheque,
+    actions,
+  });
+  if (dansLecteur) return null;
   if (!fichier && !enSortie) return null;
   if (!f) return null;
 
@@ -488,8 +584,10 @@ export function VisionneuseBibliotheque({
   const estPdf = f.type_mime === "application/pdf";
   const estLien = f.type_mime === "text/uri-list";
   const estMarkdown = !estLien && estFichierMarkdown(f.nom_fichier, f.type_mime);
-  const estOffice = TYPES_MIME_OFFICE.has(f.type_mime);
-  const estTexte = !estLien && !estMarkdown && estTypeTexteLisible(f.type_mime);
+  // Un CSV envoyé depuis Windows porte le type Excel : c'est du texte.
+  const estCsv = /\.csv$/i.test(f.nom_fichier);
+  const estOffice = !estCsv && TYPES_MIME_OFFICE.has(f.type_mime);
+  const estTexte = !estLien && !estMarkdown && (estCsv || estTypeTexteLisible(f.type_mime));
   const estAutre =
     !estPdf && !estImage && !estAudio && !estVideo && !estTexte && !estMarkdown && !estLien && !estOffice;
   const titre = nomAffichageFichier(f);
@@ -592,7 +690,16 @@ export function VisionneuseBibliotheque({
 
           {estOffice && <ContenuOffice href={f.url_publique} titre={titre} />}
 
-          {estAutre && <ContenuNonPrevisualisable href={f.url_publique} nom={f.nom_fichier} />}
+          {estAutre && (
+            <ContenuFichierApercu
+              detail={{
+                url: f.url_publique,
+                titre: f.nom_fichier,
+                typeMime: f.type_mime || "application/octet-stream",
+                extension: f.nom_fichier.split(".").pop()?.toLowerCase(),
+              }}
+            />
+          )}
 
           {estLien && (
             <div className="p-5" data-apercu-actif>

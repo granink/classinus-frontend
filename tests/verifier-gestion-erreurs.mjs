@@ -252,7 +252,9 @@ console.log("OK — " + codesServeur5xx.length + " codes serveur 5xx présents e
 const clesTextesAffiches = [
   "AFFICHAGE_CARTE_INVALIDE", "AFFICHAGE_FICHE_INVALIDE", "AFFICHAGE_GRAPHIQUE_INVALIDE",
   "AFFICHAGE_DIAGRAMME_INVALIDE", "AFFICHAGE_QCM_INVALIDE", "AFFICHAGE_QUESTION_INVALIDE",
-  "AFFICHAGE_SCHEMA_INVALIDE", "CONNEXION_GOOGLE_PREPARATION_ECHEC", "PLUGIN_ERREUR_GENERIQUE",
+  "AFFICHAGE_SCHEMA_INVALIDE", "AFFICHAGE_METEO_INVALIDE", "AFFICHAGE_RECETTE_INVALIDE",
+  "AFFICHAGE_ITINERAIRE_INVALIDE", "AFFICHAGE_PRODUITS_INVALIDE", "AFFICHAGE_ETAPES_INVALIDE",
+  "CONNEXION_GOOGLE_PREPARATION_ECHEC", "PLUGIN_ERREUR_GENERIQUE",
   "PLUGIN_PERMISSION_REFUSEE", "PLUGIN_INDISPONIBLE", "PLUGIN_EXECUTION_ECHEC",
 ];
 for (const cle of clesTextesAffiches) {
@@ -262,7 +264,7 @@ for (const cle of clesTextesAffiches) {
 for (const chemin of [
   "components/chat/CarteMessage.tsx", "components/chat/FicheRevision.tsx", "components/chat/GraphiqueDonnees.tsx",
   "components/chat/Mermaid.tsx", "components/chat/QCMInteractif.tsx", "components/chat/QuestionInteractive.tsx",
-  "components/chat/SchemaGeometrique.tsx", "components/BoutonGoogle.tsx",
+  "components/chat/SchemaGeometrique.tsx", "components/chat/affichages/AffichageRiche.tsx", "components/BoutonGoogle.tsx",
 ]) {
   const source = await readFile(new URL("../" + chemin, import.meta.url), "utf8");
   assert.doesNotMatch(source, /setErreur\(\s*["`][^"`]/, chemin + " : message d'erreur écrit en dur");
@@ -372,8 +374,8 @@ assert.doesNotMatch(sourceCrayon, /detail:\s*(?:resultat\.erreur|e instanceof Er
 console.log("OK — les diagnostics du pont crayon restent dans la console, pas dans les données transmises");
 
 const pagesAuth = [
-  "../app/connexion/page.tsx",
-  "../app/inscription/page.tsx",
+  "../app/(app)/connexion/page.tsx",
+  "../app/(app)/inscription/page.tsx",
   "../app/oauth/consent/page.tsx",
 ];
 for (const page of pagesAuth) {
@@ -400,9 +402,9 @@ assert.match(sourceErreurGlobale, /import ["']\.\/globals\.css["']/);
 assert.match(sourceErreurGlobale, /var\(--dj-fond,/);
 console.log("OK — l’écran de secours global charge la charte clair/sombre de Classinus");
 
-const sourceConnexion = await readFile(new URL("../app/connexion/page.tsx", import.meta.url), "utf8");
+const sourceConnexion = await readFile(new URL("../app/(app)/connexion/page.tsx", import.meta.url), "utf8");
 assert.match(sourceConnexion, /try\s*\{[\s\S]*await connecter\([\s\S]*catch \(erreurConnexion\)[\s\S]*finally\s*\{\s*setEnCours\(false\)/);
-const sourceInscription = await readFile(new URL("../app/inscription/page.tsx", import.meta.url), "utf8");
+const sourceInscription = await readFile(new URL("../app/(app)/inscription/page.tsx", import.meta.url), "utf8");
 assert.match(sourceInscription, /try\s*\{[\s\S]*await inscrireOuConnecter\([\s\S]*catch \(e\)[\s\S]*erreurInscription = e/);
 const sourceOAuth = await readFile(new URL("../app/oauth/consent/page.tsx", import.meta.url), "utf8");
 assert.match(sourceOAuth, /async function charger\(\)\s*\{\s*try\s*\{[\s\S]*catch \(e\)[\s\S]*setChargement\(false\)/);

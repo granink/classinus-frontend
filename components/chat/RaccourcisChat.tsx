@@ -1,33 +1,36 @@
 "use client";
 
-import Link from "next/link";
-import { estCleSection } from "@/lib/cleSections";
-import { useFenetres } from "@/lib/contexteFenetres";
-import { RACCOURCIS_CHAT_BUREAU, RACCOURCIS_CHAT_MOBILE } from "@/lib/raccourcisChat";
+import { useEffect, useState } from "react";
+import { Plug } from "lucide-react";
+import { useLocale } from "@/lib/i18n/useLocale";
+import { APPLIS_DISPONIBLES, type AppliDisponible } from "@/lib/outils";
+import { RACCOURCIS_CHAT } from "@/lib/raccourcisChat";
 
-// 01/10/2026, demande Bourama : raccourcis directs vers des sous-sections
-// utiles sur l'écran vide du chat (listes dans lib/raccourcisChat.ts,
-// une par appareil). Deux formes, un seul composant :
-// - "bureau" (PC) : petits rectangles arrondis (icône + nom) sous la
-//   barre de saisie, dans la même famille de forme qu'elle mais plus
-//   petits, ni pilule ronde ni carré, sur une seule ligne. Chaque bouton
-//   garde la largeur de son contenu (aucun libellé coupé), puis ils
-//   s'allongent tous du même surplus pour que le premier et le dernier
-//   touchent les bords de la barre. Un clic ouvre la sous-section en fenêtre flottante par-dessus
-//   le chat (même mécanisme que le rail, voir lib/contexteFenetres.tsx),
-//   sans quitter la page.
-// - "mobile" : une liste, une ligne par raccourci, placée AU-DESSUS de la
-//   barre de saisie (qui reste collée en bas, avec le clavier). Chaque
-//   icône est centrée sur la même verticale que le bouton "+" de la barre
-//   (cellule de 44px comme ce bouton, décalée de la bordure et du
-//   remplissage de la barre, voir BarreDeSaisie.tsx), le nom juste à côté.
-//   Elle se replie en douceur quand `visible` passe à false (quand
-//   l'étudiant clique pour écrire, la barre monte au milieu).
-// Ce sont de vrais liens (<Link href>), donc lisibles par les moteurs de
-// recherche et ouvrables dans un nouvel onglet, comme les autres liens.
+// 01/10/2026, demande Bourama : raccourcis sur l'écran vide du chat (liste dans
+// lib/raccourcisChat.ts). 05/12/2026, demande Bourama : ils ne mènent plus vers
+// des sous-sections. Un clic remplit la zone de saisie avec un prompt structuré
+// qui demande à l'IA de poser ses questions (le chat est vide, aucun contexte),
+// sans rien envoyer et sans choisir d'outil. Le remplissage passe par `onChoisir`
+// (ChatIA.tsx : même mécanisme que les questions de suite sous une réponse).
+// Le raccourci MCP montre devant son nom quelques logos d'applications
+// connectées, tirés au hasard à chaque ouverture de l'écran.
+// Deux formes, un seul composant :
+// - "bureau" (PC) : petits rectangles arrondis (icône + nom) sous la barre de
+//   saisie, sur une seule ligne. Chaque bouton garde la largeur de son contenu
+//   (aucun libellé coupé), puis ils s'allongent tous du même surplus pour que le
+//   premier et le dernier touchent les bords de la barre.
+// - "mobile" : une liste, une ligne par raccourci, placée AU-DESSUS de la barre
+//   de saisie (qui reste collée en bas, avec le clavier). Chaque icône est
+//   centrée sur la même verticale que le bouton "+" de la barre (cellule de
+//   44px comme ce bouton, décalée de la bordure et du remplissage de la barre,
+//   voir BarreDeSaisie.tsx), le nom juste à côté. Elle se replie en douceur
+//   quand `visible` passe à false (quand la personne clique pour écrire, la
+//   barre monte au milieu).
 type Props = {
   variante: "bureau" | "mobile";
-  // Mobile seulement : faux quand l'étudiant écrit, la liste est alors repliée.
+  // Remplit la zone de saisie avec ce texte, sans l'envoyer.
+  onChoisir: (texte: string) => void;
+  // Mobile seulement : faux quand la personne écrit, la liste est alors repliée.
   visible?: boolean;
 };
 
@@ -35,28 +38,56 @@ type Props = {
 // décalage qui aligne la cellule d'icône sur celle du bouton "+".
 const DECALAGE_ALIGNEMENT_PLUS = "pl-[calc(1px+0.75rem)]";
 
-export function RaccourcisChat({ variante, visible = true }: Props) {
-  const { ouvrir } = useFenetres();
+const NOMBRE_LOGOS_APPLIS = 3;
+
+// Trois applications connectables au hasard (celles du menu Applications du chat).
+// Tirées après l'affichage seulement, pour que le rendu serveur et le premier
+// rendu restent identiques ; en attendant, l'icône générique tient la place.
+function LogosApplis({ taille, ecart, IconeAttente, couleur }: { taille: number; ecart: string; IconeAttente: typeof Plug; couleur: string }) {
+  const [applis, setApplis] = useState<AppliDisponible[]>([]);
+  useEffect(() => {
+    const pool = APPLIS_DISPONIBLES.filter((a) => a.visibleDansBoutonApplications);
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    setApplis(pool.slice(0, NOMBRE_LOGOS_APPLIS));
+  }, []);
+
+  if (applis.length === 0) return <IconeAttente size={taille} aria-hidden className="flex-shrink-0" style={{ color: couleur }} />;
+  return (
+    <span aria-hidden className={`flex flex-shrink-0 animate-dj-fade-in-rapide items-center ${ecart}`}>
+      {applis.map((a) => (
+        // Les logos de marque colorés (Supabase, Higgsfield) gardent leurs couleurs. Les logos monochromes
+        // (GitHub, Notion, Vercel, Railway) prennent la couleur pleine du texte du thème, et non le gris des
+        // boutons : noirs sur fond clair, blancs sur fond sombre, comme leur marque.
+        <a.Icone key={a.nom} size={taille} className="flex-shrink-0 text-dj-texte" />
+      ))}
+    </span>
+  );
+}
+
+export function RaccourcisChat({ variante, onChoisir, visible = true }: Props) {
+  const locale = useLocale();
+  const en = locale === "en";
 
   if (variante === "bureau") {
     return (
-      <nav aria-label="Raccourcis" className="mt-3 hidden w-full flex-nowrap gap-1.5 md:flex">
-        {RACCOURCIS_CHAT_BUREAU.map(({ id, label, href, Icone }) => (
-          <Link
-            key={id}
-            href={href}
-            onClick={(e) => {
-              // Clic simple : fenêtre flottante. Ctrl/Cmd/clic molette gardent
-              // le comportement de lien (nouvel onglet), comme tout lien.
-              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !estCleSection(href)) return;
-              e.preventDefault();
-              ouvrir(href);
-            }}
+      <nav aria-label={en ? "Shortcuts" : "Raccourcis"} className="mt-3 hidden w-full flex-nowrap gap-1.5 md:flex">
+        {RACCOURCIS_CHAT.map((r) => (
+          <button
+            key={r.id}
+            type="button"
+            onClick={() => onChoisir(en ? r.promptEn : r.prompt)}
             className="inline-flex flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-dj-bordure bg-dj-surface px-2.5 py-1.5 text-xs text-dj-texte-muet transition-colors hover:border-dj-bordure-forte hover:text-dj-texte"
           >
-            <Icone size={14} aria-hidden className="flex-shrink-0" />
-            {label}
-          </Link>
+            {r.avecLogosApplis ? (
+              <LogosApplis taille={14} ecart="gap-1" IconeAttente={r.Icone} couleur={r.couleur} />
+            ) : (
+              <r.Icone size={14} aria-hidden className="flex-shrink-0" style={{ color: r.couleur }} />
+            )}
+            {en ? r.labelEn : r.label}
+          </button>
         ))}
       </nav>
     );
@@ -70,20 +101,25 @@ export function RaccourcisChat({ variante, visible = true }: Props) {
         (visible ? "grid-rows-[1fr] opacity-100" : "pointer-events-none grid-rows-[0fr] opacity-0")
       }
     >
-      <nav aria-label="Raccourcis" className="min-h-0 overflow-hidden">
+      <nav aria-label={en ? "Shortcuts" : "Raccourcis"} className="min-h-0 overflow-hidden">
         <ul className="pb-2">
-          {RACCOURCIS_CHAT_MOBILE.map(({ id, label, href, Icone }) => (
-            <li key={id}>
-              <Link
-                href={href}
+          {RACCOURCIS_CHAT.map((r) => (
+            <li key={r.id}>
+              <button
+                type="button"
                 tabIndex={visible ? 0 : -1}
-                className={`flex h-11 items-center ${DECALAGE_ALIGNEMENT_PLUS} text-sm text-dj-texte-muet transition-colors hover:text-dj-texte`}
+                onClick={() => onChoisir(en ? r.promptEn : r.prompt)}
+                className={`flex h-11 w-full items-center ${DECALAGE_ALIGNEMENT_PLUS} text-left text-sm text-dj-texte-muet transition-colors hover:text-dj-texte`}
               >
                 <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center">
-                  <Icone size={18} aria-hidden />
+                  {r.avecLogosApplis ? (
+                    <LogosApplis taille={12} ecart="gap-0.5" IconeAttente={r.Icone} couleur={r.couleur} />
+                  ) : (
+                    <r.Icone size={18} aria-hidden style={{ color: r.couleur }} />
+                  )}
                 </span>
-                {label}
-              </Link>
+                {en ? r.labelEn : r.label}
+              </button>
             </li>
           ))}
         </ul>

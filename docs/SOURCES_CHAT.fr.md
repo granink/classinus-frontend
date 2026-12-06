@@ -7,12 +7,21 @@ Demande du 4 décembre 2026. La partie serveur (la consigne et les numéros donn
 ## Ce que voit la personne
 
 - Quand l'IA s'appuie sur une source, une petite puce apparaît juste après le passage : le logo et le titre de la page, sur un fond plein, sans bordure. Un titre long n'est pas coupé par des points de suspension : il s'estompe sur le bord. Quand l'outil ne donne pas de vrai titre, le nom du site s'affiche à la place.
-- Quand plusieurs sources s'appuient sur le même passage (`[[3, 4]]`, ou `[[3]] [[4]]` côte à côte sur une ligne), il n'y a qu'une seule puce : le logo et le titre de la première source, suivis de `+N` (le nombre des autres). Au survol, la bulle liste toutes les sources. Un clic ouvre la première.
-- La puce est courte : le titre s'estompe au bout d'environ 120 pixels (`max-w-[120px]` dans `PuceSource.tsx`).
-- Au survol de la puce : le titre de la page, le site, la page ou la minute quand il y en a une, et le début du passage quand la source en a un.
-- Un clic sur la puce ouvre la source dans le lecteur de l'appli.
+- Quand plusieurs sources s'appuient sur le même passage (`[[3, 4]]`, ou `[[3]] [[4]]` côte à côte sur une ligne), il n'y a qu'une seule puce : les logos des sites en cercles qui se chevauchent (les mêmes que sur les lignes d'outils, `CerclesSources.tsx`, un cercle par site, cinq au plus), le titre de la première source, puis `+N` (le nombre des autres sources). Au survol comme au clic, le panneau de sources s'ouvre sous la puce (voir « Un seul panneau de sources » plus bas) ; un clic sur une ligne ouvre cette source. Ouvert au survol, il se ferme quand la souris quitte la puce et le panneau ; ouvert au clic, il reste jusqu'au clic ailleurs. Dans les deux cas il se ferme aussi à Échap ou au défilement. Une puce à source unique ouvre le même panneau, au survol comme au clic, avec sa seule ligne.
+- La puce est courte : le titre s'estompe au bout de 60 pixels au plus (`max-w-[60px]` dans `PuceSource.tsx`) et la puce prend la largeur de son titre quand il est plus court.
+- Dans le panneau, chaque source montre aussi son passage (trois lignes au plus) quand il existe : le passage utilisé (`extrait`, bibliothèque) ou le début de la page (`apercu`, recherche web).
+- Un clic sur une ligne du panneau ouvre la source dans le lecteur de l'appli.
 - Pour un fichier de la bibliothèque, la puce affiche le titre du fichier avec une icône de document.
-- La liste des sources dans chaque bulle d'outil (`SourcesBulle.tsx`) n'est pas concernée et garde son propre style.
+- Sur une ligne d'outil, les sources de cet outil s'affichent en petits logos de sites qui se chevauchent ; un clic dessus déplie les sources sous la ligne, vers le bas dans le chat comme un résultat d'outil (pas de panneau par-dessus la page). La ligne « Sources (N) » tout en bas des outils déplie le même bloc, avec les sources de tous les outils du tour.
+
+## Une seule liste de sources
+
+Demande du 5 décembre 2026. Partout où l'on peut ouvrir des sources, elles se présentent de la même façon : une seule liste, les sources empilées les unes sous les autres, chacune avec son logo, son titre, son site (ou son repère) et, quand il y en a un, son passage (trois lignes au plus). La liste est `ListeSources`, dans `PanneauSources.tsx`. Elle s'affiche de deux façons :
+
+- **Sous les lignes d'outils** : `BlocSources.tsx` la déplie vers le bas dans le chat, dans le même cadre et avec le même dépliage animé que le résultat d'un outil (`BlocRequeteResultat.tsx`), depuis les cercles d'une ligne d'outil (`LigneOutil.tsx`, sources de cet outil) ou depuis la ligne « Sources (N) » (`LigneSourcesTour.tsx`, sources de tout le tour). Un clic sur une ligne ouvre cette source dans le lecteur de l'appli.
+- **Dans le texte** : la puce d'un passage (`PuceSource.tsx`, une source ou plusieurs) ouvre un panneau flottant (`PanneauSources`, posé par `FlottantAncre`, donc jamais hors de l'écran). Il se ferme au clic ailleurs, à Échap, ou à un second clic sur la puce, avec un court fondu. `usePanneauSources` gère son ouverture et sa fermeture animée.
+
+`SourcesBulle.tsx` (la liste de puces qui passent à la ligne) n'est plus utilisée par les lignes d'outils ; seul le rendu de texte autonome (`RenduMarkdownAutonome.tsx`) s'en sert encore.
 
 ## Comment ça marche
 
@@ -29,5 +38,8 @@ C'est l'IA qui écrit les marqueurs elle-même. Un placement automatique par l'a
 
 ## Limites connues
 
-- Cela dépend de l'IA qui suit la consigne. Un numéro qui ne correspond à aucune source s'affiche comme un simple chiffre. Sur écran tactile, la liste des sources au survol n'est pas atteignable (le clic ouvre la première source).
+- Cela dépend de l'IA qui suit la consigne. Un numéro qui ne correspond à aucune source s'affiche comme un simple chiffre. Les marqueurs peuvent aussi désigner des sources d'un message précédent : voir « Sources de toute la conversation ».
 - Le panneau Thonny ne reçoit pas la consigne, puisqu'il n'affiche aucun élément du site.
+
+## Sources de toute la conversation
+Le backend numérote les sources sur la conversation entière (voir `docs/chantiers/SOURCES_CONVERSATION.fr.md` du backend) : l'IA peut citer de nouveau, dans un message ultérieur, une source trouvée plus tôt. `ChatIA.tsx` fournit la liste de toutes les sources de la conversation (`ContexteSourcesConversation.tsx`, `useSourcesConversation`) ; chaque message cherche d'abord les sources de son propre message, puis celles du reste de la conversation (`sourcesPourMarqueurs`). Dans une ancienne conversation où un même numéro revient dans plusieurs messages, la source du message le plus récent l'emporte, mais le message qui a lancé la recherche retrouve toujours la sienne.

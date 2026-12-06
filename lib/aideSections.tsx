@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { ROUTES_DECOUVRIR } from "./routesDecouvrir";
+import { MASQUAGE, masquageEffectif, type NomSection } from "./sectionsMasquees";
+
+type Masquage = Readonly<Record<NomSection, boolean>>;
 
 // Créé le 01/09/2026, correctif (Bourama : "les descriptions de section,
 // c'est pas la norme mobile, trouve où ça doit aller").
@@ -39,7 +42,8 @@ export type RubriqueAide = {
   lienDecouvrir?: string;
 };
 
-export const RUBRIQUES_AIDE: RubriqueAide[] = [
+// 02/12/2026 : les textes qui parlent des codes dépendent du masquage de la personne (Mode pédagogique).
+const toutesLesRubriques = (masquage: Masquage): RubriqueAide[] => [
   {
     id: "accessibilite",
     titre: "Accessibilité",
@@ -50,10 +54,13 @@ export const RUBRIQUES_AIDE: RubriqueAide[] = [
   {
     id: "configuration-bureau",
     titre: "Configuration",
-    texteCourt: "Crée des procédures, règles, comportements et styles pour guider les réponses de Classinus. Chaque type a son propre format ; active les éléments utiles et partage-les selon les options disponibles.",
-    texteComplet:
-      "La Configuration regroupe quatre types d'éléments : une procédure décrit une suite d'étapes ; une règle formule une consigne courte ; un comportement décrit comment Classinus doit réagir dans une situation précise ; un style définit le ton ou la manière d'écrire à reproduire. Tu peux créer ou modifier ces éléments, activer ceux dont tu as besoin et, selon les options disponibles, les partager avec un code ou les publier dans le catalogue public.",
-    lienDecouvrir: ROUTES_DECOUVRIR.personnaliser.configuration,
+    texteCourt: masquage.codes
+      ? "Crée des procédures, règles, comportements et styles pour guider les réponses de Classinus. Chaque type a son propre format ; active les éléments utiles."
+      : "Crée des procédures, règles, comportements et styles pour guider les réponses de Classinus. Chaque type a son propre format ; active les éléments utiles et partage-les selon les options disponibles.",
+    texteComplet: masquage.codes
+      ? "La Configuration regroupe quatre types d'éléments : une procédure décrit une suite d'étapes ; une règle formule une consigne courte ; un comportement décrit comment Classinus doit réagir dans une situation précise ; un style définit le ton ou la manière d'écrire à reproduire. Tu peux créer ou modifier ces éléments et activer ceux dont tu as besoin."
+      : "La Configuration regroupe quatre types d'éléments : une procédure décrit une suite d'étapes ; une règle formule une consigne courte ; un comportement décrit comment Classinus doit réagir dans une situation précise ; un style définit le ton ou la manière d'écrire à reproduire. Tu peux créer ou modifier ces éléments, activer ceux dont tu as besoin et, selon les options disponibles, les partager avec un code ou les publier dans le catalogue public.",
+    lienDecouvrir: ROUTES_DECOUVRIR.perso.configuration,
   },
   {
     id: "audit-corrections",
@@ -82,7 +89,7 @@ export const RUBRIQUES_AIDE: RubriqueAide[] = [
     titre: "Canal en direct",
     texteCourt: "Reste en contact avec Classinus pendant qu'il agit dans l'app, à la voix ou à l'écrit.",
     texteComplet:
-      "Le canal en direct te permet de rester en contact avec Classinus pendant qu'il agit dans l'app. Active le avec le bouton rond en bas à gauche de l'écran, ou depuis le menu du chat. Une fois actif, deux boutons apparaissent : un micro pour dicter et un crayon pour écrire. Pour la dictée, tu peux choisir entre le moteur de ton navigateur et Whisper, quand ton navigateur sait le faire. Ce que tu écris ou dictes est envoyé à Classinus, qui te répond dans une bulle près de son curseur, sans ouvrir le chat. Sa réponse s'affiche comme dans le chat et se referme seule : clique sur son curseur pour la faire réapparaître. Quand il a juste une information à te donner, un petit message apparaît au même endroit. Il choisit lui même combien de temps ce message reste affiché selon sa longueur, et il peut attendre que tu aies fini de lire avant de continuer. Un petit bouton en bas à droite garde la liste de ce que Classinus a fait pendant la session. Tu peux déplacer ces boutons, et le bouton du journal, en les faisant glisser où tu veux : ils restent toujours entièrement visibles et reprennent leur place d'origine à chaque ouverture de l'app. Le canal en direct repart de zéro à chaque ouverture de l'app.",
+      "Le canal en direct te permet de rester en contact avec Classinus pendant qu'il agit dans l'app. Active le avec le bouton rond en bas à gauche de l'écran, ou depuis le menu de Classinus. Une fois actif, deux boutons apparaissent : un micro pour dicter et un crayon pour écrire. Pour la dictée, tu peux choisir entre le moteur de ton navigateur et Whisper, quand ton navigateur sait le faire. Ce que tu écris ou dictes est envoyé à Classinus, qui te répond dans une bulle près de son curseur, sans ouvrir Classinus. Sa réponse s'affiche comme dans Classinus et se referme seule : clique sur son curseur pour la faire réapparaître. Quand il a juste une information à te donner, un petit message apparaît au même endroit. Il choisit lui même combien de temps ce message reste affiché selon sa longueur, et il peut attendre que tu aies fini de lire avant de continuer. Un petit bouton en bas à droite garde la liste de ce que Classinus a fait pendant la session. Tu peux déplacer ces boutons, et le bouton du journal, en les faisant glisser où tu veux : ils restent toujours entièrement visibles et reprennent leur place d'origine à chaque ouverture de l'app. Le canal en direct repart de zéro à chaque ouverture de l'app.",
   },
   {
     id: "controle-session",
@@ -101,9 +108,9 @@ export const RUBRIQUES_AIDE: RubriqueAide[] = [
     id: "corrections-elve",
     titre: "Signaler un problème",
     texteCourt:
-      "Sous une réponse de Classinus, le drapeau propose deux choix : une notion ou une méthode incorrecte (ton prof recevra ce message pour corriger directement dans le chat), ou un comportement général mal réglé (transmis pour supervision, rien à faire de ton côté).",
+      "Sous une réponse de Classinus, le drapeau propose deux choix : une notion ou une méthode incorrecte (ton prof recevra ce message pour corriger directement dans Classinus), ou un comportement général mal réglé (transmis pour supervision, rien à faire de ton côté).",
     texteComplet:
-      "Sous une réponse de Classinus, le drapeau propose deux choix : une notion ou une méthode incorrecte (ton prof recevra ce message pour corriger directement dans le chat, et tu seras notifié une fois traité), ou un comportement général mal réglé (transmis pour supervision, rien à faire de ton côté). Entièrement séparé du pouce en l'air/en bas juste à côté, qui sert uniquement à noter la réponse.",
+      "Sous une réponse de Classinus, le drapeau propose deux choix : une notion ou une méthode incorrecte (ton prof recevra ce message pour corriger directement dans Classinus, et tu seras notifié une fois traité), ou un comportement général mal réglé (transmis pour supervision, rien à faire de ton côté). Entièrement séparé du pouce en l'air/en bas juste à côté, qui sert uniquement à noter la réponse.",
   },
   {
     // Côté prof, sur la section "Corrections" du Bureau.
@@ -132,10 +139,10 @@ export const RUBRIQUES_AIDE: RubriqueAide[] = [
   {
     id: "editeur-code",
     titre: "Éditeur de code",
-    texteCourt: "Écris et modifie du code, ouvre ou enregistre tes fichiers dans ta bibliothèque et exécute Python. Le canal en direct peut aussi t’aider dans l’éditeur.",
+    texteCourt: "Écris et modifie du code, ouvre ou enregistre tes fichiers dans ta bibliothèque et exécute Python. Classinus voit ton code et peut t’aider directement dans l’éditeur.",
     texteComplet:
-      "Écris du code dans n'importe quel langage. Le bouton Exécuter (Python uniquement pour l'instant) lance le code directement dans le navigateur, comme dans le chat. Ouvrir et Enregistrer utilisent ta bibliothèque personnelle comme espace de fichiers : choisis un fichier existant à ouvrir, ou enregistre le code affiché sous un nom, avec ou sans dossier. Quand le canal en direct est actif, Classinus voit ton code : il peut te répondre, te montrer des lignes, te conseiller et écrire directement dans l'éditeur, en plein écran comme en petit. Tu peux annuler ce qu'il écrit avec Ctrl+Z (Cmd+Z sur Mac).",
-    lienDecouvrir: ROUTES_DECOUVRIR.bureau.editeur,
+      "Écris du code dans n'importe quel langage. Le bouton Exécuter (Python uniquement pour l'instant) lance le code directement dans le navigateur, comme dans Classinus. Ouvrir et Enregistrer utilisent ta bibliothèque personnelle comme espace de fichiers : choisis un fichier existant à ouvrir, ou enregistre le code affiché sous un nom, avec ou sans dossier. Tant que l'éditeur est ouvert, Classinus voit ton code : il peut te répondre, te montrer des lignes, te conseiller et écrire directement dans l'éditeur, en plein écran comme en petit. Tu peux annuler ce qu'il écrit avec Ctrl+Z (Cmd+Z sur Mac).",
+    lienDecouvrir: ROUTES_DECOUVRIR.editeur,
   },
   {
     id: "ecrire-matiere",
@@ -158,7 +165,7 @@ export const RUBRIQUES_AIDE: RubriqueAide[] = [
     titre: "Minuteurs",
     texteCourt: "Lance un minuteur qui ne bloque rien. Classinus peut aussi en lancer un de lui même et agir quand il se termine.",
     texteComplet:
-      "Le bouton horloge, en haut à droite à côté de la cloche des notifications, est présent sur tous les écrans. Il te permet de lancer un minuteur : une durée rapide ou celle que tu choisis, en secondes, minutes ou heures, sans limite. Tu peux aussi écrire ce que Classinus doit faire à la fin, par exemple te poser 5 questions sur un chapitre ; si tu ne l'écris pas, Classinus décide selon la conversation. Classinus peut aussi lancer un minuteur de lui même quand c'est utile, par exemple pour une révision chronométrée. Un minuteur ne bloque jamais rien : tu peux continuer à discuter, changer de page, ajouter ou retirer 5 minutes, ou l'arrêter. Pour qu'il ne gêne pas, tu peux le réduire en petite pastille ou le masquer, puis le retrouver avec le bouton horloge. Le bouton Voir la suite prévue montre ce que Classinus fera à la fin. Quand le minuteur se termine, Classinus te répond dans le chat si tu y es. Si tu es ailleurs et que le canal en direct est activé, c'est le canal et sa bulle qui prennent le relais. Sinon, tu reçois une notification.",
+      "Le bouton horloge, en haut à droite à côté de la cloche des notifications, est présent sur tous les écrans. Il te permet de lancer un minuteur : une durée rapide ou celle que tu choisis, en secondes, minutes ou heures, sans limite. Tu peux aussi écrire ce que Classinus doit faire à la fin, par exemple te poser 5 questions sur un chapitre ; si tu ne l'écris pas, Classinus décide selon la conversation. Classinus peut aussi lancer un minuteur de lui même quand c'est utile, par exemple pour une révision chronométrée. Un minuteur ne bloque jamais rien : tu peux continuer à discuter, changer de page, ajouter ou retirer 5 minutes, ou l'arrêter. Pour qu'il ne gêne pas, tu peux le réduire en petite pastille ou le masquer, puis le retrouver avec le bouton horloge. Le bouton Voir la suite prévue montre ce que Classinus fera à la fin. Quand le minuteur se termine, Classinus te répond dans Classinus si tu y es. Si tu es ailleurs et que le canal en direct est activé, c'est le canal et sa bulle qui prennent le relais. Sinon, tu reçois une notification.",
   },
   {
     id: "temps-ecran",
@@ -207,11 +214,11 @@ export const RUBRIQUES_AIDE: RubriqueAide[] = [
   // quels des paragraphes fixes qu'ils remplacent, sans reformulation.
   {
     id: "bibliotheque-perso",
-    titre: "Bibliothèque",
+    titre: "Documents",
     texteCourt: "Ajoute et classe tes fichiers, liens et textes dans une bibliothèque privée. Classinus peut consulter ces ressources pendant tes conversations ; les archives ZIP prises en charge peuvent être décompressées.",
     texteComplet:
       "Les documents ajoutés ici sont personnels : toi seul y as accès, et Classinus peut les consulter pendant une conversation. Un .zip envoyé est automatiquement déplié : chaque fichier à l'intérieur est ajouté individuellement, dans un dossier créé pour l'occasion.",
-    lienDecouvrir: ROUTES_DECOUVRIR.bibliotheque.perso,
+    lienDecouvrir: ROUTES_DECOUVRIR.perso.bibliotheque,
   },
   {
     id: "bibliotheque-publique",
@@ -239,7 +246,7 @@ export const RUBRIQUES_AIDE: RubriqueAide[] = [
         .
       </>
     ),
-    lienDecouvrir: ROUTES_DECOUVRIR.bibliotheque.publique,
+    lienDecouvrir: ROUTES_DECOUVRIR.communaute.bibliotheque,
   },
   {
     // Ajoutée le 26/09/2026, chantier SEO/AEO (demande Bourama) : cet
@@ -251,32 +258,18 @@ export const RUBRIQUES_AIDE: RubriqueAide[] = [
     texteCourt: "Sur mobile, désigne les dossiers dont tu veux parcourir et gérer les fichiers, sans importer chaque document séparément.",
     texteComplet:
       "Disponible uniquement sur l'appli mobile. Si tu le décides, plus besoin d'ajouter tes PDF ou documents un par un : Classinus peut fouiller directement dans les dossiers de ton téléphone que tu lui désignes, et même les réorganiser en sous dossiers.",
-    lienDecouvrir: ROUTES_DECOUVRIR.bibliotheque.telephone,
-  },
-  {
-    // Ajoutée le 28/11/2026 (section Produits, demande de Bourama).
-    id: "produits",
-    titre: "Produits",
-    texteCourt: "Parcours les sites, applis et plateformes publiés par la communauté. Cherche un nom, filtre par type, puis ouvre une page pour voir les images et visiter le produit.",
-    texteComplet:
-      "La liste est publique : tu peux la parcourir sans compte. Trie-la par plus récents, plus likés, plus visités ou plus commentés. Chaque produit a sa propre page, avec une galerie d'images, une description et un lien pour le visiter. Avec un compte, tu peux mettre une étoile, partager le produit, commenter et aimer ou ne pas aimer un commentaire. Tu peux signaler un produit ou un commentaire qui pose problème.",
-    lienDecouvrir: ROUTES_DECOUVRIR.produits,
-  },
-  {
-    id: "mes-produits",
-    titre: "Mes produits",
-    texteCourt: "Publie ton site, ton appli ou ta plateforme, modifie-le ou supprime-le. Il est visible tout de suite par tout le monde.",
-    texteComplet:
-      "Ajoute un nom, une accroche, une description, l'adresse du produit, des étiquettes, un logo et jusqu'à 8 images : les tiennes, une capture automatique de ton site, ou le logo et l'image de ton site récupérés tout seuls. Tu peux publier jusqu'à 20 produits. Supprimer un produit retire aussitôt sa page publique.",
-    lienDecouvrir: ROUTES_DECOUVRIR.produits,
+    lienDecouvrir: ROUTES_DECOUVRIR.perso.bibliotheque,
   },
   {
     id: "mes-skills",
-    titre: "Mes skills",
-    texteCourt: "Crée et modifie tes consignes personnelles pour adapter les réponses de Classinus. Elles complètent les consignes définies par ton enseignant.",
-    texteComplet:
-      "Tes consignes perso pour Classinus, en plus de ce que ton enseignant a déjà mis en place. Tu peux en ajouter plusieurs, clique sur l'une d'elles pour l'ouvrir en grand et la modifier tranquillement.",
-    lienDecouvrir: ROUTES_DECOUVRIR.personnaliser.mesSkills,
+    titre: "Skills",
+    texteCourt: masquage.codes
+      ? "Crée et modifie tes consignes personnelles pour adapter les réponses de Classinus."
+      : "Crée et modifie tes consignes personnelles pour adapter les réponses de Classinus. Elles complètent les consignes définies par ton enseignant.",
+    texteComplet: masquage.codes
+      ? "Tes consignes perso pour Classinus. Tu peux en ajouter plusieurs, clique sur l'une d'elles pour l'ouvrir en grand et la modifier tranquillement."
+      : "Tes consignes perso pour Classinus, en plus de ce que ton enseignant a déjà mis en place. Tu peux en ajouter plusieurs, clique sur l'une d'elles pour l'ouvrir en grand et la modifier tranquillement.",
+    lienDecouvrir: ROUTES_DECOUVRIR.perso.skills,
   },
   {
     id: "skills-publics",
@@ -284,9 +277,26 @@ export const RUBRIQUES_AIDE: RubriqueAide[] = [
     texteCourt:
       "Parcours les skills partagés par la communauté. Chaque skill s'ouvre sur sa propre page, avec tous ses fichiers et ses dossiers, et tu peux l'ajouter à Mes skills.",
     texteComplet:
-      "Le catalogue public présente sous forme de cartes les skills que d'autres personnes ont choisi de partager, avec leur nom, leur description et leur nombre de fichiers, d'ajouts et d'étoiles. Touche une carte pour ouvrir la page du skill et lire chacun de ses fichiers, en version formatée ou brute. En l'ajoutant à Mes skills, tu obtiens une copie que tu peux modifier. Pour publier, touche Publier un de mes skills et choisis celui à partager : il part en entier, avec ses fichiers, et il lui faut une description. Tu peux le retirer à tout moment. Si l'auteur met à jour un skill que tu as ajouté, Classinus te prévient dans le chat et te propose de remplacer ta copie, seulement avec ton accord.",
+      "Le catalogue public présente sous forme de cartes les skills que d'autres personnes ont choisi de partager, avec leur nom, leur description et leur nombre de fichiers, d'ajouts et d'étoiles. Touche une carte pour ouvrir la page du skill et lire chacun de ses fichiers, en version formatée ou brute. En l'ajoutant à Mes skills, tu obtiens une copie que tu peux modifier. Pour publier, touche Publier un de mes skills et choisis celui à partager : il part en entier, avec ses fichiers, et il lui faut une description. Tu peux le retirer à tout moment. Si l'auteur met à jour un skill que tu as ajouté, Classinus te prévient et te propose de remplacer ta copie, seulement avec ton accord.",
 
-    lienDecouvrir: ROUTES_DECOUVRIR.personnaliser.skillsPublics,
+    lienDecouvrir: ROUTES_DECOUVRIR.communaute.skills,
+  },
+  {
+    // Ajoutée le 28/11/2026 (section Produits).
+    id: "produits",
+    titre: "Produits publics",
+    texteCourt: "Parcours les sites, applis et plateformes publiés par la communauté. Cherche un nom, filtre par type, puis ouvre une page pour voir les images et visiter le produit.",
+    texteComplet:
+      "La liste est publique : tu peux la parcourir sans compte. Trie-la par plus récents, plus likés, plus visités ou plus commentés. Chaque produit a sa propre page, avec une galerie d'images, une description et un lien pour le visiter. Avec un compte, tu peux mettre une étoile, partager le produit, commenter et aimer ou ne pas aimer un commentaire. Tu peux signaler un produit ou un commentaire qui pose problème.",
+    lienDecouvrir: ROUTES_DECOUVRIR.communaute.produits,
+  },
+  {
+    id: "mes-produits",
+    titre: "Mes produits",
+    texteCourt: "Publie ton site, ton appli ou ta plateforme, modifie-le ou supprime-le. Il est visible tout de suite par tout le monde.",
+    texteComplet:
+      "Ajoute un nom, une accroche, une description, l'adresse du produit, des étiquettes, un logo et jusqu'à 8 images : les tiennes, une capture automatique de ton site, ou le logo et l'image de ton site récupérés tout seuls. Tu peux publier jusqu'à 20 produits. Supprimer un produit retire aussitôt sa page publique. La description se met en forme avec des boutons (gras, italique, lien, titres, listes) ou s'écrit en markdown.",
+    lienDecouvrir: ROUTES_DECOUVRIR.perso.produits,
   },
   {
     id: "connecter-claude",
@@ -307,14 +317,45 @@ export const RUBRIQUES_AIDE: RubriqueAide[] = [
   },
   {
     id: "memoire",
-    titre: "Ma mémoire",
+    titre: "Mémoire",
     texteCourt: "Consulte les informations que Classinus retient au fil des échanges, rangées en fichiers par rubrique : Vous, Sujets, Domaines et Projets. Tu peux modifier ou supprimer un fichier, ou vider la mémoire depuis les commandes prévues.",
     texteComplet:
       "Ce que Classinus retient de toi pour personnaliser vos échanges, rangé en fichiers, par rubrique : Vous (ton profil et tes préférences), Sujets, Domaines et Projets. Chaque fichier a un résumé et une liste de lignes courtes. Ça se construit tout seul au fil de tes conversations. Tu peux ouvrir un fichier pour le lire, corriger ses lignes une par une, ou le supprimer. Les Paramètres te permettent aussi de tout effacer d'un coup.",
-    lienDecouvrir: ROUTES_DECOUVRIR.personnaliser.memoire,
+    lienDecouvrir: ROUTES_DECOUVRIR.perso.memoire,
   },
 ];
 
-export function trouverRubriqueAide(id: string): RubriqueAide | undefined {
-  return RUBRIQUES_AIDE.find((r) => r.id === id);
+// 28/11/2026, demande Bourama : les rubriques des parties masquées ne sont plus
+// listées (voir sectionsMasquees.ts). Elles restent écrites ci-dessus pour
+// revenir telles quelles quand on réaffiche la partie concernée.
+const RUBRIQUES_PAR_PARTIE: Record<keyof typeof MASQUAGE, string[]> = {
+  bureau: ["audit-corrections", "audit-complet-code", "corrections-elve", "corrections-prof", "programme-notions", "signalements-prof"],
+  codes: ["diffuser", "entrer-code", "ecrire-matiere", "mes-codes"],
+  modes_conversation: [],
+  concentration: ["controle-session", "temps-ecran"],
+  telephone: ["bibliotheque-telephone"],
+  accessibilite: ["accessibilite"],
+  rappels: ["rappels"],
+  pourquoi_classinus: [],
+};
+
+function construireRubriquesAide(masquage: Masquage): RubriqueAide[] {
+  const retirees = new Set(
+    (Object.keys(RUBRIQUES_PAR_PARTIE) as NomSection[]).flatMap((partie) =>
+      masquage[partie] ? RUBRIQUES_PAR_PARTIE[partie] : [],
+    ),
+  );
+  return toutesLesRubriques(masquage).filter((r) => !retirees.has(r.id));
+}
+
+const RUBRIQUES_AIDE: RubriqueAide[] = construireRubriquesAide(MASQUAGE);
+const RUBRIQUES_AIDE_MODE_PEDAGOGIQUE: RubriqueAide[] = construireRubriquesAide(masquageEffectif(true));
+
+/** Les rubriques d'aide d'une personne : celles du Bureau et des codes reviennent avec son Mode pédagogique. */
+export function rubriquesAide(modePedagogiqueActif: boolean): RubriqueAide[] {
+  return modePedagogiqueActif ? RUBRIQUES_AIDE_MODE_PEDAGOGIQUE : RUBRIQUES_AIDE;
+}
+
+export function trouverRubriqueAide(id: string, modePedagogiqueActif = false): RubriqueAide | undefined {
+  return rubriquesAide(modePedagogiqueActif).find((r) => r.id === id);
 }

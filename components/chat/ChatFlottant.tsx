@@ -1,13 +1,13 @@
 "use client";
 
 import { useLocale } from "@/lib/i18n/useLocale";
-import { useContext, useEffect, useState } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Bird, X, Maximize2, MessageSquarePlus, History } from "lucide-react";
+import { useContext, useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { TeteOiseau } from "@/components/chat/TeteOiseau";
 import { appelerApi, lireMonProfil, enregistrerMonProfil } from "@/lib/api";
 import { ChatIA } from "./ChatIA";
 import { MessageAffiche, SegmentMessage, construireMessagesDepuisHistorique, LigneHistorique } from "./BulleMessage";
+import { EnteteChatFlottant } from "@/components/chat/EnteteChatFlottant";
 import { CompteRequisModal } from "@/components/CompteRequisModal";
 import { Logo } from "@/components/Logo";
 import { useHauteurVisuelle } from "@/lib/useHauteurVisuelle";
@@ -17,8 +17,12 @@ import { useFermetureAuRetour } from "@/lib/contexteRetour";
 import { useFenetreDeplacable, POIGNEES_REDIMENSIONNEMENT } from "@/lib/useFenetreDeplacable";
 import { TAILLE_MIN } from "@/lib/contexteFenetres";
 import { texteAccueilSelonHeure } from "@/lib/salutations";
+import { reinitialiserRevelationTitreAccueil } from "@/lib/revelationTitreAccueil";
 import { Skeleton } from "@/components/Skeleton";
 import { ROUTES_APP, estPageChat } from "@/lib/routesApp";
+import { CadreChatLateral } from "@/components/chat/CadreChatLateral";
+import { pageAccepteChatLateral, useGrandEcranChat } from "@/lib/chatLateral";
+import { useChatLateral } from "@/lib/useChatLateral";
 
 // Chat flottant global (refonte "Mon espace = l'app", 15/08/2026, demande
 // Bourama : "il faut un bouton pour ouvrir le chat en plein écran"). Avant
@@ -37,8 +41,8 @@ import { ROUTES_APP, estPageChat } from "@/lib/routesApp";
 // l'ancien troisième état "plein_ecran" (overlay fixed inset-0 par-dessus
 // l'app) est retiré -- plus aucun déclencheur ne le pose (bulle, barres
 // d'onglets, palette de commandes, préremplissage automatique naviguent
-// tous vers la vraie route /chat désormais -- pour le bouton Maximize2
-// du mini, via un vrai <Link href={ROUTES_APP.chat}> plus bas, voir
+// tous vers la vraie route /chat désormais -- pour le bouton plein écran
+// du mini, via un vrai <Link href={ROUTES_APP.chat}> (EnteteChatFlottant.tsx), voir
 // fermerMiniAvantNavigation ; pour le reste, voir
 // lib/contexteChat.tsx::useOuvrirChatAvecTexte). Le mode
 // plein écran vit maintenant uniquement dans ChatSection.tsx (/chat).
@@ -125,6 +129,32 @@ export function ChatFlottant({
   // chat, cette bulle/ce popup y feraient doublon). Voir le early return
   // plus bas.
   const pathname = usePathname();
+  const router = useRouter();
+
+  // 28/11/2026, demande Bourama : sur les pages de l'app, sauf les paramètres,
+  // le chat ne flotte plus : il se colle à droite, pousse la page, et on
+  // l'élargit en tirant sa barre (voir lib/chatLateral.ts et
+  // components/chat/CadreChatLateral.tsx). Sur téléphone, dans une fenêtre
+  // étroite (moins de 768 px) et dans les paramètres, la fenêtre flottante
+  // d'avant reste telle quelle. Le chat n'est jamais démonté en passant de
+  // l'une à l'autre présentation : même enveloppe, seules les classes changent.
+  const grandEcran = useGrandEcranChat();
+  const docke = etat === "mini" && grandEcran && pageAccepteChatLateral(pathname);
+  // Largeur du chat collé, enregistrée sur le compte (colonne volet_chat_largeur
+  // du profil) pour la retrouver sur tous les appareils.
+  const [largeurVoletCompte, setLargeurVoletCompte] = useState<number | null>(null);
+  const lateral = useChatLateral({
+    docke,
+    enFermeture,
+    largeurCompte: largeurVoletCompte,
+    surLargeurFinale: (largeur) => {
+      setLargeurVoletCompte(largeur);
+      // Échec silencieux volontaire (comme sauvegarderPopup) : la largeur reste
+      // gardée sur cet appareil, une préférence de confort ne doit pas
+      // interrompre le chat.
+      enregistrerMonProfil({ volet_chat_largeur: largeur }).catch(() => {});
+    },
+  });
 
   // 07/09/2026, demande Bourama : popup mini déplaçable/redimensionnable
   // (desktop uniquement) avec taille/position retrouvée par compte.
@@ -163,7 +193,10 @@ export function ChatFlottant({
     lireMonProfil()
       .then((p) => {
         if (annule) return;
-        const { popup_chat_x, popup_chat_y, popup_chat_largeur, popup_chat_hauteur } = p ?? {};
+        const { popup_chat_x, popup_chat_y, popup_chat_largeur, popup_chat_hauteur, volet_chat_largeur } = p ?? {};
+        // Lue avant le return ci-dessous : un compte peut avoir réglé la largeur
+        // du chat collé sans jamais avoir déplacé la fenêtre flottante.
+        if (volet_chat_largeur != null) setLargeurVoletCompte(volet_chat_largeur);
         if (
           popup_chat_x == null ||
           popup_chat_y == null ||
@@ -318,6 +351,38 @@ export function ChatFlottant({
 
   const fermerAvecFondu = ctxChat?.fermerAvecFondu ?? (() => setEtat("fermee"));
 
+  // 03/12/2026, demande de Bourama : partout où le chat est flottant (paramètres,
+  // abonnements, et toutes les pages sur téléphone ou fenêtre étroite), ouvrir
+  // une page ferme le chat, et il reste fermé tant que la personne ne l'a pas
+  // rouvert. Là où il est collé à droite, il reste ouvert. Seulement à
+  // l'arrivée sur la page (changement d'adresse) : l'ouvrir ensuite à la main
+  // reste possible.
+  const pathnamePrecedentRef = useRef(pathname);
+  useEffect(() => {
+    if (pathnamePrecedentRef.current === pathname) return;
+    pathnamePrecedentRef.current = pathname;
+    const collePossible = grandEcran && pageAccepteChatLateral(pathname);
+    if (etat === "mini" && !estPageChat(pathname) && !collePossible) {
+      fermerAvecFondu();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
+
+  // Chat fermé : à sa prochaine ouverture, le titre d'accueil s'animera de nouveau
+  // (une seule animation par ouverture, voir lib/revelationTitreAccueil.ts).
+  useEffect(() => {
+    if (etat === "fermee") reinitialiserRevelationTitreAccueil();
+  }, [etat]);
+
+  // Titre affiché dans l'en-tête du chat collé : celui de la conversation active
+  // dans l'historique (vide pour une nouvelle conversation sans titre).
+  const titreConversation = historique.find((f) => f.conversation_id === cle)?.titre ?? "";
+
+  // Chat collé (28/11/2026, demande Bourama) : le bouton du modèle se place dans l'en-tête, entre le
+  // titre de la conversation et les boutons. Le modèle et sa liste vivent dans ChatIA : on lui
+  // donne l'emplacement (div ci-dessous) et il y affiche son bouton par un portail.
+  const [emplacementModele, setEmplacementModele] = useState<HTMLElement | null>(null);
+
   function nouvelleConversation() {
     setCle(crypto.randomUUID());
     setMessagesInitiaux([]);
@@ -353,10 +418,24 @@ export function ChatFlottant({
   // "plein_ecran" (marquerPleinEcranSansHistorique) est retiré avec lui.
   // Le comportement du bouton retour sur la vraie page /chat reste à
   // trancher séparément avec Bourama (voir ChatSection.tsx).
-  const { marquerFermetureSansHistorique: marquerMiniSansHistorique } = useFermetureAuRetour(etat === "mini", fermerAvecFondu);
+  // 28/11/2026 : un chat collé à droite est une colonne de la page, pas une
+  // fenêtre : le bouton retour du navigateur ne le ferme pas (il navigue
+  // comme d'habitude). Quand on passe d'une fenêtre flottante à la colonne
+  // (on quitte les paramètres, chat ouvert), le calque de retour qui se retire
+  // ne doit rien consommer dans l'historique : on le marque avant.
+  //
+  // Même chose sur la page du chat plein écran : le chat y reste "ouvert" dans
+  // le contexte (il se recolle tout seul dès qu'on clique une section, voir
+  // lib/useGarderLeChatOuvert.ts), mais il n'est pas affiché ici (voir le
+  // return plus bas), donc il n'y a aucun calque à fermer au bouton retour.
+  const { marquerFermetureSansHistorique: marquerMiniSansHistorique } = useFermetureAuRetour(
+    etat === "mini" && !docke && !estPageChat(pathname),
+    fermerAvecFondu
+  );
+  if (docke) marquerMiniSansHistorique?.();
 
   // Étape 4 (07/09/2026, chantier "chat plein écran = vraie section") :
-  // agrandir le popup mini (bouton Maximize2 plus bas) navigue vers la
+  // agrandir le popup mini (bouton plein écran de EnteteChatFlottant.tsx) navigue vers la
   // vraie route /chat (app/(app)/chat/page.tsx, étape 2) au lieu de
   // passer etat sur "plein_ecran".
   // Correctif (07/09/2026, demande Bourama : "mets le lien directement
@@ -364,7 +443,7 @@ export function ChatFlottant({
   // lien, pas de preview d'URL au survol contrairement aux autres
   // boutons de section de l'app, potentiel de bug pour rien) : la
   // navigation elle-même passe désormais par un vrai <Link href={ROUTES_APP.chat}>
-  // (voir plus bas) -- cette fonction ne gère plus QUE l'effet de bord
+  // (voir EnteteChatFlottant.tsx) -- cette fonction ne gère plus QUE l'effet de bord
   // (fermer le mini avec le même fondu que fermerChatEtNaviguer, et
   // marquerMiniSansHistorique pour que le démontage du calque "mini" ne
   // consomme pas une entrée d'historique et n'annule pas la navigation
@@ -372,6 +451,17 @@ export function ChatFlottant({
   function fermerMiniAvantNavigation() {
     marquerMiniSansHistorique?.();
     fermerAvecFondu();
+  }
+  // 28/11/2026, demande Bourama : collé à droite, le bouton plein écran étire
+  // le chat vers la gauche (la page est poussée hors de la fenêtre), puis on
+  // arrive sur le chat plein écran. Le chat reste "ouvert" dans le contexte :
+  // il ne se ferme pas pour naviguer, il se recolle dès qu'on clique une
+  // section depuis le chat plein écran. Un clic avec Ctrl, Cmd ou Maj, ou un
+  // clic du milieu, garde le comportement normal d'un lien (nouvel onglet).
+  function etirerPleinEcran(e: React.MouseEvent) {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    lateral.etirerVersGauche(() => router.push(ROUTES_APP.chat));
   }
   // Sous-menu historique (mode mini, dropdown dans l'en-tête -- voir plus
   // bas) et modale "compte requis" : mêmes calques de retour que le reste
@@ -422,22 +512,24 @@ export function ChatFlottant({
   // le popup mini ne doivent s'afficher par-dessus elle.
   if (estPageChat(pathname)) return null;
 
-  // Bulle fermée : l'oiseau flottant en bas à droite, sur ordinateur ET sur
-  // mobile (site et appli native). 20/10/2026, demande Bourama : l'onglet Chat
-  // a quitté la barre du bas (voir BarreOngletsWeb.tsx), la bulle prend sa
-  // place. Elle disparaît d'elle même quand la fenêtre du chat est ouverte,
-  // et n'existe ni sur le chat ni sur Découvrir (hors de ce layout).
+  // Chat fermé : une tête d'oiseau collée au bord droit, sur ordinateur et sur
+  // mobile (site et appli native), montre que le chat arrive de ce côté
+  // (06/12/2026, demande de Bourama). Elle entre depuis le bord et s'avance au
+  // survol. Elle n'existe ni sur la page du chat ni sur Découvrir.
   if (etat === "fermee") {
     return (
       <button
         onClick={() => setEtat("mini")}
-        aria-label="Ouvrir le chat"
-        // Levée au-dessus de BarreOngletsWeb via --dj-barre-onglets-web
-        // (retombe à la zone de sécurité seule quand le clavier est ouvert,
-        // la bulle reste alors visible en bas).
-        className="group fixed bottom-[calc(1.25rem+var(--dj-barre-onglets-web,0px))] right-5 z-40 flex h-12 w-12 items-center justify-center rounded-cgpt-bouton bg-dj-accent-1 text-[#1A0D02] shadow-[0_4px_20px_rgba(0,0,0,0.35)] transition-colors hover:bg-dj-accent-2"
+        aria-label="Ouvrir Classinus"
+        title="Ouvrir Classinus"
+        // Au milieu du bord droit, à la taille d'un bouton. Le centrage passe par
+        // "top" : "transform" est pris par l'animation d'entrée.
+        className="group fixed right-0 top-[calc(50%-1.125rem)] z-40 flex h-9 items-center animate-dj-entree-droite overflow-hidden pl-2 text-dj-accent-1 drop-shadow-[0_3px_10px_rgba(0,0,0,0.3)]"
       >
-        <Bird size={20} className="transition-transform duration-200 group-hover:-rotate-12 group-hover:scale-110" />
+        <TeteOiseau
+          largeur={36}
+          className="block translate-x-1 transition-transform duration-300 ease-cgpt-doux group-hover:translate-x-0 group-focus-visible:translate-x-0 group-active:translate-x-2"
+        />
       </button>
     );
   }
@@ -451,7 +543,9 @@ export function ChatFlottant({
   // fermer.
 
   return (
+    <CadreChatLateral docke={docke} lateral={lateral}>
     <div
+      data-dj-sans-barre-mobile=""
       // 07/09/2026, demande Bourama : popup mini déplaçable/redimensionnable
       // sur desktop, avec taille/position mémorisée par compte (voir
       // `popup` plus haut). L'ancien centrage CSS (md:inset-0 md:m-auto)
@@ -462,7 +556,13 @@ export function ChatFlottant({
       // active en même temps sur desktop, sous peine de conflit. Sur
       // mobile (estDesktop=false), rien ne change : mêmes classes
       // qu'avant (bas-droite, taille fixe), pas de style inline.
-      style={estDesktop ? { left: popup.x, top: popup.y, width: popup.largeur, height: popup.hauteur } : undefined}
+      style={
+        docke
+          ? { width: lateral.largeurPanneau, transition: lateral.transitionLargeur }
+          : estDesktop
+            ? { left: popup.x, top: popup.y, width: popup.largeur, height: popup.hauteur }
+            : undefined
+      }
       className={
         // 18/09/2026, correctif Bourama ("la barre de saisie perd des
         // morceaux quand on rétrécit la popup") : "@container" (plugin
@@ -475,7 +575,11 @@ export function ChatFlottant({
         // popup ne faisait donc jamais basculer vers la mise en page
         // pensée pour un espace étroit, même quand il ne restait plus
         // assez de place pour la version "large".
-        "@container fixed z-40 flex flex-col overflow-hidden rounded-cgpt-carte border border-dj-bordure bg-dj-fond shadow-[0_4px_30px_rgba(0,0,0,0.45)]" +
+        // 28/11/2026 : collé à droite, le panneau est la colonne elle-même
+        // (largeur fixe, c'est le cadre qui glisse), sans fenêtre ni ombre.
+        (docke
+          ? "@container relative flex h-full min-h-0 shrink-0 flex-col overflow-hidden border-l border-dj-bordure bg-dj-fond"
+          : "@container fixed z-40 flex flex-col overflow-hidden rounded-cgpt-carte border border-dj-bordure bg-dj-fond shadow-[0_4px_30px_rgba(0,0,0,0.45)]") +
         // Sur mobile, la fenêtre est centrée (inset-x-0 mx-auto) et entièrement
         // visible. Le panneau d'historique est à z-30 pour passer au dessus de la
         // rangée du modèle du chat (z-20).
@@ -486,105 +590,51 @@ export function ChatFlottant({
         // --dj-barre-onglets-web (vaut 0px en natif et sur desktop, voir
         // app/globals.css), pour lever le popup au-dessus de
         // BarreOngletsWeb sur mobile web.
-        (estDesktop
+        (docke || estDesktop
           ? ""
           : " inset-x-0 mx-auto bottom-[calc(1.25rem+var(--dj-barre-onglets-web,0px))] h-[min(70dvh,600px)] w-[min(92vw,380px)]") +
-        // Fondu d'ouverture (mount -- reprend l'animation standard des
-        // modals du projet, cgpt-entree-modal) et de fermeture (juste
+        // Glissement depuis la droite à l'ouverture, retour vers la droite à la
+        // fermeture (juste
         // avant le démontage réel, voir fermerAvecFondu) -- demande
         // Bourama 18/08/2026 : "le popup disparaît ... apparaît brut".
-        (enFermeture
-          ? " pointer-events-none scale-95 opacity-0 transition-all duration-200 ease-cgpt-doux"
-          : " animate-cgpt-entree-modal transition-all duration-200 ease-cgpt-doux")
+        (docke
+          ? enFermeture
+            ? " pointer-events-none"
+            : ""
+          : enFermeture
+            ? " pointer-events-none translate-x-full opacity-0 transition-all duration-200 ease-cgpt-doux"
+            : " animate-dj-chat-droite transition-all duration-200 ease-cgpt-doux")
       }
     >
-      {/* En-tête compact du popup mini : nouvelle conversation +
-          historique en dropdown, faute de place pour un vrai rail
-          (l'équivalent en plein écran vit dans AppSidebar, rendue par
-          ChatSection.tsx sur la route /chat depuis l'étape 5). Sert
-          aussi de poignée de glissement sur desktop (07/09/2026, même
-          principe que l'en-tête des fenêtres de section, voir
-          FenetresSections.tsx) -- touch-action:none nécessaire même si
-          ce popup n'existe qu'en pratique sur desktop, par cohérence
-          avec ce même correctif ailleurs (évite qu'un trackpad/écran
-          tactile capte le geste comme un scroll avant que le glissement
-          démarre). */}
-      <div
-        onPointerDown={estDesktop ? demarrerGlissementPopup : undefined}
-        style={estDesktop ? { touchAction: "none" } : undefined}
-        // Étape 5 (07/09/2026) : cet en-tête ne gère plus que le mode
-        // mini (popup, desktop uniquement, voir le early return "fermee"
-        // plus haut et BarreOngletsNative.tsx/BarreOngletsWeb.tsx qui
-        // naviguent vers /chat pour mobile) -- toujours visible, plus de
-        // ternaire hidden md:flex qui ne servait qu'à le masquer en mode
-        // plein écran mobile, cas qui n'existe plus ici.
-        className={
-          "flex flex-shrink-0 items-center gap-2 border-b border-dj-bordure px-3 pb-2.5 pt-2.5" +
-          (estDesktop ? " cursor-grab select-none active:cursor-grabbing" : "")
+      {/* En-tête du chat, le même collé à droite et en fenêtre flottante (voir
+          EnteteChatFlottant.tsx). Sert aussi de poignée de glissement de la
+          fenêtre flottante sur ordinateur (touch-action:none, pour qu'un
+          trackpad ou un écran tactile ne capte pas le geste comme un défilement
+          avant que le glissement démarre). */}
+      <EnteteChatFlottant
+        docke={docke}
+        glissable={estDesktop && !docke}
+        surGlissement={demarrerGlissementPopup}
+        titre={titreConversation}
+        nombreMessages={nbMessages}
+        historiqueDisponible={historique.length > 0}
+        historiqueOuvert={historiqueOuvert}
+        setHistoriqueOuvert={setHistoriqueOuvert}
+        panneauHistorique={
+          <ListeHistorique
+            conversationActiveId={cle}
+            onSelectionner={selectionnerConversation}
+            onSupprimee={(fil) => {
+              if (fil.conversation_id === cle) nouvelleConversation();
+            }}
+            className="max-h-72 p-1"
+          />
         }
-      >
-        <Logo taille={20} sansFond />
-        <span className="font-display text-sm font-bold text-dj-texte">Classinus</span>
-
-        <div className="ml-auto flex items-center gap-1">
-          {nbMessages > 0 && (
-            <button
-              onClick={nouvelleConversation}
-              onPointerDown={(e) => e.stopPropagation()}
-              title="Nouvelle conversation"
-              className="group flex h-8 w-8 items-center justify-center rounded-cgpt-bouton text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
-            >
-              <MessageSquarePlus size={16} className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:rotate-6" />
-            </button>
-          )}
-          {historique.length > 0 && (
-            <div className="relative">
-              <button
-                onClick={() => setHistoriqueOuvert((v) => !v)}
-                onPointerDown={(e) => e.stopPropagation()}
-                title="Historique"
-                className={`group flex h-8 w-8 items-center justify-center rounded-cgpt-bouton transition-colors ${
-                  historiqueOuvert ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
-                }`}
-              >
-                <History size={16} className="transition-transform duration-300 group-hover:rotate-45" />
-              </button>
-              {historiqueOuvert && (
-                <div
-                  onPointerDown={(e) => e.stopPropagation()}
-                  className="absolute right-0 top-9 z-30 w-64 animate-dj-fade-in-rapide rounded-cgpt-carte border border-dj-bordure bg-dj-surface shadow-lg"
-                >
-                  <ListeHistorique
-                    conversationActiveId={cle}
-                    onSelectionner={selectionnerConversation}
-                    onSupprimee={(fil) => {
-                      if (fil.conversation_id === cle) nouvelleConversation();
-                    }}
-                    className="max-h-72 p-1"
-                  />
-                </div>
-              )}
-            </div>
-          )}
-          <Link
-            href={ROUTES_APP.chat}
-            onClick={fermerMiniAvantNavigation}
-            onPointerDown={(e) => e.stopPropagation()}
-            title="Plein écran"
-            className="group flex h-8 w-8 items-center justify-center rounded-cgpt-bouton text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
-          >
-            <Maximize2 size={16} className="transition-transform duration-200 group-hover:scale-110" />
-          </Link>
-          <button
-            onClick={fermerAvecFondu}
-            onPointerDown={(e) => e.stopPropagation()}
-            title="Fermer"
-            className="group flex h-8 w-8 items-center justify-center rounded-cgpt-bouton text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
-          >
-            <X size={16} className="transition-transform duration-200 group-hover:rotate-90" />
-          </button>
-        </div>
-      </div>
+        surNouvelleConversation={nouvelleConversation}
+        surPleinEcran={docke ? etirerPleinEcran : fermerMiniAvantNavigation}
+        surFermer={fermerAvecFondu}
+        setEmplacementModele={setEmplacementModele}
+      />
 
       <div className="flex min-h-0 flex-1">
         <div className="relative min-h-0 flex-1">
@@ -657,6 +707,7 @@ export function ChatFlottant({
               onMessagesSync={setMessagesInitiaux}
               onNouvelleConversationDemarree={ajouterConversationHistorique}
               natif={natif}
+              emplacementModele={emplacementModele}
             />
           )}
         </div>
@@ -688,7 +739,7 @@ export function ChatFlottant({
           FenetresSections.tsx) : sans ça, rien ne garantit qu'elles
           passent devant le contenu du chat (ChatIA) selon comment son
           propre contenu se positionne à l'intérieur. */}
-      {estDesktop &&
+      {estDesktop && !docke &&
         POIGNEES_REDIMENSIONNEMENT.map((p) => (
           <div
             key={p.direction}
@@ -698,5 +749,6 @@ export function ChatFlottant({
           />
         ))}
     </div>
+    </CadreChatLateral>
   );
 }

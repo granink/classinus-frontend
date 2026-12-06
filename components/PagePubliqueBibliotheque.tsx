@@ -18,10 +18,13 @@ function formaterTaille(octets: number | null): string | null {
   return `${(octets / (1024 * 1024)).toFixed(1)} Mo / MB`;
 }
 
-function Coquille({ titre, description, bouton, children }: {
+// Coquille commune des pages publiques d'un élément du catalogue (fichier, dossier, skill). Le fil d'ariane
+// vaut "Bibliothèque publique" par défaut, la page d'un skill passe le sien.
+export function Coquille({ titre, description, bouton, filAriane, children }: {
   titre: string;
   description?: string | null;
   bouton: React.ReactNode;
+  filAriane?: string;
   children?: React.ReactNode;
 }) {
   return (
@@ -29,7 +32,7 @@ function Coquille({ titre, description, bouton, children }: {
       <nav className="text-sm text-dj-texte-muet">
         <Link href="/" className="hover:text-dj-texte">Classinus</Link>
         <span aria-hidden> / </span>
-        <span>Bibliothèque publique / Public library</span>
+        <span>{filAriane ?? "Bibliothèque publique / Public library"}</span>
       </nav>
       <header className={`${CLASSE_CARTE} p-5`}>
         <h1 className="break-words text-xl font-semibold text-dj-texte">{titre}</h1>

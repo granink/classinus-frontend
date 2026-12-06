@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 
 // Lecteur à côté du chat (27/11/2026, demande de Bourama : comme Claude,
@@ -12,11 +12,15 @@ import type { LucideIcon } from "lucide-react";
 // au chargement.
 //
 // Principe : le volet (components/chat/VoletLecteur.tsx) s'enregistre comme
-// "hôte" quand il est monté, c'est à dire seulement sur la page du chat. Tout
-// ce qui veut ouvrir un fichier appelle ouvrirDansLecteur(). Si aucun hôte n'est
-// monté (chat flottant sur une autre page, fenêtre de superposition du PC), la
-// fonction renvoie false et l'appelant garde son comportement d'avant (fenêtre
-// ou bloc déplié). Rien ne change donc là où le volet n'existe pas.
+// "hôte" quand il est monté. Il y en a deux sortes, jamais ensemble : sur la page
+// du chat, le volet à droite du chat ; sur les autres pages de l'app (28/11/2026,
+// demande de Bourama), le lecteur qui prend la place de la page, juste à gauche
+// du chat collé à droite (components/chat/LecteurPage.tsx, qui ne s'enregistre
+// que si la colonne de la page est assez large). Tout ce qui veut ouvrir un
+// fichier appelle ouvrirDansLecteur(). Si aucun hôte n'est monté (téléphone,
+// fenêtre étroite, paramètres), la fonction renvoie false et l'appelant garde son
+// comportement d'avant (fenêtre ou bloc déplié). Rien ne change donc là où le
+// volet n'existe pas.
 
 export type ImageLecteur = {
   src: string;
@@ -25,7 +29,33 @@ export type ImageLecteur = {
   surCopie?: () => Promise<void>;
 };
 
-export type ContenuLecteur =
+/** Une action du menu "..." de l'en-tête (mêmes actions que le menu de la carte). */
+export type ActionLecteur = {
+  cle: string;
+  label: string;
+  icone: ReactNode;
+  onClick: () => void;
+  destructif?: boolean;
+};
+
+/** Options valables pour tous les contenus. */
+type OptionsLecteur = {
+  /** Actions du menu "..." de l'en-tête (Partager, Ranger dans un dossier, Supprimer...). */
+  actions?: ActionLecteur[];
+  /**
+   * Appelé quand le contenu quitte le lecteur (fermé, ou remplacé par un autre).
+   * Sert à celui qui l'a ouvert pour remettre son propre état à zéro : sans cela,
+   * recliquer le même fichier ne ferait rien.
+   */
+  surFermeture?: () => void;
+  /**
+   * "bibliotheque" pour un fichier ouvert depuis la bibliothèque : il ne dépend
+   * pas de la conversation, donc changer de conversation ne le ferme pas.
+   */
+  origine?: "bibliotheque";
+};
+
+type ContenuLecteurBase =
   | {
       genre: "fichier";
       /** Identifiant stable : même fichier cliqué deux fois = même contenu. */
@@ -59,7 +89,20 @@ export type ContenuLecteur =
       titre: string;
       url: string;
       media: "audio" | "video";
+    }
+  | {
+      // 04/12/2026, demande de Bourama : un site publié par Classinus s'ouvre dans le volet, avec ses
+      // boutons (copier le lien, partager, ouvrir dans le navigateur, actualiser, arrêter le partage).
+      genre: "site";
+      id: string;
+      titre: string;
+      /** Adresse publique du site (celle que l'on copie, partage et ouvre dans le navigateur). */
+      url: string;
+      /** Identifiant du lien, pour lire le site et pour arrêter son partage. */
+      partageId: string;
     };
+
+export type ContenuLecteur = ContenuLecteurBase & OptionsLecteur;
 
 type Etat = { contenu: ContenuLecteur | null; hotes: number };
 
@@ -73,6 +116,14 @@ function emettre() {
 function changer(prochain: Partial<Etat>) {
   etat = { ...etat, ...prochain };
   emettre();
+}
+
+// Change le contenu affiché, puis prévient celui qui avait ouvert l'ancien (sauf
+// si c'est le même contenu qui revient : une image de la galerie qui change).
+function remplacerContenu(prochain: ContenuLecteur | null) {
+  const ancien = etat.contenu;
+  changer({ contenu: prochain });
+  if (ancien && ancien !== prochain && (!prochain || prochain.id !== ancien.id)) ancien.surFermeture?.();
 }
 
 function abonner(rappel: () => void) {
@@ -89,7 +140,12 @@ export function enregistrerHoteLecteur(): () => void {
     const restants = Math.max(0, etat.hotes - 1);
     // Plus aucun volet monté (on quitte la page du chat) : rien ne doit rester
     // "ouvert" pour la prochaine fois.
-    changer(restants === 0 ? { hotes: 0, contenu: null } : { hotes: restants });
+    if (restants === 0) {
+      changer({ hotes: 0 });
+      remplacerContenu(null);
+    } else {
+      changer({ hotes: restants });
+    }
   };
 }
 
@@ -105,7 +161,7 @@ export function lecteurDisponible(): boolean {
  */
 export function ouvrirDansLecteur(contenu: ContenuLecteur): boolean {
   if (etat.hotes === 0) return false;
-  changer({ contenu });
+  remplacerContenu(contenu);
   return true;
 }
 
@@ -118,7 +174,12 @@ export function allerALImage(index: number) {
 }
 
 export function fermerLecteur() {
-  if (etat.contenu !== null) changer({ contenu: null });
+  if (etat.contenu !== null) remplacerContenu(null);
+}
+
+/** Ferme le lecteur seulement si c'est ce contenu précis qui est ouvert. */
+export function fermerLecteurSiOuvert(id: string) {
+  if (etat.contenu?.id === id) remplacerContenu(null);
 }
 
 export function useContenuLecteur(): ContenuLecteur | null {

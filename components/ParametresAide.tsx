@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronRight, MessageCircle } from "lucide-react";
-import { RUBRIQUES_AIDE, trouverRubriqueAide, type RubriqueAide } from "@/lib/aideSections";
+import { rubriquesAide, trouverRubriqueAide, type RubriqueAide } from "@/lib/aideSections";
+import { useModePedagogique } from "@/lib/useMasquage";
 import { ROUTES_APP } from "@/lib/routesApp";
 
 // 19/09/2026, demande Bourama : ancien écran "aide" d'EspaceParametres.tsx.
@@ -43,13 +44,15 @@ export function ParametresAide() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [rubriqueAideOuverte, setRubriqueAideOuverte] = useState<string | null>(null);
+  // 02/12/2026 : les rubriques du Bureau et des codes reviennent avec le Mode pédagogique.
+  const modePedagogique = useModePedagogique();
 
   useEffect(() => {
     const idRubrique = searchParams.get("aide");
-    if (idRubrique && trouverRubriqueAide(idRubrique)) {
+    if (idRubrique && trouverRubriqueAide(idRubrique, modePedagogique)) {
       setRubriqueAideOuverte(idRubrique);
     }
-  }, [searchParams]);
+  }, [searchParams, modePedagogique]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -65,7 +68,7 @@ export function ParametresAide() {
       <div>
         <h3 className="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-dj-texte-muet">À propos des sections</h3>
         <div className="divide-y divide-dj-bordure rounded-cgpt-carte border border-dj-bordure bg-dj-surface">
-          {RUBRIQUES_AIDE.map((rubrique) => (
+          {rubriquesAide(modePedagogique).map((rubrique) => (
             <RubriqueAideDepliable
               key={rubrique.id}
               rubrique={rubrique}

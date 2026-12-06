@@ -8,6 +8,7 @@ import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import { voirSkillRecu } from "@/lib/api";
 import { messageErreur } from "@/lib/erreurs";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
+import { extraireCorpsSkill } from "@/lib/corpsSkill";
 
 /**
  * 07/09/2026, demande Bourama (bug remonté : un skill reçu via un code
@@ -20,10 +21,7 @@ import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
  * Le catalogue public n'utilise plus cette fenêtre depuis le 25/11/2026
  * (voir components/skills-publics/PageSkillPublic.tsx).
  */
-export function extraireCorpsSkill(skillMd: string): string {
-  const correspondance = skillMd.match(/^---\r?\n[\s\S]*?\r?\n---\r?\n([\s\S]*)$/);
-  return correspondance ? correspondance[1].trim() : skillMd;
-}
+export { extraireCorpsSkill };
 
 export function VoirSkillRecuModal({
   comportementId,

@@ -10,8 +10,8 @@ Une section où les personnes connectées publient leur produit (site, appli ou 
 | --- | --- | --- |
 | `/produits` | Liste publique, première page rendue par le serveur, recherche et filtre par type dans le navigateur | `app/(app)/produits/page.tsx`, `components/produits/ListeProduits.tsx` |
 | `/produits/[id]` | Page publique d'un produit, rendue côté serveur (nom, texte et images dans le HTML), JSON-LD, adresse canonique, Open Graph, vraie 404 si retiré | `app/(app)/produits/[id]/page.tsx`, `components/produits/PageProduitPublique.tsx` |
-| `/produits/mes-produits` | Les produits du compte et le formulaire de publication et de modification. Jamais indexée | `app/(app)/produits/mes-produits/page.tsx`, `components/produits/MesProduits.tsx`, `FormulaireProduit.tsx` |
-| `/decouvrir/produits` | Page de présentation avec questions et réponses pour les moteurs de recherche et les IA | `app/decouvrir/produits/page.tsx` |
+| `/perso/produits` | Les produits du compte et le formulaire de publication et de modification. Jamais indexée | `app/(app)/perso/produits/page.tsx`, `components/produits/MesProduits.tsx`, `FormulaireProduit.tsx` |
+| `/decouvrir/communaute/produits` et `/decouvrir/perso/produits` | Guides de présentation avec questions et réponses pour les moteurs de recherche et les IA (l'ancienne adresse `/decouvrir/produits` redirige) | `lib/guidesDecouvrir/communaute.ts`, `lib/guidesDecouvrir/perso.ts` |
 
 Les adresses ne sont écrites que dans `lib/routesProduits.ts`. Entrées du menu dans `lib/sectionsProduits.tsx` (groupe « Produits » du rail, du chat et du tiroir mobile).
 
@@ -57,3 +57,15 @@ Les gens peuvent réagir aux produits. Le frontend est fait ; le côté serveur 
 - `POST /api/commentaires-catalogue-public/{id}/reaction` (`{valeur: -1|0|1}`, renvoie j'aime, je n'aime pas, ma réaction) et sa table ; `likes_count`, `dislikes_count`, `ma_reaction` sur les commentaires.
 - Signalements de type `commentaire_produit` avec `commentaire_id`, et `mon_etoile` sur `GET /api/produits-publics/{id}` pour les personnes connectées.
 - Skeletons synchronisés : `SkeletonProduits.tsx` (compteurs), `app/(app)/produits/[id]/loading.tsx` (barre d'étoile et commentaires).
+
+
+## Description en markdown (30/11/2026)
+
+La description longue d'un produit s'écrit en markdown et s'affiche mise en forme sur la page publique. Dans le formulaire, un seul éditeur avec deux onglets sur le même texte : **Visuel** (s'ouvre en premier ; boutons gras, italique, lien, titre, liste à puces, liste numérotée, citation, code et ligne de séparation, pour ceux qui ne codent pas) et **Markdown** (le texte brut, à coller et à modifier ; les mêmes boutons insèrent la syntaxe autour du texte sélectionné). Coller du markdown dans l'onglet Visuel le met en forme tout seul. Le texte reste du markdown dans les deux onglets et en base : passer de l'un à l'autre ne fait rien perdre (les tableaux n'ont pas de bouton mais sont conservés).
+
+- Fichiers : `components/produits/EditeurDescriptionProduit.tsx` (onglets, compteur), `ChampVisuelDescription.tsx` (Tiptap + `tiptap-markdown`, chargé à la demande), `ChampMarkdownDescription.tsx` (zone de texte), `BarreOutilsDescription.tsx` (boutons), `ChampLienDescription.tsx` (ligne d'adresse du lien), `lib/markdownProduit.ts` (fonctions pures, testées par `npm run test:markdown-produit`).
+- Page publique : `components/produits/MarkdownProduit.tsx` (affiché dans le repli « Voir plus » de `DescriptionProduit.tsx`), composant serveur (`react-markdown`, `remark-gfm`, `rehype-sanitize`) : le HTML brut n'est jamais rendu, les images sont retirées (la galerie s'en charge), les adresses dangereuses sont retirées, chaque lien sortant porte `rel="nofollow ugc noopener noreferrer"`, et les titres du texte sont rendus en h3 et h4 car la page a déjà son h1 et son h2.
+- Le texte du lien partagé et la description pour les moteurs de recherche retirent les signes markdown (`texteSimpleDepuisMarkdown`, `app/(app)/produits/[id]/page.tsx`).
+- Nouveaux paquets : `tiptap-markdown` (0.8.x, pour Tiptap 2), `@tiptap/extension-link` et les quatre paquets `@tiptap/extension-table*`.
+- Limite : 5000 caractères de markdown, compteur dans l'éditeur. Seule la description longue utilise cet éditeur.
+- Limite connue côté serveur : `_texte` dans le backend (`core/produits_publics.py`) réduit les suites d'espaces à un seul, donc le retrait des listes imbriquées et du code indenté se perd à l'enregistrement. À corriger côté serveur.

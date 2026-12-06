@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { UserRound } from "lucide-react";
+import { SquarePen, UserRound } from "lucide-react";
+import { useReinitialiserConversation } from "@/lib/contexteChat";
+import { ROUTES_APP } from "@/lib/routesApp";
 import { MenuProfil } from "@/components/MenuProfil";
 import { useMonProfilAffiche } from "@/lib/useMonProfilAffiche";
 import { useMiseAJourDisponible } from "@/lib/useMiseAJourDisponible";
@@ -18,7 +20,29 @@ import { supabase } from "@/lib/supabase";
 // menu Plus est déjà piloté par un paramètre d'adresse (voir
 // MenuHamburgerWeb.tsx), y ajouter une deuxième entrée d'historique brute ferait
 // perdre le compte à Next. Retour ferme donc tout le menu Plus, comme avant.
-export function ProfilEnteteMenuPlus({
+// En-tête du menu Plus : le profil, puis « Créer » (06/12/2026, demande de
+// Bourama : une nouvelle conversation depuis n'importe quelle page).
+export function ProfilEnteteMenuPlus(props: { connecte: boolean; onNaviguer: (href: string) => void }) {
+  const reinitialiser = useReinitialiserConversation();
+  return (
+    <div className="flex min-w-0 items-center justify-between gap-2">
+      <Profil {...props} />
+      <button
+        type="button"
+        onClick={() => {
+          reinitialiser();
+          props.onNaviguer(ROUTES_APP.chat);
+        }}
+        className="flex flex-shrink-0 items-center gap-1.5 rounded-full border border-dj-bordure px-3 py-1.5 text-sm font-semibold text-dj-texte transition-colors hover:bg-dj-surface-haute"
+      >
+        <SquarePen size={14} aria-hidden="true" />
+        Créer
+      </button>
+    </div>
+  );
+}
+
+function Profil({
   connecte,
   onNaviguer,
 }: {

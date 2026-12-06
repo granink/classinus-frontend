@@ -139,7 +139,7 @@ export function MesProduits() {
                   >
                     <Pencil size={13} aria-hidden /> Modifier
                   </button>
-                  <button type="button" aria-label={`Supprimer ${p.nom}`} onClick={() => setASupprimer(p.id)} className={CLASSE_BOUTON_SECONDAIRE}>
+                  <button type="button" aria-label={`Supprimer le produit « ${p.nom} »`} onClick={() => setASupprimer(p.id)} className={CLASSE_BOUTON_SECONDAIRE}>
                     <Trash2 size={13} aria-hidden />
                   </button>
                 </div>

@@ -332,7 +332,7 @@ export const OUTILS_DISPONIBLES: { nom: string; label: string; Icone: typeof Sea
   { nom: "detourer_objet_image", label: "Détourer un objet (SAM)", Icone: Scissors, onglet: "generer" },
   { nom: "calculer_symbolique", label: "Calcul symbolique (résoudre, dériver, intégrer)", Icone: Divide, onglet: "generer" },
 
-  { nom: "tavily_search", label: "Recherche web", Icone: Search, onglet: "rechercher" },
+  { nom: "tavily_search", label: "Recherche web", Icone: Globe, onglet: "rechercher" },
   { nom: "tavily_extract", label: "Extraire une page", Icone: FileSearch, onglet: "rechercher" },
   { nom: "tavily_crawl", label: "Explorer un site", Icone: Globe, onglet: "rechercher" },
   { nom: "tavily_map", label: "Cartographier un site", Icone: Map, onglet: "rechercher" },
@@ -403,7 +403,7 @@ export const OUTILS_DISPONIBLES: { nom: string; label: string; Icone: typeof Sea
   // vrai document TipTap mélangeant texte et plusieurs formules live à la
   // suite, voir components/chat/EditeurMathsRiche.tsx.
   { nom: "ui_editeur_maths", label: "Éditeur maths live (texte + formules)", Icone: Calculator, onglet: "utilitaires" },
-  { nom: "ui_recherche", label: "Forcer une recherche web", Icone: Search, onglet: "utilitaires" },
+  { nom: "ui_recherche", label: "Forcer une recherche web", Icone: Globe, onglet: "utilitaires" },
   { nom: "ui_dessin", label: "Dessiner (géométrie, graphe, croquis)", Icone: PenLine, onglet: "utilitaires" },
   // Retiré de la barre comme bouton dédié le 28/07 (Bourama) : n'était
   // pas branché ("Pas disponible pour le moment" au clic), déplacé ici

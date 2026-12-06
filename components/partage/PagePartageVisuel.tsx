@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { ErreurApi } from "@/lib/erreurs";
-import { lirePartageVisuel, type PartagePublic } from "@/lib/partagesVisuels";
+import { INTERVALLE_VERSION_PAGE_PUBLIQUE_MS, lirePartageVisuel, type PartagePublic } from "@/lib/partagesVisuels";
 import { textesPartageVisuel } from "@/lib/textesPartageVisuel";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { Skeleton } from "@/components/Skeleton";
 import { AnimationLecteur } from "@/components/chat/AnimationLecteur";
 import { DessinSvg } from "@/components/chat/DessinSvg";
-import { WidgetSandbox } from "@/components/chat/WidgetSandbox";
+import { SitePublie } from "./SitePublie";
+import { useSurveillanceVersion } from "@/lib/useSurveillanceVersion";
 
 // Contenu de /partage/[id] : lit le lien puis affiche le visuel dans le composant du chat qui lui correspond, sans
 // bouton de partage (partageable faux : le visiteur n'a pas forcément de compte, et ce n'est pas son visuel).
@@ -17,6 +18,11 @@ type Lecture =
   | { etat: "ok"; partage: PartagePublic }
   | { etat: "introuvable" }
   | { etat: "erreur" };
+
+function titreDuCode(code: string): string {
+  const m = /<title[^>]*>([^<]{1,120})<\/title>/i.exec(code);
+  return m ? m[1].trim() : "";
+}
 
 export function PagePartageVisuel({ id }: { id: string }) {
   const t = textesPartageVisuel(useLocale());
@@ -37,6 +43,38 @@ export function PagePartageVisuel({ id }: { id: string }) {
   useEffect(() => {
     charger();
   }, [charger]);
+
+  // Site mis à jour au même lien : la page se recharge toute seule, sans écran de chargement entre les deux.
+  const versionVue = lecture.etat === "ok" ? lecture.partage.version : null;
+  useSurveillanceVersion(id, versionVue, INTERVALLE_VERSION_PAGE_PUBLIQUE_MS, () => {
+    lirePartageVisuel(id)
+      .then((partage) => setLecture({ etat: "ok", partage }))
+      .catch(() => {});
+  });
+
+  const titreSite = lecture.etat === "ok" ? lecture.partage.titre || titreDuCode(lecture.partage.code) : "";
+  useEffect(() => {
+    if (titreSite) document.title = titreSite;
+  }, [titreSite]);
+
+  // Un site (widget) s'ouvre seul, plein écran : ni en-tête ni pied de page de Classinus, seulement une petite
+  // mention (06/12/2026, demande de Bourama). Les dessins et animations gardent la page habituelle.
+  if (lecture.etat === "ok" && lecture.partage.type === "widget") {
+    return (
+      <main className="fixed inset-0 bg-white">
+        <SitePublie code={lecture.partage.code} titre={titreSite || t.titreEnTete} />
+        <a
+          href="/"
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{ bottom: "max(0.5rem, env(safe-area-inset-bottom))", right: "max(0.5rem, env(safe-area-inset-right))" }}
+          className="fixed z-10 rounded-full bg-black/55 px-2.5 py-1 text-[11px] text-white/90 backdrop-blur hover:bg-black/75"
+        >
+          {t.creeAvec}
+        </a>
+      </main>
+    );
+  }
 
   return (
     <main className="mx-auto flex min-h-[100dvh] w-full max-w-3xl flex-col px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
@@ -61,8 +99,7 @@ export function PagePartageVisuel({ id }: { id: string }) {
         {lecture.etat === "ok" && (
           <div className="animate-dj-fade-in">
             {lecture.partage.type === "svg" && <DessinSvg code={lecture.partage.code} partageable={false} />}
-            {lecture.partage.type === "widget" && <WidgetSandbox code={lecture.partage.code} partageable={false} />}
-            {lecture.partage.type === "animation" && (
+                        {lecture.partage.type === "animation" && (
               <AnimationLecteur code={lecture.partage.code} partageable={false} />
             )}
           </div>

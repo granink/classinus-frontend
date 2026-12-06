@@ -15,6 +15,9 @@ export type SectionDeGroupe = {
   // Vrai pour une page qui n'existe que sur téléphone : elle est retirée du menu des pages
   // voisines dans l'appli PC installée (voir SectionPage.tsx).
   masqueSurPc?: boolean;
+  // Vrai pour une sous-section annoncée mais pas encore ouverte : montrée grisée avec
+  // « Bientôt », elle ne mène nulle part (voir components/SectionBientot.tsx).
+  bientot?: boolean;
 };
 
 // Les icônes sont des éléments déjà construits, pas des références de
@@ -30,6 +33,7 @@ export function construireGroupe(label: string, href: string, sections: SectionD
       label: s.label,
       icone: <s.Icone size={16} className="flex-shrink-0" />,
       masqueSurPc: s.masqueSurPc,
+      bientot: s.bientot,
     })),
   };
 }

@@ -6,18 +6,22 @@ import {
   listerDossiersCataloguePublic,
 } from "@/lib/api";
 import { ROUTES_DECOUVRIR } from "@/lib/routesDecouvrir";
+import { ROUTES_BIBLIOTHEQUE } from "@/lib/routesBibliotheque";
+import { ROUTES_PERSONNALISER } from "@/lib/routesPersonnaliser";
+import { ROUTES_PRODUITS, adresseProduit } from "@/lib/routesProduits";
+import { lireTousLesProduitsServeur } from "@/lib/serveurProduits";
 import {
   SECTIONS_DECOUVRIR,
-  SOUS_PAGES_DECOUVRIR_BIBLIOTHEQUE,
-  SOUS_PAGES_DECOUVRIR_PERSONNALISER,
+  SOUS_PAGES_DECOUVRIR_GUIDES,
   SOUS_PAGES_DECOUVRIR_CONCENTRATION,
   SOUS_PAGES_DECOUVRIR_BUREAU,
 } from "@/lib/sectionsDecouvrir";
 import { USAGES_DECOUVRIR } from "@/lib/usagesDecouvrir";
-import { adresseProduit } from "@/lib/routesProduits";
-import { lireTousLesProduitsServeur } from "@/lib/serveurProduits";
+import { MASQUAGE } from "@/lib/sectionsMasquees";
 import { lireToutesLesAdressesProfilsServeur } from "@/lib/serveurProfils";
 import { adresseProfil } from "@/lib/routesProfils";
+import { ROUTES_BLOG, adresseArticle } from "@/lib/routesBlog";
+import { lireTousLesArticlesServeur } from "@/lib/serveurBlog";
 
 const URL_BASE = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
@@ -67,6 +71,8 @@ async function urlsSkillsPubliques(): Promise<MetadataRoute.Sitemap> {
 }
 
 async function urlsEtablissements(): Promise<MetadataRoute.Sitemap> {
+  // Section masquée (lib/sectionsMasquees.ts) : ces adresses renvoient ailleurs, elles sortent du plan du site.
+  if (MASQUAGE.bureau) return [];
   try {
     const etablissements = await listerEtablissementsPublics();
     return etablissements.map((etablissement) => ({
@@ -90,14 +96,17 @@ async function urlsDossiers(): Promise<MetadataRoute.Sitemap> {
   }
 }
 
-// 28/11/2026, demande de Bourama : chaque produit publié a sa page publique. Un produit retiré ou supprimé
-// disparaît du plan au prochain rafraîchissement (même rythme d'une heure). Aucune erreur ne remonte.
+// Pages publiques des produits publiés. Les produits retirés ou supprimés disparaissent du plan.
 async function urlsProduits(): Promise<MetadataRoute.Sitemap> {
-  const produits = await lireTousLesProduitsServeur();
-  return produits.map((p) => ({
-    url: `${URL_BASE}${adresseProduit(p)}`,
-    lastModified: dateModification(p.modifie_le ?? p.publie_le),
-  }));
+  try {
+    const produits = await lireTousLesProduitsServeur();
+    return produits.map((p) => ({
+      url: `${URL_BASE}${adresseProduit(p)}`,
+      lastModified: dateModification(p.modifie_le ?? p.publie_le),
+    }));
+  } catch {
+    return [];
+  }
 }
 
 // 30/11/2026, demande de Bourama : chaque profil rendu public a sa page à la racine (classinus.com/nom).
@@ -107,6 +116,17 @@ async function urlsProfils(): Promise<MetadataRoute.Sitemap> {
   return adresses.map((slug) => ({ url: `${URL_BASE}${adresseProfil(slug)}` }));
 }
 
+// 02/12/2026, demande de Bourama : chaque article publié du blog est dans le plan du site, avec sa vraie date de
+// dernière modification. Un article repassé en brouillon disparaît du plan au prochain rafraîchissement.
+// Aucune erreur ne remonte : si Supabase ne répond pas, la liste est vide.
+async function urlsBlog(): Promise<MetadataRoute.Sitemap> {
+  const articles = await lireTousLesArticlesServeur();
+  return articles.map((a) => ({
+    url: `${URL_BASE}${adresseArticle(a.slug)}`,
+    lastModified: dateModification(a.modifie_le ?? a.publie_le),
+  }));
+}
+
 // Toutes les pages /decouvrir sont dérivées des registres qui alimentent
 // directement le guide public : une nouvelle section ou sous-page n'a donc
 // plus besoin d'être ajoutée manuellement au sitemap.
@@ -114,8 +134,7 @@ function urlsDecouvrir(): MetadataRoute.Sitemap {
   const chemins = [
     ROUTES_DECOUVRIR.accueil,
     ...SECTIONS_DECOUVRIR.map((section) => section.href),
-    ...SOUS_PAGES_DECOUVRIR_BIBLIOTHEQUE.map((page) => page.href),
-    ...SOUS_PAGES_DECOUVRIR_PERSONNALISER.map((page) => page.href),
+    ...SOUS_PAGES_DECOUVRIR_GUIDES.map((page) => page.href),
     ...SOUS_PAGES_DECOUVRIR_CONCENTRATION.map((page) => page.href),
     ...SOUS_PAGES_DECOUVRIR_BUREAU.map((page) => page.href),
     ...USAGES_DECOUVRIR.map((usage) => usage.href),
@@ -128,22 +147,25 @@ function urlsDecouvrir(): MetadataRoute.Sitemap {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [bibliotheque, skills, etablissements, dossiers, produits, profils] = await Promise.all([
+  const [bibliotheque, skills, etablissements, dossiers, produits, profils, blog] = await Promise.all([
     urlsBibliothequePublique(),
     urlsSkillsPubliques(),
     urlsEtablissements(),
     urlsDossiers(),
     urlsProduits(),
     urlsProfils(),
+    urlsBlog(),
   ]);
 
   const urlsStatiques: MetadataRoute.Sitemap = [
     { url: URL_BASE, priority: 1 },
-    { url: `${URL_BASE}/bibliotheque` },
-    { url: `${URL_BASE}/comportements` },
-    { url: `${URL_BASE}/etablissements` },
+    { url: `${URL_BASE}${ROUTES_BIBLIOTHEQUE.publique}` },
+    { url: `${URL_BASE}${ROUTES_PERSONNALISER.skillsPublics}` },
+    ...(MASQUAGE.bureau ? [] : [{ url: `${URL_BASE}/etablissements` }]),
     { url: `${URL_BASE}/abonnements` },
-    { url: `${URL_BASE}/produits` },
+    { url: `${URL_BASE}${ROUTES_PRODUITS.accueil}` },
+    { url: `${URL_BASE}${ROUTES_BLOG.accueil}` },
+    { url: `${URL_BASE}${ROUTES_DECOUVRIR.versionTexteIA}` },
     ...urlsDecouvrir(),
   ];
 
@@ -157,6 +179,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...dossiers,
     ...produits,
     ...profils,
+    ...blog,
   ];
   const uniques = new Map<string, MetadataRoute.Sitemap[number]>();
   for (const entree of toutesLesUrls) {

@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
+import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import { MiseEnPageDecouvrirBureau } from "@/components/EnTeteDecouvrirBureau";
+import { renvoyerSiMasquee } from "@/lib/renvoyerSiMasquee";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = metadonneesDecouvrir({
   title: "Programme Classinus : organiser un contenu en chapitres et notions",
   description: "Organise le programme d'un code en matières, chapitres, parties et notions, suis leur état d'avancement et importe un document comme point de départ.",
-};
+});
 
 export default function PageDecouvrirBureauProgramme() {
+  renvoyerSiMasquee("bureau");
   return (
     <MiseEnPageDecouvrirBureau>
       <h1 className="font-display text-2xl font-bold text-dj-texte">Programme pédagogique</h1>

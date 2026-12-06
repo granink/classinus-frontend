@@ -21,6 +21,7 @@ import { MenuActionsCarte } from "@/components/MenuActionsCarte";
 import { lienPartage, partagerOuCopierLien } from "@/components/ButtonPartager";
 import { PanneauFlottant } from "@/components/PanneauFlottant";
 import { SelecteurCodesPartage } from "@/components/SelecteurCodesPartage";
+import { useMasquage } from "@/lib/useMasquage";
 import { PopupProposerProfilPublic } from "@/components/PopupProposerProfilPublic";
 
 // 02/10/2026, demande Bourama : après création, les cartes des 4 onglets
@@ -48,6 +49,8 @@ export function MenuElementConfiguration({
   onMaj?: (c: Comportement) => void;
   avecActionsSkill?: boolean;
 }) {
+  // 02/12/2026 : le masquage de la personne connectée (le Mode pédagogique rouvre les codes et le bureau).
+  const masquage = useMasquage();
   const ouvrirChatAvecTexte = useOuvrirChatAvecTexte();
   const [codesOuvert, setCodesOuvert] = useState(false);
   const { enSortie: codesEnSortie, demarrerFermeture: fermerCodes } = useFermetureAnimee();
@@ -138,8 +141,12 @@ export function MenuElementConfiguration({
     });
 
   const actions = [
-    { cle: "code", label: texteConfiguration("action.lierCode"), icone: <Link2 size={14} />, onClick: () => setCodesOuvert(true) },
-    ...(lie
+    // 28/11/2026 : codes masqués (voir lib/sectionsMasquees.ts), donc ni
+    // liaison à un code ni choix du destinataire.
+    ...(masquage.codes
+      ? []
+      : [{ cle: "code", label: texteConfiguration("action.lierCode"), icone: <Link2 size={14} />, onClick: () => setCodesOuvert(true) }]),
+    ...(!masquage.codes && lie
       ? [
           {
             cle: "destinataire",
@@ -180,7 +187,7 @@ export function MenuElementConfiguration({
 
   return (
     <span onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} className="flex flex-shrink-0 items-center">
-      {lie && portee === "destinataires" && (
+      {!masquage.codes && lie && portee === "destinataires" && (
         <span
           title={texteConfiguration("destinataire.badge")}
           aria-label={texteConfiguration("destinataire.badge")}

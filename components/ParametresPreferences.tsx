@@ -13,6 +13,7 @@ import { useLocale } from "@/lib/i18n/useLocale";
 import type { Locale } from "@/lib/i18n/locale";
 import { SelectPersonnalise } from "./SelectPersonnalise";
 import { ecrireOuvertureAuto, useOuvertureAuto } from "@/lib/lecteurLateral";
+import { useMasquage } from "@/lib/useMasquage";
 
 // 19/09/2026, demande Bourama : ancien écran "preferences" d'EspaceParametres.tsx.
 const ORDRE_THEME: ChoixTheme[] = ["systeme", "clair", "sombre"];
@@ -34,7 +35,11 @@ export function ParametresPreferences() {
     definirLangueCibleErreurs,
     definirTraductionAutoErreurs,
     definirLangueInterface,
+    modePedagogiqueActif,
+    definirModePedagogiqueActif,
   } = useContext(ContexteStatutUtilisateur);
+  // 02/12/2026 : le réglage « Je suis prof » revient avec le Bureau, donc avec le Mode pédagogique.
+  const masquage = useMasquage();
   const localeActive = useLocale();
   const estProfesseur = estProfesseurContexte ?? true;
 
@@ -57,6 +62,9 @@ export function ParametresPreferences() {
   // Réglage de l'appareil (voir lib/lecteurLateral.ts), actif par défaut.
   const ouvertureAuto = useOuvertureAuto();
   const [messageOuverture, setMessageOuverture] = useState<string | null>(null);
+  // 02/12/2026, demande Bourama : Mode pédagogique, réglage personnel.
+  const [messageMode, setMessageMode] = useState<string | null>(null);
+  const [enregistrementMode, setEnregistrementMode] = useState(false);
 
   useEffect(() => {
     lireMonProfil()
@@ -98,6 +106,20 @@ export function ParametresPreferences() {
       setMessageProf(messageErreur(e));
     } finally {
       setEnregistrementProf(false);
+    }
+  }
+
+  async function basculerModePedagogique() {
+    const nouvelleValeur = !modePedagogiqueActif;
+    setEnregistrementMode(true);
+    setMessageMode(null);
+    try {
+      await definirModePedagogiqueActif(nouvelleValeur);
+      setMessageMode(nouvelleValeur ? "Mode pédagogique activé." : "Mode pédagogique désactivé.");
+    } catch (e) {
+      setMessageMode(messageErreur(e));
+    } finally {
+      setEnregistrementMode(false);
     }
   }
 
@@ -151,7 +173,7 @@ export function ParametresPreferences() {
   }
 
   if (chargement) {
-    return <ParametresPreferencesSkeleton />;
+    return <ParametresPreferencesSkeleton avecProf={!masquage.bureau} />;
   }
 
   if (erreurChargement) {
@@ -159,7 +181,7 @@ export function ParametresPreferences() {
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium text-dj-texte">Thème</span>
         <div className="flex gap-2">
@@ -231,7 +253,7 @@ export function ParametresPreferences() {
         <div className="flex flex-col gap-0.5">
           <span className="text-sm font-medium text-dj-texte">Ouverture automatique du lecteur</span>
           <span className="text-xs text-dj-texte-muet">
-            À la fin d'une réponse, ouvre à droite du chat le premier fichier qu'elle contient (document, code, note, image, audio ou vidéo). Ordinateur seulement, réglage propre à cet appareil.
+            À la fin d'une réponse, ouvre à droite de Classinus le premier fichier qu'elle contient (document, code, note, image, audio ou vidéo). Ordinateur seulement, réglage propre à cet appareil.
           </span>
         </div>
         <button
@@ -251,30 +273,63 @@ export function ParametresPreferences() {
       </div>
       {messageOuverture && <span className="text-sm text-dj-texte-muet">{messageOuverture}</span>}
 
+      {/* Mode pédagogique (02/12/2026, demande Bourama) : réglage personnel qui réaffiche le Bureau, les codes
+          et les modes du chat, masqués par défaut (lib/sectionsMasquees.ts). Visible par tout le monde. */}
       <div className="flex items-center justify-between gap-4 border-t border-dj-bordure pt-4">
         <div className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium text-dj-texte">Je suis prof</span>
+          <span className="text-sm font-medium text-dj-texte">Mode pédagogique</span>
           <span className="text-xs text-dj-texte-muet">
-            Désactive pour retirer Audit hebdomadaire, Programme et Signalements de Bureau.
+            Réaffiche Bureau (audit, codes, programme, signalements), les codes et les modes pédagogiques du chat. Ce réglage ne concerne que ton compte.
           </span>
         </div>
         <button
           role="switch"
-          aria-checked={estProfesseur}
-          onClick={basculerProf}
-          disabled={enregistrementProf}
+          aria-checked={modePedagogiqueActif}
+          aria-label="Mode pédagogique"
+          onClick={basculerModePedagogique}
+          disabled={enregistrementMode}
           className={`relative h-6 w-11 flex-shrink-0 rounded-full transition-colors disabled:opacity-50 ${
-            estProfesseur ? "bg-dj-accent-1" : "bg-dj-inactif"
+            modePedagogiqueActif ? "bg-dj-accent-1" : "bg-dj-inactif"
           }`}
         >
           <span
             className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
-              estProfesseur ? "translate-x-5" : "translate-x-0"
+              modePedagogiqueActif ? "translate-x-5" : "translate-x-0"
             }`}
           />
         </button>
       </div>
-      {messageProf && <span className="text-sm text-dj-texte-muet">{messageProf}</span>}
+      {messageMode && <span className="text-sm text-dj-texte-muet">{messageMode}</span>}
+
+      {/* Ce réglage ne sert qu'aux sections de Bureau : masqué avec elles (lib/sectionsMasquees.ts). */}
+      {!masquage.bureau && (
+        <>
+          <div className="flex items-center justify-between gap-4 border-t border-dj-bordure pt-4">
+            <div className="flex flex-col gap-0.5">
+              <span className="text-sm font-medium text-dj-texte">Je suis prof</span>
+              <span className="text-xs text-dj-texte-muet">
+                Désactive pour retirer Audit hebdomadaire, Programme et Signalements de Bureau.
+              </span>
+            </div>
+            <button
+              role="switch"
+              aria-checked={estProfesseur}
+              onClick={basculerProf}
+              disabled={enregistrementProf}
+              className={`relative h-6 w-11 flex-shrink-0 rounded-full transition-colors disabled:opacity-50 ${
+                estProfesseur ? "bg-dj-accent-1" : "bg-dj-inactif"
+              }`}
+            >
+              <span
+                className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
+                  estProfesseur ? "translate-x-5" : "translate-x-0"
+                }`}
+              />
+            </button>
+          </div>
+          {messageProf && <span className="text-sm text-dj-texte-muet">{messageProf}</span>}
+        </>
+      )}
 
       <div className="flex flex-col gap-2 border-t border-dj-bordure pt-4">
         <span className="text-sm font-medium text-dj-texte">Langue de traduction des erreurs</span>

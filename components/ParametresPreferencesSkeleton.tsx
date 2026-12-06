@@ -1,9 +1,10 @@
 import { Skeleton } from "./Skeleton";
 
 // Skeleton de la page Préférences (ParametresPreferences.tsx). Il suit la forme réelle
-// de la carte, bloc après bloc et dans le même ordre : thème (3 boutons), langue de
-// l'interface (texte et liste), les trois réglages à interrupteur (relances,
-// ouverture automatique du lecteur, je suis prof), langue de traduction des erreurs
+// de l'écran, bloc après bloc et dans le même ordre : thème (3 boutons), langue de
+// l'interface (texte et liste), les réglages à interrupteur (relances, ouverture
+// automatique du lecteur, mode pédagogique, et « je suis prof » seulement si Bureau est visible),
+// langue de traduction des erreurs
 // (pastilles), traduction automatique des erreurs (interrupteur).
 //
 // RÈGLE PERMANENTE (demande de Bourama, 28/11/2026) : dès qu'un réglage est ajouté,
@@ -25,9 +26,9 @@ function LigneInterrupteur({ lignesDeTexte = 1 }: { lignesDeTexte?: 1 | 2 }) {
   );
 }
 
-export function ParametresPreferencesSkeleton() {
+export function ParametresPreferencesSkeleton({ avecProf = false }: { avecProf?: boolean }) {
   return (
-    <div className="flex flex-col gap-4 rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4" aria-hidden>
+    <div className="flex flex-col gap-4" aria-hidden>
       <div className="flex flex-col gap-2">
         <Skeleton className="h-4 w-14 rounded" />
         <div className="flex gap-2">
@@ -46,7 +47,9 @@ export function ParametresPreferencesSkeleton() {
 
       <LigneInterrupteur />
       <LigneInterrupteur lignesDeTexte={2} />
-      <LigneInterrupteur />
+      {/* Mode pédagogique : toujours là. « Je suis prof » : seulement quand le Bureau est visible. */}
+      <LigneInterrupteur lignesDeTexte={2} />
+      {avecProf && <LigneInterrupteur />}
 
       <div className={SEPARATEUR}>
         <Skeleton className="h-4 w-56 rounded" />

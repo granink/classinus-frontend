@@ -1,33 +1,37 @@
 import type { Metadata } from "next";
-import { permanentRedirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { obtenirSkillPublic } from "@/lib/api";
+import { ErreurApi } from "@/lib/erreurs";
 import { PARAMETRES_OUVERTURE, adresseOuvertureSkillPublic } from "@/lib/ouvertureParUrl";
 import { metadonneesSkillsPublics } from "@/lib/metadonneesOuverture";
+import { PagePubliqueSkill } from "@/components/PagePubliqueSkill";
 
-// 18/10/2026, demande Bourama : les liens de partage des éléments publics
-// n'ouvrent plus une page dédiée, ils ouvrent l'appli sur l'aperçu de
-// l'élément (voir lib/ouvertureParUrl.ts). Cette ancienne adresse n'existe
-// plus que pour que les liens déjà partagés (messages, favoris, moteurs de
-// recherche) continuent de marcher : elle renvoie, de façon permanente, vers
-// la nouvelle adresse du skill. Le titre et la description de l'aperçu du
-// lien viennent de lib/metadonneesOuverture.ts, ici comme sur l'écran d'arrivée.
+// 28/11/2026, demande de Bourama (correction de l'audit SEO) : cette adresse redevient une vraie page publique,
+// rendue côté serveur (nom, description, contenu du skill, bouton "Ouvrir dans Classinus"), comme /bibliotheque/[id]
+// et /dossiers/[id] depuis le 25/11/2026. Avant, elle renvoyait de façon permanente vers l'appli alors que le plan du
+// site (app/sitemap.ts) la déclarait : un moteur de recherche trouvait une adresse qui redirige au lieu d'une page.
+// Si l'API ne répond pas, on garde l'ancien comportement (renvoi vers l'appli) plutôt que d'afficher une page vide.
 //
-// generateStaticParams renvoie un id factice ("placeholder") : requis par
-// Next.js pour une route dynamique sous `output: "export"` (build:capacitor),
-// un tableau vide déclenchant un bug connu (vercel/next.js#61213 et #71862).
-// L'id factice n'est jamais atteint pour de vrai, et ne redirige nulle part.
+// generateStaticParams renvoie un id factice ("placeholder") : requis par Next.js pour une route dynamique sous
+// `output: "export"` (build:capacitor), un tableau vide déclenchant un bug connu (vercel/next.js#61213 et #71862).
+// L'id factice n'est jamais atteint pour de vrai : aucun appel réseau n'est fait pour lui.
 export async function generateStaticParams() {
   return [{ id: "placeholder" }];
 }
 
-// Les robots d'aperçu de lien (WhatsApp, etc.) ne suivent pas la redirection :
-// sans ceci, un lien déjà partagé afficherait le titre générique de l'appli
-// au lieu du titre et de la description de l'élément, comme avant.
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
   if (params.id === "placeholder") return {};
-  return metadonneesSkillsPublics({ [PARAMETRES_OUVERTURE.skill]: params.id });
+  const base = await metadonneesSkillsPublics({ [PARAMETRES_OUVERTURE.skill]: params.id });
+  return { ...base, alternates: { canonical: `/skills/${params.id}` } };
 }
 
-export default function PageAncienLienSkillPublic({ params }: { params: { id: string } }) {
+export default async function PageSkillPublic({ params }: { params: { id: string } }) {
   if (params.id === "placeholder") return null;
-  permanentRedirect(adresseOuvertureSkillPublic(params.id));
+  try {
+    const skill = await obtenirSkillPublic(params.id);
+    return <PagePubliqueSkill skill={skill} />;
+  } catch (e) {
+    if (e instanceof ErreurApi && e.statusCode === 404) notFound();
+    redirect(adresseOuvertureSkillPublic(params.id));
+  }
 }

@@ -8,8 +8,8 @@
 // la relancer depuis nos boutons, SANS jamais appeler preventDefault() (c'est ce qui masquerait son bandeau).
 //
 // L'écoute démarre dès le chargement de ce module (importé par le layout racine) : la proposition n'est envoyée
-// qu'une fois, souvent avant l'ouverture de la barre latérale. Rien ne se passe sur ordinateur, qui
-// garde son propre fonctionnement.
+// qu'une fois, souvent avant l'ouverture de la barre latérale. Rien ne se passe sur ordinateur, qui garde son propre
+// fonctionnement.
 
 import { useSyncExternalStore } from "react";
 import { Capacitor } from "@capacitor/core";
@@ -19,7 +19,7 @@ export const CLE_BOUTON_MASQUE = "classinus.installation.bouton_masque";
 export type PlateformeInstallation = "android" | "ios";
 
 export type EtatInstallation = {
-  /** null tant qu'on ne sait pas, sur ordinateur, et dans une appli native. */
+  /** null tant qu'on ne sait pas, sur ordinateur et dans une appli native. */
   plateforme: PlateformeInstallation | null;
   /** Classinus est ouvert depuis l'écran d'accueil : plus rien à proposer. */
   ouvertCommeAppli: boolean;

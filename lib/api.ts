@@ -280,7 +280,11 @@ export async function suivreTourEnCours(
  * Content-Type manuel : le navigateur doit le fixer lui-même avec le
  * boundary du FormData, le mettre à la main casse l'upload.
  */
-export async function appelerApiFichier(chemin: string, fichier: File) {
+export async function appelerApiFichier(
+  chemin: string,
+  fichier: File,
+  champsSupplementaires?: Record<string, string>,
+) {
   const {
     data: { session },
   } = await supabase.auth.getSession();
@@ -291,6 +295,9 @@ export async function appelerApiFichier(chemin: string, fichier: File) {
 
   const corps = new FormData();
   corps.append("fichier", fichier);
+  if (champsSupplementaires) {
+    for (const [cle, valeur] of Object.entries(champsSupplementaires)) corps.append(cle, valeur);
+  }
 
   const reponse = await fetch(`${API_URL}${chemin}`, {
     method: "POST",
@@ -795,7 +802,7 @@ export async function obtenirEntreeBibliothequePublique(entreeId: string) {
 }
 
 // 11/09/2026, demande Bourama : lien de partage direct pour un fichier
-// perso -- lecture seule, pour /bibliotheque/perso/[id]. Voir GET
+// perso -- lecture seule, pour /perso/bibliotheque/[id]. Voir GET
 // /api/bibliotheque/{fichier_id}/consultation côté backend.
 export type FichierBibliothequeConsultation = {
   id: string;
@@ -1006,8 +1013,10 @@ export function filtresDossierDepuis(d: DossierCataloguePublic): FiltresDossierC
   };
 }
 
-export async function listerDossiersCataloguePublic() {
-  return appelerApi("/api/bibliotheque-publique/dossiers") as Promise<DossierCataloguePublic[]>;
+// `options` : réservé aux lectures faites côté serveur (par exemple `{ next: { revalidate } }` pour la page du
+// catalogue), les appels de l'appli n'en passent aucun.
+export async function listerDossiersCataloguePublic(options?: RequestInit) {
+  return appelerApi("/api/bibliotheque-publique/dossiers", options) as Promise<DossierCataloguePublic[]>;
 }
 
 // 10/09/2026, chantier "Classinus ouvert" -- détail public d'un seul dossier
@@ -1393,8 +1402,12 @@ export async function uploaderDocumentChat(fichier: File) {
  * api/uploads.py:uploader_audio_chat (Whisper/Groq). Le fichier est un
  * Blob MediaRecorder emballé en File côté BarreDeSaisie.tsx.
  */
-export async function transcrireAudioChat(fichier: File) {
-  const resultat = await appelerApiFichier("/api/uploads/audio-chat", fichier);
+export async function transcrireAudioChat(fichier: File, options?: { langue?: string }) {
+  const resultat = await appelerApiFichier(
+    "/api/uploads/audio-chat",
+    fichier,
+    options?.langue ? { langue: options.langue } : undefined,
+  );
   return resultat as { texte: string; url: string | null };
 }
 
@@ -1833,9 +1846,10 @@ export type SkillPublic = {
   fichiers?: FichierSkillPublic[];
 };
 
-export async function rechercherSkillsPublics(q?: string) {
+// `options` : voir listerDossiersCataloguePublic (lectures faites côté serveur uniquement).
+export async function rechercherSkillsPublics(q?: string, options?: RequestInit) {
   const suffixe = q?.trim() ? `?q=${encodeURIComponent(q.trim())}` : "";
-  const resultat = await appelerApi(`/api/skills-publics${suffixe}`);
+  const resultat = await appelerApi(`/api/skills-publics${suffixe}`, options);
   return resultat as SkillPublic[];
 }
 
@@ -2168,6 +2182,8 @@ export async function enregistrerMonProfil(payload: {
   popup_chat_y?: number;
   popup_chat_largeur?: number;
   popup_chat_hauteur?: number;
+  // 28/11/2026 : largeur du chat collé à droite des pages (voir api/profiles.py).
+  volet_chat_largeur?: number;
   // 18/09/2026, chantier "profil contributeur bibliotheque publique",
   // étape 11 : conditionne l'affichage de bio/nom/photo à un visiteur
   // externe (voir api/profiles.py::obtenir_profil_public).
@@ -2182,6 +2198,10 @@ export async function enregistrerMonProfil(payload: {
   modele_prefere?: string;
   // 22/10/2026, voir api/profiles.py:MettreAJourProfilPayload.
   langue_interface?: "fr" | "en";
+  // 02/12/2026, voir api/profiles.py:MettreAJourProfilPayload : Mode pédagogique (Paramètres > Préférences).
+  mode_pedagogique_actif?: boolean;
+  // 05/12/2026, voir api/profiles.py:MettreAJourProfilPayload : mode de réponse (Concis, Neutre, Détaillé).
+  mode_reponse?: "concis" | "neutre" | "detaille";
   // 30/11/2026, page profil publique : contacts facultatifs, chaîne vide = effacer.
   // Le compte GitHub ne passe jamais ici (voir lib/apiProfilsPublics.ts).
   lien_linkedin?: string;
@@ -2212,6 +2232,10 @@ export async function obtenirMonStatut() {
     modele_prefere: string | null;
     // 22/10/2026, voir api/profiles.py:MonStatutReponse, null = jamais choisie.
     langue_interface: "fr" | "en" | null;
+    // 02/12/2026, voir api/profiles.py:MonStatutReponse : true = le bureau et les codes reviennent pour cette personne.
+    mode_pedagogique_actif: boolean;
+    // 05/12/2026, voir api/profiles.py:MonStatutReponse : null = jamais choisi.
+    mode_reponse: "concis" | "neutre" | "detaille" | null;
   }>;
 }
 
@@ -3277,4 +3301,56 @@ export async function appelerOutilDeWidget(demande: {
   toujours_autoriser?: boolean;
 }) {
   return appelerApi("/api/widgets/appel-outil", { method: "POST", body: JSON.stringify(demande) }) as Promise<ReponseAppelOutilWidget>;
+}
+
+// Écriture du blog public par l'administrateur (03/12/2026, demande de Bourama) : un article n'a rien à voir avec
+// le code. Routes réservées aux comptes admin (api/articles_blog_admin.py) ; le 403 est la seule porte.
+export type StatutArticleBlog = "brouillon" | "publie";
+
+export type ArticleBlogResume = {
+  id: string;
+  slug: string;
+  statut: StatutArticleBlog;
+  publie_le: string | null;
+  modifie_le: string;
+  titre_fr: string;
+  titre_en: string;
+  parent_id: string | null;
+  ordre: number;
+};
+
+export type ArticleBlogComplet = ArticleBlogResume & {
+  resume_fr: string;
+  resume_en: string;
+  contenu_fr: string;
+  contenu_en: string;
+  image_couverture_url: string | null;
+  image_couverture_sombre_url: string | null;
+  image_couverture_alt_fr: string | null;
+  image_couverture_alt_en: string | null;
+};
+
+/** Champs envoyés à la création (adresse et six textes requis) ou à la modification (seuls les champs présents changent). */
+export type ArticleBlogEnvoye = Partial<Omit<ArticleBlogComplet, "id" | "modifie_le">>;
+
+export async function listerArticlesBlogAdmin() {
+  const resultat = await appelerApi("/api/admin/blog");
+  return (resultat as { articles: ArticleBlogResume[] }).articles;
+}
+
+export async function lireArticleBlogAdmin(id: string) {
+  return (await appelerApi(`/api/admin/blog/${id}`)) as ArticleBlogComplet;
+}
+
+export async function creerArticleBlogAdmin(donnees: ArticleBlogEnvoye) {
+  return (await appelerApi("/api/admin/blog", { method: "POST", body: JSON.stringify(donnees) })) as ArticleBlogComplet;
+}
+
+export async function modifierArticleBlogAdmin(id: string, donnees: ArticleBlogEnvoye) {
+  return (await appelerApi(`/api/admin/blog/${id}`, { method: "PATCH", body: JSON.stringify(donnees) })) as ArticleBlogComplet;
+}
+
+/** Envoie une couverture dans R2 ; renvoie l'adresse complète à mettre dans l'article. */
+export async function envoyerCouvertureBlogAdmin(fichier: File) {
+  return (await appelerApiFichier("/api/admin/blog/images", fichier)) as { chemin: string; url: string };
 }

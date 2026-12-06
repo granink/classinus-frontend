@@ -33,9 +33,12 @@ export const clesRequetes = {
   memoire: ["memoire-eleve"] as const,
   // Un fichier de la mémoire avec ses lignes (29/11/2026), sous la même racine que la liste.
   memoireFichier: (id: string) => ["memoire-eleve", "fichier", id] as const,
-  // Produits publiés par le compte (28/11/2026) : rangés par compte, le cache ne se vide pas à la déconnexion.
+  // Produits publiés par le compte : une liste de cache par utilisateur.
   mesProduits: (userId: string) => ["produits", "mes-produits", userId] as const,
   adminSignalements: ["admin-signalements"] as const,
+  // Écriture du blog par l'administrateur (03/12/2026) : la liste, et un article avec son texte complet.
+  adminBlog: ["admin-blog"] as const,
+  adminBlogArticle: (id: string) => ["admin-blog", "article", id] as const,
   auditCorrections: ["audit-corrections"] as const,
   auditComplet: (codeId: string) => ["audit-complet", codeId] as const,
 };

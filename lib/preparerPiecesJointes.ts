@@ -21,6 +21,33 @@ export function typeDeFichier(f: File): TypeFichierJoint {
     : "document";
 }
 
+// Un document n'est envoyé qu'une fois : l'aperçu ouvert depuis la barre de saisie et
+// l'envoi du message partagent le même envoi. Un échec est oublié pour pouvoir réessayer.
+const envoisDocuments = new WeakMap<File, ReturnType<typeof uploaderFichierChat>>();
+
+export function envoyerDocumentUneFois(fichier: File): ReturnType<typeof uploaderFichierChat> {
+  let envoi = envoisDocuments.get(fichier);
+  if (!envoi) {
+    envoi = uploaderFichierChat(fichier);
+    envoisDocuments.set(fichier, envoi);
+    envoi.catch(() => envoisDocuments.delete(fichier));
+  }
+  return envoi;
+}
+
+// Retrouve le fichier derrière une adresse "blob:" ouverte dans le lecteur.
+const fichiersLocaux = new Map<string, File>();
+
+export function adresseLocaleDe(fichier: File): string {
+  const adresse = URL.createObjectURL(fichier);
+  fichiersLocaux.set(adresse, fichier);
+  return adresse;
+}
+
+export function fichierLocal(adresse: string): File | undefined {
+  return fichiersLocaux.get(adresse);
+}
+
 export type ResultatFichierJoint = { texteBloc: string; imageUrl?: string };
 
 export function traiterFichiersJoints(fichiers: File[]): Promise<PromiseSettledResult<ResultatFichierJoint>[]> {
@@ -63,7 +90,7 @@ export function traiterFichiersJoints(fichiers: File[]): Promise<PromiseSettledR
       // (BulleMessage.tsx, extraireUneBloc), et le texte « Contenu non lu » est ce que
       // le serveur reconnaît pour brancher l'outil (core/lecture_document_conversation.py).
       try {
-        const { url, resume, url_apercu: urlApercu } = await uploaderFichierChat(fichier);
+        const { url, resume, url_apercu: urlApercu } = await envoyerDocumentUneFois(fichier);
         // Aperçu PDF (25/07) : lien séparé, volontairement en .pdf, FichierChip.tsx affiche
         // automatiquement le visualiseur PDF intégré pour ce lien.
         const lienApercu = urlApercu ? `\n[Aperçu visuel du fichier (PDF) : ${urlApercu}]` : "";

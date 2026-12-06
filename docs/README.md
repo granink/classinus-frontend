@@ -20,13 +20,24 @@ Central entry point for all Classinus frontend documentation. English is the def
 - [Sidebar: history in the sidebar, chat pushed to the right](./BARRE_LATERALE_HISTORIQUE.md)
 - [Reader beside the chat](./LECTEUR_LATERAL.md)
 - [Attached zip archive](./ZIP_JOINT.md)
+- [Chat docked on the right of the pages](./CHAT_LATERAL.md)
+- [Sign up and sign in as pages, not a panel](./CONNEXION_EN_PAGE.md)
+- [Reserved top line of the full screen chat](./LIGNE_CHAT_PLEIN_ECRAN.md)
+- [Public blog (classinus.com/blog)](./BLOG.md)
+- [Voice dictation in the input bar](./DICTEE_VOCALE.md)
+- [Rich displays in the chat: weather, recipe, itinerary, products, steps](./AFFICHAGES_RICHES.md)
+
+## Workstreams
+
+- [Hidden sections, Community and Perso](./chantiers/sections-communaute-perso/README.md)
+- [Public products](./chantiers/produits-publics/README.md)
 - [Tool permissions screen](./PERMISSIONS_OUTILS.md)
 
 ## Project history and specifications
 
 - [Branch consolidation, 31 October 2026](./project-history/BRANCHES-CONSOLIDATION-2026-10-31.md)
 - [Higgsfield catalogue status](./status/HIGGSFIELD_TODO.md)
-- [Public products (list, product page, My products)](./chantiers/produits-publics/README.md)
+- [Referral and free image credits, step 5](./chantiers/parrainage-credits-images.md)
 - [Public skills (catalogue and My skills)](./chantiers/skills-publics/README.md)
 - [Programme feature deactivation](./archive/PROGRAMME_DESACTIVE.md)
 - [PC live-channel project plan](./specs/plan-canal-en-direct-pc.md)

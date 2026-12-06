@@ -14,6 +14,7 @@ import {
   Bot,
 } from "lucide-react";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
+import { MASQUAGE } from "@/lib/sectionsMasquees";
 
 // Catalogue "Ce qui différencie Classinus" (14/08, demande Bourama : "un
 // catalogue qui explique les choses différentes des autres IA quand on
@@ -57,12 +58,17 @@ const FONCTIONNALITES: Fonctionnalite[] = [
     description:
       "Classinus peut naviguer dans l'appli comme toi, ajouter des documents dans ta bibliothèque, et mettre à jour sa mémoire de toi sans que tu aies à tout faire à la main.",
   },
-  {
-    Icone: Share2,
-    titre: "Partage en un code",
-    description:
-      "Partage ta bibliothèque ou tes skills via un simple code ; tout se propage automatiquement chez celui qui le reçoit.",
-  },
+  // 28/11/2026 : codes masqués (voir lib/sectionsMasquees.ts).
+  ...(MASQUAGE.codes
+    ? []
+    : [
+        {
+          Icone: Share2,
+          titre: "Partage en un code",
+          description:
+            "Partage ta bibliothèque ou tes skills via un simple code ; tout se propage automatiquement chez celui qui le reçoit.",
+        },
+      ]),
   {
     Icone: Plug,
     titre: "Connectable à Claude",
@@ -86,7 +92,7 @@ const SORTIES = [
   "Images et voix de synthèse",
   "Modèles 3D et vidéos",
   "Documents à signer électroniquement",
-  "Rappels programmés",
+  ...(MASQUAGE.rappels ? [] : ["Rappels programmés"]),
 ];
 
 export function CatalogueClovis({ onFerme }: { onFerme: () => void }) {

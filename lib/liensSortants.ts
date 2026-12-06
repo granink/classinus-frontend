@@ -57,6 +57,20 @@ export function estLienTelechargement(href: string, aAttributDownload = false): 
   return !!url && extensionDeUrl(url) !== null;
 }
 
+// 04/12/2026, demande de Bourama : sur téléphone, une source web (puce de source, citation) s'ouvrait dans le volet
+// du lecteur. Une page de site n'est pas un fichier : elle va dans la fenêtre d'aperçu des sites, comme tout lien
+// cliqué. Est une page web : une adresse http(s) d'une autre origine, sans type de fichier connu (les fichiers de
+// bibliothèque portent toujours leur type MIME), sans repère de page ou de minute, et sans extension de fichier.
+export function estPageWeb(demande: {
+  url: string;
+  typeMime?: string | null;
+  positionType?: string | null;
+  extension?: string | null;
+}): boolean {
+  if (demande.typeMime || demande.positionType || demande.extension) return false;
+  return estLienExterne(demande.url) && !estLienTelechargement(demande.url);
+}
+
 function nomDepuisUrl(href: string): string {
   const url = resoudreUrl(href);
   const dernier = url?.pathname.split("/").filter(Boolean).pop();
@@ -86,6 +100,7 @@ export function traiterLienSortant(
     typeMime: null,
     titreDuModele: options.titreDuModele,
     descriptionLien: options.descriptionLien,
+    horsLecteur: true,
   });
 }
 

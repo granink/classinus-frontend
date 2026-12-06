@@ -1,30 +1,58 @@
-import { Briefcase, Hourglass, Library, Rocket, Wand2, type LucideIcon } from "lucide-react";
+import { Briefcase, Code, Hourglass, Users, UserRound, type LucideIcon } from "lucide-react";
 import { IconeHiggsfield } from "@/components/icons/IconeHiggsfield";
 import { ROUTES_BUREAU } from "./routesBureau";
-import { ROUTES_BIBLIOTHEQUE } from "./routesBibliotheque";
+import { ROUTES_COMMUNAUTE } from "./routesCommunaute";
 import { ROUTES_CONCENTRATION } from "./routesConcentration";
 import { ROUTES_PERSONNALISER } from "./routesPersonnaliser";
 import { SECTIONS_BUREAU, sectionsBureauVisibles } from "./sectionsBureau";
-import { SECTIONS_BIBLIOTHEQUE } from "./sectionsBibliotheque";
+import { SECTIONS_COMMUNAUTE } from "./sectionsCommunaute";
 import { SECTIONS_CONCENTRATION } from "./sectionsConcentration";
 import { SECTIONS_PERSONNALISER } from "./sectionsPersonnaliser";
 import { SECTIONS_HIGGSFIELD } from "./sectionsHiggsfield";
 import { ROUTES_HIGGSFIELD } from "./routesHiggsfield";
-import { ROUTES_PRODUITS } from "./routesProduits";
-import { SECTIONS_PRODUITS } from "./sectionsProduits";
+import { MASQUAGE, masquageEffectif, type NomSection } from "./sectionsMasquees";
 import type { SectionDeGroupe } from "./groupeSections";
+import { correspondARoute } from "./routesApp";
 
-// Les quatre sections du rail qui ont des sous-sections (Bureau,
-// Bibliothèque, Concentration, Personnaliser Classinus). Une seule
-// définition, lue par le rail, par ses menus au survol et par les fenêtres
-// flottantes du chat : les sous-sections viennent des mêmes listes que les
-// vraies pages (lib/sections*.tsx), jamais d'une copie.
+// Les entrées du menu principal (Éditeur, Communauté, Higgsfield, Perso). Une
+// seule définition, lue par le rail, par ses menus au survol, par le tiroir du
+// chat, par la barre du bas et par les fenêtres flottantes : les sous-sections
+// viennent des mêmes listes que les vraies pages (lib/sections*.tsx), jamais
+// d'une copie. Bureau et Concentration restent décrits ici mais ne sont montrés
+// que si leur masquage est levé (lib/sectionsMasquees.ts).
 export type GroupeRail = {
-  id: "bureau" | "bibliotheque" | "controle-session" | "personnaliser" | "higgsfield" | "produits";
+  id: "editeur" | "communaute" | "bureau" | "controle-session" | "personnaliser" | "higgsfield";
   href: string;
   label: string;
   Icone: LucideIcon;
   sections: SectionDeGroupe[];
+  // Adresses qui allument l'entrée dans la barre du bas, en plus de `href` et de
+  // ses sous-sections (pages filles comprises).
+  adressesRattachees?: readonly string[];
+};
+
+// 28/11/2026, demande de Bourama : l'éditeur de code est seul, un clic l'ouvre.
+export const SECTION_EDITEUR: SectionDeGroupe = {
+  href: ROUTES_BUREAU.editeur,
+  label: "Éditeur",
+  description: "Écris et lance du code, avec tes fichiers sous la main",
+  Icone: Code,
+};
+
+export const GROUPE_EDITEUR: GroupeRail = {
+  id: "editeur",
+  href: SECTION_EDITEUR.href,
+  label: SECTION_EDITEUR.label,
+  Icone: SECTION_EDITEUR.Icone,
+  sections: [],
+};
+
+export const GROUPE_COMMUNAUTE: GroupeRail = {
+  id: "communaute",
+  href: ROUTES_COMMUNAUTE.accueil,
+  label: "Communauté",
+  Icone: Users,
+  sections: SECTIONS_COMMUNAUTE,
 };
 
 export const GROUPE_BUREAU: GroupeRail = {
@@ -32,15 +60,7 @@ export const GROUPE_BUREAU: GroupeRail = {
   href: ROUTES_BUREAU.accueil,
   label: "Bureau",
   Icone: Briefcase,
-  sections: SECTIONS_BUREAU,
-};
-
-export const GROUPE_BIBLIOTHEQUE: GroupeRail = {
-  id: "bibliotheque",
-  href: ROUTES_BIBLIOTHEQUE.accueil,
-  label: "Bibliothèque",
-  Icone: Library,
-  sections: SECTIONS_BIBLIOTHEQUE,
+  sections: SECTIONS_BUREAU.filter((s) => s.href !== ROUTES_BUREAU.editeur),
 };
 
 export const GROUPE_CONCENTRATION: GroupeRail = {
@@ -59,34 +79,53 @@ export const GROUPE_HIGGSFIELD: GroupeRail = {
   sections: SECTIONS_HIGGSFIELD,
 };
 
-// 28/11/2026, demande de Bourama : section Produits (sites, applis et plateformes publiés par les comptes).
-export const GROUPE_PRODUITS: GroupeRail = {
-  id: "produits",
-  href: ROUTES_PRODUITS.accueil,
-  label: "Produits",
-  Icone: Rocket,
-  sections: SECTIONS_PRODUITS,
-};
-
 export const GROUPE_PERSONNALISER: GroupeRail = {
   id: "personnaliser",
   href: ROUTES_PERSONNALISER.accueil,
-  label: "Personnaliser Classinus",
-  Icone: Wand2,
+  label: "Perso",
+  Icone: UserRound,
   sections: SECTIONS_PERSONNALISER,
 };
 
-/** Ordre du rail desktop (hors chat : les quatre dans le rail). */
-export const GROUPES_RAIL: GroupeRail[] = [GROUPE_BUREAU, GROUPE_BIBLIOTHEQUE, GROUPE_PRODUITS, GROUPE_HIGGSFIELD, GROUPE_CONCENTRATION, GROUPE_PERSONNALISER];
+/** Entrées du menu principal, dans l'ordre : rail, tiroir du chat et barre du bas. */
+function construireGroupesRail(masquage: Readonly<Record<NomSection, boolean>>): GroupeRail[] {
+  return [
+    GROUPE_EDITEUR,
+    GROUPE_COMMUNAUTE,
+    GROUPE_HIGGSFIELD,
+    ...(masquage.bureau ? [] : [GROUPE_BUREAU]),
+    ...(masquage.concentration ? [] : [GROUPE_CONCENTRATION]),
+    GROUPE_PERSONNALISER,
+  ];
+}
+
+export const GROUPES_RAIL: GroupeRail[] = construireGroupesRail(MASQUAGE);
+const GROUPES_RAIL_MODE_PEDAGOGIQUE: GroupeRail[] = construireGroupesRail(masquageEffectif(true));
+
+/**
+ * Le menu principal de la personne connectée : le bureau y revient quand elle a activé son Mode pédagogique
+ * (02/12/2026). GROUPES_RAIL reste le menu général, pour ce qui n'a personne derrière (pages publiques).
+ */
+export function groupesRailPour(modePedagogiqueActif: boolean): GroupeRail[] {
+  return modePedagogiqueActif ? GROUPES_RAIL_MODE_PEDAGOGIQUE : GROUPES_RAIL;
+}
 
 /** Les sections à montrer dans le menu d'un groupe, selon le statut prof. */
 export function sectionsVisiblesDuGroupe(groupe: GroupeRail, estProfesseur: boolean | null): SectionDeGroupe[] {
-  return groupe.id === "bureau" ? sectionsBureauVisibles(estProfesseur) : groupe.sections;
+  if (groupe.id !== "bureau") return groupe.sections;
+  return sectionsBureauVisibles(estProfesseur).filter((s) => s.href !== ROUTES_BUREAU.editeur);
+}
+
+/** Vrai quand la page affichée appartient à cette entrée du menu. */
+export function groupeContient(groupe: GroupeRail, pathname: string): boolean {
+  const adresses = [groupe.href, ...groupe.sections.filter((s) => !s.bientot).map((s) => s.href), ...(groupe.adressesRattachees ?? [])];
+  return adresses.some((adresse) => correspondARoute(pathname, adresse));
 }
 
 /** Retrouve une sous-section (libellé, icône) à partir de son adresse. */
 export function trouverSection(href: string): (SectionDeGroupe & { groupe: GroupeRail }) | undefined {
-  for (const groupe of GROUPES_RAIL) {
+  if (href === SECTION_EDITEUR.href) return { ...SECTION_EDITEUR, groupe: GROUPE_EDITEUR };
+  for (const groupe of [...GROUPES_RAIL, GROUPE_BUREAU, GROUPE_CONCENTRATION]) {
     const section = groupe.sections.find((s) => s.href === href);
     if (section) return { ...section, groupe };
   }

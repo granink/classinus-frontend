@@ -1,0 +1,51 @@
+# Rich displays in the chat: weather, recipe, itinerary, products, steps
+
+[English version] · [Français](AFFICHAGES_RICHES.fr.md)
+
+Added on 4 December 2026 at Bourama's request ("Classinus must be able to display everything"). The chat already knew how to show diagrams, charts, maps, quizzes, study sheets and widgets. Five more displays now exist, each one a code block of the message that contains JSON.
+
+| Block | What it shows | Component |
+| --- | --- | --- |
+| `meteo` | Weather of a place: current conditions and a forecast tile per day | `components/chat/affichages/CarteMeteo.tsx` |
+| `recette` | Recipe with a servings control that recalculates the quantities | `CarteRecette.tsx` |
+| `itineraire` | Day by day program, one tab per day when there are several | `CarteItineraire.tsx` |
+| `produits` | 2 to 4 products side by side with aligned attribute rows | `CarteProduits.tsx` |
+| `etapes` | Numbered step by step guide | `CarteEtapes.tsx` |
+
+## How it is wired
+
+- `lib/affichagesRiches.ts` holds everything that is not drawing: the careful reading of the JSON (`analyserMeteo`, `analyserRecette`, `analyserItineraire`, `analyserProduits`, `analyserEtapes`), the weather icon choice, the recipe quantity maths and the interface texts in French and English (`TEXTES_AFFICHAGES`). It has no React code, so it is tested without a browser.
+- `components/chat/affichages/AffichageRiche.tsx` is the shared base: it reads the JSON only after 500 ms without change (so a JSON still arriving by streaming is not mistaken for a broken one), keeps what was read in memory (a card that is remounted reappears at once), shows a shimmer while loading, shows a clear French or English message when the JSON is invalid (never raw JSON), and offers "Download as image".
+- `components/chat/affichages/rendreAffichageRiche.tsx` is the single entry point that maps a block name to its card. It is called by both places that turn a code block into a rich element: `composantsMarkdownRiches.tsx` (chat answers) and `RenduMarkdownAutonome.tsx` (live channel bubble). To add a sixth display, add it there and it appears everywhere.
+- The error messages are `AFFICHAGE_METEO_INVALIDE`, `AFFICHAGE_RECETTE_INVALIDE`, `AFFICHAGE_ITINERAIRE_INVALIDE`, `AFFICHAGE_PRODUITS_INVALIDE` and `AFFICHAGE_ETAPES_INVALIDE` in `lib/erreurs.ts`, in French and English.
+
+## What the model must write
+
+The model learns the formats from `INSTRUCTIONS_FORMATS_AFFICHAGE` in the backend (`core/profils_agents.py`, section `formats_enrichis`). The field names there and in `lib/affichagesRiches.ts` must stay identical; the backend test `test_affichages_riches_prompt.py` checks the names. The Thonny client never receives these blocks because it cannot display them.
+
+- `meteo`: `{ "lieu", "unite"?, "actuel"?: { "temperature", "condition"?, "ressenti"?, "humidite"?, "vent"? }, "jours"?: [{ "jour", "min"?, "max"?, "condition"?, "pluie"? }] }`. The place is required, plus the current weather or at least one day. The icon comes from the words of `condition` (French or English) or from an optional `icone`.
+- `recette`: `{ "titre", "description"?, "portions"?, "duree"?: { "preparation"?, "cuisson"?, "repos"?, "total"? }, "ingredients": [{ "nom", "quantite"?, "unite"? }], "etapes": [...], "notes"? }`. A quantity written as a number is rescaled; a quantity written in words ("a pinch") never changes. Servings are limited to 1 to 99.
+- `itineraire`: `{ "titre"?, "jours": [{ "libelle"?, "etapes": [{ "nom", "heure"?, "description"?, "lien"? }] }] }`.
+- `produits`: `{ "titre"?, "produits": [{ "nom", "prix"?, "lien"?, "resume"?, "recommande"?, "attributs"?: [{ "label", "valeur" }], "avantages"?, "inconvenients"? }] }`. At least two products are needed; more than four are cut. The rows are the union of the labels, aligned by product; a yes or no value shows a tick or a cross.
+- `etapes`: `{ "titre"?, "etapes": [{ "titre", "description"? }] }` (a step can also be a plain string).
+
+## Follow-up questions (`suivi`)
+
+Added on 2026-12-05. Under the latest answer of a finished turn, Classinus can show 2 to 4 follow-up questions, one per line with an arrow, with no card or frame. The model writes them itself as a last ```` ```suivi ```` block of its answer, in the same stream (no second model call, so nothing waits): `{ "questions": ["...", "..."] }`.
+
+- The block is never shown in the text. `components/chat/BulleMessage.tsx` reads it with `lib/suggestionsSuivi.ts` and draws `components/chat/SuggestionsSuivi.tsx` under the answer, only when `ChatIA.tsx` says it is the last answer, the turn is finished, and there is no error or tool confirmation. An unfinished or broken block shows nothing, never raw JSON.
+- A click puts the question in the input box (`BarreDeSaisie.tsx`, prop `texteAInserer`), replaces what was there, puts the cursor at the end and focuses the field. Nothing is sent.
+- Sending any message makes the answer no longer the last one, so the list disappears.
+- Copying and reading aloud an answer leave the block out. The live channel bubble never shows it.
+- Questions are cut to 160 characters, duplicates are dropped, and at most 4 are kept.
+
+## Safety and limits
+
+The content comes from a language model, so it is never trusted. Texts are cut to a sensible length, lists are capped, and links keep only `http` and `https` (a `javascript:` or `data:` link is dropped). Nothing is injected as HTML and no storage is used. The cards use only the theme colors and have no horizontal scroll, on phone and desktop.
+
+## Tests
+
+- `npm run test:affichages-riches`: reading and limits of each format, weather icons, recipe maths, link filtering, French and English texts with the same keys, and the wiring of the two dispatchers.
+- `node tests/verifier-gestion-erreurs.mjs`: the five error messages exist in both languages.
+- `node tests/verifier-i18n.mjs`: the English version of the FAQ entry about these cards.
+- `npm run test:suggestions-suivi`: reading of the `suivi` block, limits, removal from copied text, and the wiring.

@@ -39,7 +39,8 @@ import { BoutonCopierLien } from "./BoutonCopierLien";
 // réseau, timeout...), on retombe sur un lien texte classique -- jamais de
 // carte vide ou cassée. Pendant le chargement, un squelette discret plutôt
 // qu'un vide brutal (cohérent avec la demande de fluidité de Bourama).
-function estPlateformeVideo(href: string): boolean {
+// Plateformes vidéo reconnues en plus de YouTube : leurs liens ont une carte avec vignette, et se rangent dans la rangée média.
+export function estPlateformeVideo(href: string): boolean {
   try {
     const hote = new URL(href).hostname.replace(/^www\./, "");
     return ["vimeo.com", "dailymotion.com", "dai.ly", "tiktok.com", "facebook.com", "fb.watch", "twitch.tv", "instagram.com", "streamable.com", "rumble.com"]

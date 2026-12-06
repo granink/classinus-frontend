@@ -50,8 +50,11 @@ try {
 
   attendu('https://classinus.com/', '/');
   attendu('https://classinus.com', '/');
+  attendu('https://classinus.com/communaute/bibliotheque?fichier=abc', '/communaute/bibliotheque?fichier=abc');
+  // Ancienne adresse : reçue telle quelle, c'est le garde de renvois (lib/sectionsMasquees.ts) qui la redirige.
   attendu('https://classinus.com/bibliotheque/publique?fichier=abc', '/bibliotheque/publique?fichier=abc');
-  attendu('https://CLASSINUS.com/memoire', '/memoire');
+  attendu('https://CLASSINUS.com/perso/memoire', '/perso/memoire');
+  attendu('https://classinus.com/editeur', '/editeur');
   attendu(
     'https://classinus.com/reinitialiser-mot-de-passe#access_token=a&refresh_token=b&type=recovery',
     '/reinitialiser-mot-de-passe',
@@ -62,16 +65,17 @@ try {
     '/reinitialiser-mot-de-passe',
     '#error=access_denied&error_code=otp_expired'
   );
-  attendu('classinus://app/skills-publics?skill=x', '/skills-publics?skill=x');
+  attendu('classinus://app/communaute/skills?skill=x', '/communaute/skills?skill=x');
   attendu('classinus://app', '/');
   attendu('classinus://app/', '/');
   // Les ".." sont résolus par l'analyse d'adresse : le résultat reste un chemin interne.
   attendu('classinus://app/../x', '/x');
 
   // Anciennes adresses de partage, traduites comme le fait le site.
-  attendu('https://classinus.com/bibliotheque/123', '/bibliotheque/publique?fichier=123');
-  attendu('https://classinus.com/dossiers/9', '/bibliotheque/publique?dossier=9');
-  attendu('https://classinus.com/skills/s1', '/skills-publics?skill=s1');
+  attendu('https://classinus.com/bibliotheque/123', '/communaute/bibliotheque?fichier=123');
+  attendu('https://classinus.com/dossiers/9', '/communaute/bibliotheque?dossier=9');
+  attendu('https://classinus.com/skills/s1', '/communaute/skills?skill=s1');
+  attendu('https://classinus.com/perso/bibliotheque', '/perso/bibliotheque');
   attendu('https://classinus.com/bibliotheque/perso', '/bibliotheque/perso');
 
   // Pas pour nous.
@@ -94,7 +98,7 @@ try {
   refuse('https://classinus.com/oauth/consent?authorization_id=1');
 
   // Aller-retour : le lien fabriqué pour le PC est relu à l'identique.
-  const suite = '/bibliotheque/publique?fichier=abc%20def&dossier=2';
+  const suite = '/communaute/bibliotheque?fichier=abc%20def&dossier=2';
   assert.deepEqual(lireLienEntrant(adresseOuvertureAppliPc(suite)), { chemin: suite, hash: '' });
 
   // Sans NEXT_PUBLIC_APP_URL, aucun lien https n'est accepté (rien de deviné).
@@ -132,7 +136,12 @@ try {
     return trouvees;
   }
   const routes = await routesPremierNiveau(join(racine, 'app'));
-  const attenduManifeste = [...routes].filter((r) => !PREFIXES_NON_OUVERTS_DANS_APPLI.includes(r)).sort();
+  // Anciennes pages de premier niveau, supprimées de app/ mais gardées dans le manifeste : des liens déjà
+  // partagés (https://classinus.com/skills-publics?skill=...) doivent encore ouvrir l'appli, qui les renvoie.
+  const ANCIENNES_ADRESSES_GARDEES = ['/skills-publics'];
+  const attenduManifeste = [...new Set([...routes, ...ANCIENNES_ADRESSES_GARDEES])]
+    .filter((r) => !PREFIXES_NON_OUVERTS_DANS_APPLI.includes(r))
+    .sort();
   assert.deepEqual(
     prefixesManifeste,
     attenduManifeste,

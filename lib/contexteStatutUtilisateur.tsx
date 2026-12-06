@@ -23,6 +23,7 @@
 import { createContext, useCallback, useEffect, useState } from "react";
 import { obtenirMonStatut, enregistrerMonProfil } from "@/lib/api";
 import { hydraterModelePrefere } from "@/lib/modeleActif";
+import { hydraterModeReponse, hydraterModeReponseLocal } from "@/lib/modeReponse";
 import { aChoisiLocale, definirLocale, obtenirLocale, type Locale } from "@/lib/i18n/locale";
 
 export type ValeurStatutUtilisateur = {
@@ -48,6 +49,11 @@ export type ValeurStatutUtilisateur = {
   // Paramètres (plus de pastille FR/EN flottante) et sur le compte.
   /** Change la langue tout de suite sur l'appareil, puis l'enregistre sur le compte (et aligne la langue des erreurs). */
   definirLangueInterface: (valeur: Locale) => Promise<void>;
+  // 02/12/2026, demande Bourama : réglage personnel « Mode pédagogique ». true = le bureau et les codes,
+  // masqués par défaut (lib/sectionsMasquees.ts), reviennent pour cette personne seulement.
+  modePedagogiqueActif: boolean;
+  /** Enregistre le réglage (optimiste, revient en arrière si l'écriture échoue). */
+  definirModePedagogiqueActif: (valeur: boolean) => Promise<void>;
 };
 
 /** Langue des erreurs d'exécution alignée sur la langue de l'interface. */
@@ -63,6 +69,8 @@ export const ContexteStatutUtilisateur = createContext<ValeurStatutUtilisateur>(
   definirLangueCibleErreurs: async () => {},
   definirTraductionAutoErreurs: async () => {},
   definirLangueInterface: async () => {},
+  modePedagogiqueActif: false,
+  definirModePedagogiqueActif: async () => {},
 });
 
 export function useFournirStatutUtilisateur(): ValeurStatutUtilisateur {
@@ -71,6 +79,7 @@ export function useFournirStatutUtilisateur(): ValeurStatutUtilisateur {
   const [connecte, setConnecte] = useState(false);
   const [langueCibleErreurs, setLangueCibleErreurs] = useState<string | null>(null);
   const [traductionAutoErreurs, setTraductionAutoErreurs] = useState<boolean | null>(null);
+  const [modePedagogiqueActif, setModePedagogiqueActif] = useState(false);
 
   // Bug corrigé le 26/09/2026 (remonté par Bourama : "j'ai l'impression
   // qu'il demande à chaque fois") : la première version dépendait du
@@ -92,14 +101,20 @@ export function useFournirStatutUtilisateur(): ValeurStatutUtilisateur {
   // compte (voir le catch ci-dessous), pas besoin de le deviner avant.
   useEffect(() => {
     let annule = false;
+    // 05/12/2026 : le mode de réponse gardé sur l'appareil, pour qu'un visiteur sans compte le retrouve
+    // aussi. Le mode du compte, lu juste après, l'emporte quand la personne est connectée.
+    hydraterModeReponseLocal();
     obtenirMonStatut()
       .then((s) => {
         if (annule) return;
         setEstProfesseur(s.est_professeur);
         setLangueCibleErreurs(s.langue_cible_erreurs);
         setTraductionAutoErreurs(s.traduction_auto_erreurs);
+        setModePedagogiqueActif(Boolean(s.mode_pedagogique_actif));
         // 15/10/2026 : le dernier modèle choisi, retrouvé sur n'importe quel appareil.
         hydraterModelePrefere(s.modele_prefere);
+        // 05/12/2026 : le dernier mode de réponse choisi (Concis, Neutre, Détaillé), retrouvé sur n'importe quel appareil.
+        hydraterModeReponse(s.mode_reponse);
         // 22/10/2026 : la langue du compte l'emporte sur celle de l'appareil.
         // Compte sans langue : on n'enregistre que si la personne en avait
         // déjà choisi une sur cet appareil (jamais le simple français par défaut).
@@ -157,6 +172,17 @@ export function useFournirStatutUtilisateur(): ValeurStatutUtilisateur {
     }
   }, [traductionAutoErreurs]);
 
+  const definirModePedagogiqueActif = useCallback(async (valeur: boolean) => {
+    const precedent = modePedagogiqueActif;
+    setModePedagogiqueActif(valeur); // optimiste : le menu change tout de suite
+    try {
+      await enregistrerMonProfil({ mode_pedagogique_actif: valeur });
+    } catch (e) {
+      setModePedagogiqueActif(precedent);
+      throw e;
+    }
+  }, [modePedagogiqueActif]);
+
   const definirLangueInterface = useCallback(async (valeur: Locale) => {
     definirLocale(valeur); // immédiat sur l'appareil, même sans compte
     if (!connecte) return;
@@ -183,5 +209,7 @@ export function useFournirStatutUtilisateur(): ValeurStatutUtilisateur {
     definirLangueCibleErreurs,
     definirTraductionAutoErreurs,
     definirLangueInterface,
+    modePedagogiqueActif,
+    definirModePedagogiqueActif,
   };
 }
