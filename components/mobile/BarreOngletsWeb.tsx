@@ -11,7 +11,7 @@ import { useClavierOuvert } from "@/lib/useClavierOuvert";
 // pour de bon désormais via masquerChromeMobile, voir AppShell.tsx) par
 // une vraie barre d'onglets fixe en bas, pour le SITE/PWA dans le
 // navigateur uniquement (jamais dans l'appli native Capacitor, qui a sa
-// propre barre système, voir components/mobile/BarreOngletsNative.tsx).
+// propre barre système).
 //
 // Rendu en CSS/React pur, jamais visible au-delà du point de rupture md
 // (768px, rail desktop prend le relais) -- voir --dj-barre-onglets-web
@@ -44,7 +44,7 @@ export function BarreOngletsWeb() {
   // qui recouvrait déjà cette barre visuellement -- inutile de la
   // masquer explicitement à l'époque. Depuis l'étape 3, /chat est une
   // vraie page dans le flux normal, donc cette barre restait affichée
-  // par-dessus elle. Alignée ici sur BarreOngletsNative.tsx, qui a déjà
+  // par-dessus elle. Alignée ici sur l'ancienne barre native (supprimée depuis), qui avait déjà
   // ce même masquage sur pathname === "/chat" depuis l'étape 3 -- raté
   // ici à l'époque, corrigé maintenant.
   if (estPageChat(pathname)) return null;

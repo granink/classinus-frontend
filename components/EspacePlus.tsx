@@ -24,7 +24,7 @@ import {
 // 30/08/2026, audit navigation web mobile vs natif, étape 1 : web mobile
 // et natif ont désormais exactement les mêmes 5 onglets directs
 // (Bibliothèque, Concentration, Chat, Bureau, Personnaliser Classinus, voir
-// BarreOngletsNative.tsx et BarreOngletsWeb.tsx), donc Personnaliser
+// BarreOngletsWeb.tsx), donc Personnaliser
 // Classinus n'a plus besoin d'une place à part ici (SECTION_PERSONNALISER
 // supprimée, elle vivait dans ce fichier depuis la tâche du même jour sur
 // le menu hamburger natif). Accueil, qui n'avait de son côté aucun accès
@@ -53,7 +53,7 @@ import {
 //
 // Partie 1 navigation mobile (29-30/08/2026) : Bureau retiré d'ici,
 // devenu un onglet direct des deux barres mobiles (native ET web, voir
-// BarreOngletsNative.tsx/BarreOngletsWeb.tsx).
+// BarreOngletsWeb.tsx).
 //
 // 30/08/2026, audit navigation, étape 1 : Accueil ajouté (n'avait aucun
 // accès côté natif jusqu'ici, signalé par Bourama comme écran orphelin).

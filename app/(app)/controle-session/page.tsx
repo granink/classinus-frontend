@@ -7,8 +7,8 @@ import { SECTIONS_CONCENTRATION } from "@/lib/sectionsConcentration";
 // un écran à deux onglets avec un état en mémoire mais la page d'accueil
 // en liste de Concentration ; ses deux écrans sont de vraies pages filles
 // (voir lib/sectionsConcentration.tsx pour la liste et
-// lib/routesConcentration.ts pour les adresses). Le composant à onglets
-// EspaceConcentration reste utilisé par la fenêtre flottante du chat.
+// lib/routesConcentration.ts pour les adresses). L'ancien composant à onglets
+// EspaceConcentration a été supprimé : plus rien ne l'utilisait.
 export default function PageControleSession() {
   return (
     <SectionPage title="Concentration">

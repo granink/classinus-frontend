@@ -5,8 +5,7 @@
 // devient une liste. Même principe que lib/routesBureau.ts.
 //
 // L'adresse de la section reste /controle-session (elle est déjà celle
-// des barres du bas web et native, voir BarreOngletsWeb.tsx et
-// BarreOngletsNative.tsx), seul le nom affiché est "Concentration".
+// des barre du bas web, voir BarreOngletsWeb.tsx), seul le nom affiché est "Concentration".
 export const ROUTES_CONCENTRATION = {
   accueil: "/controle-session",
   session: "/controle-session/session",

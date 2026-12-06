@@ -34,7 +34,7 @@ Le glissement ne fait rien quand un autre geste est prioritaire : un bloc de cod
 
 ## Où ça se passe
 
-- `components/AppSidebar.tsx` : la boîte `data-rail-lateral` réserve la largeur de la barre. Elle suit l'état ouvert ou fermé de la barre, ce qui pousse le contenu. Le bouton flottant du canal en direct la suit automatiquement (`lib/useDecalageRailLateral.ts`).
+- `components/AppSidebar.tsx` : la boîte `data-rail-lateral` réserve la largeur de la barre. Elle suit l'état ouvert ou fermé de la barre, ce qui pousse le contenu.
 - `components/chat/ListeHistorique.tsx` : la propriété `onOccupe` prévient la barre quand une ligne est en cours de modification ; la propriété `defilementParent` indique que c'est la zone de la barre qui défile, et sert à charger la suite.
 - `components/chat/BulleFil.tsx` : la bulle de survol d'une conversation.
 - `lib/datesHistorique.ts` : les dates des lignes et de la bulle, en français et en anglais.

@@ -267,8 +267,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               // Toujours masqué désormais (avant : uniquement natif) --
               // chantier "web mobile façon appli" (28/08/2026) : le menu
               // hamburger + tiroir mobile est remplacé aussi bien côté web
-              // (BarreOngletsWeb ci-dessus) que côté natif (BarreOngletsNative,
-              // déjà le cas). Ne concerne QUE cette instance-ci d'AppSidebar
+              // (BarreOngletsWeb ci-dessus) que côté natif (la barre d'onglets
+              // native a été supprimée le 13/10/2026, refonte haut et bas). Ne concerne QUE cette instance-ci d'AppSidebar
               // (nav principale) -- celle montée dans ChatSection.tsx pour
               // le chat plein écran (contexteChat) garde son hamburger/tiroir
               // mobile inchangé, jamais touchée par ce chantier.

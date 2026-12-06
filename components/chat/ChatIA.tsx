@@ -2676,7 +2676,7 @@ export function ChatIA({
           Correctif (05/09/2026, Bourama : "l'appli deborde en haut et en
           bas") : l'ajout de --cap-native-navigation-bottom (26/08/2026)
           partait d'une hypothèse fausse -- la barre d'onglets native
-          (BarreOngletsNative.tsx) est en fait masquée dès que le chat
+          (supprimée depuis, le 13/10/2026) était en fait masquée dès que le chat
           passe en plein écran (hidden: etatChat === "plein_ecran"), donc
           rien à réserver pour elle ici, et cette variable y valait de
           toute façon toujours 0px (voir explication complète dans

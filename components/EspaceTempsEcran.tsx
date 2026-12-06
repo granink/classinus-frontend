@@ -46,8 +46,8 @@ function formaterDuree(secondes: number): string {
 // `sansEnTete` (19/09/2026, demande Bourama : Concentration fonctionne
 // comme Personnaliser Clovis) : sur la vraie page
 // /controle-session/temps-ecran, le titre et le bouton "i" sont portés par
-// la page, l'écran ne les répète plus. Absent (fenêtre flottante du chat,
-// via EspaceConcentration) : affichage inchangé.
+// la page, l'écran ne les répète plus. Absent : l'écran
+// affiche son propre titre.
 export function EspaceTempsEcran({ sansEnTete = false }: { sansEnTete?: boolean } = {}) {
   const { natif, plugin } = usePluginNatif<PluginTempsEcran>("TempsEcran");
 

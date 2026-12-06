@@ -22,7 +22,7 @@
 //
 // Revision (17/09/2026, voir plan-scan-generique-agent-applicatif.md) :
 // l'ancien systeme de declaration manuelle (chantiers A/D d'origine,
-// lib/actionsApplicatives.ts + lib/useDeclarerAction.ts) est remplace
+// fichiers supprimes depuis) est remplace
 // par un scan generique et automatique du DOM
 // (lib/scanElementsInteractifs.ts) -- plus aucune description ecrite a
 // la main dans un composant. Le declenchement du rescan, auparavant lie
