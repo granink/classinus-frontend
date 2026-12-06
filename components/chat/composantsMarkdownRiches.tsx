@@ -47,7 +47,7 @@ import { FichierChip, extensionFichier } from "./FichierChip";
 import { FichierCode, estFichierCodeAffichable } from "./FichierCode";
 import { LecteurMedia, typeMedia } from "./LecteurMedia";
 import { NoteTexteChip, estNoteTexteBibliotheque } from "./NoteTexteChip";
-import { LinkPreview, idYoutube } from "./LinkPreview";
+import { LinkPreview, idYoutube, estPlateformeVideo } from "./LinkPreview";
 import { LienSitePublie } from "./LienSitePublie";
 import { idPartageDepuisLien } from "@/lib/partagesVisuels";
 import { rendreAffichageRiche } from "./affichages/rendreAffichageRiche";
@@ -271,16 +271,7 @@ function estMediaPlace(enfant: ReactNode): boolean {
   if (!isValidElement(enfant)) return false;
   const props = enfant.props as { href?: string; src?: unknown };
   if (enfant.type === ImgMarkdown) return typeof props.src === "string";
-  if (enfant.type === LienMarkdown && typeof props.href === "string") {
-    if (idYoutube(props.href)) return true;
-    try {
-      const hote = new URL(props.href).hostname.replace(/^www\\./, "");
-      return ["vimeo.com", "dailymotion.com", "dai.ly", "tiktok.com", "facebook.com", "fb.watch", "twitch.tv", "instagram.com", "streamable.com", "rumble.com"]
-        .some((domaine) => hote === domaine || hote.endsWith("." + domaine));
-    } catch {
-      return false;
-    }
-  }
+  if (enfant.type === LienMarkdown && typeof props.href === "string") return idYoutube(props.href) !== null || estPlateformeVideo(props.href);
   return false;
 }
 
