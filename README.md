@@ -53,7 +53,7 @@ The APK app is no longer offered. On Android and iPhone, Classinus is installed 
 
 ## Maame (separate app)
 
-Maame, the installable app made from the Bambara page (`maame.classinus.com`), has had its own repository since 06/12/2026: `petitboura/maame-frontend`. Nothing of it remains in this repository: the Classinus Bambara page (`app/bambara/`) stays here, with no per-address rewrite and no Maame manifest or logo.
+Maame, the installable app made from the Bambara page (`maame.classinus.com`), lives in its own repository, `maame-frontend`. This repository no longer contains the page: all of Maame's frontend is there, and Classinus only provides the backend it calls (`classinus-backend`).
 
 ## Useful commands
 

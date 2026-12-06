@@ -4,7 +4,7 @@
 // personne dit devient un message audio qu'elle peut réécouter, et la voix de Classinus aussi. Ce fichier
 // fabrique ces messages : un fichier son simple (WAV, lu partout), sa durée exacte et les hauteurs des
 // barres dessinées dans la bulle. Depuis le 22/11/2026 (demande de Bourama), le serveur garde toutes ces voix :
-// elles se réécoutent en rouvrant la conversation depuis l'historique (lib/bambaraEspace.ts).
+// elles se réécoutent en rouvrant la conversation depuis l'historique (page de Maame, dépôt maame-frontend).
 
 export type MessageAudioBambara = {
   blob: Blob;

@@ -53,7 +53,7 @@ L'appli APK n'est plus proposée. Sur Android et iPhone, Classinus s'installe de
 
 ## Maame (appli à part)
 
-Maame, l'appli installable faite de la page bambara (`maame.classinus.com`), a son propre dépôt depuis le 06/12/2026 : `petitboura/maame-frontend`. Ce dépôt n'en contient plus rien : la page bambara de Classinus (`app/bambara/`) reste ici, sans réécriture par adresse, sans manifeste ni logo de Maame.
+Maame, l'appli installable faite de la page bambara (`maame.classinus.com`), vit dans son propre dépôt, `maame-frontend`. Ce dépôt ne contient plus la page : tout le frontend de Maame est là-bas, et Classinus ne fournit que le backend qu'elle appelle (`classinus-backend`).
 
 ## Commandes utiles
 

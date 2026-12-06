@@ -59,7 +59,6 @@
                 <data android:pathPrefix="/admin" />
                 <data android:pathPrefix="/applications-connectees" />
                 <data android:pathPrefix="/bibliotheque" />
-                <data android:pathPrefix="/bambara" />
                 <data android:pathPrefix="/bureau" />
                 <data android:pathPrefix="/cgu" />
                 <data android:pathPrefix="/comportements" />
