@@ -16,6 +16,7 @@ import type { SourcesBulle } from "./SourcesBulle";
 import { LigneReflexion } from "./LigneReflexion";
 import { RoueOutils, type ElementRoue } from "./RoueOutils";
 import { TexteFondu } from "./TexteFondu";
+import { CompteurTemps, useChronoSerie } from "./CompteurTemps";
 import { imagesNonPlacees, videosNonPlacees } from "./mediasNonPlaces";
 import { WidgetsMcpUi } from "./WidgetMcpUi";
 import type { RessourceUi } from "@/lib/mcpUi";
@@ -178,6 +179,7 @@ export function OutilResultatBulle({
   enCours,
   groupe = false,
   travailFini = true,
+  dureeEnregistree,
   texteMessage = "",
   reponseTerminee = true,
   sourcesTour,
@@ -222,6 +224,9 @@ export function OutilResultatBulle({
   // confirmation en attente). Le résumé n'apparaît qu'ensuite (26/11/2026, demande Bourama).
   // Un groupe suivi de texte est déjà terminé (voir BulleMessage.tsx, 05/12/2026).
   travailFini?: boolean;
+  // Durée en secondes de cette suite d'outils, enregistrée avec le message (06/12/2026) : affichée
+  // par le compteur quand le fil est rouvert depuis l'historique, où il n'y a rien à compter.
+  dureeEnregistree?: number;
 }) {
   const { outils, verbes, prefixes } = useOutilsRegistre();
   const locale = useLocale();
@@ -289,6 +294,13 @@ export function OutilResultatBulle({
 
   const nbEnCours = rangees.filter((r) => r.donnees.etat !== "resultat").length;
 
+  // Le travail est-il encore en cours ? Un outil tourne, ou la réponse n'est pas finie (l'IA
+  // réfléchit ou écrit entre deux outils) : la roue reste là, et le compteur de temps tourne.
+  const enDirect = nbEnCours > 0 || !travailFini;
+  // Chrono de la suite d'outils (06/12/2026) : appelé avant tout retour anticipé, pour garder le même
+  // ordre de hooks à chaque rendu.
+  const chrono = useChronoSerie(enDirect);
+
   // Ligne groupée (25/11/2026, la roue) : toujours repliée par défaut. Pendant que l'IA travaille,
   // la ligne est une roue qui montre une ligne à la fois ; une fois le travail fini, elle devient
   // le résumé au participe passé (« Lu 2 documents, cherché sur le web »). Seul un clic la déplie (liste complète dans l'ordre).
@@ -354,10 +366,6 @@ export function OutilResultatBulle({
   });
   const phraseResume = resumeOutils(appelsResume, locale);
   if (nacquitGroupeRef.current === null) nacquitGroupeRef.current = estGroupe;
-
-  // Le travail est-il encore en cours ? Un outil tourne, ou la réponse n'est pas finie (l'IA
-  // réfléchit ou écrit entre deux outils) : la roue reste là.
-  const enDirect = nbEnCours > 0 || !travailFini;
 
   // Même icône d'outil dès qu'on la connaît (nomOutil transmis dès
   // l'événement "statut" par ChatIA.tsx). Repli Wrench pour tout outil
@@ -457,6 +465,7 @@ export function OutilResultatBulle({
       enCours: enCoursLigne,
       Icone,
       domaine: ligne.domaines && ligne.domaines.length === 1 ? ligne.domaines[0] : null,
+      ecriture: ligne.membres.some((m) => m.donnees.ecriture),
     };
   });
 
@@ -474,8 +483,14 @@ export function OutilResultatBulle({
     ]),
   ].filter(Boolean);
 
-  // Flèche de dépliage de la ligne groupée : la roue la rend elle-même pour la faire glisser avec le texte.
-  const flecheGroupe = groupeOuvert ? <ChevronDown size={13} className="shrink-0" /> : <ChevronRight size={13} className="shrink-0" />;
+  // Compteur de temps puis flèche de dépliage de la ligne groupée (06/12/2026, demande Bourama) : la
+  // roue les rend elle-même, dans cet ordre, pour faire glisser le texte qui se fond dans le compteur.
+  const flecheGroupe = (
+    <span className="flex shrink-0 items-center gap-1.5">
+      <CompteurTemps chrono={chrono} secondesEnregistrees={dureeEnregistree} />
+      {groupeOuvert ? <ChevronDown size={13} className="shrink-0" /> : <ChevronRight size={13} className="shrink-0" />}
+    </span>
+  );
 
   return (
     <>

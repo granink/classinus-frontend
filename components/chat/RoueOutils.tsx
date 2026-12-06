@@ -6,6 +6,7 @@ import { LogoSite } from "./LogoSite";
 import { couleurMarque } from "@/lib/couleursIcones";
 import { TexteFondu } from "./TexteFondu";
 import { IconeReflexion } from "./IconeReflexion";
+import { IconeCrayon } from "./IconeCrayon";
 
 // La roue des outils (25/11/2026, demande Bourama) : pendant que l'IA travaille, les outils et ses
 // notes tiennent sur UNE seule ligne repliée. Quand une nouvelle ligne arrive, elle monte par le
@@ -58,7 +59,18 @@ export type ElementRoue = {
   Icone?: LucideIcon;
   // Un seul site visé : son logo remplace l'icône de l'outil, comme dans LigneOutil.
   domaine?: string | null;
+  // Le modèle écrit encore la requête de l'outil (06/12/2026, demande Bourama) : le crayon qui écrit
+  // remplace l'icône de l'outil, comme dans la liste dépliée, sans avoir à la déplier.
+  ecriture?: boolean;
 };
+
+// Une couche d'icône par état, superposées dans la même boîte de 16x16 : la couche visible s'affiche,
+// l'autre s'efface en fondu (même principe et même durée que dans LigneOutil, jamais d'échange brut).
+function coucheIcone(visible: boolean): string {
+  return `absolute inset-0 flex items-center justify-center transition-all duration-300 ease-out ${
+    visible ? "scale-100 opacity-100" : "pointer-events-none scale-75 opacity-0"
+  }`;
+}
 
 // La ligne qui s'affiche est dans le flux (elle donne sa largeur à la roue) ; la ligne qui part est
 // posée par-dessus, hors flux, le temps de l'animation.
@@ -80,11 +92,20 @@ function LigneRoue({ element, classe, onFin, partante }: { element: ElementRoue;
           <span className="h-1.5 w-1.5 rounded-full bg-dj-texte-muet" aria-hidden />
         ) : element.genre === "reflexion" ? (
           <IconeReflexion enCours={element.enCours} />
-        ) : element.domaine ? (
-          <LogoSite domaine={element.domaine} size={13} />
-        ) : Icone ? (
-          <Icone size={13} className={couleur ? undefined : "text-dj-texte"} style={couleur ? { color: couleur } : undefined} />
-        ) : null}
+        ) : (
+          <>
+            <span className={coucheIcone(!element.ecriture)} aria-hidden={!!element.ecriture}>
+              {element.domaine ? (
+                <LogoSite domaine={element.domaine} size={13} />
+              ) : Icone ? (
+                <Icone size={13} className={couleur ? undefined : "text-dj-texte"} style={couleur ? { color: couleur } : undefined} />
+              ) : null}
+            </span>
+            <span className={coucheIcone(!!element.ecriture)} aria-hidden={!element.ecriture}>
+              <IconeCrayon />
+            </span>
+          </>
+        )}
       </span>
       <TexteFondu
         texte={element.texte}

@@ -380,13 +380,17 @@ export interface VersionAlternative {
 // la même forme qu'une entrée de outilsResultats, un nouveau segment par
 // appel (jamais fusionné, même nom d'outil répété).
 export type SegmentMessage =
-  | { type: "raisonnement"; texte: string }
+  // `duree` (06/12/2026, demande Bourama) : durée en secondes de la suite d'outils, portée par le
+  // premier segment de chaque suite (mesurée par le serveur, core/duree_series_outils.py), pour que
+  // le compteur de temps survive à la réouverture du fil.
+  | { type: "raisonnement"; texte: string; duree?: number }
   | { type: "texte"; texte: string }
   // Note de l'IA entre deux outils (25/11/2026, demande Bourama) : une ligne à point dans la
   // timeline des outils, jamais un outil. Voir OutilResultatBulle.tsx.
-  | { type: "commentaire"; texte: string }
+  | { type: "commentaire"; texte: string; duree?: number }
   | {
       type: "outil";
+      duree?: number;
       nomOutil: string;
       nomLisible: string;
       resultat: string;
@@ -1459,6 +1463,7 @@ function BulleMessageInterne({
                             // Un groupe suivi de texte est terminé dès que l'IA reprend la parole,
                             // seul le dernier groupe attend la fin de la réponse.
                             travailFini={!travailEnCours || !dernierRun}
+                            dureeEnregistree={segments[debutRun].type === "texte" ? undefined : segments[debutRun].duree}
                             texteMessage={message.content}
                             reponseTerminee={!estEnCoursDeGeneration}
                             sourcesTour={sourcesAplaties}
