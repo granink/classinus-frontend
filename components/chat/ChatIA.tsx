@@ -2124,7 +2124,7 @@ export function ChatIA({
   function continuerApresInterruption() {
     // Le nettoyage de `interrompue` est déjà géré par envoyerMessage
     // lui-même (voir plus haut, même filet que pour repriseDisponible).
-    envoyerMessage("Continue exactement où tu t'es arrêté, sans tout reprendre depuis le début.", "neutre", []);
+    envoyerMessage("Continue exactement où tu t'es arrêté, sans tout reprendre depuis le début.", lireReglagesProchainMessage().longueur, []);
   }
 
   // Canal en direct (02/10/2026, demande Bourama : bouton arrêter) : tant que ce
