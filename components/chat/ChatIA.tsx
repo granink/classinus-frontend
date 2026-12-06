@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { versPayloadContexte, type ElementContexte } from "@/lib/contexteAjoute";
 import Image from "next/image";
 import { createPortal } from "react-dom";
 import { appelerApi, appelerApiStream, lireEtatTourEnCours, signalerPedagogique, suivreTourEnCours } from "@/lib/api";
@@ -1407,7 +1408,10 @@ export function ChatIA({
     // Atelier vidéo contextuel : absent pour les messages classiques.
     contexteVideo?: ContexteVideoMontage,
     // Question déjà envoyée qu'on renvoie : ses pièces jointes repartent avec elle.
-    questionRenvoyee?: MessageAffiche
+    questionRenvoyee?: MessageAffiche,
+    // Éléments ajoutés au message avec le panneau "/" de la barre de saisie (05/12/2026) : skills, fichiers de la
+    // bibliothèque, connecteurs, ressources. Seuls des identifiants partent, le serveur les résout en parallèle.
+    contexteAjoute: readonly ElementContexte[] = []
   ) {
     // Doit être le tout premier test de la fonction : si le parent
     // bloque (limite invité atteinte), on sort avant de toucher à quoi
@@ -1648,6 +1652,7 @@ export function ChatIA({
           // n'est accepté ici : l'API résout la source par identifiant opaque,
           // utilisateur connecté et conversation.
           contexte_video: contexteVideo ?? null,
+          ...(contexteAjoute.length > 0 ? { contexte_ajoute: versPayloadContexte(contexteAjoute) } : {}),
           localisation,
           // Fuseau du navigateur, pas une valeur figée côté code -- voir
           // core/main.py:chat(), paramètre fuseau_horaire.
@@ -2386,6 +2391,7 @@ export function ChatIA({
               modelesDisponibles={modelesDisponibles}
               modeleSelectionne={modeleSelectionne}
               onModeleChange={setModeleSelectionne}
+              modelesBientot={modelesBientot}
               boutonSansEnseignant={boutonSansEnseignant}
               outilsActifsAgent={outilsActifsAgent}
               conversationId={conversationId}
@@ -2703,6 +2709,7 @@ export function ChatIA({
             modelesDisponibles={modelesDisponibles}
             modeleSelectionne={modeleSelectionne}
             onModeleChange={setModeleSelectionne}
+            modelesBientot={modelesBientot}
             boutonSansEnseignant={boutonSansEnseignant}
             outilsActifsAgent={outilsActifsAgent}
             conversationId={conversationId}

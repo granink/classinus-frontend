@@ -38,4 +38,5 @@ Une ligne par chantier, avec le lien vers son sous-dossier.
 - [Page bambara : réponse plus rapide](bambara-vitesse/RESUME.md) : en attente d'une décision de Bourama (fusion avec la lecture par blocs).
 - [Visibilité de Classinus auprès de ChatGPT et des IA : publications](visibilite-ia-publications/RESUME.md) : en cours (le 27/11 publiés : Show HN, X, Facebook, LinkedIn, Indie Hackers, Product Hunt, Hashnode, Dev.to, Threads, Bluesky, Peerlist ; reste e-mail médias, BetaList, DevHunt, annuaires, Telegram et WhatsApp).
 - [Page bambara : images et vidéos façon Google](page-bambara-visuels/RESUME.md) : en cours (effet d'attente, rangées d'images et galerie multi-sources dans staging ; reste à décider du commit « affichage progressif » sur la branche galerie).
+- [Panneaux « / » et « @ » de la barre de saisie](panneaux-contexte-chat/RESUME.md) : en cours (code écrit sur la branche `feat/panneaux-contexte-chat` du frontend et du backend, à fabriquer et à voir à l'écran par Bourama).
 - [Lecteurs en volet à côté du chat](lecteurs-volet-cote-chat/RESUME.md) : fusionné dans `main` et `staging` le 27/11, retours de design appliqués, à revoir à l'écran par Bourama.

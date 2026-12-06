@@ -1,0 +1,99 @@
+// Panneaux "/" et "@" de la barre de saisie (05/12/2026) : état du contexte, détection du déclencheur,
+// filtrage et forme envoyée au serveur. Code pur, sans React ni réseau.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import vm from "node:vm";
+
+const require = createRequire(import.meta.url);
+let ts;
+try {
+  ts = require("typescript");
+} catch {
+  ts = require("/home/claude/.npm-global/lib/node_modules/typescript");
+}
+
+function charger(chemin) {
+  const source = readFileSync(chemin, "utf8");
+  const javascript = ts.transpile(source, { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 });
+  const module = { exports: {} };
+  vm.runInNewContext(javascript, { module, exports: module.exports, require: () => ({}) });
+  return module.exports;
+}
+
+const c = charger("lib/contexteAjoute.ts");
+
+// Détection du déclencheur
+const d1 = c.detecterDeclencheur("/res", 4);
+assert.deepEqual({ ...d1 }, { mode: "slash", requete: "res", debut: 0, fin: 4 });
+assert.deepEqual({ ...c.detecterDeclencheur("Bonjour /", 9) }, { mode: "slash", requete: "", debut: 8, fin: 9 });
+assert.deepEqual({ ...c.detecterDeclencheur("Salut @cl", 9) }, { mode: "arobase", requete: "cl", debut: 6, fin: 9 });
+// Au milieu d'un mot : rien (e-mail, lien, chemin).
+assert.equal(c.detecterDeclencheur("ecris a jean@exemple.com", 24), null);
+assert.equal(c.detecterDeclencheur("https://exemple.com", 19), null);
+assert.equal(c.detecterDeclencheur("/usr/bin", 8), null);
+assert.equal(c.detecterDeclencheur("//", 2), null);
+// Un espace ferme le panneau.
+assert.equal(c.detecterDeclencheur("/skill ", 7), null);
+// Curseur dans le milieu du texte : seul le mot avant le curseur compte.
+assert.deepEqual({ ...c.detecterDeclencheur("/res et la suite", 4) }, { mode: "slash", requete: "res", debut: 0, fin: 4 });
+assert.equal(c.detecterDeclencheur("", 0), null);
+assert.equal(c.detecterDeclencheur("abc", 0), null);
+// Retour à la ligne : le "/" au début d'une nouvelle ligne déclenche.
+assert.deepEqual({ ...c.detecterDeclencheur("ligne\n/x", 8) }, { mode: "slash", requete: "x", debut: 6, fin: 8 });
+
+// Retrait du déclencheur
+assert.deepEqual({ ...c.retirerDeclencheur("/res", { debut: 0, fin: 4 }) }, { texte: "", curseur: 0 });
+assert.deepEqual({ ...c.retirerDeclencheur("Lis /res stp", { debut: 4, fin: 8 }) }, { texte: "Lis stp", curseur: 4 });
+assert.deepEqual({ ...c.retirerDeclencheur("Lis /res", { debut: 4, fin: 8 }) }, { texte: "Lis ", curseur: 4 });
+
+// Filtrage
+const noms = ["Résumé de cours", "Notion", "Cours.pdf", "Mon CRM", "Révision rapide"];
+// Les tableaux viennent du bac à sable vm : on les copie pour comparer par valeur.
+const f = (q) => Array.from(c.filtrerParRequete(noms, q, (x) => x));
+assert.deepEqual(f(""), noms);
+assert.deepEqual(f("res"), ["Résumé de cours"]);
+assert.deepEqual(f("REVI"), ["Révision rapide"]);
+// Début du nom avant début de mot avant simple contenu.
+assert.deepEqual(f("cours"), ["Cours.pdf", "Résumé de cours"]);
+assert.deepEqual(f("rm"), ["Mon CRM"]);
+assert.deepEqual(f("zzz"), []);
+
+// État du brouillon
+let appels = 0;
+const arreter = c.abonnerContexteAjoute(() => appels++);
+const skill = { type: "skill", id: "s1", nom: "Résumé" };
+assert.equal(c.ajouterAuContexte(skill), "ajoute");
+assert.equal(c.ajouterAuContexte({ ...skill }), "deja");
+assert.equal(c.lireContexteAjoute().length, 1);
+assert.equal(appels, 1);
+// Deux ressources de même identifiant mais d'adresse différente restent distinctes.
+assert.equal(c.ajouterAuContexte({ type: "ressource", id: "r", nom: "A", serveurId: "x", uri: "a://1" }), "ajoute");
+assert.equal(c.ajouterAuContexte({ type: "ressource", id: "r", nom: "B", serveurId: "x", uri: "a://2" }), "ajoute");
+const avant = c.lireContexteAjoute();
+c.retirerDuContexte("inexistant");
+assert.equal(c.lireContexteAjoute(), avant, "retirer un absent ne change pas la référence");
+c.retirerDuContexte(c.cleElementContexte(skill));
+assert.equal(c.lireContexteAjoute().length, 2);
+c.viderContexteAjoute();
+assert.equal(c.lireContexteAjoute().length, 0);
+const appelsApresVidage = appels;
+c.viderContexteAjoute();
+assert.equal(appels, appelsApresVidage, "vider une liste vide ne notifie pas");
+// Plafond.
+for (let i = 0; i < c.NOMBRE_MAX_ELEMENTS_CONTEXTE; i++) assert.equal(c.ajouterAuContexte({ type: "skill", id: `k${i}`, nom: `K${i}` }), "ajoute");
+assert.equal(c.ajouterAuContexte({ type: "skill", id: "de-trop", nom: "X" }), "plein");
+c.viderContexteAjoute();
+arreter();
+
+// Forme envoyée au serveur
+const payload = c.versPayloadContexte([
+  { type: "skill", id: "s1", nom: "Résumé" },
+  { type: "ressource", id: "r1", nom: "Schéma", serveurId: "srv", serveurNom: "Mon CRM", uri: "crm://schema" },
+]);
+assert.deepEqual(JSON.parse(JSON.stringify(payload)), [
+  { type: "skill", id: "s1", nom: "Résumé" },
+  { type: "ressource", id: "r1", nom: "Schéma", serveur_id: "srv", serveur_nom: "Mon CRM", uri: "crm://schema" },
+]);
+
+console.log("Contexte ajouté : tous les contrôles passent.");
