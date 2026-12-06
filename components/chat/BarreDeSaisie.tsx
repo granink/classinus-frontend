@@ -1533,7 +1533,8 @@ export function BarreDeSaisie({
   return (
     <div className="relative w-full">
       {/* Panneau "/" et "@", posé juste au-dessus de la barre (components/chat/contexte/). */}
-      <PanneauSaisie saisie={saisieContexte} />
+      {/* Pas pendant la saisie en plein écran : elle a son propre panneau, un seul à la fois. */}
+      {!pleinEcranSaisie && <PanneauSaisie saisie={saisieContexte} />}
       {/* Mineur sans code enseignant : accès bloqué, le bandeau explique
           pourquoi (voir barre/BandeauAccesBloque.tsx). */}
       {modeActif.accesBloque && <BandeauAccesBloque />}
@@ -2354,12 +2355,17 @@ export function BarreDeSaisie({
               ref={zoneTextePleinEcranRef}
               autoFocus
               value={texte}
-              onChange={(e) => setTexte(e.target.value)}
+              onChange={saisieContexte.surChangement}
+              onSelect={saisieContexte.surSelection}
+              onFocus={saisieContexte.surFocus}
+              onBlur={saisieContexte.surFlou}
+              {...saisieContexte.ariaChamp}
               onPaste={gererCollage}
               onScroll={(e) => {
                 if (calquePleinEcranRef.current) calquePleinEcranRef.current.scrollTop = e.currentTarget.scrollTop;
               }}
               onKeyDown={(e) => {
+                if (saisieContexte.surTouche(e)) return;
                 if (entreeDoitEnvoyer(e)) {
                   e.preventDefault();
                   envoyer();
@@ -2370,7 +2376,11 @@ export function BarreDeSaisie({
               className="relative h-full w-full resize-none overflow-y-auto bg-transparent text-base leading-relaxed text-transparent caret-dj-texte outline-none placeholder:text-dj-texte-muet"
             />
           </div>
-          <div className="flex justify-end pt-4">
+          {/* Éléments ajoutés avec "/", visibles aussi en plein écran (même liste que sous la barre). */}
+          <BandeauContexteAjoute />
+          <div className="relative flex justify-end pt-4">
+            {/* Panneau "/" et "@" de la saisie agrandie : s'ouvre au-dessus de la ligne du bouton Envoyer. */}
+            <PanneauSaisie saisie={saisieContexte} />
             <button
               onClick={() => {
                 envoyer();

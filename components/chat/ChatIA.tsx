@@ -1444,10 +1444,13 @@ export function ChatIA({
     // fois par appareil, jamais si déjà répondu avant".
     if (!automatique) proposerNotificationsPushUneFois(activerNotificationsPush);
 
+    // Une question renvoyée reprend les éléments ajoutés avec elle, sauf si on en fournit de nouveaux.
+    const contexteEffectif = contexteAjoute.length > 0 ? contexteAjoute : (questionRenvoyee?.contexteAjoute ?? []);
     const messageUtilisateur: MessageAffiche = {
       id: null,
       role: "user",
       content: texte,
+      contexteAjoute: contexteEffectif.length > 0 ? contexteEffectif : undefined,
       created_at: new Date().toISOString(),
       automatique: automatique || undefined,
       // Le texte collé reste visible dans le message après l'envoi, comme une
@@ -1652,7 +1655,7 @@ export function ChatIA({
           // n'est accepté ici : l'API résout la source par identifiant opaque,
           // utilisateur connecté et conversation.
           contexte_video: contexteVideo ?? null,
-          ...(contexteAjoute.length > 0 ? { contexte_ajoute: versPayloadContexte(contexteAjoute) } : {}),
+          ...(contexteEffectif.length > 0 ? { contexte_ajoute: versPayloadContexte(contexteEffectif) } : {}),
           localisation,
           // Fuseau du navigateur, pas une valeur figée côté code -- voir
           // core/main.py:chat(), paramètre fuseau_horaire.
@@ -1802,6 +1805,9 @@ export function ChatIA({
           canal_en_direct: canalEnDirectActif,
           ...(clientTourRef.current ? { client: clientTourRef.current } : {}),
           message_automatique: messageUtilisateur.automatique === true,
+          ...(messageUtilisateur.contexteAjoute?.length
+            ? { contexte_ajoute: versPayloadContexte(messageUtilisateur.contexteAjoute) }
+            : {}),
           modele: modeleSelectionne,
           // Reglage Effort (04/10/2026) : meme principe que l'envoi principal plus haut.
           effort_reflexion: lireReglagesProchainMessage().effort,
@@ -1868,6 +1874,7 @@ export function ChatIA({
       content: nouveauTexte,
       contenuEnvoye: blocs ? texteEnvoye : undefined,
       piecesJointes: ancienMessage.piecesJointes,
+      contexteAjoute: ancienMessage.contexteAjoute,
     };
 
     majMessages((prec) => [
@@ -1899,6 +1906,9 @@ export function ChatIA({
           natif,
           canal_en_direct: canalEnDirectActif,
           ...(clientTourRef.current ? { client: clientTourRef.current } : {}),
+          ...(ancienMessage.contexteAjoute?.length
+            ? { contexte_ajoute: versPayloadContexte(ancienMessage.contexteAjoute) }
+            : {}),
           modele: modeleSelectionne,
           // Reglage Effort (04/10/2026) : meme principe que l'envoi principal plus haut.
           effort_reflexion: lireReglagesProchainMessage().effort,

@@ -26,6 +26,7 @@ Central entry point for all Classinus frontend documentation. English is the def
 - [Public blog (classinus.com/blog)](./BLOG.md)
 - [Voice dictation in the input bar](./DICTEE_VOCALE.md)
 - [Rich displays in the chat: weather, recipe, itinerary, products, steps](./AFFICHAGES_RICHES.md)
+- [Input bar panels: "/" to add context, "@" to choose the model](./PANNEAUX_CONTEXTE_CHAT.md)
 
 ## Workstreams
 
