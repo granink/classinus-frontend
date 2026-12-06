@@ -7,7 +7,7 @@
 // BarreDeSaisie.tsx, components/chat/ChatIA.tsx, components/ControlesInteractionCanal.tsx)
 // et lue par l'envoi direct du canal (lib/canalAgentApplicatif.ts).
 //
-// - longueur : mode de réponse "concis" | "neutre" | "detaille" (défaut "concis"), durable (reste d'un message
+// - longueur : mode de réponse "concis" | "neutre" | "detaille" (défaut "neutre"), durable (reste d'un message
 //   à l'autre) et gardé sur le compte (profiles.mode_reponse, voir lib/modeReponse.ts).
 // - modeleId : dernier modèle choisi par l'élève, null = jamais choisi (le modèle actif est alors
 //   résolu par lib/modeleActif.ts : DeepSeek Flash, plus de choix "Auto"). Durable, et gardé sur le
@@ -31,7 +31,7 @@ export type ReglagesProchainMessage = {
   sansEnseignant: boolean;
 };
 
-const PAR_DEFAUT: ReglagesProchainMessage = { longueur: "concis", modeleId: null, effort: "low", sansEnseignant: false };
+const PAR_DEFAUT: ReglagesProchainMessage = { longueur: "neutre", modeleId: null, effort: "low", sansEnseignant: false };
 
 let etat: ReglagesProchainMessage = PAR_DEFAUT;
 const ecouteurs = new Set<() => void>();

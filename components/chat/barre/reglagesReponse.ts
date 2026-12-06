@@ -3,8 +3,8 @@
 // redéfinir ces listes ailleurs.
 
 // Mode de réponse (05/12/2026, demande Bourama) : Concis, Neutre ou Détaillé. Mêmes clés que
-// INSTRUCTIONS_LONGUEUR_REPONSE côté backend (core/profils_agents.py). Concis est le mode par défaut,
-// Neutre n'ajoute aucune consigne. Le type garde son ancien nom LongueurReponse, et l'API son champ
+// INSTRUCTIONS_LONGUEUR_REPONSE côté backend (core/profils_agents.py). Neutre est le mode par défaut (changé le 06/12/2026, demande Bourama),
+// Concis ajoute une consigne courte. Le type garde son ancien nom LongueurReponse, et l'API son champ
 // longueur_reponse.
 export type LongueurReponse = "concis" | "neutre" | "detaille";
 
