@@ -1,6 +1,8 @@
 > [English version](./HIGGSFIELD_TODO.md) · **Version française**
 
-# Higgsfield — branche `feature/higgsfield-catalogue-generation`
+> **Périmètre :** ce document est un journal d'implémentation daté du 6 au 8 novembre 2026, pas un état de disponibilité en direct. Il contient des noms d'anciennes branches et des observations de tests historiques. Pour connaître l'interrupteur de génération dans le code actuel et les sections masquées, consulter l'[inventaire de disponibilité des fonctionnalités](FEATURES_STATUS.fr.md). Les identifiants de production, le quota fournisseur et la réussite de générations réelles ne sont pas certifiés ici.
+
+# Higgsfield — historique d'implémentation (novembre 2026)
 
 > Mis à jour le 2026-11-08 : les quatre onglets Higgsfield (Catalogue, Genjutsu, Viral, Marketing Studio) utilisent maintenant une seule section partagée, `components/higgsfield/SectionEffetsHiggsfield.tsx`, avec la barre de filtres dans `BarreFiltresHiggsfield.tsx` et la carte dans `CarteEffetHiggsfield.tsx`. La rangée Image / Vidéo reste visible à côté du bouton Filtres, et le compteur est masqué sur téléphone. Les onglets ne doivent jamais différer (voir `CLAUDE.fr.md`).
 

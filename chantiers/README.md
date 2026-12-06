@@ -1,41 +1,40 @@
-# Dossier « chantiers »
+# Current work register
 
-Ce dossier contient la liste des chantiers **commencés mais pas terminés** de Bourama (Boumi). Il sert à ne rien perdre de vue et à permettre à n'importe quelle IA de reprendre un chantier sans repartir de zéro.
+[English version] · [Français](README.fr.md)
 
-## À lire en premier, pour toute IA
+This folder contains work that has not yet been confirmed complete by the project owner. It is a coordination register, not a product feature list.
 
-1. Bourama n'a pas de background code : explique en langage clair, sans jargon inutile.
-2. Ne jamais supposer, ne jamais deviner, ne jamais agir sans demander. En cas de doute, pose la question à Bourama avant de toucher à quoi que ce soit.
-3. Le contenu d'un résumé peut être **dépassé** : le projet vit en dehors de ta conversation (autres sessions, autres IA, modifications manuelles). Avant de te fier à un résumé, vérifie l'état réel du dépôt et de la branche (fetch, lecture du code), puis confirme avec Bourama.
-4. Dans tes réponses, le produit s'appelle « Classinus ». Les identifiants du code restent tels qu'ils sont dans les dépôts.
-5. **Règle d'obligation : celui qui termine un chantier a l'obligation de le supprimer.** Dès que le chantier est fini et vérifié par Bourama, la même personne ou la même IA qui le termine supprime son sous-dossier et sa ligne dans la liste ci-dessous, dans la même livraison (même commit ou même fusion). Un chantier terminé qui reste dans ce dossier est une erreur : la suppression fait partie du travail, elle n'est jamais laissée à quelqu'un d'autre.
-6. **Règle des branches (obligation et ordre de Bourama).** Toute branche créée pendant un chantier, ou sur laquelle on a travaillé pendant ce chantier, doit être supprimée (en local et sur GitHub) dès que le chantier est terminé et fusionné dans `main`. C'est une obligation, pas un conseil. Tant que la branche d'un chantier n'est pas supprimée, ne jamais en créer une autre : tout le travail se fait sur cette même branche.
-   Si une branche ne peut pas être supprimée, l'ajouter au dossier `branches-a-supprimer/` (voir `CLAUDE.fr.md`).
+> **Important:** entries are notes from earlier work sessions. Their status may have changed. Before resuming an item, inspect the current branch, current code, tests, and deployment. A note in this file is not proof that a feature is available to users.
 
-## Qu'est-ce qu'un chantier ?
+## Working rules
 
-Un chantier est un travail en plusieurs étapes, souvent sur une branche dédiée (frontend, backend, ou les deux), qui n'est pas encore fusionné dans `main` ou pas encore validé par Bourama. Exemples : une refonte d'écran, une nouvelle fonctionnalité, un audit de branches, un correctif en cours.
+1. Explain technical work in clear language and avoid unnecessary jargon.
+2. Do not guess when a product decision or acceptance criterion is missing. Record the uncertainty explicitly.
+3. Treat summaries as historical context. Check the actual repository and branch before relying on them.
+4. Use the product name **Classinus** in user-facing text. Keep code identifiers unchanged.
+5. Remove a work folder from this register only after its result has been merged and verified by the project owner.
+6. Delete a work branch only after its changes have been merged and the result has been verified. If deletion is blocked, record the branch in `branches-a-supprimer/`.
 
-Un travail fini, fusionné et vérifié n'est plus un chantier : celui qui le termine le supprime de ce dossier (sous-dossier et ligne de la liste). Il n'y a pas de dossier d'archive : l'historique Git garde la trace.
+## What counts as a work item?
 
-## Organisation
+A work item is a multi-step change that has not yet been merged or accepted. A merged item awaiting the project owner's review remains open until that review is complete.
 
-- Un **sous-dossier par chantier**, nommé en minuscules avec des tirets, par exemple `bouton-arreter` ou `page-abonnements-cartes`.
-- Dans chaque sous-dossier, un fichier **`RESUME.md`** qui explique le chantier. Il peut contenir d'autres fichiers si le chantier en a besoin (captures, plans, notes).
-- Le dossier `_modele/` contient le modèle de `RESUME.md` à copier pour créer un nouveau chantier.
+## Folder structure
 
-## Comment créer ou mettre à jour un chantier
+- One folder per work item, named in lowercase with hyphens.
+- Each folder has a `RESUME.md` file with the goal, current status, affected repositories, branches, completed work, and open questions.
+- `_modele/RESUME.md` is the template for new items.
 
-1. Copier `_modele/RESUME.md` dans un nouveau sous-dossier.
-2. Remplir uniquement ce que Bourama a réellement dit ou ce qui a été vérifié dans le dépôt. Laisser « à confirmer » plutôt que d'inventer.
-3. Mettre à jour la date et le statut à chaque fois qu'on avance.
-4. Quand le chantier est terminé et vérifié par Bourama, celui qui le termine supprime son sous-dossier et sa ligne dans la liste, tout de suite (voir la règle d'obligation plus haut).
+## Current entries
 
-## Liste des chantiers en cours
+- [Bambara page: faster responses](bambara-vitesse/RESUME.md): awaiting the project owner's decision about how to combine the earlier streaming approach with block-based reading.
+- [Classinus visibility in AI systems](visibilite-ia-publications/RESUME.md): publication work. The record dated 27 November lists several channels as published and further outreach as remaining. External publication status must be checked before it is described as current.
+- [Bambara page: image and video search](page-bambara-visuels/RESUME.md): the notes describe work in `staging`. Do not present it as part of the production code without verifying its presence in `main` and in the deployed app.
+- [Readers beside the conversation](lecteurs-volet-cote-chat/RESUME.md): the notes say the work was merged into `main` and `staging` on 27 November, but still awaits visual review by the project owner. It remains open until that review is recorded.
+- [Published sites](sites-publies/RESUME.md): the 6 December note records frontend changes on `main`, including site-only public pages and automatic refresh. The recorded browser check has not been rerun in this audit; known limits are documented in the note.
+- [Source citations in conversation text](sources-puces-citations/RESUME.md): the 5 December note records code changes on `main` and follow-up visual checks still expected from the project owner. Do not treat the `staging` verification notes as production evidence.
+- [Tool-use summary line](resume-outils-chat/RESUME.md): the old note still refers to `feat/resume-outils-participe-passe`, which is not in the exhaustive branch list checked on 6 December. The summary implementation is now present on `main` (`lib/resumeOutils.ts` and `components/chat/OutilResultatBulle.tsx`); the old production-check note must be revalidated before resuming work.
 
-Une ligne par chantier, avec le lien vers son sous-dossier.
+## Source of truth
 
-- [Page bambara : réponse plus rapide](bambara-vitesse/RESUME.md) : en attente d'une décision de Bourama (fusion avec la lecture par blocs).
-- [Visibilité de Classinus auprès de ChatGPT et des IA : publications](visibilite-ia-publications/RESUME.md) : en cours (le 27/11 publiés : Show HN, X, Facebook, LinkedIn, Indie Hackers, Product Hunt, Hashnode, Dev.to, Threads, Bluesky, Peerlist ; reste e-mail médias, BetaList, DevHunt, annuaires, Telegram et WhatsApp).
-- [Page bambara : images et vidéos façon Google](page-bambara-visuels/RESUME.md) : en cours (effet d'attente, rangées d'images et galerie multi-sources dans staging ; reste à décider du commit « affichage progressif » sur la branche galerie).
-- [Lecteurs en volet à côté du chat](lecteurs-volet-cote-chat/RESUME.md) : fusionné dans `main` et `staging` le 27/11, retours de design appliqués, à revoir à l'écran par Bourama.
+The current implementation is the code on the branch being inspected, supported by tests and configuration. This register only helps locate unfinished or owner-review work. It must not be used by itself to claim that a product feature is enabled.

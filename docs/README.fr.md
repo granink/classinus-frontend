@@ -4,6 +4,13 @@
 
 Point d'entrée central de toute la documentation du frontend Classinus. L'anglais est la langue par défaut ; chaque document possède une version française correspondante en `.fr.md`.
 
+## État du dépôt et registre des travaux
+
+- [Guide d'audit IA pour les relecteurs externes](./AI_AUDIT_GUIDE.fr.md)
+
+- [Inventaire de disponibilité des fonctionnalités](./status/FEATURES_STATUS.fr.md)
+- [Registre des travaux en cours](../chantiers/README.fr.md)
+
 ## Références produit et techniques
 
 - [Architecture du frontend](./ARCHITECTURE.fr.md)
@@ -36,8 +43,7 @@ Point d'entrée central de toute la documentation du frontend Classinus. L'angla
 ## Historique et spécifications du projet
 
 - [Consolidation des branches, 31 octobre 2026](./project-history/BRANCHES-CONSOLIDATION-2026-10-31.fr.md)
-- [État du catalogue Higgsfield](./status/HIGGSFIELD_TODO.fr.md)
-- [Parrainage et crédits d'images gratuits, étape 5](./chantiers/parrainage-credits-images.fr.md)
+- [Historique d'implémentation Higgsfield (novembre 2026)](./status/HIGGSFIELD_TODO.fr.md)
 - [Skills publics (catalogue et Mes skills)](./chantiers/skills-publics/README.fr.md)
 - [Désactivation de la fonctionnalité Programme](./archive/PROGRAMME_DESACTIVE.fr.md)
 - [Plan du canal en direct sur PC](./specs/plan-canal-en-direct-pc.fr.md)

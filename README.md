@@ -8,7 +8,7 @@ The frontend repository for **[Classinus](https://classinus.com)**. It contains 
 
 The same interface foundation powers the browser experience, Android and iOS apps, and the Windows desktop app.
 
-[Official website](https://classinus.com) · [Backend repository](https://github.com/petitboura/classinus-backend) · [Français](README.fr.md)
+[Official website](https://classinus.com) · [Backend repository](https://github.com/granink/classinus-backend)
 
 ## What's included
 
@@ -49,7 +49,7 @@ The app will be available at `http://localhost:3000`. The backend must be reacha
 
 ## Installing Classinus on phones (PWA)
 
-The APK app is no longer offered. On Android and iPhone, Classinus is installed from the browser. The draggable floating button (`components/BoutonFlottantTelecharger.tsx`) and the sidebar button (`components/BoutonInstaller.tsx`) open the phone's install dialog, or the steps panel when there is none (`components/PanneauInstallation.tsx`). On that panel, "I can't install it" permanently hides the floating button on that phone; the sidebar button stays. The shared state lives in `lib/installationWeb.ts`, which deliberately never calls `preventDefault()` on the install offer, so Chrome keeps its own banner. None of this applies on desktop or in a native app.
+The public `/telecharger` page does not offer an APK. Android and iPhone users install Classinus from the browser as a PWA. Since 25 November 2026 (owner decision) the APK is no longer distributed. The tag-triggered workflow `.github/workflows/publier-android.yml`, the two Android flavors and `VerificateurMiseAJour.kt` are still in the repository and have not been removed. The draggable floating button (`components/BoutonFlottantTelecharger.tsx`) and the sidebar button (`components/BoutonInstaller.tsx`) open the phone's install dialog, or the steps panel when there is none (`components/PanneauInstallation.tsx`). On that panel, "I can't install it" permanently hides the floating button on that phone; the sidebar button stays. The shared state lives in `lib/installationWeb.ts`, which deliberately never calls `preventDefault()` on the install offer, so Chrome keeps its own banner. None of this applies on desktop or in a native app.
 
 ## Useful commands
 
@@ -82,7 +82,7 @@ Full documentation index: [English](docs/README.md) · [Français](docs/README.f
 
 ## Related repositories
 
-- **Frontend, this repository:** [petitboura/classinus-frontend](https://github.com/petitboura/classinus-frontend)
-- **Backend API:** [petitboura/classinus-backend](https://github.com/petitboura/classinus-backend)
+- **Frontend, this repository:** [granink/classinus-frontend](https://github.com/granink/classinus-frontend)
+- **Backend API:** [granink/classinus-backend](https://github.com/granink/classinus-backend)
 
 Implementation details belong in `docs/` or next to the relevant code. This README is the project's entry point.

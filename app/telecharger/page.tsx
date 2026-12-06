@@ -15,6 +15,8 @@ import { detecterAppareil, recupererDerniereReleasePc } from "@/lib/telechargeme
 // autres ordinateurs (Mac, Linux : pas d'installeur, QR pour le téléphone).
 //
 // Depuis le 25/11/2026 (demande de Bourama), l'appli APK est abandonnée : la page ne la propose plus.
+// Android et iPhone passent ici par l'installation PWA dans le navigateur.
+// Le workflow publier-android.yml et les deux flavors Android sont encore dans le dépôt, non retirés.
 
 function formatTaille(octets: number): string {
   return `${(octets / (1024 * 1024)).toFixed(1)} Mo`;

@@ -8,7 +8,7 @@ Le dépôt du frontend de **[Classinus](https://classinus.com)** : l’interface
 
 Le même socle d’interface alimente le navigateur, les applications mobiles Android/iOS et l’application Windows.
 
-[Site officiel](https://classinus.com) · [Dépôt backend](https://github.com/petitboura/classinus-backend)
+[Site officiel](https://classinus.com) · [Dépôt backend](https://github.com/granink/classinus-backend)
 
 ## Ce que contient l’application
 
@@ -49,7 +49,7 @@ L’application est alors disponible sur `http://localhost:3000`. Le backend doi
 
 ## Installer Classinus sur téléphone (PWA)
 
-L'appli APK n'est plus proposée. Sur Android et iPhone, Classinus s'installe depuis le navigateur. Le bouton flottant déplaçable (`components/BoutonFlottantTelecharger.tsx`) et le bouton de la barre latérale (`components/BoutonInstaller.tsx`) ouvrent la fenêtre d'installation du téléphone, ou à défaut la page des étapes (`components/PanneauInstallation.tsx`). Sur cette page, « Je n'arrive pas à l'installer » masque pour de bon le bouton flottant sur le téléphone ; le bouton de la barre latérale reste. L'état est partagé dans `lib/installationWeb.ts`, qui n'appelle volontairement jamais `preventDefault()` sur la proposition d'installation, pour que Chrome garde son propre bandeau. Rien de cela ne s'applique sur ordinateur ni dans une appli native.
+La page publique `/telecharger` ne propose pas d'APK. Sur Android et iPhone, Classinus s'installe depuis le navigateur comme PWA. Depuis le 25 novembre 2026 (décision du propriétaire), l'APK n'est plus distribué. Le workflow `.github/workflows/publier-android.yml` (déclenché par une étiquette de version), les deux flavors Android et `VerificateurMiseAJour.kt` sont encore dans le dépôt et n'ont pas été retirés. Le bouton flottant déplaçable (`components/BoutonFlottantTelecharger.tsx`) et le bouton de la barre latérale (`components/BoutonInstaller.tsx`) ouvrent la fenêtre d'installation du téléphone, ou à défaut la page des étapes (`components/PanneauInstallation.tsx`). Sur cette page, « Je n'arrive pas à l'installer » masque pour de bon le bouton flottant sur le téléphone ; le bouton de la barre latérale reste. L'état est partagé dans `lib/installationWeb.ts`, qui n'appelle volontairement jamais `preventDefault()` sur la proposition d'installation, pour que Chrome garde son propre bandeau. Rien de cela ne s'applique sur ordinateur ni dans une appli native.
 
 ## Commandes utiles
 
@@ -82,7 +82,7 @@ Index complet : [English](docs/README.md) · [Français](docs/README.fr.md).
 
 ## Dépôts liés
 
-- **Frontend — ce dépôt :** [petitboura/classinus-frontend](https://github.com/petitboura/classinus-frontend)
-- **Backend API :** [petitboura/classinus-backend](https://github.com/petitboura/classinus-backend)
+- **Frontend — ce dépôt :** [granink/classinus-frontend](https://github.com/granink/classinus-frontend)
+- **Backend API :** [granink/classinus-backend](https://github.com/granink/classinus-backend)
 
 Les détails d’implémentation restent dans `docs/` et dans le code concerné. Ce README sert de point d’entrée au projet.

@@ -5,16 +5,14 @@ apply plugin: 'org.jetbrains.kotlin.android'
 apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 apply plugin: 'org.jetbrains.kotlin.plugin.serialization'
 
-// Ajoute le 25/08/2026, Bourama : Lot 3C (Phase 3, fusion Capacitor).
-// Isolation play/externe deja actee et deja implementee cote natif (voir
-// clovis-mobile/android-legacy-natif/app/build.gradle.kts et
-// clovis-mobile/android-legacy-natif/README-SIGNATURE.md), reprise ici a
-// l'identique pour ce conteneur Capacitor, qui est desormais le seul socle
-// (clovis-mobile/android abandonne, voir android/keystore.properties.example
-// pour la suite). Isolation au niveau du build, pas d'un simple interrupteur
-// en code : "externe" est le flavor qui embarque le service d'accessibilite
-// (lots 6-7) et la mise a jour hors-store (lot 8), tous deux migres en
-// plugins Capacitor depuis (voir app/src/externe/java/com/classinus/app/).
+// Current native Android project for Classinus. The two product flavors are
+// isolated at build time:
+// - play: applicationId com.classinus.app, no AccessibilityService. The name is
+//   historical. Google Play publication was abandoned, and since 25 November 2026
+//   the owner no longer distributes an APK. The flavor is still built by the workflow.
+// - externe: applicationId com.classinus.app.externe, includes the AccessibilityService
+//   and its separate GitHub Releases update checker.
+// Both release flavors use the same manually managed signing certificate.
 def fichierKeystore = rootProject.file('keystore.properties')
 def proprietesKeystore = new Properties()
 if (fichierKeystore.exists()) {
@@ -77,24 +75,10 @@ android {
         buildConfig true
     }
 
-    // Ajoute le 25/08/2026, Lot 6-7 portes : deux flavors comme
-    // clovis-mobile/android-legacy-natif (voir 00-commun.md, "isolation au
-    // niveau du build, pas d'un simple interrupteur en code"). "play" =
-    // a l'origine pensee pour le Play Store (lots 1-5 seulement, aucun code
-    // accessibilite compile dedans). "externe" = ajoute l'accessibilite +
-    // mise a jour hors-store (lots 6-8), jamais soumis au Play Store.
-    //
-    // Mise a jour du 09/09/2026, Bourama : la publication sur le vrai Play
-    // Store est abandonnee (frais non payes) -- "play" est donc lui aussi
-    // distribue hors Play Store desormais, et a recu sa propre copie du
-    // systeme de verification/telechargement de mise a jour (voir
-    // src/play/.../miseajour/, dupliquee depuis src/externe/.../miseajour/
-    // sans toucher a ce dernier). Seule la mise a jour a ete traitee ; le
-    // reste de "play" (pas d'accessibilite notamment) est inchange.
-    // Signature du flavor externe : lit android/keystore.properties (local,
-    // jamais committe, gitignore) -- voir docs/platforms/android/README-SIGNATURE.md pour
-    // generer la cle dans CE projet. Sans ce fichier, "externe" compile quand
-    // meme mais n'est pas signe (comme cote clovis-mobile).
+    // The flavor name "play" is historical. Google Play publication was
+    // abandoned on 9 September 2026. Both flavors are distributed outside the
+    // Play Store and use the same manual keystore when android/keystore.properties
+    // is present. The "externe" flavor alone includes the AccessibilityService.
     signingConfigs {
         if (fichierKeystore.exists()) {
             externe {

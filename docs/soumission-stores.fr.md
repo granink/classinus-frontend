@@ -1,12 +1,10 @@
 > [English version](./soumission-stores.md) · **Version française**
 
-# Soumission Play Store / App Store, suivi (03/09/2026)
+# Soumission Play Store / App Store, notes historiques (03/09/2026)
 
-Ce fichier centralise le statut de chaque point de la checklist envoyée
-par Bourama, pour que n'importe quelle session future reprenne
-exactement où celle-ci s'est arrêtée. Rien ici n'a été deviné : chaque
-ligne "FAIT" vient d'un audit direct du code, chaque ligne "BLOQUÉ"
-explique précisément ce qui manque et qui doit le fournir.
+> **Checklist historique, pas état actuel des stores.** Ce fichier conserve les observations d'un audit de code antérieur et des notes ajoutées ensuite. Les fiches Play Store/App Store actuelles, la disponibilité des versions, les formulaires dans les consoles et l'état des comptes éditeurs n'ont pas été vérifiés ici. Revérifier chaque point dans les consoles réelles et les workflows de build actuels avant toute affirmation publique.
+
+Les mentions « FAIT » indiquent qu'un élément avait été observé dans le code au moment de l'audit ; elles ne prouvent pas automatiquement un test en production ou une acceptation par un store.
 
 ## Bloquant / priorité haute
 
@@ -16,7 +14,7 @@ explique précisément ce qui manque et qui doit le fournir.
 - [x] **Suppression de compte dans l'app**, déjà codée
   (`EspaceParametres.tsx` -> `DELETE /api/profiles/me`,
   `api/profiles.py:supprimer_mon_compte`). À tester en prod.
-- [x] **Suppression de compte hors app**, le site web `clovis-frontend`
+- [x] **Suppression de compte hors app**, le frontend Web de Classinus (`classinus-frontend`)
   est accessible sans app installée, `/parametres` (même bouton) y est
   atteignable après connexion. Couvre l'exigence Play/Apple.
 - [x] **Privacy Policy**, infrastructure créée cette session (route

@@ -40,7 +40,7 @@ npm run dev
 
 Ouvrir ensuite [http://localhost:3000](http://localhost:3000).
 
-L’API doit être démarrée séparément. Voir le [guide de développement du backend](https://github.com/petitboura/classinus-backend/blob/main/docs/DEVELOPPEMENT.md).
+L’API doit être démarrée séparément. Voir le [guide de développement du backend](https://github.com/granink/classinus-backend/blob/main/docs/DEVELOPPEMENT.md).
 
 ## Build et vérifications
 

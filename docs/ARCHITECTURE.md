@@ -2,11 +2,9 @@
 
 [English version] · [Français](ARCHITECTURE.fr.md)
 
-[English version] · [Français](ARCHITECTURE.fr.md)
-
 ## Purpose
 
-This repository contains the Classinus interface. It does not contain the main API engine: business operations and server-side functions are provided by [classinus-backend](https://github.com/petitboura/classinus-backend).
+This repository contains the Classinus interface. It does not contain the main API engine: business operations and server-side functions are provided by [classinus-backend](https://github.com/granink/classinus-backend).
 
 The Next.js project serves the web app. A separate build configuration produces a static export for the Capacitor native projects. The Windows app uses Electron and the same interface components.
 
