@@ -29,8 +29,7 @@ import {
   Compass,
   Plug,
   Code2,
-  MessageSquarePlus,
-  PanelLeft,
+  SquarePen,
   ArrowUpRight,
   Hourglass,
   MonitorDown,
@@ -156,10 +155,48 @@ export const ONGLETS: {
 // index) pour que chaque section garde toujours le même mouvement.
 const MOUVEMENT_NAV = "group-hover:translate-x-0.5";
 
+// Icône du bouton qui ouvre le rail sur ordinateur : un panneau très arrondi
+// avec un petit trait à gauche (06/12/2026, choix de Bourama).
+function IconePanneau({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={TAILLE_ICONE_RAIL}
+      height={TAILLE_ICONE_RAIL}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={TRAIT_ICONE_RAIL}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <rect x="3" y="4" width="18" height="16" rx="5" />
+      <path d="M8 8v8" />
+    </svg>
+  );
+}
+
+// Bouton « Nouveau chat » (06/12/2026, demande de Bourama) : une icône seule,
+// à côté du nom Classinus ; le texte s'affiche au survol.
+function BoutonNouveauChat({ onClick, className = "" }: { onClick?: () => void; className?: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title="Nouveau chat"
+      aria-label="Nouveau chat"
+      className={`group flex h-8 w-8 flex-shrink-0 animate-dj-fade-in-rapide items-center justify-center rounded-lg text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte ${className}`}
+    >
+      <SquarePen size={TAILLE_ICONE_RAIL} strokeWidth={TRAIT_ICONE_RAIL} className="transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110" />
+    </button>
+  );
+}
+
 function LibelleRail({ ouverte, children, titre = false }: { ouverte: boolean; children: React.ReactNode; titre?: boolean }) {
   return (
     <span
-      className={`${RAPPROCHE_LIBELLE_RAIL} overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-300 ease-out ${
+      className={`${RAPPROCHE_LIBELLE_RAIL} overflow-hidden text-ellipsis whitespace-nowrap transition-[max-width,opacity] duration-300 ease-out ${
         titre ? "font-display text-lg font-bold text-dj-texte" : "text-sm font-medium"
       } ${
         ouverte ? "max-w-[180px] opacity-100" : "max-w-0 opacity-0"
@@ -618,6 +655,7 @@ export function AppSidebar({
           actionsDeplie || profilDeplie ? "overflow-visible" : "overflow-y-auto overflow-x-hidden"
         } ${railOuvert ? "md:w-72" : "md:w-14"}`}
       >
+        <div className="relative flex-shrink-0">
         <button
           onClick={() => setSurvolRail(true)}
           onMouseEnter={() => setSurvolRail(true)}
@@ -629,9 +667,7 @@ export function AppSidebar({
               Classinus prend sa place, à gauche du nom (16/10/2026, demande de
               Bourama). Les deux se fondent l'une dans l'autre. */}
           <span className={`relative ${CELLULE_ICONE_RAIL}`}>
-            <PanelLeft
-              size={TAILLE_ICONE_RAIL}
-              strokeWidth={TRAIT_ICONE_RAIL}
+            <IconePanneau
               className={`absolute transition-opacity duration-200 ${railOuvert ? "opacity-0" : "opacity-100"}`}
             />
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -646,6 +682,10 @@ export function AppSidebar({
           </span>
           <LibelleRail ouverte={railOuvert} titre>Classinus</LibelleRail>
         </button>
+        {contexteChat && aDesMessages && railOuvert && (
+          <BoutonNouveauChat onClick={onNouvelleConversation} className="absolute right-0 top-px" />
+        )}
+        </div>
 
         {/* Ce trait tombe à 40 px du haut (2 px de marge, cellule de 34 px, 3 px
             avant le trait, plus --safe-top), exactement là où
@@ -660,20 +700,9 @@ export function AppSidebar({
         <div ref={setZoneRail} className="dj-scroll-isole min-h-24 flex-1 overflow-y-auto overflow-x-hidden">
         <div className="flex flex-col py-2">
 
-        {contexteChat && aDesMessages && (
-          <>
-            <button
-              onClick={onNouvelleConversation}
-              className="group flex w-full items-center gap-2 rounded-xl text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
-            >
-              <span className={CELLULE_ICONE_RAIL}>
-                <MessageSquarePlus size={TAILLE_ICONE_RAIL} strokeWidth={TRAIT_ICONE_RAIL} className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:rotate-6" />
-              </span>
-              <LibelleRail ouverte={railOuvert}>Nouvelle conversation</LibelleRail>
-            </button>
-
-            <div className="h-2" />
-          </>
+        {/* Rail replié : « Nouveau chat » se place sous le logo. */}
+        {contexteChat && aDesMessages && !railOuvert && (
+          <BoutonNouveauChat onClick={onNouvelleConversation} className="mb-2 ml-1" />
         )}
 
         {navComplete.map((o) => rendreLienOnglet({ onglet: o, mouvement: MOUVEMENT_NAV }))}
@@ -725,53 +754,13 @@ export function AppSidebar({
         </div>
         </div>
 
-        {/* Bas fixe : trait, Télécharger, S'abonner, Télécharger pour PC, Plus et profil. */}
+        {/* Bas fixe : trait, Installer, Plus, puis profil avec « S'abonner ». */}
         <div className="-mx-2 mb-2 h-px flex-shrink-0 bg-dj-bordure" />
 
         {railOuvert && (
           <div className="flex flex-shrink-0 justify-center pb-2 empty:hidden">
             <BoutonInstaller />
           </div>
-        )}
-
-        {/* 20/11/2026, demande de Bourama : bouton « S'abonner » dans la barre latérale, hors du panneau du
-            sélecteur de modèle. Il était un bouton plein couleur d'accent ; 27/11/2026, refonte Calme
-            (branche barre-calme) : il redevient une ligne discrète comme les autres. Ouvre la page des
-            abonnements sans modèle. */}
-        <Link
-          href="/abonnements"
-          title="S'abonner"
-          aria-current={pathname === "/abonnements" ? "page" : undefined}
-          className={`group flex w-full flex-shrink-0 items-center gap-2 rounded-xl transition-colors ${pathname === "/abonnements" ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"}`}
-        >
-          <span className={CELLULE_ICONE_RAIL}>
-            <Crown
-              size={TAILLE_ICONE_RAIL}
-              strokeWidth={TRAIT_ICONE_RAIL}
-              className="transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110"
-            />
-          </span>
-          <LibelleRail ouverte={railOuvert}>S'abonner</LibelleRail>
-        </Link>
-
-        {/* 20/10/2026, demande de Bourama : le bouton "Télécharger pour PC" est une
-            ligne de la barre, juste au dessus de "Plus". Visible seulement dans
-            un navigateur sur Windows (voir lib/useProposerTelechargementPc.ts). */}
-        {proposerTelechargementPc && (
-          <Link
-            href="/telecharger"
-            title="Télécharger pour PC"
-            className="group mt-2 flex w-full flex-shrink-0 animate-dj-fade-in-rapide items-center gap-2 rounded-xl text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
-          >
-            <span className={CELLULE_ICONE_RAIL}>
-              <MonitorDown
-                size={TAILLE_ICONE_RAIL}
-                strokeWidth={TRAIT_ICONE_RAIL}
-                className="transition-transform duration-200 group-hover:translate-y-0.5"
-              />
-            </span>
-            <LibelleRail ouverte={railOuvert}>Télécharger pour PC</LibelleRail>
-          </Link>
         )}
 
         <div
@@ -855,6 +844,22 @@ export function AppSidebar({
                   </div>
                 </div>
 
+                {/* Visible seulement dans un navigateur sur Windows (voir
+                    lib/useProposerTelechargementPc.ts). */}
+                {proposerTelechargementPc && (
+                  <Link
+                    href="/telecharger"
+                    onClick={() => {
+                      marquerActionsSansHistorique();
+                      setActionsDeplie(false);
+                    }}
+                    className="group flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
+                  >
+                    <MonitorDown size={16} className="flex-shrink-0 transition-transform duration-200 group-hover:translate-y-0.5" />
+                    Télécharger pour PC
+                  </Link>
+                )}
+
                 <Link
                   href={lienDecouvrir}
                   onClick={() => {
@@ -906,6 +911,11 @@ export function AppSidebar({
             de MenuProfil, pour que la place du profil montre toujours un
             profil, vide ici faute de compte. aria-label/title ajoutés
             pour que le libellé reste lisible même rail replié. */}
+        {/* « S'abonner » : pastille à droite du profil (ou de « Se connecter »),
+            visible quand le rail est ouvert (06/12/2026, demande de Bourama :
+            trop de lignes en bas). */}
+        <div className="flex flex-shrink-0 items-center gap-2">
+        <div className="min-w-0 flex-1">
         {connecte ? (
           <MenuProfil
             avatarUrl={avatarUrl}
@@ -950,6 +960,18 @@ export function AppSidebar({
             <LibelleRail ouverte={railOuvert}>Se connecter</LibelleRail>
           </button>
         )}
+        </div>
+        {railOuvert && (
+          <Link
+            href="/abonnements"
+            aria-current={pathname === "/abonnements" ? "page" : undefined}
+            className="mt-0.5 flex flex-shrink-0 animate-dj-fade-in-rapide items-center gap-1 whitespace-nowrap rounded-full border border-dj-bordure px-2.5 py-1 text-xs font-semibold text-dj-texte transition-colors hover:bg-dj-surface-haute"
+          >
+            <Crown size={12} strokeWidth={TRAIT_ICONE_RAIL} aria-hidden="true" />
+            S'abonner
+          </Link>
+        )}
+        </div>
       </div>
       </div>
 
@@ -997,6 +1019,19 @@ export function AppSidebar({
             <div className="flex h-8 items-center gap-2 pl-10 pr-2">
               <Logo taille={28} sansFond />
               <span className="text-base font-semibold text-dj-texte">Classinus</span>
+              {contexteChat && aDesMessages && (
+                <BoutonNouveauChat
+                  className="ml-auto"
+                  // Le menu se ferme d'abord (28/11/2026, demande Bourama) : la
+                  // nouvelle conversation attend la fin du fondu.
+                  onClick={() =>
+                    fermerTiroirMobile(() => {
+                      setOuverte(false);
+                      onNouvelleConversation?.();
+                    })
+                  }
+                />
+              )}
             </div>
             <div className="-mx-2 mt-2 h-px bg-dj-bordure" />
           </div>
@@ -1005,27 +1040,6 @@ export function AppSidebar({
               les deux traits defile ensemble et disparait net au trait. */}
           <div ref={setZoneTiroir} className="dj-scroll-isole min-h-24 flex-1 overflow-y-auto overflow-x-hidden">
           <div className="py-2">
-            {contexteChat && aDesMessages && (
-              <>
-                <button
-                  onClick={() => {
-                    // 28/11/2026, demande Bourama : le menu se ferme. La nouvelle
-                    // conversation attend la fin du fondu, sinon ce bouton
-                    // disparaitrait pendant que le menu est encore visible.
-                    fermerTiroirMobile(() => {
-                      setOuverte(false);
-                      onNouvelleConversation?.();
-                    });
-                  }}
-                  className="group flex w-full items-center gap-2 rounded-xl px-2 py-2 text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
-                >
-                  <MessageSquarePlus size={TAILLE_ICONE_RAIL} strokeWidth={TRAIT_ICONE_RAIL} className="flex-shrink-0" />
-                  <span className="text-sm font-medium">Nouvelle conversation</span>
-                </button>
-                <div className="my-2 h-px w-full bg-dj-bordure" />
-              </>
-            )}
-
             {/* Tiroir mobile du chat : les mêmes entrées, dans le même ordre, que
                 la barre d'onglets mobile, chacune avec ses sous-sections
                 (MenuGroupe, variante mobile). Sans Accueil (rejoint le "Plus"

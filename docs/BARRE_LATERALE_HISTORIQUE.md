@@ -9,7 +9,8 @@ Request of 27 November 2026.
 - **The conversation history is shown directly in the sidebar**, under the navigation icons (Dashboard, Desk, Library...), instead of a floating window opened from an "History" button. The list keeps pinned conversations, rename, delete and loading the next conversations while scrolling. A small button next to the "History" title opens the full screen history.
 - **The open sidebar pushes everything to the right**, whether a page, the reader or the chat. The sidebar opens on hover and covers nothing: the content narrows by the same width, with a smooth transition. (Chat on 27 November 2026, everywhere since 5 December 2026.)
 - **A narrow icon rail stays visible when the sidebar is closed.** There is no "History" button: hovering opens the sidebar and the list appears.
-- **Only the top and bottom of the sidebar stay fixed.** At the top, the Classinus name and its line. At the bottom, a line followed by Download, Subscribe, More and the profile. Everything between the two lines (New conversation, sections, history) scrolls together and disappears sharply at the line, with no fade. (Request of 28 November 2026.)
+- **Only the top and bottom of the sidebar stay fixed.** At the top, the Classinus name and its line. At the bottom, a line followed by Install, More and the profile, with a “Subscribe” pill to its right when the sidebar is open. “Download for PC” is inside “More”. Everything between the two lines (sections, history) scrolls together and disappears sharply at the line, with no fade. (Request of 28 November 2026.)
+- **“New chat”** is a pencil icon to the right of the Classinus name (below the logo when the sidebar is closed, right of the name in the phone menu). Only pinned conversations keep the small bubble before their title. (Request of 6 December 2026.)
 - **Hovering a conversation** (mouse) shows a bubble with its full name and, underneath, the full date with weekday and time.
 - **A conversation from today** shows the elapsed time ("just now", "12 min ago", "3 h ago") instead of a date, on the line and in the bubble; it refreshes every minute.
 - **The sidebar stays open while a conversation is being edited** (three dots menu open, rename field, delete confirmation), even if the mouse leaves it. It folds back once the edit ends and the mouse is away.
@@ -19,7 +20,7 @@ On a very short screen the scrolling part keeps a minimum height and the whole s
 ## On phones
 
 - **The conversation list is shown directly in the menu**, below the sections, with no "History" button. As on desktop, the Classinus name and its line stay at the top, a line followed by Download, More and the profile stay at the bottom, and everything else scrolls together.
-- **Tapping "New conversation" closes the menu** and shows the empty chat. (Request of 28 November 2026.)
+- **Tapping "New chat" closes the menu** and shows the empty chat. (Request of 28 November 2026.)
 - **A long press on a conversation** shows the bubble (full name and date) above the line; it closes when you touch elsewhere or scroll. A short tap opens the conversation.
 - **The menu closes as soon as a conversation is chosen**, from its list or from the full screen history. Tapping the conversation already open closes it too. (Request of 28 November 2026.)
 - **A swipe to the right opens the menu**, from anywhere on the chat screen, in addition to the button. (Request of 28 November 2026.)
