@@ -10,10 +10,14 @@ Bourama's request of 5 December 2026: every reader Classinus shows must be drawn
   - Word: `docx-preview` rebuilds the pages (`components/lecteurs/office/ApercuWord.tsx`).
   - Excel: `exceljs` reads the workbook, Classinus draws the table with column letters, row numbers, widths, merged cells, bold, colours, alignment, number and date formats, and sheet tabs at the bottom. Rows appear 200 at a time (`ApercuExcel.tsx`).
   - PowerPoint: `pptx-preview` rebuilds the slides one under the other (`ApercuPowerPoint.tsx`).
-  - Every preview has a toolbar with zoom and a fit-to-width button (`BarreApercuOffice.tsx`). The first display fits the width of the pane, also on a phone.
+  - Every preview has tools (zoom, fit to width, "Open with") in `BarreApercuOffice.tsx`. The first display fits the width of the pane, also on a phone. In the chat thread and the library they form a bar above the preview. In the reader next to the chat, which already has a fixed header, they are placed directly in that header through a portal (`ContexteEnteteLecteur.tsx`): there is never a second bar.
 - **Open with** button with the real Word, Excel or PowerPoint logo (`components/lecteurs/BoutonOuvrirAvec.tsx`). It uses the official Office link scheme (`ms-word:ofe|u|`, `ms-excel:ofe|u|`, `ms-powerpoint:ofe|u|`). The browser never says whether the app opened, so if the page does not lose focus within 1.5 seconds, a small bubble tells the person to install the app or download the file. Applications are listed in `lib/lecteurs/editeursExternes.ts` only: adding one (LibreOffice for OpenDocument, in phase 2) means adding one entry there.
 - **Audio and video players** are drawn by Classinus (`components/lecteurs/media/`): big play button, progress bar with loaded part, hover time and drag, back and forward 10 seconds, speed menu (0.5x to 2x), volume (the slider only appears on wide screens), full screen, picture in picture on video. On video the controls sit on the image and hide by themselves during playback; a click pauses, a double click in the centre toggles full screen, a double tap on a side jumps 10 seconds. Keyboard: space or K, J and L, arrows, M, F. The browser still decodes the sound and picture.
 - Used in the chat links (`components/chat/LecteurMedia.tsx`), the library viewer (`components/VisionneuseBibliotheque.tsx`) and the audio of cited sources (`components/chat/ContenuFichierApercu.tsx`).
+
+## Buttons of the reader header
+
+The reader header (`components/chat/VoletLecteur.tsx`) holds, from left to right: the tools of the open preview, download, the actions menu, the stretch arrow pointing left (it turns to point right to bring the column back), the up arrow (full screen: the content fills the whole window, the arrow turns to point down, Escape or the back button brings it back) and the cross. On a phone the reader is already full screen: only the back arrow exists.
 
 ## How the file is recognised
 
