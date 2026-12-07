@@ -34,6 +34,7 @@ Un chantier est une modification en plusieurs étapes qui n'a pas encore été f
 - [Sites publiés](sites-publies/RESUME.fr.md) : la note du 6 décembre décrit des changements frontend dans `main`, notamment les pages publiques affichant uniquement le site et le rafraîchissement automatique. Le test navigateur mentionné dans la note n'a pas été rejoué pendant cet audit ; les limites connues y sont conservées.
 - [Sources citées dans le texte de la conversation](sources-puces-citations/RESUME.fr.md) : la note du 5 décembre consigne des changements dans `main` et des vérifications visuelles encore attendues du responsable du projet. Ne pas traiter les notes de test sur `staging` comme une preuve de production.
 - [Résumé des outils utilisés](resume-outils-chat/RESUME.fr.md) : l'ancienne note mentionne encore `feat/resume-outils-participe-passe`, absente de la liste exhaustive des branches consultée le 6 décembre. L'implémentation du résumé est maintenant visible dans `main` (`lib/resumeOutils.ts` et son import dans `components/chat/OutilResultatBulle.tsx`) ; l'ancienne note de vérification en production doit être revérifiée avant de reprendre le travail.
+- [Correctifs de l'audit de sécurité](correctifs-audit-securite/RESUME.fr.md) : partie frontend des correctifs de l'audit du 7 décembre (en-têtes de sécurité du site, mises à jour signées de l'appli téléphone). Code écrit ; reste le build et l'essai sur un appareil.
 
 ## Source de vérité
 

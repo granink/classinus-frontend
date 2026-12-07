@@ -54,7 +54,8 @@
     "test:carte-connecteur": "node tests/verifier-carte-connecteur.mjs",
     "test:logos-sites": "node tests/verifier-logos-sites.mjs",
     "test:formules-dollar": "node tests/verifier-formules-dollar.mjs",
-    "test:markdown-produit": "node tests/verifier-markdown-produit.mjs"
+    "test:markdown-produit": "node tests/verifier-markdown-produit.mjs",
+    "test:signature-ota": "node tests/verifier-signature-ota.mjs"
   },
   "dependencies": {
     "@anaralabs/lector": "3.7.1",

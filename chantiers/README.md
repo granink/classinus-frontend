@@ -34,6 +34,7 @@ A work item is a multi-step change that has not yet been merged or accepted. A m
 - [Published sites](sites-publies/RESUME.md): the 6 December note records frontend changes on `main`, including site-only public pages and automatic refresh. The recorded browser check has not been rerun in this audit; known limits are documented in the note.
 - [Source citations in conversation text](sources-puces-citations/RESUME.md): the 5 December note records code changes on `main` and follow-up visual checks still expected from the project owner. Do not treat the `staging` verification notes as production evidence.
 - [Tool-use summary line](resume-outils-chat/RESUME.md): the old note still refers to `feat/resume-outils-participe-passe`, which is not in the exhaustive branch list checked on 6 December. The summary implementation is now present on `main` (`lib/resumeOutils.ts` and `components/chat/OutilResultatBulle.tsx`); the old production-check note must be revalidated before resuming work.
+- [Security audit fixes](correctifs-audit-securite/RESUME.md): frontend part of the 7 December repository audit fixes (website security headers, signed phone app updates). Code written; build and device check still to do.
 
 ## Source of truth
 
