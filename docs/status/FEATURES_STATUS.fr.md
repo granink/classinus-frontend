@@ -39,7 +39,7 @@ Source de référence : `lib/higgsfieldGeneration.ts`, fonction `estGenerationDi
 - Un aperçu visible ne prouve pas que l'effet correspondant peut être généré.
 - Une action activée dans le frontend ne prouve pas que le fournisseur est configuré ni qu'une génération réelle réussira.
 
-Le backend expose des routes Higgsfield, mais la disponibilité réelle dépend des identifiants du fournisseur, du quota du compte et de la configuration du service déployé. Ces éléments n'ont pas été vérifiés ici. Voir `HIGGSFIELD_TODO.fr.md` pour les notes d'implémentation datées, et non comme déclaration de disponibilité en production.
+Le backend expose des routes Higgsfield, mais la disponibilité réelle dépend des identifiants du fournisseur, du quota du compte et de la configuration du service déployé. Ces éléments n'ont pas été vérifiés ici. Cet inventaire ne remplace pas un journal de développement ; il décrit uniquement les interrupteurs du code source et les limites de vérification indiquées ci-dessus.
 
 ## Distinction de nommage : ancien Programme et notions liées à un code
 
