@@ -152,7 +152,7 @@ Décision du responsable du projet du 4 novembre 2026. Cette règle est obligato
 
 ## Tout texte visible doit exister en anglais, sinon le travail n'est pas fini
 
-Ordre de le responsable du projet du 7 novembre 2026. C'est une règle, pas une question : ne jamais demander s'il faut traduire.
+Règle permanente du projet. C'est une règle, pas une question : ne jamais demander s'il faut traduire.
 
 - Tout texte qu'une personne peut lire existe en anglais comme en français : libellés de l'interface, données de catalogue (noms, descriptions, textes d'effets), textes préremplis dans un champ et envoyés à un modèle, messages d'erreur, et documentation.
 - Les textes de catalogue et de données portent leur version anglaise à côté du français (par exemple `descriptionEn`), et l'écran choisit selon la langue réglée dans les paramètres. Les erreurs du serveur passent par un code stable avec un message français et un message anglais (`core/erreurs.py` et `lib/erreurs.ts`).
@@ -177,7 +177,7 @@ Règle du responsable du projet du 8 novembre 2026. Un aperçu doit être un vra
 
 ## Le skeleton des Préférences doit toujours correspondre à l'écran des Préférences
 
-Ordre de le responsable du projet du 28 novembre 2026. C'est une règle, pas une question.
+Règle permanente du projet. C'est une règle, pas une question.
 
 `components/ParametresPreferencesSkeleton.tsx` est le gabarit de chargement de Paramètres > Préférences (`components/ParametresPreferences.tsx`). Il doit reproduire la vraie mise en page ligne par ligne, pour que rien ne saute quand le contenu apparaît.
 
