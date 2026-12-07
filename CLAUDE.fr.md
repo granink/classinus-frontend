@@ -4,7 +4,7 @@
 
 ## Jamais de tirets doubles ("--") dans un texte AFFICHÉ
 
-Bourama déteste totalement les "--" (substitut d'em-dash) dans tout texte
+le guide de style interdit les "--" (substitut d'em-dash) dans tout texte
 qu'un utilisateur voit à l'écran. Concrètement, jamais dans :
 - un label, titre, placeholder, message d'erreur ou texte de bouton en JSX
 - tout texte injecté dynamiquement (props texte, contenu généré)
@@ -16,14 +16,14 @@ qu'un utilisateur voit à l'écran. Concrètement, jamais dans :
 parenthèse, ou reformuler la phrase.
 
 Cette règle est un standing instruction : la vérifier avant de livrer tout
-texte destiné à être affiché, sans que Bourama ait à la répéter.
+texte destiné à être affiché, et doit être vérifiée avant chaque livraison.
 
 ## Toujours tenir à jour la base FAQ/AEO de Classinus
 
 Dès qu'une fonctionnalité, un comportement, un affichage, un bouton ou une
 icône est ajouté, modifié ou supprimé, la documentation SEO/AEO
 correspondante (pages `/decouvrir/...`, futures entrées FAQ/AEO) doit être
-mise à jour dans le même geste, sans que Bourama ait à le redemander.
+mise à jour dans le même geste, dans la même modification.
 
 ## Couche du haut réservée à l'agent (z-index)
 
@@ -40,7 +40,7 @@ ailleurs que dans `lib/couchesAgent.ts`.
 
 ## STAGING : le blocage d'indexation ne va JAMAIS dans main
 
-Règle absolue, voulue par Bourama (12/10/2026). À respecter même si une
+Règle absolue de sécurité pour staging (12/10/2026). À respecter même si une
 fusion, un rebase ou une demande semble l'exiger.
 
 La copie de test `staging.classinus.com` est construite depuis la branche
@@ -60,7 +60,7 @@ Ce que Claude doit faire :
 - Ne jamais promouvoir en production un déploiement construit depuis
   `staging` (la promotion ne relance pas de construction, donc le garde ne
   pourrait pas l'arrêter).
-- Si Bourama demande quelque chose qui obligerait à mettre ce bloc dans
+- Si le responsable du projet demande quelque chose qui obligerait à mettre ce bloc dans
   `main`, ne pas le faire : lui rappeler cette règle et attendre sa réponse.
 
 Garde-fou technique : le bloc contient un garde qui fait ÉCHOUER la
@@ -70,7 +70,7 @@ retirer, contourner ou assouplir ce garde.
 
 ## Menus, listes et bulles ancrés : toujours via FlottantAncre
 
-Règle voulue par Bourama (17/10/2026) : plus jamais de placement réglé au cas
+Règle de conception (17/10/2026) : plus jamais de placement réglé au cas
 par cas pour un menu, une liste déroulante, une bulle ou un volet qui s'ouvre
 à côté d'un bouton. Tout passe par `components/FlottantAncre.tsx` (calcul dans
 `lib/placementFlottant.ts`).
@@ -94,7 +94,7 @@ Pour tout ajout :
 
 ## Listes et cases à cocher : jamais de natif
 
-Décision de Bourama (22/10/2026), à ne jamais défaire. Le navigateur dessine
+Décision du responsable du projet (22/10/2026), à ne jamais défaire. Le navigateur dessine
 lui-même les `<select>` et les `<input type="checkbox">`, sans notre thème.
 - Liste déroulante : `SelectPersonnalise` (option `compact` pour les rangées serrées).
 - Case à cocher : `CaseACocher`.
@@ -107,7 +107,7 @@ lui-même les `<select>` et les `<input type="checkbox">`, sans notre thème.
 
 ## Le bouton et le menu "Outils" du chat : supprimés pour toujours
 
-Décision de Bourama (28/10/2026), à respecter même si une demande, une
+Décision du responsable du projet (28/10/2026), à respecter même si une demande, une
 fusion ou un ancien code semble l'exiger. Le bouton "Outils" de la barre de
 saisie et son menu (sur ordinateur comme sur mobile) n'existent plus : c'est
 le routeur automatique qui choisit les outils, la personne n'en choisit plus
@@ -125,7 +125,7 @@ Ce que Claude doit faire :
 
 ## Couleurs du thème : jamais une couleur qui n'existe pas
 
-Décision de Bourama (29/10/2026), à ne jamais défaire. Une classe comme
+Décision du responsable du projet (29/10/2026), à ne jamais défaire. Une classe comme
 `bg-dj-primaire` ne produit rien quand `primaire` n'est pas défini : le bouton
 n'a plus de fond, son texte blanc devient invisible (c'est arrivé au bouton
 "Nouveau skill", blanc en thème sombre).
@@ -139,12 +139,11 @@ n'a plus de fond, son texte blanc devient invisible (c'est arrivé au bouton
 
 ## Documentation : toujours à jour, toujours rangée, toujours traduite
 
-Décision de Bourama du 4 novembre 2026. Cette règle est obligatoire : l'appliquer à chaque fois, sans demander et sans attendre qu'il la répète.
+Décision du responsable du projet du 4 novembre 2026. Cette règle est obligatoire : l'appliquer à chaque fois, sans demande de rappel.
 
 - **Toujours à jour.** Dès que le code, un comportement, une configuration ou une décision change, mettre à jour la documentation concernée dans la même modification.
 - **Suivi de travail interne.** Les registres de chantiers, notes de session, brouillons de coordination et listes de branches à nettoyer sont centralisés dans le dépôt privé `granink/classinus-docs`. Ne pas les recréer dans ce dépôt public. La documentation technique destinée aux lecteurs et contributeurs reste dans `docs/` et doit rester autonome.
 - **Branche impossible à supprimer.** Consigner le blocage dans le suivi interne privé, jamais dans une liste publiée dans ce dépôt.
-- **Branches d'un chantier.** Toute branche créée pendant un chantier, ou sur laquelle on a travaillé pendant ce chantier, doit être supprimée (en local et sur GitHub) une fois le chantier terminé et fusionné dans `main`. C'est une obligation et un ordre. Tant que cette branche n'est pas supprimée, ne jamais en créer une autre : tout le travail se fait sur cette même branche.
 - **Jamais de bazar.** Ne jamais déposer un fichier Markdown en vrac à la racine du dépôt. Tout nouveau document va dans `docs/`, ou dans un sous-dossier thématique (par exemple `docs/chantiers/`, `docs/specs/`) quand un sujet grossit. Créer un nouveau document ou un nouveau dossier dès que cela rend les choses plus claires, sans demander.
 - **Toujours rangée.** Chaque nouveau document est ajouté à l'index de `docs/README.md` et `docs/README.fr.md` dans la même modification. Quand on modifie un ancien document encore à la racine (voir cet index), le déplacer dans `docs/` et corriger toutes ses références, dans les commentaires de code et dans les autres documents.
 - **Toujours traduite.** Chaque document existe en anglais (par défaut, `.md`) et en français (`.fr.md`), avec la ligne de choix de langue en tête des deux. Mettre à jour les deux versions ensemble, jamais une seule.
@@ -153,7 +152,7 @@ Décision de Bourama du 4 novembre 2026. Cette règle est obligatoire : l'appliq
 
 ## Tout texte visible doit exister en anglais, sinon le travail n'est pas fini
 
-Ordre de Bourama du 7 novembre 2026. C'est une règle, pas une question : ne jamais demander s'il faut traduire.
+Ordre de le responsable du projet du 7 novembre 2026. C'est une règle, pas une question : ne jamais demander s'il faut traduire.
 
 - Tout texte qu'une personne peut lire existe en anglais comme en français : libellés de l'interface, données de catalogue (noms, descriptions, textes d'effets), textes préremplis dans un champ et envoyés à un modèle, messages d'erreur, et documentation.
 - Les textes de catalogue et de données portent leur version anglaise à côté du français (par exemple `descriptionEn`), et l'écran choisit selon la langue réglée dans les paramètres. Les erreurs du serveur passent par un code stable avec un message français et un message anglais (`core/erreurs.py` et `lib/erreurs.ts`).
@@ -162,7 +161,7 @@ Ordre de Bourama du 7 novembre 2026. C'est une règle, pas une question : ne jam
 
 ## Les onglets Higgsfield ne doivent jamais différer
 
-Règle de Bourama du 8 novembre 2026. Les quatre onglets Higgsfield (Catalogue, Genjutsu, Viral, Marketing Studio) doivent toujours avoir le même aspect et le même comportement : même barre de filtres, même rangée Image / Vidéo, même recherche, mêmes compteurs, même réinitialisation, mêmes cartes, même visionneur plein écran, même chargement au défilement, même message « aucun résultat ».
+Règle du responsable du projet du 8 novembre 2026. Les quatre onglets Higgsfield (Catalogue, Genjutsu, Viral, Marketing Studio) doivent toujours avoir le même aspect et le même comportement : même barre de filtres, même rangée Image / Vidéo, même recherche, mêmes compteurs, même réinitialisation, mêmes cartes, même visionneur plein écran, même chargement au défilement, même message « aucun résultat ».
 
 - Tout cela vit dans UN seul composant, `components/higgsfield/SectionEffetsHiggsfield.tsx` (avec la barre dans `BarreFiltresHiggsfield.tsx` et la carte dans `CarteEffetHiggsfield.tsx`). On le change là, jamais dans un seul onglet.
 - Un onglet ne fournit que ses données et son panneau de génération (`CatalogueHiggsfield.tsx` pour Catalogue, Genjutsu et Viral, `SectionMarketingStudio.tsx` pour Marketing Studio). Ne jamais recopier du code de filtre ou de mise en page dans un onglet.
@@ -171,14 +170,14 @@ Règle de Bourama du 8 novembre 2026. Les quatre onglets Higgsfield (Catalogue, 
 
 ## Higgsfield : seuls les modèles fidèles se génèrent
 
-Règle de Bourama du 8 novembre 2026. Un aperçu doit être un vrai modèle : la personne clique, ajoute sa propre image et obtient un résultat proche de ce qu'elle a vu, sans avoir à écrire (écrire reste possible, jamais obligatoire). Aujourd'hui seules les 418 images Marketing Studio le font (Higgsfield refait l'aperçu à partir de l'image du produit). Les styles Soul, Genjutsu, Viral et les vidéos Marketing Studio restent visibles avec la mention « Bientôt » et sans bouton Générer.
+Règle du responsable du projet du 8 novembre 2026. Un aperçu doit être un vrai modèle : la personne clique, ajoute sa propre image et obtient un résultat proche de ce qu'elle a vu, sans avoir à écrire (écrire reste possible, jamais obligatoire). Aujourd'hui seules les 418 images Marketing Studio le font (Higgsfield refait l'aperçu à partir de l'image du produit). Les styles Soul, Genjutsu, Viral et les vidéos Marketing Studio restent visibles avec la mention « Bientôt » et sans bouton Générer.
 
 - L'interrupteur unique est `estGenerationDisponible` dans `lib/higgsfieldGeneration.ts`. Pour ouvrir un autre type d'effet, on le change là, quand Higgsfield sait reproduire cet aperçu fidèlement, jamais dans un seul onglet.
 - Ne jamais faire d'un aperçu une décoration ou une pub : s'il ne peut pas être reproduit sur l'image de la personne, on le marque « Bientôt ».
 
 ## Le skeleton des Préférences doit toujours correspondre à l'écran des Préférences
 
-Ordre de Bourama du 28 novembre 2026. C'est une règle, pas une question.
+Ordre de le responsable du projet du 28 novembre 2026. C'est une règle, pas une question.
 
 `components/ParametresPreferencesSkeleton.tsx` est le gabarit de chargement de Paramètres > Préférences (`components/ParametresPreferences.tsx`). Il doit reproduire la vraie mise en page ligne par ligne, pour que rien ne saute quand le contenu apparaît.
 
