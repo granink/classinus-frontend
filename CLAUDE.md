@@ -91,7 +91,7 @@ the project owner's decision from 29 October 2026 must never be reversed. A clas
 the project owner's decision from 4 November 2026. This rule is mandatory: apply it every time, without asking and without waiting for him to repeat it.
 
 - **Always up to date.** Whenever code, behavior, configuration, or a decision changes, update the affected documentation in the same change.
-- **Internal work tracking.** Work registers, session notes, coordination drafts, and branch-cleanup lists are centralized in the private `granink/classinus-docs` repository. Do not recreate them in this public repository. Technical documentation for readers and contributors stays in `docs/` and must remain self-contained.
+- **Internal documentation.** Internal work registers, session notes, coordination drafts, and branch-cleanup lists are private maintenance records and do not belong in this public repository. Technical documentation for readers and contributors stays in `docs/` and must remain self-contained.
 - **Undeletable branch.** Record the blocker in the private internal tracker, never in a public cleanup list.
 - **Never leave a mess.** Never drop a loose Markdown file at the repository root. Every new document goes in `docs/`, or in a themed subfolder (for example `docs/chantiers/`, `docs/specs/`) once a topic grows. Create a new document or a new folder whenever it keeps things clear; do not ask first.
 - **Always organized.** Every new document is added to the index in `docs/README.md` and `docs/README.fr.md` in the same change. When you edit an old document still at the root (see that index), move it into `docs/` and fix every reference to it, in code comments and in other documents.
