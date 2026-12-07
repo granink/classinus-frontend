@@ -90,6 +90,8 @@ function UnWidget({ ressource, texteRepli }: { ressource: RessourceUi; texteRepl
   contexteRef.current = contexte;
 
   const envoyer = useCallback((message: Record<string, unknown>) => {
+    // "*" obligatoire : l'iframe du widget est isolée (origine opaque). Le contenu du message est
+    // construit par traiterMessageWidget et ne contient que ce que le widget a demandé.
     iframeRef.current?.contentWindow?.postMessage(message, "*");
   }, []);
 

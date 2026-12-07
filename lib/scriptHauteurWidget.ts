@@ -66,6 +66,8 @@ export const SCRIPT_HAUTEUR_WIDGET = `
     var h = mesurer();
     if (h === derniere) return;
     derniere = h;
+    // '*' obligatoire : ce script démarre avant tout message du parent, donc sans connaître son
+    // origine. Le message ne contient que la hauteur du contenu.
     parent.postMessage({ type: TYPE, hauteur: h }, '*');
   }
 

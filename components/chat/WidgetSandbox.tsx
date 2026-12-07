@@ -155,9 +155,15 @@ export function construireDocumentWidget(code: string, theme: ThemeIframe): stri
           return { interactif: interactif, cycleMs: cycle };
         }
         window.addEventListener('message', function (e) {
+          // Audit du 07/12/2026 : seule la fenêtre parente peut poser cette question.
+          if (e.source !== parent) return;
           if (!e.data || e.data.type !== 'dj-widget-demande-info') return;
           var r = decrire();
-          parent.postMessage({ type: 'dj-widget-info', interactif: r.interactif, cycleMs: r.cycleMs }, '*');
+          // Réponse adressée à l'origine de l'émetteur quand elle est connue ; l'origine
+          // opaque ('null') ne peut pas être ciblée, d'où le repli sur '*'. Le message ne
+          // contient ni secret ni donnée personnelle (interactif, durée d'animation).
+          var cible = e.origin && e.origin !== 'null' ? e.origin : '*';
+          parent.postMessage({ type: 'dj-widget-info', interactif: r.interactif, cycleMs: r.cycleMs }, cible);
         });
       })();
     </script>
@@ -192,6 +198,8 @@ function demanderInfosWidget(iframe: HTMLIFrameElement): Promise<{ interactif: b
       resolve(valeur);
     }
     window.addEventListener("message", ecoute);
+    // "*" obligatoire : l'iframe est isolée (sandbox sans allow-same-origin), son origine est
+    // opaque et ne peut pas être ciblée. Le message ne contient aucune donnée sensible.
     cible.postMessage({ type: "dj-widget-demande-info" }, "*");
   });
 }
@@ -241,6 +249,7 @@ export function WidgetSandbox({ code, partageable = true }: { code: string; part
     [codeStable],
   );
   const envoyerTheme = useCallback((cadre: HTMLIFrameElement | null) => {
+    // "*" obligatoire (origine opaque de l'iframe isolée) ; le message ne contient que la palette de couleurs.
     cadre?.contentWindow?.postMessage({ type: TYPE_MESSAGE_THEME_WIDGET, palette: PALETTES[resoluRef.current] }, "*");
   }, []);
   useEffect(() => {
