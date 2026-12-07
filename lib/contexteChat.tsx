@@ -39,6 +39,8 @@ export type AgentDetail = {
   sous_titre_accueil: string;
   modeles_disponibles?: ModeleDisponible[];
   // Modèles montrés grisés avec la mention Bientôt, jamais choisissables (14/10/2026).
+  modeles_reserve_abonnement?: { modele_id: string; label: string; distributeur: string; palier: string; libelles_reserve_abonnement?: Record<string, string>; libelles_bientot?: Record<string, string>; groupe?: number | null; libelles_badge?: Record<string, string> }[];
+  // Ancien nom du même champ, encore envoyé par le serveur pour les applications installées avant le 07/12/2026.
   modeles_bientot?: { modele_id: string; label: string; distributeur: string; palier: string; libelles_bientot?: Record<string, string>; groupe?: number | null; libelles_badge?: Record<string, string> }[];
   bouton_sans_enseignant?: boolean;
   section_mes_comportements?: boolean;

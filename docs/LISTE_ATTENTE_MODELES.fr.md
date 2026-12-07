@@ -1,4 +1,4 @@
-# Liste d'attente des modèles « Bientôt »
+# Liste d'attente des modèles réservés aux abonnés
 
 [English version](LISTE_ATTENTE_MODELES.md) · **Version française**
 
@@ -6,7 +6,7 @@ Ajoutée le 16 novembre 2026 à la demande de Bourama. Une fausse porte mesure l
 
 ## Ce que voit la personne
 
-1. Elle ouvre le sélecteur de modèles. C'est la première étape de l'entonnoir (`selecteur_ouvert`), notée seulement quand le sélecteur montre au moins un modèle « Bientôt ».
+1. Elle ouvre le sélecteur de modèles. C'est la première étape de l'entonnoir (`selecteur_ouvert`), notée seulement quand le sélecteur montre au moins un modèle verrouillé.
 2. Elle clique sur un modèle grisé (`modele_grise_clique`). Le sélecteur se ferme et la page `/abonnements?modele=...&nom=...` s'ouvre (`formulaire_ouvert`). Un visiteur sans compte la voit aussi ; le compte n'est demandé qu'au moment de rejoindre la liste, par la fenêtre « Compte requis ». Ouverte par une adresse directe, sans modèle, la page envoie la valeur `page_abonnements` comme modèle.
 3. La page montre un squelette pendant le chargement, puis, sous un seul titre (sans introduction ni titres de section, depuis le 19 novembre 2026) : les trois paliers en cartes côte à côte, présentées comme sur la page de tarification de Claude (nom, courte phrase, prix en grand, bouton « Payer », puis la liste de ce qui est inclus ; le montant du crédit donné avec chaque palier n'est pas affiché, depuis le 19 novembre 2026), puis un tableau de comparaison des paliers (composant `TableauComparaison.tsx`, comme celui de Claude : une colonne par palier, une ligne par fonction, deux sections, Fonctionnalités et Modèles et crédit ; une coche veut dire inclus, sinon « Non », une courte valeur comme « Illimités », ou « Bientôt »).
 4. Le modèle présent dans l'adresse (`modele`, `nom`) n'est plus lu par la page, et la page ne note plus l'étape `formulaire_ouvert`.
@@ -43,7 +43,7 @@ La page défile comme n'importe quelle page, avec un bouton « Retour » en haut
 
 ## Verrou et badge Max
 
-`SelecteurModeleHaut.tsx` montre une icône de verrou sur chaque modèle verrouillé, sauf les modèles du groupe 1 où le badge Max prend sa place. L'info-bulle et son nom accessible viennent du backend (`libelles_bientot`, le texte de la clé `bientot`, maintenant « Disponible avec un abonnement »). Ce badge, à droite à la place du verrou, vient de `libelles_badge` (texte `badge_groupe_1`, « Max »), envoyé seulement pour les modèles du groupe 1. Les deux textes sont dans Supabase, en français et en anglais.
+`SelecteurModeleHaut.tsx` montre une icône de verrou sur chaque modèle verrouillé, sauf les modèles du groupe 1 où le badge Max prend sa place. L'info-bulle et son nom accessible viennent du backend (`libelles_reserve_abonnement`, le texte de la clé `reserve_abonnement` ; renommés depuis `libelles_bientot` et `bientot` le 7 décembre 2026, l'ancien champ est encore lu quand le nouveau manque, pour les anciennes applications installées). Ce badge, à droite à la place du verrou, vient de `libelles_badge` (texte `badge_groupe_1`, « Max »), envoyé seulement pour les modèles du groupe 1. Les noms des niveaux d'effort de réflexion affichés en haut du même panneau (Aucun, Faible, Élevé, Max, etc.) et le titre de cette ligne viennent de `libelles_efforts` et `libelle_effort_titre` (textes `effort_<niveau>` et `effort_titre`), lus par `libelleEffort` dans `lib/effortModele.ts`. Tous ces textes sont dans Supabase, en français et en anglais, aucun n'est écrit dans le code, et un texte manquant s'affiche simplement vide.
 
 ## Limites connues
 
