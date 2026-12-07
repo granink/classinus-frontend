@@ -1,4 +1,4 @@
-# Waiting list for "Coming soon" models
+# Waiting list for models reserved for subscribers
 
 **English version** · [Version française](LISTE_ATTENTE_MODELES.fr.md)
 
@@ -6,7 +6,7 @@ Added on 16 November 2026 at Bourama's request. A fake door measures real demand
 
 ## What the person sees
 
-1. They open the model picker. This is the first funnel step (`selecteur_ouvert`), written only when the picker shows at least one "Coming soon" model.
+1. They open the model picker. This is the first funnel step (`selecteur_ouvert`), written only when the picker shows at least one locked model.
 2. They click a greyed out model (`modele_grise_clique`). The picker closes and the `/abonnements?modele=...&nom=...` page opens (`formulaire_ouvert`). A visitor without an account sees it too; the account is only asked for when they join the list, through the "Account required" window. Opened by a direct address, without a model, the page sends the value `page_abonnements` as the model.
 3. The page shows a skeleton while it loads, then, under a single title (no intro and no section titles, since 19 November 2026): the three plans as side by side cards, laid out like Claude's pricing page (name, short phrase, big price, a "Pay" button, then the list of what is included; the amount of credit given with each plan is not shown, since 19 November 2026), then a comparison table of the plans (component `TableauComparaison.tsx`, like Claude's: one column per plan, one row per feature, two sections, Features and Models and credit; a tick means included, "No", a short value such as "Unlimited", or "Coming soon").
 4. The model in the address (`modele`, `nom`) is no longer read by the page, and the page no longer records the `formulaire_ouvert` step.
@@ -43,7 +43,7 @@ The page scrolls like any page, with a "Back" button at the top that returns to 
 
 ## Lock and Max badge
 
-`SelecteurModeleHaut.tsx` shows a lock icon on every locked model, except group 1 models where the Max badge takes its place. The tooltip and accessible name come from the backend (`libelles_bientot`, the text under the key `bientot`, now "Available with a plan"). That badge, on the right in place of the lock, comes from `libelles_badge` (text `badge_groupe_1`, "Max"), sent only for group 1 models. Both texts live in Supabase in French and English.
+`SelecteurModeleHaut.tsx` shows a lock icon on every locked model, except group 1 models where the Max badge takes its place. The tooltip and accessible name come from the backend (`libelles_reserve_abonnement`, the text under the key `reserve_abonnement`; renamed from `libelles_bientot` and `bientot` on 7 December 2026, the old field is still read when the new one is missing, for the sake of old installed apps). That badge, on the right in place of the lock, comes from `libelles_badge` (text `badge_groupe_1`, "Max"), sent only for group 1 models. The names of the reasoning effort levels shown at the top of the same panel (None, Low, High, Max and so on) and the title of that row come from `libelles_efforts` and `libelle_effort_titre` (texts `effort_<level>` and `effort_titre`), read by `libelleEffort` in `lib/effortModele.ts`. All of these texts live in Supabase in French and English, none is written in the code, and a missing text is simply shown empty.
 
 ## Known limits
 

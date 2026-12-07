@@ -127,7 +127,7 @@ export function ChatIA({
   onMessagesSync,
   onNouvelleConversationDemarree,
   modelesDisponibles = [],
-  modelesBientot = [],
+  modelesReserveAbonnement = [],
   boutonSansEnseignant = false,
   avantEnvoi,
   iconePersonnalisee,
@@ -178,7 +178,7 @@ export function ChatIA({
   // cette feature). Le modele actif est resolu par lib/modeleActif.ts.
   modelesDisponibles?: ModeleDisponible[];
   // Modèles affichés grisés avec la mention Bientôt dans le bouton du modèle (14/10/2026).
-  modelesBientot?: { modele_id: string; label: string; distributeur: string; palier: string; libelles_bientot?: Record<string, string>; groupe?: number | null; libelles_badge?: Record<string, string> }[];
+  modelesReserveAbonnement?: { modele_id: string; label: string; distributeur: string; palier: string; libelles_reserve_abonnement?: Record<string, string>; libelles_bientot?: Record<string, string>; groupe?: number | null; libelles_badge?: Record<string, string> }[];
   // Agent "Classinus" / contenu dynamique par matière (06/08/2026) -- voir
   // core/contenu_dynamique_matiere.py. Passé jusqu'à BarreDeSaisie pour
   // afficher le bouton "Sans enseignant" (forcer le prompt généraliste
@@ -2290,7 +2290,7 @@ export function ChatIA({
       ? createPortal(
           <SelecteurModeleHaut
             modelesDisponibles={modelesDisponibles}
-            modelesBientot={modelesBientot}
+            modelesReserveAbonnement={modelesReserveAbonnement}
             modeleSelectionne={modeleSelectionne}
             onModeleChange={setModeleSelectionne}
             dansEntete
@@ -2325,7 +2325,7 @@ export function ChatIA({
             }>
             <SelecteurModeleHaut
               modelesDisponibles={modelesDisponibles}
-              modelesBientot={modelesBientot}
+              modelesReserveAbonnement={modelesReserveAbonnement}
               modeleSelectionne={modeleSelectionne}
               onModeleChange={setModeleSelectionne}
             />
@@ -2457,7 +2457,7 @@ export function ChatIA({
           }>
           <SelecteurModeleHaut
             modelesDisponibles={modelesDisponibles}
-            modelesBientot={modelesBientot}
+            modelesReserveAbonnement={modelesReserveAbonnement}
             modeleSelectionne={modeleSelectionne}
             onModeleChange={setModeleSelectionne}
           />

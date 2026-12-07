@@ -306,7 +306,7 @@ export function ChatSection() {
                   texteInitial={texteInitialConversation ?? undefined}
                   onMessagesChange={setNbMessages}
                   modelesDisponibles={agent.modeles_disponibles}
-                  modelesBientot={agent.modeles_bientot}
+                  modelesReserveAbonnement={agent.modeles_reserve_abonnement ?? agent.modeles_bientot}
                   outilsActifsAgent={outilsActifsAgent}
                   boutonSansEnseignant={false}
                   avantEnvoi={verifierLimiteInvite}
