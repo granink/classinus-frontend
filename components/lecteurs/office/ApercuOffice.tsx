@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { Download, FileWarning, RotateCcw } from "lucide-react";
 import { Skeleton } from "@/components/Skeleton";
+import { ContexteEnteteLecteur } from "@/components/lecteurs/ContexteEnteteLecteur";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { detecterFormatOffice, type FormatOffice } from "@/lib/lecteurs/detecterFormatOffice";
 import { convertirAncienOffice } from "@/lib/lecteurs/convertirAncienOffice";
@@ -28,12 +29,16 @@ const TENTATIVES_MAX = 3;
 const DELAI_ENTRE_TENTATIVES_MS = 800;
 
 function SqueletteApercu() {
+  // Dans le lecteur à côté du chat, les outils sont dans son en-tête : pas de fausse barre d'outils ici.
+  const dansLecteur = useContext(ContexteEnteteLecteur) !== null;
   return (
     <div className="flex h-full min-h-0 flex-col" aria-hidden="true">
-      <div className="flex shrink-0 items-center justify-between border-b border-dj-bordure bg-dj-surface px-3 py-2">
-        <Skeleton className="h-4 w-20 rounded" />
-        <Skeleton className="h-8 w-44 rounded-lg" />
-      </div>
+      {!dansLecteur && (
+        <div className="flex shrink-0 items-center justify-between border-b border-dj-bordure bg-dj-surface px-3 py-2">
+          <Skeleton className="h-4 w-20 rounded" />
+          <Skeleton className="h-8 w-44 rounded-lg" />
+        </div>
+      )}
       <div className="flex min-h-0 flex-1 justify-center bg-dj-surface-haute px-3 py-4">
         <Skeleton className="h-full w-full max-w-[40rem] rounded-md" />
       </div>

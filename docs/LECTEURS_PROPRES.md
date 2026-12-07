@@ -17,7 +17,7 @@ Bourama's request of 5 December 2026: every reader Classinus shows must be drawn
 
 ## Buttons of the reader header
 
-The reader header (`components/chat/VoletLecteur.tsx`) holds, from left to right: the tools of the open preview, download, the actions menu, the stretch arrow pointing left (it turns to point right to bring the column back), the up arrow (full screen: the content fills the whole window, the arrow turns to point down, Escape or the back button brings it back) and the cross. On a phone the reader is already full screen: only the back arrow exists.
+The reader header (`components/chat/VoletLecteur.tsx`) holds, from left to right: the tools of the open preview, download, the actions menu, the stretch arrow pointing left (it turns to point right to bring the column back), the up arrow (full screen: the content fills the whole window without reloading (the same column is simply set to fixed position over the whole window, scroll and zoom stay), the arrow turns to point down, Escape or the back button brings it back) and the cross. On a phone the reader is already full screen: only the back arrow exists.
 
 ## How the file is recognised
 

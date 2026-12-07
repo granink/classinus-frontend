@@ -17,7 +17,7 @@ Demande de Bourama du 5 décembre 2026 : tous les lecteurs que Classinus affiche
 
 ## Boutons de l'en-tête du lecteur
 
-L'en-tête du lecteur (`components/chat/VoletLecteur.tsx`) porte, de gauche à droite : les outils de l'aperçu ouvert, le téléchargement, le menu d'actions, la flèche d'étirement vers la gauche (qui devient une flèche vers la droite pour ramener la colonne), la flèche vers le haut (plein écran : le contenu remplit toute la fenêtre, la flèche devient une flèche vers le bas, Échap ou le bouton retour la ramène) et la croix. Sur téléphone, le lecteur est déjà en plein écran : seule la flèche de retour existe.
+L'en-tête du lecteur (`components/chat/VoletLecteur.tsx`) porte, de gauche à droite : les outils de l'aperçu ouvert, le téléchargement, le menu d'actions, la flèche d'étirement vers la gauche (qui devient une flèche vers la droite pour ramener la colonne), la flèche vers le haut (plein écran : le contenu remplit toute la fenêtre sans se recharger (la même colonne est posée en position fixe sur toute la fenêtre, le défilement et le zoom restent), la flèche devient une flèche vers le bas, Échap ou le bouton retour la ramène) et la croix. Sur téléphone, le lecteur est déjà en plein écran : seule la flèche de retour existe.
 
 ## Comment le fichier est reconnu
 

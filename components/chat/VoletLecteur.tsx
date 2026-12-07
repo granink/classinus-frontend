@@ -71,8 +71,10 @@ import { ContenuImagesLecteur } from "./ContenuImagesLecteur";
 //      Sur la page du chat, le chat s'efface en fondu pendant l'étirement. Quand le
 //      lecteur prend la place de la page (chat collé), le bouton d'étirement n'existe pas ;
 //   3. plein écran (bouton à flèche vers le haut, ordinateur, 05/12/2026, demande de
-//      Bourama) : le contenu est posé en calque sur toute la fenêtre. Le même bouton,
-//      flèche vers le bas, (ou Échap, ou le bouton retour) le ramène ;
+//      Bourama) : la MÊME colonne, déjà chargée, est posée en position fixe sur toute la
+//      fenêtre, sans rien démonter : le fichier ne se recharge pas, le défilement et le
+//      zoom restent. Le même bouton, flèche vers le bas, (ou Échap, ou le bouton retour)
+//      la ramène ;
 //   4. téléphone ou fenêtre étroite (moins de 1024 px) : pas la place pour deux
 //      colonnes, calque plein écran avec une flèche de retour vers le chat (le
 //      bouton retour du téléphone aussi).
@@ -280,8 +282,20 @@ export function VoletLecteur({
   const etirement = pleinEcran && peutEtirer;
   etirementRef.current = etirement;
 
-  // Calque sur toute la fenêtre : téléphone, fenêtre étroite, ou plein écran demandé.
-  const surcouche = !deuxColonnes || ecranComplet;
+  // Calque sur toute la fenêtre : téléphone ou fenêtre étroite. Le plein écran demandé (flèche vers le haut)
+  // n'en est pas un : la même colonne, déjà chargée, est seulement posée en position fixe sur toute la fenêtre
+  // (voir `styleEcranComplet`), donc le fichier ne se recharge pas et son défilement et son zoom restent.
+  const surcouche = !deuxColonnes;
+  const enEcranComplet = ecranComplet && deuxColonnes;
+  const styleEcranComplet: React.CSSProperties = {
+    position: "fixed",
+    inset: 0,
+    zIndex: 160,
+    width: "100%",
+    paddingTop: "var(--safe-top, 0px)",
+    paddingBottom: "var(--safe-bottom, 0px)",
+    transition: "none",
+  };
 
   // Chat fermé, sur une page de l'app (28/11/2026, demande de Bourama) : le lecteur
   // s'ouvre à droite, en colonne qui pousse la page, au lieu de la recouvrir en
@@ -399,7 +413,7 @@ export function VoletLecteur({
   // Bouton retour du téléphone, du navigateur et d'Android : ferme le lecteur au
   // lieu de quitter la page (même pile que PanneauFlottant.tsx).
   // En plein écran sur ordinateur, le retour ramène à la colonne au lieu de fermer le lecteur.
-  useFermetureAuRetour(surcouche && !!contenu, ecranComplet && deuxColonnes ? () => setEcranComplet(false) : fermer);
+  useFermetureAuRetour((surcouche || enEcranComplet) && !!contenu, enEcranComplet ? () => setEcranComplet(false) : fermer);
 
   // Menu "..." et message d'un site publié (actualiser, ouvrir dans le navigateur, arrêter le partage).
   const { actions: actionsSite, message: messageSite } = useActionsSiteLecteur(rendu, () =>
@@ -407,16 +421,16 @@ export function VoletLecteur({
   );
 
   useEffect(() => {
-    if (!(surcouche || etirement) || !rendu) return;
+    if (!(surcouche || etirement || enEcranComplet) || !rendu) return;
     function surTouche(e: KeyboardEvent) {
       if (e.key !== "Escape") return;
-      if (ecranComplet && deuxColonnes) setEcranComplet(false);
+      if (enEcranComplet) setEcranComplet(false);
       else if (pleinEcran) setPleinEcran(false);
       else fermer();
     }
     window.addEventListener("keydown", surTouche);
     return () => window.removeEventListener("keydown", surTouche);
-  }, [surcouche, etirement, rendu, pleinEcran, ecranComplet, deuxColonnes, fermer]);
+  }, [surcouche, etirement, enEcranComplet, rendu, pleinEcran, fermer]);
 
   // Même téléchargement que les autres aperçus : avec la copie vers la
   // bibliothèque quand elle est possible, directement sinon.
@@ -700,7 +714,7 @@ export function VoletLecteur({
         onClick={(e) => e.stopPropagation()}
         className={`fixed inset-0 z-[160] flex flex-col bg-dj-fond pb-[var(--safe-bottom)] pt-[var(--safe-top)] text-dj-texte transition-opacity duration-200 ease-out ${
           deploye ? "opacity-100" : "opacity-0"
-        } ${ecranComplet ? "animate-dj-fade-in" : ""}`}
+        }`}
       >
         {entete}
         {corps}
@@ -721,14 +735,14 @@ export function VoletLecteur({
           role="region"
           aria-label={titre}
           data-contenant-flottant=""
-          className="absolute inset-y-0 right-0 z-[45] flex overflow-hidden bg-dj-fond text-dj-texte"
+          className={`absolute inset-y-0 right-0 flex overflow-hidden bg-dj-fond text-dj-texte ${enEcranComplet ? "z-[160]" : "z-[45]"}`}
           style={{
             width: deploye ? largeurColonne + LARGEUR_POIGNEE : 0,
             transition: transitionLargeur,
           }}
         >
           {/* Barre à tirer pour élargir ou rétrécir (retirée pendant l'étirement). Un double clic remet la largeur d'origine. */}
-          {!etirement && (
+          {!etirement && !enEcranComplet && (
           <div
             role="separator"
             aria-orientation="vertical"
@@ -749,8 +763,8 @@ export function VoletLecteur({
           {/* Largeur fixe à l'intérieur : le contenu ne se recalcule pas pendant que le volet glisse
               (sauf à l'étirement, où il suit la colonne, comme le chat collé). */}
           <div
-            className="flex min-h-0 shrink-0 flex-col border-l border-dj-bordure bg-dj-fond"
-            style={{ width: largeurColonne, transition: transitionLargeur }}
+            className={`flex min-h-0 shrink-0 flex-col border-l border-dj-bordure bg-dj-fond ${enEcranComplet ? "animate-dj-fade-in-rapide" : ""}`}
+            style={enEcranComplet ? styleEcranComplet : { width: largeurColonne, transition: transitionLargeur }}
           >
             {entete}
             {corps}
@@ -773,9 +787,10 @@ export function VoletLecteur({
           role="region"
           aria-label={titre}
           data-contenant-flottant=""
-          className={`absolute inset-0 z-[45] flex flex-col bg-dj-fond text-dj-texte transition-opacity duration-200 ease-out ${
-            deploye ? "opacity-100" : "pointer-events-none opacity-0"
-          }`}
+          className={`flex flex-col bg-dj-fond text-dj-texte transition-opacity duration-200 ease-out ${
+            enEcranComplet ? "animate-dj-fade-in-rapide" : "absolute inset-0 z-[45]"
+          } ${deploye ? "opacity-100" : "pointer-events-none opacity-0"}`}
+          style={enEcranComplet ? styleEcranComplet : undefined}
         >
           {entete}
           {corps}
@@ -799,7 +814,7 @@ export function VoletLecteur({
       }}
     >
       {/* Barre à tirer pour élargir ou rétrécir (retirée pendant l'étirement). Un double clic remet la largeur d'origine. */}
-      {!etirement && (
+      {!etirement && !enEcranComplet && (
       <div
         role="separator"
         aria-orientation="vertical"
@@ -818,10 +833,11 @@ export function VoletLecteur({
       />
       )}
       {/* Largeur fixe à l'intérieur : le contenu ne se recalcule pas pendant que le volet glisse
-          (sauf à l'étirement, où il suit la colonne, comme le chat collé). */}
+          (sauf à l'étirement, où il suit la colonne, comme le chat collé). En plein écran, cette même
+          colonne est posée en position fixe sur toute la fenêtre : rien n'est démonté ni rechargé. */}
       <div
-        className="flex min-h-0 shrink-0 flex-col border-l border-dj-bordure bg-dj-fond"
-        style={{ width: largeurColonne, transition: transitionLargeur }}
+        className={`flex min-h-0 shrink-0 flex-col border-l border-dj-bordure bg-dj-fond ${enEcranComplet ? "animate-dj-fade-in-rapide" : ""}`}
+        style={enEcranComplet ? styleEcranComplet : { width: largeurColonne, transition: transitionLargeur }}
       >
         {entete}
         {corps}
