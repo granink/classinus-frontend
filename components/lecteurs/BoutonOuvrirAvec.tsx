@@ -26,10 +26,13 @@ export function BoutonOuvrirAvec({
   nomFichier,
   typeMime,
   adresse,
+  enEntete = false,
 }: {
   nomFichier: string;
   typeMime?: string | null;
   adresse: string;
+  /** Dans l'en-tête du lecteur : logo seul, même gabarit que les autres boutons de l'en-tête. */
+  enEntete?: boolean;
 }) {
   const t = textesLecteurs(useLocale());
   const boutonRef = useRef<HTMLButtonElement>(null);
@@ -78,10 +81,15 @@ export function BoutonOuvrirAvec({
         type="button"
         onClick={ouvrir}
         title={t.ouvrirAvec(editeur.nom)}
-        className="flex h-8 items-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface px-2.5 text-xs font-medium text-dj-texte transition-[background-color,transform] duration-150 hover:bg-dj-surface-haute active:scale-[0.97]"
+        aria-label={t.ouvrirAvec(editeur.nom)}
+        className={
+          enEntete
+            ? "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-transform duration-150 hover:bg-dj-surface-haute active:scale-[0.94]"
+            : "flex h-8 items-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface px-2.5 text-xs font-medium text-dj-texte transition-[background-color,transform] duration-150 hover:bg-dj-surface-haute active:scale-[0.97]"
+        }
       >
         <Icone size={18} />
-        <span className="whitespace-nowrap">{t.ouvrirAvec(editeur.nom)}</span>
+        {!enEntete && <span className="whitespace-nowrap">{t.ouvrirAvec(editeur.nom)}</span>}
       </button>
       {indice && (
         <FlottantAncre

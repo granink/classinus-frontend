@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { createPortal } from "react-dom";
 import { BoutonOuvrirAvec } from "@/components/lecteurs/BoutonOuvrirAvec";
+import { ContexteEnteteLecteur } from "@/components/lecteurs/ContexteEnteteLecteur";
 import { Skeleton } from "@/components/Skeleton";
 
 // Formats Office anciens (.doc, .xls, .ppt : fichiers binaires d'avant 2007). Aucune bibliothèque ne sait les
@@ -10,12 +12,19 @@ import { Skeleton } from "@/components/Skeleton";
 
 export function ApercuOfficeAncien({ adresse, titre, typeMime }: { adresse: string; titre: string; typeMime?: string | null }) {
   const [charge, setCharge] = useState(false);
+  // Dans le lecteur à côté du chat : le bouton « Ouvrir avec » va dans son en-tête, pas dans une seconde barre.
+  const entete = useContext(ContexteEnteteLecteur);
   const urlVisionneuse = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(adresse)}`;
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 justify-end border-b border-dj-bordure bg-dj-surface px-3 py-2">
-        <BoutonOuvrirAvec nomFichier={titre} typeMime={typeMime} adresse={adresse} />
-      </div>
+      {entete ? (
+        entete.emplacement &&
+        createPortal(<BoutonOuvrirAvec enEntete nomFichier={titre} typeMime={typeMime} adresse={adresse} />, entete.emplacement)
+      ) : (
+        <div className="flex shrink-0 justify-end border-b border-dj-bordure bg-dj-surface px-3 py-2">
+          <BoutonOuvrirAvec nomFichier={titre} typeMime={typeMime} adresse={adresse} />
+        </div>
+      )}
       <div className="relative min-h-0 flex-1">
         {!charge && <Skeleton className="absolute inset-0" />}
         <iframe

@@ -1,29 +1,26 @@
 "use client";
 
-import { ReactNode } from "react";
+import { ReactNode, useContext } from "react";
+import { createPortal } from "react-dom";
 import { Maximize, Minus, Plus } from "lucide-react";
 import { BoutonOuvrirAvec } from "@/components/lecteurs/BoutonOuvrirAvec";
+import { ContexteEnteteLecteur } from "@/components/lecteurs/ContexteEnteteLecteur";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
 import { ZOOM_MAX, ZOOM_MIN } from "./useZoomOffice";
 
-// Barre d'outils commune aux aperçus Word, Excel et PowerPoint : à gauche une information sur le fichier (pages,
-// diapositives), à droite le zoom et le bouton « Ouvrir avec ... ». Posée dans l'aperçu lui même, elle est donc la
-// même dans le chat, la bibliothèque et le lecteur à côté de la conversation.
+// Outils communs aux aperçus Word, Excel et PowerPoint : une information sur le fichier (pages, diapositives), le
+// zoom et le bouton « Ouvrir avec ... ». Dans le fil du chat et la bibliothèque, ils forment une barre au dessus
+// de l'aperçu. Dans le lecteur à côté du chat, qui a déjà son en-tête fixe, ils sont posés directement dans cet
+// en-tête (par un portail) : aucune seconde barre.
 
 const CLASSE_BOUTON =
   "flex h-8 w-8 items-center justify-center rounded-lg text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-dj-texte-muet outline-none focus-visible:bg-dj-surface-haute";
+// Même gabarit que les boutons de l'en-tête du lecteur (classeBouton de VoletLecteur.tsx).
+const CLASSE_BOUTON_ENTETE =
+  "group flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-dj-texte-muet transition-colors hover:text-dj-texte disabled:opacity-40 disabled:hover:text-dj-texte-muet outline-none focus-visible:text-dj-texte";
 
-export function BarreApercuOffice({
-  info,
-  zoom,
-  onZoomAvant,
-  onZoomArriere,
-  onAjuster,
-  nomFichier,
-  typeMime,
-  adresse,
-}: {
+type Props = {
   info?: ReactNode;
   zoom: number;
   onZoomAvant: () => void;
@@ -32,7 +29,18 @@ export function BarreApercuOffice({
   nomFichier: string;
   typeMime?: string | null;
   adresse: string;
-}) {
+};
+
+export function BarreApercuOffice(props: Props) {
+  const entete = useContext(ContexteEnteteLecteur);
+  if (entete) {
+    // Dans le lecteur : rien tant que l'en-tête n'est pas monté, puis les outils dans l'en-tête.
+    return entete.emplacement ? createPortal(<OutilsEntete {...props} />, entete.emplacement) : null;
+  }
+  return <BarreSeule {...props} />;
+}
+
+function BarreSeule({ info, zoom, onZoomAvant, onZoomArriere, onAjuster, nomFichier, typeMime, adresse }: Props) {
   const t = textesLecteurs(useLocale());
   return (
     <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b border-dj-bordure bg-dj-surface px-3 py-2">
@@ -51,5 +59,26 @@ export function BarreApercuOffice({
         <BoutonOuvrirAvec nomFichier={nomFichier} typeMime={typeMime} adresse={adresse} />
       </div>
     </div>
+  );
+}
+
+function OutilsEntete({ info, zoom, onZoomAvant, onZoomArriere, onAjuster, nomFichier, typeMime, adresse }: Props) {
+  const t = textesLecteurs(useLocale());
+  const pourcentage = `${Math.round(zoom * 100)} %`;
+  return (
+    <>
+      {info && <span className="mr-1 hidden whitespace-nowrap text-[11px] text-dj-texte-muet sm:inline">{info}</span>}
+      <button type="button" onClick={onZoomArriere} disabled={zoom <= ZOOM_MIN} aria-label={t.zoomArriere} title={`${t.zoomArriere} (${pourcentage})`} className={CLASSE_BOUTON_ENTETE}>
+        <Minus size={16} />
+      </button>
+      <span className="hidden w-9 text-center text-xs tabular-nums text-dj-texte-muet sm:inline">{pourcentage}</span>
+      <button type="button" onClick={onZoomAvant} disabled={zoom >= ZOOM_MAX} aria-label={t.zoomAvant} title={`${t.zoomAvant} (${pourcentage})`} className={CLASSE_BOUTON_ENTETE}>
+        <Plus size={16} />
+      </button>
+      <button type="button" onClick={onAjuster} aria-label={t.ajusterLargeur} title={t.ajusterLargeur} className={CLASSE_BOUTON_ENTETE}>
+        <Maximize size={15} />
+      </button>
+      <BoutonOuvrirAvec enEntete nomFichier={nomFichier} typeMime={typeMime} adresse={adresse} />
+    </>
   );
 }
