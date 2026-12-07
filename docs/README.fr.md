@@ -10,7 +10,6 @@ Point d'entrée central de toute la documentation du frontend Classinus. L'angla
 - [Guide d'audit IA pour les relecteurs externes](./AI_AUDIT_GUIDE.fr.md)
 
 - [Inventaire de disponibilité des fonctionnalités](./status/FEATURES_STATUS.fr.md)
-- [Registre des travaux en cours](../chantiers/README.fr.md)
 
 ## Références produit et techniques
 
@@ -43,7 +42,6 @@ Point d'entrée central de toute la documentation du frontend Classinus. L'angla
 
 ## Historique et spécifications du projet
 
-- [Consolidation des branches, 31 octobre 2026](./project-history/BRANCHES-CONSOLIDATION-2026-10-31.fr.md)
 - [Historique d'implémentation Higgsfield (novembre 2026)](./status/HIGGSFIELD_TODO.fr.md)
 - [Skills publics (catalogue et Mes skills)](./chantiers/skills-publics/README.fr.md)
 - [Désactivation de la fonctionnalité Programme](./archive/PROGRAMME_DESACTIVE.fr.md)
