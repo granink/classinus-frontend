@@ -10,7 +10,6 @@ Central entry point for all Classinus frontend documentation. English is the def
 - [AI audit guide for external reviewers](./AI_AUDIT_GUIDE.md)
 
 - [Feature availability inventory](./status/FEATURES_STATUS.md)
-- [Current work register](../chantiers/README.md)
 
 ## Product and technical references
 
@@ -43,7 +42,6 @@ Central entry point for all Classinus frontend documentation. English is the def
 
 ## Project history and specifications
 
-- [Branch consolidation, 31 October 2026](./project-history/BRANCHES-CONSOLIDATION-2026-10-31.md)
 - [Higgsfield implementation history (November 2026)](./status/HIGGSFIELD_TODO.md)
 - [Public skills (catalogue and My skills)](./chantiers/skills-publics/README.md)
 - [Programme feature deactivation](./archive/PROGRAMME_DESACTIVE.md)
