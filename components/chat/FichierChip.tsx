@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { FileText, FileSpreadsheet, Presentation, FileArchive, FileJson, FileCode, Image as IconeImage, Box, File, ImageOff, Loader2, Eye, Code2, BookOpen, Film, Music } from "lucide-react";
+import { FileText, FileSpreadsheet, Presentation, FileArchive, FileJson, FileCode, Container, Hammer, Image as IconeImage, Box, File, ImageOff, Loader2, Eye, Code2, BookOpen, Film, Music } from "lucide-react";
 import { ouvrirDansLecteur, useImageOuverte, useLecteurDisponible } from "@/lib/lecteurLateral";
 import { BlocExpansible } from "./BlocExpansible";
 import { CarteFichierLecteur } from "./CarteFichierLecteur";
@@ -101,8 +101,9 @@ export const EXTENSIONS_FICHIER: Record<string, { icone: typeof File; libelle: s
   // le rendu cassé repéré par Bourama en test réel le 27/07.
   tex: { icone: FileCode, libelle: "LaTeX" },
   // Fichiers sans extension (voir nomSansExtensionDeLien) : le nom fait office d'extension.
-  dockerfile: { icone: FileCode, libelle: "Dockerfile" },
-  makefile: { icone: FileCode, libelle: "Makefile" },
+  dockerfile: { icone: Container, libelle: "Dockerfile" },
+  makefile: { icone: Hammer, libelle: "Makefile" },
+  mk: { icone: Hammer, libelle: "Makefile" },
   // Articles de la base de connaissances renvoyés en pièce jointe tels
   // quels (voir core/serveur_mcp_generation.py::obtenir_fichier_connaissance,
   // 18/08) -- même famille que .tex : sans cette entrée, retombe dans le

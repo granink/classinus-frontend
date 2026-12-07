@@ -1,7 +1,8 @@
 "use client";
 
 import { CSSProperties, ReactNode, useEffect, useRef, useState } from "react";
-import { Archive, Code, FileSpreadsheet, FileText, MapPin, Play, Presentation, X } from "lucide-react";
+import { Archive, Code, Container, FileSpreadsheet, FileText, Hammer, MapPin, Play, Presentation, X } from "lucide-react";
+import { extensionDeLien } from "@/lib/langagesCode";
 import { libellePieceJointe } from "@/lib/texteColle";
 
 // Ligne unique de pièces jointes, défilable à droite et à gauche, utilisée
@@ -45,6 +46,9 @@ const ACCENTS_EXTENSION: Record<string, { Icone: typeof FileText; classe: string
   csv: { Icone: FileSpreadsheet, classe: "text-emerald-400" },
   ppt: { Icone: Presentation, classe: "text-orange-400" },
   pptx: { Icone: Presentation, classe: "text-orange-400" },
+  dockerfile: { Icone: Container, classe: "text-sky-400" },
+  makefile: { Icone: Hammer, classe: "text-amber-400" },
+  mk: { Icone: Hammer, classe: "text-amber-400" },
 };
 
 function iconePilule(piece: PieceApercu): { Icone: typeof FileText; classe: string } {
@@ -52,7 +56,7 @@ function iconePilule(piece: PieceApercu): { Icone: typeof FileText; classe: stri
   if (piece.genre === "position") return { Icone: MapPin, classe: "text-dj-texte-muet" };
   if (piece.genre === "audio") return { Icone: Play, classe: "text-dj-texte-muet" };
   if (piece.genre === "zip") return { Icone: Archive, classe: "text-dj-texte-muet" };
-  const ext = piece.nom.split("?")[0].split(".").pop()?.toLowerCase() ?? "";
+  const ext = extensionDeLien(piece.nom) ?? "";
   return ACCENTS_EXTENSION[ext] ?? { Icone: FileText, classe: "text-dj-texte-muet" };
 }
 

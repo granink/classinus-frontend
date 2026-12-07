@@ -23,7 +23,7 @@ const EXTENSIONS_OUVRABLES = new Set([
   "tsx", "jsx", "mjs", "cjs", "h", "hpp", "hh", "cc", "cxx", "cs", "kt", "swift", "scala",
   "dart", "lua", "r", "vue", "svelte", "scss", "xml", "svg", "ini", "cfg", "conf", "properties",
   "bat", "ps1", "patch", "diff", "jsonl", "ndjson", "geojson", "ipynb", "rst", "adoc", "lock",
-  "gitignore",
+  "gitignore", "mk", "dockerfile",
 ]);
 
 // 27/09/2026, retour de test Bourama : la liste montrait aussi des liens et

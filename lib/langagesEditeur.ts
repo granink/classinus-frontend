@@ -21,6 +21,8 @@ import { sql } from "@codemirror/lang-sql";
 import { yaml } from "@codemirror/lang-yaml";
 import { vue } from "@codemirror/lang-vue";
 import { StreamLanguage } from "@codemirror/language";
+import { nomSansExtensionDeLien } from "./langagesCode";
+import { modeMakefile } from "./modeMakefile";
 import { csharp, dart, kotlin, scala } from "@codemirror/legacy-modes/mode/clike";
 import { diff } from "@codemirror/legacy-modes/mode/diff";
 import { dockerFile } from "@codemirror/legacy-modes/mode/dockerfile";
@@ -65,9 +67,7 @@ const FABRIQUES_PAR_LANGAGE: Record<string, () => Extension> = {
   bash: () => StreamLanguage.define(shell),
   powershell: () => StreamLanguage.define(powerShell),
   dockerfile: () => StreamLanguage.define(dockerFile),
-  // Un Makefile est surtout du shell avec des règles : les commentaires, chaînes et
-  // variables sont colorés, c'est le plus proche disponible.
-  makefile: () => StreamLanguage.define(shell),
+  makefile: () => StreamLanguage.define(modeMakefile),
   diff: () => StreamLanguage.define(diff),
   toml: () => StreamLanguage.define(toml),
   ini: () => StreamLanguage.define(properties),
@@ -91,19 +91,12 @@ const LANGAGE_PAR_EXTENSION: Record<string, string> = {
   svg: "xml", xml: "xml", scss: "css", jsonl: "json", geojson: "json", ndjson: "json", ipynb: "json",
   // Langages colorés par @codemirror/legacy-modes (et lang-vue pour vue).
   cs: "csharp", kt: "kotlin", scala: "scala", dart: "dart", swift: "swift", lua: "lua",
-  r: "r", vue: "vue", ps1: "powershell",
+  r: "r", vue: "vue", ps1: "powershell", mk: "makefile", dockerfile: "dockerfile",
   // Patchs, configuration et données en texte.
   patch: "diff", diff: "diff", toml: "toml",
   ini: "ini", cfg: "ini", conf: "ini", properties: "properties",
   // Lisibles tels quels, sans coloration : pas de mode CodeMirror pour ces formats.
   rst: "texte", adoc: "texte", lock: "texte", gitignore: "texte", svelte: "texte", bat: "texte",
-};
-
-// Fichiers connus sans extension : le nom entier désigne le langage. L'enregistrement
-// garde ce nom tel quel (voir DialogueEnregistrerEditeur, extension vide).
-const LANGAGE_PAR_NOM_SANS_EXTENSION: Record<string, string> = {
-  dockerfile: "dockerfile",
-  makefile: "makefile",
 };
 
 // Extensions d'enregistrement par défaut des langages propres à l'éditeur, quand la personne
@@ -123,14 +116,9 @@ export function nomParDefautSansExtension(langage: string): string | null {
   return null;
 }
 
-/** Langage d'un fichier sans extension (Dockerfile, Makefile), ou null. */
-export function langageSansExtension(nomFichier: string): string | null {
-  return LANGAGE_PAR_NOM_SANS_EXTENSION[(nomFichier || "").trim().toLowerCase()] ?? null;
-}
-
 /** Langage déduit de l'extension (ou du nom, pour Dockerfile et Makefile) d'un fichier ouvert. */
 export function detecterLangage(nomFichier: string): string {
-  const parNom = langageSansExtension(nomFichier);
+  const parNom = nomSansExtensionDeLien(nomFichier);
   if (parNom) return parNom;
   const extension = nomFichier.split(".").pop()?.toLowerCase() ?? "";
   return LANGAGE_PAR_EXTENSION[extension] ?? "texte";
