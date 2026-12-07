@@ -54,7 +54,8 @@
     "test:carte-connecteur": "node tests/verifier-carte-connecteur.mjs",
     "test:logos-sites": "node tests/verifier-logos-sites.mjs",
     "test:echapper-montants": "node tests/verifier-echapper-montants.mjs",
-    "test:markdown-produit": "node tests/verifier-markdown-produit.mjs"
+    "test:markdown-produit": "node tests/verifier-markdown-produit.mjs",
+    "test:skills-github": "node tests/verifier-skills-github.mjs"
   },
   "dependencies": {
     "@anaralabs/lector": "3.7.1",

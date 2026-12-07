@@ -10,6 +10,7 @@ import { ajouterSkillPublic, obtenirSkillPublic } from "@/lib/api";
 import { ajouterSkillGithub, apercuSkillGithub } from "@/lib/apiSkillsGithub";
 import { cleSkill, TEXTES_SKILLS, type SkillAffiche } from "@/lib/affichageSkills";
 import { extraireCorpsSkill } from "@/lib/corpsSkill";
+import { useFermetureAuRetour } from "@/lib/contexteRetour";
 import { messageErreur } from "@/lib/erreurs";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
@@ -74,6 +75,8 @@ export function ApercuSkillModal({
   const [ignores, setIgnores] = useState<string[]>([]);
   const { enSortie, demarrerFermeture } = useFermetureAnimee();
   const fermer = () => demarrerFermeture(onFermer);
+  // Le bouton retour du téléphone ferme l'aperçu au lieu de quitter la page.
+  useFermetureAuRetour(true, fermer);
 
   useEffect(() => {
     let annule = false;
@@ -91,7 +94,7 @@ export function ApercuSkillModal({
       if (skill.source === "github") {
         const r = await ajouterSkillGithub(skill.depot ?? "", skill.dossier);
         setIgnores(r.fichiers_ignores);
-        setAjout("fait");
+        setAjout(r.deja_ajoute ? "deja" : "fait");
       } else {
         const r = await ajouterSkillPublic(skill.id ?? "");
         setAjout(r.deja_ajoute ? "deja" : "fait");

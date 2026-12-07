@@ -18,7 +18,7 @@ export type ApercuSkillGithub = {
   fichiers: FichierSkillGithub[];
   scripts: string[];
 };
-export type AjoutSkillGithub = { id: string; nom: string; description: string; fichiers_ignores: string[] };
+export type AjoutSkillGithub = { id: string; nom: string; description: string; fichiers_ignores: string[]; deja_ajoute: boolean };
 
 export async function apercuSkillGithub(depot: string, dossier: string) {
   const requete = new URLSearchParams({ depot, dossier });
