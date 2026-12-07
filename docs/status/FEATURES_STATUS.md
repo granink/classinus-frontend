@@ -39,7 +39,7 @@ Source of truth: `lib/higgsfieldGeneration.ts`, function `estGenerationDisponibl
 - A visible preview is not proof that the corresponding effect can be generated.
 - An enabled frontend action is not proof that the provider is configured or that a live generation will succeed.
 
-The backend exposes Higgsfield routes, but runtime availability depends on provider credentials, account quota, and the deployed service configuration. Those were not verified here. See `HIGGSFIELD_TODO.md` for dated implementation notes, not as a live availability statement.
+The backend exposes Higgsfield routes, but runtime availability depends on provider credentials, account quota, and the deployed service configuration. Those were not verified here. This inventory does not include a dated development journal; its scope is the source-code gates and the verification limits stated above.
 
 ## Naming distinction: legacy Programme and code-linked notions
 
