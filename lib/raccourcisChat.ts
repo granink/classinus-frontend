@@ -1,4 +1,5 @@
-import { Globe, LayoutTemplate, Plug, Presentation, ScrollText, type LucideIcon } from "lucide-react";
+import { FileText, Globe, LayoutTemplate, Plug, ScrollText, type LucideIcon } from "lucide-react";
+import { IconeExcel, IconePowerPoint, IconeWord } from "@/components/icons/IconesOffice";
 
 // 05/12/2026, demande Bourama : les raccourcis de l'écran vide du chat (voir
 // components/chat/RaccourcisChat.tsx) ne mènent plus vers des pages. Chacun
@@ -18,6 +19,8 @@ export type RaccourciChat = {
   // Couleur de l'icône (06/12/2026, demande Bourama : une couleur différente par raccourci). Tons moyens,
   // lisibles sur le thème clair comme sur le thème sombre.
   couleur: string;
+  // Logos fixes montrés devant le nom, à la place de l'icône.
+  logos?: readonly LucideIcon[];
   // Montre devant le nom quelques logos d'applications connectées, pris au hasard.
   avecLogosApplis?: boolean;
 };
@@ -47,27 +50,28 @@ export const RACCOURCIS_CHAT: readonly RaccourciChat[] = [
       "Once you have my answers, run the search and cite your sources.",
   },
   {
-    id: "diapositives",
-    label: "Diapositives",
-    labelEn: "Slides",
-    Icone: Presentation,
+    id: "documents",
+    label: "Docs",
+    labelEn: "Docs",
+    Icone: FileText,
     couleur: "#F97316",
+    logos: [IconeWord, IconeExcel, IconePowerPoint],
     prompt:
-      "Je veux créer une présentation (des diapositives).\n\n" +
-      "Avant de la générer, pose-moi les questions nécessaires :\n" +
-      "1. Le sujet et le public visé\n" +
-      "2. Le nombre de diapositives et la durée de la présentation\n" +
-      "3. Le ton et le style visuel\n" +
-      "4. Les éléments à inclure (chiffres, images, plan imposé)\n\n" +
-      "Quand tu as mes réponses, génère la présentation.",
+      "Je veux créer un document (Word, Excel ou PowerPoint).\n\n" +
+      "Avant de le générer, pose-moi les questions nécessaires :\n" +
+      "1. Le format voulu (Word, Excel ou PowerPoint), ou conseille-moi\n" +
+      "2. Le sujet, le but et à qui il s'adresse\n" +
+      "3. Le contenu à inclure (texte, chiffres, tableaux, plan imposé)\n" +
+      "4. La longueur et le style visuel\n\n" +
+      "Quand tu as mes réponses, génère le fichier.",
     promptEn:
-      "I want to create a presentation (slides).\n\n" +
+      "I want to create a document (Word, Excel or PowerPoint).\n\n" +
       "Before generating it, ask me the questions you need:\n" +
-      "1. The topic and the audience\n" +
-      "2. The number of slides and the length of the talk\n" +
-      "3. The tone and the visual style\n" +
-      "4. The elements to include (figures, images, required outline)\n\n" +
-      "Once you have my answers, generate the presentation.",
+      "1. The format I want (Word, Excel or PowerPoint), or advise me\n" +
+      "2. The topic, the goal and who it is for\n" +
+      "3. The content to include (text, figures, tables, required outline)\n" +
+      "4. The length and the visual style\n\n" +
+      "Once you have my answers, generate the file.",
   },
   {
     id: "skills",

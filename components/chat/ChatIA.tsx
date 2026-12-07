@@ -1669,6 +1669,9 @@ export function ChatIA({
           // contenu d'aucun enseignant, même si l'étudiant a des
           // matières débloquées. Voir core/contenu_dynamique_matiere.py.
           sans_enseignant: sansEnseignant,
+          // Forcer une recherche web (07/12/2026) : le serveur lance lui même la recherche avant
+          // la réponse. Sans ce champ, le bouton n'avait aucun effet.
+          recherche_forcee: rechercheForcee,
           // Appli installée (04/09/2026) -- voir prop `natif` ci-dessus.
           natif,
           // Canal en direct (19/09/2026) -- voir ctxCanalEnDirect

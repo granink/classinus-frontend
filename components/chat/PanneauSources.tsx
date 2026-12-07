@@ -7,7 +7,7 @@ import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { ouvrirPosition } from "./visionneurPositionEvenement";
 
 // Liste unique de sources (05/12/2026, demande de Bourama) : les sources empilées les unes sous
-// les autres, chacune avec son logo, son titre, son site et le passage utilisé. La même liste (ListeSources) sert à
+// les autres, chacune avec son logo, son titre, son site et le passage utilisé, une ligne maximum pour chacun. La même liste (ListeSources) sert à
 // deux endroits : le panneau flottant de la puce d'un passage
 // (PanneauSources, posé par FlottantAncre : il ne déborde jamais de l'écran ; il s'ouvre aussi pour une source seule), et le bloc qui se
 // déplie vers le bas sous une ligne d'outil ou sous la ligne « Sources » du tour (BlocSources.tsx,
@@ -115,11 +115,11 @@ export function ListeSources({
               <LogoSource source={cible} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="line-clamp-2 block break-words text-[12px] font-medium text-dj-texte">
+              <span className="block truncate text-[12px] font-medium text-dj-texte">
                 {libelleSource(cible)}
               </span>
               {sousLigne && <span className="block truncate text-[11px] text-dj-texte-muet">{sousLigne}</span>}
-              {passage && <span className="mt-0.5 line-clamp-3 block break-words text-[11px] text-dj-texte-muet">{passage}</span>}
+              {passage && <span className="mt-0.5 block truncate text-[11px] text-dj-texte-muet">{passage}</span>}
             </span>
           </button>
         );
