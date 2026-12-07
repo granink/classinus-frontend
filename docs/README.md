@@ -42,7 +42,6 @@ Central entry point for all Classinus frontend documentation. English is the def
 
 ## Project history and specifications
 
-- [Higgsfield implementation history (November 2026)](./status/HIGGSFIELD_TODO.md)
 - [Public skills (catalogue and My skills)](./chantiers/skills-publics/README.md)
 - [Programme feature deactivation](./archive/PROGRAMME_DESACTIVE.md)
 - [PC live-channel project plan](./specs/plan-canal-en-direct-pc.md)
