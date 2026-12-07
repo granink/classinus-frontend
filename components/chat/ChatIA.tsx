@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { versPayloadContexte, type ElementContexte } from "@/lib/contexteAjoute";
+import { activerConversationContexte, elementsPourEnvoi, versPayloadContexte, type ElementContexte } from "@/lib/contexteAjoute";
 import Image from "next/image";
 import { createPortal } from "react-dom";
 import { appelerApi, appelerApiStream, lireEtatTourEnCours, signalerPedagogique, suivreTourEnCours } from "@/lib/api";
@@ -1337,6 +1337,12 @@ export function ChatIA({
   // réponse écrite de Clovis est ensuite renvoyée à la voix pour qu'elle la
   // résume. Un seul tour à la fois : la demande attend que le chat soit
   // libre, comme la file du canal.
+  // Éléments ajoutés avec "/" (07/12/2026) : ils appartiennent à la conversation affichée. Changer de
+  // conversation change la liste ; elle est annoncée avant le premier affichage pour ne pas montrer, une
+  // image durant, la liste de la conversation précédente.
+  useEffect(() => {
+    activerConversationContexte(conversationId);
+  }, [conversationId]);
   const enregistrerChatPourVoix = ctxChatCanal?.enregistrerChatPourVoix;
   useEffect(() => enregistrerChatPourVoix?.(conversationId), [enregistrerChatPourVoix, conversationId]);
   // La voix reste liée à la conversation affichée : elle s'arrête quand on
@@ -1444,8 +1450,10 @@ export function ChatIA({
     // fois par appareil, jamais si déjà répondu avant".
     if (!automatique) proposerNotificationsPushUneFois(activerNotificationsPush);
 
-    // Une question renvoyée reprend les éléments ajoutés avec elle, sauf si on en fournit de nouveaux.
-    const contexteEffectif = contexteAjoute.length > 0 ? contexteAjoute : (questionRenvoyee?.contexteAjoute ?? []);
+    // Les éléments ajoutés valent pour toute la conversation (mention constante posée par la personne) :
+    // ceux de la barre partent avec chaque message, y compris un message qui ne vient pas de la barre
+    // (question de suite, voix, relance). Une question renvoyée reprend les siens.
+    const contexteEffectif = elementsPourEnvoi(contexteAjoute.length > 0 ? contexteAjoute : questionRenvoyee?.contexteAjoute);
     const messageUtilisateur: MessageAffiche = {
       id: null,
       role: "user",
@@ -1805,8 +1813,8 @@ export function ChatIA({
           canal_en_direct: canalEnDirectActif,
           ...(clientTourRef.current ? { client: clientTourRef.current } : {}),
           message_automatique: messageUtilisateur.automatique === true,
-          ...(messageUtilisateur.contexteAjoute?.length
-            ? { contexte_ajoute: versPayloadContexte(messageUtilisateur.contexteAjoute) }
+          ...(elementsPourEnvoi(messageUtilisateur.contexteAjoute).length
+            ? { contexte_ajoute: versPayloadContexte(elementsPourEnvoi(messageUtilisateur.contexteAjoute)) }
             : {}),
           modele: modeleSelectionne,
           // Reglage Effort (04/10/2026) : meme principe que l'envoi principal plus haut.
@@ -1906,8 +1914,8 @@ export function ChatIA({
           natif,
           canal_en_direct: canalEnDirectActif,
           ...(clientTourRef.current ? { client: clientTourRef.current } : {}),
-          ...(ancienMessage.contexteAjoute?.length
-            ? { contexte_ajoute: versPayloadContexte(ancienMessage.contexteAjoute) }
+          ...(elementsPourEnvoi(ancienMessage.contexteAjoute).length
+            ? { contexte_ajoute: versPayloadContexte(elementsPourEnvoi(ancienMessage.contexteAjoute)) }
             : {}),
           modele: modeleSelectionne,
           // Reglage Effort (04/10/2026) : meme principe que l'envoi principal plus haut.

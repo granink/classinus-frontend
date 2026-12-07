@@ -13,15 +13,26 @@ try {
   ts = require("/home/claude/.npm-global/lib/node_modules/typescript");
 }
 
-function charger(chemin) {
+function charger(chemin, globaux = {}) {
   const source = readFileSync(chemin, "utf8");
   const javascript = ts.transpile(source, { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 });
   const module = { exports: {} };
-  vm.runInNewContext(javascript, { module, exports: module.exports, require: () => ({}) });
+  vm.runInNewContext(javascript, { module, exports: module.exports, require: () => ({}), ...globaux });
   return module.exports;
 }
 
-const c = charger("lib/contexteAjoute.ts");
+// Faux sessionStorage : le vrai n'existe pas ici. Sans lui, le module doit quand même marcher.
+const stockage = new Map();
+const fauxSessionStorage = {
+  getItem: (k) => (stockage.has(k) ? stockage.get(k) : null),
+  setItem: (k, v) => void stockage.set(k, String(v)),
+  removeItem: (k) => void stockage.delete(k),
+};
+const c = charger("lib/contexteAjoute.ts", { sessionStorage: fauxSessionStorage });
+const sansStockage = charger("lib/contexteAjoute.ts");
+assert.equal(sansStockage.ajouterAuContexte({ type: "skill", id: "a", nom: "A" }), "ajoute", "sans stockage, l'ajout marche");
+sansStockage.activerConversationContexte("conv-x");
+assert.equal(sansStockage.lireContexteAjoute().length, 0, "sans stockage, une autre conversation repart vide");
 
 // Détection du déclencheur
 const d1 = c.detecterDeclencheur("/res", 4);
@@ -85,6 +96,33 @@ for (let i = 0; i < c.NOMBRE_MAX_ELEMENTS_CONTEXTE; i++) assert.equal(c.ajouterA
 assert.equal(c.ajouterAuContexte({ type: "skill", id: "de-trop", nom: "X" }), "plein");
 c.viderContexteAjoute();
 arreter();
+
+// Portée : les éléments restent pour toute la conversation, chaque conversation a sa liste.
+const livre = { type: "fichier", id: "f1", nom: "Cours.pdf" };
+c.activerConversationContexte("conv-1");
+assert.equal(c.ajouterAuContexte(livre), "ajoute");
+assert.equal(c.lireContexteAjoute().length, 1, "l'élément reste après un envoi (rien ne vide la liste)");
+c.activerConversationContexte("conv-2");
+assert.equal(c.lireContexteAjoute().length, 0, "une autre conversation commence vide");
+c.ajouterAuContexte({ type: "skill", id: "s9", nom: "Autre" });
+c.activerConversationContexte("conv-1");
+assert.deepEqual(JSON.parse(JSON.stringify(c.lireContexteAjoute())), [livre], "on retrouve la liste de la première conversation");
+const memeRef = c.lireContexteAjoute();
+c.activerConversationContexte("conv-1");
+assert.equal(c.lireContexteAjoute(), memeRef, "réactiver la conversation affichée ne change rien");
+// Rechargement de la page : un module neuf relit la session.
+const apresRechargement = charger("lib/contexteAjoute.ts", { sessionStorage: fauxSessionStorage });
+apresRechargement.activerConversationContexte("conv-1");
+assert.deepEqual(JSON.parse(JSON.stringify(apresRechargement.lireContexteAjoute())), [livre], "la liste survit au rechargement");
+// Retirer le dernier élément nettoie le stockage.
+c.retirerDuContexte(c.cleElementContexte(livre));
+assert.equal(stockage.has("classinus.contexteAjoute.conv-1"), false);
+// Un contenu illisible dans le stockage est ignoré.
+stockage.set("classinus.contexteAjoute.conv-3", "{pas du json");
+c.activerConversationContexte("conv-3");
+assert.equal(c.lireContexteAjoute().length, 0);
+c.activerConversationContexte("conv-2");
+c.viderContexteAjoute();
 
 // Forme envoyée au serveur
 const payload = c.versPayloadContexte([

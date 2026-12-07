@@ -38,8 +38,8 @@ import { ContexteChat } from "@/lib/contexteChat";
 import { detecterLangageCode, type TexteColle } from "@/lib/texteColle";
 import { ContexteVoixDirecte } from "@/lib/contexteVoixDirecte";
 import { entreeDoitEnvoyer } from "@/lib/toucheEntreeEnvoi";
-import { abonnerContexteAjoute, lireContexteAjoute, viderContexteAjoute, type ElementContexte } from "@/lib/contexteAjoute";
-import { BandeauContexteAjoute } from "./contexte/BandeauContexteAjoute";
+import { abonnerContexteAjoute, lireContexteAjoute, type ElementContexte } from "@/lib/contexteAjoute";
+import { ContexteDansBarre } from "./contexte/ContexteDansBarre";
 import { PanneauSaisie } from "./contexte/PanneauSaisie";
 import { useSaisieContexte, type ModeleDuPanneau } from "./contexte/useSaisieContexte";
 import { TRAIT_ICONE_SECTION } from "@/lib/styleLignes";
@@ -242,6 +242,10 @@ export function BarreDeSaisie({
     onModeleChange,
     actif: !desactive,
   });
+  // Ancres du panneau, qui s'ouvre au dessus de la barre (FlottantAncre) : la barre dans la page, et la ligne du
+  // bouton Envoyer dans la saisie en plein écran.
+  const ancrePanneauRef = useRef<HTMLDivElement | null>(null);
+  const ancrePanneauPleinEcranRef = useRef<HTMLDivElement | null>(null);
   // Longueur et « Sans enseignant » vivent dans lib/reglagesProchainMessage.ts (03/10/2026,
   // demande Bourama) : le canal en direct les modifie aussi, ils doivent rester communs.
   const { longueur, effort, sansEnseignant } = useReglagesProchainMessage();
@@ -1409,8 +1413,7 @@ export function BarreDeSaisie({
       undefined,
       elementsAjoutes
     );
-    // Les éléments ajoutés valent pour ce message seulement.
-    viderContexteAjoute();
+    // Les éléments ajoutés restent : ils valent pour toute la conversation (lib/contexteAjoute.ts).
     setTexte("");
     viderFichiers();
     // Les fichiers venus d'un autre écran sont partis avec le message : ils ne doivent pas revenir
@@ -1531,10 +1534,10 @@ export function BarreDeSaisie({
   const texteColleOuvert = texteColleOuvertId ? textesColles.find((t) => t.id === texteColleOuvertId) : undefined;
 
   return (
-    <div className="relative w-full">
-      {/* Panneau "/" et "@", posé juste au-dessus de la barre (components/chat/contexte/). */}
+    <div ref={ancrePanneauRef} className="relative w-full">
+      {/* Panneau "/" et "@", étroit, ouvert au-dessus de la barre (components/chat/contexte/). */}
       {/* Pas pendant la saisie en plein écran : elle a son propre panneau, un seul à la fois. */}
-      {!pleinEcranSaisie && <PanneauSaisie saisie={saisieContexte} />}
+      {!pleinEcranSaisie && <PanneauSaisie saisie={saisieContexte} ancreRef={ancrePanneauRef} />}
       {/* Mineur sans code enseignant : accès bloqué, le bandeau explique
           pourquoi (voir barre/BandeauAccesBloque.tsx). */}
       {modeActif.accesBloque && <BandeauAccesBloque />}
@@ -1570,9 +1573,6 @@ export function BarreDeSaisie({
         </div>
       )}
 
-      {/* Éléments ajoutés avec "/" : juste au-dessus de la barre, rien tant que rien n'est ajouté. */}
-      <BandeauContexteAjoute />
-
       {/* Rectangle à coins arrondis (plus une pilule ovale complète), tous
           les éléments alignés en bas -- voir section 3.3.
           CORRECTIF (27/08) : bg-dj-surface-haute -> bg-dj-surface, la
@@ -1604,6 +1604,8 @@ export function BarreDeSaisie({
         >
           <ArrowUpRight size={12} strokeWidth={1.75} />
         </button>
+        {/* Éléments ajoutés avec "/" : leur nom en couleur, dans la barre elle-même (07/12/2026). */}
+        <ContexteDansBarre />
         {/* Aperçu formules (2026-07-27) -- affiché seulement si le
             brouillon contient au moins un "$", pour ne pas dupliquer
             inutilement un simple message texte sans maths. Placé
@@ -1943,6 +1945,7 @@ export function BarreDeSaisie({
         >
           <ArrowUpRight size={12} strokeWidth={1.75} />
         </button>
+        <ContexteDansBarre />
         <textarea
           ref={zoneTexteMobileRef}
           value={texteAffiche}
@@ -2376,11 +2379,11 @@ export function BarreDeSaisie({
               className="relative h-full w-full resize-none overflow-y-auto bg-transparent text-base leading-relaxed text-transparent caret-dj-texte outline-none placeholder:text-dj-texte-muet"
             />
           </div>
-          {/* Éléments ajoutés avec "/", visibles aussi en plein écran (même liste que sous la barre). */}
-          <BandeauContexteAjoute />
-          <div className="relative flex justify-end pt-4">
+          {/* Éléments ajoutés avec "/", visibles aussi en plein écran (même liste que dans la barre). */}
+          <ContexteDansBarre className="pt-2" />
+          <div ref={ancrePanneauPleinEcranRef} className="relative flex justify-end pt-4">
             {/* Panneau "/" et "@" de la saisie agrandie : s'ouvre au-dessus de la ligne du bouton Envoyer. */}
-            <PanneauSaisie saisie={saisieContexte} />
+            <PanneauSaisie saisie={saisieContexte} ancreRef={ancrePanneauPleinEcranRef} />
             <button
               onClick={() => {
                 envoyer();

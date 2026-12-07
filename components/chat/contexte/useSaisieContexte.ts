@@ -27,16 +27,20 @@ import { TEXTES_PANNEAUX_CONTEXTE, type TextesPanneauxContexte } from "@/lib/tex
 import { ORDRE_DISTRIBUTEURS_AFFICHAGE } from "../barre/reglagesReponse";
 import { useDonneesContexte, useRessourcesConnecteur } from "./useDonneesContexte";
 
-// Panneaux "/" et "@" de la barre de saisie (05/12/2026, demande de Bourama).
-// "/" : ajouter au message un skill, un fichier de la bibliothèque, un connecteur ou une ressource d'un
-// connecteur. "@" : choisir le modèle, comme le sélecteur du haut du chat. Les deux se filtrent pendant
-// qu'on tape, au clavier comme au toucher, et s'affichent juste au-dessus de la barre de saisie.
+// Panneaux "/" et "@" de la barre de saisie (05/12/2026, refonte du 07/12/2026, demande de Bourama).
+// "/" : ajouter à la conversation un skill, un connecteur, une ressource d'un connecteur ou un fichier de
+// la bibliothèque, un onglet par type. "@" : choisir le modèle, comme le sélecteur du haut du chat. Les deux
+// se filtrent pendant qu'on tape, au clavier comme au toucher, et s'affichent juste au-dessus de la barre.
 // Ce hook porte toute la logique ; components/chat/contexte/PanneauSaisie.tsx ne fait qu'afficher.
 
 // Nombre maximal de lignes montrées par section : une grande bibliothèque ne doit pas alourdir le panneau.
 const LIGNES_MAX_PAR_SECTION = 30;
 
-export type SectionPanneau = "skills" | "connecteurs" | "bibliotheque" | "ressources" | "modeles";
+export type SectionPanneau = "skills" | "connecteurs" | "ressources" | "bibliotheque" | "modeles";
+
+// Onglets du panneau "/", dans l'ordre voulu par Bourama (07/12/2026).
+export type OngletPanneau = Exclude<SectionPanneau, "modeles">;
+export const ONGLETS_PANNEAU: readonly OngletPanneau[] = ["skills", "connecteurs", "ressources", "bibliotheque"];
 
 export type EntreePanneau =
   | {
@@ -46,7 +50,7 @@ export type EntreePanneau =
       element: ElementContexte;
       detail: string;
       dejaAjoute: boolean;
-      // Connecteur seulement : ses ressources peuvent être ouvertes dans une sous-liste.
+      // Connecteur de l'onglet Ressources : un clic ouvre la liste de ses ressources au lieu de l'ajouter.
       peutOuvrir: boolean;
     }
   | {
@@ -118,6 +122,8 @@ export function useSaisieContexte({
   const [ferme, setFerme] = useState<string | null>(null);
   const [indexActif, setIndexActif] = useState(0);
   const [sousVue, setSousVue] = useState<{ serveurId: string; serveurNom: string } | null>(null);
+  // Onglet du "/" : gardé d'une ouverture à l'autre, la personne retrouve celui qu'elle utilisait.
+  const [onglet, setOnglet] = useState<OngletPanneau>("skills");
   const [message, setMessage] = useState<string | null>(null);
   const zoneRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -201,7 +207,8 @@ export function useSaisieContexte({
       for (const x of filtres.slice(0, LIGNES_MAX_PAR_SECTION)) {
         const base = versEntree(x);
         const cle = `${base.element.type}:${base.element.id}:${base.element.uri ?? ""}`;
-        resultat.push({ cle, section, genre: "element", dejaAjoute: dejaDans.has(cle), ...base });
+        // Clé propre à l'onglet : un connecteur apparaît dans deux onglets, sans jamais partager de ligne.
+        resultat.push({ cle: `${section}:${cle}`, section, genre: "element", dejaAjoute: !base.peutOuvrir && dejaDans.has(cle), ...base });
       }
     }
 
@@ -226,28 +233,41 @@ export function useSaisieContexte({
       return { entrees: resultat, raccourci: raccourci || ressources.tronque };
     }
 
-    ajouterSection(
-      "skills",
-      donnees.skills,
-      (s) => s.nom,
-      (s) => ({ element: { type: "skill", id: s.id, nom: s.nom }, detail: couper(s.description), peutOuvrir: false })
-    );
-    ajouterSection(
-      "connecteurs",
-      donnees.connecteurs,
-      (c) => c.nom,
-      (c) => ({ element: { type: "connecteur", id: c.id, nom: c.nom }, detail: "", peutOuvrir: true })
-    );
-    ajouterSection(
-      "bibliotheque",
-      donnees.fichiers,
-      (f) => f.nom_fichier,
-      (f) => ({ element: { type: "fichier", id: f.id, nom: f.nom_fichier }, detail: couper(f.description), peutOuvrir: false })
-    );
+    if (onglet === "skills") {
+      ajouterSection(
+        "skills",
+        donnees.skills,
+        (x) => x.nom,
+        (x) => ({ element: { type: "skill", id: x.id, nom: x.nom }, detail: couper(x.description), peutOuvrir: false })
+      );
+    } else if (onglet === "connecteurs") {
+      ajouterSection(
+        "connecteurs",
+        donnees.connecteurs,
+        (x) => x.nom,
+        (x) => ({ element: { type: "connecteur", id: x.id, nom: x.nom }, detail: "", peutOuvrir: false })
+      );
+    } else if (onglet === "ressources") {
+      // Les ressources appartiennent à un connecteur : on choisit d'abord le connecteur, puis sa ressource.
+      ajouterSection(
+        "ressources",
+        donnees.connecteurs,
+        (x) => x.nom,
+        (x) => ({ element: { type: "connecteur", id: x.id, nom: x.nom }, detail: "", peutOuvrir: true })
+      );
+    } else {
+      ajouterSection(
+        "bibliotheque",
+        donnees.fichiers,
+        (x) => x.nom_fichier,
+        (x) => ({ element: { type: "fichier", id: x.id, nom: x.nom_fichier }, detail: couper(x.description), peutOuvrir: false })
+      );
+    }
     return { entrees: resultat, raccourci };
   }, [
     ouvert,
     mode,
+    onglet,
     requete,
     sousVue,
     elementsAjoutes,
@@ -312,6 +332,10 @@ export function useSaisieContexte({
         retirerEtFermer();
         return;
       }
+      if (entree.peutOuvrir) {
+        ouvrirSousVue(entree.element.id, entree.element.nom);
+        return;
+      }
       const resultat = ajouterAuContexte(entree.element);
       if (resultat === "plein") {
         setMessage(textes.limiteAtteinte);
@@ -319,7 +343,7 @@ export function useSaisieContexte({
       }
       retirerEtFermer();
     },
-    [onModeleChange, retirerEtFermer, router, textes.limiteAtteinte]
+    [onModeleChange, ouvrirSousVue, retirerEtFermer, router, textes.limiteAtteinte]
   );
 
   // Branchements sur le champ de texte (bureau, mobile) : chaque champ appelle ces fonctions.
@@ -363,19 +387,19 @@ export function useSaisieContexte({
           setIndexActif((i) => (Math.min(i, nombre - 1) - 1 + nombre) % nombre);
           return true;
         case "Enter":
-        case "Tab":
           // Maj+Entrée garde son retour à la ligne ; sans résultat, la touche garde son effet normal.
           if (e.shiftKey || !entreeActive) return false;
           e.preventDefault();
           choisirEntree(entreeActive);
           return true;
-        case "ArrowRight": {
-          if (entreeActive?.genre !== "element" || !entreeActive.peutOuvrir) return false;
-          const zone = e.currentTarget;
-          const suivant = zone.value.charAt(zone.selectionEnd ?? 0);
-          if (suivant !== "" && !/\s/.test(suivant)) return false;
+        case "Tab": {
+          // Dans le "/" (hors liste de ressources), Tab passe à l'onglet suivant, Maj+Tab au précédent.
+          if (mode !== "slash" || sousVue) return false;
           e.preventDefault();
-          ouvrirSousVue(entreeActive.element.id, entreeActive.element.nom);
+          setOnglet((o) => {
+            const i = ONGLETS_PANNEAU.indexOf(o);
+            return ONGLETS_PANNEAU[(i + (e.shiftKey ? -1 : 1) + ONGLETS_PANNEAU.length) % ONGLETS_PANNEAU.length];
+          });
           return true;
         }
         case "Escape":
@@ -387,7 +411,7 @@ export function useSaisieContexte({
           return false;
       }
     },
-    [choisirEntree, entreeActive, fermer, nombre, ouvert, ouvrirSousVue, retourSousVue, sousVue]
+    [choisirEntree, entreeActive, fermer, mode, nombre, ouvert, retourSousVue, sousVue]
   );
 
   const chargement = sousVue ? ressources.chargement : mode === "slash" ? donnees.chargement : false;
@@ -403,6 +427,8 @@ export function useSaisieContexte({
     indexActif: indexBorne,
     setIndexActif,
     sousVue,
+    onglet,
+    changerOnglet: setOnglet,
     chargement,
     erreur,
     recharger: sousVue ? ressources.recharger : donnees.recharger,
