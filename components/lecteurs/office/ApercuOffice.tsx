@@ -6,6 +6,7 @@ import { Download, FileWarning, RotateCcw } from "lucide-react";
 import { Skeleton } from "@/components/Skeleton";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { detecterFormatOffice, type FormatOffice } from "@/lib/lecteurs/detecterFormatOffice";
+import { convertirAncienOffice } from "@/lib/lecteurs/convertirAncienOffice";
 import { editeurPourFichier } from "@/lib/lecteurs/editeursExternes";
 import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
 import { telecharger } from "@/lib/telecharger";
@@ -13,6 +14,8 @@ import { ApercuOfficeAncien } from "./ApercuOfficeAncien";
 
 // Aperçu des fichiers Word, Excel et PowerPoint de Classinus (05/12/2026, demande de Bourama) : le fichier est
 // chargé une seule fois, son vrai format est reconnu sur ses octets, puis l'aperçu qui lui correspond le dessine.
+// Un ancien fichier (.doc, .xls, .ppt) est d'abord converti par le serveur en fichier moderne ; si la conversion
+// n'est pas possible (pas connecté, serveur occupé, fichier abîmé), il garde l'ancien aperçu (ApercuOfficeAncien).
 // Chaque aperçu est chargé à la demande : ses bibliothèques ne pèsent rien tant qu'aucun fichier Office n'est ouvert.
 
 const ApercuWord = dynamic(() => import("./ApercuWord").then((m) => m.ApercuWord), { ssr: false, loading: () => <SqueletteApercu /> });
@@ -40,6 +43,7 @@ function SqueletteApercu() {
 
 type Etat =
   | { phase: "chargement" }
+  | { phase: "conversion" }
   | { phase: "pret"; format: FormatOffice; tampon: ArrayBuffer }
   | { phase: "erreur"; cause: "introuvable" | "illisible" | "lourd" };
 
@@ -66,6 +70,22 @@ export function ApercuOffice({ href, titre, typeMime }: { href: string; titre: s
           }
           const format = await detecterFormatOffice(tampon, indice);
           if (annule) return;
+          if (format === "ancien") {
+            setEtat({ phase: "conversion" });
+            try {
+              const converti = await convertirAncienOffice(tampon, titre);
+              const formatConverti = await detecterFormatOffice(converti, indice);
+              if (annule) return;
+              if (formatConverti === "word" || formatConverti === "excel" || formatConverti === "powerpoint") {
+                setEtat({ phase: "pret", format: formatConverti, tampon: converti });
+                return;
+              }
+            } catch {
+              if (annule) return;
+            }
+            setEtat({ phase: "pret", format: "ancien", tampon });
+            return;
+          }
           setEtat(format === "inconnu" ? { phase: "erreur", cause: "illisible" } : { phase: "pret", format, tampon });
         })
         .catch(() => {
@@ -84,7 +104,7 @@ export function ApercuOffice({ href, titre, typeMime }: { href: string; titre: s
 
   return (
     <div className="h-[75vh] w-full [[data-lecteur-lateral]_&]:h-full">
-      {etat.phase === "chargement" && <SqueletteApercu />}
+      {(etat.phase === "chargement" || etat.phase === "conversion") && <SqueletteApercu />}
       {etat.phase === "erreur" && (
         <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center animate-dj-fade-in-rapide">
           <FileWarning size={28} className="text-dj-texte-muet" />
