@@ -3,7 +3,7 @@
 import { useLocale } from "@/lib/i18n/useLocale";
 import { useContext, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Bird } from "lucide-react";
+import { TeteOiseau } from "@/components/chat/TeteOiseau";
 import { appelerApi, lireMonProfil, enregistrerMonProfil } from "@/lib/api";
 import { ChatIA } from "./ChatIA";
 import { MessageAffiche, SegmentMessage, construireMessagesDepuisHistorique, LigneHistorique } from "./BulleMessage";
@@ -512,22 +512,24 @@ export function ChatFlottant({
   // le popup mini ne doivent s'afficher par-dessus elle.
   if (estPageChat(pathname)) return null;
 
-  // Bulle fermée : l'oiseau flottant en bas à droite, sur ordinateur ET sur
-  // mobile (site et appli native). 20/10/2026, demande Bourama : l'onglet Chat
-  // a quitté la barre du bas (voir BarreOngletsWeb.tsx), la bulle prend sa
-  // place. Elle disparaît d'elle même quand la fenêtre du chat est ouverte,
-  // et n'existe ni sur le chat ni sur Découvrir (hors de ce layout).
+  // Chat fermé : une tête d'oiseau collée au bord droit, sur ordinateur et sur
+  // mobile (site et appli native), montre que le chat arrive de ce côté
+  // (06/12/2026, demande de Bourama). Elle entre depuis le bord et s'avance au
+  // survol. Elle n'existe ni sur la page du chat ni sur Découvrir.
   if (etat === "fermee") {
     return (
       <button
         onClick={() => setEtat("mini")}
         aria-label="Ouvrir Classinus"
-        // Levée au-dessus de BarreOngletsWeb via --dj-barre-onglets-web
-        // (retombe à la zone de sécurité seule quand le clavier est ouvert,
-        // la bulle reste alors visible en bas).
-        className="group fixed bottom-[calc(1.25rem+var(--dj-barre-onglets-web,0px))] right-5 z-40 flex h-12 w-12 items-center justify-center rounded-cgpt-bouton bg-dj-accent-1 text-[#1A0D02] shadow-[0_4px_20px_rgba(0,0,0,0.35)] transition-colors hover:bg-dj-accent-2"
+        title="Ouvrir Classinus"
+        // Au milieu du bord droit, à la taille d'un bouton. Le centrage passe par
+        // "top" : "transform" est pris par l'animation d'entrée.
+        className="group fixed right-0 top-[calc(50%-1.125rem)] z-40 flex h-9 items-center animate-dj-entree-droite overflow-hidden pl-2 text-dj-accent-1 drop-shadow-[0_3px_10px_rgba(0,0,0,0.3)]"
       >
-        <Bird size={20} className="transition-transform duration-200 group-hover:-rotate-12 group-hover:scale-110" />
+        <TeteOiseau
+          largeur={36}
+          className="block translate-x-1 transition-transform duration-300 ease-cgpt-doux group-hover:translate-x-0 group-focus-visible:translate-x-0 group-active:translate-x-2"
+        />
       </button>
     );
   }
@@ -591,8 +593,8 @@ export function ChatFlottant({
         (docke || estDesktop
           ? ""
           : " inset-x-0 mx-auto bottom-[calc(1.25rem+var(--dj-barre-onglets-web,0px))] h-[min(70dvh,600px)] w-[min(92vw,380px)]") +
-        // Fondu d'ouverture (mount -- reprend l'animation standard des
-        // modals du projet, cgpt-entree-modal) et de fermeture (juste
+        // Glissement depuis la droite à l'ouverture, retour vers la droite à la
+        // fermeture (juste
         // avant le démontage réel, voir fermerAvecFondu) -- demande
         // Bourama 18/08/2026 : "le popup disparaît ... apparaît brut".
         (docke
@@ -600,8 +602,8 @@ export function ChatFlottant({
             ? " pointer-events-none"
             : ""
           : enFermeture
-            ? " pointer-events-none scale-95 opacity-0 transition-all duration-200 ease-cgpt-doux"
-            : " animate-cgpt-entree-modal transition-all duration-200 ease-cgpt-doux")
+            ? " pointer-events-none translate-x-full opacity-0 transition-all duration-200 ease-cgpt-doux"
+            : " animate-dj-chat-droite transition-all duration-200 ease-cgpt-doux")
       }
     >
       {/* En-tête du chat, le même collé à droite et en fenêtre flottante (voir
@@ -698,7 +700,7 @@ export function ChatFlottant({
               texteInitial={texteInitialConversation ?? undefined}
               onMessagesChange={setNbMessages}
               modelesDisponibles={agent.modeles_disponibles}
-              modelesBientot={agent.modeles_bientot}
+              modelesReserveAbonnement={agent.modeles_reserve_abonnement ?? agent.modeles_bientot}
               outilsActifsAgent={outilsActifsAgent}
               boutonSansEnseignant={false}
               avantEnvoi={verifierLimiteInvite}

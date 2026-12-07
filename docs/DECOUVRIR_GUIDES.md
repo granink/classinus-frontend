@@ -4,7 +4,7 @@ Since 04/12/2026 the public Discover pages follow the organization of the knowle
 
 ## Structure
 
-Classinus, Editor, Community, Higgsfield, Personal space, Dashboard, Settings, Plans, External connections (Connect Claude, Thonny). The usage pages (`/decouvrir/usages/...`) stay, and Bureau and Concentration stay hidden (`lib/sectionsMasquees.ts`).
+Classinus, Editor, Community, Higgsfield, Personal space, Dashboard, Settings, Plans, External connections (Connect Claude, Thonny). The usage pages (`/decouvrir/usages/...`) stay. Bureau, sharing codes, and conversation modes are hidden by default; Bureau, codes, and conversation modes can reappear for a person who enables the personal Pedagogical mode. Concentration stays hidden (`lib/sectionsMasquees.ts`).
 
 ## Where things live
 

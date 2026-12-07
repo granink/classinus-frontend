@@ -4,19 +4,19 @@ import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Lock } from "lucide-react";
 import { IconeFournisseur } from "./IconeFournisseur";
-import { LABELS_EFFORT, ORDRE_DISTRIBUTEURS_AFFICHAGE, nomDistributeur } from "./barre/reglagesReponse";
+import { ORDRE_DISTRIBUTEURS_AFFICHAGE, nomDistributeur } from "./barre/reglagesReponse";
 import { GroupeFournisseur } from "./barre/GroupeFournisseur";
 import { obtenirLocale } from "@/lib/i18n/locale";
 import { useRouter } from "next/navigation";
 import { noterEtapeListeAttente, urlPageAbonnements } from "@/lib/listeAttente";
-import { effortApplique, effortsDuModele } from "@/lib/effortModele";
+import { effortApplique, effortsDuModele, libelleEffort, libelleParLangue, libelleTitreEffort } from "@/lib/effortModele";
 import { definirEffortProchainMessage } from "@/lib/reglagesProchainMessage";
 import { useReglagesProchainMessage } from "@/lib/useReglagesProchainMessage";
 
-// libelles_bientot : l'info-bulle du verrou d'un modèle à crédit, par langue (le mot "Bientôt" n'est plus
-// affiché depuis le 17/11/2026). libelles_badge : le badge à droite à la place du verrou, par langue (Max pour les modèles
-// frontière, groupe 1). Les deux viennent du backend, qui les lit dans Supabase (table textes_modeles_llm),
-// donc ils se changent sans toucher au code.
+// libelles_reserve_abonnement : l'info-bulle du verrou d'un modèle réservé aux abonnés, par langue (renommé le
+// 07/12/2026, avant libelles_bientot). libelles_badge : le badge à droite à la place du verrou, par langue (Max pour les
+// modèles frontière, groupe 1). Les deux viennent du backend, qui les lit dans Supabase (table textes_modeles_llm),
+// donc ils se changent sans toucher au code. Aucun mot de repli n'est écrit ici : sans texte, le verrou n'a pas d'info-bulle.
 type ModeleDisponible = {
   modele_id: string;
   label: string;
@@ -26,23 +26,23 @@ type ModeleDisponible = {
   // Efforts de réflexion acceptés par le modèle et celui par défaut, envoyés par le backend (lib/effortModele.ts).
   efforts?: string[];
   effort_defaut?: string | null;
+  libelles_efforts?: Record<string, Record<string, string>>;
+  libelle_effort_titre?: Record<string, string>;
+  libelles_reserve_abonnement?: Record<string, string>;
+  // Ancien nom, encore envoyé par le serveur pour les applications installées avant le 07/12/2026.
   libelles_bientot?: Record<string, string>;
   groupe?: number | null;
   libelles_badge?: Record<string, string>;
 };
 
-// Dernier recours si le backend n'envoie aucun texte (ancienne version du serveur).
-const LIBELLE_VERROU_PAR_DEFAUT = "Disponible avec un abonnement";
-
-function libelleVerrou(libelles?: Record<string, string>): string {
-  const locale = obtenirLocale();
-  return libelles?.[locale] ?? (locale === "en" ? "Available with a plan" : libelles?.fr ?? LIBELLE_VERROU_PAR_DEFAUT);
+// Info-bulle du verrou et badge : la langue choisie, sinon le français, sinon rien (jamais de mot écrit ici).
+function libelleVerrou(modele: ModeleDisponible): string {
+  return libelleParLangue(modele.libelles_reserve_abonnement ?? modele.libelles_bientot);
 }
 
 // Badge devant le nom du modèle : vide quand le modèle n'en a pas.
 function libelleBadge(libelles?: Record<string, string>): string {
-  const locale = obtenirLocale();
-  return libelles?.[locale] ?? libelles?.fr ?? "";
+  return libelleParLangue(libelles);
 }
 
 /**
@@ -62,7 +62,7 @@ function libelleBadge(libelles?: Record<string, string>): string {
  * Il remplace la ligne "Modèle" du bouton Réglages de la barre de saisie. Les données
  * (liste, modèle choisi) et le stockage du choix (lib/reglagesProchainMessage.ts)
  * sont ceux d'avant : seul l'endroit où l'on choisit change. Les modèles pas encore
- * ouverts (modelesBientot, envoyés par le backend) sont montrés grisés avec un verrou
+ * ouverts (modelesReserveAbonnement, envoyés par le backend) sont montrés grisés avec un verrou
  * (et le badge Max pour les modèles frontière), à la suite des modèles utilisables de leur fournisseur. Le canal en direct garde,
  * lui, la ligne Modèle dans son propre bouton Réglages.
  *
@@ -71,14 +71,14 @@ function libelleBadge(libelles?: Record<string, string>): string {
  */
 export function SelecteurModeleHaut({
   modelesDisponibles,
-  modelesBientot = [],
+  modelesReserveAbonnement = [],
   modeleSelectionne,
   onModeleChange,
   dansEntete = false,
 }: {
   modelesDisponibles: ModeleDisponible[];
   // Modèles à crédit montrés grisés avec un verrou, jamais choisissables.
-  modelesBientot?: ModeleDisponible[];
+  modelesReserveAbonnement?: ModeleDisponible[];
   // Modèle actif déjà résolu (lib/modeleActif.ts), toujours présent dans la liste.
   modeleSelectionne: string | null;
   onModeleChange: (modeleId: string) => void;
@@ -112,11 +112,11 @@ export function SelecteurModeleHaut({
   }, [ouvert]);
 
   // Première étape de l'entonnoir de la liste d'attente : le sélecteur s'ouvre alors qu'il montre des
-  // modèles Bientôt. Une note par ouverture, jamais bloquante (voir lib/listeAttente.ts).
-  const aDesModelesBientot = modelesBientot.length > 0;
+  // modèles verrouillés. Une note par ouverture, jamais bloquante (voir lib/listeAttente.ts).
+  const aDesModelesReserves = modelesReserveAbonnement.length > 0;
   useEffect(() => {
-    if (ouvert && aDesModelesBientot) noterEtapeListeAttente("selecteur_ouvert", null, obtenirLocale());
-  }, [ouvert, aDesModelesBientot]);
+    if (ouvert && aDesModelesReserves) noterEtapeListeAttente("selecteur_ouvert", null, obtenirLocale());
+  }, [ouvert, aDesModelesReserves]);
 
   // Un clic sur un modèle verrouillé ouvre la page des abonnements (18/11/2026, avant c'était une fenêtre).
   function ouvrirListeAttente(modele: ModeleDisponible) {
@@ -161,7 +161,7 @@ export function SelecteurModeleHaut({
               transition={{ duration: 0.15, ease: "easeOut" }}
               className="flex flex-shrink-0 items-baseline gap-1.5 whitespace-nowrap font-normal text-dj-texte-muet">
               <span aria-hidden="true">·</span>
-              <span>{LABELS_EFFORT[effortAffiche]}</span>
+              <span>{libelleEffort(modeleActif ?? undefined, effortAffiche)}</span>
             </motion.span>
           )}
         </span>
@@ -182,7 +182,7 @@ export function SelecteurModeleHaut({
               transition={{ duration: 0.15, ease: "easeOut" }}
               className="overflow-hidden rounded-2xl border border-dj-bordure bg-dj-surface shadow-lg">
               {effortAffiche && (
-                <div role="radiogroup" aria-label="Effort de réflexion" className="flex flex-wrap gap-1 border-b border-dj-bordure p-1.5">
+                <div role="radiogroup" aria-label={libelleTitreEffort(modeleActif ?? undefined)} className="flex flex-wrap gap-1 border-b border-dj-bordure p-1.5">
                   {effortsDuModele(modeleActif ?? undefined).map((niveau) => (
                     <button
                       key={niveau}
@@ -196,17 +196,17 @@ export function SelecteurModeleHaut({
                           ? "bg-dj-surface-haute font-medium text-dj-accent-1-texte"
                           : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte")
                       }>
-                      {LABELS_EFFORT[niveau]}
+                      {libelleEffort(modeleActif ?? undefined, niveau)}
                     </button>
                   ))}
                 </div>
               )}
               <div id={idListe} role="listbox" className="max-h-[min(24rem,60vh)] overflow-y-auto p-1">
               {ORDRE_DISTRIBUTEURS_AFFICHAGE.filter(
-                (d) => modelesDisponibles.some((m) => m.distributeur === d) || modelesBientot.some((m) => m.distributeur === d)
+                (d) => modelesDisponibles.some((m) => m.distributeur === d) || modelesReserveAbonnement.some((m) => m.distributeur === d)
               ).map(
                 (distributeur) => (
-                  <GroupeFournisseur key={distributeur} libelle={nomDistributeur(distributeur, [...modelesDisponibles, ...modelesBientot])}>
+                  <GroupeFournisseur key={distributeur} libelle={nomDistributeur(distributeur, [...modelesDisponibles, ...modelesReserveAbonnement])}>
                     {modelesDisponibles
                       .filter((m) => m.distributeur === distributeur)
                       .map((m) => (
@@ -218,14 +218,14 @@ export function SelecteurModeleHaut({
                           {m.label}
                         </OptionModele>
                       ))}
-                    {modelesBientot
+                    {modelesReserveAbonnement
                       .filter((m) => m.distributeur === distributeur)
                       .map((m) => (
                         <OptionModele
                           key={m.modele_id}
                           actif={false}
                           verrouille
-                          libelleVerrou={libelleVerrou(m.libelles_bientot)}
+                          libelleVerrou={libelleVerrou(m)}
                           badge={libelleBadge(m.libelles_badge)}
                           distributeur={m.distributeur}
                           onClick={() => ouvrirListeAttente(m)}>
@@ -248,7 +248,7 @@ export function SelecteurModeleHaut({
 function OptionModele({
   actif,
   verrouille = false,
-  libelleVerrou = LIBELLE_VERROU_PAR_DEFAUT,
+  libelleVerrou = "",
   badge = "",
   distributeur,
   onClick,
@@ -258,7 +258,7 @@ function OptionModele({
   // Modèle à crédit pas encore ouvert : grisé avec un verrou, jamais choisissable. Un clic ouvre la
   // page des abonnements (components/abonnements/PageAbonnements.tsx).
   verrouille?: boolean;
-  // Info-bulle et nom accessible du verrou (réglés dans Supabase, voir libelleVerrou plus haut).
+  // Info-bulle et nom accessible du verrou (réglés dans Supabase, voir libelleVerrou plus haut ; vide sans texte).
   libelleVerrou?: string;
   // Badge Max des modèles frontière, à droite à la place du verrou ; vide sans badge.
   badge?: string;
@@ -286,13 +286,13 @@ function OptionModele({
       {/* Le badge (Max) prend la place du verrou, sur la ligne grisée ; sans badge, c'est le verrou. */}
       {verrouille && badge && (
         <span
-          title={libelleVerrou}
-          aria-label={libelleVerrou}
+          title={libelleVerrou || undefined}
+          aria-label={libelleVerrou || undefined}
           className="flex-shrink-0 rounded-full bg-dj-accent-1 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#1A0D02]">
           {badge}
         </span>
       )}
-      {verrouille && !badge && <Lock size={13} aria-label={libelleVerrou} role="img" className="flex-shrink-0 text-dj-texte-muet" />}
+      {verrouille && !badge && <Lock size={13} aria-label={libelleVerrou || undefined} role="img" className="flex-shrink-0 text-dj-texte-muet" />}
       {actif && <Check size={14} className="flex-shrink-0" />}
     </button>
   );

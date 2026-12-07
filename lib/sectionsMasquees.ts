@@ -6,8 +6,10 @@ export const MASQUAGE: Readonly<Record<
   "bureau" | "codes" | "modes_conversation" | "concentration" | "telephone" | "accessibilite" | "rappels" | "pourquoi_classinus",
   boolean
 >> = {
-  // Audit hebdomadaire, Mes codes, Programme (et son catalogue public), Entrer un code,
-  // Établissements, Signalements au professeur. L'éditeur de code reste visible.
+  // Bureau : audit, établissements et signalements. Le système historique Programme
+  // classe/matière/chapitre est isolé dans le backend. Le système distinct de notions liées
+  // à un code reste derrière ce même interrupteur ; voir docs/status/FEATURES_STATUS.md.
+  // L'éditeur de code reste visible.
   bureau: true,
   // Tout ce qui parle de codes : onglet « Depuis un code », onglets « Codes » des skills et de la
   // configuration, « Code enseignant » dans les réglages du chat.

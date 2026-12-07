@@ -165,6 +165,15 @@ const config: Config = {
         // brut et un panneau sans easing sur mesure). Même principe que
         // cgpt-entree-message, léger scale en plus du glissement pour
         // renforcer la sensation de profondeur à l'ouverture.
+        // Chat et languette qui arrivent depuis le bord droit (06/12/2026).
+        "dj-entree-droite": {
+          from: { transform: "translateX(100%)" },
+          to: { transform: "translateX(0)" },
+        },
+        "dj-chat-droite": {
+          from: { opacity: "0", transform: "translateX(100%)" },
+          to: { opacity: "1", transform: "translateX(0)" },
+        },
         "cgpt-entree-modal": {
           from: { opacity: "0", transform: "translateY(12px) scale(.96)" },
           to: { opacity: "1", transform: "translateY(0) scale(1)" },
@@ -268,6 +277,8 @@ const config: Config = {
         "dj-orbit": "dj-orbit 18s linear infinite",
         "dj-glow": "dj-glow 3.2s ease-in-out infinite",
         "cgpt-entree-message": "cgpt-entree-message 0.4s cubic-bezier(.25,.8,.35,1) both",
+        "dj-entree-droite": "dj-entree-droite 0.35s cubic-bezier(.25,.8,.35,1) both",
+        "dj-chat-droite": "dj-chat-droite 0.3s cubic-bezier(.25,.8,.35,1) both",
         "cgpt-entree-modal": "cgpt-entree-modal 0.35s cubic-bezier(.25,.8,.35,1) both",
         // Durée alignée sur DUREE_FERMETURE_MS dans useFermetureAnimee.ts
         // -- si l'une change, changer l'autre (le hook attend cette durée

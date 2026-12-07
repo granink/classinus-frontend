@@ -397,6 +397,10 @@ export const EN_GUIDES_DECOUVRIR: Record<string, string> = {
     "What types of documents can Classinus create?",
   "Des PDF, des documents Word, des tableurs Excel, des présentations PowerPoint, des fichiers TEX, JSON et XML, des fichiers de code et des projets complets en ZIP.":
     "PDFs, Word documents, Excel spreadsheets, PowerPoint presentations, TEX, JSON, and XML files, code files, and complete projects in ZIP.",
+  "Peut-on lire un fichier Word, Excel ou PowerPoint dans Classinus ?":
+    "Can I read a Word, Excel, or PowerPoint file in Classinus?",
+  "Oui. Les documents Word, les classeurs Excel et les présentations PowerPoint s'affichent dans Classinus avec leur propre lecteur, avec zoom, onglets de feuilles et un bouton pour les ouvrir dans l'application d'origine (Ouvrir avec Word, Excel ou PowerPoint). L'audio et la vidéo ont aussi leur lecteur, avec vitesse de lecture, recul et avance de 10 secondes et plein écran.":
+    "Yes. Word documents, Excel workbooks, and PowerPoint presentations open in Classinus with its own reader, with zoom, sheet tabs, and a button to open them in the original app (Open with Word, Excel, or PowerPoint). Audio and video have their own player too, with playback speed, 10 second back and forward, and full screen.",
   "Un composant affiché garantit-il que Classinus saura toujours le remplir ?":
     "Does a displayed component guarantee Classinus will always fill it correctly?",
   "Non. L'interface sait afficher un format, mais le modèle ou un outil doit encore produire les bonnes données pour ce composant.":

@@ -14,6 +14,8 @@ export type PartagePublic = {
   titre: string | null;
   code: string;
   cree_a: string | null;
+  /** Signature du contenu actuel : change dès que le site est mis à jour. */
+  version: string;
 };
 
 export function adressePartageVisuel(id: string): string {
@@ -68,4 +70,16 @@ export function idPartageDepuisLien(href: string): string | null {
   } catch {
     return null;
   }
+}
+
+// 06/12/2026, demande de Bourama : un site publié se met à jour tout seul au même lien (le serveur le republie dès que
+// les fichiers du workspace changent). Les pages ouvertes relisent la version du lien (très léger) et se rechargent
+// quand elle change : le volet à côté du chat vite (la personne regarde le travail avancer), la page publique plus
+// calmement.
+export const INTERVALLE_VERSION_VOLET_MS = 4000;
+export const INTERVALLE_VERSION_PAGE_PUBLIQUE_MS = 15000;
+
+export async function lireVersionPartage(id: string): Promise<string> {
+  const r = (await appelerApi(`/api/partages-visuels/${encodeURIComponent(id)}/version`)) as { version: string };
+  return r.version;
 }

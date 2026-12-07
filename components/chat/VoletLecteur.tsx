@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import {
   ArrowLeft,
+  ArrowDownToLine,
   ArrowLeftToLine,
   ArrowRightToLine,
+  ArrowUpToLine,
   Check,
   Code2,
   Copy,
@@ -16,8 +18,6 @@ import {
   Globe,
   Image as IconeImage,
   Loader2,
-  Maximize2,
-  Minimize2,
   Music,
   Share2,
   X,
@@ -48,6 +48,8 @@ import { useActionsSiteLecteur } from "./useActionsSiteLecteur";
 import { partagerOuCopierLien } from "@/components/ButtonPartager";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { textesLecteurSite } from "@/lib/textesLecteurSite";
+import { ContexteEnteteLecteur } from "@/components/lecteurs/ContexteEnteteLecteur";
+import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
 import { LecteurMedia } from "./LecteurMedia";
 import { ContenuImagesLecteur } from "./ContenuImagesLecteur";
 
@@ -67,10 +69,17 @@ import { ContenuImagesLecteur } from "./ContenuImagesLecteur";
 //      gauche jusqu'à toute la place disponible. Rien n'est remonté : le fichier ne se
 //      recharge pas. Le même bouton, flèche vers la droite, la ramène à sa largeur.
 //      Sur la page du chat, le chat s'efface en fondu pendant l'étirement. Quand le
-//      lecteur prend la place de la page (chat collé), le plein écran reste un calque ;
-//   3. téléphone ou fenêtre étroite (moins de 1024 px) : pas la place pour deux
+//      lecteur prend la place de la page (chat collé), le bouton d'étirement n'existe pas ;
+//   3. plein écran (bouton à flèche vers le haut, ordinateur, 05/12/2026, demande de
+//      Bourama) : le contenu est posé en calque sur toute la fenêtre. Le même bouton,
+//      flèche vers le bas, (ou Échap, ou le bouton retour) le ramène ;
+//   4. téléphone ou fenêtre étroite (moins de 1024 px) : pas la place pour deux
 //      colonnes, calque plein écran avec une flèche de retour vers le chat (le
 //      bouton retour du téléphone aussi).
+//
+// L'en-tête est unique et constant : les outils des aperçus Word, Excel et PowerPoint
+// (zoom, « Ouvrir avec ») y sont posés par un portail (ContexteEnteteLecteur.tsx), il n'y
+// a jamais une seconde barre sous lui.
 //
 // Deuxième emplacement (28/11/2026, demande de Bourama) : sur les autres pages
 // de l'app, où le chat est collé à droite de la page, le même lecteur prend la
@@ -167,8 +176,14 @@ export function VoletLecteur({
   // transition de sortie, alors que `contenu` (le store) est déjà revenu à null.
   const [rendu, setRendu] = useState<ContenuLecteur | null>(null);
   const [deploye, setDeploye] = useState(false);
-  // Étirement (ou calque plein écran quand le lecteur prend la place de la page).
+  // Étirement vers la gauche (bouton à flèche gauche).
   const [pleinEcran, setPleinEcran] = useState(false);
+  // Plein écran : calque sur toute la fenêtre (bouton à flèche vers le haut).
+  const [ecranComplet, setEcranComplet] = useState(false);
+  // Emplacement des outils des aperçus dans l'en-tête (voir ContexteEnteteLecteur.tsx).
+  const [emplacementOutils, setEmplacementOutils] = useState<HTMLElement | null>(null);
+  const enteteLecteur = useMemo(() => ({ emplacement: emplacementOutils }), [emplacementOutils]);
+  const textes = textesLecteurs(useLocale());
   // Largeur de la colonne étirée, mesurée au clic.
   const [largeurPleine, setLargeurPleine] = useState(0);
   const [largeur, setLargeur] = useState(() =>
@@ -190,6 +205,17 @@ export function VoletLecteur({
   // pendant l'étirement, la colonne suit.
   const mesurePleineRef = useRef({ largeur: 0, fenetre: 0 });
 
+  // Le même site rouvert (fin d'une réponse qui l'a mis à jour) : il est relu et rechargé, comme un clic sur Actualiser.
+  const dernierSiteRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (contenu?.genre === "site") {
+      if (dernierSiteRef.current === contenu.id) setActualisationSite((n) => n + 1);
+      dernierSiteRef.current = contenu.id;
+    } else {
+      dernierSiteRef.current = null;
+    }
+  }, [contenu]);
+
   useEffect(() => {
     if (contenu) {
       setRendu(contenu);
@@ -209,6 +235,7 @@ export function VoletLecteur({
     const minuteur = setTimeout(() => {
       setRendu(null);
       setPleinEcran(false);
+      setEcranComplet(false);
     }, DUREE_TRANSITION_MS);
     return () => clearTimeout(minuteur);
   }, [contenu]);
@@ -253,9 +280,8 @@ export function VoletLecteur({
   const etirement = pleinEcran && peutEtirer;
   etirementRef.current = etirement;
 
-  // Calque sur toute la fenêtre : téléphone, fenêtre étroite, ou plein écran demandé
-  // quand le lecteur prend la place de la page.
-  const surcouche = !deuxColonnes || (pleinEcran && !peutEtirer);
+  // Calque sur toute la fenêtre : téléphone, fenêtre étroite, ou plein écran demandé.
+  const surcouche = !deuxColonnes || ecranComplet;
 
   // Chat fermé, sur une page de l'app (28/11/2026, demande de Bourama) : le lecteur
   // s'ouvre à droite, en colonne qui pousse la page, au lieu de la recouvrir en
@@ -305,6 +331,7 @@ export function VoletLecteur({
   // Fenêtre trop étroite pour deux colonnes, ou chat qui s'ouvre ou se ferme : plus d'étirement.
   useEffect(() => {
     setPleinEcran(false);
+    setEcranComplet(false);
   }, [deuxColonnes, colonneDroite]);
 
   // Étiré, la colonne suit la fenêtre quand elle change de taille.
@@ -342,30 +369,37 @@ export function VoletLecteur({
     };
   }, [chatEfface]);
 
-  function basculerPleinEcran() {
+  // Bouton à flèche gauche : la colonne s'étire sur toute la place disponible, ou revient à sa largeur.
+  function basculerEtirement() {
     if (pleinEcran) {
       setPleinEcran(false);
       return;
     }
-    if (peutEtirer) {
-      let pleine = 0;
-      if (surDroite) {
-        pleine = colonnePageRef.current?.clientWidth ?? 0;
-      } else {
-        const volet = racineRef.current;
-        const chat = volet?.previousElementSibling as HTMLElement | null;
-        if (volet && chat) pleine = chat.offsetWidth + volet.offsetWidth;
-      }
-      if (pleine <= 0) return;
-      mesurePleineRef.current = { largeur: pleine, fenetre: window.innerWidth };
-      setLargeurPleine(pleine);
+    let pleine = 0;
+    if (surDroite) {
+      pleine = colonnePageRef.current?.clientWidth ?? 0;
+    } else {
+      const volet = racineRef.current;
+      const chat = volet?.previousElementSibling as HTMLElement | null;
+      if (volet && chat) pleine = chat.offsetWidth + volet.offsetWidth;
     }
+    if (pleine <= 0) return;
+    mesurePleineRef.current = { largeur: pleine, fenetre: window.innerWidth };
+    setLargeurPleine(pleine);
     setPleinEcran(true);
+  }
+
+  // Bouton à flèche vers le haut : le contenu remplit toute la fenêtre. Un étirement en cours est défait,
+  // pour que la colonne retrouve sa largeur d'origine au retour.
+  function basculerEcranComplet() {
+    setPleinEcran(false);
+    setEcranComplet((v) => !v);
   }
 
   // Bouton retour du téléphone, du navigateur et d'Android : ferme le lecteur au
   // lieu de quitter la page (même pile que PanneauFlottant.tsx).
-  useFermetureAuRetour(surcouche && !!contenu, fermer);
+  // En plein écran sur ordinateur, le retour ramène à la colonne au lieu de fermer le lecteur.
+  useFermetureAuRetour(surcouche && !!contenu, ecranComplet && deuxColonnes ? () => setEcranComplet(false) : fermer);
 
   // Menu "..." et message d'un site publié (actualiser, ouvrir dans le navigateur, arrêter le partage).
   const { actions: actionsSite, message: messageSite } = useActionsSiteLecteur(rendu, () =>
@@ -376,12 +410,13 @@ export function VoletLecteur({
     if (!(surcouche || etirement) || !rendu) return;
     function surTouche(e: KeyboardEvent) {
       if (e.key !== "Escape") return;
-      if (pleinEcran) setPleinEcran(false);
+      if (ecranComplet && deuxColonnes) setEcranComplet(false);
+      else if (pleinEcran) setPleinEcran(false);
       else fermer();
     }
     window.addEventListener("keydown", surTouche);
     return () => window.removeEventListener("keydown", surTouche);
-  }, [surcouche, etirement, rendu, pleinEcran, fermer]);
+  }, [surcouche, etirement, rendu, pleinEcran, ecranComplet, deuxColonnes, fermer]);
 
   // Même téléchargement que les autres aperçus : avec la copie vers la
   // bibliothèque quand elle est possible, directement sinon.
@@ -497,6 +532,8 @@ export function VoletLecteur({
         {sousTitre && <p className="truncate text-[11px] text-dj-texte-muet">{sousTitre}</p>}
       </div>
       <div className="flex shrink-0 items-center gap-2">
+        {/* Outils de l'aperçu ouvert (zoom, Ouvrir avec) : posés ici par l'aperçu lui même. */}
+        <div ref={setEmplacementOutils} className="flex items-center gap-1 empty:hidden" />
         {estMarkdown(rendu) && (
           <>
             <button
@@ -562,10 +599,10 @@ export function VoletLecteur({
           </button>
         )}
         {actionsEntete && actionsEntete.length > 0 && <MenuActionsCarte ariaLabel="Actions" actions={actionsEntete} />}
-        {deuxColonnes && peutEtirer && (
+        {deuxColonnes && peutEtirer && !ecranComplet && (
           <button
             type="button"
-            onClick={basculerPleinEcran}
+            onClick={basculerEtirement}
             aria-label={pleinEcran ? "Ramener le lecteur" : "Étendre le lecteur vers la gauche"}
             title={pleinEcran ? "Ramener le lecteur" : "Étendre le lecteur vers la gauche"}
             className={classeBouton}
@@ -577,15 +614,19 @@ export function VoletLecteur({
             )}
           </button>
         )}
-        {deuxColonnes && !peutEtirer && (
+        {deuxColonnes && (
           <button
             type="button"
-            onClick={basculerPleinEcran}
-            aria-label={pleinEcran ? "Quitter le plein écran" : "Plein écran"}
-            title={pleinEcran ? "Quitter le plein écran" : "Plein écran"}
+            onClick={basculerEcranComplet}
+            aria-label={ecranComplet ? textes.quitterPleinEcran : textes.pleinEcran}
+            title={ecranComplet ? textes.quitterPleinEcran : textes.pleinEcran}
             className={classeBouton}
           >
-            {pleinEcran ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+            {ecranComplet ? (
+              <ArrowDownToLine size={16} className="transition-transform duration-200 group-hover:translate-y-0.5" />
+            ) : (
+              <ArrowUpToLine size={16} className="transition-transform duration-200 group-hover:-translate-y-0.5" />
+            )}
           </button>
         )}
         <button type="button" onClick={fermer} aria-label="Fermer le lecteur" title="Fermer le lecteur" className={classeBouton}>
@@ -598,6 +639,7 @@ export function VoletLecteur({
   const corps = (
     // data-lecteur-lateral : les aperçus à hauteur fixe dans le fil (Word, Excel,
     // PowerPoint : 75vh) prennent ici toute la hauteur du volet.
+    <ContexteEnteteLecteur.Provider value={enteteLecteur}>
     <div data-lecteur-lateral="" className="relative min-h-0 flex-1">
       {rendu.genre === "site" && messageSite && (
         <p
@@ -630,6 +672,7 @@ export function VoletLecteur({
         )}
       </div>
     </div>
+    </ContexteEnteteLecteur.Provider>
   );
 
   // Largeur de la colonne : la largeur choisie, ou toute la place une fois étirée.
@@ -657,7 +700,7 @@ export function VoletLecteur({
         onClick={(e) => e.stopPropagation()}
         className={`fixed inset-0 z-[160] flex flex-col bg-dj-fond pb-[var(--safe-bottom)] pt-[var(--safe-top)] text-dj-texte transition-opacity duration-200 ease-out ${
           deploye ? "opacity-100" : "opacity-0"
-        }`}
+        } ${ecranComplet ? "animate-dj-fade-in" : ""}`}
       >
         {entete}
         {corps}

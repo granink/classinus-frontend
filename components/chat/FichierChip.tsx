@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { FileText, FileSpreadsheet, Presentation, FileArchive, FileJson, FileCode, Image as IconeImage, Box, File, ImageOff, Loader2, Eye, Code2, BookOpen, Film, Music } from "lucide-react";
+import { FileText, FileSpreadsheet, Presentation, FileArchive, FileJson, FileCode, Container, Hammer, Image as IconeImage, Box, File, ImageOff, Loader2, Eye, Code2, BookOpen, Film, Music } from "lucide-react";
 import { ouvrirDansLecteur, useImageOuverte, useLecteurDisponible } from "@/lib/lecteurLateral";
 import { BlocExpansible } from "./BlocExpansible";
 import { CarteFichierLecteur } from "./CarteFichierLecteur";
@@ -25,6 +25,8 @@ import { useLienRelaisExterne } from "@/lib/useLienRelaisExterne";
 import { Skeleton } from "../Skeleton";
 import { FichierConnexionRequise } from "./FichierConnexionRequise";
 import { extensionDepuisTexte } from "@/lib/extensionDepuisTexte";
+import { extensionDeLien, langageDeCode, nomSansExtensionDeLien } from "@/lib/langagesCode";
+import { ContenuCode } from "./ContenuCode";
 import { TelechargerCopierModal } from "@/components/TelechargerCopierModal";
 
 // CORRECTIF 2026-09-10 (demande Bourama : le nouveau lecteur -- PDF
@@ -98,6 +100,10 @@ export const EXTENSIONS_FICHIER: Record<string, { icone: typeof File; libelle: s
   // qui n'a aucune métadonnée à afficher pour un fichier .tex brut, d'où
   // le rendu cassé repéré par Bourama en test réel le 27/07.
   tex: { icone: FileCode, libelle: "LaTeX" },
+  // Fichiers sans extension (voir nomSansExtensionDeLien) : le nom fait office d'extension.
+  dockerfile: { icone: Container, libelle: "Dockerfile" },
+  makefile: { icone: Hammer, libelle: "Makefile" },
+  mk: { icone: Hammer, libelle: "Makefile" },
   // Articles de la base de connaissances renvoyés en pièce jointe tels
   // quels (voir core/serveur_mcp_generation.py::obtenir_fichier_connaissance,
   // 18/08) -- même famille que .tex : sans cette entrée, retombe dans le
@@ -137,6 +143,26 @@ export const EXTENSIONS_FICHIER: Record<string, { icone: typeof File; libelle: s
   mpeg: { icone: Film, libelle: "Vidéo MPEG" },
   aiff: { icone: Music, libelle: "Audio AIFF" },
   mid: { icone: Music, libelle: "Audio MIDI" },
+  // Patchs Git, configuration et données en texte : le relais les accepte (texte brut,
+  // jamais du code qui s'exécute) et ils s'ouvrent colorés (voir lib/langagesCode.ts).
+  // Libellés identiques en français et en anglais (noms de formats).
+  patch: { icone: FileCode, libelle: "Patch" },
+  diff: { icone: FileCode, libelle: "Diff" },
+  yaml: { icone: FileCode, libelle: "YAML" },
+  yml: { icone: FileCode, libelle: "YAML" },
+  toml: { icone: FileCode, libelle: "TOML" },
+  ini: { icone: FileCode, libelle: "INI" },
+  cfg: { icone: FileCode, libelle: "Config" },
+  conf: { icone: FileCode, libelle: "Config" },
+  properties: { icone: FileCode, libelle: "Properties" },
+  jsonl: { icone: FileJson, libelle: "JSON Lines" },
+  ndjson: { icone: FileJson, libelle: "NDJSON" },
+  geojson: { icone: FileJson, libelle: "GeoJSON" },
+  ipynb: { icone: FileJson, libelle: "Jupyter" },
+  rst: { icone: FileText, libelle: "reStructuredText" },
+  adoc: { icone: FileText, libelle: "AsciiDoc" },
+  lock: { icone: FileCode, libelle: "Lock" },
+  gitignore: { icone: FileCode, libelle: "Gitignore" },
 };
 
 export const EXTENSIONS_IMAGE = new Set(["png", "jpg", "jpeg", "webp", "gif", "bmp", "avif"]);
@@ -183,9 +209,11 @@ const TYPES_IMPORTABLES_EXTERNES = new Set([
 // et bascule vers ce composant quand elle correspond, sinon rend le lien
 // normal -- pas de régression sur les liens web classiques.
 export function extensionFichier(href: string, texteLien?: string): string | null {
-  const match = href.split("?")[0].match(/\.([a-zA-Z0-9]+)$/);
-  const ext = match?.[1]?.toLowerCase();
+  const ext = extensionDeLien(href);
   if (ext && ext in EXTENSIONS_FICHIER) return ext;
+  // Le texte du lien peut aussi nommer un fichier sans extension (Dockerfile, Makefile).
+  const sansExtension = nomSansExtensionDeLien(texteLien);
+  if (sansExtension) return sansExtension;
   // 09/10/2026, demande Bourama : adresse sans extension (lien de
   // téléchargement du type ?download=12725), le texte du lien annonce le type.
   const extTexte = extensionDepuisTexte(href, texteLien);
@@ -419,6 +447,14 @@ export function FichierChip({ href, nom, extensionForcee }: { href: string; nom:
   if (infos === "epub" || infos === "mobi") {
     return (
       <BlocExpansible titre={nom} icone={Icone} sousTitre={sousTitre} hrefTelechargement={relais.href} idBibliothequePublique={idBibliothequePublique} surCopie={surCopieExterne} enfant={<VisionneurLivre url={relais.href} nom={nom} extension={infos} />} />
+    );
+  }
+
+  // Patchs Git, configuration, données : texte coloré (lignes ajoutées en vert,
+  // retirées en rouge pour un patch), déplié dans le fil comme le reste.
+  if (infos && langageDeCode(infos)) {
+    return (
+      <BlocExpansible titre={nom} icone={Icone} sousTitre={sousTitre} hrefTelechargement={relais.href} idBibliothequePublique={idBibliothequePublique} surCopie={surCopieExterne} enfant={<ContenuCode href={relais.href} extension={infos} />} />
     );
   }
 

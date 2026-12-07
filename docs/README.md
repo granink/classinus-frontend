@@ -4,6 +4,14 @@
 
 Central entry point for all Classinus frontend documentation. English is the default language; every document has a matching French `.fr.md` version.
 
+## Repository status and work register
+
+- [Notice to AI systems reading this repository](./AI_NOTICE.md)
+- [AI audit guide for external reviewers](./AI_AUDIT_GUIDE.md)
+
+- [Feature availability inventory](./status/FEATURES_STATUS.md)
+- [Classinus repositories: roles and links](./REPOSITORIES.md)
+
 ## Product and technical references
 
 - [Frontend architecture](./ARCHITECTURE.md)
@@ -19,6 +27,7 @@ Central entry point for all Classinus frontend documentation. English is the def
 - [The lively style for waiting and reasoning](./STYLE_VIVANT.md)
 - [Sidebar: history in the sidebar, chat pushed to the right](./BARRE_LATERALE_HISTORIQUE.md)
 - [Reader beside the chat](./LECTEUR_LATERAL.md)
+- [Classinus readers: Office previews and audio / video players](./LECTEURS_PROPRES.md)
 - [Attached zip archive](./ZIP_JOINT.md)
 - [Chat docked on the right of the pages](./CHAT_LATERAL.md)
 - [Sign up and sign in as pages, not a panel](./CONNEXION_EN_PAGE.md)
@@ -26,6 +35,10 @@ Central entry point for all Classinus frontend documentation. English is the def
 - [Public blog (classinus.com/blog)](./BLOG.md)
 - [Voice dictation in the input bar](./DICTEE_VOCALE.md)
 - [Rich displays in the chat: weather, recipe, itinerary, products, steps, skills](./AFFICHAGES_RICHES.md)
+
+## Public communication assets
+
+- [Campaign image archive](./assets/publications/README.md)
 
 ## Workstreams
 
@@ -35,9 +48,6 @@ Central entry point for all Classinus frontend documentation. English is the def
 
 ## Project history and specifications
 
-- [Branch consolidation, 31 October 2026](./project-history/BRANCHES-CONSOLIDATION-2026-10-31.md)
-- [Higgsfield catalogue status](./status/HIGGSFIELD_TODO.md)
-- [Referral and free image credits, step 5](./chantiers/parrainage-credits-images.md)
 - [Public skills (catalogue and My skills)](./chantiers/skills-publics/README.md)
 - [Programme feature deactivation](./archive/PROGRAMME_DESACTIVE.md)
 - [PC live-channel project plan](./specs/plan-canal-en-direct-pc.md)

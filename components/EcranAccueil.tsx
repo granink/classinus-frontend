@@ -4,7 +4,8 @@ import { useLocale } from "@/lib/i18n/useLocale";
 import { traduireTexteInterface } from "@/lib/i18n/interface";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Bird, MessageSquare, Library, type LucideIcon } from "lucide-react";
+import { MessageSquare, Library, type LucideIcon } from "lucide-react";
+import { TeteOiseau } from "@/components/chat/TeteOiseau";
 import { appelerApi } from "@/lib/api";
 import { dateRelative } from "@/lib/dateRelative";
 import { useOuvrirChat, useOuvrirConversation } from "@/lib/contexteChat";
@@ -184,7 +185,7 @@ export function EcranAccueil() {
             onClick={() => ouvrirChat()}
             className="group flex items-center gap-2 rounded-xl bg-dj-gradient px-5 py-3 text-sm font-bold text-[#1A0D02] shadow-[0_4px_20px_rgba(184,134,11,0.25)] transition-transform duration-200 ease-cgpt-geste hover:scale-[1.02] active:scale-[0.98]"
           >
-            <Bird size={18} className="transition-transform duration-200 group-hover:-rotate-12 group-hover:scale-110" />
+            <TeteOiseau largeur={20} className="transition-transform duration-200 group-hover:-translate-x-1" />
             {t("Ouvrir Classinus")}
           </button>
           <BoutonsCompteVisiteur />

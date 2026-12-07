@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { ErreurApi } from "@/lib/erreurs";
 import { useLocale } from "@/lib/i18n/useLocale";
-import { lirePartageVisuel, type PartagePublic } from "@/lib/partagesVisuels";
+import { INTERVALLE_VERSION_VOLET_MS, lirePartageVisuel, type PartagePublic } from "@/lib/partagesVisuels";
+import { useSurveillanceVersion } from "@/lib/useSurveillanceVersion";
+import { SitePublie } from "@/components/partage/SitePublie";
 import { textesLecteurSite } from "@/lib/textesLecteurSite";
 import { Skeleton } from "@/components/Skeleton";
 import { AnimationLecteur } from "@/components/chat/AnimationLecteur";
 import { DessinSvg } from "@/components/chat/DessinSvg";
-import { WidgetSandbox } from "@/components/chat/WidgetSandbox";
 
 // Site publié par Classinus, affiché dans le volet (04/12/2026, demande de Bourama). Même lecture et mêmes
 // composants que la page publique /partage/<id> (PagePartageVisuel.tsx) : le site tourne dans l'iframe isolée
@@ -41,6 +42,15 @@ export function ContenuSiteLecteur({ partageId, actualisation }: { partageId: st
 
   useEffect(() => charger(), [charger, actualisation]);
 
+  // Mise à jour publiée au même lien (06/12/2026, demande de Bourama) : le site est relu en silence, sans écran de
+  // chargement, et se recharge tout seul quand la version change.
+  const versionVue = lecture.etat === "ok" ? lecture.partage.version : null;
+  useSurveillanceVersion(partageId, versionVue, INTERVALLE_VERSION_VOLET_MS, () => {
+    lirePartageVisuel(partageId)
+      .then((partage) => setLecture({ etat: "ok", partage }))
+      .catch(() => {});
+  });
+
   if (lecture.etat === "chargement") {
     return (
       <div role="status" aria-label={t.chargement} className="p-3">
@@ -51,10 +61,16 @@ export function ContenuSiteLecteur({ partageId, actualisation }: { partageId: st
   if (lecture.etat === "ok") {
     const { partage } = lecture;
     // La clé change à chaque lecture : un rechargement remonte le site et repart de zéro.
+    if (partage.type === "widget") {
+      return (
+        <div key={`${partage.id}:${actualisation}`} className="h-full animate-dj-fade-in">
+          <SitePublie code={partage.code} titre={partage.titre || t.sousTitre} />
+        </div>
+      );
+    }
     return (
       <div key={`${partage.id}:${actualisation}`} className="animate-dj-fade-in">
         {partage.type === "svg" && <DessinSvg code={partage.code} partageable={false} />}
-        {partage.type === "widget" && <WidgetSandbox code={partage.code} partageable={false} />}
         {partage.type === "animation" && <AnimationLecteur code={partage.code} partageable={false} />}
       </div>
     );

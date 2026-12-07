@@ -2,7 +2,7 @@ name: Publier l'appli Android (APK)
 
 # Construit l'APK Android de Classinus (variante "play", celle que sert la page
 # /telecharger), le signe avec la clé habituelle et le publie dans une release de
-# CE dépôt (petitboura/classinus-frontend). La page /telecharger et le bandeau
+# CE dépôt (granink/classinus-frontend). La page /telecharger et le bandeau
 # "Version X disponible" de l'appli lisent cette release (releases/latest).
 #
 # Déclenchement : uniquement en poussant une étiquette de la forme vX.Y.Z

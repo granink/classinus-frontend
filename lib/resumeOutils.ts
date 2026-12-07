@@ -6,6 +6,9 @@ import type { Locale } from "@/lib/i18n/locale";
 // « Lu 2 documents, cherché sur le web, exécuté 1 commande ». Règles voulues :
 // la phrase commence toujours par un verbe, jamais par un chiffre, et sans icône.
 
+// Nom de l'outil de recherche d'outils côté serveur (core/routage_outils.py:NOM_OUTIL_DEMANDER_OUTILS).
+const NOM_OUTIL_DEMANDER_OUTILS = "demander_outils";
+
 export type AppelResume = { nomOutil?: string; action?: string; appli?: string };
 
 type Famille = "lu" | "cherche" | "execute" | "cree" | "genere";
@@ -97,7 +100,12 @@ const MAX_ENTREES = 3;
 
 // Phrase de résumé d'une suite d'appels terminés. Trois familles affichées au plus, le reste
 // part dans « et autres actions ». Chaîne vide s'il n'y a aucun appel.
-export function resumeOutils(appels: AppelResume[], locale: Locale): string {
+export function resumeOutils(appelsBruts: AppelResume[], locale: Locale): string {
+  // L'outil de recherche d'outils (06/12/2026, demande Bourama) est un détail interne : inconnu du
+  // classement, il ajoutait « autres actions » à chaque résumé. Il ne compte plus, sauf s'il est
+  // le seul appel (le résumé dit alors simplement qu'une action a été effectuée).
+  const appels = appelsBruts.filter((a) => a.nomOutil !== NOM_OUTIL_DEMANDER_OUTILS);
+  if (appels.length === 0 && appelsBruts.length > 0) appels.push({});
   const familles = new Map<Famille, { n: number; toutWeb: boolean; toutImage: boolean }>();
   const applis = new Map<string, number>();
   let autres = 0;

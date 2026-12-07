@@ -10,7 +10,6 @@ import {
   type ModeleDisponible,
   NIVEAUX_LONGUEUR,
   LABELS_LONGUEUR,
-  LABELS_EFFORT,
   PERSONAS,
   MODES_SOURCE,
   ORDRE_DISTRIBUTEURS_AFFICHAGE,
@@ -19,7 +18,7 @@ import {
 import type { EtatModeActif } from "./useModeActif";
 import type { EtatReglagesPedagogiques } from "./useReglagesPedagogiques";
 import { TRAIT_ICONE_SECTION } from "@/lib/styleLignes";
-import { effortApplique, effortsDuModele } from "@/lib/effortModele";
+import { effortApplique, effortsDuModele, libelleEffort } from "@/lib/effortModele";
 import { useMasquage } from "@/lib/useMasquage";
 
 type LigneId = "modele" | "longueur" | "effort" | "persona" | "source" | "code";
@@ -167,7 +166,7 @@ export function BoutonReglages({
   const resume: { titre: string; valeur: string }[] = [];
   if (afficherModele) resume.push({ titre: "Modèle", valeur: valeurModele });
   if (!seulementModes) resume.push({ titre: "Longueur de réponse", valeur: valeurLongueur });
-  if (afficherEffort && effortAffiche !== null) resume.push({ titre: "Effort", valeur: LABELS_EFFORT[effortAffiche] });
+  if (afficherEffort && effortAffiche !== null) resume.push({ titre: "Effort", valeur: libelleEffort(modeleActuel, effortAffiche) });
   if (afficherPersona) resume.push({ titre: "Mode pédagogique", valeur: valeurPersona });
   if (afficherSource) resume.push({ titre: "Modes ressources", valeur: valeurSource });
   if (afficherCode) resume.push({ titre: "Code enseignant", valeur: valeurCode });
@@ -389,7 +388,7 @@ export function BoutonReglages({
                     fermer();
                   }}
                 >
-                  {LABELS_EFFORT[valeur]}
+                  {libelleEffort(modeleActuel, valeur)}
                 </Choix>
               ))}
             </LigneReglage>

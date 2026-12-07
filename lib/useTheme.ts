@@ -79,8 +79,7 @@ export function useTheme() {
     // chaque composant qui l'appelle a son propre state resolu/choix.
     // Quand ThemeToggle.tsx (ou ParametresPreferences.tsx/PaletteCommandes.tsx)
     // appelle changerTheme(), ca ne met a jour QUE le state de CETTE
-    // instance-la du hook -- les autres instances (ex. BarreOngletsNative,
-    // qui lit resolu pour recolorer la barre native) ne l'apprenaient
+    // instance-la du hook -- les autres instances (ex. les composants qui lisent resolu pour se recolorer) ne l'apprenaient
     // jamais, sauf changement du theme systeme (ecoute deja ci-dessus).
     // appliquerAttribut dispatchait deja "clovis-theme-change" (utilise
     // par Mermaid.tsx), mais aucune instance de useTheme() ne l'ecoutait

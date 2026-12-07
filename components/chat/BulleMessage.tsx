@@ -5,13 +5,12 @@ import { useEffect, useRef, useState, useMemo, useCallback, isValidElement, Reac
 import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import type { PluggableList } from "unified";
 import remarkGfm from "remark-gfm";
-import remarkMath from "remark-math";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import rehypeKatex from "rehype-katex";
 import { Copy, RotateCw, Pencil, Volume2, ThumbsUp, ThumbsDown, Check, MessageSquareQuote, FileText, AlertTriangle, ChevronLeft, ChevronRight } from "lucide-react";
 import { formaterHeure } from "@/lib/formatageHeure";
-import { echapperMontants } from "@/lib/echapperMontants";
+import { PLUGINS_FORMULES, normaliserDelimiteursLatex } from "@/lib/formulesDollar";
 import dynamic from "next/dynamic";
 import { MenuSignalementCorrection, type ChoixSignalement } from "./MenuSignalementCorrection";
 import { IndicateurReflexion } from "@/components/IndicateurReflexion";
@@ -44,7 +43,7 @@ import type { CodeErreurTour } from "@/lib/erreurTour";
 // nouvelle référence à chaque rendu -- donc à chaque chunk reçu en
 // streaming pour le message en cours -- alors que leur contenu ne
 // change jamais. Même valeurs qu'avant, juste calculées une seule fois.
-export const PLUGINS_REMARK: PluggableList = [remarkGfm, remarkMath];
+export const PLUGINS_REMARK: PluggableList = [remarkGfm, ...PLUGINS_FORMULES];
 // rehype-sanitize retire par défaut tout href dont le "protocole" n'est
 // pas dans une liste blanche (http/https/mailto...) -- il faut y ajouter
 // "citation" explicitement, sinon [n](citation:n) (26/08, voir a() plus
@@ -182,7 +181,7 @@ function nettoyerMarkdownPourLecture(source: string): string {
 // modèle en générait -- le schéma par défaut (celui de GitHub) autorise
 // déjà <br>, les tableaux, listes, etc.
 
-// Le modèle (GPT-OSS/Groq) écrit ses formules avec les délimiteurs
+// Certains modèles (famille GPT-OSS) écrivent leurs formules avec les délimiteurs
 // \( \) et \[ \] (convention OpenAI-like). Mais en Markdown (CommonMark,
 // ce que suit remark), un backslash suivi de ponctuation ( \( \) \[ \] )
 // est traité comme un caractère ÉCHAPPÉ : le backslash est supprimé AVANT
@@ -190,14 +189,13 @@ function nettoyerMarkdownPourLecture(source: string): string {
 // parenthèses nus et casse tout rendu LaTeX (même bug que dans l'ancien
 // chat.py Streamlit, voir _normaliser_latex -- même cause, même remède,
 // juste porté ici côté JS). On convertit donc systématiquement vers les
-// délimiteurs $ $ / $$ $$, que remark-math sait consommer directement et
+// délimiteurs $$ $$, que remark-math sait consommer directement et
 // que CommonMark ne touche pas (le $ n'a pas de sens spécial pour lui).
-// 14/11/2026 : le $ d'un montant ("0.01$/min", "$5") est d'abord échappé
-// (lib/echapperMontants.ts), sinon remark-math le prend pour une formule.
+// 06/12/2026 : le "$" d'un montant ("3 Md$", "0.01$/min", "$5") n'est plus réécrit ici. La règle
+// qui sépare un montant d'une formule vit dans le lecteur Markdown (PLUGINS_FORMULES,
+// lib/formulesDollar.ts) ; cette fonction ne convertit plus que les délimiteurs explicites.
 export function normaliserLatex(texte: string): string {
-  return echapperMontants(texte)
-    .replace(/\\\[([\s\S]*?)\\\]/g, (_, formule) => `$$${formule}$$`)
-    .replace(/\\\(([\s\S]*?)\\\)/g, (_, formule) => `$${formule}$`);
+  return normaliserDelimiteursLatex(texte);
 }
 
 // Citation inline (2026-09-02, remplace l'ancien format [n](citation:n)) :
@@ -380,13 +378,17 @@ export interface VersionAlternative {
 // la même forme qu'une entrée de outilsResultats, un nouveau segment par
 // appel (jamais fusionné, même nom d'outil répété).
 export type SegmentMessage =
-  | { type: "raisonnement"; texte: string }
+  // `duree` (06/12/2026, demande Bourama) : durée en secondes de la suite d'outils, portée par le
+  // premier segment de chaque suite (mesurée par le serveur, core/duree_series_outils.py), pour que
+  // le compteur de temps survive à la réouverture du fil.
+  | { type: "raisonnement"; texte: string; duree?: number }
   | { type: "texte"; texte: string }
   // Note de l'IA entre deux outils (25/11/2026, demande Bourama) : une ligne à point dans la
   // timeline des outils, jamais un outil. Voir OutilResultatBulle.tsx.
-  | { type: "commentaire"; texte: string }
+  | { type: "commentaire"; texte: string; duree?: number }
   | {
       type: "outil";
+      duree?: number;
       nomOutil: string;
       nomLisible: string;
       resultat: string;
@@ -1338,8 +1340,8 @@ function BulleMessageInterne({
               onMouseUp={gererFinSelection}
               className="dj-markdown [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-2 last:[&_p]:mb-0 [&_h1]:font-lecture [&_h1]:font-semibold [&_h1]:tracking-[-0.01em] [&_h1]:text-dj-texte [&_h1]:text-xl [&_h1]:mb-2 [&_h1]:mt-3 [&_h2]:font-lecture [&_h2]:font-semibold [&_h2]:tracking-[-0.01em] [&_h2]:text-dj-texte [&_h2]:text-lg [&_h2]:mb-2 [&_h2]:mt-3 [&_h3]:font-lecture [&_h3]:font-semibold [&_h3]:tracking-[-0.01em] [&_h3]:text-dj-texte [&_h3]:text-base [&_h3]:mb-1.5 [&_h3]:mt-2"
             >
-              {/* remarkGfm (tableaux/gras/liens) + remarkMath/rehypeKatex
-                  (LaTeX) tournent dans LA MÊME passe de parsing -- c'est ça
+              {/* remarkGfm (tableaux/gras/liens) + PLUGINS_FORMULES (remark-math et
+                  règle du dollar) + rehypeKatex (LaTeX) tournent dans LA MÊME passe de parsing -- c'est ça
                   qui évite le jeu de whack-a-mole où corriger le gras/les
                   tableaux à la main cassait le LaTeX (ou l'inverse) : un seul
                   moteur, cohérent, jamais de manipulation du texte brut à
@@ -1459,6 +1461,7 @@ function BulleMessageInterne({
                             // Un groupe suivi de texte est terminé dès que l'IA reprend la parole,
                             // seul le dernier groupe attend la fin de la réponse.
                             travailFini={!travailEnCours || !dernierRun}
+                            dureeEnregistree={segments[debutRun].type === "texte" ? undefined : segments[debutRun].duree}
                             texteMessage={message.content}
                             reponseTerminee={!estEnCoursDeGeneration}
                             sourcesTour={sourcesAplaties}

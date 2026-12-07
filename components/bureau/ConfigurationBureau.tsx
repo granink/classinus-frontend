@@ -23,7 +23,7 @@ const ICONES: Record<CategorieConfiguration, typeof ListOrdered> = {
 };
 
 // 28/09/2026, demande Bourama : 4 vrais onglets séparés (même composant
-// OngletsSegment que EspaceBibliotheque, EspaceConcentration et
+// OngletsSegment que EspaceBibliotheque et
 // MesComportements). Chaque catégorie a ensuite son propre éditeur, son
 // propre bouton d'ajout et sa propre façon de s'afficher, voir
 // ConfigurationCategorie.tsx. Une seule page (pas 4 routes) : cet écran

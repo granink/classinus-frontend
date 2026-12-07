@@ -123,6 +123,7 @@ export function AnimationLecteur({ code, partageable = true }: { code: string; p
     window.addEventListener("message", surMessage);
     // Pas de réponse (animation pas encore démarrée) : on recharge sans reprise.
     const delai = setTimeout(() => terminer(null), 250);
+    // "*" obligatoire : origine opaque de l'iframe isolée. Le message ne contient aucune donnée sensible.
     cadre.contentWindow.postMessage({ type: "dj-anim-demande-etat" }, "*");
     return () => {
       fini = true;

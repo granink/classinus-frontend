@@ -4,7 +4,9 @@
 
 Last updated: 3 September 2026.
 
-This file tracks each item in the release checklist so that future work can resume from the exact point reached. Nothing here is assumed: every **DONE** item comes from a direct code audit, and every **BLOCKED** item explains what is missing and who must provide it.
+> **Historical checklist, not current store status.** This file records an earlier code audit and later notes. The current Play Store/App Store listings, release availability, console forms, and publisher-account state have not been checked here. Revalidate each item against the live store consoles and current build workflows before making a public claim.
+
+This file preserves the audit observations recorded at the time. A **DONE** item means the source was checked in that audit; it does not automatically mean the item has been tested in production or accepted by a store.
 
 ## Blockers and high-priority items
 

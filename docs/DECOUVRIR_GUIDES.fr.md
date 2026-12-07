@@ -4,7 +4,7 @@ Depuis le 04/12/2026, les pages publiques Découvrir suivent l'organisation de l
 
 ## Structure
 
-Classinus, Éditeur, Communauté, Higgsfield, Perso, Tableau de bord, Paramètres, Abonnements, Connexions externes (Connecter Claude, Thonny). Les pages d'usage (`/decouvrir/usages/...`) restent, et Bureau et Concentration restent masqués (`lib/sectionsMasquees.ts`).
+Classinus, Éditeur, Communauté, Higgsfield, Perso, Tableau de bord, Paramètres, Abonnements, Connexions externes (Connecter Claude, Thonny). Les pages d'usage (`/decouvrir/usages/...`) restent. Le Bureau, les codes de partage et les modes de conversation sont masqués par défaut ; le Bureau, les codes et les modes de conversation peuvent réapparaître pour une personne qui active le mode pédagogique personnel. La Concentration reste masquée (`lib/sectionsMasquees.ts`).
 
 ## Où se trouvent les choses
 

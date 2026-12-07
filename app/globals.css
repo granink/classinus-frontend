@@ -171,7 +171,7 @@ math-field {
    Correctif (05/09/2026, Bourama : "l'appli deborde en haut et en bas") :
    --safe-top est maintenant la SEULE source utilisee pour le haut d'ecran,
    natif inclus -- --cap-native-navigation-top (pose par
-   @capgo/capacitor-native-navigation, voir BarreOngletsNative.tsx) a ete
+   @capgo/capacitor-native-navigation) a ete
    verifie dans le code source Android du plugin : il ne vaut autre chose
    que 0px que si un "navbar" natif du plugin est explicitement active
    (setNavbar), ce que ce projet ne fait jamais (seul son "tabbar" est

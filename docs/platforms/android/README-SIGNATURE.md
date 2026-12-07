@@ -1,41 +1,53 @@
-# APK signing (the `externe` flavor): one-time setup
+# Android APK signing and release channels
+
+> Status: no APK is distributed since 25 November 2026 (owner decision). The signing setup and the workflow described below are still in the repository and have not been removed.
 
 [English version] · [Français](README-SIGNATURE.fr.md)
 
-Migrated from `clovis-mobile/android/README-SIGNATURE.md` (25 August 2026): this Capacitor project (`clovis-frontend/android/`) is **the same app** (`com.clovis.app`) as the one in `clovis-mobile`. If a key has already been generated there, **reuse the same `.jks` file** rather than creating a new one. Different keys would prevent updates from installing over the existing app.
+This document describes the Android signing configuration currently present in this repository. It replaces older instructions that referred to the previous `clovis-mobile` project and the old `com.clovis.app` application ID.
 
-**Confirmed by Bourama on 22 September 2026: signing is already configured.** The app has been published several times and updates have already been delivered through GitHub Releases. This means a working `.jks` file and `keystore.properties` already exist somewhere on his machine. The file has never been and must never be stored in this repository (see section 2). Nothing needs to be generated or decided: reuse exactly the key used for previous releases.
+## Android variants and application IDs
 
-The `play` flavor is signed automatically by Google (Play App Signing) at release time. No action is required here for that flavor. This document applies only to `externe`, which is distributed outside Google Play and must therefore be signed manually, **always with the same key**, so updates install over the existing app without requiring uninstallation.
+The Gradle file `android/app/build.gradle` defines two product flavors:
 
-## 1. Generate the key once
+| Flavor | Application ID | Native capabilities | Distribution described by the source |
+|---|---|---|---|
+| `play` | `com.classinus.app` | Base Android app; does not include the AccessibilityService | APK built by the workflow below; not distributed since 25 November 2026 (owner decision). The source comment dated 9 September 2026 says publication to Google Play was abandoned. |
+| `externe` | `com.classinus.app.externe` | Includes the AccessibilityService and its separate update checker | Distributed outside Google Play. |
 
-Keep it safe. Skip this step if it has already been completed in `clovis-mobile`.
+The flavor name `play` is historical. It does **not** mean the current APK is published on Google Play.
 
-On your machine (requires the JDK, included with Android Studio):
+## How signing works
 
-```bash
-keytool -genkeypair -v -keystore clovis-mobile-release.jks \
-  -alias clovis-mobile -keyalg RSA -keysize 2048 -validity 10000
-```
+Both flavors use the Gradle signing configuration named `externe` when `android/keystore.properties` exists. They use the same manual keystore so releases of a given application ID retain the same signing certificate.
 
-Choose a strong password and **store it in a password manager**. If you lose this file or its password, you will never be able to update the existing app for students who already installed it. They would have to uninstall and reinstall the app.
+The GitHub Actions workflow `.github/workflows/publier-android.yml`:
+1. Reads the signing material from GitHub Actions secrets.
+2. Creates `android/keystore.properties` for the build.
+3. Builds `assemblePlayRelease`.
+4. Verifies that the APK is signed and contains the version from `android/version-app.properties`.
+5. Compares the certificate fingerprint with the previous GitHub Release and rejects a different key.
+6. Requires `versionCode` to increase, then publishes the APK to this repository's GitHub Releases.
 
-## 2. Never commit this file
+This workflow uses the repository's manual signing key. It does **not** use Google Play App Signing.
 
-`clovis-mobile-release.jks` must **never** be included in a Git repository, public or private. Keep it outside the `clovis-mobile/` and `clovis-frontend/` directories, for example in a separate folder on your machine or in a secrets manager.
+The Android update-checker in `android/app/src/play/.../VerificateurMiseAJour.kt` checks GitHub Releases and opens the release page when a newer version is found. It does not silently install an update. The `/telecharger` page is separate: it offers browser-based PWA installation and does not provide the APK download.
 
-## 3. Configure `keystore.properties`
+## Local signing configuration
 
-Copy `android/keystore.properties.example` to `android/keystore.properties` (already listed in `.gitignore`, so it will never be pushed). Fill in the real values: path to the `.jks`, passwords, and alias. Use the same values as `clovis-mobile` if reusing the same key.
+For a local release build that needs signing:
 
-## 4. For every new version
+1. Copy `android/keystore.properties.example` to `android/keystore.properties`.
+2. Set `storeFile`, `storePassword`, `keyAlias`, and `keyPassword` to the real signing-key values.
+3. Keep `android/keystore.properties` and the `.jks` file out of Git. The properties file is ignored by `.gitignore`.
 
-Since 21 October 2026, publishing is automated (see **Android app: APK publishing** in the main README and `.github/workflows/publier-android.yml`):
+Do not generate a new key for an existing Classinus release channel. A different certificate prevents Android from installing an update over an existing installation with the same application ID. If the existing Classinus signing key is unavailable, stop and resolve access to the original key before publishing. Do not infer that a key from the older `clovis-mobile` project is correct merely because that project appears in old comments.
 
-1. Update `versionName` and `versionCode` in `android/version-app.properties` (this is the single source of truth; `build.gradle` reads the values from this file) and merge the change into `main`. `versionName` must match the release tag without the leading `v` (tag `v1.6.0` means `versionName=1.6.0`).
-2. Push the `v1.6.0` tag on that commit. The workflow builds the signed APK, checks that it uses the same key as the previous release, then creates a release in `petitboura/classinus-frontend` (the repository checked by `VerificateurMiseAJour.kt` and the `/telecharger` page).
+## Versioning
 
-The signing key stays in GitHub secrets (`ANDROID_KEYSTORE_BASE64` and the three related values), never in the repository.
+The single source of truth is `android/version-app.properties`:
 
-The app checks for a release newer than the installed version itself (see `VerificateurMiseAJour.kt`), so there is no need to notify students manually.
+- `versionName` is the human-readable version, and must match the release tag without the leading `v`.
+- `versionCode` is an integer that must increase for every APK release.
+
+The workflow checks both values before publishing.

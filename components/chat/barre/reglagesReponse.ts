@@ -3,8 +3,8 @@
 // redéfinir ces listes ailleurs.
 
 // Mode de réponse (05/12/2026, demande Bourama) : Concis, Neutre ou Détaillé. Mêmes clés que
-// INSTRUCTIONS_LONGUEUR_REPONSE côté backend (core/profils_agents.py). Concis est le mode par défaut,
-// Neutre n'ajoute aucune consigne. Le type garde son ancien nom LongueurReponse, et l'API son champ
+// INSTRUCTIONS_LONGUEUR_REPONSE côté backend (core/profils_agents.py). Neutre est le mode par défaut (changé le 06/12/2026, demande Bourama),
+// Concis ajoute une consigne courte. Le type garde son ancien nom LongueurReponse, et l'API son champ
 // longueur_reponse.
 export type LongueurReponse = "concis" | "neutre" | "detaille";
 
@@ -25,15 +25,9 @@ export type EffortReflexion = "none" | "minimal" | "low" | "medium" | "high" | "
 // Efforts de DeepSeek : liste utilisée tant qu'aucun modèle n'est choisi (cascade).
 export const NIVEAUX_EFFORT: EffortReflexion[] = ["none", "low", "high", "max"];
 
-export const LABELS_EFFORT: Record<EffortReflexion, string> = {
-  none: "Aucun",
-  minimal: "Minimal",
-  low: "Faible",
-  medium: "Moyen",
-  high: "Élevé",
-  xhigh: "Très élevé",
-  max: "Max",
-};
+// Les noms des niveaux (Aucun, Faible, Max, etc.) ne vivent plus ici (07/12/2026, ordre de Bourama : aucun
+// texte affiché dans le code). Le backend les envoie avec chaque modèle, en français et en anglais
+// (libelles_efforts), et lib/effortModele.ts les lit (libelleEffort).
 
 // Modèle du sélecteur, tel que le serveur le décrit (core/fournisseurs_llm.py).
 export type ModeleDisponible = {
@@ -45,6 +39,10 @@ export type ModeleDisponible = {
   palier: string;
   efforts?: string[];
   effort_defaut?: string | null;
+  // Nom de chaque niveau d'effort et titre de la ligne d'efforts, par langue (textes effort_<niveau> et
+  // effort_titre de Supabase, envoyés par le backend).
+  libelles_efforts?: Record<string, Record<string, string>>;
+  libelle_effort_titre?: Record<string, string>;
 };
 
 // Regroupement du sélecteur de modèle premium par distributeur (02/08/2026,

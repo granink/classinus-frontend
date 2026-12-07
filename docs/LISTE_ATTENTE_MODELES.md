@@ -1,4 +1,4 @@
-# Waiting list for "Coming soon" models
+# Waiting list for models reserved for subscribers
 
 **English version** · [Version française](LISTE_ATTENTE_MODELES.fr.md)
 
@@ -6,7 +6,7 @@ Added on 16 November 2026 at Bourama's request. A fake door measures real demand
 
 ## What the person sees
 
-1. They open the model picker. This is the first funnel step (`selecteur_ouvert`), written only when the picker shows at least one "Coming soon" model.
+1. They open the model picker. This is the first funnel step (`selecteur_ouvert`), written only when the picker shows at least one locked model.
 2. They click a greyed out model (`modele_grise_clique`). The picker closes and the `/abonnements?modele=...&nom=...` page opens (`formulaire_ouvert`). A visitor without an account sees it too; the account is only asked for when they join the list, through the "Account required" window. Opened by a direct address, without a model, the page sends the value `page_abonnements` as the model.
 3. The page shows a skeleton while it loads, then, under a single title (no intro and no section titles, since 19 November 2026): the three plans as side by side cards, laid out like Claude's pricing page (name, short phrase, big price, a "Pay" button, then the list of what is included; the amount of credit given with each plan is not shown, since 19 November 2026), then a comparison table of the plans (component `TableauComparaison.tsx`, like Claude's: one column per plan, one row per feature, two sections, Features and Models and credit; a tick means included, "No", a short value such as "Unlimited", or "Coming soon").
 4. The model in the address (`modele`, `nom`) is no longer read by the page, and the page no longer records the `formulaire_ouvert` step.
@@ -25,14 +25,17 @@ The page scrolls like any page, with a "Back" button at the top that returns to 
 | `components/abonnements/SqueletteAbonnements.tsx` | The loading skeleton, block by block like the real page: the three cards (name, phrase, price, button, check list) and the table (title rows, 16 + 7 rows with check, clock and text cells), with the same containers and line heights so nothing jumps when the content arrives. If the real content changes a lot, adjust the widths and row counts in this file. |
 | `components/chat/CartePalierListeAttente.tsx` | One plan card: name, phrase, price, Pay button, included list ("Coming soon" lines with `~`) and an optional badge that highlights the plan. It also exports the layout classes shared with the skeleton. |
 | `components/chat/SelecteurModeleHaut.tsx` | The picker: a greyed out model now opens the plans page, and the first funnel steps are noted here. |
-| `lib/listeAttente.ts` | Backend calls, funnel steps, the source (web, android, ios, pc) and the country list. |
+| `components/abonnements/ChampTelephone.tsx` | The phone number field of the last payment step: a country picker (flag and dial code) on the left, the number on the right. The dial code is read once, in the picker; the field only shows the number. The list has a search box: type a country name (French or English, accents ignored) or a dial code to find it, and Enter picks the first result. Picking a country puts its dial code in the full number kept by the parent; typing or pasting a dial code (+221...) in the field shows the country by itself and moves the dial code into the picker. No native `<select>`: the list opens with `FlottantAncre`. It loads only when this step opens (with a skeleton), because it carries every flag. |
+| `components/abonnements/DrapeauPays.tsx` | The flag images of all countries (package `country-flag-icons`). A country added to `lib/paysTelephone.ts` must also be added here. |
+| `lib/paysTelephone.ts` | All 245 countries and territories of the world with their dial codes (taken from the phone number reference data, libphonenumber), and the small functions that read a typed number. Countries that share a dial code (+1, +7, +44...) are told apart by longer number starts (`prefixes`). |
+| `lib/listeAttente.ts` | Backend calls, funnel steps, the source (web, android, ios, pc) and the country name helper. |
 | `lib/erreurs.ts` | The `LISTE_ATTENTE_*` error codes, in French and English. |
 
 ## Nothing is hard coded
 
 - Plans (price and monthly credit) come from the backend, from the `paliers_liste_attente` table. Only the price is shown on the page; the credit amount stays in the data but is never displayed.
 - Every text of the form comes from the backend, from `textes_modeles_llm` (keys starting with `attente_`), in French and English. If a key is missing in the chosen language, the French text is used; a raw key is never shown. The comparison table comes from `attente_comp_ordre`'s sections: `attente_comp_<id>_titre` and `attente_comp_<id>_lignes`, one row per `|`, written `label#value plan 1#value plan 2#value plan 3` (a value is `oui`, `non`, `bientot` or a short text). A label with a list in brackets, such as the model names or the connectors, is shown as the text with the list below it, items separated by a thin vertical line, each recognised item having its logo in front of its name (the AI's logo for a model, found by its name from the models the server returns; the connector's logo for GitHub, Notion, Google, Vercel, Supabase and MCP). An item with no known logo, such as "and more", stays plain text. The old keys `attente_cap_*` and `attente_palier_<price>_points` are no longer read. An optional badge on a plan comes from `attente_palier_<price>_badge`: no text, no badge.
-- Country names come from the browser (`Intl.DisplayNames`) in the interface language, so none is translated by hand. Only the ISO codes of the proposed countries are in `lib/listeAttente.ts`.
+- Country names come from the browser (`Intl.DisplayNames`) in the interface language, so none is translated by hand. Only the ISO codes and dial codes of the proposed countries are in `lib/paysTelephone.ts`. The server keeps the country code and the full number (dial code included, for example `+221 771234567`) as they arrive and does not check them against a list. Flags are images, not emoji, because Windows does not draw emoji flags.
 
 ## Funnel steps are never blocking
 
@@ -40,7 +43,7 @@ The page scrolls like any page, with a "Back" button at the top that returns to 
 
 ## Lock and Max badge
 
-`SelecteurModeleHaut.tsx` shows a lock icon on every locked model, except group 1 models where the Max badge takes its place. The tooltip and accessible name come from the backend (`libelles_bientot`, the text under the key `bientot`, now "Available with a plan"). That badge, on the right in place of the lock, comes from `libelles_badge` (text `badge_groupe_1`, "Max"), sent only for group 1 models. Both texts live in Supabase in French and English.
+`SelecteurModeleHaut.tsx` shows a lock icon on every locked model, except group 1 models where the Max badge takes its place. The tooltip and accessible name come from the backend (`libelles_reserve_abonnement`, the text under the key `reserve_abonnement`; renamed from `libelles_bientot` and `bientot` on 7 December 2026, the old field is still read when the new one is missing, for the sake of old installed apps). That badge, on the right in place of the lock, comes from `libelles_badge` (text `badge_groupe_1`, "Max"), sent only for group 1 models. The names of the reasoning effort levels shown at the top of the same panel (None, Low, High, Max and so on) and the title of that row come from `libelles_efforts` and `libelle_effort_titre` (texts `effort_<level>` and `effort_titre`), read by `libelleEffort` in `lib/effortModele.ts`. All of these texts live in Supabase in French and English, none is written in the code, and a missing text is simply shown empty.
 
 ## Known limits
 

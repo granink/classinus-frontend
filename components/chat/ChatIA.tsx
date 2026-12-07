@@ -18,7 +18,7 @@ import { StatutOutil, EtatStatut } from "./StatutOutil";
 import { ConfirmationOutil } from "./ConfirmationOutil";
 import { BoutonRepriseAgent } from "./BoutonRepriseAgent";
 import { arreterToutLocalEtServeur, mettreAJourSourceTache, retirerSourceTache } from "@/lib/tacheCanal";
-import { traiterFichiersJoints, typeDeFichier } from "@/lib/preparerPiecesJointes";
+import { adresseLocaleDe, traiterFichiersJoints, typeDeFichier } from "@/lib/preparerPiecesJointes";
 import { choisirModele, useModeleActif } from "@/lib/modeleActif";
 import { SelecteurModeleHaut } from "./SelecteurModeleHaut";
 import { lireReglagesProchainMessage, consommerReglagesUniquesProchainMessage } from "@/lib/reglagesProchainMessage";
@@ -127,7 +127,7 @@ export function ChatIA({
   onMessagesSync,
   onNouvelleConversationDemarree,
   modelesDisponibles = [],
-  modelesBientot = [],
+  modelesReserveAbonnement = [],
   boutonSansEnseignant = false,
   avantEnvoi,
   iconePersonnalisee,
@@ -178,7 +178,7 @@ export function ChatIA({
   // cette feature). Le modele actif est resolu par lib/modeleActif.ts.
   modelesDisponibles?: ModeleDisponible[];
   // Modèles affichés grisés avec la mention Bientôt dans le bouton du modèle (14/10/2026).
-  modelesBientot?: { modele_id: string; label: string; distributeur: string; palier: string; libelles_bientot?: Record<string, string>; groupe?: number | null; libelles_badge?: Record<string, string> }[];
+  modelesReserveAbonnement?: { modele_id: string; label: string; distributeur: string; palier: string; libelles_reserve_abonnement?: Record<string, string>; libelles_bientot?: Record<string, string>; groupe?: number | null; libelles_badge?: Record<string, string> }[];
   // Agent "Classinus" / contenu dynamique par matière (06/08/2026) -- voir
   // core/contenu_dynamique_matiere.py. Passé jusqu'à BarreDeSaisie pour
   // afficher le bouton "Sans enseignant" (forcer le prompt généraliste
@@ -1359,7 +1359,7 @@ export function ChatIA({
     texteTourVoixRef.current = "";
     voixEnCoursRef.current = demande;
     clientTourRef.current = demande.client ?? null;
-    envoyerMessage(demande.texte, "neutre", [])
+    envoyerMessage(demande.texte, lireReglagesProchainMessage().longueur, [])
       .then(() => demande.resoudre(texteTourVoixRef.current.trim()))
       .catch((e) => demande.rejeter(e instanceof Error ? e : new Error("Erreur lors de l'envoi à Classinus.")))
       .finally(() => {
@@ -1452,7 +1452,7 @@ export function ChatIA({
       piecesJointes:
         fichiers.length || textesColles.length
           ? [
-              ...fichiers.map((f) => ({ nom: f.name, type: typeDeFichier(f), previewUrl: URL.createObjectURL(f) })),
+              ...fichiers.map((f) => ({ nom: f.name, type: typeDeFichier(f), previewUrl: adresseLocaleDe(f) })),
               ...textesColles.map((contenu) => ({
                 nom: "Texte collé",
                 type: "texte" as const,
@@ -1786,7 +1786,7 @@ export function ChatIA({
           conversation_id: conversationId,
           parent_id: parentIdPourApi,
           regenerer: questionEnregistree,
-          longueur_reponse: "neutre",
+          longueur_reponse: lireReglagesProchainMessage().longueur,
           sans_enseignant: false,
           // Champs ajoutés côté main pendant que cette branche vivait à part
           // (minuteurs, canal en direct, appli installée) : repris ici pour
@@ -1888,7 +1888,7 @@ export function ChatIA({
           historique: historiquePourApi,
           conversation_id: conversationId,
           parent_id: parentIdPourNouvelle,
-          longueur_reponse: "neutre",
+          longueur_reponse: lireReglagesProchainMessage().longueur,
           sans_enseignant: false,
           // Même raison que dans regenererDepuis ci-dessus.
           natif,
@@ -1978,7 +1978,7 @@ export function ChatIA({
     // Signal non textuel (sélection de souris/tactile dans une réponse
     // assistant) converti en message texte classique -- pas de nouveau
     // champ backend, juste un prompt construit côté frontend.
-    envoyerMessage(`Peux-tu expliquer ce passage : "${texteSelectionne}"`, "neutre", []);
+    envoyerMessage(`Peux-tu expliquer ce passage : "${texteSelectionne}"`, lireReglagesProchainMessage().longueur, []);
   }
 
   // Ajouté 20/09/2026 (demande Bourama : "les boutons pour l'arrêter, là
@@ -2124,7 +2124,7 @@ export function ChatIA({
   function continuerApresInterruption() {
     // Le nettoyage de `interrompue` est déjà géré par envoyerMessage
     // lui-même (voir plus haut, même filet que pour repriseDisponible).
-    envoyerMessage("Continue exactement où tu t'es arrêté, sans tout reprendre depuis le début.", "neutre", []);
+    envoyerMessage("Continue exactement où tu t'es arrêté, sans tout reprendre depuis le début.", lireReglagesProchainMessage().longueur, []);
   }
 
   // Canal en direct (02/10/2026, demande Bourama : bouton arrêter) : tant que ce
@@ -2290,7 +2290,7 @@ export function ChatIA({
       ? createPortal(
           <SelecteurModeleHaut
             modelesDisponibles={modelesDisponibles}
-            modelesBientot={modelesBientot}
+            modelesReserveAbonnement={modelesReserveAbonnement}
             modeleSelectionne={modeleSelectionne}
             onModeleChange={setModeleSelectionne}
             dansEntete
@@ -2325,7 +2325,7 @@ export function ChatIA({
             }>
             <SelecteurModeleHaut
               modelesDisponibles={modelesDisponibles}
-              modelesBientot={modelesBientot}
+              modelesReserveAbonnement={modelesReserveAbonnement}
               modeleSelectionne={modeleSelectionne}
               onModeleChange={setModeleSelectionne}
             />
@@ -2457,7 +2457,7 @@ export function ChatIA({
           }>
           <SelecteurModeleHaut
             modelesDisponibles={modelesDisponibles}
-            modelesBientot={modelesBientot}
+            modelesReserveAbonnement={modelesReserveAbonnement}
             modeleSelectionne={modeleSelectionne}
             onModeleChange={setModeleSelectionne}
           />
@@ -2501,7 +2501,7 @@ export function ChatIA({
                 // confondre deux questions au texte proche, et corrige le
                 // défaut de QCMInteractif.tsx qui redevenait cliquable à
                 // chaque rechargement.
-                onRepondreQuestion={(texte) => envoyerMessage(texte, "neutre", [])}
+                onRepondreQuestion={(texte) => envoyerMessage(texte, lireReglagesProchainMessage().longueur, [])}
                 questionDejaRepondue={message.role === "assistant" && messages[index + 1]?.role === "user"}
                 // Questions de suite (bloc ```suivi) : seulement sous la derniere reponse d'un tour termine,
                 // jamais pendant l'ecriture, une confirmation d'outil ou une erreur. Des que la personne envoie
@@ -2548,7 +2548,7 @@ export function ChatIA({
                   ? () => regenererDepuis(index)
                   : messages[index + 1]?.role === "assistant"
                     ? () => regenererDepuis(index + 1)
-                    : () => envoyerMessage(message.content, "neutre", [], null, [], false, false, false, undefined, message)
+                    : () => envoyerMessage(message.content, lireReglagesProchainMessage().longueur, [], null, [], false, false, false, undefined, message)
               }
               onEditer={message.role === "user" ? (texte) => editerMessage(index, texte) : undefined}
               onLike={
@@ -2676,7 +2676,7 @@ export function ChatIA({
           Correctif (05/09/2026, Bourama : "l'appli deborde en haut et en
           bas") : l'ajout de --cap-native-navigation-bottom (26/08/2026)
           partait d'une hypothèse fausse -- la barre d'onglets native
-          (BarreOngletsNative.tsx) est en fait masquée dès que le chat
+          (supprimée depuis, le 13/10/2026) était en fait masquée dès que le chat
           passe en plein écran (hidden: etatChat === "plein_ecran"), donc
           rien à réserver pour elle ici, et cette variable y valait de
           toute façon toujours 0px (voir explication complète dans

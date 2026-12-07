@@ -2,11 +2,9 @@
 
 [English version] · [Français](ARCHITECTURE.fr.md)
 
-[English version] · [Français](ARCHITECTURE.fr.md)
-
 ## Purpose
 
-This repository contains the Classinus interface. It does not contain the main API engine: business operations and server-side functions are provided by [classinus-backend](https://github.com/petitboura/classinus-backend).
+This repository contains the Classinus interface. It does not contain the main API engine: business operations and server-side functions are provided by [classinus-backend](https://github.com/granink/classinus-backend).
 
 The Next.js project serves the web app. A separate build configuration produces a static export for the Capacitor native projects. The Windows app uses Electron and the same interface components.
 
@@ -71,7 +69,7 @@ On native and desktop, a third-party address (`text/uri-list`) degrades to an "O
 
 ## Sharing a chat visual by link
 
-A widget, an animation or an SVG drawing can be shared with a link anyone can open without an account. The "Share" button (`components/chat/BoutonPartagerVisuel.tsx`, state in `lib/usePartageVisuel.ts` because `BlocExpansible` rebuilds its action bar on every render) creates the link through `POST /api/partages-visuels` (client in `lib/partagesVisuels.ts`), then copies it or opens the native share sheet. A second click on the same content returns the same link. Once a link exists, a "Stop sharing" button ends it and the link stops working at once. The link is `/partage/<id>` (`app/partage/[id]/page.tsx`, content in `components/partage/PagePartageVisuel.tsx`): it reads the code with `GET /api/partages-visuels/<id>` and displays it in the same components as the chat (`DessinSvg`, `WidgetSandbox`, `AnimationLecteur`, with `partageable` set to false, so no share button). Widgets and animations keep running in their isolated iframe, with no access to anybody's account. The page is never indexed (`robots` metadata, `/partage` in `lib/robotsAdresses.ts`, `X-Robots-Tag` on the API). The visitor sees only the code, never the conversation or the owner. Texts are in `lib/textesPartageVisuel.ts`, error codes are mirrored in `lib/erreurs.ts` (`PARTAGE_VISUEL_*`).
+A widget, an animation or an SVG drawing can be shared with a link anyone can open without an account. The "Share" button (`components/chat/BoutonPartagerVisuel.tsx`, state in `lib/usePartageVisuel.ts` because `BlocExpansible` rebuilds its action bar on every render) creates the link through `POST /api/partages-visuels` (client in `lib/partagesVisuels.ts`), then copies it or opens the native share sheet. A second click on the same content returns the same link. Once a link exists, a "Stop sharing" button ends it and the link stops working at once. The link is `/partage/<id>` (`app/partage/[id]/page.tsx`, content in `components/partage/PagePartageVisuel.tsx`): it reads the code with `GET /api/partages-visuels/<id>` and displays it in the same components as the chat (`DessinSvg`, `WidgetSandbox`, `AnimationLecteur`, with `partageable` set to false, so no share button). Widgets and animations keep running in their isolated iframe, with no access to anybody's account. The page is never indexed (`robots` metadata, `/partage` in `app/robots.ts`, `X-Robots-Tag` on the API). The visitor sees only the code, never the conversation or the owner. Texts are in `lib/textesPartageVisuel.ts`, error codes are mirrored in `lib/erreurs.ts` (`PARTAGE_VISUEL_*`).
 
 ## Maintenance principles
 

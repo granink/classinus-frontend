@@ -489,6 +489,8 @@ const EN: Record<string, string> = {
   "Plein écran": "Full screen",
   "Afficher l'historique en plein écran": "Show history in full screen",
   "Télécharger pour PC": "Download for PC",
+  "Créer": "Create",
+  "S'abonner": "Subscribe",
   "Plus": "More",
   "Mon compte": "My account",
   "Mon espace": "My space",

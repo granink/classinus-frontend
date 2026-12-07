@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ContexteStatutUtilisateur } from "@/lib/contexteStatutUtilisateur";
 import { groupeContient, sectionsVisiblesDuGroupe, type GroupeRail } from "@/lib/groupesRail";
 import { MentionBientot, MessageBientot, useMessageBientot } from "@/components/SectionBientot";
+import { useBulleRail } from "@/components/BulleRail";
 import { FlottantAncre } from "@/components/FlottantAncre";
 import type { CoteFlottant } from "@/lib/placementFlottant";
 import {
@@ -185,6 +186,9 @@ export function MenuGroupe({
     actif || panneauVoulu ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
   }`;
 
+  // Rail replié et aucune sous-section : le nom s'affiche au survol (06/12/2026).
+  const { gestes: gestesBulle, bulle } = useBulleRail(groupe.label, barreRepliee && sansSousSection);
+
   const ariaExpanded = sansSousSection ? undefined : enLigne ? accordeonOuvert : panneauVoulu;
 
   return (
@@ -205,6 +209,7 @@ export function MenuGroupe({
           ouvre la page du groupe. Dans Classinus, voir le comportement décrit
           en haut du fichier. */}
       <Link
+        {...gestesBulle}
         href={groupe.href}
         aria-current={actif ? "page" : undefined}
         aria-expanded={ariaExpanded}
@@ -245,6 +250,8 @@ export function MenuGroupe({
           </svg>
         )}
       </Link>
+
+      {bulle}
 
       {/* Accordéon dans la barre : la hauteur s'anime de 0 à la taille réelle,
           jamais d'apparition brute. Le filet vertical tombe sous l'icône du

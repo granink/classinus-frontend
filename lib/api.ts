@@ -276,7 +276,7 @@ export async function suivreTourEnCours(
 }
 /**
  * Ajoutée pour le fix du 2026-07-12 (champs URL image remplacés par un
- * vrai upload, voir components/ChampImage.tsx). Pas de
+ * vrai upload). Pas de
  * Content-Type manuel : le navigateur doit le fixer lui-même avec le
  * boundary du FormData, le mettre à la main casse l'upload.
  */
@@ -362,9 +362,7 @@ export type FichierBibliothequePersonnelle = {
 
 /**
  * Liste la bibliothèque personnelle complète (17/08 -- extrait en
- * fonction nommée pour être réutilisé par le sélecteur "Depuis ma
- * bibliothèque" des sections Documents du programme, voir
- * lib/emplacementsProgramme.ts). EspaceBibliotheque.tsx continue
+ * fonction nommée, réutilisable ailleurs). EspaceBibliotheque.tsx continue
  * d'appeler appelerApi("/api/bibliotheque") directement, comportement
  * inchangé -- même endpoint, juste une signature typée en plus ici.
  */

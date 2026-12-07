@@ -8,7 +8,7 @@ import type { LucideIcon } from "lucide-react";
 // Créé le 31/08/2026, demande Bourama : les groupes d'onglets à
 // soulignement (border-b-2, hérités du web) faisaient "site dans une
 // appli" sur natif. Remplacé par un seul composant partagé, repris
-// partout où ce pattern existait (EspaceBibliotheque, EspaceConcentration,
+// partout où ce pattern existait (EspaceBibliotheque,
 // MesComportements x2), au lieu d'un correctif isolé sur un seul écran.
 //
 // Style validé par Bourama : pas de vrai plugin natif segmented control

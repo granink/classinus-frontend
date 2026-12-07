@@ -6,7 +6,7 @@ Demande du 27 novembre 2026. Comme Claude, ChatGPT et Gemini, un fichier ouvert 
 
 ## Comportement
 
-- Un seul volet pour tous les contenus : PDF, livres numériques (EPUB, MOBI), Word, Excel, PowerPoint, texte, Markdown (vue formatée ou brute), code source (avec coloration et bouton Copier), notes de la bibliothèque, images, audio et vidéo.
+- Un seul volet pour tous les contenus : PDF, livres numériques (EPUB, MOBI), Word, Excel, PowerPoint, texte, Markdown (vue formatée ou brute), code source, patchs Git (`.patch`, `.diff` : lignes ajoutées en vert, retirées en rouge) et fichiers de configuration (avec coloration et bouton Copier), notes de la bibliothèque, images, audio et vidéo.
 - Cliquer sur un autre fichier remplace celui qui est déjà ouvert. Pas d'onglets.
 - Sur ordinateur (fenêtre d'au moins 1024 px de large) : le volet est à droite du chat. Tirer la barre entre les deux l'élargit ou le rétrécit (les flèches du clavier marchent aussi, un double clic remet la largeur d'origine). La largeur choisie est mémorisée. Le chat ne descend jamais sous 340 px, le volet jamais sous 360 px.
 - Le volet s'ouvre sous la ligne réservée du haut de la page du chat (voir [Ligne réservée du haut du chat plein écran](./LIGNE_CHAT_PLEIN_ECRAN.fr.md)) : il ne recouvre donc jamais la cloche des notifications ni les minuteurs, qui restent visibles et ne sont plus masqués tant que le lecteur est ouvert (28/11/2026).
@@ -50,6 +50,8 @@ Demande du 28 novembre 2026. Sur les pages de l'app, le chat est collé à droit
 - `components/chat/ContenuFichierApercu.tsx` : choisit l'aperçu selon le type du fichier. Partagé par le volet et par la fenêtre des sources citées (`VisionneurPositionGlobal.tsx`).
 - `components/chat/ContenuImagesLecteur.tsx` : le contenu image (zoom, vignettes, flèches).
 - `components/chat/ContenuCode.tsx` : le contenu code source (même coloration que `FichierCode.tsx`).
+- `lib/langagesCode.ts` : la liste unique des extensions de code et de texte technique, avec le langage de coloration de chacune.
+- `lib/langagesEditeur.ts` : les langages de l'éditeur de code du Bureau (CodeMirror). Les langages sans paquet dédié (C#, Kotlin, Scala, Dart, Swift, Lua, R, PowerShell, Dockerfile, Makefile, patch, TOML, INI) passent par `@codemirror/legacy-modes`, JSX et TSX par le mode JavaScript avec JSX, Vue par `@codemirror/lang-vue`. `Dockerfile` et `Makefile` n'ont pas d'extension : l'éditeur les reconnaît par leur nom et les enregistre sous ce nom exact.
 - `components/chat/CarteFichierLecteur.tsx` : la carte partagée par les fichiers, le code et les notes de la bibliothèque.
 - `components/chat/contenuLecteurFichier.ts` : la règle unique « ce fichier s'ouvre dans le volet » (utilisée par la carte et par l'ouverture automatique).
 - Points d'ouverture : `FichierChip.tsx` (fichiers et images générées), `FichierCode.tsx` (code), `NoteTexteChip.tsx` (notes de la bibliothèque), `ImageMessage.tsx`, `GalerieImagesBulle.tsx`, `BulleMessage.tsx` (pièces jointes) et `VisionneurPositionGlobal.tsx` (l'événement « Ouvrir à cet endroit » des sources citées).

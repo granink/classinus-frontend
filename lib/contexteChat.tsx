@@ -13,6 +13,7 @@ import { supabase } from "@/lib/supabase";
 import { useCanalEnDirect } from "@/lib/contexteCanalEnDirect";
 import { envoyerMessageEtudiant } from "@/lib/canalAgentApplicatif";
 import { ROUTES_APP } from "@/lib/routesApp";
+import { useGrandEcranChat } from "@/lib/chatLateral";
 import { useConversationEnCoursMemorisee } from "@/lib/conversationEnCoursMemorisee";
 
 // "plein_ecran" retiré du type le 07/09/2026 (chantier "chat plein écran
@@ -38,6 +39,8 @@ export type AgentDetail = {
   sous_titre_accueil: string;
   modeles_disponibles?: ModeleDisponible[];
   // Modèles montrés grisés avec la mention Bientôt, jamais choisissables (14/10/2026).
+  modeles_reserve_abonnement?: { modele_id: string; label: string; distributeur: string; palier: string; libelles_reserve_abonnement?: Record<string, string>; libelles_bientot?: Record<string, string>; groupe?: number | null; libelles_badge?: Record<string, string> }[];
+  // Ancien nom du même champ, encore envoyé par le serveur pour les applications installées avant le 07/12/2026.
   modeles_bientot?: { modele_id: string; label: string; distributeur: string; palier: string; libelles_bientot?: Record<string, string>; groupe?: number | null; libelles_badge?: Record<string, string> }[];
   bouton_sans_enseignant?: boolean;
   section_mes_comportements?: boolean;
@@ -924,7 +927,7 @@ export function useOuvrirChat() {
   // "Chat" de la barre du bas doit ouvrir directement le plein écran,
   // plus de petit popup "mini" intermédiaire, ce format n'a plus de sens
   // maintenant que les deux plateformes ont leur propre onglet dédié
-  // (voir BarreOngletsNative.tsx/BarreOngletsWeb.tsx). Reste "mini" par
+  // (voir BarreOngletsWeb.tsx). Reste "mini" par
   // défaut pour les autres déclencheurs (bulle flottante desktop,
   // bouton "Ouvrir le chat" de EcranAccueil.tsx), non concernés par
   // cette demande.
@@ -1024,4 +1027,30 @@ export function useFermerChat() {
 export function useFermerChatAvecFondu() {
   const ctx = useContext(ContexteChat);
   return () => ctx?.fermerAvecFondu();
+}
+
+// Remet le chat sur une conversation neuve et vide, sans l'ouvrir.
+export function useReinitialiserConversation() {
+  const ctx = useContext(ContexteChat);
+  return () => {
+    ctx?.setCle(crypto.randomUUID());
+    ctx?.setMessagesInitiaux([]);
+    ctx?.setNbMessages(0);
+    ctx?.setTexteInitialConversation(null);
+  };
+}
+
+// Bouton « Créer » hors de la page du chat (06/12/2026, demande de Bourama) : sur
+// grand écran le chat neuf s'ouvre à droite sans quitter la page ; sur téléphone
+// il s'ouvre en grand, sur la page du chat.
+export function useCreerConversation() {
+  const ctx = useContext(ContexteChat);
+  const router = useRouter();
+  const grandEcran = useGrandEcranChat();
+  const reinitialiser = useReinitialiserConversation();
+  return () => {
+    reinitialiser();
+    if (grandEcran) ctx?.setEtat("mini");
+    else router.push(ROUTES_APP.chat);
+  };
 }
