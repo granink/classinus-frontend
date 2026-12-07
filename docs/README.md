@@ -34,6 +34,10 @@ Central entry point for all Classinus frontend documentation. English is the def
 - [Voice dictation in the input bar](./DICTEE_VOCALE.md)
 - [Rich displays in the chat: weather, recipe, itinerary, products, steps](./AFFICHAGES_RICHES.md)
 
+## Public communication assets
+
+- [Campaign image archive](./assets/publications/README.md)
+
 ## Workstreams
 
 - [Hidden sections, Community and Perso](./chantiers/sections-communaute-perso/README.md)
