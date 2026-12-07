@@ -34,6 +34,10 @@ Point d'entrée central de toute la documentation du frontend Classinus. L'angla
 - [Dictée vocale de la barre de saisie](./DICTEE_VOCALE.fr.md)
 - [Affichages riches du chat : météo, recette, itinéraire, produits, étapes](./AFFICHAGES_RICHES.fr.md)
 
+## Visuels des communications publiques
+
+- [Archive des images de campagne](./assets/publications/README.fr.md)
+
 ## Chantiers
 
 - [Sections masquées, Communauté et Perso](./chantiers/sections-communaute-perso/README.fr.md)
