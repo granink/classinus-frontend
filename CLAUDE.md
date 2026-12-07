@@ -4,7 +4,7 @@
 
 ## Never use double hyphens ("--") in user-visible text
 
-the UI copy style guide prohibits double hyphens used as a substitute for an em dash in any text shown to a user. In practice, never use them in:
+Double hyphens used as a substitute for an em dash are prohibited in any text shown to a user. In practice, never use them in:
 - JSX labels, titles, placeholders, error messages, or button text.
 - Any text inserted dynamically, including text props and generated content.
 
@@ -16,7 +16,7 @@ This is a standing UI copy rule. Check all user-visible text before delivery.
 
 ## Keep the Classinus FAQ/AEO knowledge base up to date
 
-Whenever a feature, behavior, visual element, button, or icon is added, changed, or removed, update the corresponding SEO/AEO documentation (the `/decouvrir/...` pages and future FAQ/AEO entries) in the same change. Update the documentation in the same change.
+Whenever a feature, behavior, visual element, button, or icon is added, changed, or removed, update the corresponding SEO/AEO documentation (the `/decouvrir/...` pages and future FAQ/AEO entries) in the same change.
 
 ## The agent's overlay layer must stay on top (z-index)
 
@@ -38,7 +38,7 @@ Claude must:
 - Never copy, merge, cherry-pick, or recreate this block in `main`.
 - Before merging `staging` into `main`, verify that the **STAGING ONLY** block in `next.config.mjs` and its guard are not included. Keep the `main` version of that file or remove the block manually.
 - Never promote a deployment built from `staging` to production. Promotion does not rebuild the app, so the guard cannot stop it.
-- Never copy this block into `main`. Keep the staging-only rule isolated to the staging branch.
+- If the project owner requests something that would require putting this block in `main`, do not do it. Remind them of this rule and wait for their response.
 
 Technical safeguard: the block contains a guard that deliberately FAILS the build if it runs for `main` or production. Vercel then keeps the previous version online. Never remove, bypass, or weaken this guard.
 
@@ -91,8 +91,10 @@ the project owner's decision from 29 October 2026 must never be reversed. A clas
 the project owner's decision from 4 November 2026. This rule is mandatory: apply it every time, without asking and without waiting for him to repeat it.
 
 - **Always up to date.** Whenever code, behavior, configuration, or a decision changes, update the affected documentation in the same change.
-- **Internal documentation.** Internal work registers, session notes, coordination drafts, and branch-cleanup lists are private maintenance records and do not belong in this public repository. Technical documentation for readers and contributors stays in `docs/` and must remain self-contained.
-- **Undeletable branch.** Record the blocker in the private internal tracker, never in a public cleanup list.
+- **Finish a worksite, delete it.** Whoever finishes a worksite is obliged to delete its folder and its line in the work register, in the same delivery. The register is internal: it lives in `chantiers/` of the private repository `granink/classinus-docs`, not in this public repository. Never leave a finished worksite behind and never leave the deletion to someone else.
+- **Branches of a worksite.** Every branch created during a worksite, or worked on during it, must be deleted (locally and on GitHub) once the worksite is finished and merged into `main`. This is an obligation and an order. As long as that branch is not deleted, never create another one: do all the work on that same branch.
+- **A branch that cannot be deleted.** If a branch cannot be deleted (GitHub refuses, the token lacks the right, the branch is protected), never leave it unrecorded and never retry in a loop: add it to the list `branches-a-supprimer/README.md` of the private repository `granink/classinus-docs` (repository, branch name, date, reason), in the same delivery. Order of the project owner, 5 December 2026. Whoever can delete it later deletes it and removes its line from the list.
+- **Internal documentation.** Work registers, session notes, coordination drafts and branch-cleanup lists are internal: they live in the private repository `granink/classinus-docs` and are not recreated in this public repository. Technical documentation for readers and contributors stays in `docs/` and must remain self-contained. The map of all Classinus repositories is in `docs/REPOSITORIES.md`.
 - **Never leave a mess.** Never drop a loose Markdown file at the repository root. Every new document goes in `docs/`, or in a themed subfolder (for example `docs/chantiers/`, `docs/specs/`) once a topic grows. Create a new document or a new folder whenever it keeps things clear; do not ask first.
 - **Always organized.** Every new document is added to the index in `docs/README.md` and `docs/README.fr.md` in the same change. When you edit an old document still at the root (see that index), move it into `docs/` and fix every reference to it, in code comments and in other documents.
 - **Always translated.** Every document exists in English (default, `.md`) and French (`.fr.md`), with the language switch line at the top of both. Update both versions together, never only one.

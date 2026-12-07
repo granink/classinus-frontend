@@ -10,6 +10,7 @@ Central entry point for all Classinus frontend documentation. English is the def
 - [AI audit guide for external reviewers](./AI_AUDIT_GUIDE.md)
 
 - [Feature availability inventory](./status/FEATURES_STATUS.md)
+- [Classinus repositories: roles and links](./REPOSITORIES.md)
 
 ## Product and technical references
 

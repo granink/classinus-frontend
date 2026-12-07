@@ -4,7 +4,7 @@
 
 ## Jamais de tirets doubles ("--") dans un texte AFFICHÉ
 
-le guide de style interdit les "--" (substitut d'em-dash) dans tout texte
+Les "--" (substitut d'em-dash) sont interdits dans tout texte
 qu'un utilisateur voit à l'écran. Concrètement, jamais dans :
 - un label, titre, placeholder, message d'erreur ou texte de bouton en JSX
 - tout texte injecté dynamiquement (props texte, contenu généré)
@@ -16,14 +16,14 @@ qu'un utilisateur voit à l'écran. Concrètement, jamais dans :
 parenthèse, ou reformuler la phrase.
 
 Cette règle est un standing instruction : la vérifier avant de livrer tout
-texte destiné à être affiché, et doit être vérifiée avant chaque livraison.
+texte destiné à être affiché.
 
 ## Toujours tenir à jour la base FAQ/AEO de Classinus
 
 Dès qu'une fonctionnalité, un comportement, un affichage, un bouton ou une
 icône est ajouté, modifié ou supprimé, la documentation SEO/AEO
 correspondante (pages `/decouvrir/...`, futures entrées FAQ/AEO) doit être
-mise à jour dans le même geste, dans la même modification.
+mise à jour dans le même geste.
 
 ## Couche du haut réservée à l'agent (z-index)
 
@@ -142,8 +142,10 @@ n'a plus de fond, son texte blanc devient invisible (c'est arrivé au bouton
 Décision du responsable du projet du 4 novembre 2026. Cette règle est obligatoire : l'appliquer à chaque fois, sans demande de rappel.
 
 - **Toujours à jour.** Dès que le code, un comportement, une configuration ou une décision change, mettre à jour la documentation concernée dans la même modification.
-- **Documentation interne.** Les registres de travail internes, notes de session, brouillons de coordination et listes de nettoyage des branches sont des documents de maintenance privés. Ils ne doivent pas être recréés dans ce dépôt public. La documentation technique destinée aux lecteurs et contributeurs reste dans `docs/` et doit être autonome.
-- **Branche impossible à supprimer.** Consigner le blocage dans le suivi interne privé, jamais dans une liste publiée dans ce dépôt.
+- **Chantier terminé, chantier supprimé.** Celui qui termine un chantier a l'obligation de supprimer son dossier et sa ligne dans le registre des chantiers, dans la même livraison. Le registre est interne : il vit dans `chantiers/` de le dépôt privé `granink/classinus-docs`, pas dans ce dépôt public. Ne jamais laisser un chantier terminé derrière soi et ne jamais laisser la suppression à quelqu'un d'autre.
+- **Branches d'un chantier.** Toute branche créée pendant un chantier, ou sur laquelle on a travaillé pendant ce chantier, doit être supprimée (en local et sur GitHub) une fois le chantier terminé et fusionné dans `main`. C'est une obligation et un ordre. Tant que cette branche n'est pas supprimée, ne jamais en créer une autre : tout le travail se fait sur cette même branche.
+- **Une branche qu'on n'arrive pas à supprimer.** Si une branche ne peut pas être supprimée (GitHub refuse, le jeton n'a pas le droit, la branche est protégée), ne jamais la laisser sans trace et ne jamais réessayer en boucle : l'ajouter à la liste `branches-a-supprimer/README.md` de le dépôt privé `granink/classinus-docs` (dépôt, nom de la branche, date, raison), dans la même livraison. Ordre du responsable du projet du 5 décembre 2026. Celui qui peut la supprimer plus tard la supprime et retire sa ligne de la liste.
+- **Documentation interne.** Les registres de travail, notes de session, brouillons de coordination et listes de nettoyage des branches sont internes : ils vivent dans le dépôt privé `granink/classinus-docs` et ne sont pas recréés dans ce dépôt public. La documentation technique destinée aux lecteurs et contributeurs reste dans `docs/` et doit être autonome. La carte de tous les dépôts Classinus est dans `docs/REPOSITORIES.fr.md`.
 - **Jamais de bazar.** Ne jamais déposer un fichier Markdown en vrac à la racine du dépôt. Tout nouveau document va dans `docs/`, ou dans un sous-dossier thématique (par exemple `docs/chantiers/`, `docs/specs/`) quand un sujet grossit. Créer un nouveau document ou un nouveau dossier dès que cela rend les choses plus claires, sans demander.
 - **Toujours rangée.** Chaque nouveau document est ajouté à l'index de `docs/README.md` et `docs/README.fr.md` dans la même modification. Quand on modifie un ancien document encore à la racine (voir cet index), le déplacer dans `docs/` et corriger toutes ses références, dans les commentaires de code et dans les autres documents.
 - **Toujours traduite.** Chaque document existe en anglais (par défaut, `.md`) et en français (`.fr.md`), avec la ligne de choix de langue en tête des deux. Mettre à jour les deux versions ensemble, jamais une seule.
@@ -152,7 +154,7 @@ Décision du responsable du projet du 4 novembre 2026. Cette règle est obligato
 
 ## Tout texte visible doit exister en anglais, sinon le travail n'est pas fini
 
-Règle permanente du projet. C'est une règle, pas une question : ne jamais demander s'il faut traduire.
+Ordre du responsable du projet du 7 novembre 2026. C'est une règle, pas une question : ne jamais demander s'il faut traduire.
 
 - Tout texte qu'une personne peut lire existe en anglais comme en français : libellés de l'interface, données de catalogue (noms, descriptions, textes d'effets), textes préremplis dans un champ et envoyés à un modèle, messages d'erreur, et documentation.
 - Les textes de catalogue et de données portent leur version anglaise à côté du français (par exemple `descriptionEn`), et l'écran choisit selon la langue réglée dans les paramètres. Les erreurs du serveur passent par un code stable avec un message français et un message anglais (`core/erreurs.py` et `lib/erreurs.ts`).
@@ -177,7 +179,7 @@ Règle du responsable du projet du 8 novembre 2026. Un aperçu doit être un vra
 
 ## Le skeleton des Préférences doit toujours correspondre à l'écran des Préférences
 
-Règle permanente du projet. C'est une règle, pas une question.
+Ordre du responsable du projet du 28 novembre 2026. C'est une règle, pas une question.
 
 `components/ParametresPreferencesSkeleton.tsx` est le gabarit de chargement de Paramètres > Préférences (`components/ParametresPreferences.tsx`). Il doit reproduire la vraie mise en page ligne par ligne, pour que rien ne saute quand le contenu apparaît.
 

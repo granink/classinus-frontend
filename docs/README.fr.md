@@ -10,6 +10,7 @@ Point d'entrée central de toute la documentation du frontend Classinus. L'angla
 - [Guide d'audit IA pour les relecteurs externes](./AI_AUDIT_GUIDE.fr.md)
 
 - [Inventaire de disponibilité des fonctionnalités](./status/FEATURES_STATUS.fr.md)
+- [Les dépôts Classinus : rôles et liens](./REPOSITORIES.fr.md)
 
 ## Références produit et techniques
 
