@@ -25,7 +25,7 @@ import { useLienRelaisExterne } from "@/lib/useLienRelaisExterne";
 import { Skeleton } from "../Skeleton";
 import { FichierConnexionRequise } from "./FichierConnexionRequise";
 import { extensionDepuisTexte } from "@/lib/extensionDepuisTexte";
-import { langageDeCode } from "@/lib/langagesCode";
+import { extensionDeLien, langageDeCode, nomSansExtensionDeLien } from "@/lib/langagesCode";
 import { ContenuCode } from "./ContenuCode";
 import { TelechargerCopierModal } from "@/components/TelechargerCopierModal";
 
@@ -100,6 +100,9 @@ export const EXTENSIONS_FICHIER: Record<string, { icone: typeof File; libelle: s
   // qui n'a aucune métadonnée à afficher pour un fichier .tex brut, d'où
   // le rendu cassé repéré par Bourama en test réel le 27/07.
   tex: { icone: FileCode, libelle: "LaTeX" },
+  // Fichiers sans extension (voir nomSansExtensionDeLien) : le nom fait office d'extension.
+  dockerfile: { icone: FileCode, libelle: "Dockerfile" },
+  makefile: { icone: FileCode, libelle: "Makefile" },
   // Articles de la base de connaissances renvoyés en pièce jointe tels
   // quels (voir core/serveur_mcp_generation.py::obtenir_fichier_connaissance,
   // 18/08) -- même famille que .tex : sans cette entrée, retombe dans le
@@ -205,9 +208,11 @@ const TYPES_IMPORTABLES_EXTERNES = new Set([
 // et bascule vers ce composant quand elle correspond, sinon rend le lien
 // normal -- pas de régression sur les liens web classiques.
 export function extensionFichier(href: string, texteLien?: string): string | null {
-  const match = href.split("?")[0].match(/\.([a-zA-Z0-9]+)$/);
-  const ext = match?.[1]?.toLowerCase();
+  const ext = extensionDeLien(href);
   if (ext && ext in EXTENSIONS_FICHIER) return ext;
+  // Le texte du lien peut aussi nommer un fichier sans extension (Dockerfile, Makefile).
+  const sansExtension = nomSansExtensionDeLien(texteLien);
+  if (sansExtension) return sansExtension;
   // 09/10/2026, demande Bourama : adresse sans extension (lien de
   // téléchargement du type ?download=12725), le texte du lien annonce le type.
   const extTexte = extensionDepuisTexte(href, texteLien);

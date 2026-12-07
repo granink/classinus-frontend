@@ -21,7 +21,7 @@ import {
 import { useEtatTelechargement } from "@/lib/etatTelechargements";
 import { ouvrirSiteExterieur } from "@/lib/liensSortants";
 import { copierMarkdownFormate } from "@/lib/copierMarkdown";
-import { langageDeCode } from "@/lib/langagesCode";
+import { extensionDeLien, langageDeCode } from "@/lib/langagesCode";
 import { TelechargerCopierModal } from "./TelechargerCopierModal";
 import { useFichierBibliothequeDansLecteur } from "./useFichierBibliothequeDansLecteur";
 
@@ -89,7 +89,7 @@ export function estTypeTexteLisible(typeMime: string) {
 // le type seul le ferait passer pour un binaire. On le reconnaît donc aussi par l'extension
 // de son nom (liste dans lib/langagesCode.ts).
 export function estFichierTexteParExtension(nomFichier: string) {
-  return langageDeCode(nomFichier.includes(".") ? nomFichier.split(".").pop() : null) !== null;
+  return langageDeCode(extensionDeLien(nomFichier)) !== null;
 }
 
 // Détection markdown volontairement basée sur l'EXTENSION du nom de

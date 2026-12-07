@@ -17,6 +17,7 @@ import {
 } from "@/components/VisionneuseBibliotheque";
 import { ouvrirSiteExterieur } from "@/lib/liensSortants";
 import { langageDeCode } from "./FichierCode";
+import { extensionDeLien } from "@/lib/langagesCode";
 import { ContenuCode } from "./ContenuCode";
 
 // 27/11/2026 : le choix de l'aperçu selon le type d'un fichier (PDF, livre,
@@ -63,7 +64,7 @@ export function typeApercu(detail: ApercuFichier) {
   const estLien = typeMime === "text/uri-list";
   // Code source (py, js, ts, html...) : reconnu par l'extension, celle donnée ou
   // celle du nom du fichier (une pièce jointe n'a souvent qu'un type MIME générique).
-  const extensionDuNom = detail.titre.includes(".") ? detail.titre.split(".").pop() : null;
+  const extensionDuNom = extensionDeLien(detail.titre);
   const extensionCodeFichier = extension || (extensionDuNom || "").toLowerCase();
   const estCode =
     !estLien && !estPdf && !estLivre && !estImage && !estAudio && !estOffice && langageDeCode(extensionCodeFichier) !== null;

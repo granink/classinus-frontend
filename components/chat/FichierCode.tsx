@@ -7,7 +7,7 @@ import { BlocExpansible } from "./BlocExpansible";
 import { CarteFichierLecteur } from "./CarteFichierLecteur";
 import { useLecteurDisponible, type ContenuLecteur } from "@/lib/lecteurLateral";
 import { estOrigineDeConfiance } from "@/lib/originesFiables";
-import { LANGAGE_PAR_EXTENSION, langageDeCode } from "@/lib/langagesCode";
+import { extensionDeLien, LANGAGE_PAR_EXTENSION, langageDeCode } from "@/lib/langagesCode";
 
 // Un fichier de code livré seul (voir le fix backend generation_code.py, 2026-07-20 :
 // un .py seul n'est plus forcé dans un .zip) s'ouvre dans le lecteur à côté du chat
@@ -33,8 +33,7 @@ export function colorierCode(contenu: string, langage: string): string {
 }
 
 export function extensionCode(href: string): string | null {
-  const match = href.split("?")[0].match(/\.([a-zA-Z0-9]+)$/);
-  const ext = match?.[1]?.toLowerCase();
+  const ext = extensionDeLien(href);
   return ext && ext in LANGAGE_PAR_EXTENSION ? ext : null;
 }
 

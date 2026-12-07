@@ -22,6 +22,8 @@ export const LANGAGE_PAR_EXTENSION: Record<string, string> = {
   geojson: "json", jsonl: "json", ndjson: "json", ipynb: "json",
   // Lisibles tels quels.
   rst: "plaintext", adoc: "plaintext", lock: "plaintext", gitignore: "plaintext",
+  // Fichiers sans extension : le nom entier fait office d'extension (voir extensionDeLien).
+  dockerfile: "dockerfile", makefile: "makefile",
   lua: "plaintext", r: "plaintext", vue: "plaintext", svelte: "plaintext", bat: "plaintext", ps1: "plaintext",
 };
 
@@ -29,4 +31,27 @@ export const LANGAGE_PAR_EXTENSION: Record<string, string> = {
 export function langageDeCode(extension: string | null | undefined): string | null {
   const ext = (extension || "").toLowerCase();
   return ext && ext in LANGAGE_PAR_EXTENSION ? LANGAGE_PAR_EXTENSION[ext] : null;
+}
+
+// Fichiers connus qui n'ont pas d'extension : le nom entier désigne le type. Dans une adresse
+// générée par Classinus, le nom est précédé d'un identifiant (uuid-Dockerfile).
+const NOMS_SANS_EXTENSION = ["dockerfile", "makefile"];
+
+/** Dockerfile ou Makefile désigné par un nom ou une adresse, ou null. */
+export function nomSansExtensionDeLien(cheminOuUrl: string | null | undefined): string | null {
+  const dernier = (cheminOuUrl || "").split("?")[0].split("#")[0].split("/").pop() ?? "";
+  let nom = dernier;
+  try {
+    nom = decodeURIComponent(dernier);
+  } catch {
+    // Adresse mal encodée : on garde le texte tel quel.
+  }
+  nom = nom.trim().toLowerCase();
+  return NOMS_SANS_EXTENSION.find((n) => nom === n || nom.endsWith(`-${n}`)) ?? null;
+}
+
+/** Extension d'une adresse ou d'un nom (pdf, patch...), ou dockerfile et makefile pour ces fichiers sans extension. */
+export function extensionDeLien(cheminOuUrl: string | null | undefined): string | null {
+  const trouve = (cheminOuUrl || "").split("?")[0].split("#")[0].match(/\.([a-zA-Z0-9]+)$/);
+  return trouve?.[1]?.toLowerCase() ?? nomSansExtensionDeLien(cheminOuUrl);
 }

@@ -10,6 +10,7 @@ import {
 } from "@/lib/api";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { messageErreur } from "@/lib/erreurs";
+import { nomSansExtensionDeLien } from "@/lib/langagesCode";
 
 // 26/09/2026, chantier "éditeur de code du Bureau" (demande Bourama :
 // l'éditeur n'a pas d'explorateur intégré, comme Thonny -- juste
@@ -32,6 +33,8 @@ const EXTENSIONS_OUVRABLES = new Set([
 function estOuvrable(fichier: FichierBibliothequePersonnelle): boolean {
   if (fichier.type_mime === "text/uri-list") return false;
   const nom = fichier.nom_fichier.toLowerCase();
+  // Dockerfile et Makefile n'ont pas d'extension : ils s'ouvrent par leur nom.
+  if (nomSansExtensionDeLien(nom)) return true;
   const extension = nom.split(".").pop();
   return !!extension && extension !== nom && EXTENSIONS_OUVRABLES.has(extension);
 }
