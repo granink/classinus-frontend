@@ -27,6 +27,7 @@ Point d'entrée central de toute la documentation du frontend Classinus. L'angla
 - [Le style vivant de l'attente et de la réflexion](./STYLE_VIVANT.fr.md)
 - [Barre latérale : historique dans la barre, chat poussé vers la droite](./BARRE_LATERALE_HISTORIQUE.fr.md)
 - [Lecteur à côté du chat](./LECTEUR_LATERAL.fr.md)
+- [Lecteurs de Classinus : aperçus Office et lecteurs audio et vidéo](./LECTEURS_PROPRES.fr.md)
 - [Archive zip jointe](./ZIP_JOINT.fr.md)
 - [Chat collé à droite des pages](./CHAT_LATERAL.fr.md)
 - [Inscription et connexion en pages, plus un panneau](./CONNEXION_EN_PAGE.fr.md)

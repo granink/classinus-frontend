@@ -126,6 +126,7 @@ export const GUIDES_CLASSINUS: GuideDecouvrir[] = [
     ],
     questions: [
       { question: "Quels types de documents Classinus peut-il créer ?", reponse: "Des PDF, des documents Word, des tableurs Excel, des présentations PowerPoint, des fichiers TEX, JSON et XML, des fichiers de code et des projets complets en ZIP." },
+      { question: "Peut-on lire un fichier Word, Excel ou PowerPoint dans Classinus ?", reponse: "Oui. Les documents Word, les classeurs Excel et les présentations PowerPoint s'affichent dans Classinus avec leur propre lecteur, avec zoom, onglets de feuilles et un bouton pour les ouvrir dans l'application d'origine (Ouvrir avec Word, Excel ou PowerPoint). L'audio et la vidéo ont aussi leur lecteur, avec vitesse de lecture, recul et avance de 10 secondes et plein écran." },
       { question: "Un composant affiché garantit-il que Classinus saura toujours le remplir ?", reponse: "Non. L'interface sait afficher un format, mais le modèle ou un outil doit encore produire les bonnes données pour ce composant." },
     ],
   },

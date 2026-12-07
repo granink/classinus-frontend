@@ -1,6 +1,5 @@
 "use client";
 
-import { useRef } from "react";
 import dynamic from "next/dynamic";
 import { ExternalLink } from "lucide-react";
 import { LinkPreview } from "./LinkPreview";
@@ -19,6 +18,9 @@ import { ouvrirSiteExterieur } from "@/lib/liensSortants";
 import { langageDeCode } from "./FichierCode";
 import { extensionDeLien } from "@/lib/langagesCode";
 import { ContenuCode } from "./ContenuCode";
+import { LecteurAudioClassinus } from "@/components/lecteurs/media/LecteurAudioClassinus";
+import { useLocale } from "@/lib/i18n/useLocale";
+import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
 
 // 27/11/2026 : le choix de l'aperçu selon le type d'un fichier (PDF, livre,
 // image, Office, markdown, texte, audio, carte de site) vivait entièrement dans
@@ -92,24 +94,19 @@ export function typeApercu(detail: ApercuFichier) {
   };
 }
 
-function LecteurAudioPosition({ url, debutSecondes }: { url: string; debutSecondes: number }) {
-  const audioRef = useRef<HTMLAudioElement>(null);
-
+function LecteurAudioPosition({ url, debutSecondes, titre }: { url: string; debutSecondes: number; titre?: string }) {
+  const t = textesLecteurs(useLocale());
+  const temps = `${Math.floor(debutSecondes / 60)}:${String(debutSecondes % 60).padStart(2, "0")}`;
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-4 p-6">
-      <audio
-        ref={audioRef}
+    <div className="flex h-full flex-col items-center justify-center p-6">
+      <LecteurAudioClassinus
         src={url}
-        controls
-        autoPlay
-        className="w-full max-w-md"
-        onLoadedMetadata={() => {
-          if (audioRef.current) audioRef.current.currentTime = debutSecondes;
-        }}
+        titre={titre}
+        debutSecondes={debutSecondes}
+        lectureAuto
+        sousTitre={debutSecondes > 0 ? t.lectureDemarreeA(temps) : undefined}
+        className="max-w-md"
       />
-      <p className="text-sm text-dj-texte-muet">
-        Lecture démarrée à {Math.floor(debutSecondes / 60)}:{String(debutSecondes % 60).padStart(2, "0")}
-      </p>
     </div>
   );
 }
@@ -169,7 +166,7 @@ export function ContenuFichierApercu({
 }) {
   const t = typeApercu(detail);
 
-  if (t.estAudio) return <LecteurAudioPosition url={detail.url} debutSecondes={detail.positionValeur ?? 0} />;
+  if (t.estAudio) return <LecteurAudioPosition url={detail.url} debutSecondes={detail.positionValeur ?? 0} titre={detail.titre} />;
   if (t.estPdf) {
     return <VisionneurPdf url={detail.url} page={detail.positionType === "page" ? detail.positionValeur ?? 1 : 1} />;
   }
@@ -177,7 +174,7 @@ export function ContenuFichierApercu({
     return <VisionneurLivre url={detail.url} nom={detail.titre} extension={(detail.extension || "").toLowerCase()} />;
   }
   if (t.estImage) return <VisionneurImage url={detail.url} titre={detail.titre} />;
-  if (t.estOffice) return <ContenuOffice href={detail.url} titre={detail.titre} />;
+  if (t.estOffice) return <ContenuOffice href={detail.url} titre={detail.titre} typeMime={detail.typeMime} />;
   if (t.estCode) {
     return (
       <ContenuCode href={detail.url} extension={t.extensionCodeFichier} onTexteCharge={markdownPilote?.surTexteCharge} />

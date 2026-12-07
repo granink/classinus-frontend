@@ -9,6 +9,8 @@ import { useLienRelaisExterne } from "@/lib/useLienRelaisExterne";
 import { IconeTelechargement, MessageEchecTelechargement, classeEtatTelechargement } from "@/components/EtatTelechargement";
 import { useEtatTelechargement } from "@/lib/etatTelechargements";
 import { Skeleton } from "../Skeleton";
+import { LecteurAudioClassinus } from "../lecteurs/media/LecteurAudioClassinus";
+import { LecteurVideoClassinus } from "../lecteurs/media/LecteurVideoClassinus";
 
 // 11/10/2026, demande Bourama : flac et aac côté audio, mkv, ogv et 3gp côté
 // vidéo. Les navigateurs ne les lisent pas tous : si la lecture échoue, le
@@ -28,7 +30,8 @@ export function typeMedia(href: string, texteLien?: string): "audio" | "video" |
   return null;
 }
 
-// Lecteur natif HTML5 (pas de dépendance externe) pour les liens markdown
+// Lecteur audio et vidéo de Classinus (components/lecteurs/media, remplace depuis le 05/12/2026 les contrôles
+// natifs du navigateur) pour les liens markdown
 // qui pointent vers un fichier audio/vidéo -- le composant `a` custom de
 // BulleMessage.tsx bascule ici quand `typeMedia()` reconnaît l'extension.
 //
@@ -36,7 +39,7 @@ export function typeMedia(href: string, texteLien?: string): "audio" | "video" |
 // codec le plus courant des .mov (QuickTime/H.264 dans un conteneur MOV
 // mal supporté hors Safari) -- le <video> peut donc rester silencieux
 // même avec un lien qui fonctionne. Pas de vrai correctif possible côté
-// lecteur HTML5 pur (demanderait une conversion serveur) ; le bouton
+// lecteur du navigateur (demanderait une conversion serveur) ; le bouton
 // télécharger ci-dessous reste la solution de repli fiable dans ce cas.
 export function LecteurMedia({ href, type }: { href: string; type: "audio" | "video" }) {
   // 11/10/2026, demande Bourama : un fichier d'un site externe passe par le
@@ -102,25 +105,32 @@ export function LecteurMedia({ href, type }: { href: string; type: "audio" | "vi
     );
   }
 
+  const boutonTelecharger = (surVideo: boolean) => (
+    <button
+      type="button"
+      onClick={telecharger}
+      aria-label="Télécharger"
+      title="Télécharger"
+      className={`flex h-9 items-center justify-center gap-1 rounded-full px-2.5 transition-colors ${
+        surVideo
+          ? "text-white/85 hover:bg-white/15 hover:text-white"
+          : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
+      } ${classeEtatTelechargement(etat)}`}
+    >
+      <IconeTelechargement href={source} size={17} />
+      {etat?.statut === "encours" && etat.pourcentage !== null && (
+        <span className="text-[11px] tabular-nums">{etat.pourcentage} %</span>
+      )}
+    </button>
+  );
+
   return (
-    <span className="my-2 block animate-dj-fade-in overflow-hidden rounded-xl border border-dj-bordure bg-dj-surface p-2">
-      <span className="flex items-center gap-2">
-        {type === "audio" ? (
-          <audio controls src={source} onError={surErreur} style={{ colorScheme: "dark" }} className="w-full" />
-        ) : (
-          <video controls src={source} onError={surErreur} style={{ colorScheme: "dark" }} className="max-h-80 w-full rounded-lg" />
-        )}
-        <button
-          onClick={telecharger}
-          aria-label="Télécharger"
-          className={`flex shrink-0 items-center gap-1 rounded-lg p-1.5 text-dj-texte-muet transition-colors hover:text-dj-texte ${classeEtatTelechargement(etat)}`}
-        >
-          <IconeTelechargement href={source} size={16} />
-          {etat?.statut === "encours" && etat.pourcentage !== null && (
-            <span className="text-[11px] tabular-nums">{etat.pourcentage} %</span>
-          )}
-        </button>
-      </span>
+    <span className="my-2 block max-w-xl animate-dj-fade-in">
+      {type === "audio" ? (
+        <LecteurAudioClassinus src={source} titre={nom} onErreur={surErreur} actions={boutonTelecharger(false)} />
+      ) : (
+        <LecteurVideoClassinus src={source} titre={nom} onErreur={surErreur} hauteurMax="max-h-80" actions={boutonTelecharger(true)} />
+      )}
       <MessageEchecTelechargement href={source} className="px-2 pb-1 pt-1" />
     </span>
   );
