@@ -39,6 +39,10 @@ Added on 2026-12-05. Under the latest answer of a finished turn, Classinus can s
 - Copying and reading aloud an answer leave the block out. The live channel bubble never shows it.
 - Questions are cut to 160 characters, duplicates are dropped, and at most 4 are kept.
 
+## Skills found (`skills`)
+
+Added in December 2026. When the person asks (or accepts its offer), Classinus searches the public catalogue or GitHub for skills and shows them as a list (`CarteSkills.tsx`). A click opens the preview (`ApercuSkillModal.tsx`); only the Add button of that preview adds the skill. A GitHub skill is flagged as unverified, with its scripts. Adding the same skill twice creates no copy. The block is read in `lib/affichageSkills.ts`, the error is `AFFICHAGE_SKILLS_INVALIDE`, the test is `npm run test:skills-github`.
+
 ## Safety and limits
 
 The content comes from a language model, so it is never trusted. Texts are cut to a sensible length, lists are capped, and links keep only `http` and `https` (a `javascript:` or `data:` link is dropped). Nothing is injected as HTML and no storage is used. The cards use only the theme colors and have no horizontal scroll, on phone and desktop.

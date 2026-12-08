@@ -39,6 +39,10 @@ Ajouté le 05/12/2026. Sous la dernière réponse d'un tour terminé, Classinus 
 - La copie et la lecture à voix haute d'une réponse laissent le bloc de côté. La bulle du canal en direct ne l'affiche jamais.
 - Les questions sont coupées à 160 caractères, les doublons sont retirés et 4 au maximum sont gardées.
 
+## Skills trouvés (`skills`)
+
+Ajouté en décembre 2026. Quand la personne le demande (ou accepte sa proposition), Classinus cherche des skills dans le catalogue public ou sur GitHub et les montre en liste (`CarteSkills.tsx`). Un clic ouvre l'aperçu (`ApercuSkillModal.tsx`) ; seul le bouton Ajouter de cet aperçu ajoute le skill. Un skill GitHub est signalé comme non vérifié, avec ses scripts. Ajouter deux fois le même skill ne crée pas de copie. La lecture du bloc est dans `lib/affichageSkills.ts`, l'erreur est `AFFICHAGE_SKILLS_INVALIDE`, le test est `npm run test:skills-github`.
+
 ## Sécurité et limites
 
 Le contenu vient d'un modèle de langage, donc il n'est jamais cru sur parole. Les textes sont coupés à une longueur raisonnable, les listes sont plafonnées et les liens ne gardent que `http` et `https` (un lien `javascript:` ou `data:` est retiré). Rien n'est injecté en HTML et aucun stockage n'est utilisé. Les cartes n'emploient que les couleurs du thème et n'ont aucun défilement horizontal, sur téléphone comme sur ordinateur.
