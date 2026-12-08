@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
-import { ArrowLeft, Cable, Check, ChevronRight, FileSearch, Library, Lock, ScrollText, type LucideIcon } from "lucide-react";
+import { ArrowLeft, Cable, Check, ChevronRight, FileText, Library, Lock, ScrollText, type LucideIcon } from "lucide-react";
 import type { CoteFlottant } from "@/lib/placementFlottant";
 import { FlottantAncre } from "../../FlottantAncre";
 import { IconeFournisseur } from "../IconeFournisseur";
@@ -20,11 +20,11 @@ import { ONGLETS_PANNEAU, type EntreePanneau, type OngletPanneau, type SectionPa
 const COTES_PANNEAU: CoteFlottant[] = ["haut", "bas"];
 
 // Les icônes de ces sections ailleurs dans l'appli (lib/sectionsPersonnaliser.tsx). Les ressources n'ont
-// pas de section à elles.
+// pas de section à elles : elles prennent l'icône de document.
 const ICONE_ONGLET: Record<OngletPanneau, LucideIcon> = {
   skills: ScrollText,
   connecteurs: Cable,
-  ressources: FileSearch,
+  ressources: FileText,
   bibliotheque: Library,
 };
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   appelerApi,
   listerMcpPersonnalises,
@@ -109,5 +109,28 @@ export function useRessourcesConnecteur(serveurId: string | null) {
     chargement: serveurId !== null && requete.isPending,
     erreur: requete.isError,
     recharger: () => void requete.refetch(),
+  };
+}
+
+// Connecteurs qui ont au moins une ressource : les autres n'apparaissent pas dans l'onglet Ressources.
+// Lus seulement quand cet onglet est affiché, avec le même cache que la liste d'un connecteur.
+export function useConnecteursAvecRessources(ids: readonly string[], actif: boolean) {
+  const requetes = useQueries({
+    queries: ids.map((id) => ({
+      queryKey: clesRequetes.contexteRessources(id),
+      queryFn: ({ signal }: { signal: AbortSignal }) => listerRessourcesMcp(id, { signal }),
+      enabled: actif,
+      staleTime: 5 * 60 * 1000,
+      retry: false,
+    })),
+  });
+  const avec = new Set(ids.filter((_, i) => (requetes[i]?.data?.ressources.length ?? 0) > 0));
+  const enAttente = actif && requetes.some((r) => r.isPending);
+  return {
+    ids: avec,
+    cle: [...avec].join(","),
+    chargement: enAttente && avec.size === 0,
+    erreur: ids.length > 0 && requetes.every((r) => r.isError),
+    recharger: () => requetes.forEach((r) => void r.refetch()),
   };
 }

@@ -32,3 +32,5 @@ Les listes (skills, connecteurs, bibliothèque) se chargent dès l'apparition de
 - Le panneau du `@` est lui aussi étroit.
 - Les éléments ajoutés valent pour le message et pour toute la conversation (mention constante posée par la personne, que le modèle doit toujours prendre en compte).
 - Le `@` change le modèle pour tous les messages suivants, comme le sélecteur du haut.
+
+- Un clic sur un élément joint l'ouvre : panneau du connecteur, fichier ou ressource dans le lecteur à droite. Le panneau "/" reste ouvert après un ajout et se ferme en cliquant ailleurs. Un connecteur sans ressources n'apparaît pas dans l'onglet Ressources.

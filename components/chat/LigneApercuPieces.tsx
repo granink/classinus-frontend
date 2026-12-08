@@ -51,7 +51,7 @@ const ACCENTS_EXTENSION: Record<string, { Icone: typeof FileText; classe: string
   mk: { Icone: Hammer, classe: "text-amber-400" },
 };
 
-export function iconePilule(piece: PieceApercu): { Icone: typeof FileText; classe: string } {
+function iconePilule(piece: PieceApercu): { Icone: typeof FileText; classe: string } {
   if (piece.genre === "texte") return { Icone: piece.langage ? Code : FileText, classe: "text-dj-texte-muet" };
   if (piece.genre === "position") return { Icone: MapPin, classe: "text-dj-texte-muet" };
   if (piece.genre === "audio") return { Icone: Play, classe: "text-dj-texte-muet" };

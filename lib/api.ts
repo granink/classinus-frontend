@@ -3182,6 +3182,10 @@ export async function listerRessourcesMcp(id: string, options?: { signal?: Abort
   return appelerApi(`/api/mcp-personnalises/${encodeURIComponent(id)}/ressources`, { signal: options?.signal }) as Promise<{ ressources: RessourceMcp[]; tronque: boolean }>;
 }
 
+export async function lireRessourceMcp(id: string, uri: string) {
+  return appelerApi(`/api/mcp-personnalises/${encodeURIComponent(id)}/ressource?uri=${encodeURIComponent(uri)}`) as Promise<{ texte: string }>;
+}
+
 export type PayloadMcpPersonnalise = {
   nom: string;
   url: string;

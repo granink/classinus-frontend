@@ -13,6 +13,7 @@ import {
 import { useLocale } from "@/lib/i18n/useLocale";
 import { TEXTES_PANNEAUX_CONTEXTE } from "@/lib/textesPanneauxContexte";
 import { IconeElement } from "./IconeElement";
+import { ouvrirElementContexte } from "@/lib/ouvertureContexte";
 
 // Ce qui est joint, dans la barre de saisie elle-même : icône et nom sur un fond neutre, sans couleur par
 // type. Éléments du panneau "/" (ils restent pour toute la conversation, lib/contexteAjoute.ts), puis
@@ -44,6 +45,7 @@ export function ContexteDansBarre({ className = "", reglages = [] }: { className
                   infobulle={element.type === "ressource" && element.serveurNom ? `${element.nom} (${element.serveurNom})` : element.nom}
                   icone={<IconeElement element={element} taille={14} />}
                   onRetirer={() => retirerDuContexte(cleElementContexte(element))}
+                  onOuvrir={element.type === "skill" ? undefined : () => ouvrirElementContexte(element)}
                 />
               ))}
               {reglages.map(({ cle, Icone, onRetirer }) => {
@@ -58,7 +60,7 @@ export function ContexteDansBarre({ className = "", reglages = [] }: { className
   );
 }
 
-function Joint({ nom, infobulle, icone, onRetirer }: { nom: string; infobulle: string; icone: ReactNode; onRetirer: () => void }) {
+function Joint({ nom, infobulle, icone, onRetirer, onOuvrir }: { nom: string; infobulle: string; icone: ReactNode; onRetirer: () => void; onOuvrir?: () => void }) {
   const textes = TEXTES_PANNEAUX_CONTEXTE[useLocale()];
   return (
     <motion.span
@@ -68,10 +70,15 @@ function Joint({ nom, infobulle, icone, onRetirer }: { nom: string; infobulle: s
       exit={{ opacity: 0, scale: 0.92 }}
       transition={{ duration: 0.12, ease: "easeOut" }}
       className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-dj-surface-haute py-0.5 pl-1.5 pr-0.5 text-[13px] font-medium leading-tight text-dj-texte">
-      {icone}
-      <span className="min-w-0 truncate" title={infobulle}>
-        {nom}
-      </span>
+      <button
+        type="button"
+        onClick={onOuvrir}
+        disabled={!onOuvrir}
+        title={infobulle}
+        className={"flex min-w-0 items-center gap-1.5 " + (onOuvrir ? "cursor-pointer hover:underline" : "cursor-default")}>
+        {icone}
+        <span className="min-w-0 truncate">{nom}</span>
+      </button>
       <button
         type="button"
         onClick={onRetirer}
