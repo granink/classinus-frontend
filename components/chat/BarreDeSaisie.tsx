@@ -1,7 +1,7 @@
 "use client";
 
 import { useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Pin, Mic, Square, AudioLines, ArrowUp, X, MapPin, FileText, ArrowUpRight, Minimize2, Code, PenLine, Wrench, FileSearch, Map, FileType, FileSpreadsheet, Presentation, FolderSearch, Package, Archive, Download, Image as IconImage, Bell, FolderTree, FileCode, Edit3, Sigma, Check, LayoutGrid } from "lucide-react";
+import { Pin, Mic, Square, AudioLines, ArrowUp, X, MapPin, FileText, ArrowUpRight, Minimize2, Code, PenLine, Wrench, FileSearch, Map, FileType, FileSpreadsheet, Presentation, FolderSearch, Package, Archive, Download, Image as IconImage, Bell, FolderTree, FileCode, Edit3, Sigma, Check, LayoutGrid, Globe } from "lucide-react";
 import { statutConnexion, demarrerConnexion, deconnecterPlateformeMcp, depotsGithub, pagesNotion, lignesBaseNotion, creerPageNotion, extraireFormuleImage, lireOutilsChatAgent } from "@/lib/api";
 import { APPLIS_DISPONIBLES, SERVICES_MCP_OAUTH, useOutilsRegistre } from "@/lib/outils";
 import { LecteurMedia } from "./LecteurMedia";
@@ -40,7 +40,7 @@ import { segmenterTexteAvecFormules } from "@/lib/segmenterFormules";
 import { ContexteVoixDirecte } from "@/lib/contexteVoixDirecte";
 import { entreeDoitEnvoyer } from "@/lib/toucheEntreeEnvoi";
 import { abonnerContexteAjoute, lireContexteAjoute, type ElementContexte } from "@/lib/contexteAjoute";
-import { ContexteDansBarre } from "./contexte/ContexteDansBarre";
+import { ContexteDansBarre, type ReglageJoint } from "./contexte/ContexteDansBarre";
 import { PanneauSaisie } from "./contexte/PanneauSaisie";
 import { useSaisieContexte, type ModeleDuPanneau } from "./contexte/useSaisieContexte";
 import { TRAIT_ICONE_SECTION } from "@/lib/styleLignes";
@@ -1432,6 +1432,12 @@ export function BarreDeSaisie({
     return "document";
   }
 
+  // Montrés dans la barre avec les éléments du "/" (components/chat/contexte/ContexteDansBarre.tsx).
+  const reglagesJoints: ReglageJoint[] = [
+    ...(rechercheForcee ? [{ cle: "recherche" as const, Icone: Globe, onRetirer: () => setRechercheForcee(false) }] : []),
+    ...(localisation ? [{ cle: "position" as const, Icone: MapPin, onRetirer: () => setLocalisation(null) }] : []),
+  ];
+
   const piecesApercu: PieceApercu[] = [
     ...fichiers.map(({ id, fichier, apercu, urlMedia }) => ({
       id,
@@ -1439,7 +1445,6 @@ export function BarreDeSaisie({
       genre: genreDeFichier(fichier),
       url: apercu ?? urlMedia ?? null,
     })),
-    ...(localisation ? [{ id: "position", nom: "Position jointe", genre: "position" as const }] : []),
     ...textesColles.map((t) => ({
       id: `texte:${t.id}`,
       nom: "Texte collé",
@@ -1483,8 +1488,7 @@ export function BarreDeSaisie({
   }
 
   function retirerPiece(id: string) {
-    if (id === "position") setLocalisation(null);
-    else if (id.startsWith("texte:")) {
+    if (id.startsWith("texte:")) {
       const idTexte = id.slice("texte:".length);
       setTextesColles((prec) => prec.filter((t) => t.id !== idTexte));
       setTexteColleOuvertId((prec) => (prec === idTexte ? null : prec));
@@ -1567,7 +1571,7 @@ export function BarreDeSaisie({
           <ArrowUpRight size={12} strokeWidth={1.75} />
         </button>
         {/* Éléments ajoutés avec "/" : leur nom en couleur, dans la barre elle-même (07/12/2026). */}
-        <ContexteDansBarre />
+        <ContexteDansBarre reglages={reglagesJoints} />
         {/* Aperçu formules (2026-07-27) -- affiché seulement si le
             brouillon contient au moins un "$", pour ne pas dupliquer
             inutilement un simple message texte sans maths. Placé
@@ -1907,7 +1911,7 @@ export function BarreDeSaisie({
         >
           <ArrowUpRight size={12} strokeWidth={1.75} />
         </button>
-        <ContexteDansBarre />
+        <ContexteDansBarre reglages={reglagesJoints} />
         <textarea
           ref={zoneTexteMobileRef}
           value={texteAffiche}
@@ -2342,7 +2346,7 @@ export function BarreDeSaisie({
             />
           </div>
           {/* Éléments ajoutés avec "/", visibles aussi en plein écran (même liste que dans la barre). */}
-          <ContexteDansBarre className="pt-2" />
+          <ContexteDansBarre className="pt-2" reglages={reglagesJoints} />
           <div ref={ancrePanneauPleinEcranRef} className="relative flex justify-end pt-4">
             {/* Panneau "/" et "@" de la saisie agrandie : s'ouvre au-dessus de la ligne du bouton Envoyer. */}
             <PanneauSaisie saisie={saisieContexte} ancreRef={ancrePanneauPleinEcranRef} />

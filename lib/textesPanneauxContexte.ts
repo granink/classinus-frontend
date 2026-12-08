@@ -1,4 +1,4 @@
-// Textes des panneaux "/" et "@" de la barre de saisie et des noms colorés des éléments ajoutés
+// Textes des panneaux "/" et "@" de la barre de saisie et de ce qui y est joint
 // (05/12/2026, refonte du 07/12/2026, demande de Bourama). Français et anglais côte à côte, choisis selon la langue réglée
 // dans les paramètres (useLocale). Aucun texte de ces composants n'est écrit en dur ailleurs.
 import type { Locale } from "@/lib/i18n/locale";
@@ -23,6 +23,8 @@ export type TextesPanneauxContexte = {
   retirer: (nom: string) => string;
   panneauModeles: string;
   typesElements: string;
+  rechercheForcee: string;
+  positionJointe: string;
 };
 
 export const TEXTES_PANNEAUX_CONTEXTE: Record<Locale, TextesPanneauxContexte> = {
@@ -46,6 +48,8 @@ export const TEXTES_PANNEAUX_CONTEXTE: Record<Locale, TextesPanneauxContexte> = 
     retirer: (nom) => `Retirer ${nom}`,
     panneauModeles: "Choisir le modèle",
     typesElements: "Types d'éléments",
+    rechercheForcee: "Recherche web",
+    positionJointe: "Position jointe",
   },
   en: {
     sectionSkills: "Skills",
@@ -67,5 +71,7 @@ export const TEXTES_PANNEAUX_CONTEXTE: Record<Locale, TextesPanneauxContexte> = 
     retirer: (nom) => `Remove ${nom}`,
     panneauModeles: "Choose the model",
     typesElements: "Item types",
+    rechercheForcee: "Web search",
+    positionJointe: "Location attached",
   },
 };

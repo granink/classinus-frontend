@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
-import { ArrowLeft, Check, ChevronRight, FileSearch, FileText, Lock, Plug, Sparkles, type LucideIcon } from "lucide-react";
-import { COULEUR_TYPE_CONTEXTE } from "@/lib/couleursContexte";
+import { ArrowLeft, Cable, Check, ChevronRight, FileSearch, Library, Lock, ScrollText, type LucideIcon } from "lucide-react";
 import type { CoteFlottant } from "@/lib/placementFlottant";
 import { FlottantAncre } from "../../FlottantAncre";
 import { IconeFournisseur } from "../IconeFournisseur";
+import { IconeElement } from "./IconeElement";
 import { ONGLETS_PANNEAU, type EntreePanneau, type OngletPanneau, type SectionPanneau, useSaisieContexte } from "./useSaisieContexte";
 
 // Panneau "/" et "@" au-dessus de la barre de saisie (05/12/2026, refonte du 07/12/2026, demande de Bourama).
@@ -19,25 +19,13 @@ import { ONGLETS_PANNEAU, type EntreePanneau, type OngletPanneau, type SectionPa
 // Au dessus de la barre d'abord (elle est en bas de l'écran), puis en dessous.
 const COTES_PANNEAU: CoteFlottant[] = ["haut", "bas"];
 
-const ICONES: Record<"skill" | "fichier" | "connecteur" | "ressource", LucideIcon> = {
-  skill: Sparkles,
-  fichier: FileText,
-  connecteur: Plug,
-  ressource: FileSearch,
-};
-
+// Les icônes de ces sections ailleurs dans l'appli (lib/sectionsPersonnaliser.tsx). Les ressources n'ont
+// pas de section à elles.
 const ICONE_ONGLET: Record<OngletPanneau, LucideIcon> = {
-  skills: Sparkles,
-  connecteurs: Plug,
+  skills: ScrollText,
+  connecteurs: Cable,
   ressources: FileSearch,
-  bibliotheque: FileText,
-};
-
-const TYPE_ONGLET: Record<OngletPanneau, "skill" | "fichier" | "connecteur" | "ressource"> = {
-  skills: "skill",
-  connecteurs: "connecteur",
-  ressources: "ressource",
-  bibliotheque: "fichier",
+  bibliotheque: Library,
 };
 
 type Saisie = ReturnType<typeof useSaisieContexte>;
@@ -144,7 +132,6 @@ function Onglets({ saisie }: { saisie: Saisie }) {
       {ONGLETS_PANNEAU.map((o) => {
         const Icone = ICONE_ONGLET[o];
         const actif = o === onglet;
-        const couleur = COULEUR_TYPE_CONTEXTE[TYPE_ONGLET[o]];
         const nom = libelleOnglet(o, textes);
         return (
           <button
@@ -155,14 +142,13 @@ function Onglets({ saisie }: { saisie: Saisie }) {
             aria-label={nom}
             title={nom}
             onClick={() => saisie.changerOnglet(o)}
-            style={actif ? { borderBottomColor: couleur } : undefined}
             className={
               "flex h-8 min-w-0 items-center justify-center gap-1.5 rounded-t-lg border-b-2 px-2 text-[12px] font-medium transition-all duration-150 " +
               (actif
-                ? "flex-[3] border-b-2 text-dj-texte"
+                ? "flex-[3] border-dj-texte text-dj-texte"
                 : "flex-1 border-transparent text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte")
             }>
-            <Icone size={14} aria-hidden style={{ color: actif ? couleur : undefined }} className="flex-shrink-0" />
+            <Icone size={14} aria-hidden className="flex-shrink-0" />
             {actif && <span className="min-w-0 truncate">{nom}</span>}
           </button>
         );
@@ -185,7 +171,7 @@ function LigneEntree({ entree, actif, saisie, index }: { entree: EntreePanneau; 
         aria-selected={actif}
         onClick={() => saisie.choisirEntree(entree)}
         onMouseMove={() => saisie.setIndexActif(index)}
-        className={classeLigne + (entree.verrouille ? "text-dj-texte-muet" : entree.actif ? "text-dj-accent-1-texte" : "text-dj-texte")}>
+        className={classeLigne + (entree.verrouille ? "text-dj-texte-muet" : "text-dj-texte")}>
         <span className="text-dj-texte">
           <IconeFournisseur distributeur={entree.distributeur} />
         </span>
@@ -203,9 +189,6 @@ function LigneEntree({ entree, actif, saisie, index }: { entree: EntreePanneau; 
     );
   }
 
-  const Icone = ICONES[entree.element.type];
-  // Dans l'onglet Ressources, la ligne est un connecteur : sa couleur est celle des ressources.
-  const couleur = COULEUR_TYPE_CONTEXTE[entree.peutOuvrir ? "ressource" : entree.element.type];
   return (
     <div
       id={saisie.idEntree(entree.cle)}
@@ -214,7 +197,7 @@ function LigneEntree({ entree, actif, saisie, index }: { entree: EntreePanneau; 
       onClick={() => saisie.choisirEntree(entree)}
       onMouseMove={() => saisie.setIndexActif(index)}
       className={classeLigne + "text-dj-texte"}>
-      <Icone size={16} className="flex-shrink-0" style={{ color: couleur }} aria-hidden />
+      <IconeElement element={entree.element} taille={16} />
       <span className="min-w-0 flex-1">
         <span className="block truncate">{entree.element.nom}</span>
         {entree.detail && <span className="block truncate text-[12px] text-dj-texte-muet">{entree.detail}</span>}
