@@ -43,6 +43,10 @@ export type ModeleDisponible = {
   // effort_titre de Supabase, envoyés par le backend).
   libelles_efforts?: Record<string, Record<string, string>>;
   libelle_effort_titre?: Record<string, string>;
+  // Groupe de puissance (1 le plus puissant, voir lib/filtresModeles.ts) et spécialités du modèle, plusieurs possibles
+  // (07/12/2026), lus dans Supabase par le backend pour les filtres du panneau des modèles.
+  groupe?: number | null;
+  specialites?: string[];
 };
 
 // Regroupement du sélecteur de modèle premium par distributeur (02/08/2026,
