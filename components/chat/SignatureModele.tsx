@@ -1,7 +1,7 @@
 import { IconeFournisseur } from "./IconeFournisseur";
 
-// Logo et nom du modèle qui a écrit la réponse, sur la rangée des boutons d'action, juste avant
-// les sources (08/12/2026). Le nom se coupe avec des points de suspension quand la place manque.
+// Logo et nom du modèle qui a écrit la réponse, en premier à gauche de la
+// rangée des boutons d'action (08/12/2026). Le nom se coupe avec des points de suspension quand la place manque.
 export type ModeleReponse = { modele_id: string; label: string; distributeur: string };
 
 export function SignatureModele({ modele }: { modele: ModeleReponse }) {

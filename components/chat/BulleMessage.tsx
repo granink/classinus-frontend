@@ -1602,6 +1602,7 @@ function BulleMessageInterne({
             estUtilisateur ? "opacity-0 transition-opacity group-hover:opacity-100" : "animate-dj-fade-in-rapide"
           }`}
         >
+          {!estUtilisateur && modeleReponse && <SignatureModele modele={modeleReponse} />}
           {(estUtilisateur || message.id !== null || message.erreurTour) && (
           <>
           <button onClick={copier} aria-label="Copier" className="rounded-md p-1.5 text-dj-texte-muet hover:text-dj-texte">
@@ -1644,7 +1645,6 @@ function BulleMessageInterne({
           )}
           </>
           )}
-          {!estUtilisateur && modeleReponse && <SignatureModele modele={modeleReponse} />}
           {!estUtilisateur && <BoutonSourcesTour sources={sourcesAplaties} />}
         </div>
       )}
