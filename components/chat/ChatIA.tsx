@@ -1072,13 +1072,6 @@ export function ChatIA({
       annulerReponseAffichee();
     } else if (evenement.type === "meta") {
       setSauvegardeRecue(true);
-      // `evenement.modele` = modele_id brut (voir core/main.py --
-      // _sauvegarder_echange renvoie desormais ce champ pour TOUTE
-      // reponse, Groq/Gemini par defaut inclus). On ne resout un label
-      // affichable QUE s'il correspond a un modele premium connu de CET
-      // agent (modelesDisponibles) -- un id Groq/Gemini interne ne
-      // matche jamais rien ici et reste donc invisible, comme demande.
-      const modeleLabel = modelesDisponibles.find((m) => m.modele_id === evenement.modele)?.label ?? null;
       majMessages((prec) => {
         const copie = [...prec];
         const iAssistant = copie.length - 1;
@@ -1088,7 +1081,7 @@ export function ChatIA({
           id: evenement.message_id_assistant ?? copie[iAssistant].id,
           created_at: evenement.created_at_assistant ?? copie[iAssistant].created_at,
           qualiteReduite: evenement.modele_qualite_reduite === true,
-          modele: modeleLabel,
+          modele: evenement.modele ?? null,
         };
         if (iUser >= 0 && copie[iUser]?.role === "user" && evenement.message_id_user) copie[iUser] = { ...copie[iUser], id: evenement.message_id_user };
         return copie;
@@ -2516,6 +2509,12 @@ export function ChatIA({
             <div key={index}>
               <BulleMessage
                 message={message}
+                modeleReponse={
+                  message.modele
+                    ? (modelesDisponibles.find((m) => m.modele_id === message.modele) ??
+                      modelesReserveAbonnement.find((m) => m.modele_id === message.modele))
+                    : undefined
+                }
                 nomAgent={nomAgent}
                 conversationId={conversationId}
                 declencherEdition={index === indexAEditer ? jetonEdition : undefined}

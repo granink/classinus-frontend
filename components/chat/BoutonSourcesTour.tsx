@@ -30,7 +30,7 @@ export function BoutonSourcesTour({ sources }: { sources: SourcePanneau[] }) {
         onClick={panneau.basculer}
         aria-haspopup="dialog"
         aria-expanded={panneau.ouvert}
-        className="flex animate-dj-fade-in-rapide items-center gap-1.5 rounded-md p-1.5 text-[13px] leading-none text-dj-texte-muet transition-colors hover:text-dj-texte"
+        className="flex shrink-0 whitespace-nowrap animate-dj-fade-in-rapide items-center gap-1.5 rounded-md p-1.5 text-[13px] leading-none text-dj-texte-muet transition-colors hover:text-dj-texte"
       >
         <CerclesSources sources={uniques} compteur={false} max={LOGOS_MAX} />
         <span>Sources ({uniques.length})</span>

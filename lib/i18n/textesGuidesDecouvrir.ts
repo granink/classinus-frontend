@@ -233,8 +233,8 @@ export const EN_GUIDES_DECOUVRIR: Record<string, string> = {
     "The Apps button shows the available services and lets you connect the ones you want to use. Connected apps let Classinus work with their content and features.",
   "Agir sur les messages":
     "Act on messages",
-  "Au survol, tes messages proposent Copier, Renvoyer et Modifier. Les réponses proposent Copier, Lire à voix haute et un retour positif ou négatif. Tu peux sélectionner un passage d'une réponse pour demander une explication, et passer d'une version de réponse à l'autre avec les flèches et un compteur.":
-    "On hover, your messages offer Copy, Resend, and Edit. Answers offer Copy, Read aloud, and positive or negative feedback. You can select a passage of an answer to ask for an explanation, and switch between answer versions with the arrows and a counter.",
+  "Au survol, tes messages proposent Copier, Renvoyer et Modifier. Les réponses proposent Copier, Lire à voix haute et un retour positif ou négatif. Tu peux sélectionner un passage d'une réponse pour demander une explication, et passer d'une version de réponse à l'autre avec les flèches et un compteur. Sous une réponse, le logo et le nom du modèle qui l'a écrite sont affichés avec ces boutons.":
+    "On hover, your messages offer Copy, Resend, and Edit. Answers offer Copy, Read aloud, and positive or negative feedback. You can select a passage of an answer to ask for an explanation, and switch between answer versions with the arrows and a counter. Under an answer, the logo and name of the model that wrote it are shown with these buttons.",
   "La conversation est-elle un produit séparé de Classinus ?":
     "Is the conversation a separate product from Classinus?",
   "Non. C'est l'interface principale par laquelle tu t'adresses à Classinus, qui mobilise les modèles et les outils adaptés à ta demande.":
