@@ -41,7 +41,7 @@ Ajouté le 05/12/2026. Sous la dernière réponse d'un tour terminé, Classinus 
 
 ## Skills trouvés (`skills`)
 
-Ajouté en décembre 2026. Quand la personne le demande (ou accepte sa proposition), Classinus cherche des skills dans le catalogue public ou sur GitHub et les montre en liste (`CarteSkills.tsx`). Un clic ouvre l'aperçu (`ApercuSkillModal.tsx`) ; seul le bouton Ajouter de cet aperçu ajoute le skill. Un skill GitHub est signalé comme non vérifié, avec ses scripts. Ajouter deux fois le même skill ne crée pas de copie. La lecture du bloc est dans `lib/affichageSkills.ts`, l'erreur est `AFFICHAGE_SKILLS_INVALIDE`, le test est `npm run test:skills-github`.
+Ajouté en décembre 2026. Quand la personne le demande (ou accepte sa proposition), Classinus cherche des skills dans le catalogue public ou sur GitHub et les montre en liste (`CarteSkills.tsx`). Un clic ouvre l'aperçu dans le panneau de droite des lecteurs, comme un fichier (`ContenuSkillLecteur.tsx` dans `VoletLecteur.tsx`, genre `skill` de `lib/lecteurLateral.ts`) ; là où ce panneau n'existe pas, l'ancienne fenêtre (`ApercuSkillModal.tsx`) prend le relais. Seul le bouton Ajouter de l'aperçu ajoute le skill (`lib/apercuSkill.ts`). Le raccourci Skills de l'écran vide du chat (`lib/raccourcisChat.ts`) sert maintenant à créer un skill et aussi à en chercher parmi les skills publiés (catalogue public et GitHub). Un skill GitHub est signalé comme non vérifié, avec ses scripts. Ajouter deux fois le même skill ne crée pas de copie. La lecture du bloc est dans `lib/affichageSkills.ts`, l'erreur est `AFFICHAGE_SKILLS_INVALIDE`, le test est `npm run test:skills-github`.
 
 ## Sécurité et limites
 

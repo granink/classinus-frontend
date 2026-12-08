@@ -79,22 +79,44 @@ export const RACCOURCIS_CHAT: readonly RaccourciChat[] = [
     labelEn: "Skills",
     Icone: ScrollText,
     couleur: "#A855F7",
+    // 08/12/2026, demande de Bourama : le raccourci ne sert plus seulement à créer un skill, il sert aussi à en
+    // chercher (catalogue public de Classinus et GitHub). Le clic sur ce raccourci vaut demande de recherche :
+    // Classinus cherche seulement si la personne choisit cette voie, et c'est elle qui clique sur Ajouter
+    // après avoir ouvert l'aperçu dans le panneau de droite.
     prompt:
-      "Je veux créer un skill pour personnaliser Classinus.\n\n" +
-      "Avant de le rédiger, pose-moi les questions nécessaires :\n" +
+      "Je veux m'occuper de mes skills.\n\n" +
+      "Avant de commencer, demande-moi ce que je veux faire :\n" +
+      "1. Créer un skill pour personnaliser Classinus\n" +
+      "2. Chercher un skill déjà publié (catalogue public de Classinus et GitHub)\n\n" +
+      "Si je veux en créer un, pose-moi les questions nécessaires :\n" +
       "1. Ce que le skill doit faire et dans quelles situations il doit s'activer\n" +
       "2. Le ton et le style de réponse attendus\n" +
       "3. Les règles à toujours respecter et ce qu'il doit éviter\n" +
-      "4. Un exemple de bonne réponse\n\n" +
-      "Quand tu as mes réponses, rédige le skill et propose-le-moi pour validation.",
+      "4. Un exemple de bonne réponse\n" +
+      "Quand tu as mes réponses, rédige le skill et propose-le-moi pour validation.\n\n" +
+      "Si je veux en chercher un, pose-moi les questions nécessaires :\n" +
+      "1. Ce que je veux obtenir (usage, domaine, métier)\n" +
+      "2. Les contraintes éventuelles (langue, outils, longueur)\n" +
+      "3. Où chercher : catalogue public de Classinus, GitHub, ou les deux\n" +
+      "Quand tu as mes réponses, lance la recherche et affiche la liste des skills trouvés. " +
+      "J'ouvre l'aperçu d'un skill pour le lire, et c'est moi qui clique sur Ajouter.",
     promptEn:
-      "I want to create a skill to personalize Classinus.\n\n" +
-      "Before writing it, ask me the questions you need:\n" +
+      "I want to work on my skills.\n\n" +
+      "Before starting, ask me what I want to do:\n" +
+      "1. Create a skill to personalize Classinus\n" +
+      "2. Search for an already published skill (public Classinus catalog and GitHub)\n\n" +
+      "If I want to create one, ask me the questions you need:\n" +
       "1. What the skill must do and in which situations it should apply\n" +
       "2. The tone and style of answer I expect\n" +
       "3. The rules it must always follow and what it must avoid\n" +
-      "4. An example of a good answer\n\n" +
-      "Once you have my answers, write the skill and submit it to me for approval.",
+      "4. An example of a good answer\n" +
+      "Once you have my answers, write the skill and submit it to me for approval.\n\n" +
+      "If I want to search for one, ask me the questions you need:\n" +
+      "1. What I want to get (use, field, job)\n" +
+      "2. Any constraints (language, tools, length)\n" +
+      "3. Where to search: the public Classinus catalog, GitHub, or both\n" +
+      "Once you have my answers, run the search and show the list of skills found. " +
+      "I open a skill's preview to read it, and I am the one who clicks Add.",
   },
   {
     id: "creation-site",
