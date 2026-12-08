@@ -25,6 +25,11 @@ export const clesRequetes = {
   // l'IA crée ou modifie un élément depuis le chat (03/10/2026).
   configurationSkillsTous: (agentId: string) => ["configuration-skills", agentId] as const,
   configurationSkills: (agentId: string, categorie: string) => ["configuration-skills", agentId, categorie] as const,
+  // Panneau "/" de la barre de saisie (05/12/2026) : skills, connecteurs et ressources d'un connecteur.
+  // Les fichiers de la bibliothèque réutilisent bibliothequeFichiers ci-dessus (même donnée, même cache).
+  contexteSkills: ["contexte-chat", "skills"] as const,
+  contexteConnecteurs: ["contexte-chat", "connecteurs"] as const,
+  contexteRessources: (serveurId: string) => ["contexte-chat", "ressources", serveurId] as const,
   codes: ["codes"] as const,
   programmeNotions: (codeId: string) => ["programme-notions", "notions", codeId] as const,
   etablissements: ["etablissements"] as const,

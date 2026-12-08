@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { activerConversationContexte, elementsPourEnvoi, versPayloadContexte, type ElementContexte } from "@/lib/contexteAjoute";
 import Image from "next/image";
 import { createPortal } from "react-dom";
 import { appelerApi, appelerApiStream, lireEtatTourEnCours, signalerPedagogique, suivreTourEnCours } from "@/lib/api";
@@ -1333,6 +1334,12 @@ export function ChatIA({
   // réponse écrite de Clovis est ensuite renvoyée à la voix pour qu'elle la
   // résume. Un seul tour à la fois : la demande attend que le chat soit
   // libre, comme la file du canal.
+  // Éléments ajoutés avec "/" (07/12/2026) : ils appartiennent à la conversation affichée. Changer de
+  // conversation change la liste ; elle est annoncée avant le premier affichage pour ne pas montrer, une
+  // image durant, la liste de la conversation précédente.
+  useEffect(() => {
+    activerConversationContexte(conversationId);
+  }, [conversationId]);
   const enregistrerChatPourVoix = ctxChatCanal?.enregistrerChatPourVoix;
   useEffect(() => enregistrerChatPourVoix?.(conversationId), [enregistrerChatPourVoix, conversationId]);
   // La voix reste liée à la conversation affichée : elle s'arrête quand on
@@ -1411,7 +1418,10 @@ export function ChatIA({
     // Atelier vidéo contextuel : absent pour les messages classiques.
     contexteVideo?: ContexteVideoMontage,
     // Question déjà envoyée qu'on renvoie : ses pièces jointes repartent avec elle.
-    questionRenvoyee?: MessageAffiche
+    questionRenvoyee?: MessageAffiche,
+    // Éléments ajoutés au message avec le panneau "/" de la barre de saisie (05/12/2026) : skills, fichiers de la
+    // bibliothèque, connecteurs, ressources. Seuls des identifiants partent, le serveur les résout en parallèle.
+    contexteAjoute: readonly ElementContexte[] = []
   ) {
     // Doit être le tout premier test de la fonction : si le parent
     // bloque (limite invité atteinte), on sort avant de toucher à quoi
@@ -1444,10 +1454,15 @@ export function ChatIA({
     // fois par appareil, jamais si déjà répondu avant".
     if (!automatique) proposerNotificationsPushUneFois(activerNotificationsPush);
 
+    // Les éléments ajoutés valent pour toute la conversation (mention constante posée par la personne) :
+    // ceux de la barre partent avec chaque message, y compris un message qui ne vient pas de la barre
+    // (question de suite, voix, relance). Une question renvoyée reprend les siens.
+    const contexteEffectif = elementsPourEnvoi(contexteAjoute.length > 0 ? contexteAjoute : questionRenvoyee?.contexteAjoute);
     const messageUtilisateur: MessageAffiche = {
       id: null,
       role: "user",
       content: texte,
+      contexteAjoute: contexteEffectif.length > 0 ? contexteEffectif : undefined,
       created_at: new Date().toISOString(),
       automatique: automatique || undefined,
       // Le texte collé reste visible dans le message après l'envoi, comme une
@@ -1652,6 +1667,7 @@ export function ChatIA({
           // n'est accepté ici : l'API résout la source par identifiant opaque,
           // utilisateur connecté et conversation.
           contexte_video: contexteVideo ?? null,
+          ...(contexteEffectif.length > 0 ? { contexte_ajoute: versPayloadContexte(contexteEffectif) } : {}),
           localisation,
           // Fuseau du navigateur, pas une valeur figée côté code -- voir
           // core/main.py:chat(), paramètre fuseau_horaire.
@@ -1804,6 +1820,9 @@ export function ChatIA({
           canal_en_direct: canalEnDirectActif,
           ...(clientTourRef.current ? { client: clientTourRef.current } : {}),
           message_automatique: messageUtilisateur.automatique === true,
+          ...(elementsPourEnvoi(messageUtilisateur.contexteAjoute).length
+            ? { contexte_ajoute: versPayloadContexte(elementsPourEnvoi(messageUtilisateur.contexteAjoute)) }
+            : {}),
           modele: modeleSelectionne,
           // Reglage Effort (04/10/2026) : meme principe que l'envoi principal plus haut.
           effort_reflexion: lireReglagesProchainMessage().effort,
@@ -1870,6 +1889,7 @@ export function ChatIA({
       content: nouveauTexte,
       contenuEnvoye: blocs ? texteEnvoye : undefined,
       piecesJointes: ancienMessage.piecesJointes,
+      contexteAjoute: ancienMessage.contexteAjoute,
     };
 
     majMessages((prec) => [
@@ -1901,6 +1921,9 @@ export function ChatIA({
           natif,
           canal_en_direct: canalEnDirectActif,
           ...(clientTourRef.current ? { client: clientTourRef.current } : {}),
+          ...(elementsPourEnvoi(ancienMessage.contexteAjoute).length
+            ? { contexte_ajoute: versPayloadContexte(elementsPourEnvoi(ancienMessage.contexteAjoute)) }
+            : {}),
           modele: modeleSelectionne,
           // Reglage Effort (04/10/2026) : meme principe que l'envoi principal plus haut.
           effort_reflexion: lireReglagesProchainMessage().effort,
@@ -2393,6 +2416,7 @@ export function ChatIA({
               modelesDisponibles={modelesDisponibles}
               modeleSelectionne={modeleSelectionne}
               onModeleChange={setModeleSelectionne}
+              modelesReserveAbonnement={modelesReserveAbonnement}
               boutonSansEnseignant={boutonSansEnseignant}
               outilsActifsAgent={outilsActifsAgent}
               conversationId={conversationId}
@@ -2709,6 +2733,7 @@ export function ChatIA({
             modelesDisponibles={modelesDisponibles}
             modeleSelectionne={modeleSelectionne}
             onModeleChange={setModeleSelectionne}
+            modelesReserveAbonnement={modelesReserveAbonnement}
             boutonSansEnseignant={boutonSansEnseignant}
             outilsActifsAgent={outilsActifsAgent}
             conversationId={conversationId}

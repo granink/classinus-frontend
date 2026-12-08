@@ -1,0 +1,23 @@
+// Rafraîchissement des listes du panneau "/" (05/12/2026). Les listes (skills, connecteurs, ressources)
+// sont préchargées à l'arrivée dans l'appli et gardées en cache ; dès qu'un skill ou un connecteur est
+// créé, modifié, activé, déconnecté ou supprimé, lib/api.ts appelle signalerChangementContexteChat() et le
+// panneau invalide son cache. Pas de React ici : lib/api.ts n'a pas accès au client de requêtes.
+
+const ecouteurs = new Set<() => void>();
+
+export function signalerChangementContexteChat() {
+  ecouteurs.forEach((ecouteur) => {
+    try {
+      ecouteur();
+    } catch {
+      // Un écouteur en échec ne doit jamais bloquer l'opération qui a déclenché le signal.
+    }
+  });
+}
+
+export function ecouterChangementContexteChat(ecouteur: () => void): () => void {
+  ecouteurs.add(ecouteur);
+  return () => {
+    ecouteurs.delete(ecouteur);
+  };
+}
