@@ -2,8 +2,18 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "@(!(main|staging))": false,
-      "*/**/*": false
+      "feat/*": false,
+      "feature/*": false,
+      "fix/*": false,
+      "test/*": false,
+      "docs/*": false,
+      "chantier/*": false,
+      "chore/*": false,
+      "wip/*": false,
+      "claude/*": false,
+      "napster": false,
+      "archive": false,
+      "bambara": false
     }
   }
 }
