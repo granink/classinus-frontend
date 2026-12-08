@@ -34,3 +34,12 @@ Les listes (skills, connecteurs, bibliothèque) se chargent dès l'apparition de
 - Le `@` change le modèle pour tous les messages suivants, comme le sélecteur du haut.
 
 - Un clic sur un élément joint l'ouvre : panneau du connecteur, fichier ou ressource dans le lecteur à droite. Le panneau "/" reste ouvert après un ajout et se ferme en cliquant ailleurs. Un connecteur sans ressources n'apparaît pas dans l'onglet Ressources.
+
+## Le bouton « Ajouter du contexte » du menu « + » (8 décembre 2026)
+
+- Le menu « + » de la barre de saisie se termine par un bouton **Ajouter du contexte**. Il ajoute les mêmes éléments que le panneau « / » (Skills, Connecteurs, Ressources, Bibliothèque) sans rien taper.
+- À la souris : survoler le bouton ouvre la liste des quatre types, survoler un type ouvre son contenu à côté. Rien ne se ferme tant que le pointeur reste sur le bouton, sur l'un des panneaux ou en route de l'un à l'autre (court délai de grâce). Un clic ajoute un élément, ou épingle le panneau : il ne se ferme alors plus qu'en cliquant ailleurs, avec Échap, ou en refermant le menu « + », pour ajouter plusieurs éléments à la suite. Un élément ajouté affiche une coche.
+- Au toucher (pas de survol) : un tap ouvre un seul panneau avec les quatre onglets, mêmes listes.
+- Mêmes données et même cache que le panneau « / » (`useContexteMenu.ts` réutilise `useDonneesContexte.ts`), mêmes éléments envoyés avec le message. Absent du menu « + » du canal en direct.
+- Fichiers : `components/chat/contexte/EntreeContexteMenuPlus.tsx` (bouton et panneaux, ancrés avec `FlottantAncre`, marqués `data-menu-plus-flottant` pour que le clic extérieur de `components/chat/barre/MenuPlus.tsx` les ignore), `components/chat/contexte/useContexteMenu.ts` (listes), textes dans `lib/textesPanneauxContexte.ts`.
+- Le bouton **Applications** de la barre de saisie (icône en grille) n'ouvre plus une liste d'applications : un clic ouvre le même panneau que taper « / » (il écrit un « / » au curseur), un second clic le ferme. Les applications se choisissent désormais dans l'onglet Connecteurs de ce panneau.

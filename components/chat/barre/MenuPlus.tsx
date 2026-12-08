@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Plus } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { TRAIT_ICONE_SECTION } from "@/lib/styleLignes";
+import { ATTRIBUT_PANNEAU_MENU_PLUS, EntreeContexteMenuPlus } from "../contexte/EntreeContexteMenuPlus";
 
 export type EntreeMenuPlus = {
   cle: string;
@@ -27,6 +28,7 @@ export function MenuPlus({
   entrees,
   enfantsAncres,
   ouverture = "haut",
+  avecContexte = false,
 }: {
   variante: "bureau" | "mobile";
   entrees: EntreeMenuPlus[];
@@ -36,6 +38,8 @@ export function MenuPlus({
   // Panneaux flottants ancrés sur le "+" (ex. la liste des applications sur
   // PC), rendus dans le même repère que le menu.
   enfantsAncres?: ReactNode;
+  // Ajoute le bouton « Ajouter du contexte » en fin de menu (barre de saisie du chat).
+  avecContexte?: boolean;
 }) {
   const mobile = variante === "mobile";
   const [menuOuvert, setMenuOuvert] = useState(false);
@@ -46,6 +50,8 @@ export function MenuPlus({
     if (!menuOuvert) return;
     function gererClicExterieur(e: MouseEvent) {
       if (racineRef.current?.contains(e.target as Node)) return;
+      // Les panneaux de « Ajouter du contexte » sont posés dans le corps de la page : ils font partie du menu.
+      if ((e.target as Element | null)?.closest?.(`[${ATTRIBUT_PANNEAU_MENU_PLUS}]`)) return;
       setMenuOuvert(false);
     }
     function gererTouche(e: KeyboardEvent) {
@@ -109,6 +115,9 @@ export function MenuPlus({
             <Icone size={mobile ? 16 : 14} /> {libelle}
           </button>
         ))}
+        {avecContexte && (
+          <EntreeContexteMenuPlus mobile={mobile} menuOuvert={menuOuvert} fermerMenu={() => setMenuOuvert(false)} ancreMenuRef={racineRef} />
+        )}
       </div>
 
       {enfantsAncres}

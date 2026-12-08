@@ -25,6 +25,7 @@ export type TextesPanneauxContexte = {
   typesElements: string;
   rechercheForcee: string;
   positionJointe: string;
+  ajouterContexte: string;
 };
 
 export const TEXTES_PANNEAUX_CONTEXTE: Record<Locale, TextesPanneauxContexte> = {
@@ -50,6 +51,7 @@ export const TEXTES_PANNEAUX_CONTEXTE: Record<Locale, TextesPanneauxContexte> = 
     typesElements: "Types d'éléments",
     rechercheForcee: "Recherche web",
     positionJointe: "Position jointe",
+    ajouterContexte: "Ajouter du contexte",
   },
   en: {
     sectionSkills: "Skills",
@@ -73,5 +75,6 @@ export const TEXTES_PANNEAUX_CONTEXTE: Record<Locale, TextesPanneauxContexte> = 
     typesElements: "Item types",
     rechercheForcee: "Web search",
     positionJointe: "Location attached",
+    ajouterContexte: "Add context",
   },
 };

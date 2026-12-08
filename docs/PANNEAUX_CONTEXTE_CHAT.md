@@ -34,3 +34,12 @@ The lists (skills, connectors, library) load as soon as the bar appears, are cac
 - `@` changes the model for all following messages, like the top picker.
 
 - Clicking an attached item opens it: connector panel, file or resource in the side reader. The "/" panel stays open after adding and closes on an outside click. A connector with no resources does not appear in the Resources tab.
+
+## The "Add context" button of the "+" menu (8 December 2026)
+
+- The "+" menu of the input bar ends with an **Add context** button. It adds the same items as the "/" panel (Skills, Connectors, Resources, Library) without typing.
+- With a mouse: hovering the button opens the list of the four types, hovering a type opens its content next to it. Nothing closes while the pointer stays on the button, on one of the panels, or on its way from one to the other (short grace delay). Clicking adds an item, or pins the panel: it then closes only on an outside click, Escape, or when the "+" menu is closed, so several items can be added in a row. An added item shows a check mark.
+- On touch (no hover): a tap opens one panel with the four tabs, same lists.
+- Same data and same cache as the "/" panel (`useContexteMenu.ts` reuses `useDonneesContexte.ts`), same items sent with the message. Not shown in the live channel "+" menu.
+- Files: `components/chat/contexte/EntreeContexteMenuPlus.tsx` (button and panels, anchored with `FlottantAncre`, marked `data-menu-plus-flottant` so the outside click of `components/chat/barre/MenuPlus.tsx` ignores them), `components/chat/contexte/useContexteMenu.ts` (lists), texts in `lib/textesPanneauxContexte.ts`.
+- The **Applications** button of the input bar (grid icon) no longer opens a list of apps: a click opens the same panel as typing "/" (it writes a "/" at the cursor), a second click closes it. Apps are now chosen in the Connectors tab of that panel.
