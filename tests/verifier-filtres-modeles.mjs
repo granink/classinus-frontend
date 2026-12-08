@@ -12,7 +12,18 @@ const source = (await readFile(new URL("../lib/filtresModeles.ts", import.meta.u
   'const libelleParLangue = (libelles) => (libelles && (libelles.fr ?? Object.values(libelles)[0])) || "";'
 );
 const js = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
-const { FILTRE_VIDE, filtresAffichables, texteFiltre, libellePuissance, modeleCorrespond, cleAnimationFiltre } = await import(
+const {
+  FILTRE_VIDE,
+  filtresAffichables,
+  texteFiltre,
+  libellePuissance,
+  modeleCorrespond,
+  cleAnimationFiltre,
+  nombreFiltresActifs,
+  basculerSpecialite,
+  basculerPuissance,
+  niveauxDePuissance,
+} = await import(
   `data:text/javascript;base64,${Buffer.from(js).toString("base64")}`
 );
 
@@ -81,4 +92,29 @@ const cles = new Set([
 ]);
 assert.equal(cles.size, 5);
 assert.equal(cleAnimationFiltre(FILTRE_VIDE), cleAnimationFiltre({ specialite: null, puissance: null, disponibleSeulement: false }));
+// Pastille du bouton des filtres : nombre de filtres actifs, Disponible compris.
+assert.equal(nombreFiltresActifs(FILTRE_VIDE), 0);
+assert.equal(nombreFiltresActifs({ specialite: "code", puissance: null, disponibleSeulement: false }), 1);
+assert.equal(nombreFiltresActifs({ specialite: "code", puissance: 2, disponibleSeulement: true }), 3);
+// Le groupe 0 ou une spécialité vide ne comptent pas comme "aucun filtre" par erreur : seul null veut dire "pas de filtre".
+assert.equal(nombreFiltresActifs({ specialite: null, puissance: 0, disponibleSeulement: false }), 1);
+
+// Un clic sur le filtre déjà choisi le retire, un clic sur un autre le remplace, sans toucher aux autres filtres.
+assert.equal(basculerSpecialite(FILTRE_VIDE, "code").specialite, "code");
+assert.equal(basculerSpecialite({ ...FILTRE_VIDE, specialite: "code" }, "code").specialite, null);
+assert.equal(basculerSpecialite({ ...FILTRE_VIDE, specialite: "code" }, "design").specialite, "design");
+assert.equal(basculerPuissance(FILTRE_VIDE, 2).puissance, 2);
+assert.equal(basculerPuissance({ ...FILTRE_VIDE, puissance: 2 }, 2).puissance, null);
+assert.equal(basculerPuissance({ ...FILTRE_VIDE, puissance: 2 }, 1).puissance, 1);
+assert.deepEqual(
+  basculerPuissance({ specialite: "code", puissance: null, disponibleSeulement: true }, 3),
+  { specialite: "code", puissance: 3, disponibleSeulement: true }
+);
+
+// Nombre de niveaux de puissance (pour l'icône) : le plus grand groupe du catalogue, 0 sans catalogue.
+assert.equal(niveauxDePuissance(catalogue), 2);
+assert.equal(niveauxDePuissance({ specialites: [], puissances: [], textes: {} }), 0);
+assert.equal(niveauxDePuissance(null), 0);
+// Le mot du bouton est vide quand Supabase n'en donne pas encore.
+assert.equal(texteFiltre(catalogue, "bouton"), "");
 console.log("OK : filtres du panneau des modèles");

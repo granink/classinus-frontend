@@ -47,13 +47,16 @@ La page défile comme n'importe quelle page, avec un bouton « Retour » en haut
 
 ## Filtres du panneau des modèles
 
-Ajoutés le 7 décembre 2026, à la demande de Bourama, dans `SelecteurModeleHaut.tsx`. Sous la ligne des efforts, deux lignes d'onglets, dans le style de ceux de la page des produits (`components/chat/OngletsFiltresModeles.tsx`) : texte avec un trait dessous, qui défile sur le côté quand la place manque.
+Ajoutés le 7 décembre 2026 et refondus le 8 décembre 2026, à la demande de Bourama, dans `SelecteurModeleHaut.tsx`. Sous la ligne des efforts, un seul bouton Filtres (`BoutonFiltresModeles` dans `components/chat/PanneauFiltresModeles.tsx`). Il ouvre un second panneau à droite du panneau des modèles (`PanneauFiltresModeles`, ancré avec `FlottantAncre` : à droite d'abord, puis à gauche, puis dessous ou dessus quand la place manque). Avant la refonte, deux lignes d'onglets restaient affichées en permanence.
 
-- **Ligne 1, la spécialité** (Tous, Code, Design, Rédaction...). Un modèle peut avoir plusieurs spécialités. Choisir une spécialité cache les modèles qui ne l'ont pas, qu'ils soient utilisables ou verrouillés. Un modèle pas encore classé disparaît dès qu'une spécialité est choisie.
-- **Ligne 2, la puissance** (Tous, Élite, Puissant, Avancé, Standard, Basique), puis **Disponible** toujours visible à droite. Choisir une puissance cache les modèles d'un autre groupe. Disponible ne cache rien : il met les modèles utilisables en haut et laisse les verrouillés en bas, sous un trait. Disponible n'apparaît que s'il existe des modèles verrouillés.
-- Le nom de puissance du modèle s'affiche aussi en petit, en gris, à droite de chaque ligne, pour voir d'un coup d'oeil quel modèle est puissant ou pas.
-- Les filtres reviennent à zéro à chaque fermeture du panneau. La liste se fond à chaque changement de filtre. Sans résultat, un message le dit.
-- Sans catalogue (serveur pas encore à jour, ou textes absents), aucun filtre n'est affiché et le panneau reste comme avant. Le panneau s'élargit un peu (`w-80`) quand les filtres sont là.
+- Le panneau des filtres liste **Tous** et **Disponible** (sans icône), puis chaque **spécialité** (Code, Design, Rédaction...) et chaque **puissance** (Élite, Puissant, Avancé, Standard, Basique), chacune avec son icône (`components/chat/IconesFiltresModeles.tsx`). Un clic applique le filtre tout de suite sur la liste des modèles, le panneau restant ouvert ; un second clic sur le même filtre le retire. Tous efface tous les filtres.
+- Un modèle peut avoir plusieurs spécialités. Choisir une spécialité cache les modèles qui ne l'ont pas, qu'ils soient utilisables ou verrouillés. Un modèle pas encore classé disparaît dès qu'une spécialité est choisie. Choisir une puissance cache les modèles d'un autre groupe.
+- Disponible ne cache rien : il met les modèles utilisables en haut et laisse les verrouillés en bas, sous un trait. Disponible n'apparaît que s'il existe des modèles verrouillés.
+- Le bouton montre une petite pastille avec le nombre de filtres actifs.
+- L'icône de puissance (des barres comme un indicateur de signal : le groupe le plus puissant les remplit toutes, le plus léger n'en remplit qu'une ; le nombre de barres suit le catalogue) s'affiche à droite de chaque modèle, à la place du nom de la puissance. Le nom reste en infobulle et pour les lecteurs d'écran.
+- Une spécialité sans dessin dans `IconesFiltresModeles.tsx` (ajoutée plus tard dans Supabase) prend une icône de repli au lieu de casser l'affichage.
+- Echap ferme d'abord le panneau des filtres, puis le panneau des modèles. Les filtres reviennent à zéro à chaque fermeture du panneau des modèles. La liste se fond à chaque changement de filtre. Sans résultat, un message le dit.
+- Sans catalogue (serveur pas encore à jour, ou textes absents), aucun filtre n'est affiché et le panneau reste comme avant.
 
 D'où viennent les données, tout dans Supabase, en français et en anglais, rien dans le code :
 
@@ -63,9 +66,9 @@ D'où viennent les données, tout dans Supabase, en français et en anglais, rie
 | Ordre des onglets de spécialité | texte `specialites_ordre` de `textes_modeles_llm` (identifiants séparés par une barre verticale) |
 | Nom d'une spécialité | texte `specialite_<id>` |
 | Nom d'une puissance | texte `puissance_groupe_<n>`, le groupe 1 étant le plus puissant ; la puissance d'un modèle est son `groupe` |
-| Mots des onglets | textes `filtre_tous`, `filtre_disponible`, `filtre_aucun_resultat`, `filtre_aria_specialites`, `filtre_aria_puissances` |
+| Mots des filtres | textes `filtre_tous`, `filtre_disponible`, `filtre_aucun_resultat`, `filtre_aria_specialites`, `filtre_aria_puissances`, et `filtre_bouton` (nom du bouton Filtres, ajouté le 8 décembre 2026 ; sans lui le bouton ne montre que son icône) |
 
-Le backend (`core/fournisseurs_llm.py`, fonction `filtres_modeles`) lit ces textes dans le cache de configuration, sans jamais faire attendre le chat, et les envoie dans le champ `filtres_modeles` de la fiche de l'agent ; chaque modèle porte sa liste `specialites`. Côté frontend, la logique est dans `lib/filtresModeles.ts`, vérifiée par `npm run test:filtres-modeles`. Pour classer un modèle, il suffit de remplir sa colonne `specialites` dans Supabase. Un onglet de spécialité s'ajoute avec son texte `specialite_<id>` et son identifiant dans `specialites_ordre`.
+Le backend (`core/fournisseurs_llm.py`, fonction `filtres_modeles`) lit ces textes dans le cache de configuration, sans jamais faire attendre le chat, et les envoie dans le champ `filtres_modeles` de la fiche de l'agent ; chaque modèle porte sa liste `specialites`. Côté frontend, la logique est dans `lib/filtresModeles.ts`, vérifiée par `npm run test:filtres-modeles`. Pour classer un modèle, il suffit de remplir sa colonne `specialites` dans Supabase. Une spécialité s'ajoute avec son texte `specialite_<id>` et son identifiant dans `specialites_ordre`.
 
 ## Limites connues
 

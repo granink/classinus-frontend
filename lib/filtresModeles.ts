@@ -8,7 +8,9 @@ import { libelleParLangue } from "@/lib/effortModele";
 
 export type LibellesParLangue = Record<string, string>;
 
-export type CleTexteFiltre = "tous" | "disponible" | "aucun_resultat" | "aria_specialites" | "aria_puissances";
+// "bouton" est le nom du bouton unique qui ouvre le panneau des filtres (08/12/2026) ; sans ce mot (serveur pas encore à
+// jour), le bouton ne montre que son icône.
+export type CleTexteFiltre = "tous" | "disponible" | "aucun_resultat" | "aria_specialites" | "aria_puissances" | "bouton";
 
 export type FiltresModeles = {
   // Onglets de la première ligne, dans l'ordre voulu (specialites_ordre dans Supabase).
@@ -49,6 +51,26 @@ export function modeleCorrespond(modele: { specialites?: string[]; groupe?: numb
   if (filtre.specialite && !(modele.specialites ?? []).includes(filtre.specialite)) return false;
   if (filtre.puissance !== null && modele.groupe !== filtre.puissance) return false;
   return true;
+}
+
+// Nombre de filtres actifs, pour la pastille du bouton des filtres (0 : aucune pastille).
+export function nombreFiltresActifs(filtre: FiltreActif): number {
+  return (filtre.specialite !== null ? 1 : 0) + (filtre.puissance !== null ? 1 : 0) + (filtre.disponibleSeulement ? 1 : 0);
+}
+
+// Un clic sur le filtre déjà choisi le retire (un seul panneau, pas de ligne "Tous" par famille) ; un clic sur un autre le remplace.
+export function basculerSpecialite(filtre: FiltreActif, id: string): FiltreActif {
+  return { ...filtre, specialite: filtre.specialite === id ? null : id };
+}
+
+export function basculerPuissance(filtre: FiltreActif, groupe: number): FiltreActif {
+  return { ...filtre, puissance: filtre.puissance === groupe ? null : groupe };
+}
+
+// Nombre de niveaux de puissance du catalogue (le plus grand groupe) : sert à dessiner l'icône de puissance, qui montre
+// le niveau du modèle sur ce total. 0 sans catalogue.
+export function niveauxDePuissance(filtres: FiltresModeles | null | undefined): number {
+  return Math.max(0, ...(filtres?.puissances ?? []).map((p) => p.groupe));
 }
 
 // Clé qui change à chaque changement de filtre, pour que la liste se fonde au lieu d'apparaître d'un coup.

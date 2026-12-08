@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Lock } from "lucide-react";
 import { IconeFournisseur } from "./IconeFournisseur";
@@ -12,13 +12,15 @@ import { noterEtapeListeAttente, urlPageAbonnements } from "@/lib/listeAttente";
 import { effortApplique, effortsDuModele, libelleEffort, libelleParLangue, libelleTitreEffort } from "@/lib/effortModele";
 import { definirEffortProchainMessage } from "@/lib/reglagesProchainMessage";
 import { useReglagesProchainMessage } from "@/lib/useReglagesProchainMessage";
-import { OngletsFiltresModeles } from "./OngletsFiltresModeles";
+import { BoutonFiltresModeles, PanneauFiltresModeles } from "./PanneauFiltresModeles";
+import { IconePuissance } from "./IconesFiltresModeles";
 import {
   FILTRE_VIDE,
   cleAnimationFiltre,
   filtresAffichables,
   libellePuissance,
   modeleCorrespond,
+  niveauxDePuissance,
   texteFiltre,
   type FiltreActif,
   type FiltresModeles,
@@ -79,10 +81,11 @@ function libelleBadge(libelles?: Record<string, string>): string {
  * (et le badge Max pour les modèles frontière), à la suite des modèles utilisables de leur fournisseur. Le canal en direct garde,
  * lui, la ligne Modèle dans son propre bouton Réglages.
  *
- * Filtres (07/12/2026, demande de Bourama) : sous la ligne d'efforts, deux lignes d'onglets (OngletsFiltresModeles.tsx).
- * Première ligne, la spécialité ; deuxième ligne, la puissance puis Disponible. Spécialité et puissance cachent les
- * modèles qui ne correspondent pas ; Disponible ne cache rien : les modèles utilisables restent en haut et les
- * verrouillés passent dessous. Le nom de puissance du modèle (Élite, Puissant...) s'affiche à droite de chaque ligne.
+ * Filtres (07/12/2026, refonte du 08/12/2026, demande de Bourama) : sous la ligne d'efforts, un seul bouton qui ouvre un
+ * panneau à droite (PanneauFiltresModeles.tsx) avec Tous, Disponible, les spécialités et les puissances, chacune avec son
+ * icône sauf Tous et Disponible. Un clic filtre la liste en direct. Spécialité et puissance cachent les modèles qui ne
+ * correspondent pas ; Disponible ne cache rien : les modèles utilisables restent en haut et les verrouillés passent
+ * dessous. À droite de chaque modèle, l'icône de sa puissance remplace le nom (Élite, Puissant...), gardé en infobulle.
  * Tous les mots viennent de Supabase via le backend (filtresModeles) ; sans catalogue, le panneau reste comme avant.
  * Les filtres reviennent à zéro à chaque fermeture du panneau.
  *
@@ -113,19 +116,28 @@ export function SelecteurModeleHaut({
 }) {
   const [ouvert, setOuvert] = useState(false);
   const [filtre, setFiltre] = useState<FiltreActif>(FILTRE_VIDE);
+  // Le panneau des filtres, à droite du panneau des modèles (08/12/2026). Il est rendu dans le corps de la page
+  // (FlottantAncre) : le clic extérieur doit donc le connaître, il n'est plus un descendant de la racine.
+  const [filtresOuverts, setFiltresOuverts] = useState(false);
   const router = useRouter();
   const idListe = useId();
   const racineRef = useRef<HTMLDivElement>(null);
+  const panneauModelesRef = useRef<HTMLDivElement>(null);
+  const panneauFiltresRef = useRef<HTMLDivElement | null>(null);
   const { effort } = useReglagesProchainMessage();
 
   useEffect(() => {
     if (!ouvert) return;
     function gererClicExterieur(e: MouseEvent) {
-      if (racineRef.current?.contains(e.target as Node)) return;
+      const cible = e.target as Node;
+      if (racineRef.current?.contains(cible) || panneauFiltresRef.current?.contains(cible)) return;
       setOuvert(false);
     }
+    // Echap ferme d'abord le panneau des filtres, puis le panneau des modèles.
     function gererTouche(e: KeyboardEvent) {
-      if (e.key === "Escape") setOuvert(false);
+      if (e.key !== "Escape") return;
+      if (panneauFiltresRef.current) setFiltresOuverts(false);
+      else setOuvert(false);
     }
     document.addEventListener("mousedown", gererClicExterieur);
     document.addEventListener("keydown", gererTouche);
@@ -138,7 +150,10 @@ export function SelecteurModeleHaut({
   // Les filtres repartent de zéro à chaque fermeture : la prochaine ouverture montre toute la liste, jamais une liste
   // déjà réduite par un choix oublié.
   useEffect(() => {
-    if (!ouvert) setFiltre(FILTRE_VIDE);
+    if (!ouvert) {
+      setFiltre(FILTRE_VIDE);
+      setFiltresOuverts(false);
+    }
   }, [ouvert]);
 
   // Première étape de l'entonnoir de la liste d'attente : le sélecteur s'ouvre alors qu'il montre des
@@ -173,7 +188,15 @@ export function SelecteurModeleHaut({
   const disponiblesFiltres = modelesDisponibles.filter((m) => modeleCorrespond(m, filtre));
   const reservesFiltres = modelesReserveAbonnement.filter((m) => modeleCorrespond(m, filtre));
   const aucunResultat = disponiblesFiltres.length === 0 && reservesFiltres.length === 0;
-  const largeurPanneau = afficherFiltres ? "w-80" : "w-72";
+  const niveauxPuissance = niveauxDePuissance(filtresModeles);
+  const largeurPanneau = "w-72";
+
+  // Icône de puissance du modèle, à droite de son nom (08/12/2026) ; rien quand son groupe n'a pas de nom dans Supabase.
+  function iconePuissanceDe(groupe: number | null | undefined) {
+    const nom = libellePuissance(filtresModeles, groupe);
+    if (!nom || !groupe) return { icone: null, nom: "" };
+    return { icone: <IconePuissance groupe={groupe} niveaux={niveauxPuissance} />, nom };
+  }
 
   // Les modèles groupés par fournisseur, dans l'ordre d'affichage habituel : d'abord les utilisables du fournisseur, puis
   // ses verrouillés. Sert une fois (affichage normal) ou deux fois (Disponible : utilisables en haut, verrouillés en bas).
@@ -188,7 +211,8 @@ export function SelecteurModeleHaut({
             <OptionModele
               key={m.modele_id}
               actif={modeleSelectionne === m.modele_id}
-              puissance={libellePuissance(filtresModeles, m.groupe)}
+              puissance={iconePuissanceDe(m.groupe).icone}
+              titrePuissance={iconePuissanceDe(m.groupe).nom}
               distributeur={m.distributeur}
               onClick={() => choisir(m.modele_id)}>
               {m.label}
@@ -203,7 +227,8 @@ export function SelecteurModeleHaut({
               verrouille
               libelleVerrou={libelleVerrou(m)}
               badge={libelleBadge(m.libelles_badge)}
-              puissance={libellePuissance(filtresModeles, m.groupe)}
+              puissance={iconePuissanceDe(m.groupe).icone}
+              titrePuissance={iconePuissanceDe(m.groupe).nom}
               distributeur={m.distributeur}
               onClick={() => ouvrirListeAttente(m)}>
               {m.label}
@@ -252,6 +277,7 @@ export function SelecteurModeleHaut({
                 : `absolute left-1/2 top-full z-30 mt-1 ${largeurPanneau} max-w-[calc(100vw-2rem)] -translate-x-1/2`
             }>
             <motion.div
+              ref={panneauModelesRef}
               initial={{ opacity: 0, y: -6, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -6, scale: 0.98 }}
@@ -278,7 +304,14 @@ export function SelecteurModeleHaut({
                 </div>
               )}
               {afficherFiltres && filtresModeles && (
-                <OngletsFiltresModeles filtres={filtresModeles} filtre={filtre} onChange={setFiltre} avecDisponible={aDesModelesReserves} />
+                <div className="flex items-center border-b border-dj-bordure px-1.5 py-1">
+                  <BoutonFiltresModeles
+                    filtres={filtresModeles}
+                    filtre={filtre}
+                    ouvert={filtresOuverts}
+                    onClick={() => setFiltresOuverts((v) => !v)}
+                  />
+                </div>
               )}
               <div id={idListe} role="listbox" className={(afficherFiltres ? "max-h-[min(20rem,48vh)]" : "max-h-[min(24rem,60vh)]") + " overflow-y-auto p-1"}>
                 {/* La liste se fond à chaque changement de filtre (clé de l'animation), jamais d'affichage brut. */}
@@ -302,6 +335,16 @@ export function SelecteurModeleHaut({
                 </motion.div>
               </div>
             </motion.div>
+            {filtresOuverts && afficherFiltres && filtresModeles && (
+              <PanneauFiltresModeles
+                filtres={filtresModeles}
+                filtre={filtre}
+                onChange={setFiltre}
+                avecDisponible={aDesModelesReserves}
+                ancreRef={panneauModelesRef}
+                panneauRef={panneauFiltresRef}
+              />
+            )}
           </div>
         )}
       </AnimatePresence>
@@ -315,7 +358,8 @@ function OptionModele({
   verrouille = false,
   libelleVerrou = "",
   badge = "",
-  puissance = "",
+  puissance = null,
+  titrePuissance = "",
   distributeur,
   onClick,
   children,
@@ -328,9 +372,11 @@ function OptionModele({
   libelleVerrou?: string;
   // Badge Max des modèles frontière, à droite à la place du verrou ; vide sans badge.
   badge?: string;
-  // Nom de puissance du modèle (Élite, Puissant...), à droite du nom, en gris (07/12/2026, demande de Bourama) : pour voir
-  // d'un coup d'oeil quel modèle est puissant ou pas. Vide quand le groupe du modèle n'a pas de nom dans Supabase.
-  puissance?: string;
+  // Icône de puissance du modèle, à droite du nom, en gris (07/12/2026, demande de Bourama ; icône à la place du nom le
+  // 08/12/2026) : pour voir d'un coup d'oeil quel modèle est puissant ou pas. Absente quand le groupe du modèle n'a pas
+  // de nom dans Supabase. titrePuissance est ce nom, en infobulle.
+  puissance?: ReactNode;
+  titrePuissance?: string;
   distributeur: string | null;
   onClick: () => void;
   children: string;
@@ -352,7 +398,11 @@ function OptionModele({
         <IconeFournisseur distributeur={distributeur} />
       </span>
       <span className="min-w-0 flex-1 truncate">{children}</span>
-      {puissance && <span className="flex-shrink-0 text-[11px] text-dj-texte-muet">{puissance}</span>}
+      {puissance && (
+        <span title={titrePuissance || undefined} className="flex flex-shrink-0 items-center text-dj-texte-muet">
+          {puissance}
+        </span>
+      )}
       {/* Le badge (Max) prend la place du verrou, sur la ligne grisée ; sans badge, c'est le verrou. */}
       {verrouille && badge && (
         <span

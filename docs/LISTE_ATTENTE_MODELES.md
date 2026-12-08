@@ -47,13 +47,16 @@ The page scrolls like any page, with a "Back" button at the top that returns to 
 
 ## Model panel filters
 
-Added on 7 December 2026, at Bourama's request, in `SelecteurModeleHaut.tsx`. Under the effort row, two rows of tabs in the style of the ones on the products page (`components/chat/OngletsFiltresModeles.tsx`): text with a line under it, scrolling sideways when space runs out.
+Added on 7 December 2026 and reworked on 8 December 2026, at Bourama's request, in `SelecteurModeleHaut.tsx`. Under the effort row there is a single Filters button (`BoutonFiltresModeles` in `components/chat/PanneauFiltresModeles.tsx`). It opens a second panel on the right of the model panel (`PanneauFiltresModeles`, anchored with `FlottantAncre`: right first, then left, then below or above when there is no room). Before the rework, two rows of tabs stayed on screen all the time.
 
-- **Row 1, specialty** (All, Code, Design, Writing...). A model can have several specialties. Picking a specialty hides the models that do not have it, usable or locked. A model not classified yet disappears as soon as a specialty is picked.
-- **Row 2, power** (All, Elite, Powerful, Advanced, Standard, Basic), then **Available** always visible on the right. Picking a power hides the models of another group. Available hides nothing: it puts the usable models on top and leaves the locked ones at the bottom, under a line. Available only appears when there are locked models.
-- The power name of the model also shows in small grey text on the right of each row, to see at a glance which model is powerful or not.
-- Filters reset every time the panel closes. The list fades on every filter change. With no result, a message says so.
-- Without a catalogue (backend not updated yet, or texts missing), no filter is shown and the panel stays as before. The panel gets a little wider (`w-80`) when filters are there.
+- The filters panel lists **All** and **Available** (no icon), then every **specialty** (Code, Design, Writing...) and every **power** (Elite, Powerful, Advanced, Standard, Basic), each with its own icon (`components/chat/IconesFiltresModeles.tsx`). A click applies the filter at once on the model list, the panel staying open; a second click on the same filter removes it. All clears every filter.
+- A model can have several specialties. Picking a specialty hides the models that do not have it, usable or locked. A model not classified yet disappears as soon as a specialty is picked. Picking a power hides the models of another group.
+- Available hides nothing: it puts the usable models on top and leaves the locked ones at the bottom, under a line. Available only appears when there are locked models.
+- The button shows a small counter of the active filters.
+- The power icon (bars like a signal meter: the most powerful group fills them all, the lightest fills one; the number of bars follows the catalogue) shows on the right of each model, in place of the power name. The name stays in the tooltip and for screen readers.
+- A specialty with no drawing in `IconesFiltresModeles.tsx` (one added later in Supabase) gets a fallback icon instead of breaking the display.
+- Escape closes the filters panel first, then the model panel. Filters reset every time the model panel closes. The list fades on every filter change. With no result, a message says so.
+- Without a catalogue (backend not updated yet, or texts missing), no filter is shown and the panel stays as before.
 
 Where the data comes from, all in Supabase, in French and English, nothing in the code:
 
@@ -63,9 +66,9 @@ Where the data comes from, all in Supabase, in French and English, nothing in th
 | Order of the specialty tabs | text `specialites_ordre` of `textes_modeles_llm` (identifiers separated by a vertical bar) |
 | A specialty's name | text `specialite_<id>` |
 | A power's name | text `puissance_groupe_<n>`, group 1 being the most powerful; a model's power is its `groupe` |
-| Tab words | texts `filtre_tous`, `filtre_disponible`, `filtre_aucun_resultat`, `filtre_aria_specialites`, `filtre_aria_puissances` |
+| Filter words | texts `filtre_tous`, `filtre_disponible`, `filtre_aucun_resultat`, `filtre_aria_specialites`, `filtre_aria_puissances`, and `filtre_bouton` (name of the Filters button, added on 8 December 2026; without it the button only shows its icon) |
 
-The backend (`core/fournisseurs_llm.py`, function `filtres_modeles`) reads these texts from the configuration cache, never making the chat wait, and sends them in the `filtres_modeles` field of the agent record; each model carries its `specialites` list. On the frontend, the logic is in `lib/filtresModeles.ts`, checked by `npm run test:filtres-modeles`. To classify a model, just fill its `specialites` column in Supabase. A specialty tab is added with its text `specialite_<id>` and its identifier in `specialites_ordre`.
+The backend (`core/fournisseurs_llm.py`, function `filtres_modeles`) reads these texts from the configuration cache, never making the chat wait, and sends them in the `filtres_modeles` field of the agent record; each model carries its `specialites` list. On the frontend, the logic is in `lib/filtresModeles.ts`, checked by `npm run test:filtres-modeles`. To classify a model, just fill its `specialites` column in Supabase. A specialty is added with its text `specialite_<id>` and its identifier in `specialites_ordre`.
 
 ## Known limits
 
