@@ -17,15 +17,17 @@ Demande de Bourama du 5 décembre 2026 : tous les lecteurs que Classinus affiche
 
 ## Boutons de l'en-tête du lecteur
 
-L'en-tête du lecteur (`components/chat/VoletLecteur.tsx`) porte, de gauche à droite : les outils de l'aperçu ouvert, le téléchargement, le menu d'actions, la flèche d'étirement vers la gauche (qui devient une flèche vers la droite pour ramener la colonne), la flèche vers le haut (plein écran : le contenu remplit toute la fenêtre, la flèche devient une flèche vers le bas, Échap ou le bouton retour la ramène) et la croix. Sur téléphone, le lecteur est déjà en plein écran : seule la flèche de retour existe.
+L'en-tête du lecteur (`components/chat/VoletLecteur.tsx`) porte, de gauche à droite : les outils de l'aperçu ouvert, le téléchargement, le menu d'actions, la flèche d'étirement vers la gauche (qui devient une flèche vers la droite pour ramener la colonne), la flèche vers le haut (plein écran : le contenu remplit toute la fenêtre sans se recharger (la même colonne est posée en position fixe sur toute la fenêtre, le défilement et le zoom restent), la flèche devient une flèche vers le bas, Échap ou le bouton retour la ramène) et la croix. Sur téléphone, le lecteur est déjà en plein écran : seule la flèche de retour existe.
 
 ## Comment le fichier est reconnu
 
 `components/lecteurs/office/ApercuOffice.tsx` télécharge le fichier une seule fois (3 essais, comme les autres lecteurs), puis `lib/lecteurs/detecterFormatOffice.ts` lit ses octets : une archive ZIP qui contient `word/document.xml`, `xl/workbook.xml` ou `ppt/presentation.xml` est un fichier Word, Excel ou PowerPoint ; la signature `D0CF11E0` est un ancien fichier binaire. Le nom et le type MIME ne servent que d'indice. Au dessus de 40 Mo, ou si le fichier est illisible, une carte de Classinus propose de réessayer ou de télécharger.
 
-## Limite connue : les anciens formats
+## Anciens formats : conversion par le serveur
 
-Les `.doc`, `.xls` et `.ppt` (d'avant 2007) ne peuvent être dessinés par aucune bibliothèque dans le navigateur. Ils passent encore par le lecteur en ligne de Microsoft, dans `ApercuOfficeAncien.tsx`, le seul endroit qui l'utilise encore. Il doit disparaître quand une conversion côté serveur existera. Le bouton « Ouvrir avec » fonctionne aussi pour eux.
+Les `.doc`, `.xls` et `.ppt` (d'avant 2007) ne peuvent être dessinés par aucune bibliothèque dans le navigateur. `ApercuOffice.tsx` envoie donc les octets au serveur (`POST /api/lecteurs/convertir-office`, `lib/lecteurs/convertirAncienOffice.ts`), qui les convertit avec LibreOffice (`core/conversion_office.py` du backend) en `.docx`, `.xlsx` ou `.pptx`. Le résultat est montré par le même aperçu que les fichiers modernes, avec le même en-tête. Le fichier converti est gardé en mémoire pour la session : rouvrir le même fichier ne reconvertit pas.
+
+Si la conversion n'est pas possible (personne non connectée, serveur occupé, fichier abîmé, fichier de plus de 25 Mo), l'ancien aperçu par le lecteur en ligne de Microsoft (`ApercuOfficeAncien.tsx`) reste en secours. Le bouton « Ouvrir avec » ouvre toujours le fichier d'origine.
 
 ## Textes
 

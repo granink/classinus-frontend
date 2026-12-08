@@ -17,15 +17,17 @@ Bourama's request of 5 December 2026: every reader Classinus shows must be drawn
 
 ## Buttons of the reader header
 
-The reader header (`components/chat/VoletLecteur.tsx`) holds, from left to right: the tools of the open preview, download, the actions menu, the stretch arrow pointing left (it turns to point right to bring the column back), the up arrow (full screen: the content fills the whole window, the arrow turns to point down, Escape or the back button brings it back) and the cross. On a phone the reader is already full screen: only the back arrow exists.
+The reader header (`components/chat/VoletLecteur.tsx`) holds, from left to right: the tools of the open preview, download, the actions menu, the stretch arrow pointing left (it turns to point right to bring the column back), the up arrow (full screen: the content fills the whole window without reloading (the same column is simply set to fixed position over the whole window, scroll and zoom stay), the arrow turns to point down, Escape or the back button brings it back) and the cross. On a phone the reader is already full screen: only the back arrow exists.
 
 ## How the file is recognised
 
 `components/lecteurs/office/ApercuOffice.tsx` downloads the file once (3 tries, like the other readers), then `lib/lecteurs/detecterFormatOffice.ts` reads its bytes: a ZIP with `word/document.xml`, `xl/workbook.xml` or `ppt/presentation.xml` is a Word, Excel or PowerPoint file; the signature `D0CF11E0` is an old binary file. The name and MIME type are only a hint. Over 40 MB, or if the file cannot be read, a Classinus card offers to try again or download.
 
-## Known limit: old formats
+## Old formats: conversion by the server
 
-`.doc`, `.xls` and `.ppt` (before 2007) cannot be drawn by any library in the browser. They still go through Microsoft's online viewer, in `ApercuOfficeAncien.tsx`, the only place that still uses it. It must disappear when server side conversion exists. The Open with button works for them too.
+Old `.doc`, `.xls` and `.ppt` files (before 2007) cannot be drawn by any library in the browser. `ApercuOffice.tsx` therefore sends the bytes to the server (`POST /api/lecteurs/convertir-office`, `lib/lecteurs/convertirAncienOffice.ts`), which converts them with LibreOffice (`core/conversion_office.py` in the backend) into `.docx`, `.xlsx` or `.pptx`. The result is shown by the same preview as modern files, with the same header. The converted file is kept in memory for the session: reopening the same file does not convert it again.
+
+If conversion is not possible (signed-out person, busy server, damaged file, file over 25 MB), the old preview through Microsoft's online reader (`ApercuOfficeAncien.tsx`) stays as a fallback. The "Open with" button always opens the original file.
 
 ## Texts
 

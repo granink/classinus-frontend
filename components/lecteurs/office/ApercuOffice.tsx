@@ -1,11 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { Download, FileWarning, RotateCcw } from "lucide-react";
 import { Skeleton } from "@/components/Skeleton";
+import { ContexteEnteteLecteur } from "@/components/lecteurs/ContexteEnteteLecteur";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { detecterFormatOffice, type FormatOffice } from "@/lib/lecteurs/detecterFormatOffice";
+import { convertirAncienOffice } from "@/lib/lecteurs/convertirAncienOffice";
 import { editeurPourFichier } from "@/lib/lecteurs/editeursExternes";
 import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
 import { telecharger } from "@/lib/telecharger";
@@ -13,6 +15,8 @@ import { ApercuOfficeAncien } from "./ApercuOfficeAncien";
 
 // Aperçu des fichiers Word, Excel et PowerPoint de Classinus (05/12/2026, demande de Bourama) : le fichier est
 // chargé une seule fois, son vrai format est reconnu sur ses octets, puis l'aperçu qui lui correspond le dessine.
+// Un ancien fichier (.doc, .xls, .ppt) est d'abord converti par le serveur en fichier moderne ; si la conversion
+// n'est pas possible (pas connecté, serveur occupé, fichier abîmé), il garde l'ancien aperçu (ApercuOfficeAncien).
 // Chaque aperçu est chargé à la demande : ses bibliothèques ne pèsent rien tant qu'aucun fichier Office n'est ouvert.
 
 const ApercuWord = dynamic(() => import("./ApercuWord").then((m) => m.ApercuWord), { ssr: false, loading: () => <SqueletteApercu /> });
@@ -25,12 +29,16 @@ const TENTATIVES_MAX = 3;
 const DELAI_ENTRE_TENTATIVES_MS = 800;
 
 function SqueletteApercu() {
+  // Dans le lecteur à côté du chat, les outils sont dans son en-tête : pas de fausse barre d'outils ici.
+  const dansLecteur = useContext(ContexteEnteteLecteur) !== null;
   return (
     <div className="flex h-full min-h-0 flex-col" aria-hidden="true">
-      <div className="flex shrink-0 items-center justify-between border-b border-dj-bordure bg-dj-surface px-3 py-2">
-        <Skeleton className="h-4 w-20 rounded" />
-        <Skeleton className="h-8 w-44 rounded-lg" />
-      </div>
+      {!dansLecteur && (
+        <div className="flex shrink-0 items-center justify-between border-b border-dj-bordure bg-dj-surface px-3 py-2">
+          <Skeleton className="h-4 w-20 rounded" />
+          <Skeleton className="h-8 w-44 rounded-lg" />
+        </div>
+      )}
       <div className="flex min-h-0 flex-1 justify-center bg-dj-surface-haute px-3 py-4">
         <Skeleton className="h-full w-full max-w-[40rem] rounded-md" />
       </div>
@@ -40,6 +48,7 @@ function SqueletteApercu() {
 
 type Etat =
   | { phase: "chargement" }
+  | { phase: "conversion" }
   | { phase: "pret"; format: FormatOffice; tampon: ArrayBuffer }
   | { phase: "erreur"; cause: "introuvable" | "illisible" | "lourd" };
 
@@ -66,6 +75,22 @@ export function ApercuOffice({ href, titre, typeMime }: { href: string; titre: s
           }
           const format = await detecterFormatOffice(tampon, indice);
           if (annule) return;
+          if (format === "ancien") {
+            setEtat({ phase: "conversion" });
+            try {
+              const converti = await convertirAncienOffice(tampon, titre);
+              const formatConverti = await detecterFormatOffice(converti, indice);
+              if (annule) return;
+              if (formatConverti === "word" || formatConverti === "excel" || formatConverti === "powerpoint") {
+                setEtat({ phase: "pret", format: formatConverti, tampon: converti });
+                return;
+              }
+            } catch {
+              if (annule) return;
+            }
+            setEtat({ phase: "pret", format: "ancien", tampon });
+            return;
+          }
           setEtat(format === "inconnu" ? { phase: "erreur", cause: "illisible" } : { phase: "pret", format, tampon });
         })
         .catch(() => {
@@ -84,7 +109,7 @@ export function ApercuOffice({ href, titre, typeMime }: { href: string; titre: s
 
   return (
     <div className="h-[75vh] w-full [[data-lecteur-lateral]_&]:h-full">
-      {etat.phase === "chargement" && <SqueletteApercu />}
+      {(etat.phase === "chargement" || etat.phase === "conversion") && <SqueletteApercu />}
       {etat.phase === "erreur" && (
         <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center animate-dj-fade-in-rapide">
           <FileWarning size={28} className="text-dj-texte-muet" />

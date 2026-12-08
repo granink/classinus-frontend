@@ -3,7 +3,8 @@ import type { LucideProps } from "lucide-react";
 
 // Logos de Word, Excel et PowerPoint, tirés de la collection Simple Icons (simpleicons.org, domaine public CC0).
 // Les marques restent la propriété de Microsoft : les logos servent uniquement à identifier l'application qui
-// ouvre le fichier, dans le bouton « Ouvrir avec ... » (components/lecteurs/BoutonOuvrirAvec.tsx).
+// ouvre le fichier, dans le bouton « Ouvrir avec ... » (components/lecteurs/BoutonOuvrirAvec.tsx) et dans le raccourci
+// « Docs » de l'écran vide de la conversation (lib/raccourcisChat.ts).
 //
 // Chaque logo est dessiné en blanc sur une pastille aux couleurs de la marque : il reste lisible sur fond clair
 // comme sur fond sombre. color et strokeWidth sont acceptés pour rester interchangeables avec les icônes lucide
