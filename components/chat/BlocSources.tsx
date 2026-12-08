@@ -3,7 +3,7 @@
 import { ListeSources, ouvrirSourceEnApp } from "./PanneauSources";
 import type { SourcePanneau } from "./PanneauSources";
 
-// Sources d'une ligne d'outil ou du bouton « Sources » sous la réponse, qui s'ouvrent vers le bas, dans
+// Sources d'une ligne d'outil, qui s'ouvrent vers le bas, dans
 // le fil du chat, comme le résultat d'un outil (05/12/2026, demande de Bourama : pas de panneau
 // par-dessus, un bloc qui déplie le contenu). Même cadre que BlocRequeteResultat.tsx (bordure
 // arrondie, fond de surface, hauteur qui suit l'écran) et même dépliage animé que lui. Les

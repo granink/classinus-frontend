@@ -1598,7 +1598,7 @@ function BulleMessageInterne({
           apparaissent au survol. */}
       {(estUtilisateur || message.id !== null || message.erreurTour || (!estEnCoursDeGeneration && sourcesAplaties.length > 0)) && (
         <div
-          className={`mt-1 flex flex-wrap items-center gap-x-1 ${
+          className={`mt-1 flex items-center gap-1 ${
             estUtilisateur ? "opacity-0 transition-opacity group-hover:opacity-100" : "animate-dj-fade-in-rapide"
           }`}
         >
