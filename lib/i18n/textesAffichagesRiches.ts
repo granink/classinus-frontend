@@ -10,6 +10,6 @@ export const EN_AFFICHAGES_RICHES: Record<string, string> = {
     "Yes. In the conversation, Classinus can show the weather of a place with its forecast, a recipe whose quantities update when you change the number of servings, a day by day itinerary, a side by side comparison of 2 to 4 products and a numbered step by step guide. Each card can be downloaded as an image. Figures and prices come from Classinus search tools: check them before an important decision.",
   "Classinus propose-t-il des questions pour continuer la conversation ?":
     "Does Classinus suggest questions to continue the conversation?",
-  "Oui. Sous la dernière réponse de Classinus, 2 à 4 questions de suite peuvent apparaître. Un clic place la question dans la zone de saisie sans l'envoyer : tu peux la modifier avant de l'envoyer. Elles disparaissent dès que tu envoies un message.":
-    "Yes. Under the latest answer from Classinus, 2 to 4 follow-up questions can appear. A click puts the question in the input box without sending it: you can edit it before sending. They disappear as soon as you send a message.",
+  "Oui. Sous la dernière réponse de Classinus, 2 à 4 questions de suite peuvent apparaître. Un clic envoie directement la question. Elles disparaissent dès que tu envoies un message.":
+    "Yes. Under the latest answer from Classinus, 2 to 4 follow-up questions can appear. A click sends the question right away. They disappear as soon as you send a message.",
 };

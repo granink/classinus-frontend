@@ -27,6 +27,7 @@ import { ouvrirDansLecteur } from "@/lib/lecteurLateral";
 import { infosFichierJoint } from "./typeMimePieceJointe";
 import { detecterLangageCode } from "@/lib/texteColle";
 import { RaisonnementBulle } from "./RaisonnementBulle";
+import { BoutonSourcesTour } from "./BoutonSourcesTour";
 import { SuggestionsSuivi } from "./SuggestionsSuivi";
 import { extraireSuggestionsSuivi, retirerBlocSuivi } from "@/lib/suggestionsSuivi";
 import { OutilResultatBulle, OutilEnCours } from "./OutilResultatBulle";
@@ -827,7 +828,7 @@ function BulleMessageInterne({
   // 05/12/2026 : vrai seulement pour la DERNIERE reponse d'un tour termine (calcule dans ChatIA.tsx).
   // Les questions de suite du bloc ```suivi sont alors affichees sous la reponse ; sinon le bloc reste invisible.
   peutSuggererSuivi?: boolean;
-  // Un clic sur une suggestion place la question dans la zone de saisie, sans l'envoyer.
+  // Un clic sur une suggestion envoie la question.
   onChoisirSuggestion?: (question: string) => void;
   // Ajouté 20/09/2026 (demande Bourama, bouton "Modifier" du bandeau
   // "Réponse interrompue" sur le message ASSISTANT suivant, voir
@@ -1380,9 +1381,6 @@ function BulleMessageInterne({
                     const elements: ReactNode[] = [];
                     let i = 0;
                     let enCoursAttache = false;
-                    // Dernier segment qui n'est pas du texte : le bloc d'outils qui le contient est le
-                    // dernier, c'est lui qui porte la ligne « Sources » du tour (28/11/2026).
-                    const derniereIdxHorsTexte = segments.reduce((acc, seg, idx) => (seg.type !== "texte" ? idx : acc), -1);
                     while (i < segments.length) {
                       const segment = segments[i];
 
@@ -1464,8 +1462,6 @@ function BulleMessageInterne({
                             dureeEnregistree={segments[debutRun].type === "texte" ? undefined : segments[debutRun].duree}
                             texteMessage={message.content}
                             reponseTerminee={!estEnCoursDeGeneration}
-                            sourcesTour={sourcesAplaties}
-                            afficherSourcesTour={i > derniereIdxHorsTexte}
                           />,
                         );
                       }
@@ -1529,7 +1525,7 @@ function BulleMessageInterne({
       </div>
 
       {!estUtilisateur && !enTimeline && outilsResultats && outilsResultats.length > 0 && (
-        <OutilResultatBulle resultats={outilsResultats} texteMessage={message.content} reponseTerminee={!estEnCoursDeGeneration} sourcesTour={sourcesAplaties} afficherSourcesTour />
+        <OutilResultatBulle resultats={outilsResultats} texteMessage={message.content} reponseTerminee={!estEnCoursDeGeneration} />
       )}
       {/* Bloc "Fichier(s) généré(s)" retiré (04/09/2026, demande Bourama) :
           ne reste plus que le lien que le modèle écrit lui-même dans sa
@@ -1591,10 +1587,17 @@ function BulleMessageInterne({
           n'émet qu'APRÈS avoir sauvegardé la réponse complète (voir
           core/main.py:chat()). Avant, ces boutons (copier, régénérer...)
           étaient cliquables pendant que le texte s'écrivait encore.
-          Côté utilisateur, pas de streaming à attendre -- toujours
-          affichés au survol comme avant. */}
-      {(estUtilisateur || message.id !== null || message.erreurTour) && (
-        <div className="mt-1 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+          Sous une réponse, ils restent toujours visibles (08/12/2026),
+          avec le bouton des sources. Sous un message envoyé, ils
+          apparaissent au survol. */}
+      {(estUtilisateur || message.id !== null || message.erreurTour || (!estEnCoursDeGeneration && sourcesAplaties.length > 0)) && (
+        <div
+          className={`mt-1 flex flex-wrap items-center gap-x-1 ${
+            estUtilisateur ? "opacity-0 transition-opacity group-hover:opacity-100" : "animate-dj-fade-in-rapide"
+          }`}
+        >
+          {(estUtilisateur || message.id !== null || message.erreurTour) && (
+          <>
           <button onClick={copier} aria-label="Copier" className="rounded-md p-1.5 text-dj-texte-muet hover:text-dj-texte">
             {copie ? <Check size={14} /> : <Copy size={14} />}
           </button>
@@ -1633,6 +1636,9 @@ function BulleMessageInterne({
               </button>
             </>
           )}
+          </>
+          )}
+          {!estUtilisateur && <BoutonSourcesTour sources={sourcesAplaties} />}
         </div>
       )}
 

@@ -10,8 +10,8 @@ import { ouvrirPosition } from "./visionneurPositionEvenement";
 // les autres, chacune avec son logo, son titre, son site et le passage utilisé, une ligne maximum pour chacun. La même liste (ListeSources) sert à
 // deux endroits : le panneau flottant de la puce d'un passage
 // (PanneauSources, posé par FlottantAncre : il ne déborde jamais de l'écran ; il s'ouvre aussi pour une source seule), et le bloc qui se
-// déplie vers le bas sous une ligne d'outil ou sous la ligne « Sources » du tour (BlocSources.tsx,
-// LigneOutil.tsx, LigneSourcesTour.tsx), là où un panneau par-dessus n'a pas sa place.
+// déplie vers le bas sous une ligne d'outil ou sous le bouton « Sources » de la réponse (BlocSources.tsx,
+// LigneOutil.tsx, BoutonSourcesTour.tsx), là où un panneau par-dessus n'a pas sa place.
 
 export type SourcePanneau = {
   numero: number;

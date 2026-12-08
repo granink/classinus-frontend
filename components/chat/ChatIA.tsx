@@ -358,13 +358,10 @@ export function ChatIA({
     }, 50);
     return () => window.clearTimeout(minuteur);
   }, [confirmation]);
-  // Question de suite choisie sous la derniere reponse (05/12/2026) : placee dans la zone de saisie par
-  // BarreDeSaisie, sans rien envoyer. Le jeton change a chaque clic, pour que deux clics sur la meme
-  // question rejouent le remplissage meme si la personne a efface le champ entre les deux.
-  const [suggestionASaisir, setSuggestionASaisir] = useState<{ texte: string; jeton: number } | null>(null);
-  const choisirSuggestionSuivi = useCallback((texte: string) => {
-    setSuggestionASaisir((prec) => ({ texte, jeton: (prec?.jeton ?? 0) + 1 }));
-  }, []);
+  // Question de suite ou raccourci de l'écran vide : un clic envoie le texte (08/12/2026). La référence,
+  // mise à jour à chaque rendu, évite qu'une bulle mémorisée n'appelle un envoi périmé.
+  const envoyerChoixRef = useRef<(texte: string) => void>(() => {});
+  const envoyerChoix = useCallback((texte: string) => envoyerChoixRef.current(texte), []);
   const [popupFeedback, setPopupFeedback] = useState<{
     type: "positif" | "negatif";
     messageId: number;
@@ -1391,6 +1388,13 @@ export function ChatIA({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- envoyerMessage est recréée à chaque rendu, seuls la file et l'état d'occupation du chat doivent déclencher cet envoi.
   }, [nbFinsMinuteurs, genEnCours, affichageEnCours, accesBloqueMineur]);
 
+  envoyerChoixRef.current = (texte: string) => {
+    if (genEnCours || affichageEnCours || accesBloqueMineur) return;
+    const reglages = lireReglagesProchainMessage();
+    void envoyerMessage(texte, reglages.longueur, [], null, [], false, reglages.sansEnseignant);
+    consommerReglagesUniquesProchainMessage();
+  };
+
   async function envoyerMessage(
     texte: string,
     longueur: LongueurReponse,
@@ -2368,7 +2372,7 @@ export function ChatIA({
               (!raccourcis || saisieActive ? "grow-0" : "grow md:grow-0")
             }
           />
-          {raccourcis && <RaccourcisChat variante="mobile" visible={!saisieActive} onChoisir={choisirSuggestionSuivi} />}
+          {raccourcis && <RaccourcisChat variante="mobile" visible={!saisieActive} onChoisir={envoyerChoix} />}
           <div
             onFocusCapture={(e) => {
               if (e.target instanceof HTMLTextAreaElement) setSaisieActive(true);
@@ -2393,10 +2397,9 @@ export function ChatIA({
               outilsActifsAgent={outilsActifsAgent}
               conversationId={conversationId}
               onAccesBloqueChange={setAccesBloqueMineur}
-              texteAInserer={suggestionASaisir}
             />
           </div>
-          {raccourcis && <RaccourcisChat variante="bureau" onChoisir={choisirSuggestionSuivi} />}
+          {raccourcis && <RaccourcisChat variante="bureau" onChoisir={envoyerChoix} />}
           <div
             className={
               "shrink-0 basis-0 transition-[flex-grow] duration-300 ease-cgpt-doux " +
@@ -2518,7 +2521,7 @@ export function ChatIA({
                   !affichageEnCours &&
                   !confirmation
                 }
-                onChoisirSuggestion={choisirSuggestionSuivi}
+                onChoisirSuggestion={envoyerChoix}
               // Rattachés à CE message précis plutôt qu'en bloc séparé plus
               // bas dans la liste (retour Bourama 24/07 : trop loin du
               // message, le raisonnement semblait "disparaître" une fois
@@ -2711,7 +2714,6 @@ export function ChatIA({
             conversationId={conversationId}
             onAccesBloqueChange={setAccesBloqueMineur}
             flotteSurListe={pleinEcran}
-            texteAInserer={suggestionASaisir}
           />
         </div>
       </div>

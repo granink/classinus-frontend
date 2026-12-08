@@ -3,7 +3,7 @@ import { IconeExcel, IconePowerPoint, IconeWord } from "@/components/icons/Icone
 
 // 05/12/2026, demande Bourama : les raccourcis de l'écran vide du chat (voir
 // components/chat/RaccourcisChat.tsx) ne mènent plus vers des pages. Chacun
-// remplit la zone de saisie avec un prompt structuré, sans rien envoyer et sans
+// envoie un prompt structuré (08/12/2026), sans
 // forcer d'outil (c'est le routeur automatique qui choisit, règle du 28/10).
 // Comme le chat est vide, aucun contexte n'existe : chaque prompt demande
 // d'abord à l'IA de poser ses questions à la personne, puis d'agir.

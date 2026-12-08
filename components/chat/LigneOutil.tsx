@@ -298,7 +298,7 @@ export function LigneOutil({
             {/* Une seule ligne (28/11/2026, demande Bourama) : le texte de l'outil se fond là où
                 commencent les cercles des sources de cet outil, puis la flèche. Les cercles sont le
                 bouton qui déplie les sources de cet outil ; la liste de toutes les sources du tour
-                est une ligne à part, tout en bas des outils (LigneSourcesTour.tsx). */}
+                est sous la réponse, avec les boutons d'action (BoutonSourcesTour.tsx). */}
             <div className="flex min-w-0 items-center gap-x-2">
               <button
                 onClick={() => setOuvert((precedent) => !precedent)}

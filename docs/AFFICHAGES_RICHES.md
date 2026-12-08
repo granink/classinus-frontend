@@ -34,7 +34,7 @@ The model learns the formats from `INSTRUCTIONS_FORMATS_AFFICHAGE` in the backen
 Added on 2026-12-05. Under the latest answer of a finished turn, Classinus can show 2 to 4 follow-up questions, one per line with an arrow, with no card or frame. The model writes them itself as a last ```` ```suivi ```` block of its answer, in the same stream (no second model call, so nothing waits): `{ "questions": ["...", "..."] }`.
 
 - The block is never shown in the text. `components/chat/BulleMessage.tsx` reads it with `lib/suggestionsSuivi.ts` and draws `components/chat/SuggestionsSuivi.tsx` under the answer, only when `ChatIA.tsx` says it is the last answer, the turn is finished, and there is no error or tool confirmation. An unfinished or broken block shows nothing, never raw JSON.
-- A click puts the question in the input box (`BarreDeSaisie.tsx`, prop `texteAInserer`), replaces what was there, puts the cursor at the end and focuses the field. Nothing is sent.
+- A click sends the question right away (`ChatIA.tsx`, `envoyerChoix`). Text already started in the input box stays there. The shortcuts of the empty screen send the same way.
 - Sending any message makes the answer no longer the last one, so the list disappears.
 - Copying and reading aloud an answer leave the block out. The live channel bubble never shows it.
 - Questions are cut to 160 characters, duplicates are dropped, and at most 4 are kept.
