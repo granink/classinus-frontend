@@ -12,7 +12,7 @@ Request of 4 December 2026. The backend part (the instruction and the numbers gi
 - In the panel, each source also shows its passage (three lines at most) when there is one: the passage used (`extrait`, library) or the start of the page (`apercu`, web search).
 - Clicking a row in the panel opens the source in the in-app viewer.
 - For a file from the library, the chip shows the file title with a document icon.
-- On a tool line, the sources of that tool are shown as small overlapping site logos; a click on them unfolds the sources under the line, going down in the chat like a tool result (no panel on top of the page). Under the answer, on the row of action buttons, the "Sources (N)" button (three logos at most) opens the sources panel, with the sources of every tool of the turn.
+- On a tool line, the sources of that tool are shown as small overlapping site logos; a click on them unfolds the sources under the line, going down in the chat like a tool result (no panel on top of the page). Under the answer, on the row of action buttons, the "Sources (N)" button (three logos at most) opens the sources panel, with the sources of every tool of the turn. Just before this button, the row shows the logo and name of the model that answered (`SignatureModele.tsx`).
 
 ## One sources list
 

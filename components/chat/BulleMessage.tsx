@@ -29,6 +29,7 @@ import { infosFichierJoint } from "./typeMimePieceJointe";
 import { detecterLangageCode } from "@/lib/texteColle";
 import { RaisonnementBulle } from "./RaisonnementBulle";
 import { BoutonSourcesTour } from "./BoutonSourcesTour";
+import { SignatureModele, type ModeleReponse } from "./SignatureModele";
 import { SuggestionsSuivi } from "./SuggestionsSuivi";
 import { extraireSuggestionsSuivi, retirerBlocSuivi } from "@/lib/suggestionsSuivi";
 import { OutilResultatBulle, OutilEnCours } from "./OutilResultatBulle";
@@ -279,14 +280,9 @@ export interface MessageAffiche {
   // l'utilisateur ne juge pas la qualité habituelle de la plateforme
   // là-dessus.
   qualiteReduite?: boolean;
-  // Ajoute le 02/08/2026 (Bourama : "on va ajouter Claude, GPT et
-  // DeepSeek" -- feature modeles premium, voir core/fournisseurs_llm.py).
-  // LABEL lisible (ex: "Claude Sonnet 5"), pas le modele_id technique --
-  // deja resolu cote ChatIA.tsx via la liste modelesDisponibles de
-  // l'agent. undefined/null = pas affiche du tout : NI pour les reponses
-  // Groq/Gemini par defaut (jamais montrees a l'utilisateur, demande
-  // explicite de Bourama "les autres non"), NI pour un vieux message
-  // d'avant cette feature (colonne modele NULL en base).
+  // Identifiant technique (modele_id) du modèle qui a écrit la réponse, reçu avec l'événement
+  // "meta" ou relu dans l'historique. ChatIA.tsx en tire le nom et le logo affichés sous la
+  // réponse ; un identifiant absent des modèles de l'agent (secours interne) n'affiche rien.
   modele?: string | null;
   // Ajouté 2026-07-26 (bug trouvé par Bourama : le raisonnement et les
   // sources disparaissaient dès qu'on posait la question suivante --
@@ -552,6 +548,7 @@ export interface LigneHistorique {
   // (26/10/2026) : sert a rouvrir la conversation sur la version regardee en
   // dernier, voir construireMessagesDepuisHistorique.
   selectionne_le?: string | null;
+  modele?: string | null;
   meta?: {
     outils?: MessageAffiche["outilsResultats"];
     pieces_jointes?: MessageAffiche["piecesJointes"];
@@ -594,6 +591,7 @@ function ligneVersMessage(l: LigneHistorique): MessageAffiche {
       role: l.role,
       content: l.content,
       created_at: l.created_at,
+      modele: l.modele ?? null,
       outilsResultats: l.meta?.outils ?? undefined,
       segments: segmentsAvecRequetes(l.meta?.segments, l.meta?.outils ?? undefined),
     };
@@ -789,6 +787,7 @@ export function construireMessagesDepuisHistorique(lignes: LigneHistorique[]): M
 // - boutons différents selon le rôle
 function BulleMessageInterne({
   message,
+  modeleReponse,
   onRegenerer,
   onEditer,
   onLike,
@@ -819,6 +818,7 @@ function BulleMessageInterne({
   onChoisirSuggestion,
 }: {
   message: MessageAffiche;
+  modeleReponse?: ModeleReponse;
   onRegenerer?: () => void;
   onEditer?: (nouveauTexte: string) => void;
   // Ajouté 20/09/2026 (chantier "versions navigables") : appelé avec
@@ -1598,7 +1598,7 @@ function BulleMessageInterne({
           apparaissent au survol. */}
       {(estUtilisateur || message.id !== null || message.erreurTour || (!estEnCoursDeGeneration && sourcesAplaties.length > 0)) && (
         <div
-          className={`mt-1 flex items-center gap-1 ${
+          className={`mt-1 flex max-w-full items-center gap-1 ${
             estUtilisateur ? "opacity-0 transition-opacity group-hover:opacity-100" : "animate-dj-fade-in-rapide"
           }`}
         >
@@ -1644,6 +1644,7 @@ function BulleMessageInterne({
           )}
           </>
           )}
+          {!estUtilisateur && modeleReponse && <SignatureModele modele={modeleReponse} />}
           {!estUtilisateur && <BoutonSourcesTour sources={sourcesAplaties} />}
         </div>
       )}
@@ -1704,6 +1705,7 @@ function memeApparence(
 ) {
   return (
     precedent.message === suivant.message &&
+    precedent.modeleReponse === suivant.modeleReponse &&
     precedent.nomAgent === suivant.nomAgent &&
     precedent.enAttente === suivant.enAttente &&
     precedent.estEnCoursDeGeneration === suivant.estEnCoursDeGeneration &&

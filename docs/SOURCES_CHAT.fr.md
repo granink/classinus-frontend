@@ -12,7 +12,7 @@ Demande du 4 décembre 2026. La partie serveur (la consigne et les numéros donn
 - Dans le panneau, chaque source montre aussi son passage (trois lignes au plus) quand il existe : le passage utilisé (`extrait`, bibliothèque) ou le début de la page (`apercu`, recherche web).
 - Un clic sur une ligne du panneau ouvre la source dans le lecteur de l'appli.
 - Pour un fichier de la bibliothèque, la puce affiche le titre du fichier avec une icône de document.
-- Sur une ligne d'outil, les sources de cet outil s'affichent en petits logos de sites qui se chevauchent ; un clic dessus déplie les sources sous la ligne, vers le bas dans le chat comme un résultat d'outil (pas de panneau par-dessus la page). Sous la réponse, sur la rangée des boutons d'action, le bouton « Sources (N) » (trois logos au plus) ouvre le panneau de sources, avec les sources de tous les outils du tour.
+- Sur une ligne d'outil, les sources de cet outil s'affichent en petits logos de sites qui se chevauchent ; un clic dessus déplie les sources sous la ligne, vers le bas dans le chat comme un résultat d'outil (pas de panneau par-dessus la page). Sous la réponse, sur la rangée des boutons d'action, le bouton « Sources (N) » (trois logos au plus) ouvre le panneau de sources, avec les sources de tous les outils du tour. Juste avant ce bouton, la rangée montre le logo et le nom du modèle qui a répondu (`SignatureModele.tsx`).
 
 ## Une seule liste de sources
 
