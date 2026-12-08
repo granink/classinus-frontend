@@ -9,7 +9,7 @@ import { LogoSite } from "./LogoSite";
 // bouton pour déplier les sources de CET outil : le bouton est dans LigneOutil.tsx, les cercles
 // eux-mêmes sont purement visuels.
 
-// Nombre maximal de cercles montrés avant le compteur.
+// Nombre maximal de cercles montrés avant le compteur, sauf indication contraire (`max`).
 const CERCLES_MAX = 5;
 const TAILLE_CERCLE = 16;
 const TAILLE_LOGO = 12;
@@ -29,9 +29,11 @@ function domaineDe(url: string): string | null {
 export function CerclesSources({
   sources,
   compteur = true,
+  max = CERCLES_MAX,
 }: {
   sources: { url: string; type_mime?: string | null }[];
   compteur?: boolean;
+  max?: number;
 }) {
   // Un cercle par site, dans l'ordre des sources : deux pages du même site ne donnent qu'un logo.
   const domaines: string[] = [];
@@ -45,7 +47,7 @@ export function CerclesSources({
   }
   if (!domaines.length) return null;
 
-  const montres = domaines.slice(0, CERCLES_MAX);
+  const montres = domaines.slice(0, max);
   // Le compteur compte les sites, comme les cercles : « +2 » = deux sites de plus que ceux dont
   // le logo est visible.
   const reste = domaines.length - montres.length;

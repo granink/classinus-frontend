@@ -58,7 +58,7 @@ assert.match(bulle, /writeText\(retirerBlocSuivi\(message\.content\)\)/);
 assert.match(bulle, /precedent\.peutSuggererSuivi === suivant\.peutSuggererSuivi/);
 const chat = await lire("../components/chat/ChatIA.tsx");
 assert.match(chat, /peutSuggererSuivi=\{/);
-assert.match(chat, /texteAInserer=\{suggestionASaisir\}/);
+assert.match(chat, /onChoisirSuggestion=\{envoyerChoix\}/, "un clic envoie la question");
 const suggestions = await lire("../components/chat/SuggestionsSuivi.tsx");
 assert.doesNotMatch(suggestions, /onMouseEnter/, "pas de remplissage au survol : la page tremblait");
 const saisie = await lire("../components/chat/BarreDeSaisie.tsx");

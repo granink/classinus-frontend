@@ -28,6 +28,8 @@ import { ouvrirDansLecteur } from "@/lib/lecteurLateral";
 import { infosFichierJoint } from "./typeMimePieceJointe";
 import { detecterLangageCode } from "@/lib/texteColle";
 import { RaisonnementBulle } from "./RaisonnementBulle";
+import { BoutonSourcesTour } from "./BoutonSourcesTour";
+import { SignatureModele, type ModeleReponse } from "./SignatureModele";
 import { SuggestionsSuivi } from "./SuggestionsSuivi";
 import { extraireSuggestionsSuivi, retirerBlocSuivi } from "@/lib/suggestionsSuivi";
 import { OutilResultatBulle, OutilEnCours } from "./OutilResultatBulle";
@@ -278,14 +280,9 @@ export interface MessageAffiche {
   // l'utilisateur ne juge pas la qualité habituelle de la plateforme
   // là-dessus.
   qualiteReduite?: boolean;
-  // Ajoute le 02/08/2026 (Bourama : "on va ajouter Claude, GPT et
-  // DeepSeek" -- feature modeles premium, voir core/fournisseurs_llm.py).
-  // LABEL lisible (ex: "Claude Sonnet 5"), pas le modele_id technique --
-  // deja resolu cote ChatIA.tsx via la liste modelesDisponibles de
-  // l'agent. undefined/null = pas affiche du tout : NI pour les reponses
-  // Groq/Gemini par defaut (jamais montrees a l'utilisateur, demande
-  // explicite de Bourama "les autres non"), NI pour un vieux message
-  // d'avant cette feature (colonne modele NULL en base).
+  // Identifiant technique (modele_id) du modèle qui a écrit la réponse, reçu avec l'événement
+  // "meta" ou relu dans l'historique. ChatIA.tsx en tire le nom et le logo affichés sous la
+  // réponse ; un identifiant absent des modèles de l'agent (secours interne) n'affiche rien.
   modele?: string | null;
   // Ajouté 2026-07-26 (bug trouvé par Bourama : le raisonnement et les
   // sources disparaissaient dès qu'on posait la question suivante --
@@ -551,6 +548,7 @@ export interface LigneHistorique {
   // (26/10/2026) : sert a rouvrir la conversation sur la version regardee en
   // dernier, voir construireMessagesDepuisHistorique.
   selectionne_le?: string | null;
+  modele?: string | null;
   meta?: {
     outils?: MessageAffiche["outilsResultats"];
     pieces_jointes?: MessageAffiche["piecesJointes"];
@@ -593,6 +591,7 @@ function ligneVersMessage(l: LigneHistorique): MessageAffiche {
       role: l.role,
       content: l.content,
       created_at: l.created_at,
+      modele: l.modele ?? null,
       outilsResultats: l.meta?.outils ?? undefined,
       segments: segmentsAvecRequetes(l.meta?.segments, l.meta?.outils ?? undefined),
     };
@@ -788,6 +787,7 @@ export function construireMessagesDepuisHistorique(lignes: LigneHistorique[]): M
 // - boutons différents selon le rôle
 function BulleMessageInterne({
   message,
+  modeleReponse,
   onRegenerer,
   onEditer,
   onLike,
@@ -818,6 +818,7 @@ function BulleMessageInterne({
   onChoisirSuggestion,
 }: {
   message: MessageAffiche;
+  modeleReponse?: ModeleReponse;
   onRegenerer?: () => void;
   onEditer?: (nouveauTexte: string) => void;
   // Ajouté 20/09/2026 (chantier "versions navigables") : appelé avec
@@ -833,7 +834,7 @@ function BulleMessageInterne({
   // 05/12/2026 : vrai seulement pour la DERNIERE reponse d'un tour termine (calcule dans ChatIA.tsx).
   // Les questions de suite du bloc ```suivi sont alors affichees sous la reponse ; sinon le bloc reste invisible.
   peutSuggererSuivi?: boolean;
-  // Un clic sur une suggestion place la question dans la zone de saisie, sans l'envoyer.
+  // Un clic sur une suggestion envoie la question.
   onChoisirSuggestion?: (question: string) => void;
   // Ajouté 20/09/2026 (demande Bourama, bouton "Modifier" du bandeau
   // "Réponse interrompue" sur le message ASSISTANT suivant, voir
@@ -1386,9 +1387,6 @@ function BulleMessageInterne({
                     const elements: ReactNode[] = [];
                     let i = 0;
                     let enCoursAttache = false;
-                    // Dernier segment qui n'est pas du texte : le bloc d'outils qui le contient est le
-                    // dernier, c'est lui qui porte la ligne « Sources » du tour (28/11/2026).
-                    const derniereIdxHorsTexte = segments.reduce((acc, seg, idx) => (seg.type !== "texte" ? idx : acc), -1);
                     while (i < segments.length) {
                       const segment = segments[i];
 
@@ -1470,8 +1468,6 @@ function BulleMessageInterne({
                             dureeEnregistree={segments[debutRun].type === "texte" ? undefined : segments[debutRun].duree}
                             texteMessage={message.content}
                             reponseTerminee={!estEnCoursDeGeneration}
-                            sourcesTour={sourcesAplaties}
-                            afficherSourcesTour={i > derniereIdxHorsTexte}
                           />,
                         );
                       }
@@ -1535,7 +1531,7 @@ function BulleMessageInterne({
       </div>
 
       {!estUtilisateur && !enTimeline && outilsResultats && outilsResultats.length > 0 && (
-        <OutilResultatBulle resultats={outilsResultats} texteMessage={message.content} reponseTerminee={!estEnCoursDeGeneration} sourcesTour={sourcesAplaties} afficherSourcesTour />
+        <OutilResultatBulle resultats={outilsResultats} texteMessage={message.content} reponseTerminee={!estEnCoursDeGeneration} />
       )}
       {/* Bloc "Fichier(s) généré(s)" retiré (04/09/2026, demande Bourama) :
           ne reste plus que le lien que le modèle écrit lui-même dans sa
@@ -1597,10 +1593,17 @@ function BulleMessageInterne({
           n'émet qu'APRÈS avoir sauvegardé la réponse complète (voir
           core/main.py:chat()). Avant, ces boutons (copier, régénérer...)
           étaient cliquables pendant que le texte s'écrivait encore.
-          Côté utilisateur, pas de streaming à attendre -- toujours
-          affichés au survol comme avant. */}
-      {(estUtilisateur || message.id !== null || message.erreurTour) && (
-        <div className="mt-1 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+          Sous une réponse, ils restent toujours visibles (08/12/2026),
+          avec le bouton des sources. Sous un message envoyé, ils
+          apparaissent au survol. */}
+      {(estUtilisateur || message.id !== null || message.erreurTour || (!estEnCoursDeGeneration && sourcesAplaties.length > 0)) && (
+        <div
+          className={`mt-1 flex max-w-full items-center gap-1 ${
+            estUtilisateur ? "opacity-0 transition-opacity group-hover:opacity-100" : "animate-dj-fade-in-rapide"
+          }`}
+        >
+          {(estUtilisateur || message.id !== null || message.erreurTour) && (
+          <>
           <button onClick={copier} aria-label="Copier" className="rounded-md p-1.5 text-dj-texte-muet hover:text-dj-texte">
             {copie ? <Check size={14} /> : <Copy size={14} />}
           </button>
@@ -1639,6 +1642,10 @@ function BulleMessageInterne({
               </button>
             </>
           )}
+          </>
+          )}
+          {!estUtilisateur && modeleReponse && <SignatureModele modele={modeleReponse} />}
+          {!estUtilisateur && <BoutonSourcesTour sources={sourcesAplaties} />}
         </div>
       )}
 
@@ -1698,6 +1705,7 @@ function memeApparence(
 ) {
   return (
     precedent.message === suivant.message &&
+    precedent.modeleReponse === suivant.modeleReponse &&
     precedent.nomAgent === suivant.nomAgent &&
     precedent.enAttente === suivant.enAttente &&
     precedent.estEnCoursDeGeneration === suivant.estEnCoursDeGeneration &&

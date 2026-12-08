@@ -30,12 +30,26 @@ assert.deepEqual(Object.keys(m.TEXTES_SKILLS.fr), Object.keys(m.TEXTES_SKILLS.en
 const carte = await lire("../components/chat/affichages/CarteSkills.tsx");
 const apercu = await lire("../components/chat/affichages/ApercuSkillModal.tsx");
 const rendu = await lire("../components/chat/affichages/rendreAffichageRiche.tsx");
+const panneau = await lire("../components/chat/ContenuSkillLecteur.tsx");
+const volet = await lire("../components/chat/VoletLecteur.tsx");
+const registre = await lire("../lib/lecteurLateral.ts");
+const commun = await lire("../lib/apercuSkill.ts");
+const raccourcis = await lire("../lib/raccourcisChat.ts");
 const erreurs = await lire("../lib/erreurs.ts");
 assert.ok(!/ajouterSkill/.test(carte), "la liste n'ajoute jamais rien");
 assert.ok(rendu.includes("CarteSkills"));
 for (const code of ["AFFICHAGE_SKILLS_INVALIDE", "SKILLS_GITHUB_INDISPONIBLE", "SKILLS_GITHUB_LIMITE", "SKILL_GITHUB_INTROUVABLE", "SKILL_GITHUB_REFERENCE_INVALIDE", "SKILL_GITHUB_ILLISIBLE"])
   assert.equal(erreurs.split(`    ${code}:`).length - 1, 2, `${code} en français et en anglais`);
-for (const [nom, texte] of Object.entries({ source, carte, apercu })) {
+// Depuis le 08/12/2026 l'aperçu s'ouvre dans le panneau de droite des lecteurs, la fenêtre ne sert que de secours.
+assert.ok(carte.includes("ouvrirDansLecteur") && carte.includes('genre: "skill"'), "la carte ouvre le panneau de droite");
+assert.ok(carte.includes("ApercuSkillModal"), "la fenêtre reste en secours sans panneau");
+assert.ok(registre.includes('genre: "skill"'), "le registre du panneau connaît les skills");
+assert.ok(volet.includes("ContenuSkillLecteur"), "le panneau affiche l'aperçu d'un skill");
+assert.ok(/ajouterSkillChoisi/.test(panneau) && /ajouterSkillChoisi/.test(apercu), "l'ajout passe par la même fonction, au clic de la personne");
+// Le raccourci Skills sert à créer ET à chercher, en français et en anglais.
+const bloc = raccourcis.slice(raccourcis.indexOf('id: "skills"'), raccourcis.indexOf('id: "creation-site"'));
+for (const mot of ["GitHub", "catalogue", "Chercher", "Search", "catalog", "Créer", "Create"]) assert.ok(bloc.includes(mot), `raccourci Skills : ${mot}`);
+for (const [nom, texte] of Object.entries({ source, carte, apercu, panneau, commun })) {
   assert.ok(!/(^|\s)--(\s|$)|—/m.test(texte), `${nom} : pas de double tiret ni de tiret long`);
   const couleurs = (texte.match(/#[0-9a-fA-F]{6}\b/g) || []).filter((c) => c !== "#1A0D02");
   assert.deepEqual(couleurs, [], `${nom} : pas de couleur en dur`);

@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
+import type { SkillAffiche } from "@/lib/affichageSkills";
 
 // Lecteur à côté du chat (27/11/2026, demande de Bourama : comme Claude,
 // ChatGPT et Gemini, le fichier ouvert pousse le chat et s'affiche à côté).
@@ -100,6 +101,14 @@ type ContenuLecteurBase =
       url: string;
       /** Identifiant du lien, pour lire le site et pour arrêter son partage. */
       partageId: string;
+    }
+  | {
+      // 08/12/2026, demande de Bourama : l'aperçu d'un skill trouvé par Classinus (catalogue public ou GitHub)
+      // s'ouvre dans le panneau, avec le bouton Ajouter, au lieu d'une fenêtre au milieu de l'écran.
+      genre: "skill";
+      id: string;
+      titre: string;
+      skill: SkillAffiche;
     };
 
 export type ContenuLecteur = ContenuLecteurBase & OptionsLecteur;

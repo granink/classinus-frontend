@@ -34,14 +34,14 @@ Le modèle apprend les formats dans `INSTRUCTIONS_FORMATS_AFFICHAGE` du backend 
 Ajouté le 05/12/2026. Sous la dernière réponse d'un tour terminé, Classinus peut montrer 2 à 4 questions de suite, une par ligne avec une flèche, sans carte ni cadre. Le modèle les écrit lui-même dans un dernier bloc ```` ```suivi ```` de sa réponse, dans le même flux (aucun second appel au modèle, donc rien n'attend) : `{ "questions": ["...", "..."] }`.
 
 - Le bloc n'est jamais montré dans le texte. `components/chat/BulleMessage.tsx` le lit avec `lib/suggestionsSuivi.ts` et dessine `components/chat/SuggestionsSuivi.tsx` sous la réponse, seulement quand `ChatIA.tsx` dit que c'est la dernière réponse, que le tour est terminé et qu'il n'y a ni erreur ni confirmation d'outil. Un bloc inachevé ou cassé n'affiche rien, jamais de JSON brut.
-- Un clic place la question dans la zone de saisie (`BarreDeSaisie.tsx`, prop `texteAInserer`), remplace ce qui y était, met le curseur à la fin et donne le focus au champ. Rien n'est envoyé.
+- Un clic envoie directement la question (`ChatIA.tsx`, `envoyerChoix`). Un texte déjà commencé dans la zone de saisie y reste. Les raccourcis de l'écran vide envoient de la même façon.
 - Dès que tu envoies un message, cette réponse n'est plus la dernière et la liste disparaît.
 - La copie et la lecture à voix haute d'une réponse laissent le bloc de côté. La bulle du canal en direct ne l'affiche jamais.
 - Les questions sont coupées à 160 caractères, les doublons sont retirés et 4 au maximum sont gardées.
 
 ## Skills trouvés (`skills`)
 
-Ajouté en décembre 2026. Quand la personne le demande (ou accepte sa proposition), Classinus cherche des skills dans le catalogue public ou sur GitHub et les montre en liste (`CarteSkills.tsx`). Un clic ouvre l'aperçu (`ApercuSkillModal.tsx`) ; seul le bouton Ajouter de cet aperçu ajoute le skill. Un skill GitHub est signalé comme non vérifié, avec ses scripts. Ajouter deux fois le même skill ne crée pas de copie. La lecture du bloc est dans `lib/affichageSkills.ts`, l'erreur est `AFFICHAGE_SKILLS_INVALIDE`, le test est `npm run test:skills-github`.
+Ajouté en décembre 2026. Quand la personne le demande (ou accepte sa proposition), Classinus cherche des skills dans le catalogue public ou sur GitHub et les montre en liste (`CarteSkills.tsx`). Un clic ouvre l'aperçu dans le panneau de droite des lecteurs, comme un fichier (`ContenuSkillLecteur.tsx` dans `VoletLecteur.tsx`, genre `skill` de `lib/lecteurLateral.ts`) ; là où ce panneau n'existe pas, l'ancienne fenêtre (`ApercuSkillModal.tsx`) prend le relais. Seul le bouton Ajouter de l'aperçu ajoute le skill (`lib/apercuSkill.ts`). Le raccourci Skills de l'écran vide du chat (`lib/raccourcisChat.ts`) sert maintenant à créer un skill et aussi à en chercher parmi les skills publiés (catalogue public et GitHub). Un skill GitHub est signalé comme non vérifié, avec ses scripts. Ajouter deux fois le même skill ne crée pas de copie. La lecture du bloc est dans `lib/affichageSkills.ts`, l'erreur est `AFFICHAGE_SKILLS_INVALIDE`, le test est `npm run test:skills-github`.
 
 ## Sécurité et limites
 

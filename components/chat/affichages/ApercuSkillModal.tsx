@@ -6,56 +6,19 @@ import { Check, ExternalLink, Loader2, Plus, ScrollText, Star, TriangleAlert, X 
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
-import { ajouterSkillPublic, obtenirSkillPublic } from "@/lib/api";
-import { ajouterSkillGithub, apercuSkillGithub } from "@/lib/apiSkillsGithub";
-import { cleSkill, TEXTES_SKILLS, type SkillAffiche } from "@/lib/affichageSkills";
+import { TEXTES_SKILLS, type SkillAffiche } from "@/lib/affichageSkills";
+import { ajouterSkillChoisi, chargerApercuSkill, skillEstAjoute, type ApercuSkill, type EtatAjoutSkill } from "@/lib/apercuSkill";
 import { extraireCorpsSkill } from "@/lib/corpsSkill";
 import { useFermetureAuRetour } from "@/lib/contexteRetour";
 import { messageErreur } from "@/lib/erreurs";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 
-// Fenêtre d'aperçu d'un skill montré par Classinus dans le chat (06/12/2026). La personne lit le skill
-// puis clique elle-même sur Ajouter : c'est le seul endroit qui ajoute, Classinus n'a pas ce pouvoir.
+// Fenêtre d'aperçu d'un skill montré par Classinus dans le chat (06/12/2026). Depuis le 08/12/2026 l'aperçu
+// s'ouvre d'abord dans le panneau de droite des lecteurs (ContenuSkillLecteur.tsx) ; cette fenêtre ne sert plus
+// que de secours, là où ce panneau n'existe pas. La logique est commune (lib/apercuSkill.ts).
+// La personne lit le skill puis clique elle-même sur Ajouter : Classinus n'a pas ce pouvoir.
 // Même langage visuel que VoirSkillRecuModal : feuille du bas sur téléphone, fenêtre centrée sur ordinateur.
-
-type Apercu = {
-  nom: string;
-  description: string;
-  contenu: string;
-  fichiers: { chemin: string; taille: number }[];
-  scripts: string[];
-  auteur?: string;
-  etoiles?: number;
-  licence?: string;
-  lien?: string;
-};
-
-type EtatAjout = "non" | "encours" | "fait" | "deja";
-
-// Skills ajoutés depuis une carte pendant cette session : une carte remontée garde l'état Ajouté.
-const dejaAjoutes = new Set<string>();
-
-export function skillEstAjoute(skill: SkillAffiche): boolean {
-  return dejaAjoutes.has(cleSkill(skill));
-}
-
-async function chargerApercu(skill: SkillAffiche): Promise<Apercu> {
-  if (skill.source === "github") {
-    const v = await apercuSkillGithub(skill.depot ?? "", skill.dossier);
-    return {
-      nom: v.nom, description: v.description, contenu: v.contenu, scripts: v.scripts,
-      fichiers: v.fichiers.map((f) => ({ chemin: f.chemin, taille: f.taille_octets })),
-      auteur: v.auteur, etoiles: v.etoiles, licence: v.licence, lien: v.url,
-    };
-  }
-  const v = await obtenirSkillPublic(skill.id ?? "");
-  return {
-    nom: v.nom, description: v.description, contenu: v.skill_md, scripts: [],
-    fichiers: v.fichiers.map((f) => ({ chemin: f.chemin, taille: f.taille_octets })),
-    etoiles: v.etoiles_count,
-  };
-}
 
 export function ApercuSkillModal({
   skill,
@@ -68,9 +31,9 @@ export function ApercuSkillModal({
 }) {
   const locale = useLocale();
   const t = TEXTES_SKILLS[locale];
-  const [apercu, setApercu] = useState<Apercu | null>(null);
+  const [apercu, setApercu] = useState<ApercuSkill | null>(null);
   const [erreurApercu, setErreurApercu] = useState<string | null>(null);
-  const [ajout, setAjout] = useState<EtatAjout>(() => (dejaAjoutes.has(cleSkill(skill)) ? "deja" : "non"));
+  const [ajout, setAjout] = useState<EtatAjoutSkill>(() => (skillEstAjoute(skill) ? "deja" : "non"));
   const [erreurAjout, setErreurAjout] = useState<string | null>(null);
   const [ignores, setIgnores] = useState<string[]>([]);
   const { enSortie, demarrerFermeture } = useFermetureAnimee();
@@ -80,7 +43,7 @@ export function ApercuSkillModal({
 
   useEffect(() => {
     let annule = false;
-    chargerApercu(skill)
+    chargerApercuSkill(skill)
       .then((v) => { if (!annule) setApercu(v); })
       .catch((e) => { if (!annule) setErreurApercu(messageErreur(e)); });
     return () => { annule = true; };
@@ -91,15 +54,9 @@ export function ApercuSkillModal({
     setAjout("encours");
     setErreurAjout(null);
     try {
-      if (skill.source === "github") {
-        const r = await ajouterSkillGithub(skill.depot ?? "", skill.dossier);
-        setIgnores(r.fichiers_ignores);
-        setAjout(r.deja_ajoute ? "deja" : "fait");
-      } else {
-        const r = await ajouterSkillPublic(skill.id ?? "");
-        setAjout(r.deja_ajoute ? "deja" : "fait");
-      }
-      dejaAjoutes.add(cleSkill(skill));
+      const r = await ajouterSkillChoisi(skill);
+      setIgnores(r.ignores);
+      setAjout(r.dejaAjoute ? "deja" : "fait");
       onAjoute(skill);
     } catch (e) {
       setAjout("non");

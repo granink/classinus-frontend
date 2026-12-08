@@ -12,14 +12,14 @@ Demande du 4 décembre 2026. La partie serveur (la consigne et les numéros donn
 - Dans le panneau, chaque source montre aussi son passage (trois lignes au plus) quand il existe : le passage utilisé (`extrait`, bibliothèque) ou le début de la page (`apercu`, recherche web).
 - Un clic sur une ligne du panneau ouvre la source dans le lecteur de l'appli.
 - Pour un fichier de la bibliothèque, la puce affiche le titre du fichier avec une icône de document.
-- Sur une ligne d'outil, les sources de cet outil s'affichent en petits logos de sites qui se chevauchent ; un clic dessus déplie les sources sous la ligne, vers le bas dans le chat comme un résultat d'outil (pas de panneau par-dessus la page). La ligne « Sources (N) » tout en bas des outils déplie le même bloc, avec les sources de tous les outils du tour.
+- Sur une ligne d'outil, les sources de cet outil s'affichent en petits logos de sites qui se chevauchent ; un clic dessus déplie les sources sous la ligne, vers le bas dans le chat comme un résultat d'outil (pas de panneau par-dessus la page). Sous la réponse, sur la rangée des boutons d'action, le bouton « Sources (N) » (trois logos au plus) ouvre le panneau de sources, avec les sources de tous les outils du tour. Juste avant ce bouton, la rangée montre le logo et le nom du modèle qui a répondu (`SignatureModele.tsx`).
 
 ## Une seule liste de sources
 
 Demande du 5 décembre 2026. Partout où l'on peut ouvrir des sources, elles se présentent de la même façon : une seule liste, les sources empilées les unes sous les autres, chacune avec son logo, son titre, son site (ou son repère) et, quand il y en a un, son passage (trois lignes au plus). La liste est `ListeSources`, dans `PanneauSources.tsx`. Elle s'affiche de deux façons :
 
-- **Sous les lignes d'outils** : `BlocSources.tsx` la déplie vers le bas dans le chat, dans le même cadre et avec le même dépliage animé que le résultat d'un outil (`BlocRequeteResultat.tsx`), depuis les cercles d'une ligne d'outil (`LigneOutil.tsx`, sources de cet outil) ou depuis la ligne « Sources (N) » (`LigneSourcesTour.tsx`, sources de tout le tour). Un clic sur une ligne ouvre cette source dans le lecteur de l'appli.
-- **Dans le texte** : la puce d'un passage (`PuceSource.tsx`, une source ou plusieurs) ouvre un panneau flottant (`PanneauSources`, posé par `FlottantAncre`, donc jamais hors de l'écran). Il se ferme au clic ailleurs, à Échap, ou à un second clic sur la puce, avec un court fondu. `usePanneauSources` gère son ouverture et sa fermeture animée.
+- **Dans le fil** : `BlocSources.tsx` la déplie vers le bas dans le chat, dans le même cadre et avec le même dépliage animé que le résultat d'un outil (`BlocRequeteResultat.tsx`), depuis les cercles d'une ligne d'outil (`LigneOutil.tsx`, sources de cet outil). Un clic sur une ligne ouvre cette source dans le lecteur de l'appli.
+- **Dans le texte** : le bouton « Sources (N) » sous la réponse (`BoutonSourcesTour.tsx`) et la puce d'un passage (`PuceSource.tsx`, une source ou plusieurs) ouvrent un panneau flottant (`PanneauSources`, posé par `FlottantAncre`, donc jamais hors de l'écran). Il se ferme au clic ailleurs, à Échap, ou à un second clic sur la puce, avec un court fondu. `usePanneauSources` gère son ouverture et sa fermeture animée.
 
 `SourcesBulle.tsx` (la liste de puces qui passent à la ligne) n'est plus utilisée par les lignes d'outils ; seul le rendu de texte autonome (`RenduMarkdownAutonome.tsx`) s'en sert encore.
 

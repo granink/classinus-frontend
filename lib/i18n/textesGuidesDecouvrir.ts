@@ -221,8 +221,8 @@ export const EN_GUIDES_DECOUVRIR: Record<string, string> = {
     "The input area is at the bottom. Enter or the send button sends the message, and a stop button interrupts an answer in progress. You can expand the input area to full screen. A very long pasted text can become an attachment you can view or remove before sending.",
   "Les raccourcis de départ":
     "Starter shortcuts",
-  "Sur l'écran vide de la conversation, cinq raccourcis se trouvent sous la zone de saisie : Recherche web, Docs (avec les logos Word, Excel et PowerPoint), Skills, Création de site et MCP (ce dernier montre quelques logos d'applications connectées, tirés au hasard). Un clic remplit la zone de saisie avec une demande structurée, sans rien envoyer : Classinus te pose d'abord ses questions, puis agit. Tu peux modifier le texte avant de l'envoyer.":
-    "On the empty conversation screen, five shortcuts sit under the input area: Web search, Docs (with the Word, Excel, and PowerPoint logos), Skills, Site creation, and MCP (the last one shows a few logos of connected apps, picked at random). One click fills the input area with a structured request, without sending anything: Classinus first asks you its questions, then acts. You can edit the text before sending it.",
+  "Sur l'écran vide de la conversation, cinq raccourcis se trouvent sous la zone de saisie : Recherche web, Docs (avec les logos Word, Excel et PowerPoint), Skills, Création de site et MCP (ce dernier montre quelques logos d'applications connectées, tirés au hasard). Un clic envoie directement une demande structurée : Classinus te pose d'abord ses questions, puis agit.":
+    "On the empty conversation screen, five shortcuts sit under the input area: Web search, Docs (with the Word, Excel, and PowerPoint logos), Skills, Site creation, and MCP (the last one shows a few logos of connected apps, picked at random). One click sends a structured request right away: Classinus first asks you its questions, then acts.",
   "Le menu plus":
     "The plus menu",
   "Le bouton plus donne accès à l'ajout de fichiers et à plusieurs fonctions : Photo, Mode vocal (une première conversation doit avoir été envoyée), Dessin, Recherche et Localisation. Le micro de la zone de saisie sert à dicter un message, ce qui est différent du Mode vocal, qui est une conversation orale.":
@@ -233,8 +233,8 @@ export const EN_GUIDES_DECOUVRIR: Record<string, string> = {
     "The Apps button shows the available services and lets you connect the ones you want to use. Connected apps let Classinus work with their content and features.",
   "Agir sur les messages":
     "Act on messages",
-  "Au survol, tes messages proposent Copier, Renvoyer et Modifier. Les réponses proposent Copier, Lire à voix haute et un retour positif ou négatif. Tu peux sélectionner un passage d'une réponse pour demander une explication, et passer d'une version de réponse à l'autre avec les flèches et un compteur.":
-    "On hover, your messages offer Copy, Resend, and Edit. Answers offer Copy, Read aloud, and positive or negative feedback. You can select a passage of an answer to ask for an explanation, and switch between answer versions with the arrows and a counter.",
+  "Au survol, tes messages proposent Copier, Renvoyer et Modifier. Les réponses proposent Copier, Lire à voix haute et un retour positif ou négatif. Tu peux sélectionner un passage d'une réponse pour demander une explication, et passer d'une version de réponse à l'autre avec les flèches et un compteur. Sous une réponse, le logo et le nom du modèle qui l'a écrite sont affichés avec ces boutons.":
+    "On hover, your messages offer Copy, Resend, and Edit. Answers offer Copy, Read aloud, and positive or negative feedback. You can select a passage of an answer to ask for an explanation, and switch between answer versions with the arrows and a counter. Under an answer, the logo and name of the model that wrote it are shown with these buttons.",
   "La conversation est-elle un produit séparé de Classinus ?":
     "Is the conversation a separate product from Classinus?",
   "Non. C'est l'interface principale par laquelle tu t'adresses à Classinus, qui mobilise les modèles et les outils adaptés à ta demande.":

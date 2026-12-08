@@ -383,7 +383,7 @@ export const QUESTIONS_GENERALES_CLASSINUS: QuestionReponse[] = [
   {
     question: "Classinus propose-t-il des questions pour continuer la conversation ?",
     reponse:
-      "Oui. Sous la dernière réponse de Classinus, 2 à 4 questions de suite peuvent apparaître. Un clic place la question dans la zone de saisie sans l'envoyer : tu peux la modifier avant de l'envoyer. Elles disparaissent dès que tu envoies un message.",
+      "Oui. Sous la dernière réponse de Classinus, 2 à 4 questions de suite peuvent apparaître. Un clic envoie directement la question. Elles disparaissent dès que tu envoies un message.",
   },
   {
     question: "Où trouver les pages de présentation de Classinus ?",

@@ -19,6 +19,7 @@ import {
   Image as IconeImage,
   Loader2,
   Music,
+  ScrollText,
   Share2,
   X,
 } from "lucide-react";
@@ -44,6 +45,7 @@ import { MenuActionsCarte } from "@/components/MenuActionsCarte";
 import { estFichierMarkdown } from "@/components/VisionneuseBibliotheque";
 import { BoutonCopierLien } from "./BoutonCopierLien";
 import { ContenuSiteLecteur } from "./ContenuSiteLecteur";
+import { ContenuSkillLecteur } from "./ContenuSkillLecteur";
 import { useActionsSiteLecteur } from "./useActionsSiteLecteur";
 import { partagerOuCopierLien } from "@/components/ButtonPartager";
 import { useLocale } from "@/lib/i18n/useLocale";
@@ -134,6 +136,7 @@ function sousTitreDe(c: ContenuLecteur): string {
   if (c.genre === "images") return c.liste.length > 1 ? `Image ${c.index + 1} sur ${c.liste.length}` : "Image";
   if (c.genre === "media") return c.media === "video" ? "Vidéo" : "Audio";
   if (c.genre === "site") return textesLecteurSite().sousTitre;
+  if (c.genre === "skill") return c.skill.source === "github" ? "GitHub" : "Classinus";
   return c.sousTitre ?? "";
 }
 
@@ -141,6 +144,7 @@ function IconeDe({ contenu }: { contenu: ContenuLecteur }) {
   if (contenu.genre === "images") return <IconeImage size={18} />;
   if (contenu.genre === "media") return contenu.media === "video" ? <Film size={18} /> : <Music size={18} />;
   if (contenu.genre === "site") return <Globe size={18} />;
+  if (contenu.genre === "skill") return <ScrollText size={18} />;
   const Icone = contenu.icone ?? IconeFichier;
   return <Icone size={18} />;
 }
@@ -441,7 +445,7 @@ export function VoletLecteur({
       return image ? { url: image.src, nom: image.alt || "image", surCopie: image.surCopie } : null;
     }
     if (rendu.genre === "media") return { url: rendu.url, nom: rendu.titre, surCopie: undefined };
-    if (rendu.genre === "site") return null;
+    if (rendu.genre === "site" || rendu.genre === "skill") return null;
     if (!rendu.telechargeable) return null;
     const surCopie =
       rendu.surCopie ??
@@ -677,6 +681,8 @@ export function VoletLecteur({
           <ContenuImagesLecteur liste={rendu.liste} index={rendu.index} surChoisir={allerALImage} />
         ) : rendu.genre === "site" ? (
           <ContenuSiteLecteur partageId={rendu.partageId} actualisation={actualisationSite} />
+        ) : rendu.genre === "skill" ? (
+          <ContenuSkillLecteur skill={rendu.skill} />
         ) : (
           <div key={rendu.id} className="flex h-full items-center justify-center p-4">
             <div className="w-full max-w-xl">

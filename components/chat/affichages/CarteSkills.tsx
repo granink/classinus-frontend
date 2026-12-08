@@ -5,19 +5,34 @@ import { Check, ChevronRight, Puzzle, Star } from "lucide-react";
 import { analyserSkills, cleSkill, TEXTES_SKILLS, type SkillAffiche, type SkillsDonnees } from "@/lib/affichageSkills";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { AffichageRiche, creerMemoireAffichage, nomFichierImage } from "./AffichageRiche";
-import { ApercuSkillModal, skillEstAjoute } from "./ApercuSkillModal";
+import { ouvrirDansLecteur } from "@/lib/lecteurLateral";
+import { skillEstAjoute, useVersionAjoutsSkills } from "@/lib/apercuSkill";
+import { ApercuSkillModal } from "./ApercuSkillModal";
 
 // Bloc ```skills : des skills trouvés par Classinus (catalogue public de Classinus ou GitHub). Un clic
-// sur une ligne ouvre l'aperçu ; seul le bouton Ajouter de cet aperçu ajoute le skill. La ligne ne
+// sur une ligne ouvre l'aperçu dans le panneau de droite ; seul le bouton Ajouter de cet aperçu ajoute le skill. La ligne ne
 // contient donc aucun bouton d'ajout. Format dans lib/affichageSkills.ts.
 
 const memoire = creerMemoireAffichage<SkillsDonnees>();
 
 function ContenuSkills({ donnees }: { donnees: SkillsDonnees }) {
   const t = TEXTES_SKILLS[useLocale()];
+  // Fenêtre de secours : seulement là où le panneau de droite des lecteurs n'existe pas.
   const [ouvert, setOuvert] = useState<SkillAffiche | null>(null);
-  // Sert seulement à redessiner la ligne quand un skill vient d'être ajouté : la vérité est dans skillEstAjoute.
-  const [, redessiner] = useState(0);
+  // Redessine la ligne quand un skill vient d'être ajouté (depuis le panneau ou la fenêtre) : la vérité est dans skillEstAjoute.
+  useVersionAjoutsSkills();
+
+  // 08/12/2026, demande de Bourama : l'aperçu s'ouvre dans le panneau de droite, comme un fichier. Sans
+  // panneau (ouvrirDansLecteur renvoie false), l'ancienne fenêtre prend le relais.
+  function voirApercu(s: SkillAffiche) {
+    const ouvertDansPanneau = ouvrirDansLecteur({
+      genre: "skill",
+      id: `skill:${cleSkill(s)}`,
+      titre: s.nom,
+      skill: s,
+    });
+    if (!ouvertDansPanneau) setOuvert(s);
+  }
 
   return (
     <div className="p-3 sm:p-4">
@@ -31,7 +46,7 @@ function ContenuSkills({ donnees }: { donnees: SkillsDonnees }) {
           return (
             <li key={cleSkill(s)}>
               <button
-                onClick={() => setOuvert(s)}
+                onClick={() => voirApercu(s)}
                 aria-label={`${t.voirApercu} : ${s.nom}`}
                 className="group flex w-full items-start gap-3 rounded-lg px-1 py-2.5 text-left transition-colors duration-150 hover:bg-dj-surface-haute"
               >
@@ -69,7 +84,7 @@ function ContenuSkills({ donnees }: { donnees: SkillsDonnees }) {
           );
         })}
       </ul>
-      {ouvert && <ApercuSkillModal skill={ouvert} onFermer={() => setOuvert(null)} onAjoute={() => redessiner((n) => n + 1)} />}
+      {ouvert && <ApercuSkillModal skill={ouvert} onFermer={() => setOuvert(null)} onAjoute={() => undefined} />}
     </div>
   );
 }

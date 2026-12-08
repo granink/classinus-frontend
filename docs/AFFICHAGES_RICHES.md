@@ -34,14 +34,14 @@ The model learns the formats from `INSTRUCTIONS_FORMATS_AFFICHAGE` in the backen
 Added on 2026-12-05. Under the latest answer of a finished turn, Classinus can show 2 to 4 follow-up questions, one per line with an arrow, with no card or frame. The model writes them itself as a last ```` ```suivi ```` block of its answer, in the same stream (no second model call, so nothing waits): `{ "questions": ["...", "..."] }`.
 
 - The block is never shown in the text. `components/chat/BulleMessage.tsx` reads it with `lib/suggestionsSuivi.ts` and draws `components/chat/SuggestionsSuivi.tsx` under the answer, only when `ChatIA.tsx` says it is the last answer, the turn is finished, and there is no error or tool confirmation. An unfinished or broken block shows nothing, never raw JSON.
-- A click puts the question in the input box (`BarreDeSaisie.tsx`, prop `texteAInserer`), replaces what was there, puts the cursor at the end and focuses the field. Nothing is sent.
+- A click sends the question right away (`ChatIA.tsx`, `envoyerChoix`). Text already started in the input box stays there. The shortcuts of the empty screen send the same way.
 - Sending any message makes the answer no longer the last one, so the list disappears.
 - Copying and reading aloud an answer leave the block out. The live channel bubble never shows it.
 - Questions are cut to 160 characters, duplicates are dropped, and at most 4 are kept.
 
 ## Skills found (`skills`)
 
-Added in December 2026. When the person asks (or accepts its offer), Classinus searches the public catalogue or GitHub for skills and shows them as a list (`CarteSkills.tsx`). A click opens the preview (`ApercuSkillModal.tsx`); only the Add button of that preview adds the skill. A GitHub skill is flagged as unverified, with its scripts. Adding the same skill twice creates no copy. The block is read in `lib/affichageSkills.ts`, the error is `AFFICHAGE_SKILLS_INVALIDE`, the test is `npm run test:skills-github`.
+Added in December 2026. When the person asks (or accepts its offer), Classinus searches the public catalogue or GitHub for skills and shows them as a list (`CarteSkills.tsx`). A click opens the preview in the right-hand reader panel, like a file (`ContenuSkillLecteur.tsx` in `VoletLecteur.tsx`, genre `skill` of `lib/lecteurLateral.ts`); where that panel does not exist, the old window (`ApercuSkillModal.tsx`) takes over. Only the Add button of the preview adds the skill (`lib/apercuSkill.ts`). The Skills shortcut of the empty chat screen (`lib/raccourcisChat.ts`) now covers both creating a skill and searching for published ones (public catalogue and GitHub). A GitHub skill is flagged as unverified, with its scripts. Adding the same skill twice creates no copy. The block is read in `lib/affichageSkills.ts`, the error is `AFFICHAGE_SKILLS_INVALIDE`, the test is `npm run test:skills-github`.
 
 ## Safety and limits
 

@@ -8,10 +8,10 @@ import { ouvrirPosition } from "./visionneurPositionEvenement";
 
 // Liste unique de sources (05/12/2026, demande de Bourama) : les sources empilées les unes sous
 // les autres, chacune avec son logo, son titre, son site et le passage utilisé, une ligne maximum pour chacun. La même liste (ListeSources) sert à
-// deux endroits : le panneau flottant de la puce d'un passage
+// deux endroits : le panneau flottant de la puce d'un passage et du bouton « Sources » de la réponse
 // (PanneauSources, posé par FlottantAncre : il ne déborde jamais de l'écran ; il s'ouvre aussi pour une source seule), et le bloc qui se
-// déplie vers le bas sous une ligne d'outil ou sous la ligne « Sources » du tour (BlocSources.tsx,
-// LigneOutil.tsx, LigneSourcesTour.tsx), là où un panneau par-dessus n'a pas sa place.
+// déplie vers le bas sous une ligne d'outil (BlocSources.tsx,
+// LigneOutil.tsx), là où un panneau par-dessus n'a pas sa place.
 
 export type SourcePanneau = {
   numero: number;

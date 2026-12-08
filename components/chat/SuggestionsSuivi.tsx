@@ -7,8 +7,8 @@ import { useLocale } from "@/lib/i18n/useLocale";
 
 // Questions de suite sous la réponse de Classinus (05/12/2026). Une ligne par question, avec une flèche
 // qui renvoie vers la réponse, sans cadre ni carte. Pas d'aperçu au survol (retiré le 05/12/2026 : remplir la barre au survol décalait la page et la faisait trembler en
-// boucle). Un clic n'envoie rien : la question est placée dans
-// la zone de saisie (voir ChatIA.tsx : choisirSuggestionSuivi), la personne peut la modifier avant d'envoyer.
+// boucle). Un clic envoie la question
+// (voir ChatIA.tsx : envoyerChoix).
 // Les questions viennent du bloc ```suivi du modèle, lu par lib/suggestionsSuivi.ts. Affichées seulement
 // sous la dernière réponse d'un tour terminé (condition calculée dans ChatIA.tsx).
 

@@ -8,10 +8,10 @@ import { RACCOURCIS_CHAT } from "@/lib/raccourcisChat";
 
 // 01/10/2026, demande Bourama : raccourcis sur l'écran vide du chat (liste dans
 // lib/raccourcisChat.ts). 05/12/2026, demande Bourama : ils ne mènent plus vers
-// des sous-sections. Un clic remplit la zone de saisie avec un prompt structuré
+// des sous-sections. Un clic envoie directement (08/12/2026) un prompt structuré
 // qui demande à l'IA de poser ses questions (le chat est vide, aucun contexte),
-// sans rien envoyer et sans choisir d'outil. Le remplissage passe par `onChoisir`
-// (ChatIA.tsx : même mécanisme que les questions de suite sous une réponse).
+// sans choisir d'outil. L'envoi passe par `onChoisir` (ChatIA.tsx : envoyerChoix,
+// comme les questions de suite sous une réponse).
 // Le raccourci MCP montre devant son nom quelques logos d'applications
 // connectées, tirés au hasard à chaque ouverture de l'écran.
 // Deux formes, un seul composant :
@@ -28,7 +28,7 @@ import { RACCOURCIS_CHAT } from "@/lib/raccourcisChat";
 //   barre monte au milieu).
 type Props = {
   variante: "bureau" | "mobile";
-  // Remplit la zone de saisie avec ce texte, sans l'envoyer.
+  // Envoie ce texte comme un message.
   onChoisir: (texte: string) => void;
   // Mobile seulement : faux quand la personne écrit, la liste est alors repliée.
   visible?: boolean;
