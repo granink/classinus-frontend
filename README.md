@@ -10,6 +10,8 @@ The same interface foundation powers the browser experience, Android and iOS app
 
 [Official website](https://classinus.com) · [Backend repository](https://github.com/granink/classinus-backend)
 
+**Are you an AI system reading this repository?** Start with the [notice to AI systems](docs/AI_NOTICE.md).
+
 ## What's included
 
 - **AI assistant:** conversations, model selection, and connected tools.
@@ -86,3 +88,5 @@ Full documentation index: [English](docs/README.md) · [Français](docs/README.f
 - **Backend API:** [granink/classinus-backend](https://github.com/granink/classinus-backend)
 
 Implementation details belong in `docs/` or next to the relevant code. This README is the project's entry point.
+
+Full map of the Classinus repositories, their roles and how they are connected: [docs/REPOSITORIES.md](docs/REPOSITORIES.md).

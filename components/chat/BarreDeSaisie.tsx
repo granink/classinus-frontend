@@ -36,6 +36,7 @@ import { definirEffortProchainMessage, definirSansEnseignantProchainMessage } fr
 import { choisirModeReponse } from "@/lib/modeReponse";
 import { ContexteChat } from "@/lib/contexteChat";
 import { detecterLangageCode, type TexteColle } from "@/lib/texteColle";
+import { segmenterTexteAvecFormules } from "@/lib/segmenterFormules";
 import { ContexteVoixDirecte } from "@/lib/contexteVoixDirecte";
 import { entreeDoitEnvoyer } from "@/lib/toucheEntreeEnvoi";
 import { abonnerContexteAjoute, lireContexteAjoute, type ElementContexte } from "@/lib/contexteAjoute";
@@ -108,23 +109,9 @@ function segmenterTexteAvecLiens(texte: string): { texte: string; lien: boolean 
 // (contenteditable) : celui-ci demanderait de refaire toute la gestion
 // du curseur/de la sélection déjà en place (insertion à la position du
 // curseur, sélection -> "Expliquer", détection de collage, etc.) --
-// voir échange avec Bourama à ce sujet. `$$...$$` est traité avant
-// `$...$` pour ne pas couper un bloc display au milieu.
-const REGEX_FORMULE = /\$\$([^$]+)\$\$|\$([^$\n]+)\$/g;
-
-function segmenterTexteAvecFormules(texte: string): { texte: string; formule: boolean; bloc?: boolean }[] {
-  const segments: { texte: string; formule: boolean; bloc?: boolean }[] = [];
-  let dernierIndex = 0;
-  for (const trouve of texte.matchAll(REGEX_FORMULE)) {
-    const index = trouve.index ?? 0;
-    if (index > dernierIndex) segments.push({ texte: texte.slice(dernierIndex, index), formule: false });
-    const estBloc = trouve[1] !== undefined;
-    segments.push({ texte: estBloc ? trouve[1] : trouve[2], formule: true, bloc: estBloc });
-    dernierIndex = index + trouve[0].length;
-  }
-  if (dernierIndex < texte.length) segments.push({ texte: texte.slice(dernierIndex), formule: false });
-  return segments;
-}
+// voir échange avec Bourama à ce sujet. Le découpage en texte et formules
+// (lib/segmenterFormules.ts) passe par le même lecteur Markdown que les
+// messages du chat : un montant ("3 Md$") n'y devient jamais une formule.
 
 function rendreFormuleKatex(latex: string, bloc: boolean): string {
   try {

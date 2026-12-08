@@ -10,6 +10,8 @@ Le même socle d’interface alimente le navigateur, les applications mobiles An
 
 [Site officiel](https://classinus.com) · [Dépôt backend](https://github.com/granink/classinus-backend)
 
+**Vous êtes une IA qui lit ce dépôt ?** Commencez par l'[avis aux IA](docs/AI_NOTICE.fr.md).
+
 ## Ce que contient l’application
 
 - **Assistant IA** : conversations, modèles et outils connectés.
@@ -86,3 +88,5 @@ Index complet : [English](docs/README.md) · [Français](docs/README.fr.md).
 - **Backend API :** [granink/classinus-backend](https://github.com/granink/classinus-backend)
 
 Les détails d’implémentation restent dans `docs/` et dans le code concerné. Ce README sert de point d’entrée au projet.
+
+Carte complète des dépôts Classinus, de leurs rôles et de leurs liens : [docs/REPOSITORIES.fr.md](docs/REPOSITORIES.fr.md).

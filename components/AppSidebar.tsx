@@ -239,12 +239,11 @@ export function AppSidebar({
   masquerChromeMobile = false,
 }: {
   connecte: boolean;
-  // Ajouté le 26/08/2026, Bourama : refonte navigation mobile native
-  // (@capgo/capacitor-native-navigation, voir components/mobile/
-  // BarreOngletsNative.tsx). Sur l'appli Capacitor, le hamburger + tiroir
-  // ci-dessous (pensés pour un site responsive) sont remplacés par la
-  // vraie barre d'onglets système -- les afficher en plus créerait une
-  // double navigation. Ne change RIEN au rail desktop (md:flex), qui
+  // Ajouté le 26/08/2026, Bourama. Masque le hamburger + tiroir
+  // ci-dessous (pensés pour un site responsive) dans l'instance où la
+  // navigation mobile est assurée ailleurs (barre du bas BarreOngletsWeb.tsx) :
+  // les afficher en plus créerait une double navigation. La barre d'onglets
+  // native d'origine a été supprimée le 13/10/2026. Ne change RIEN au rail desktop (md:flex), qui
   // reste géré uniquement par la largeur d'écran comme avant. false par
   // défaut : le web garde exactement le même comportement qu'avant.
   masquerChromeMobile?: boolean;
@@ -1008,7 +1007,7 @@ export function AppSidebar({
       )}
 
       {/* Panneau plein écran mobile, même logique que desktop -- masqué
-          dans l'appli native, remplacé par BarreOngletsNative.tsx.
+          quand masquerChromeMobile est vrai (la navigation est alors dans la barre du bas).
           30/08/2026, audit "aucune transition" : reste monté pendant
           tiroirEnSortie (même principe que le fond noir juste au-dessus)
           pour laisser jouer le fondu de sortie avant le vrai démontage.

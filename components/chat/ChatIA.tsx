@@ -22,6 +22,7 @@ import { arreterToutLocalEtServeur, mettreAJourSourceTache, retirerSourceTache }
 import { adresseLocaleDe, traiterFichiersJoints, typeDeFichier } from "@/lib/preparerPiecesJointes";
 import { choisirModele, useModeleActif } from "@/lib/modeleActif";
 import { SelecteurModeleHaut } from "./SelecteurModeleHaut";
+import type { FiltresModeles } from "@/lib/filtresModeles";
 import { lireReglagesProchainMessage, consommerReglagesUniquesProchainMessage } from "@/lib/reglagesProchainMessage";
 import { BandeauReponseInterrompue } from "./BandeauReponseInterrompue";
 import { BandeauErreurReponse } from "./BandeauErreurReponse";
@@ -129,6 +130,7 @@ export function ChatIA({
   onNouvelleConversationDemarree,
   modelesDisponibles = [],
   modelesReserveAbonnement = [],
+  filtresModeles = null,
   boutonSansEnseignant = false,
   avantEnvoi,
   iconePersonnalisee,
@@ -179,7 +181,9 @@ export function ChatIA({
   // cette feature). Le modele actif est resolu par lib/modeleActif.ts.
   modelesDisponibles?: ModeleDisponible[];
   // Modèles affichés grisés avec la mention Bientôt dans le bouton du modèle (14/10/2026).
-  modelesReserveAbonnement?: { modele_id: string; label: string; distributeur: string; palier: string; libelles_reserve_abonnement?: Record<string, string>; libelles_bientot?: Record<string, string>; groupe?: number | null; libelles_badge?: Record<string, string> }[];
+  modelesReserveAbonnement?: { modele_id: string; label: string; distributeur: string; palier: string; libelles_reserve_abonnement?: Record<string, string>; libelles_bientot?: Record<string, string>; groupe?: number | null; libelles_badge?: Record<string, string>; specialites?: string[] }[];
+  // Catalogue des filtres du panneau des modèles (07/12/2026, voir lib/filtresModeles.ts) : absent ou vide, aucun filtre n'est affiché.
+  filtresModeles?: FiltresModeles | null;
   // Agent "Classinus" / contenu dynamique par matière (06/08/2026) -- voir
   // core/contenu_dynamique_matiere.py. Passé jusqu'à BarreDeSaisie pour
   // afficher le bouton "Sans enseignant" (forcer le prompt généraliste
@@ -1685,6 +1689,9 @@ export function ChatIA({
           // contenu d'aucun enseignant, même si l'étudiant a des
           // matières débloquées. Voir core/contenu_dynamique_matiere.py.
           sans_enseignant: sansEnseignant,
+          // Forcer une recherche web (07/12/2026) : le serveur lance lui même la recherche avant
+          // la réponse. Sans ce champ, le bouton n'avait aucun effet.
+          recherche_forcee: rechercheForcee,
           // Appli installée (04/09/2026) -- voir prop `natif` ci-dessus.
           natif,
           // Canal en direct (19/09/2026) -- voir ctxCanalEnDirect
@@ -2313,7 +2320,7 @@ export function ChatIA({
       ? createPortal(
           <SelecteurModeleHaut
             modelesDisponibles={modelesDisponibles}
-            modelesReserveAbonnement={modelesReserveAbonnement}
+            modelesReserveAbonnement={modelesReserveAbonnement} filtresModeles={filtresModeles}
             modeleSelectionne={modeleSelectionne}
             onModeleChange={setModeleSelectionne}
             dansEntete
@@ -2348,7 +2355,7 @@ export function ChatIA({
             }>
             <SelecteurModeleHaut
               modelesDisponibles={modelesDisponibles}
-              modelesReserveAbonnement={modelesReserveAbonnement}
+              modelesReserveAbonnement={modelesReserveAbonnement} filtresModeles={filtresModeles}
               modeleSelectionne={modeleSelectionne}
               onModeleChange={setModeleSelectionne}
             />
@@ -2481,7 +2488,7 @@ export function ChatIA({
           }>
           <SelecteurModeleHaut
             modelesDisponibles={modelesDisponibles}
-            modelesReserveAbonnement={modelesReserveAbonnement}
+            modelesReserveAbonnement={modelesReserveAbonnement} filtresModeles={filtresModeles}
             modeleSelectionne={modeleSelectionne}
             onModeleChange={setModeleSelectionne}
           />
@@ -2700,7 +2707,7 @@ export function ChatIA({
           Correctif (05/09/2026, Bourama : "l'appli deborde en haut et en
           bas") : l'ajout de --cap-native-navigation-bottom (26/08/2026)
           partait d'une hypothèse fausse -- la barre d'onglets native
-          (BarreOngletsNative.tsx) est en fait masquée dès que le chat
+          (supprimée depuis, le 13/10/2026) était en fait masquée dès que le chat
           passe en plein écran (hidden: etatChat === "plein_ecran"), donc
           rien à réserver pour elle ici, et cette variable y valait de
           toute façon toujours 0px (voir explication complète dans

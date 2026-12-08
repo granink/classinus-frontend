@@ -459,7 +459,9 @@ export const RUNTIME_ANIMATION = String.raw`
   // La page demande où en est l'animation juste avant de la recharger.
   window.addEventListener('message', function (e) {
     if (e.source !== parent || !e.data || e.data.type !== 'dj-anim-demande-etat') { return; }
-    parent.postMessage({ type: 'dj-anim-etat', t: etat.t, joue: etat.joue }, '*');
+    // Réponse adressée à l'origine de l'émetteur quand elle est connue, repli sur '*' pour une
+    // origine opaque. Le message ne contient que la position et l'état de l'animation.
+    parent.postMessage({ type: 'dj-anim-etat', t: etat.t, joue: etat.joue }, e.origin && e.origin !== 'null' ? e.origin : '*');
   });
 
   // Accès pour le rendu vidéo du serveur (voir runtimeRenduVideo.ts).

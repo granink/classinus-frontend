@@ -148,8 +148,9 @@ function LienSouligne({
 // que le titre du site ne donne pas). `titreDuModele` et `descriptionLien` passent
 // avant ce que renvoie le site ; le site reste le repli quand le modèle n'a rien
 // donné. Les vignettes YouTube gardent le titre de la vidéo et la ligne de la chaîne.
-// `detaille` (aperçu ouvert au clic) : description en entier, et titre
-// d'origine du site en petit s'il diffère de celui du modèle.
+// `detaille` (aperçu ouvert au clic), 07/12/2026 : 4 lignes au plus. Titre sur une ligne,
+// description sur deux, adresse du site. Sans description, le titre d'origine du site
+// s'affiche en petit s'il diffère de celui du modèle.
 export function LinkPreview({
   href,
   texteLien,
@@ -176,7 +177,7 @@ export function LinkPreview({
   const videoExterne = !idVideo && estPlateformeVideo(href);
   // Les plateformes vidéo reconnues ont aussi une vignette ; les autres liens restent soulignés.
   const enTexte = !idVideo && !videoExterne && !detaille;
-  const classeTitreModele = detaille ? "break-words" : titreDuModele ? "line-clamp-2" : "truncate";
+  const classeTitreModele = !detaille && titreDuModele ? "line-clamp-2" : "truncate";
 
   useEffect(() => {
     let annule = false;
@@ -412,11 +413,11 @@ export function LinkPreview({
       <span className="min-w-0 flex-1">
         <span className={`block text-sm text-dj-texte ${classeTitreModele}`}>{titreDuModele || apercu!.titre || texteLien}</span>
         {descriptionLien && (
-          <span className={`block text-[12px] leading-snug text-dj-texte-muet ${detaille ? "" : "line-clamp-2"}`}>{descriptionLien}</span>
+          <span className="line-clamp-2 block text-[12px] leading-snug text-dj-texte-muet">{descriptionLien}</span>
         )}
         <span className="block truncate text-[12px] text-dj-texte-muet underline">{adresseSite(href, apercu!.siteName)}</span>
-        {detaille && titreDuModele && apercu!.titre && apercu!.titre !== titreDuModele && (
-          <span className="block text-[11px] text-dj-texte-muet">{apercu!.titre}</span>
+        {detaille && !descriptionLien && titreDuModele && apercu!.titre && apercu!.titre !== titreDuModele && (
+          <span className="block truncate text-[11px] text-dj-texte-muet">{apercu!.titre}</span>
         )}
       </span>
       <ExternalLink size={14} className="shrink-0 text-dj-texte-muet" />

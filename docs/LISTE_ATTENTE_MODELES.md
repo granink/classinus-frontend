@@ -45,6 +45,28 @@ The page scrolls like any page, with a "Back" button at the top that returns to 
 
 `SelecteurModeleHaut.tsx` shows a lock icon on every locked model, except group 1 models where the Max badge takes its place. The tooltip and accessible name come from the backend (`libelles_reserve_abonnement`, the text under the key `reserve_abonnement`; renamed from `libelles_bientot` and `bientot` on 7 December 2026, the old field is still read when the new one is missing, for the sake of old installed apps). That badge, on the right in place of the lock, comes from `libelles_badge` (text `badge_groupe_1`, "Max"), sent only for group 1 models. The names of the reasoning effort levels shown at the top of the same panel (None, Low, High, Max and so on) and the title of that row come from `libelles_efforts` and `libelle_effort_titre` (texts `effort_<level>` and `effort_titre`), read by `libelleEffort` in `lib/effortModele.ts`. All of these texts live in Supabase in French and English, none is written in the code, and a missing text is simply shown empty.
 
+## Model panel filters
+
+Added on 7 December 2026, at Bourama's request, in `SelecteurModeleHaut.tsx`. Under the effort row, two rows of tabs in the style of the ones on the products page (`components/chat/OngletsFiltresModeles.tsx`): text with a line under it, scrolling sideways when space runs out.
+
+- **Row 1, specialty** (All, Code, Design, Writing...). A model can have several specialties. Picking a specialty hides the models that do not have it, usable or locked. A model not classified yet disappears as soon as a specialty is picked.
+- **Row 2, power** (All, Elite, Powerful, Advanced, Standard, Basic), then **Available** always visible on the right. Picking a power hides the models of another group. Available hides nothing: it puts the usable models on top and leaves the locked ones at the bottom, under a line. Available only appears when there are locked models.
+- The power name of the model also shows in small grey text on the right of each row, to see at a glance which model is powerful or not.
+- Filters reset every time the panel closes. The list fades on every filter change. With no result, a message says so.
+- Without a catalogue (backend not updated yet, or texts missing), no filter is shown and the panel stays as before. The panel gets a little wider (`w-80`) when filters are there.
+
+Where the data comes from, all in Supabase, in French and English, nothing in the code:
+
+| Data | Where |
+|---|---|
+| A model's specialties | column `specialites` (text list) of `modeles_llm`, empty at first, to be filled model by model |
+| Order of the specialty tabs | text `specialites_ordre` of `textes_modeles_llm` (identifiers separated by a vertical bar) |
+| A specialty's name | text `specialite_<id>` |
+| A power's name | text `puissance_groupe_<n>`, group 1 being the most powerful; a model's power is its `groupe` |
+| Tab words | texts `filtre_tous`, `filtre_disponible`, `filtre_aucun_resultat`, `filtre_aria_specialites`, `filtre_aria_puissances` |
+
+The backend (`core/fournisseurs_llm.py`, function `filtres_modeles`) reads these texts from the configuration cache, never making the chat wait, and sends them in the `filtres_modeles` field of the agent record; each model carries its `specialites` list. On the frontend, the logic is in `lib/filtresModeles.ts`, checked by `npm run test:filtres-modeles`. To classify a model, just fill its `specialites` column in Supabase. A specialty tab is added with its text `specialite_<id>` and its identifier in `specialites_ordre`.
+
 ## Known limits
 
 - A visitor without an account sees the page, but not a registration (they have none); their funnel steps are not noted. To join the list, they must sign in.

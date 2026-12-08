@@ -2,6 +2,7 @@
 
 import { telecharger } from "./telecharger";
 import { ouvrirPosition } from "@/components/chat/visionneurPositionEvenement";
+import { nomSansExtensionDeLien } from "./langagesCode";
 
 // 20/09/2026, demande Bourama : des boutons de téléchargement faisaient
 // sortir du site. Règle unique, posée ici plutôt que corrigée endroit par
@@ -29,7 +30,9 @@ const EXTENSIONS_TELECHARGEMENT = new Set([
 function extensionDeUrl(url: URL): string | null {
   const trouve = url.pathname.match(/\.([a-zA-Z0-9]+)$/);
   const ext = trouve?.[1]?.toLowerCase();
-  return ext && EXTENSIONS_TELECHARGEMENT.has(ext) ? ext : null;
+  if (ext) return EXTENSIONS_TELECHARGEMENT.has(ext) ? ext : null;
+  // Dockerfile et Makefile n'ont pas d'extension : le nom du fichier suffit.
+  return nomSansExtensionDeLien(url.pathname);
 }
 
 export function resoudreUrl(href: string): URL | null {

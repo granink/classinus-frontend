@@ -10,6 +10,7 @@ import {
 } from "@/lib/api";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { messageErreur } from "@/lib/erreurs";
+import { nomSansExtensionDeLien } from "@/lib/langagesCode";
 
 // 26/09/2026, chantier "éditeur de code du Bureau" (demande Bourama :
 // l'éditeur n'a pas d'explorateur intégré, comme Thonny -- juste
@@ -19,6 +20,10 @@ import { messageErreur } from "@/lib/erreurs";
 const EXTENSIONS_OUVRABLES = new Set([
   "py", "js", "ts", "html", "htm", "css", "sh", "sql", "java", "c", "cpp",
   "go", "rs", "php", "rb", "yml", "yaml", "md", "toml", "json", "txt",
+  "tsx", "jsx", "mjs", "cjs", "h", "hpp", "hh", "cc", "cxx", "cs", "kt", "swift", "scala",
+  "dart", "lua", "r", "vue", "svelte", "scss", "xml", "svg", "ini", "cfg", "conf", "properties",
+  "bat", "ps1", "patch", "diff", "jsonl", "ndjson", "geojson", "ipynb", "rst", "adoc", "lock",
+  "gitignore", "mk", "dockerfile",
 ]);
 
 // 27/09/2026, retour de test Bourama : la liste montrait aussi des liens et
@@ -27,8 +32,11 @@ const EXTENSIONS_OUVRABLES = new Set([
 // texte/code connu -- le type MIME seul ne suffit pas.
 function estOuvrable(fichier: FichierBibliothequePersonnelle): boolean {
   if (fichier.type_mime === "text/uri-list") return false;
-  const extension = fichier.nom_fichier.split(".").pop()?.toLowerCase();
-  return !!extension && extension !== fichier.nom_fichier.toLowerCase() && EXTENSIONS_OUVRABLES.has(extension);
+  const nom = fichier.nom_fichier.toLowerCase();
+  // Dockerfile et Makefile n'ont pas d'extension : ils s'ouvrent par leur nom.
+  if (nomSansExtensionDeLien(nom)) return true;
+  const extension = nom.split(".").pop();
+  return !!extension && extension !== nom && EXTENSIONS_OUVRABLES.has(extension);
 }
 
 export function DialogueOuvrirEditeur({

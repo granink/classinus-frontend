@@ -12,6 +12,17 @@ import { noterEtapeListeAttente, urlPageAbonnements } from "@/lib/listeAttente";
 import { effortApplique, effortsDuModele, libelleEffort, libelleParLangue, libelleTitreEffort } from "@/lib/effortModele";
 import { definirEffortProchainMessage } from "@/lib/reglagesProchainMessage";
 import { useReglagesProchainMessage } from "@/lib/useReglagesProchainMessage";
+import { OngletsFiltresModeles } from "./OngletsFiltresModeles";
+import {
+  FILTRE_VIDE,
+  cleAnimationFiltre,
+  filtresAffichables,
+  libellePuissance,
+  modeleCorrespond,
+  texteFiltre,
+  type FiltreActif,
+  type FiltresModeles,
+} from "@/lib/filtresModeles";
 
 // libelles_reserve_abonnement : l'info-bulle du verrou d'un modèle réservé aux abonnés, par langue (renommé le
 // 07/12/2026, avant libelles_bientot). libelles_badge : le badge à droite à la place du verrou, par langue (Max pour les
@@ -33,6 +44,8 @@ type ModeleDisponible = {
   libelles_bientot?: Record<string, string>;
   groupe?: number | null;
   libelles_badge?: Record<string, string>;
+  // Spécialités du modèle (07/12/2026), plusieurs possibles, vides tant que le classement n'est pas fait (Supabase, modeles_llm.specialites).
+  specialites?: string[];
 };
 
 // Info-bulle du verrou et badge : la langue choisie, sinon le français, sinon rien (jamais de mot écrit ici).
@@ -66,6 +79,13 @@ function libelleBadge(libelles?: Record<string, string>): string {
  * (et le badge Max pour les modèles frontière), à la suite des modèles utilisables de leur fournisseur. Le canal en direct garde,
  * lui, la ligne Modèle dans son propre bouton Réglages.
  *
+ * Filtres (07/12/2026, demande de Bourama) : sous la ligne d'efforts, deux lignes d'onglets (OngletsFiltresModeles.tsx).
+ * Première ligne, la spécialité ; deuxième ligne, la puissance puis Disponible. Spécialité et puissance cachent les
+ * modèles qui ne correspondent pas ; Disponible ne cache rien : les modèles utilisables restent en haut et les
+ * verrouillés passent dessous. Le nom de puissance du modèle (Élite, Puissant...) s'affiche à droite de chaque ligne.
+ * Tous les mots viennent de Supabase via le backend (filtresModeles) ; sans catalogue, le panneau reste comme avant.
+ * Les filtres reviennent à zéro à chaque fermeture du panneau.
+ *
  * Se ferme au clic extérieur, à la touche Echap et après un choix. L'ouverture et la
  * fermeture glissent et s'estompent, jamais d'affichage brut.
  */
@@ -75,6 +95,7 @@ export function SelecteurModeleHaut({
   modeleSelectionne,
   onModeleChange,
   dansEntete = false,
+  filtresModeles = null,
 }: {
   modelesDisponibles: ModeleDisponible[];
   // Modèles à crédit montrés grisés avec un verrou, jamais choisissables.
@@ -87,8 +108,11 @@ export function SelecteurModeleHaut({
   // suspension quand la place manque (30/11/2026), sans jamais passer sous les boutons. La liste s'ouvre sous l'en-tête, centrée (la colonne du chat coupe ce qui
   // dépasse, voir CadreChatLateral.tsx). Aussi dans la fenêtre flottante (paramètres).
   dansEntete?: boolean;
+  // Catalogue des filtres envoyé par le backend (spécialités, puissances, mots des onglets) ; absent ou vide : aucun filtre.
+  filtresModeles?: FiltresModeles | null;
 }) {
   const [ouvert, setOuvert] = useState(false);
+  const [filtre, setFiltre] = useState<FiltreActif>(FILTRE_VIDE);
   const router = useRouter();
   const idListe = useId();
   const racineRef = useRef<HTMLDivElement>(null);
@@ -109,6 +133,12 @@ export function SelecteurModeleHaut({
       document.removeEventListener("mousedown", gererClicExterieur);
       document.removeEventListener("keydown", gererTouche);
     };
+  }, [ouvert]);
+
+  // Les filtres repartent de zéro à chaque fermeture : la prochaine ouverture montre toute la liste, jamais une liste
+  // déjà réduite par un choix oublié.
+  useEffect(() => {
+    if (!ouvert) setFiltre(FILTRE_VIDE);
   }, [ouvert]);
 
   // Première étape de l'entonnoir de la liste d'attente : le sélecteur s'ouvre alors qu'il montre des
@@ -135,6 +165,52 @@ export function SelecteurModeleHaut({
   function choisir(modeleId: string) {
     onModeleChange(modeleId);
     setOuvert(false);
+  }
+
+  // Filtres (07/12/2026). Spécialité et puissance cachent les modèles qui ne correspondent pas, utilisables ou verrouillés.
+  // Disponible ne cache rien (voir plus bas) : il change seulement l'ordre.
+  const afficherFiltres = filtresAffichables(filtresModeles);
+  const disponiblesFiltres = modelesDisponibles.filter((m) => modeleCorrespond(m, filtre));
+  const reservesFiltres = modelesReserveAbonnement.filter((m) => modeleCorrespond(m, filtre));
+  const aucunResultat = disponiblesFiltres.length === 0 && reservesFiltres.length === 0;
+  const largeurPanneau = afficherFiltres ? "w-80" : "w-72";
+
+  // Les modèles groupés par fournisseur, dans l'ordre d'affichage habituel : d'abord les utilisables du fournisseur, puis
+  // ses verrouillés. Sert une fois (affichage normal) ou deux fois (Disponible : utilisables en haut, verrouillés en bas).
+  function rendreGroupes(dispos: ModeleDisponible[], reserves: ModeleDisponible[]) {
+    return ORDRE_DISTRIBUTEURS_AFFICHAGE.filter(
+      (d) => dispos.some((m) => m.distributeur === d) || reserves.some((m) => m.distributeur === d)
+    ).map((distributeur) => (
+      <GroupeFournisseur key={distributeur} libelle={nomDistributeur(distributeur, [...modelesDisponibles, ...modelesReserveAbonnement])}>
+        {dispos
+          .filter((m) => m.distributeur === distributeur)
+          .map((m) => (
+            <OptionModele
+              key={m.modele_id}
+              actif={modeleSelectionne === m.modele_id}
+              puissance={libellePuissance(filtresModeles, m.groupe)}
+              distributeur={m.distributeur}
+              onClick={() => choisir(m.modele_id)}>
+              {m.label}
+            </OptionModele>
+          ))}
+        {reserves
+          .filter((m) => m.distributeur === distributeur)
+          .map((m) => (
+            <OptionModele
+              key={m.modele_id}
+              actif={false}
+              verrouille
+              libelleVerrou={libelleVerrou(m)}
+              badge={libelleBadge(m.libelles_badge)}
+              puissance={libellePuissance(filtresModeles, m.groupe)}
+              distributeur={m.distributeur}
+              onClick={() => ouvrirListeAttente(m)}>
+              {m.label}
+            </OptionModele>
+          ))}
+      </GroupeFournisseur>
+    ));
   }
 
   return (
@@ -172,8 +248,8 @@ export function SelecteurModeleHaut({
           <div
             className={
               dansEntete
-                ? "absolute left-1/2 top-full z-30 mt-1 w-72 max-w-[calc(100%-1.5rem)] -translate-x-1/2"
-                : "absolute left-1/2 top-full z-30 mt-1 w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2"
+                ? `absolute left-1/2 top-full z-30 mt-1 ${largeurPanneau} max-w-[calc(100%-1.5rem)] -translate-x-1/2`
+                : `absolute left-1/2 top-full z-30 mt-1 ${largeurPanneau} max-w-[calc(100vw-2rem)] -translate-x-1/2`
             }>
             <motion.div
               initial={{ opacity: 0, y: -6, scale: 0.98 }}
@@ -201,40 +277,29 @@ export function SelecteurModeleHaut({
                   ))}
                 </div>
               )}
-              <div id={idListe} role="listbox" className="max-h-[min(24rem,60vh)] overflow-y-auto p-1">
-              {ORDRE_DISTRIBUTEURS_AFFICHAGE.filter(
-                (d) => modelesDisponibles.some((m) => m.distributeur === d) || modelesReserveAbonnement.some((m) => m.distributeur === d)
-              ).map(
-                (distributeur) => (
-                  <GroupeFournisseur key={distributeur} libelle={nomDistributeur(distributeur, [...modelesDisponibles, ...modelesReserveAbonnement])}>
-                    {modelesDisponibles
-                      .filter((m) => m.distributeur === distributeur)
-                      .map((m) => (
-                        <OptionModele
-                          key={m.modele_id}
-                          actif={modeleSelectionne === m.modele_id}
-                          distributeur={m.distributeur}
-                          onClick={() => choisir(m.modele_id)}>
-                          {m.label}
-                        </OptionModele>
-                      ))}
-                    {modelesReserveAbonnement
-                      .filter((m) => m.distributeur === distributeur)
-                      .map((m) => (
-                        <OptionModele
-                          key={m.modele_id}
-                          actif={false}
-                          verrouille
-                          libelleVerrou={libelleVerrou(m)}
-                          badge={libelleBadge(m.libelles_badge)}
-                          distributeur={m.distributeur}
-                          onClick={() => ouvrirListeAttente(m)}>
-                          {m.label}
-                        </OptionModele>
-                      ))}
-                  </GroupeFournisseur>
-                )
+              {afficherFiltres && filtresModeles && (
+                <OngletsFiltresModeles filtres={filtresModeles} filtre={filtre} onChange={setFiltre} avecDisponible={aDesModelesReserves} />
               )}
+              <div id={idListe} role="listbox" className={(afficherFiltres ? "max-h-[min(20rem,48vh)]" : "max-h-[min(24rem,60vh)]") + " overflow-y-auto p-1"}>
+                {/* La liste se fond à chaque changement de filtre (clé de l'animation), jamais d'affichage brut. */}
+                <motion.div
+                  key={cleAnimationFiltre(filtre)}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.15, ease: "easeOut" }}>
+                  {aucunResultat ? (
+                    <p className="px-3 py-6 text-center text-xs text-dj-texte-muet">{texteFiltre(filtresModeles, "aucun_resultat")}</p>
+                  ) : filtre.disponibleSeulement ? (
+                    <>
+                      {rendreGroupes(disponiblesFiltres, [])}
+                      {reservesFiltres.length > 0 && (
+                        <div className="mt-1 border-t border-dj-bordure pt-1">{rendreGroupes([], reservesFiltres)}</div>
+                      )}
+                    </>
+                  ) : (
+                    rendreGroupes(disponiblesFiltres, reservesFiltres)
+                  )}
+                </motion.div>
               </div>
             </motion.div>
           </div>
@@ -250,6 +315,7 @@ function OptionModele({
   verrouille = false,
   libelleVerrou = "",
   badge = "",
+  puissance = "",
   distributeur,
   onClick,
   children,
@@ -262,6 +328,9 @@ function OptionModele({
   libelleVerrou?: string;
   // Badge Max des modèles frontière, à droite à la place du verrou ; vide sans badge.
   badge?: string;
+  // Nom de puissance du modèle (Élite, Puissant...), à droite du nom, en gris (07/12/2026, demande de Bourama) : pour voir
+  // d'un coup d'oeil quel modèle est puissant ou pas. Vide quand le groupe du modèle n'a pas de nom dans Supabase.
+  puissance?: string;
   distributeur: string | null;
   onClick: () => void;
   children: string;
@@ -283,6 +352,7 @@ function OptionModele({
         <IconeFournisseur distributeur={distributeur} />
       </span>
       <span className="min-w-0 flex-1 truncate">{children}</span>
+      {puissance && <span className="flex-shrink-0 text-[11px] text-dj-texte-muet">{puissance}</span>}
       {/* Le badge (Max) prend la place du verrou, sur la ligne grisée ; sans badge, c'est le verrou. */}
       {verrouille && badge && (
         <span

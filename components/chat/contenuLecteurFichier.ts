@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import type { ContenuLecteur } from "@/lib/lecteurLateral";
 import { TYPES_MIME_OFFICE, estTypeTexteLisible, estFichierMarkdown } from "../VisionneuseBibliotheque";
+import { langageDeCode } from "@/lib/langagesCode";
 
 // Type MIME approximatif déduit de l'extension d'URL : ce fichier n'a jamais le
 // vrai type_mime renvoyé par le backend (contrairement à DetailOuverturePosition,
@@ -54,6 +55,8 @@ export function contenuLecteurFichier({
     infos === "pdf" ||
     infos === "epub" ||
     infos === "mobi" ||
+    // Patchs, configuration et données : lecteur de code coloré (ContenuCode), par l'extension.
+    langageDeCode(infos) !== null ||
     (!!typeMime && (estFichierMarkdown(nom, typeMime) || TYPES_MIME_OFFICE.has(typeMime) || estTypeTexteLisible(typeMime)));
   if (!ouvrable) return null;
   return {

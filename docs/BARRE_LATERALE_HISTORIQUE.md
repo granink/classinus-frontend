@@ -34,7 +34,7 @@ The swipe does nothing when another gesture comes first: a code block, a table o
 
 ## Where it lives
 
-- `components/AppSidebar.tsx`: the box `data-rail-lateral` reserves the width of the sidebar. It follows the open or closed state of the sidebar, which is what pushes the content. The floating live-channel button follows it automatically (`lib/useDecalageRailLateral.ts`).
+- `components/AppSidebar.tsx`: the box `data-rail-lateral` reserves the width of the sidebar. It follows the open or closed state of the sidebar, which is what pushes the content.
 - `components/chat/ListeHistorique.tsx`: the `onOccupe` property tells the sidebar when a line is being edited; the `defilementParent` property says that the sidebar area is what scrolls, and is used to load the next conversations.
 - `components/chat/BulleFil.tsx`: the hover bubble of a conversation.
 - `lib/datesHistorique.ts`: line and bubble dates, in French and English.

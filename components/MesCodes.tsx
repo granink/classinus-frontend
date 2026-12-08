@@ -34,9 +34,9 @@ import { CaseACocher } from "./CaseACocher";
 const AGENT_ID = "clovis";
 
 /**
- * "Mes codes" (14/08/2026, demande Bourama -- remplace EspaceInviter /
- * EspaceEquipe / EspaceDiffuser dans l'onglet Bureau, qui géraient
- * l'ancien système "un code = une matière", jamais lu par le chat).
+ * "Mes codes" (14/08/2026, demande Bourama). Remplace l'ancien système
+ * "un code = une matière" de l'onglet Bureau, que le chat ne lisait jamais ;
+ * ses trois écrans ont été supprimés du dépôt.
  *
  * Plusieurs codes possibles, pour ne pas mélanger "à qui j'envoie quoi"
  * -- chaque code peut porter, tous optionnels et combinables : une

@@ -13,7 +13,7 @@ import { estPageChat } from "@/lib/routesApp";
 // Créé le 30/08/2026, tâche 2 (menu hamburger natif), Bourama.
 //
 // Remplace, pour l'appli native, ce que l'onglet Plus de la barre du bas
-// portait avant la tâche 1 (voir BarreOngletsNative.tsx) : Connecter
+// portait avant la tâche 1 (l'ancienne barre d'onglets native, supprimée le 13/10/2026) : Connecter
 // Claude, Bureau, Paramètres, Partager, Avis sur Classinus, Pourquoi Classinus.
 // Personnaliser Classinus n'est PAS repris ici, il est resté dans la barre
 // du bas (tâche 1) -- exigence explicite du document de tâche.
@@ -140,7 +140,7 @@ function MenuHamburgerNatifInterne({ connecte }: { connecte: boolean }) {
   }
 
   // 07/09/2026, décision Bourama : masqué sur /chat, même logique que
-  // BarreOngletsNative.tsx (return null placé après tous les hooks, pas
+  // l'ancienne barre d'onglets native, supprimée depuis (return null placé après tous les hooks, pas
   // avant, pour ne jamais les appeler de façon conditionnelle). Sans
   // perte de contenu : le tiroir du chat (MenuPlusChatFlottant.tsx)
   // reprend déjà tout ce que ce menu propose (BlocsMenuPlus, même

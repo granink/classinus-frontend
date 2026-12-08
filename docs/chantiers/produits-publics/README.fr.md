@@ -13,7 +13,7 @@ Une section où les personnes connectées publient leur produit (site, appli ou 
 | `/perso/produits` | Les produits du compte et le formulaire de publication et de modification. Jamais indexée | `app/(app)/perso/produits/page.tsx`, `components/produits/MesProduits.tsx`, `FormulaireProduit.tsx` |
 | `/decouvrir/communaute/produits` et `/decouvrir/perso/produits` | Guides de présentation avec questions et réponses pour les moteurs de recherche et les IA (l'ancienne adresse `/decouvrir/produits` redirige) | `lib/guidesDecouvrir/communaute.ts`, `lib/guidesDecouvrir/perso.ts` |
 
-Les adresses ne sont écrites que dans `lib/routesProduits.ts`. Entrées du menu dans `lib/sectionsProduits.tsx` (groupe « Produits » du rail, du chat et du tiroir mobile).
+Les adresses ne sont écrites que dans `lib/routesProduits.ts`. Entrées du menu dans `lib/sectionsCommunaute.tsx` et `lib/sectionsPersonnaliser.tsx`.
 
 ## Règles à connaître
 

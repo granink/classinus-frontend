@@ -1,0 +1,34 @@
+# Classinus readers: Office previews and audio / video players
+
+[English version] · [Français](LECTEURS_PROPRES.fr.md)
+
+Bourama's request of 5 December 2026: every reader Classinus shows must be drawn by Classinus, not borrowed from the browser or from another company. This document covers phase 1. The YouTube player and the PDF reader are left as they are, on purpose.
+
+## What changed
+
+- **Word, Excel, PowerPoint** (`.docx`, `.xlsx`, `.pptx`) no longer go through Microsoft's online viewer. They are read in the browser and drawn by Classinus:
+  - Word: `docx-preview` rebuilds the pages (`components/lecteurs/office/ApercuWord.tsx`).
+  - Excel: `exceljs` reads the workbook, Classinus draws the table with column letters, row numbers, widths, merged cells, bold, colours, alignment, number and date formats, and sheet tabs at the bottom. Rows appear 200 at a time (`ApercuExcel.tsx`).
+  - PowerPoint: `pptx-preview` rebuilds the slides one under the other (`ApercuPowerPoint.tsx`).
+  - Every preview has tools (zoom, fit to width, "Open with") in `BarreApercuOffice.tsx`. The first display fits the width of the pane, also on a phone. In the chat thread and the library they form a bar above the preview. In the reader next to the chat, which already has a fixed header, they are placed directly in that header through a portal (`ContexteEnteteLecteur.tsx`): there is never a second bar.
+- **Open with** button with the real Word, Excel or PowerPoint logo (`components/lecteurs/BoutonOuvrirAvec.tsx`). It uses the official Office link scheme (`ms-word:ofe|u|`, `ms-excel:ofe|u|`, `ms-powerpoint:ofe|u|`). The browser never says whether the app opened, so if the page does not lose focus within 1.5 seconds, a small bubble tells the person to install the app or download the file. Applications are listed in `lib/lecteurs/editeursExternes.ts` only: adding one (LibreOffice for OpenDocument, in phase 2) means adding one entry there.
+- **Audio and video players** are drawn by Classinus (`components/lecteurs/media/`): big play button, progress bar with loaded part, hover time and drag, back and forward 10 seconds, speed menu (0.5x to 2x), volume (the slider only appears on wide screens), full screen, picture in picture on video. On video the controls sit on the image and hide by themselves during playback; a click pauses, a double click in the centre toggles full screen, a double tap on a side jumps 10 seconds. Keyboard: space or K, J and L, arrows, M, F. The browser still decodes the sound and picture.
+- Used in the chat links (`components/chat/LecteurMedia.tsx`), the library viewer (`components/VisionneuseBibliotheque.tsx`) and the audio of cited sources (`components/chat/ContenuFichierApercu.tsx`).
+
+## Buttons of the reader header
+
+The reader header (`components/chat/VoletLecteur.tsx`) holds, from left to right: the tools of the open preview, download, the actions menu, the stretch arrow pointing left (it turns to point right to bring the column back), the up arrow (full screen: the content fills the whole window without reloading (the same column is simply set to fixed position over the whole window, scroll and zoom stay), the arrow turns to point down, Escape or the back button brings it back) and the cross. On a phone the reader is already full screen: only the back arrow exists.
+
+## How the file is recognised
+
+`components/lecteurs/office/ApercuOffice.tsx` downloads the file once (3 tries, like the other readers), then `lib/lecteurs/detecterFormatOffice.ts` reads its bytes: a ZIP with `word/document.xml`, `xl/workbook.xml` or `ppt/presentation.xml` is a Word, Excel or PowerPoint file; the signature `D0CF11E0` is an old binary file. The name and MIME type are only a hint. Over 40 MB, or if the file cannot be read, a Classinus card offers to try again or download.
+
+## Old formats: conversion by the server
+
+Old `.doc`, `.xls` and `.ppt` files (before 2007) cannot be drawn by any library in the browser. `ApercuOffice.tsx` therefore sends the bytes to the server (`POST /api/lecteurs/convertir-office`, `lib/lecteurs/convertirAncienOffice.ts`), which converts them with LibreOffice (`core/conversion_office.py` in the backend) into `.docx`, `.xlsx` or `.pptx`. The result is shown by the same preview as modern files, with the same header. The converted file is kept in memory for the session: reopening the same file does not convert it again.
+
+If conversion is not possible (signed-out person, busy server, damaged file, file over 25 MB), the old preview through Microsoft's online reader (`ApercuOfficeAncien.tsx`) stays as a fallback. The "Open with" button always opens the original file.
+
+## Texts
+
+All texts are in `lib/lecteurs/textesLecteurs.ts`, in French and English.

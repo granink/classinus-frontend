@@ -13,7 +13,7 @@ A section where signed-in people publish their product (website, app or platform
 | `/perso/produits` | The account's products and the publish/edit form. Never indexed | `app/(app)/perso/produits/page.tsx`, `components/produits/MesProduits.tsx`, `FormulaireProduit.tsx` |
 | `/decouvrir/communaute/produits` and `/decouvrir/perso/produits` | Presentation guides with questions and answers for search engines and AIs (the old `/decouvrir/produits` address redirects) | `lib/guidesDecouvrir/communaute.ts`, `lib/guidesDecouvrir/perso.ts` |
 
-Addresses live only in `lib/routesProduits.ts`. Menu entries in `lib/sectionsProduits.tsx` (group "Products" of the rail, chat and mobile drawer).
+Addresses live only in `lib/routesProduits.ts`. Menu entries are in `lib/sectionsCommunaute.tsx` and `lib/sectionsPersonnaliser.tsx`.
 
 ## Rules worth knowing
 

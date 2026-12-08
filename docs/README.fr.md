@@ -6,10 +6,11 @@ Point d'entrée central de toute la documentation du frontend Classinus. L'angla
 
 ## État du dépôt et registre des travaux
 
+- [Avis aux IA qui lisent ce dépôt](./AI_NOTICE.fr.md)
 - [Guide d'audit IA pour les relecteurs externes](./AI_AUDIT_GUIDE.fr.md)
 
 - [Inventaire de disponibilité des fonctionnalités](./status/FEATURES_STATUS.fr.md)
-- [Registre des travaux en cours](../chantiers/README.fr.md)
+- [Les dépôts Classinus : rôles et liens](./REPOSITORIES.fr.md)
 
 ## Références produit et techniques
 
@@ -26,6 +27,7 @@ Point d'entrée central de toute la documentation du frontend Classinus. L'angla
 - [Le style vivant de l'attente et de la réflexion](./STYLE_VIVANT.fr.md)
 - [Barre latérale : historique dans la barre, chat poussé vers la droite](./BARRE_LATERALE_HISTORIQUE.fr.md)
 - [Lecteur à côté du chat](./LECTEUR_LATERAL.fr.md)
+- [Lecteurs de Classinus : aperçus Office et lecteurs audio et vidéo](./LECTEURS_PROPRES.fr.md)
 - [Archive zip jointe](./ZIP_JOINT.fr.md)
 - [Chat collé à droite des pages](./CHAT_LATERAL.fr.md)
 - [Inscription et connexion en pages, plus un panneau](./CONNEXION_EN_PAGE.fr.md)
@@ -35,6 +37,10 @@ Point d'entrée central de toute la documentation du frontend Classinus. L'angla
 - [Affichages riches du chat : météo, recette, itinéraire, produits, étapes, skills](./AFFICHAGES_RICHES.fr.md)
 - [Panneaux de la barre de saisie : « / » pour ajouter du contexte, « @ » pour choisir le modèle](./PANNEAUX_CONTEXTE_CHAT.fr.md)
 
+## Visuels des communications publiques
+
+- [Archive des images de campagne](./assets/publications/README.fr.md)
+
 ## Chantiers
 
 - [Sections masquées, Communauté et Perso](./chantiers/sections-communaute-perso/README.fr.md)
@@ -43,8 +49,6 @@ Point d'entrée central de toute la documentation du frontend Classinus. L'angla
 
 ## Historique et spécifications du projet
 
-- [Consolidation des branches, 31 octobre 2026](./project-history/BRANCHES-CONSOLIDATION-2026-10-31.fr.md)
-- [Historique d'implémentation Higgsfield (novembre 2026)](./status/HIGGSFIELD_TODO.fr.md)
 - [Skills publics (catalogue et Mes skills)](./chantiers/skills-publics/README.fr.md)
 - [Désactivation de la fonctionnalité Programme](./archive/PROGRAMME_DESACTIVE.fr.md)
 - [Plan du canal en direct sur PC](./specs/plan-canal-en-direct-pc.fr.md)

@@ -45,6 +45,28 @@ La page défile comme n'importe quelle page, avec un bouton « Retour » en haut
 
 `SelecteurModeleHaut.tsx` montre une icône de verrou sur chaque modèle verrouillé, sauf les modèles du groupe 1 où le badge Max prend sa place. L'info-bulle et son nom accessible viennent du backend (`libelles_reserve_abonnement`, le texte de la clé `reserve_abonnement` ; renommés depuis `libelles_bientot` et `bientot` le 7 décembre 2026, l'ancien champ est encore lu quand le nouveau manque, pour les anciennes applications installées). Ce badge, à droite à la place du verrou, vient de `libelles_badge` (texte `badge_groupe_1`, « Max »), envoyé seulement pour les modèles du groupe 1. Les noms des niveaux d'effort de réflexion affichés en haut du même panneau (Aucun, Faible, Élevé, Max, etc.) et le titre de cette ligne viennent de `libelles_efforts` et `libelle_effort_titre` (textes `effort_<niveau>` et `effort_titre`), lus par `libelleEffort` dans `lib/effortModele.ts`. Tous ces textes sont dans Supabase, en français et en anglais, aucun n'est écrit dans le code, et un texte manquant s'affiche simplement vide.
 
+## Filtres du panneau des modèles
+
+Ajoutés le 7 décembre 2026, à la demande de Bourama, dans `SelecteurModeleHaut.tsx`. Sous la ligne des efforts, deux lignes d'onglets, dans le style de ceux de la page des produits (`components/chat/OngletsFiltresModeles.tsx`) : texte avec un trait dessous, qui défile sur le côté quand la place manque.
+
+- **Ligne 1, la spécialité** (Tous, Code, Design, Rédaction...). Un modèle peut avoir plusieurs spécialités. Choisir une spécialité cache les modèles qui ne l'ont pas, qu'ils soient utilisables ou verrouillés. Un modèle pas encore classé disparaît dès qu'une spécialité est choisie.
+- **Ligne 2, la puissance** (Tous, Élite, Puissant, Avancé, Standard, Basique), puis **Disponible** toujours visible à droite. Choisir une puissance cache les modèles d'un autre groupe. Disponible ne cache rien : il met les modèles utilisables en haut et laisse les verrouillés en bas, sous un trait. Disponible n'apparaît que s'il existe des modèles verrouillés.
+- Le nom de puissance du modèle s'affiche aussi en petit, en gris, à droite de chaque ligne, pour voir d'un coup d'oeil quel modèle est puissant ou pas.
+- Les filtres reviennent à zéro à chaque fermeture du panneau. La liste se fond à chaque changement de filtre. Sans résultat, un message le dit.
+- Sans catalogue (serveur pas encore à jour, ou textes absents), aucun filtre n'est affiché et le panneau reste comme avant. Le panneau s'élargit un peu (`w-80`) quand les filtres sont là.
+
+D'où viennent les données, tout dans Supabase, en français et en anglais, rien dans le code :
+
+| Donnée | Où |
+|---|---|
+| Spécialités d'un modèle | colonne `specialites` (liste de texte) de `modeles_llm`, vide au départ, à remplir modèle par modèle |
+| Ordre des onglets de spécialité | texte `specialites_ordre` de `textes_modeles_llm` (identifiants séparés par une barre verticale) |
+| Nom d'une spécialité | texte `specialite_<id>` |
+| Nom d'une puissance | texte `puissance_groupe_<n>`, le groupe 1 étant le plus puissant ; la puissance d'un modèle est son `groupe` |
+| Mots des onglets | textes `filtre_tous`, `filtre_disponible`, `filtre_aucun_resultat`, `filtre_aria_specialites`, `filtre_aria_puissances` |
+
+Le backend (`core/fournisseurs_llm.py`, fonction `filtres_modeles`) lit ces textes dans le cache de configuration, sans jamais faire attendre le chat, et les envoie dans le champ `filtres_modeles` de la fiche de l'agent ; chaque modèle porte sa liste `specialites`. Côté frontend, la logique est dans `lib/filtresModeles.ts`, vérifiée par `npm run test:filtres-modeles`. Pour classer un modèle, il suffit de remplir sa colonne `specialites` dans Supabase. Un onglet de spécialité s'ajoute avec son texte `specialite_<id>` et son identifiant dans `specialites_ordre`.
+
 ## Limites connues
 
 - Un visiteur sans compte voit la page, mais pas son inscription (il n'en a pas) ; ses étapes d'entonnoir ne sont pas notées. Pour rejoindre la liste, il doit se connecter.

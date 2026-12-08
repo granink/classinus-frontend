@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useRouter } from "next/navigation";
 import type { MessageAffiche } from "@/components/chat/BulleMessage";
 import type { ModeleDisponible } from "@/components/chat/barre/reglagesReponse";
+import type { FiltresModeles } from "@/lib/filtresModeles";
 import { appelerApi, lireOutilsChatAgent } from "@/lib/api";
 import { messageErreur } from "@/lib/erreurs";
 import { supabase } from "@/lib/supabase";
@@ -39,7 +40,9 @@ export type AgentDetail = {
   sous_titre_accueil: string;
   modeles_disponibles?: ModeleDisponible[];
   // Modèles montrés grisés avec la mention Bientôt, jamais choisissables (14/10/2026).
-  modeles_reserve_abonnement?: { modele_id: string; label: string; distributeur: string; palier: string; libelles_reserve_abonnement?: Record<string, string>; libelles_bientot?: Record<string, string>; groupe?: number | null; libelles_badge?: Record<string, string> }[];
+  modeles_reserve_abonnement?: { modele_id: string; label: string; distributeur: string; palier: string; libelles_reserve_abonnement?: Record<string, string>; libelles_bientot?: Record<string, string>; groupe?: number | null; libelles_badge?: Record<string, string>; specialites?: string[] }[];
+  // Catalogue des filtres du panneau des modèles (07/12/2026) : spécialités, puissances et mots des onglets, lus dans Supabase par le backend.
+  filtres_modeles?: FiltresModeles;
   // Ancien nom du même champ, encore envoyé par le serveur pour les applications installées avant le 07/12/2026.
   modeles_bientot?: { modele_id: string; label: string; distributeur: string; palier: string; libelles_bientot?: Record<string, string>; groupe?: number | null; libelles_badge?: Record<string, string> }[];
   bouton_sans_enseignant?: boolean;
@@ -927,7 +930,7 @@ export function useOuvrirChat() {
   // "Chat" de la barre du bas doit ouvrir directement le plein écran,
   // plus de petit popup "mini" intermédiaire, ce format n'a plus de sens
   // maintenant que les deux plateformes ont leur propre onglet dédié
-  // (voir BarreOngletsNative.tsx/BarreOngletsWeb.tsx). Reste "mini" par
+  // (voir BarreOngletsWeb.tsx). Reste "mini" par
   // défaut pour les autres déclencheurs (bulle flottante desktop,
   // bouton "Ouvrir le chat" de EcranAccueil.tsx), non concernés par
   // cette demande.

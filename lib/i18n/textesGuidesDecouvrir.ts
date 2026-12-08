@@ -221,8 +221,8 @@ export const EN_GUIDES_DECOUVRIR: Record<string, string> = {
     "The input area is at the bottom. Enter or the send button sends the message, and a stop button interrupts an answer in progress. You can expand the input area to full screen. A very long pasted text can become an attachment you can view or remove before sending.",
   "Les raccourcis de départ":
     "Starter shortcuts",
-  "Sur l'écran vide de la conversation, cinq raccourcis se trouvent sous la zone de saisie : Recherche web, Diapositives, Skills, Création de site et MCP (ce dernier montre quelques logos d'applications connectées, tirés au hasard). Un clic remplit la zone de saisie avec une demande structurée, sans rien envoyer : Classinus te pose d'abord ses questions, puis agit. Tu peux modifier le texte avant de l'envoyer.":
-    "On the empty conversation screen, five shortcuts sit under the input area: Web search, Slides, Skills, Site creation, and MCP (the last one shows a few logos of connected apps, picked at random). One click fills the input area with a structured request, without sending anything: Classinus first asks you its questions, then acts. You can edit the text before sending it.",
+  "Sur l'écran vide de la conversation, cinq raccourcis se trouvent sous la zone de saisie : Recherche web, Docs (avec les logos Word, Excel et PowerPoint), Skills, Création de site et MCP (ce dernier montre quelques logos d'applications connectées, tirés au hasard). Un clic remplit la zone de saisie avec une demande structurée, sans rien envoyer : Classinus te pose d'abord ses questions, puis agit. Tu peux modifier le texte avant de l'envoyer.":
+    "On the empty conversation screen, five shortcuts sit under the input area: Web search, Docs (with the Word, Excel, and PowerPoint logos), Skills, Site creation, and MCP (the last one shows a few logos of connected apps, picked at random). One click fills the input area with a structured request, without sending anything: Classinus first asks you its questions, then acts. You can edit the text before sending it.",
   "Le menu plus":
     "The plus menu",
   "Le bouton plus donne accès à l'ajout de fichiers et à plusieurs fonctions : Photo, Mode vocal (une première conversation doit avoir été envoyée), Dessin, Recherche et Localisation. Le micro de la zone de saisie sert à dicter un message, ce qui est différent du Mode vocal, qui est une conversation orale.":
@@ -401,6 +401,10 @@ export const EN_GUIDES_DECOUVRIR: Record<string, string> = {
     "What types of documents can Classinus create?",
   "Des PDF, des documents Word, des tableurs Excel, des présentations PowerPoint, des fichiers TEX, JSON et XML, des fichiers de code et des projets complets en ZIP.":
     "PDFs, Word documents, Excel spreadsheets, PowerPoint presentations, TEX, JSON, and XML files, code files, and complete projects in ZIP.",
+  "Peut-on lire un fichier Word, Excel ou PowerPoint dans Classinus ?":
+    "Can I read a Word, Excel, or PowerPoint file in Classinus?",
+  "Oui. Les documents Word, les classeurs Excel et les présentations PowerPoint s'affichent dans Classinus avec leur propre lecteur, avec zoom, onglets de feuilles et un bouton pour les ouvrir dans l'application d'origine (Ouvrir avec Word, Excel ou PowerPoint). L'audio et la vidéo ont aussi leur lecteur, avec vitesse de lecture, recul et avance de 10 secondes et plein écran.":
+    "Yes. Word documents, Excel workbooks, and PowerPoint presentations open in Classinus with its own reader, with zoom, sheet tabs, and a button to open them in the original app (Open with Word, Excel, or PowerPoint). Audio and video have their own player too, with playback speed, 10 second back and forward, and full screen.",
   "Un composant affiché garantit-il que Classinus saura toujours le remplir ?":
     "Does a displayed component guarantee Classinus will always fill it correctly?",
   "Non. L'interface sait afficher un format, mais le modèle ou un outil doit encore produire les bonnes données pour ce composant.":

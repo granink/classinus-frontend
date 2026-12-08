@@ -16,7 +16,7 @@
 //    invisible (voir components/chat/ChatIA.tsx).
 //
 // Le temps qui défile à l'écran N'EST PAS ici : chaque affichage le
-// calcule lui même (voir lib/useSecondeCourante.ts), pour que le chat ne
+// calcule lui même, pour que le chat ne
 // se redessine pas à chaque seconde.
 //
 // Qui reçoit la fin d'un minuteur (03/10/2026, demande Bourama) :

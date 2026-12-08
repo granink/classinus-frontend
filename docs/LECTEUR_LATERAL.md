@@ -6,7 +6,7 @@ Request of 27 November 2026. Like Claude, ChatGPT and Gemini, a file opened from
 
 ## Behaviour
 
-- One pane for every kind of content: PDF, e-books (EPUB, MOBI), Word, Excel, PowerPoint, text, Markdown (formatted or raw view), source code (with syntax colouring and a Copy button), library notes, images, audio and video.
+- One pane for every kind of content: PDF, e-books (EPUB, MOBI), Word, Excel, PowerPoint, text, Markdown (formatted or raw view), source code, Git patches (`.patch`, `.diff`: added lines in green, removed lines in red) and configuration files (with syntax colouring and a Copy button), library notes, images, audio and video.
 - Clicking another file replaces the one already open. There are no tabs.
 - On a computer (window at least 1024 px wide): the pane sits to the right of the chat. Dragging the bar between them widens or narrows it (arrow keys also work, a double click restores the default width). The chosen width is remembered. The chat never goes below 340 px, the pane never below 360 px.
 - The pane opens below the reserved top line of the chat page (see [Reserved top line of the full screen chat](./LIGNE_CHAT_PLEIN_ECRAN.md)), so it never covers the notification bell or the timers: they stay visible and are no longer hidden while the reader is open (28 November 2026).
@@ -50,6 +50,8 @@ Request of 28 November 2026. On the app pages, the chat is docked to the right o
 - `components/chat/ContenuFichierApercu.tsx`: chooses the preview for a file type. Shared by the pane and by the window of cited sources (`VisionneurPositionGlobal.tsx`).
 - `components/chat/ContenuImagesLecteur.tsx`: the image content (zoom, thumbnails, arrows).
 - `components/chat/ContenuCode.tsx`: the source code content (same colouring as `FichierCode.tsx`).
+- `lib/langagesCode.ts`: the single list of code and technical text extensions, with the colouring language of each one.
+- `lib/langagesEditeur.ts`: the languages of the Desk code editor (CodeMirror). Languages without a dedicated package (C#, Kotlin, Scala, Dart, Swift, Lua, R, PowerShell, Dockerfile, Makefile, patch, TOML, INI) go through `@codemirror/legacy-modes`, JSX and TSX through the JavaScript mode with JSX on, Vue through `@codemirror/lang-vue`. `Dockerfile` and `Makefile` have no extension: the editor recognises them by name and saves them under that exact name.
 - `components/chat/CarteFichierLecteur.tsx`: the card shared by files, code and library notes.
 - `components/chat/contenuLecteurFichier.ts`: the single rule "this file opens in the pane" (used by the card and by automatic opening).
 - Openers: `FichierChip.tsx` (files and generated images), `FichierCode.tsx` (code), `NoteTexteChip.tsx` (library notes), `ImageMessage.tsx`, `GalerieImagesBulle.tsx`, `BulleMessage.tsx` (attachments) and `VisionneurPositionGlobal.tsx` (the "Open here" event of cited sources).
