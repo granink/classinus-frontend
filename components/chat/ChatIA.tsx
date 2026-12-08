@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { activerConversationContexte, elementsPourEnvoi, versPayloadContexte, type ElementContexte } from "@/lib/contexteAjoute";
+import { activerConversationContexte, avecBlocContexte, versPayloadContexte, type ElementContexte } from "@/lib/contexteAjoute";
 import Image from "next/image";
 import { createPortal } from "react-dom";
 import { appelerApi, appelerApiStream, lireEtatTourEnCours, signalerPedagogique, suivreTourEnCours } from "@/lib/api";
@@ -1435,7 +1435,7 @@ export function ChatIA({
     // seul, sans fichier joint) : reprendreAgent ne gère pas encore
     // l'upload de fichiers sur ce chemin, voir sa docstring.
     const dernierMessage = messages[messages.length - 1];
-    if (!automatique && dernierMessage?.repriseDisponible && fichiers.length === 0 && textesColles.length === 0) {
+    if (!automatique && dernierMessage?.repriseDisponible && fichiers.length === 0 && textesColles.length === 0 && contexteAjoute.length === 0) {
       await reprendreAgent(messages.length - 1, texte);
       return;
     }
@@ -1447,10 +1447,8 @@ export function ChatIA({
     // fois par appareil, jamais si déjà répondu avant".
     if (!automatique) proposerNotificationsPushUneFois(activerNotificationsPush);
 
-    // Les éléments ajoutés valent pour toute la conversation (mention constante posée par la personne) :
-    // ceux de la barre partent avec chaque message, y compris un message qui ne vient pas de la barre
-    // (question de suite, voix, relance). Une question renvoyée reprend les siens.
-    const contexteEffectif = elementsPourEnvoi(contexteAjoute.length > 0 ? contexteAjoute : questionRenvoyee?.contexteAjoute);
+    // Les éléments de ce message ; une question renvoyée reprend les siens.
+    const contexteEffectif = contexteAjoute.length > 0 ? contexteAjoute : questionRenvoyee?.contexteAjoute ?? [];
     const messageUtilisateur: MessageAffiche = {
       id: null,
       role: "user",
@@ -1623,6 +1621,8 @@ export function ChatIA({
     // sans ça le modèle ne retrouvait plus le document dès le message d'après.
     // Repéré par sa position (le message de la personne est juste avant la réponse
     // vide), car l'objet a pu être remplacé plus haut par une copie.
+    texteEnrichi = avecBlocContexte(texteEnrichi, contexteEffectif);
+
     if (texteEnrichi !== texte) {
       majMessages((prec) => {
         const indexMessage = prec.length - 2;
@@ -1813,8 +1813,8 @@ export function ChatIA({
           canal_en_direct: canalEnDirectActif,
           ...(clientTourRef.current ? { client: clientTourRef.current } : {}),
           message_automatique: messageUtilisateur.automatique === true,
-          ...(elementsPourEnvoi(messageUtilisateur.contexteAjoute).length
-            ? { contexte_ajoute: versPayloadContexte(elementsPourEnvoi(messageUtilisateur.contexteAjoute)) }
+          ...((messageUtilisateur.contexteAjoute ?? []).length
+            ? { contexte_ajoute: versPayloadContexte((messageUtilisateur.contexteAjoute ?? [])) }
             : {}),
           modele: modeleSelectionne,
           // Reglage Effort (04/10/2026) : meme principe que l'envoi principal plus haut.
@@ -1914,8 +1914,8 @@ export function ChatIA({
           natif,
           canal_en_direct: canalEnDirectActif,
           ...(clientTourRef.current ? { client: clientTourRef.current } : {}),
-          ...(elementsPourEnvoi(ancienMessage.contexteAjoute).length
-            ? { contexte_ajoute: versPayloadContexte(elementsPourEnvoi(ancienMessage.contexteAjoute)) }
+          ...((ancienMessage.contexteAjoute ?? []).length
+            ? { contexte_ajoute: versPayloadContexte((ancienMessage.contexteAjoute ?? [])) }
             : {}),
           modele: modeleSelectionne,
           // Reglage Effort (04/10/2026) : meme principe que l'envoi principal plus haut.

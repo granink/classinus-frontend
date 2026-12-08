@@ -7,11 +7,12 @@ import {
   listerMcpPersonnalises,
   listerRessourcesMcp,
   listerSkillsIndependants,
+  statutConnexion,
   type FichierBibliothequePersonnelle,
   type McpPersonnalise,
-  type RessourceMcp,
   type SkillIndependant,
 } from "@/lib/api";
+import { APPLIS_DISPONIBLES } from "@/lib/outils";
 import { ErreurApi } from "@/lib/erreurs";
 import { clesRequetes } from "@/lib/clesRequetes";
 import { ecouterChangementContexteChat } from "@/lib/invalidationContexteChat";
@@ -62,6 +63,19 @@ export function useDonneesContexte() {
     },
   });
 
+  // Nos applications auxquelles la personne est connectée (écran Connexions).
+  const applis = useQuery({
+    queryKey: ["contexte-chat", "applications"],
+    queryFn: async () => {
+      const affichees = APPLIS_DISPONIBLES.filter((a) => a.visibleDansEspaceConnexions);
+      const statuts = await Promise.allSettled(affichees.map((a) => statutConnexion(a.nom)));
+      return affichees.filter((_, i) => {
+        const s = statuts[i];
+        return s.status === "fulfilled" && s.value.connecte;
+      });
+    },
+  });
+
   // Même clé et même donnée que l'écran Bibliothèque : un seul chargement pour les deux.
   const fichiers = useQuery({
     queryKey: clesRequetes.bibliothequeFichiers,
@@ -79,6 +93,7 @@ export function useDonneesContexte() {
     skills: (skills.data ?? []).filter((s) => s.actif),
     // Seuls les connecteurs actifs ET connectés ont des outils et des ressources à offrir.
     connecteurs: (connecteurs.data ?? []).filter((c) => c.actif && c.connecte),
+    applications: (applis.data ?? []).map((a) => ({ id: `app:${a.nom}`, nom: a.label })),
     // Les pièces jointes de conversation (origine "chat") ne sont pas de la bibliothèque : les outils de l'IA
     // les écartent aussi (voir api/bibliotheque_utilisateur.py).
     fichiers: (fichiers.data ?? []).filter((f) => f.origine !== "chat"),
@@ -92,29 +107,8 @@ export function useDonneesContexte() {
   };
 }
 
-// Ressources d'un connecteur : lues sur son serveur seulement quand la personne l'ouvre dans le panneau.
-export function useRessourcesConnecteur(serveurId: string | null) {
-  const requete = useQuery({
-    queryKey: clesRequetes.contexteRessources(serveurId ?? ""),
-    queryFn: ({ signal }): Promise<{ ressources: RessourceMcp[]; tronque: boolean }> =>
-      listerRessourcesMcp(serveurId as string, { signal }),
-    enabled: serveurId !== null,
-    staleTime: 5 * 60 * 1000,
-    // Un serveur qui ne répond pas ne doit pas être réinterrogé en boucle : un seul essai, puis Réessayer.
-    retry: false,
-  });
-  return {
-    ressources: requete.data?.ressources ?? [],
-    tronque: requete.data?.tronque ?? false,
-    chargement: serveurId !== null && requete.isPending,
-    erreur: requete.isError,
-    recharger: () => void requete.refetch(),
-  };
-}
-
-// Connecteurs qui ont au moins une ressource : les autres n'apparaissent pas dans l'onglet Ressources.
-// Lus seulement quand cet onglet est affiché, avec le même cache que la liste d'un connecteur.
-export function useConnecteursAvecRessources(ids: readonly string[], actif: boolean) {
+// Ressources de tous les connecteurs personnalisés, lues seulement quand l'onglet Ressources est affiché.
+export function useToutesRessources(ids: readonly string[], actif: boolean) {
   const requetes = useQueries({
     queries: ids.map((id) => ({
       queryKey: clesRequetes.contexteRessources(id),
@@ -124,12 +118,12 @@ export function useConnecteursAvecRessources(ids: readonly string[], actif: bool
       retry: false,
     })),
   });
-  const avec = new Set(ids.filter((_, i) => (requetes[i]?.data?.ressources.length ?? 0) > 0));
-  const enAttente = actif && requetes.some((r) => r.isPending);
+  const liste = ids.flatMap((id, i) => (requetes[i]?.data?.ressources ?? []).map((r) => ({ ...r, serveurId: id })));
   return {
-    ids: avec,
-    cle: [...avec].join(","),
-    chargement: enAttente && avec.size === 0,
+    liste,
+    cle: liste.map((r) => r.serveurId + r.uri).join(","),
+    tronque: requetes.some((r) => r.data?.tronque),
+    chargement: actif && liste.length === 0 && requetes.some((r) => r.isPending),
     erreur: ids.length > 0 && requetes.every((r) => r.isError),
     recharger: () => requetes.forEach((r) => void r.refetch()),
   };

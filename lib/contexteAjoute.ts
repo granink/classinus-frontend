@@ -2,10 +2,9 @@
 // Code pur, sans React : l'état du brouillon, la détection du "/" et du "@" dans le texte, le filtrage
 // et la forme envoyée au serveur. Les composants vivent dans components/chat/contexte/.
 //
-// Règles de portée (décision de Bourama, 07/12/2026) :
-// - Les éléments choisis valent pour le message ET pour toute la suite de la conversation : c'est une
-//   mention constante, posée par la personne, que le modèle doit toujours prendre en compte. Ils sont
-//   renvoyés avec chaque message tant qu'ils ne sont pas retirés avec leur croix.
+// Règles de portée (décision de Bourama, 08/12/2026) :
+// - À l'envoi, les éléments quittent la barre et s'attachent au message. Ils restent mentionnés dans la
+//   conversation ; le modèle les utilise selon la demande.
 // - Ils appartiennent à une conversation : changer de conversation change la liste. Ils sont gardés
 //   dans la session du navigateur (sessionStorage), donc ils survivent à un rechargement de la page.
 // - Le "@" change le modèle exactement comme le sélecteur du haut du chat (lib/reglagesProchainMessage.ts),
@@ -127,12 +126,6 @@ export function viderContexteAjoute() {
   definir([]);
 }
 
-// Éléments à envoyer avec un message : ceux que ce message porte déjà (une question renvoyée, régénérée ou
-// modifiée), sinon ceux de la conversation affichée.
-export function elementsPourEnvoi(propres?: readonly ElementContexte[] | null): readonly ElementContexte[] {
-  return propres && propres.length > 0 ? propres : etat;
-}
-
 // Forme attendue par POST /api/chat (champ contexte_ajoute, voir core/contexte_ajoute.py).
 export type ElementContexteApi = {
   type: TypeElementContexte;
@@ -152,6 +145,43 @@ export function versPayloadContexte(elements: readonly ElementContexte[]): Eleme
     ...(e.serveurNom ? { serveur_nom: e.serveurNom.slice(0, 120) } : {}),
     ...(e.uri ? { uri: e.uri.slice(0, 2048) } : {}),
   }));
+}
+
+// Bloc écrit à la fin du message enregistré : il reste dans l'historique (le modèle sait ce qui a été ajouté)
+// et permet de réafficher les éléments dans la bulle après un rechargement.
+const MARQUEUR_BLOC = "\n\n[Contexte ajouté par l'utilisateur]\n";
+const CONSIGNE_BLOC =
+  "Éléments que l'utilisateur a joints à ce message. Les lire ou les utiliser seulement si sa demande ou la suite de la conversation s'y prête.";
+
+// Seule l'origine de l'adresse est gardée (pour le logo) : le chemin peut contenir un secret.
+function origine(url: string | undefined): string | undefined {
+  try {
+    return url ? new URL(url).origin : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function separerBlocContexte(contenu: string): { texte: string; elements: ElementContexte[] } {
+  const debut = contenu.lastIndexOf(MARQUEUR_BLOC);
+  if (debut < 0) return { texte: contenu, elements: [] };
+  const elements: ElementContexte[] = [];
+  for (const ligne of contenu.slice(debut + MARQUEUR_BLOC.length).split("\n")) {
+    if (!ligne.startsWith("- {")) continue;
+    try {
+      elements.push(JSON.parse(ligne.slice(2)) as ElementContexte);
+    } catch {
+      // Ligne illisible : ignorée.
+    }
+  }
+  return { texte: contenu.slice(0, debut), elements };
+}
+
+export function avecBlocContexte(contenu: string, elements: readonly ElementContexte[]): string {
+  const { texte } = separerBlocContexte(contenu);
+  if (elements.length === 0) return texte;
+  const lignes = elements.map((e) => "- " + JSON.stringify({ ...e, serveurUrl: origine(e.serveurUrl) }));
+  return texte + MARQUEUR_BLOC + CONSIGNE_BLOC + "\n" + lignes.join("\n");
 }
 
 // Détection du "/" et du "@" dans le texte, autour du curseur.

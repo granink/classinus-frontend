@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
-import { ArrowLeft, Cable, Check, ChevronRight, FileText, Library, Lock, ScrollText, type LucideIcon } from "lucide-react";
+import { Cable, Check, FileText, Library, Lock, ScrollText, type LucideIcon } from "lucide-react";
 import type { CoteFlottant } from "@/lib/placementFlottant";
 import { FlottantAncre } from "../../FlottantAncre";
 import { IconeFournisseur } from "../IconeFournisseur";
@@ -59,7 +59,7 @@ export function PanneauSaisie({ saisie, ancreRef }: { saisie: Saisie; ancreRef: 
 
   if (!ouvert) return null;
 
-  const titre = saisie.sousVue ? saisie.sousVue.serveurNom : saisie.mode === "arobase" ? textes.panneauModeles : libelleOnglet(saisie.onglet, textes);
+  const titre = saisie.mode === "arobase" ? textes.panneauModeles : libelleOnglet(saisie.onglet, textes);
 
   return (
     <FlottantAncre
@@ -69,18 +69,8 @@ export function PanneauSaisie({ saisie, ancreRef }: { saisie: Saisie; ancreRef: 
       alignement="debut"
       className="w-72 max-w-[calc(100vw-2rem)] max-h-80 animate-cgpt-entree-modal rounded-2xl border border-dj-bordure bg-dj-surface shadow-lg">
       <div onMouseDown={(e) => e.preventDefault()}>
-        {saisie.sousVue || saisie.mode === "arobase" ? (
+        {saisie.mode === "arobase" ? (
           <div className="sticky top-0 z-10 flex items-center gap-1.5 bg-dj-surface px-3 pb-1 pt-2.5 text-[11px] font-semibold uppercase tracking-wide text-dj-texte-muet">
-            {saisie.sousVue && (
-              <button
-                type="button"
-                onClick={saisie.retourSousVue}
-                aria-label={textes.retour}
-                title={textes.retour}
-                className="-ml-1 flex h-6 w-6 items-center justify-center rounded-lg text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte">
-                <ArrowLeft size={14} aria-hidden />
-              </button>
-            )}
             <span className="min-w-0 truncate">{titre}</span>
           </div>
         ) : (
@@ -104,9 +94,7 @@ export function PanneauSaisie({ saisie, ancreRef }: { saisie: Saisie; ancreRef: 
             <p className="px-3 py-3 text-[13px] text-dj-texte-muet">
               {saisie.requete
                 ? textes.aucunResultat
-                : saisie.sousVue
-                  ? textes.aucuneRessource
-                  : saisie.mode === "slash"
+                : saisie.mode === "slash"
                     ? textes.rienAAjouter
                     : textes.aucunResultat}
             </p>
@@ -203,7 +191,6 @@ function LigneEntree({ entree, actif, saisie, index }: { entree: EntreePanneau; 
         {entree.detail && <span className="block truncate text-[12px] text-dj-texte-muet">{entree.detail}</span>}
       </span>
       {entree.dejaAjoute && <Check size={14} className="flex-shrink-0 text-dj-texte-muet" aria-label={textes.deja} />}
-      {entree.peutOuvrir && <ChevronRight size={15} className="flex-shrink-0 text-dj-texte-muet" aria-label={textes.voirRessources(entree.element.nom)} />}
     </div>
   );
 }

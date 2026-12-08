@@ -39,7 +39,7 @@ import { detecterLangageCode, type TexteColle } from "@/lib/texteColle";
 import { segmenterTexteAvecFormules } from "@/lib/segmenterFormules";
 import { ContexteVoixDirecte } from "@/lib/contexteVoixDirecte";
 import { entreeDoitEnvoyer } from "@/lib/toucheEntreeEnvoi";
-import { abonnerContexteAjoute, lireContexteAjoute, type ElementContexte } from "@/lib/contexteAjoute";
+import { abonnerContexteAjoute, lireContexteAjoute, viderContexteAjoute, type ElementContexte } from "@/lib/contexteAjoute";
 import { ContexteDansBarre, type ReglageJoint } from "./contexte/ContexteDansBarre";
 import { PanneauSaisie } from "./contexte/PanneauSaisie";
 import { useSaisieContexte, type ModeleDuPanneau } from "./contexte/useSaisieContexte";
@@ -1375,7 +1375,7 @@ export function BarreDeSaisie({
       undefined,
       elementsAjoutes
     );
-    // Les éléments ajoutés restent : ils valent pour toute la conversation (lib/contexteAjoute.ts).
+    viderContexteAjoute();
     setTexte("");
     viderFichiers();
     // Les fichiers venus d'un autre écran sont partis avec le message : ils ne doivent pas revenir

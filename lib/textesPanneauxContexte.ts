@@ -13,10 +13,7 @@ export type TextesPanneauxContexte = {
   rienAAjouter: string;
   erreurChargement: string;
   reessayer: string;
-  aucuneRessource: string;
   listeTronquee: string;
-  voirRessources: (nom: string) => string;
-  retour: string;
   modeleActif: string;
   limiteAtteinte: string;
   deja: string;
@@ -38,10 +35,7 @@ export const TEXTES_PANNEAUX_CONTEXTE: Record<Locale, TextesPanneauxContexte> = 
     rienAAjouter: "Rien à ajouter pour le moment",
     erreurChargement: "Impossible de charger cette liste",
     reessayer: "Réessayer",
-    aucuneRessource: "Ce connecteur ne propose aucune ressource",
     listeTronquee: "Liste raccourcie, précise ta recherche",
-    voirRessources: (nom) => `Voir les ressources de ${nom}`,
-    retour: "Retour",
     modeleActif: "Modèle actif",
     limiteAtteinte: "Tu as atteint le maximum d'éléments pour un message",
     deja: "Déjà ajouté",
@@ -61,10 +55,7 @@ export const TEXTES_PANNEAUX_CONTEXTE: Record<Locale, TextesPanneauxContexte> = 
     rienAAjouter: "Nothing to add yet",
     erreurChargement: "Could not load this list",
     reessayer: "Try again",
-    aucuneRessource: "This connector has no resources",
     listeTronquee: "Short list, narrow your search",
-    voirRessources: (nom) => `See resources of ${nom}`,
-    retour: "Back",
     modeleActif: "Active model",
     limiteAtteinte: "You reached the maximum number of items for one message",
     deja: "Already added",
