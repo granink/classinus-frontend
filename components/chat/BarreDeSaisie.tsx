@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Pin, Mic, Square, AudioLines, ArrowUp, X, MapPin, FileText, ArrowUpRight, Minimize2, Code, PenLine, Wrench, FileSearch, Map, FileType, FileSpreadsheet, Presentation, FolderSearch, Package, Archive, Download, Image as IconImage, Bell, FolderTree, FileCode, Edit3, Sigma, Check, LayoutGrid } from "lucide-react";
 import { statutConnexion, demarrerConnexion, deconnecterPlateformeMcp, depotsGithub, pagesNotion, lignesBaseNotion, creerPageNotion, extraireFormuleImage, lireOutilsChatAgent } from "@/lib/api";
 import { APPLIS_DISPONIBLES, SERVICES_MCP_OAUTH, useOutilsRegistre } from "@/lib/outils";
@@ -38,6 +38,10 @@ import { ContexteChat } from "@/lib/contexteChat";
 import { detecterLangageCode, type TexteColle } from "@/lib/texteColle";
 import { ContexteVoixDirecte } from "@/lib/contexteVoixDirecte";
 import { entreeDoitEnvoyer } from "@/lib/toucheEntreeEnvoi";
+import { abonnerContexteAjoute, lireContexteAjoute, type ElementContexte } from "@/lib/contexteAjoute";
+import { ContexteDansBarre } from "./contexte/ContexteDansBarre";
+import { PanneauSaisie } from "./contexte/PanneauSaisie";
+import { useSaisieContexte, type ModeleDuPanneau } from "./contexte/useSaisieContexte";
 import { TRAIT_ICONE_SECTION } from "@/lib/styleLignes";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { textesLimitesChat } from "@/lib/textesLimitesChat";
@@ -137,7 +141,9 @@ export function BarreDeSaisie({
   onArreter,
   agentId,
   modelesDisponibles = [],
+  modelesReserveAbonnement = [],
   modeleSelectionne = null,
+  onModeleChange,
   outilsActifsAgent = null,
   texteInitial,
   conversationId,
@@ -154,7 +160,11 @@ export function BarreDeSaisie({
     rechercheForcee: boolean,
     sansEnseignant: boolean,
     automatique?: boolean,
-    contexteVideo?: ContexteVideoMontage
+    contexteVideo?: ContexteVideoMontage,
+    // Position réservée à la question renvoyée (voir ChatIA.tsx:envoyerMessage), jamais utilisée ici.
+    questionRenvoyee?: undefined,
+    // Éléments ajoutés au message avec le panneau "/" (lib/contexteAjoute.ts).
+    contexteAjoute?: readonly ElementContexte[]
   ) => void;
   desactive?: boolean;
   // Ajouté 20/09/2026 (demande Bourama : bouton arrêter, jusque-là
@@ -175,6 +185,8 @@ export function BarreDeSaisie({
   // doit survivre au closure de envoyerMessage sans passer par
   // onEnvoyer (deja tres charge), voir ChatIA.tsx:modeleSelectionne.
   modelesDisponibles?: ModeleDisponible[];
+  // Modèles pas encore ouverts : le panneau "@" les montre grisés avec un verrou, comme le sélecteur du haut du chat.
+  modelesReserveAbonnement?: ModeleDuPanneau[];
   modeleSelectionne?: string | null;
   onModeleChange?: (modeleId: string) => void;
   // Agent "Classinus" / contenu dynamique par matière (06/08/2026, demande
@@ -217,6 +229,23 @@ export function BarreDeSaisie({
   texteAInserer?: { texte: string; jeton: number } | null;
 }) {
   const [texte, setTexte] = useState(() => texteInitial ?? "");
+  // Panneaux "/" (ajouter du contexte) et "@" (choisir le modèle), 05/12/2026 : voir components/chat/contexte/.
+  // Les listes se chargent dès l'apparition de la barre, donc avant la première frappe.
+  const elementsAjoutes = useSyncExternalStore(abonnerContexteAjoute, lireContexteAjoute, lireContexteAjoute);
+  const saisieContexte = useSaisieContexte({
+    texte,
+    setTexte,
+    elementsAjoutes,
+    modelesDisponibles,
+    modelesReserveAbonnement,
+    modeleSelectionne,
+    onModeleChange,
+    actif: !desactive,
+  });
+  // Ancres du panneau, qui s'ouvre au dessus de la barre (FlottantAncre) : la barre dans la page, et la ligne du
+  // bouton Envoyer dans la saisie en plein écran.
+  const ancrePanneauRef = useRef<HTMLDivElement | null>(null);
+  const ancrePanneauPleinEcranRef = useRef<HTMLDivElement | null>(null);
   // Longueur et « Sans enseignant » vivent dans lib/reglagesProchainMessage.ts (03/10/2026,
   // demande Bourama) : le canal en direct les modifie aussi, ils doivent rester communs.
   const { longueur, effort, sansEnseignant } = useReglagesProchainMessage();
@@ -1378,8 +1407,13 @@ export function BarreDeSaisie({
       localisation,
       textesColles.map((t) => t.contenu),
       rechercheForcee,
-      sansEnseignant
+      sansEnseignant,
+      false,
+      undefined,
+      undefined,
+      elementsAjoutes
     );
+    // Les éléments ajoutés restent : ils valent pour toute la conversation (lib/contexteAjoute.ts).
     setTexte("");
     viderFichiers();
     // Les fichiers venus d'un autre écran sont partis avec le message : ils ne doivent pas revenir
@@ -1500,7 +1534,10 @@ export function BarreDeSaisie({
   const texteColleOuvert = texteColleOuvertId ? textesColles.find((t) => t.id === texteColleOuvertId) : undefined;
 
   return (
-    <div className="w-full">
+    <div ref={ancrePanneauRef} className="relative w-full">
+      {/* Panneau "/" et "@", étroit, ouvert au-dessus de la barre (components/chat/contexte/). */}
+      {/* Pas pendant la saisie en plein écran : elle a son propre panneau, un seul à la fois. */}
+      {!pleinEcranSaisie && <PanneauSaisie saisie={saisieContexte} ancreRef={ancrePanneauRef} />}
       {/* Mineur sans code enseignant : accès bloqué, le bandeau explique
           pourquoi (voir barre/BandeauAccesBloque.tsx). */}
       {modeActif.accesBloque && <BandeauAccesBloque />}
@@ -1567,6 +1604,8 @@ export function BarreDeSaisie({
         >
           <ArrowUpRight size={12} strokeWidth={1.75} />
         </button>
+        {/* Éléments ajoutés avec "/" : leur nom en couleur, dans la barre elle-même (07/12/2026). */}
+        <ContexteDansBarre />
         {/* Aperçu formules (2026-07-27) -- affiché seulement si le
             brouillon contient au moins un "$", pour ne pas dupliquer
             inutilement un simple message texte sans maths. Placé
@@ -1625,14 +1664,19 @@ export function BarreDeSaisie({
             value={texteAffiche}
             readOnly={dicteeActive}
             onChange={(e) => {
-              setTexte(e.target.value);
+              saisieContexte.surChangement(e);
               ajusterHauteurTexte();
             }}
+            onSelect={saisieContexte.surSelection}
+            onFocus={saisieContexte.surFocus}
+            onBlur={saisieContexte.surFlou}
+            {...saisieContexte.ariaChamp}
             onPaste={gererCollage}
             onScroll={(e) => {
               if (calqueRef.current) calqueRef.current.scrollTop = e.currentTarget.scrollTop;
             }}
             onKeyDown={(e) => {
+              if (saisieContexte.surTouche(e)) return;
               if (entreeDoitEnvoyer(e)) {
                 e.preventDefault();
                 envoyer();
@@ -1901,22 +1945,28 @@ export function BarreDeSaisie({
         >
           <ArrowUpRight size={12} strokeWidth={1.75} />
         </button>
+        <ContexteDansBarre />
         <textarea
           ref={zoneTexteMobileRef}
           value={texteAffiche}
           readOnly={dicteeActive}
           onChange={(e) => {
-            setTexte(e.target.value);
+            saisieContexte.surChangement(e);
             ajusterHauteurTexte();
           }}
+          onSelect={saisieContexte.surSelection}
+          onBlur={saisieContexte.surFlou}
+          {...saisieContexte.ariaChamp}
           onPaste={gererCollage}
           onKeyDown={(e) => {
+            if (saisieContexte.surTouche(e)) return;
             if (entreeDoitEnvoyer(e)) {
               e.preventDefault();
               envoyer();
             }
           }}
           onFocus={(e) => {
+            saisieContexte.surFocus(e);
             // Correctif mobile (2026-07-30) : à l'ouverture du clavier,
             // iOS Safari met quelques centaines de ms à réduire le
             // viewport visible (voir lib/useHauteurVisuelle.ts) -- sans
@@ -2308,12 +2358,17 @@ export function BarreDeSaisie({
               ref={zoneTextePleinEcranRef}
               autoFocus
               value={texte}
-              onChange={(e) => setTexte(e.target.value)}
+              onChange={saisieContexte.surChangement}
+              onSelect={saisieContexte.surSelection}
+              onFocus={saisieContexte.surFocus}
+              onBlur={saisieContexte.surFlou}
+              {...saisieContexte.ariaChamp}
               onPaste={gererCollage}
               onScroll={(e) => {
                 if (calquePleinEcranRef.current) calquePleinEcranRef.current.scrollTop = e.currentTarget.scrollTop;
               }}
               onKeyDown={(e) => {
+                if (saisieContexte.surTouche(e)) return;
                 if (entreeDoitEnvoyer(e)) {
                   e.preventDefault();
                   envoyer();
@@ -2324,7 +2379,11 @@ export function BarreDeSaisie({
               className="relative h-full w-full resize-none overflow-y-auto bg-transparent text-base leading-relaxed text-transparent caret-dj-texte outline-none placeholder:text-dj-texte-muet"
             />
           </div>
-          <div className="flex justify-end pt-4">
+          {/* Éléments ajoutés avec "/", visibles aussi en plein écran (même liste que dans la barre). */}
+          <ContexteDansBarre className="pt-2" />
+          <div ref={ancrePanneauPleinEcranRef} className="relative flex justify-end pt-4">
+            {/* Panneau "/" et "@" de la saisie agrandie : s'ouvre au-dessus de la ligne du bouton Envoyer. */}
+            <PanneauSaisie saisie={saisieContexte} ancreRef={ancrePanneauPleinEcranRef} />
             <button
               onClick={() => {
                 envoyer();

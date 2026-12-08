@@ -1,6 +1,7 @@
 "use client";
 
 import type { RessourceUi } from "@/lib/mcpUi";
+import type { ElementContexte } from "@/lib/contexteAjoute";
 import { useEffect, useRef, useState, useMemo, useCallback, isValidElement, ReactNode, memo, useContext } from "react";
 import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import type { PluggableList } from "unified";
@@ -247,6 +248,11 @@ export interface MessageAffiche {
   // au modèle, sans quoi l'outil de lecture des documents n'est plus branché.
   // Absent quand le message n'a ni pièce jointe ni texte collé.
   contenuEnvoye?: string;
+  // Éléments ajoutés avec le panneau "/" quand la question est partie (skills, fichiers de la bibliothèque,
+  // connecteurs, ressources). Gardés en mémoire pour qu'un renvoi, une régénération ou une modification
+  // de la question les reprennent. Non conservés après un rechargement de la page (le serveur ne les
+  // enregistre pas avec le message).
+  contexteAjoute?: readonly ElementContexte[];
   created_at?: string;
   // Ajouté 20/09/2026 (minuteurs du chat, demande Bourama) : message envoyé
   // par l'appli et non par l'étudiant (fin d'un minuteur). Gardé dans la

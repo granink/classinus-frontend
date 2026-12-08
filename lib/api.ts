@@ -3,6 +3,7 @@ import { ErreurApi, messageErreur } from "./erreurs";
 import { obtenirOrigineAppareil } from "./origineAppareil";
 import { obtenirLocale } from "./i18n/locale";
 import { lireReponseJsonOuNulle } from "./reponseApi";
+import { signalerChangementContexteChat } from "./invalidationContexteChat";
 import { textesEditeurVideo } from "./textesEditeurVideo";
 import {
   demontageDemande,
@@ -358,6 +359,9 @@ export type FichierBibliothequePersonnelle = {
   url_publique: string;
   created_at: string;
   statut_vectorisation?: string;
+  // Où le fichier est né (chat, bibliothèque, généré par l'IA...). Le panneau "/" laisse de côté les
+  // pièces jointes de conversation, comme le font les outils de l'IA.
+  origine?: string | null;
 };
 
 /**
@@ -3125,14 +3129,20 @@ export async function deconnecterApplication(service: string) {
 
 export type FichierSkillIndependant = { chemin: string; contenu?: string | null; binaire?: boolean; type_mime?: string | null; taille_octets?: number; mis_a_jour_le?: string | null };
 export type SkillIndependant = { id: string; nom: string; description: string; actif: boolean; created_at: string; updated_at: string; fichiers?: FichierSkillIndependant[]; visibilite?: string; version_publique?: number; activations_count?: number; etoiles_count?: number };
+// Une modification réussie des skills ou des connecteurs rafraîchit les listes du panneau "/" (lib/invalidationContexteChat.ts).
+async function puisSignalerContexteChat<T>(operation: Promise<T>): Promise<T> {
+  const resultat = await operation;
+  signalerChangementContexteChat();
+  return resultat;
+}
 export async function listerSkillsIndependants() { return appelerApi("/api/skills") as Promise<SkillIndependant[]>; }
 export async function obtenirSkillIndependant(id: string) { return appelerApi(`/api/skills/${id}`) as Promise<SkillIndependant>; }
 export async function enregistrerSkillIndependant(skill: { nom: string; description: string; actif: boolean; fichiers: { chemin: string; contenu: string }[] }, id?: string) {
-  return appelerApi(id ? `/api/skills/${id}` : "/api/skills", { method: id ? "PUT" : "POST", body: JSON.stringify(skill) }) as Promise<SkillIndependant>;
+  return puisSignalerContexteChat(appelerApi(id ? `/api/skills/${id}` : "/api/skills", { method: id ? "PUT" : "POST", body: JSON.stringify(skill) }) as Promise<SkillIndependant>);
 }
-export async function supprimerSkillIndependant(id: string) { return appelerApi(`/api/skills/${id}`, { method: "DELETE" }) as Promise<{ supprime: boolean; id: string }>; }
+export async function supprimerSkillIndependant(id: string) { return puisSignalerContexteChat(appelerApi(`/api/skills/${id}`, { method: "DELETE" }) as Promise<{ supprime: boolean; id: string }>); }
 // Crée un nouveau skill à partir d'un zip (SKILL.md et ses fichiers texte).
-export async function importerSkillZip(fichier: File) { return appelerApiFichier("/api/skills/import-zip", fichier) as Promise<SkillIndependant>; }
+export async function importerSkillZip(fichier: File) { return puisSignalerContexteChat(appelerApiFichier("/api/skills/import-zip", fichier) as Promise<SkillIndependant>); }
 
 // Import depuis une autre IA (27/10/2026, demande Bourama) : le prompt à envoyer à l'autre IA, le dépôt
 // du zip obtenu (le serveur fait travailler le LLM en arrière-plan) et l'état de ce travail. Tous les
@@ -3167,6 +3177,13 @@ export type McpPersonnalise = {
   autoriser_non_sensibles?: boolean;
 };
 
+// Ressources d'un connecteur, pour le panneau "/" de la barre de saisie (05/12/2026). Lues sur le serveur
+// du connecteur au moment où la personne l'ouvre dans le panneau, jamais avant un envoi.
+export type RessourceMcp = { uri: string; nom: string; description: string; mime: string };
+export async function listerRessourcesMcp(id: string, options?: { signal?: AbortSignal }) {
+  return appelerApi(`/api/mcp-personnalises/${encodeURIComponent(id)}/ressources`, { signal: options?.signal }) as Promise<{ ressources: RessourceMcp[]; tronque: boolean }>;
+}
+
 export type PayloadMcpPersonnalise = {
   nom: string;
   url: string;
@@ -3183,23 +3200,23 @@ export async function enregistrerMcpPersonnalise(payload: PayloadMcpPersonnalise
   const chemin = id
     ? `/api/mcp-personnalises/${encodeURIComponent(id)}`
     : "/api/mcp-personnalises";
-  return appelerApi(chemin, {
+  return puisSignalerContexteChat(appelerApi(chemin, {
     method: id ? "PATCH" : "POST",
     body: JSON.stringify(payload),
-  }) as Promise<{ serveur: McpPersonnalise }>;
+  }) as Promise<{ serveur: McpPersonnalise }>);
 }
 
 export async function definirMcpPersonnaliseActif(id: string, actif: boolean) {
-  return appelerApi(`/api/mcp-personnalises/${encodeURIComponent(id)}/actif`, {
+  return puisSignalerContexteChat(appelerApi(`/api/mcp-personnalises/${encodeURIComponent(id)}/actif`, {
     method: "POST",
     body: JSON.stringify({ actif }),
-  }) as Promise<{ actif: boolean }>;
+  }) as Promise<{ actif: boolean }>);
 }
 
 export async function supprimerMcpPersonnalise(id: string) {
-  return appelerApi(`/api/mcp-personnalises/${encodeURIComponent(id)}`, {
+  return puisSignalerContexteChat(appelerApi(`/api/mcp-personnalises/${encodeURIComponent(id)}`, {
     method: "DELETE",
-  }) as Promise<{ supprime: boolean }>;
+  }) as Promise<{ supprime: boolean }>);
 }
 
 export async function testerMcpPersonnalise(id: string) {
@@ -3219,9 +3236,9 @@ export async function demarrerConnexionMcpPersonnalise(id: string) {
 }
 
 export async function deconnecterMcpPersonnalise(id: string) {
-  return appelerApi(`/api/mcp-personnalises/${encodeURIComponent(id)}/deconnecter`, {
+  return puisSignalerContexteChat(appelerApi(`/api/mcp-personnalises/${encodeURIComponent(id)}/deconnecter`, {
     method: "POST",
-  }) as Promise<{ connecte: boolean }>;
+  }) as Promise<{ connecte: boolean }>);
 }
 
 // 27/10/2026, demande de Bourama : résultat de la vérification d'une adresse de serveur MCP proposée
