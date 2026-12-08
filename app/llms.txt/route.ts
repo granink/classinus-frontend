@@ -1,4 +1,6 @@
 import { ROUTES_DECOUVRIR } from "@/lib/routesDecouvrir";
+import { ROUTES_PUBLICATIONS } from "@/lib/routesBlog";
+import { lirePageSite } from "@/lib/serveurPages";
 import {
   SECTIONS_DECOUVRIR,
   SOUS_PAGES_DECOUVRIR_BUREAU,
@@ -33,7 +35,16 @@ function lignesQuestions(groupes: { titre: string; questions: { question: string
   ]);
 }
 
-export function GET(): Response {
+export async function GET(): Promise<Response> {
+  // Noms et descriptions de la documentation et des news : lus dans Supabase, comme les pages elles mêmes.
+  const publications = await Promise.all(
+    (["documentation", "news"] as const).map(async (rubrique) => {
+      const page = await lirePageSite(rubrique);
+      const nom = page.libelles.nom?.titre_fr;
+      const description = page.libelles.seo?.texte_fr ?? "";
+      return nom ? [`## ${nom}`, "", lien(nom, ROUTES_PUBLICATIONS[rubrique], description), ""] : [];
+    }),
+  );
   const pagesPrincipales = [
     ...SECTIONS_DECOUVRIR.filter((section) => section.slug !== "usages" && !section.facultatif),
     ...SOUS_PAGES_DECOUVRIR_GUIDES,
@@ -87,6 +98,7 @@ export function GET(): Response {
     "",
     // 02/12/2026, demande de Bourama : le blog public. La liste des articles est dans le plan du site (sitemap.xml) ;
     // ce fichier est figé à la construction, il ne liste donc que la page du blog.
+    ...publications.flat(),
     "## Blog",
     "",
     lien("Blog Classinus", "/blog", "Les articles publiés par Classinus."),

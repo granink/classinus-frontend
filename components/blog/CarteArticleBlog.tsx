@@ -32,7 +32,7 @@ export function CarteArticleBlog({
   const Titre = niveau === 3 ? "h3" : "h2";
   return (
     <Link
-      href={adresseArticle(article.slug)}
+      href={adresseArticle(article.slug, article.rubrique)}
       className={`group flex animate-dj-fade-up flex-col gap-3 ${grande ? "lg:col-span-2" : ""}`}
       style={{ animationDelay: `${Math.min(rang, 6) * 60}ms` }}
     >

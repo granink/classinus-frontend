@@ -20,7 +20,7 @@ import { USAGES_DECOUVRIR } from "@/lib/usagesDecouvrir";
 import { MASQUAGE } from "@/lib/sectionsMasquees";
 import { lireToutesLesAdressesProfilsServeur } from "@/lib/serveurProfils";
 import { adresseProfil } from "@/lib/routesProfils";
-import { ROUTES_BLOG, adresseArticle } from "@/lib/routesBlog";
+import { ROUTES_PUBLICATIONS, adresseArticle } from "@/lib/routesBlog";
 import { lireTousLesArticlesServeur } from "@/lib/serveurBlog";
 
 const URL_BASE = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
@@ -116,13 +116,13 @@ async function urlsProfils(): Promise<MetadataRoute.Sitemap> {
   return adresses.map((slug) => ({ url: `${URL_BASE}${adresseProfil(slug)}` }));
 }
 
-// 02/12/2026, demande de Bourama : chaque article publié du blog est dans le plan du site, avec sa vraie date de
+// 02/12/2026, demande de Bourama : chaque article publié (blog, documentation, news) est dans le plan du site, avec sa vraie date de
 // dernière modification. Un article repassé en brouillon disparaît du plan au prochain rafraîchissement.
 // Aucune erreur ne remonte : si Supabase ne répond pas, la liste est vide.
 async function urlsBlog(): Promise<MetadataRoute.Sitemap> {
   const articles = await lireTousLesArticlesServeur();
   return articles.map((a) => ({
-    url: `${URL_BASE}${adresseArticle(a.slug)}`,
+    url: `${URL_BASE}${adresseArticle(a.slug, a.rubrique)}`,
     lastModified: dateModification(a.modifie_le ?? a.publie_le),
   }));
 }
@@ -164,7 +164,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(MASQUAGE.bureau ? [] : [{ url: `${URL_BASE}/etablissements` }]),
     { url: `${URL_BASE}/abonnements` },
     { url: `${URL_BASE}${ROUTES_PRODUITS.accueil}` },
-    { url: `${URL_BASE}${ROUTES_BLOG.accueil}` },
+    ...Object.values(ROUTES_PUBLICATIONS).map((route) => ({ url: `${URL_BASE}${route}` })),
     { url: `${URL_BASE}${ROUTES_DECOUVRIR.versionTexteIA}` },
     ...urlsDecouvrir(),
   ];

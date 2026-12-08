@@ -1,40 +1,45 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import { ChevronRight } from "lucide-react";
-import { SECTIONS_DECOUVRIR, type CarteDecouvrir } from "@/lib/sectionsDecouvrir";
-import { QUESTIONS_DECOUVRIR_GENERAL } from "@/lib/questionsDecouvrir";
 import { AccordeonQuestionsDecouvrir } from "@/components/AccordeonQuestionsDecouvrir";
+import { BlocsPage } from "@/components/publications/BlocsPage";
+import { ImageEmplacement } from "@/components/publications/ImageEmplacement";
+import { NavigationPublique } from "@/components/publications/NavigationPublique";
+import { Texte } from "@/components/publications/Textes";
+import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
+import { QUESTIONS_DECOUVRIR_GENERAL } from "@/lib/questionsDecouvrir";
 import { ROUTES_DECOUVRIR } from "@/lib/routesDecouvrir";
+import { SECTIONS_DECOUVRIR, type CarteDecouvrir } from "@/lib/sectionsDecouvrir";
+import { lirePageSite } from "@/lib/serveurPages";
 
-export const metadata: Metadata = metadonneesDecouvrir({
-  title: "Découvrir Classinus : modèles d'IA, agents et applications connectées",
-  description:
-    "Découvre la plateforme qui donne accès aux grands modèles d'IA en Afrique : agents personnalisables, connecteurs MCP, recherche, création de documents et exécution de code.",
-});
+// 08/12/2026, demande de Bourama : Découvrir est la vitrine de Classinus. Grande image, blocs image et texte, puis
+// l'accès aux guides détaillés. Les textes et images de la vitrine viennent de Supabase (/admin/pages).
+export const revalidate = 60;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { libelles } = await lirePageSite("decouvrir");
+  const { titre_fr: title, texte_fr: description } = libelles.seo ?? {};
+  return title && description ? metadonneesDecouvrir({ title, description }) : {};
+}
 
 const SECTIONS_PRINCIPALES = SECTIONS_DECOUVRIR.filter((section) => !section.facultatif);
 const SECTIONS_FACULTATIVES = SECTIONS_DECOUVRIR.filter((section) => section.facultatif);
 
-function ListeSections({ sections }: { sections: CarteDecouvrir[] }) {
+function GrilleSections({ sections }: { sections: CarteDecouvrir[] }) {
   return (
-    <ul className="mt-4 flex flex-col gap-3">
+    <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {sections.map((section) => (
         <li key={section.slug}>
           <Link
             href={section.href}
-            className="flex items-center gap-4 rounded-2xl border border-dj-bordure bg-dj-surface p-4 transition-colors hover:bg-dj-surface-haute"
+            className="flex h-full flex-col gap-3 rounded-2xl border border-dj-bordure bg-dj-surface p-4 transition-colors hover:bg-dj-surface-haute"
           >
-            {section.Icone && (
-              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-dj-surface-haute text-dj-texte">
-                <section.Icone size={20} aria-hidden="true" />
-              </span>
-            )}
-            <span className="min-w-0 flex-1">
-              <span className="block font-display text-base font-semibold text-dj-texte">{section.titre}</span>
-              <span className="mt-1 block text-sm leading-relaxed text-dj-texte-muet">{section.description}</span>
+            <span className="flex items-center justify-between gap-2 text-dj-texte-muet">
+              {section.Icone && <section.Icone size={20} aria-hidden="true" />}
+              <ChevronRight size={16} aria-hidden="true" className="ml-auto" />
             </span>
-            <ChevronRight size={18} className="flex-shrink-0 text-dj-texte-muet" aria-hidden="true" />
+            <span className="block font-display text-base font-semibold text-dj-texte">{section.titre}</span>
+            <span className="block text-sm leading-relaxed text-dj-texte-muet">{section.description}</span>
           </Link>
         </li>
       ))}
@@ -42,43 +47,79 @@ function ListeSections({ sections }: { sections: CarteDecouvrir[] }) {
   );
 }
 
-export default function PageDecouvrir() {
+export default async function PageDecouvrir() {
+  const page = await lirePageSite("decouvrir");
+  const { entete, blocs, libelles } = page;
+  const versionIA = libelles.version_ia;
+
   return (
-    <main className="mx-auto max-w-2xl">
-      <header>
-        <p className="text-xs font-semibold uppercase tracking-wider text-dj-texte-muet">Guide des fonctionnalités</p>
-        <h1 className="mt-2 font-display text-2xl font-bold text-dj-texte">Découvrir Classinus</h1>
-        <p className="mt-3 text-base leading-relaxed text-dj-texte">
-          Classinus est une intelligence artificielle qui donne accès à plusieurs grands modèles d'IA en Afrique, avec des outils pour répondre, rechercher, travailler sur des documents, créer des fichiers, programmer et se connecter à tes applications. Les guides suivent l'organisation de l'application : conversation, Éditeur, Communauté, Higgsfield, Perso, Tableau de bord, Paramètres, abonnements et connexions externes. Les outils d'étude et le plugin Thonny sont facultatifs : ils ne sont pas le cœur de Classinus.
+    <main>
+      <div className="flex justify-center">
+        <NavigationPublique />
+      </div>
+
+      <header className="mx-auto mt-12 max-w-3xl text-center">
+        <p className="text-xs font-semibold uppercase tracking-wider text-dj-texte-muet">
+          <Texte element={entete} champ="surtitre" />
         </p>
+        <h1 className="mt-3 font-display text-4xl font-bold leading-tight tracking-tight text-dj-texte md:text-5xl">
+          <Texte element={entete} champ="titre" />
+        </h1>
+        <p className="mt-4 text-lg leading-relaxed text-dj-texte-muet">
+          <Texte element={entete} champ="texte" />
+        </p>
+        {entete?.lien_url && entete.lien_libelle_fr && (
+          <Link
+            href={entete.lien_url}
+            className="mt-6 inline-flex rounded-full bg-dj-accent-1 px-5 py-2.5 text-sm font-semibold text-[#1A0D02] transition-colors hover:bg-dj-accent-2"
+          >
+            <Texte element={entete} champ="lien_libelle" />
+          </Link>
+        )}
       </header>
 
-      <nav className="mt-8" aria-label="Sections de Classinus">
-        <h2 className="font-display text-lg font-semibold text-dj-texte">Explorer les fonctionnalités</h2>
-        <ListeSections sections={SECTIONS_PRINCIPALES} />
-      </nav>
+      <ImageEmplacement
+        url={entete?.image_url}
+        urlSombre={entete?.image_sombre_url}
+        altFr={entete?.image_alt_fr}
+        altEn={entete?.image_alt_en}
+        prioritaire
+        className="mt-10"
+      />
 
-      <section className="mt-10" aria-labelledby="outils-facultatifs">
-        <h2 id="outils-facultatifs" className="font-display text-lg font-semibold text-dj-texte">Outils facultatifs</h2>
-        <p className="mt-1 text-sm leading-relaxed text-dj-texte-muet">
-          Ces outils sont facultatifs. Ils ne sont pas le cœur de Classinus, qui reste une plateforme d'accès aux grands modèles d'IA et à leurs outils.
-        </p>
-        <ListeSections sections={SECTIONS_FACULTATIVES} />
+      <BlocsPage blocs={blocs} />
+
+      <section className="mt-20 md:mt-28">
+        <h2 className="font-display text-2xl font-bold tracking-tight text-dj-texte">
+          <Texte element={libelles.sections} champ="titre" />
+        </h2>
+        <GrilleSections sections={SECTIONS_PRINCIPALES} />
       </section>
 
-      <AccordeonQuestionsDecouvrir groupes={QUESTIONS_DECOUVRIR_GENERAL} />
+      {SECTIONS_FACULTATIVES.length > 0 && (
+        <section className="mt-12">
+          <h2 className="font-display text-lg font-semibold text-dj-texte">
+            <Texte element={libelles.facultatives} champ="titre" />
+          </h2>
+          <p className="mt-1 max-w-2xl text-sm leading-relaxed text-dj-texte-muet">
+            <Texte element={libelles.facultatives} champ="texte" />
+          </p>
+          <GrilleSections sections={SECTIONS_FACULTATIVES} />
+        </section>
+      )}
 
-      <p className="mt-10 text-sm leading-relaxed text-dj-texte-muet">
-        Tu utilises une IA pour te renseigner ? Elle peut lire{" "}
-        <a href={ROUTES_DECOUVRIR.versionTexteIA} className="underline hover:text-dj-texte">
-          la version texte de cette présentation
-        </a>
-        . / Using an AI assistant? It can read{" "}
-        <a href={ROUTES_DECOUVRIR.versionTexteIA} className="underline hover:text-dj-texte">
-          the plain-text version of this overview
-        </a>
-        .
-      </p>
+      <div className="mx-auto max-w-2xl">
+        <AccordeonQuestionsDecouvrir groupes={QUESTIONS_DECOUVRIR_GENERAL} />
+        {versionIA && (
+          <p className="mt-10 text-sm leading-relaxed text-dj-texte-muet">
+            <Texte element={versionIA} champ="texte" />{" "}
+            <a href={ROUTES_DECOUVRIR.versionTexteIA} className="underline hover:text-dj-texte">
+              <Texte element={versionIA} champ="titre" />
+            </a>
+            .
+          </p>
+        )}
+      </div>
     </main>
   );
 }

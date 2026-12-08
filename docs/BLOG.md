@@ -4,6 +4,8 @@
 
 The public blog of Classinus. An article has nothing to do with the code: the text lives in Supabase, cover images live in R2, and everything is written from the `/admin/blog` page (administrators only). The website only displays the articles. Everything is rendered by the server so Google and AI crawlers read each article without running any JavaScript.
 
+Since 8 December 2026 the same table also serves the documentation and the news (column `rubrique`), see [PAGES_PUBLIQUES.md](PAGES_PUBLIQUES.md).
+
 ## Addresses
 
 - `/blog`: list of published pillars and standalone articles, most recent first (the first one is shown larger). Sub-articles are not listed here: each one lives in its pillar (see "Pillars and sub-articles").
