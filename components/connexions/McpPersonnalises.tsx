@@ -27,12 +27,13 @@ import { Skeleton } from "@/components/Skeleton";
 // Message prérempli envoyé au chat par le bouton « Le faire avec Classinus » (traduit à l'envoi).
 const TEXTE_DEMANDE_IA = "Je veux connecter un nouvel outil à Classinus avec un serveur MCP. Demande-moi lequel, puis cherche son serveur officiel et propose-le moi.";
 
-export function McpPersonnalises() {
+// `serveurSeul` : seulement le panneau de ce serveur (celui des trois points), ouvert depuis le chat.
+export function McpPersonnalises({ serveurSeul, onFermer }: { serveurSeul?: string; onFermer?: () => void } = {}) {
   const ouvrirChatAvecTexte = useOuvrirChatAvecTexte();
   const [serveurs, setServeurs] = useState<McpPersonnalise[]>([]);
   // Panneau du formulaire : "nouveau" pour un ajout, l'identifiant du serveur pour une modification.
   const [formulaire, setFormulaire] = useState<string | null>(null);
-  const [detailId, setDetailId] = useState<string | null>(null);
+  const [detailId, setDetailId] = useState<string | null>(serveurSeul ?? null);
   const [chargement, setChargement] = useState(true);
   const [enCours, setEnCours] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -186,7 +187,12 @@ export function McpPersonnalises() {
     }
   }
 
-  if (sansCompte) {
+  const panneauSeulFerme = !!serveurSeul && !chargement && (sansCompte || (!formulaire && !serveurs.some((s) => s.id === detailId)));
+  useEffect(() => {
+    if (panneauSeulFerme) onFermer?.();
+  }, [panneauSeulFerme, onFermer]);
+
+  if (sansCompte && !serveurSeul) {
     return <CTACompteRequis texte="Connecte-toi ou crée un compte pour gérer tes serveurs MCP personnalisés." />;
   }
 
@@ -195,6 +201,33 @@ export function McpPersonnalises() {
   const nomsAutres = (serveur: McpPersonnalise) => serveurs.filter((s) => s.id !== serveur.id).map((s) => s.nom);
   const serveurFormulaire = formulaire && formulaire !== "nouveau" ? serveurs.find((s) => s.id === formulaire) ?? null : null;
   const panneauOuvert = !!serveurDetail || !!formulaire;
+
+  const panneaux = (
+    <>
+      {serveurDetail && (
+        <PanneauMcpPersonnalise
+          serveur={serveurDetail}
+          autresNoms={nomsAutres(serveurDetail)}
+          resultatTest={tests[serveurDetail.id]}
+          occupe={enCours === serveurDetail.id}
+          desactive={!!enCours}
+          erreur={erreur}
+          message={message}
+          onFermer={() => setDetailId(null)}
+          onTester={() => void tester(serveurDetail)}
+          onConnecterOAuth={() => void connecterOAuth(serveurDetail)}
+          onDeconnecterOAuth={() => void deconnecterOAuth(serveurDetail)}
+          onBasculerActif={() => void basculerActif(serveurDetail)}
+          onModifier={() => modifier(serveurDetail)}
+          onSupprimer={() => void supprimer(serveurDetail)}
+        />
+      )}
+      {formulaire && (formulaire === "nouveau" || serveurFormulaire) && (
+        <PanneauFormulaireMcp serveur={serveurFormulaire} onFermer={() => setFormulaire(null)} onEnregistrer={enregistrer} />
+      )}
+    </>
+  );
+  if (serveurSeul) return panneaux;
 
   return (
     <section aria-labelledby="titre-mcp-personnalises" className="flex flex-col gap-4">
@@ -295,27 +328,7 @@ export function McpPersonnalises() {
         )}
       </div>
 
-      {serveurDetail && (
-        <PanneauMcpPersonnalise
-          serveur={serveurDetail}
-          autresNoms={nomsAutres(serveurDetail)}
-          resultatTest={tests[serveurDetail.id]}
-          occupe={enCours === serveurDetail.id}
-          desactive={!!enCours}
-          erreur={erreur}
-          message={message}
-          onFermer={() => setDetailId(null)}
-          onTester={() => void tester(serveurDetail)}
-          onConnecterOAuth={() => void connecterOAuth(serveurDetail)}
-          onDeconnecterOAuth={() => void deconnecterOAuth(serveurDetail)}
-          onBasculerActif={() => void basculerActif(serveurDetail)}
-          onModifier={() => modifier(serveurDetail)}
-          onSupprimer={() => void supprimer(serveurDetail)}
-        />
-      )}
-      {formulaire && (formulaire === "nouveau" || serveurFormulaire) && (
-        <PanneauFormulaireMcp serveur={serveurFormulaire} onFermer={() => setFormulaire(null)} onEnregistrer={enregistrer} />
-      )}
+      {panneaux}
 
     </section>
   );

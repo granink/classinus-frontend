@@ -34,6 +34,7 @@ import { PopupExplorationDossier } from "@/components/PopupExplorationDossier";
 import { GardienLiensSortants } from "@/components/GardienLiensSortants";
 import { VisionneurGlobalRacine } from "@/components/VisionneurGlobalRacine";
 import { InteractionGlobale } from "@/components/InteractionGlobale";
+import { OuvertureElementContexteRacine } from "@/components/chat/contexte/OuvertureElementContexteRacine";
 import { IndicateurTelechargements } from "@/components/IndicateurTelechargements";
 import { FournisseurRequetes } from "@/lib/reactQuery";
 import { DonneesStructurees } from "@/components/DonneesStructurees";
@@ -236,7 +237,10 @@ export default function RacineLayout({
         <MiseAJourOta />
         <ReveilBackend />
         <FournisseurRequetes>
-          <InteractionGlobale>{children}</InteractionGlobale>
+          <InteractionGlobale>
+            {children}
+            <OuvertureElementContexteRacine />
+          </InteractionGlobale>
         </FournisseurRequetes>
         <BoutonFlottantTelecharger />
         <PopupExplorationDossier />

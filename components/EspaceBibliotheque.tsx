@@ -52,6 +52,7 @@ import { Skeleton } from "./Skeleton";
 import { CaseACocher } from "./CaseACocher";
 import { CTACompteRequis } from "./CTACompteRequis";
 import { VisionneuseBibliotheque } from "./VisionneuseBibliotheque";
+import { iconeBibliotheque } from "@/lib/iconeBibliotheque";
 import { telecharger } from "@/lib/telecharger";
 import { BibliothequePublique } from "./BibliothequePublique";
 import { EspaceDossiers } from "./EspaceDossiers";
@@ -1494,14 +1495,7 @@ async function envoyerFichiersDirect(fichiersChoisis: FileList | File[]) {
       {fichiersAffiches && fichiersAffiches.length > 0 && (
         <div className="flex flex-col">
           {fichiersAffiches.map((f) => {
-            const type = typeDe(f);
-            const Icone =
-              type === "liens" ? IconLien
-              : type === "texte" ? FileText
-              : type === "images" ? IconImage
-              : type === "audio" ? IconAudio
-              : type === "videos" ? IconVideo
-              : Paperclip;
+            const Icone = iconeBibliotheque(f.type_mime);
             const selectionne = selectionMultiple.estSelectionne(f.id);
             return (
               <div

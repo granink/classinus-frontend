@@ -32,3 +32,5 @@ The lists (skills, connectors, library) load as soon as the bar appears, are cac
 - The `@` panel is narrow too.
 - Added items apply to the message and to the whole conversation (a standing mention set by the person, which the model must always take into account).
 - `@` changes the model for all following messages, like the top picker.
+
+- Clicking an attached item opens it: connector panel, file or resource in the side reader. The "/" panel stays open after adding and closes on an outside click. A connector with no resources does not appear in the Resources tab.

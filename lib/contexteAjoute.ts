@@ -23,6 +23,8 @@ export type ElementContexte = {
   uri?: string;
   // Connecteur et ressource : adresse du serveur, pour afficher son logo (jamais envoyée avec le message).
   serveurUrl?: string;
+  // Fichier de la bibliothèque : son type, pour son icône (jamais envoyé avec le message).
+  typeMime?: string;
 };
 
 // Même plafond que le serveur (core/contexte_ajoute.py:NOMBRE_MAX_ELEMENTS).
