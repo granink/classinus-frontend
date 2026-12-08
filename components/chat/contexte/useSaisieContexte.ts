@@ -124,7 +124,7 @@ export function useSaisieContexte({
   // Clé du déclencheur fermé avec Échap : il ne se rouvre que pour un autre mot.
   const [ferme, setFerme] = useState<string | null>(null);
   const [indexActif, setIndexActif] = useState(0);
-  const [sousVue, setSousVue] = useState<{ serveurId: string; serveurNom: string } | null>(null);
+  const [sousVue, setSousVue] = useState<{ serveurId: string; serveurNom: string; serveurUrl?: string } | null>(null);
   // Onglet du "/" : gardé d'une ouverture à l'autre, la personne retrouve celui qu'elle utilisait.
   const [onglet, setOnglet] = useState<OngletPanneau>("skills");
   const [message, setMessage] = useState<string | null>(null);
@@ -227,6 +227,7 @@ export function useSaisieContexte({
             nom: r.nom,
             serveurId: sousVue.serveurId,
             serveurNom: sousVue.serveurNom,
+            serveurUrl: sousVue.serveurUrl,
             uri: r.uri,
           },
           detail: couper(r.description),
@@ -248,7 +249,7 @@ export function useSaisieContexte({
         "connecteurs",
         donnees.connecteurs,
         (x) => x.nom,
-        (x) => ({ element: { type: "connecteur", id: x.id, nom: x.nom }, detail: "", peutOuvrir: false })
+        (x) => ({ element: { type: "connecteur", id: x.id, nom: x.nom, serveurUrl: x.url }, detail: "", peutOuvrir: false })
       );
     } else if (onglet === "ressources") {
       // Les ressources appartiennent à un connecteur : on choisit d'abord le connecteur, puis sa ressource.
@@ -256,7 +257,7 @@ export function useSaisieContexte({
         "ressources",
         donnees.connecteurs,
         (x) => x.nom,
-        (x) => ({ element: { type: "connecteur", id: x.id, nom: x.nom }, detail: "", peutOuvrir: true })
+        (x) => ({ element: { type: "connecteur", id: x.id, nom: x.nom, serveurUrl: x.url }, detail: "", peutOuvrir: true })
       );
     } else {
       ajouterSection(
@@ -314,8 +315,8 @@ export function useSaisieContexte({
     setSousVue(null);
   }, [cleDeclencheur]);
 
-  const ouvrirSousVue = useCallback((serveurId: string, serveurNom: string) => {
-    setSousVue({ serveurId, serveurNom });
+  const ouvrirSousVue = useCallback((serveurId: string, serveurNom: string, serveurUrl?: string) => {
+    setSousVue({ serveurId, serveurNom, serveurUrl });
     setIndexActif(0);
   }, []);
 
@@ -336,7 +337,7 @@ export function useSaisieContexte({
         return;
       }
       if (entree.peutOuvrir) {
-        ouvrirSousVue(entree.element.id, entree.element.nom);
+        ouvrirSousVue(entree.element.id, entree.element.nom, entree.element.serveurUrl);
         return;
       }
       const resultat = ajouterAuContexte(entree.element);

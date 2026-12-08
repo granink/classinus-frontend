@@ -1,8 +1,8 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { X } from "lucide-react";
+import { X, type LucideIcon } from "lucide-react";
 import {
   abonnerContexteAjoute,
   cleElementContexte,
@@ -10,21 +10,24 @@ import {
   retirerDuContexte,
   type ElementContexte,
 } from "@/lib/contexteAjoute";
-import { COULEUR_TYPE_CONTEXTE, fondTeinte } from "@/lib/couleursContexte";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { TEXTES_PANNEAUX_CONTEXTE } from "@/lib/textesPanneauxContexte";
+import { IconeElement } from "./IconeElement";
 
-// Éléments ajoutés avec le panneau "/" (refonte du 07/12/2026, demande de Bourama) : juste leur nom, en
-// couleur, dans la barre de saisie elle-même. Pas de carte, pas de compteur, pas d'étiquette de type ni
-// de provenance : la couleur dit le type. Ils restent pour toute la conversation (lib/contexteAjoute.ts),
-// la petite croix en retire un. Rien ne s'affiche tant que rien n'est ajouté.
+// Ce qui est joint, dans la barre de saisie elle-même : icône et nom sur un fond neutre, sans couleur par
+// type. Éléments du panneau "/" (ils restent pour toute la conversation, lib/contexteAjoute.ts), puis
+// recherche web forcée et position (prochain message seulement). La petite croix retire. Rien ne s'affiche
+// tant que rien n'est joint.
 
-export function ContexteDansBarre({ className = "" }: { className?: string }) {
+export type ReglageJoint = { cle: "recherche" | "position"; Icone: LucideIcon; onRetirer: () => void };
+
+export function ContexteDansBarre({ className = "", reglages = [] }: { className?: string; reglages?: readonly ReglageJoint[] }) {
+  const textes = TEXTES_PANNEAUX_CONTEXTE[useLocale()];
   const elements = useSyncExternalStore(abonnerContexteAjoute, lireContexteAjoute, lireContexteAjoute);
 
   return (
     <AnimatePresence initial={false}>
-      {elements.length > 0 && (
+      {elements.length + reglages.length > 0 && (
         <motion.div
           key="contexte-dans-barre"
           initial={{ opacity: 0, height: 0 }}
@@ -35,8 +38,18 @@ export function ContexteDansBarre({ className = "" }: { className?: string }) {
           <div className={"flex flex-wrap items-center gap-1 pb-1.5 " + className}>
             <AnimatePresence initial={false}>
               {elements.map((element) => (
-                <NomColore key={cleElementContexte(element)} element={element} />
+                <Joint
+                  key={cleElementContexte(element)}
+                  nom={element.nom}
+                  infobulle={element.type === "ressource" && element.serveurNom ? `${element.nom} (${element.serveurNom})` : element.nom}
+                  icone={<IconeElement element={element} taille={14} />}
+                  onRetirer={() => retirerDuContexte(cleElementContexte(element))}
+                />
               ))}
+              {reglages.map(({ cle, Icone, onRetirer }) => {
+                const nom = cle === "recherche" ? textes.rechercheForcee : textes.positionJointe;
+                return <Joint key={cle} nom={nom} infobulle={nom} icone={<Icone size={14} className="flex-shrink-0" aria-hidden />} onRetirer={onRetirer} />;
+              })}
             </AnimatePresence>
           </div>
         </motion.div>
@@ -45,10 +58,8 @@ export function ContexteDansBarre({ className = "" }: { className?: string }) {
   );
 }
 
-function NomColore({ element }: { element: ElementContexte }) {
+function Joint({ nom, infobulle, icone, onRetirer }: { nom: string; infobulle: string; icone: ReactNode; onRetirer: () => void }) {
   const textes = TEXTES_PANNEAUX_CONTEXTE[useLocale()];
-  const couleur = COULEUR_TYPE_CONTEXTE[element.type];
-  const infobulle = element.type === "ressource" && element.serveurNom ? `${element.nom} (${element.serveurNom})` : element.nom;
   return (
     <motion.span
       layout
@@ -56,16 +67,16 @@ function NomColore({ element }: { element: ElementContexte }) {
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.92 }}
       transition={{ duration: 0.12, ease: "easeOut" }}
-      style={{ color: couleur, backgroundColor: fondTeinte(couleur) }}
-      className="inline-flex max-w-full items-center gap-0.5 rounded-md py-0.5 pl-1.5 pr-0.5 text-[13px] font-medium leading-tight">
+      className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-dj-surface-haute py-0.5 pl-1.5 pr-0.5 text-[13px] font-medium leading-tight text-dj-texte">
+      {icone}
       <span className="min-w-0 truncate" title={infobulle}>
-        {element.nom}
+        {nom}
       </span>
       <button
         type="button"
-        onClick={() => retirerDuContexte(cleElementContexte(element))}
-        aria-label={textes.retirer(element.nom)}
-        title={textes.retirer(element.nom)}
+        onClick={onRetirer}
+        aria-label={textes.retirer(nom)}
+        title={textes.retirer(nom)}
         className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded opacity-70 transition-opacity hover:opacity-100">
         <X size={12} aria-hidden />
       </button>
