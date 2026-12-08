@@ -9,7 +9,7 @@ import { appliquerEntete, lireEntete } from "@/lib/enteteSkill";
 import { ApercuSkillMd, BasculeFormatBrut } from "@/components/ApercuSkillMd";
 import { LigneNomSkill } from "@/components/EnteteSkillModifiable";
 
-type FichierEdition = { chemin: string; contenu: string };
+type FichierEdition = { chemin: string; contenu: string; binaire?: boolean };
 
 const CHEMIN_PRINCIPAL = "SKILL.md";
 // Les fichiers markdown s'ouvrent en aperçu formaté, avec un bouton Brut pour les éditer.
@@ -98,7 +98,7 @@ export function SkillsIndependants() {
     setOuverture(id); setErreur("");
     try {
       const s = await obtenirSkillIndependant(id);
-      charge(id, s.nom, s.description || "", s.actif, (s.fichiers || []).map(f => ({ chemin: f.chemin, contenu: f.contenu || "" })), s.visibilite || "prive");
+      charge(id, s.nom, s.description || "", s.actif, (s.fichiers || []).map(f => ({ chemin: f.chemin, contenu: f.contenu || "", binaire: f.binaire })), s.visibilite || "prive");
       setVue("editeur");
     } catch (e) { setErreur(messageErreur(e)); }
     finally { setOuverture(null); }
@@ -174,6 +174,7 @@ export function SkillsIndependants() {
   }
 
   const contenuActif = fichiers.find(f => f.chemin === fichierActif)?.contenu ?? "";
+  const nonTexte = !!fichiers.find(f => f.chemin === fichierActif)?.binaire;
   const champ = "rounded border border-dj-bordure bg-transparent p-2 transition-colors focus:border-dj-bordure-forte focus:outline-none";
   const bouton = "rounded-lg px-3 py-2 text-sm transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-50";
   return <section className="flex min-w-0 flex-col gap-4">
@@ -219,10 +220,12 @@ export function SkillsIndependants() {
           <div className="flex h-[calc(100dvh-10rem)] min-h-[420px] min-w-0 flex-col md:h-auto md:min-h-0">
             <div className="mb-2 flex items-center justify-between gap-2">
               <p className="min-w-0 truncate text-xs text-dj-texte-muet">{fichierActif}</p>
-              {estMarkdown(fichierActif) && <BasculeFormatBrut vueBrute={vueBrute} onChanger={setVueBrute} />}
+              {!nonTexte && estMarkdown(fichierActif) && <BasculeFormatBrut vueBrute={vueBrute} onChanger={setVueBrute} />}
             </div>
             <div key={`${fichierActif}-${vueBrute && estMarkdown(fichierActif) ? "brut" : "formate"}`} className="min-h-0 flex-1 animate-dj-fade-in-rapide">
-              {estMarkdown(fichierActif) && !vueBrute
+              {nonTexte
+                ? <p className="rounded border border-dj-bordure p-4 text-sm text-dj-texte-muet">Ce fichier n'est pas du texte. Il est conservé tel quel avec le skill.</p>
+                : estMarkdown(fichierActif) && !vueBrute
                 ? <div className="h-full overflow-y-auto rounded border border-dj-bordure p-4"><ApercuSkillMd contenu={contenuActif} vide="Ce fichier est vide. Passe en Brut pour écrire." edition={fichierActif === CHEMIN_PRINCIPAL ? { description, onDescription: changerDescription } : undefined} /></div>
                 : <textarea value={contenuActif} onChange={e => changerContenu(e.target.value)} className={`h-full w-full resize-none p-3 font-mono text-sm ${champ}`} spellCheck={false} />}
             </div>
