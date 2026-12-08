@@ -2786,7 +2786,15 @@ export async function traiterSignalement(id: string, action: "retire" | "rejete"
   return resultat as Signalement;
 }
 
-export type ContenuLegal = { cle: string; titre: string; contenu_markdown: string; updated_at: string };
+export type ContenuLegal = {
+  cle: string;
+  titre: string;
+  contenu_markdown: string;
+  updated_at: string;
+  // Version anglaise (7 décembre 2026) : l'écran la choisit selon la langue, le français sert de repli.
+  titre_en?: string | null;
+  contenu_markdown_en?: string | null;
+};
 
 export async function lireContenuLegal(cle: "cgu" | "copyright" | "confidentialite") {
   const resultat = await appelerApi(`/api/legal/${cle}`);

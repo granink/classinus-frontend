@@ -9,6 +9,7 @@ import { Logo } from "@/components/Logo";
 import { Skeleton } from "@/components/Skeleton";
 import { BoutonRetour } from "@/components/BoutonRetour";
 import { EcranAutonome } from "@/components/EcranAutonome";
+import { useLocale } from "@/lib/i18n/useLocale";
 
 // Pages publiques /cgu et /copyright (22/08, chantier "rendre la
 // bibliothèque plus sérieuse", guide Notion "Guide pour droit
@@ -28,6 +29,7 @@ import { EcranAutonome } from "@/components/EcranAutonome";
 // lequel des deux c'est.
 export function PageContenuLegal({ cle }: { cle: "cgu" | "copyright" | "confidentialite" }) {
   const router = useRouter();
+  const locale = useLocale();
   const [contenu, setContenu] = useState<ContenuLegal | null | undefined>(undefined);
 
   useEffect(() => {
@@ -69,10 +71,12 @@ export function PageContenuLegal({ cle }: { cle: "cgu" | "copyright" | "confiden
             </div>
           </div>
         )}
-        {contenu === null && <p className="text-sm text-dj-texte-muet">Ce contenu n&apos;est pas disponible pour l&apos;instant.</p>}
+        {contenu === null && <p className="text-sm text-dj-texte-muet">
+          {locale === "en" ? "This content is not available right now." : "Ce contenu n'est pas disponible pour l'instant."}
+        </p>}
         {contenu && (
           <article className="flex flex-col gap-3">
-            <h1 className="font-display text-2xl font-bold text-dj-texte">{contenu.titre}</h1>
+            <h1 className="font-display text-2xl font-bold text-dj-texte">{(locale === "en" && contenu.titre_en) || contenu.titre}</h1>
             <div className="flex flex-col gap-3 text-sm leading-relaxed text-dj-texte-muet">
               <ReactMarkdown
                 components={{
@@ -88,7 +92,7 @@ export function PageContenuLegal({ cle }: { cle: "cgu" | "copyright" | "confiden
                   ),
                 }}
               >
-                {contenu.contenu_markdown}
+                {(locale === "en" && contenu.contenu_markdown_en) || contenu.contenu_markdown}
               </ReactMarkdown>
             </div>
           </article>
