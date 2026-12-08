@@ -4,6 +4,8 @@
 
 Le blog public de Classinus. Un article n'a rien à voir avec le code : le texte vit dans Supabase, les images de couverture dans R2, et tout s'écrit depuis la page `/admin/blog` (réservée aux administrateurs). Le site ne fait qu'afficher les articles. Tout est rendu par le serveur pour que Google et les IA lisent chaque article sans exécuter de JavaScript.
 
+Depuis le 08/12/2026 la même table sert aussi la documentation et les news (colonne `rubrique`), voir [PAGES_PUBLIQUES.fr.md](PAGES_PUBLIQUES.fr.md).
+
 ## Adresses
 
 - `/blog` : liste des piliers et des articles seuls publiés, du plus récent au plus ancien (le premier est affiché en plus grand). Les sous-articles n'y sont pas listés : chacun vit dans son pilier (voir « Piliers et sous-articles »).

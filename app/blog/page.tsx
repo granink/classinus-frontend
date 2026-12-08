@@ -27,7 +27,7 @@ export default async function PageBlog() {
   // se trouve dans son pilier (et reste dans le plan du site pour Google). La carte d'un pilier indique son nombre
   // de sous-articles.
   const [lecture, nombresSousArticles] = await Promise.all([
-    lireListeArticlesServeur(60, { racinesSeulement: true }),
+    lireListeArticlesServeur(60, { racinesSeulement: true, rubrique: "blog" }),
     lireNombresSousArticlesServeur(),
   ]);
   const articles = lecture.etat === "ok" ? lecture.articles : [];

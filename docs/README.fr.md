@@ -33,6 +33,7 @@ Point d'entrée central de toute la documentation du frontend Classinus. L'angla
 - [Inscription et connexion en pages, plus un panneau](./CONNEXION_EN_PAGE.fr.md)
 - [Ligne réservée du haut du chat plein écran](./LIGNE_CHAT_PLEIN_ECRAN.fr.md)
 - [Blog public (classinus.com/blog)](./BLOG.fr.md)
+- [Pages publiques : Découvrir, Documentation, News](./PAGES_PUBLIQUES.fr.md)
 - [Dictée vocale de la barre de saisie](./DICTEE_VOCALE.fr.md)
 - [Affichages riches du chat : météo, recette, itinéraire, produits, étapes, skills](./AFFICHAGES_RICHES.fr.md)
 - [Panneaux de la barre de saisie : « / » pour ajouter du contexte, « @ » pour choisir le modèle](./PANNEAUX_CONTEXTE_CHAT.fr.md)

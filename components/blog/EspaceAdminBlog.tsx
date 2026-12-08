@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { listerArticlesBlogAdmin, type ArticleBlogResume } from "@/lib/api";
 import { ErreurApi, messageErreur } from "@/lib/erreurs";
 import { clesRequetes } from "@/lib/clesRequetes";
+import { adresseArticle } from "@/lib/routesBlog";
 import { Bouton } from "../Bouton";
 import { Skeleton } from "../Skeleton";
 import { EditeurArticleBlog } from "./EditeurArticleBlog";
@@ -48,11 +50,15 @@ export function EspaceAdminBlog() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-dj-texte-muet">Écris et publie les articles du blog, sans toucher au code.</p>
+        <p className="text-sm text-dj-texte-muet">Écris et publie le blog, la documentation et les news, sans toucher au code.</p>
         <Bouton onClick={() => setOuvert("nouveau")} className="flex flex-shrink-0 items-center gap-1.5 !px-3.5 !py-2 !text-xs">
           <Plus size={14} /> Nouvel article
         </Bouton>
       </div>
+
+      <Link href="/admin/pages" className="self-start text-sm text-dj-texte underline underline-offset-4">
+        Textes et images des pages
+      </Link>
 
       {erreur && <p className="text-sm text-[var(--dj-erreur)]">{erreur}</p>}
 
@@ -94,7 +100,7 @@ function LigneArticle({ article, onOuvrir }: { article: ArticleBlogResume; onOuv
     >
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="truncate text-sm font-medium text-dj-texte">{article.titre_fr}</span>
-        <span className="truncate text-xs text-dj-texte-muet">/blog/{article.slug}</span>
+        <span className="truncate text-xs text-dj-texte-muet">{adresseArticle(article.slug, article.rubrique)}</span>
       </span>
       <span
         className={`flex-shrink-0 rounded-full border px-2 py-0.5 text-[11px] ${

@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import type { Rubrique } from "@/lib/routesBlog";
 
 // 02/12/2026, demande de Bourama : lectures des articles du blog faites par les pages rendues côté serveur
 // (liste, page d'un article, plan du site). Les articles vivent dans la table Supabase articles_blog, lue avec la
@@ -17,6 +18,8 @@ export const URL_BASE_SITE = process.env.NEXT_PUBLIC_APP_URL || "http://localhos
 export type ArticleBlogResume = {
   id: string;
   slug: string;
+  /** Blog, documentation ou news. */
+  rubrique: Rubrique;
   publie_le: string;
   modifie_le: string;
   titre_fr: string;
@@ -40,10 +43,10 @@ export type ArticleBlog = ArticleBlogResume & {
 };
 
 const COLONNES_RESUME =
-  "id, slug, publie_le, modifie_le, titre_fr, titre_en, resume_fr, resume_en, image_couverture_url, image_couverture_sombre_url, image_couverture_alt_fr, image_couverture_alt_en, parent_id, ordre";
+  "id, slug, rubrique, publie_le, modifie_le, titre_fr, titre_en, resume_fr, resume_en, image_couverture_url, image_couverture_sombre_url, image_couverture_alt_fr, image_couverture_alt_en, parent_id, ordre";
 const COLONNES_ARTICLE = `${COLONNES_RESUME}, contenu_fr, contenu_en`;
 
-function clientLecture() {
+export function clientLecture() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const cle = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !cle) return null;
@@ -61,12 +64,13 @@ export type LectureListeBlog = { etat: "ok"; articles: ArticleBlogResume[] } | {
  */
 export async function lireListeArticlesServeur(
   limite = 60,
-  options: { racinesSeulement?: boolean } = {},
+  options: { racinesSeulement?: boolean; rubrique?: Rubrique } = {},
 ): Promise<LectureListeBlog> {
   const client = clientLecture();
   if (!client) return { etat: "indisponible" };
   try {
     let requete = client.from("articles_blog").select(COLONNES_RESUME).eq("statut", "publie");
+    if (options.rubrique) requete = requete.eq("rubrique", options.rubrique);
     if (options.racinesSeulement) requete = requete.is("parent_id", null);
     const { data, error } = await requete.order("publie_le", { ascending: false }).limit(limite);
     if (error) return { etat: "indisponible" };

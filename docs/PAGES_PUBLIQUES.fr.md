@@ -1,0 +1,25 @@
+# Pages publiques : Découvrir, Documentation, News, Blog
+
+[English version](PAGES_PUBLIQUES.md) · **Version française**
+
+## Le rôle de chacune
+
+| Adresse | Rôle |
+| --- | --- |
+| `/decouvrir` | Vitrine : ce qu'est Classinus, courte et illustrée. |
+| `/documentation` | Comment ça marche, en détail. Mise à jour sur la même adresse quand le produit change. |
+| `/news` | Annonces datées de ce qui change. |
+| `/blog` | Articles éditoriaux (voir [BLOG.fr.md](BLOG.fr.md)). |
+
+## Changer les textes et les images (sans code)
+
+- **Pages** : `/admin/pages` (administrateurs). Choisir la page puis l'élément : haut de page, bloc (image et texte, créé, déplacé, masqué ou supprimé librement) ou mot et message affiché par la page. Tout texte existe en français et en anglais. Sans image, un emplacement en 16/9 avec le logo tient la place.
+- **Articles** : `/admin/blog`. La rubrique (Blog, Documentation, News) choisit où l'article s'affiche. En documentation, un article principal est un chapitre et ses sous-articles sont ses pages. Changer la rubrique d'un article principal emmène ses sous-articles ; les anciennes adresses redirigent vers les nouvelles.
+
+## Où vivent les données
+
+Table `pages_site` (page, type `entete` `bloc` `libelle`, clé, textes, images, lien) et colonne `rubrique` de `articles_blog`. Lecture publique des éléments visibles seulement ; écriture par `/api/admin/pages` et `/api/admin/blog`. Aucun texte de repli dans le code : un élément absent n'est pas affiché.
+
+## Ce qui est encore dans le code
+
+Les cartes et les guides détaillés sous `/decouvrir/...` ainsi que la foire aux questions (voir [DECOUVRIR_GUIDES.fr.md](DECOUVRIR_GUIDES.fr.md)), et les textes d'interface du blog.
