@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { X, Trash2, Eraser, Pencil } from "lucide-react";
 import { PanneauFlottant } from "@/components/PanneauFlottant";
 
@@ -110,11 +111,18 @@ export function CanvasDessin({
     }, "image/png");
   }
 
-  return (
+  if (typeof document === "undefined") return null;
+
+  // 09/12/2026, demande de Bourama : des boutons du panneau de dessin chevauchaient les boutons fixes du haut
+  // de l'écran (menu, notifications, modèle). Le panneau était monté dans la barre de saisie, donc dans un
+  // contexte d'empilement plus bas que ces boutons. Il est maintenant rendu dans le body, au dessus de tout,
+  // et les recouvre : ils sont cachés tant que le dessin est ouvert.
+  return createPortal(
     <PanneauFlottant
       onFerme={onFermer}
       pleine
       pleineMobile
+      zIndex="z-[9000]"
       enSortie={enSortie}
       entete={
         <div className="flex items-center justify-between">
@@ -192,6 +200,7 @@ export function CanvasDessin({
           <Pencil size={14} /> Utiliser ce dessin
         </button>
       </div>
-    </PanneauFlottant>
+    </PanneauFlottant>,
+    document.body,
   );
 }
