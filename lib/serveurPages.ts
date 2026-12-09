@@ -1,11 +1,11 @@
 import { cache } from "react";
 import { clientLecture } from "@/lib/serveurBlog";
 
-// 08/12/2026, demande de Bourama : aucun texte ni image des pages Découvrir, Documentation et News ne vit dans le
+// 08/12/2026, demande de Bourama : aucun texte ni image des pages Découvrir, Documentation, News et À propos ne vit dans le
 // code. Tout vient de la table pages_site (écrite depuis /admin/pages). Aucun texte de repli : un élément absent
 // n'est simplement pas affiché. La lecture ne lance jamais d'erreur.
 
-export type NomPageSite = "decouvrir" | "documentation" | "news" | "blog";
+export type NomPageSite = "decouvrir" | "documentation" | "news" | "blog" | "apropos";
 
 export type ElementPage = {
   id: string;

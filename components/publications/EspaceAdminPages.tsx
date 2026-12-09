@@ -18,6 +18,7 @@ const PAGES = [
   { id: "documentation", label: "Documentation" },
   { id: "news", label: "News" },
   { id: "blog", label: "Blog" },
+  { id: "apropos", label: "À propos" },
 ];
 const SORTES = { entete: "Haut de page", bloc: "Bloc", libelle: "Mot ou message" } as const;
 const RANG = { entete: 0, bloc: 1, libelle: 2 } as const;

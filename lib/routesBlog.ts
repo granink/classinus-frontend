@@ -9,6 +9,10 @@ export const ROUTES_PUBLICATIONS: Record<Rubrique, string> = {
   news: "/news",
 };
 
+// La page À propos (09/12/2026, demande de Bourama) n'est pas une rubrique d'articles : c'est une page seule, écrite
+// depuis /admin/pages. Son adresse vit ici avec les autres.
+export const ROUTE_APROPOS = "/a-propos";
+
 export const ROUTES_BLOG = {
   accueil: ROUTES_PUBLICATIONS.blog,
 } as const;

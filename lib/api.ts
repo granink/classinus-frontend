@@ -3381,7 +3381,7 @@ export async function modifierArticleBlogAdmin(id: string, donnees: ArticleBlogE
 // Textes et images des pages publiques (08/12/2026), écran /admin/pages.
 export type ElementPageAdmin = {
   id: string;
-  page: "decouvrir" | "documentation" | "news" | "blog";
+  page: "decouvrir" | "documentation" | "news" | "blog" | "apropos";
   type: "entete" | "bloc" | "libelle";
   cle: string;
   ordre: number;

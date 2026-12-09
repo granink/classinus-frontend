@@ -1,4 +1,4 @@
-# Pages publiques : Découvrir, Documentation, News, Blog
+# Pages publiques : Découvrir, Documentation, News, Blog, À propos
 
 [English version](PAGES_PUBLIQUES.md) · **Version française**
 
@@ -10,10 +10,11 @@
 | `/documentation` | Comment ça marche, en détail. Mise à jour sur la même adresse quand le produit change. |
 | `/news` | Annonces datées de ce qui change. |
 | `/blog` | Articles éditoriaux (voir [BLOG.fr.md](BLOG.fr.md)). |
+| `/a-propos` | À propos de Classinus. Une page seule (haut de page et blocs), créée vide le 9 décembre 2026 : le contenu s'ajoute plus tard depuis `/admin/pages`. |
 
 ## Changer les textes et les images (sans code)
 
-- **Pages** : `/admin/pages` (administrateurs). Choisir la page puis l'élément : haut de page, bloc (image et texte, créé, déplacé, masqué ou supprimé librement) ou mot et message affiché par la page. Tout texte existe en français et en anglais. Sans image, un emplacement en 16/9 avec le logo tient la place.
+- **Pages** : `/admin/pages` (administrateurs). Choisir la page (Découvrir, Documentation, News, Blog ou À propos) puis l'élément : haut de page, bloc (image et texte, créé, déplacé, masqué ou supprimé librement) ou mot et message affiché par la page. Tout texte existe en français et en anglais. Sans image, un emplacement en 16/9 avec le logo tient la place.
 - **Articles** : `/admin/blog`. La rubrique (Blog, Documentation, News) choisit où l'article s'affiche. En documentation, un article principal est un chapitre et ses sous-articles sont ses pages. Changer la rubrique d'un article principal emmène ses sous-articles ; les anciennes adresses redirigent vers les nouvelles.
 
 ## Où vivent les données
