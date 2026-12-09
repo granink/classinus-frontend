@@ -10,6 +10,8 @@ import { PleinEcranApercu } from "@/components/chat/PleinEcranApercu";
 import { SelectPersonnalise } from "@/components/SelectPersonnalise";
 import { useExecutionPython } from "@/lib/useExecutionPython";
 import { useTheme } from "@/lib/useTheme";
+import { useHauteurVisuelle } from "@/lib/useHauteurVisuelle";
+import { useEditeurVisibleAuClavier } from "@/lib/useEditeurVisibleAuClavier";
 import { useNouvelleConversationPleinEcran, useOuvrirConversationPleinEcran } from "@/lib/contexteChat";
 import {
   detecterLangage,
@@ -133,6 +135,10 @@ export function EditeurCode() {
     erreurExecution: execution.erreur,
   });
 
+  // Téléphone : hauteur visible (clavier exclu) et ligne en cours gardée au-dessus du clavier.
+  useHauteurVisuelle();
+  const vueClavierRef = useEditeurVisibleAuClavier();
+
   function choisirLangage(nouveau: string) {
     setLangage(nouveau);
     setExtensionOuverte(null);
@@ -241,6 +247,7 @@ export function EditeurCode() {
       <div className="w-28 md:w-36">
         <SelectPersonnalise
           sansCadre
+          chevronProche
           options={LANGAGES_EDITEUR.map((l) => ({ id: l.valeur, label: l.libelle }))}
           valeur={langage}
           onChange={choisirLangage}
@@ -267,7 +274,10 @@ export function EditeurCode() {
           value={code}
           onChange={setCode}
           extensions={extensionsCodeMirror}
-          onCreateEditor={surCreationEditeur}
+          onCreateEditor={(vue) => {
+            vueClavierRef.current = vue;
+            surCreationEditeur(vue);
+          }}
           theme={resolu === "sombre" ? vscodeDark : vscodeLight}
           basicSetup={{ foldGutter: true, autocompletion: true }}
           className={pleinEcran ? "h-full text-[13px]" : "text-[13px]"}
@@ -316,12 +326,14 @@ export function EditeurCode() {
     return (
       <PleinEcranApercu
         titre="Éditeur de code"
+        suivreClavier
         onFerme={() => setPleinEcran(false)}
         entete={
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="w-28 md:w-36">
               <SelectPersonnalise
                 sansCadre
+                chevronProche
                 options={LANGAGES_EDITEUR.map((l) => ({ id: l.valeur, label: l.libelle }))}
                 valeur={langage}
                 onChange={choisirLangage}

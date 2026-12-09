@@ -174,6 +174,11 @@ const config: Config = {
           from: { opacity: "0", transform: "translateX(100%)" },
           to: { opacity: "1", transform: "translateX(0)" },
         },
+        // Panneau du chat sur téléphone : il monte depuis le bas de l'écran (09/12/2026).
+        "dj-feuille-bas": {
+          from: { opacity: "0", transform: "translateY(100%)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
         "cgpt-entree-modal": {
           from: { opacity: "0", transform: "translateY(12px) scale(.96)" },
           to: { opacity: "1", transform: "translateY(0) scale(1)" },
@@ -300,6 +305,7 @@ const config: Config = {
         "cgpt-entree-message": "cgpt-entree-message 0.4s cubic-bezier(.25,.8,.35,1) both",
         "dj-entree-droite": "dj-entree-droite 0.35s cubic-bezier(.25,.8,.35,1) both",
         "dj-chat-droite": "dj-chat-droite 0.3s cubic-bezier(.25,.8,.35,1) both",
+        "dj-feuille-bas": "dj-feuille-bas 0.3s cubic-bezier(.25,.8,.35,1) both",
         "cgpt-entree-modal": "cgpt-entree-modal 0.35s cubic-bezier(.25,.8,.35,1) both",
         // Durée alignée sur DUREE_FERMETURE_MS dans useFermetureAnimee.ts
         // -- si l'une change, changer l'autre (le hook attend cette durée

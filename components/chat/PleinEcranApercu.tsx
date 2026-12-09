@@ -38,6 +38,7 @@ export function PleinEcranApercu({
   onFerme,
   enSortie = false,
   capturerSouris = false,
+  suivreClavier = false,
   children,
 }: {
   titre: string;
@@ -51,6 +52,10 @@ export function PleinEcranApercu({
   // superposition : le marquage et la forme en panneau y sont automatiques, quel que soit
   // l'appelant (bloc de code, bloc dépliable, éditeur...).
   capturerSouris?: boolean;
+  // Sur téléphone, le plein écran prend la hauteur réellement visible (clavier exclu,
+  // variable --vh-visuelle posée par useHauteurVisuelle) au lieu de toute la hauteur
+  // de la fenêtre : sans cela, le bas du contenu reste caché derrière le clavier.
+  suivreClavier?: boolean;
   children: ReactNode;
 }) {
   // document n'existe pas pendant le rendu serveur : le portail n'est
@@ -86,7 +91,9 @@ export function PleinEcranApercu({
   const enPanneauSurPc = surPc;
   const formeEtFond = enPanneauSurPc
     ? "fixed inset-x-[6vw] inset-y-[8vh] z-[160] flex flex-col overflow-hidden rounded-cgpt-carte border border-dj-bordure bg-dj-surface shadow-2xl"
-    : "fixed inset-0 z-[160] flex flex-col bg-dj-surface pb-[var(--safe-bottom)] pt-[var(--safe-top)]";
+    : `fixed inset-x-0 top-0 ${
+        suivreClavier ? "h-[var(--vh-visuelle,100dvh)]" : "bottom-0"
+      } z-[160] flex flex-col bg-dj-surface pb-[var(--safe-bottom)] pt-[var(--safe-top)]`;
 
   return createPortal(
     <div

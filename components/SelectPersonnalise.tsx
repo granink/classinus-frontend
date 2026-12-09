@@ -28,6 +28,7 @@ export function SelectPersonnalise({
   maxLongueurLabel = 50,
   compact = false,
   sansCadre = false,
+  chevronProche = false,
 }: {
   options: OptionMenu[];
   valeur: string;
@@ -38,6 +39,8 @@ export function SelectPersonnalise({
   compact?: boolean;
   /** Déclencheur sans cadre ni fond (texte seul avec sa flèche), pour les barres d'outils. */
   sansCadre?: boolean;
+  /** Flèche collée au texte choisi, au lieu d'être poussée au bord droit du déclencheur. */
+  chevronProche?: boolean;
 }) {
   const [ouvert, setOuvert] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -92,7 +95,7 @@ export function SelectPersonnalise({
       <button
         type="button"
         onClick={() => (ouvert ? fermer() : ouvrirMenu())}
-        className={`flex w-full items-center justify-between gap-2 rounded-lg text-left outline-none ${
+        className={`flex w-full items-center ${chevronProche ? "justify-start" : "justify-between"} gap-2 rounded-lg text-left outline-none ${
           sansCadre
             ? "text-dj-texte-muet transition-colors hover:text-dj-texte"
             : "border border-dj-bordure bg-dj-surface text-dj-texte focus:border-dj-bordure-forte"

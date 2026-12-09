@@ -90,7 +90,12 @@ export function EnteteChatFlottant({
   }, [compact]);
 
   // Bouton retour (téléphone, navigateur) : ferme d'abord le menu.
-  useFermetureAuRetour(menuOuvert, () => setMenuOuvert(false));
+  // Le lien plein écran du menu navigue vers /chat : fermer le menu par ce lien ne doit pas
+  // consommer d'entrée d'historique, sinon le retour arrière annule la navigation et le
+  // bouton semble ne rien faire (même mécanisme que fermerMiniAvantNavigation, ChatFlottant.tsx).
+  const { marquerFermetureSansHistorique: marquerMenuSansHistorique } = useFermetureAuRetour(menuOuvert, () =>
+    setMenuOuvert(false)
+  );
 
   // Clic à l'extérieur et Échap : le menu et la liste ne sont plus des descendants DOM
   // de leur bouton (ils sont posés dans le corps de la page), on teste leurs racines.
@@ -222,6 +227,7 @@ export function EnteteChatFlottant({
                     href={ROUTES_APP.chat}
                     role="menuitem"
                     onClick={(e) => {
+                      marquerMenuSansHistorique();
                       setMenuOuvert(false);
                       surPleinEcran(e);
                     }}
