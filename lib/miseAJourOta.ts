@@ -22,6 +22,8 @@
 // Silencieux par conception : aucune erreur n'est montrée à la personne, une
 // mise à jour manquée sera simplement retentée à l'ouverture suivante.
 
+import { verifierSignatureOta } from "./signatureOta.mjs";
+
 type CapacitorUpdaterApi = typeof import("@capgo/capacitor-updater").CapacitorUpdater;
 
 type InfosOta = {
@@ -30,7 +32,13 @@ type InfosOta = {
   sha256: string;
   versionNativeMin: number;
   heureBuild: number;
+  signature: string;
 };
+
+// Clé publique (ECDSA P-256, 65 octets en base64) qui vérifie la signature de latest.json. Ce n'est pas un secret.
+// La clé privée correspondante est le secret OTA_CLE_PRIVEE du dépôt frontend (voir lib/signatureOta.mjs).
+// Pour la changer : générer une nouvelle paire, publier un APK avec la nouvelle clé publique, puis changer le secret.
+const CLE_PUBLIQUE_OTA = "BNSHU5Bb9IQTY+Dmh5pV88tXdY6SnJdUJw5gBzhMtsxtlGhz5Ts4CUkQRmhl39jr8ZBBjtSGQyJ24TMde4oFcWQ=";
 
 // Adresse de latest.json. Surchargeable par NEXT_PUBLIC_OTA_LATEST_URL (voir
 // .env.local.example), cette valeur sert de repli pour que l'APK construit en
@@ -49,12 +57,14 @@ function lireInfos(brut: unknown): InfosOta | null {
   if (typeof o.sha256 !== "string" || !/^[a-f0-9]{64}$/.test(o.sha256)) return null;
   if (typeof o.versionNativeMin !== "number" || !Number.isInteger(o.versionNativeMin)) return null;
   if (typeof o.heureBuild !== "number" || !Number.isFinite(o.heureBuild)) return null;
+  if (typeof o.signature !== "string" || o.signature.length === 0) return null;
   return {
     version: o.version,
     url: o.url,
     sha256: o.sha256,
     versionNativeMin: o.versionNativeMin,
     heureBuild: o.heureBuild,
+    signature: o.signature,
   };
 }
 
@@ -95,6 +105,11 @@ async function preparerMiseAJour(CapacitorUpdater: CapacitorUpdaterApi): Promise
 
   const infos = lireInfos(await reponse.json());
   if (!infos) return;
+
+  // latest.json doit être signé par la chaîne de construction de Classinus : sinon quelqu'un qui contrôlerait le
+  // dépôt de mises à jour pourrait faire exécuter son code sur tous les téléphones. Signature absente ou fausse :
+  // on ignore la mise à jour, sans rien montrer.
+  if (!(await verifierSignatureOta(infos, infos.signature, CLE_PUBLIQUE_OTA))) return;
 
   // Pas plus récent que le code qui tourne : rien à faire. Ce test empêche
   // aussi de revenir en arrière quand un nouvel APK embarque un code plus

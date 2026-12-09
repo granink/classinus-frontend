@@ -38,6 +38,7 @@ jobs:
       OTA_DEPOT: ${{ vars.OTA_DEPOT }}
       OTA_VERSIONS_GARDEES: ${{ vars.OTA_VERSIONS_GARDEES || '5' }}
       UPDATES_TOKEN: ${{ secrets.UPDATES_TOKEN }}
+      OTA_CLE_PRIVEE: ${{ secrets.OTA_CLE_PRIVEE }}
       GH_TOKEN: ${{ secrets.UPDATES_TOKEN }}
 
     steps:
@@ -48,7 +49,7 @@ jobs:
         shell: bash
         run: |
           manquantes=""
-          for nom in NEXT_PUBLIC_API_URL NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY NEXT_PUBLIC_APP_URL OTA_DEPOT UPDATES_TOKEN; do
+          for nom in NEXT_PUBLIC_API_URL NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY NEXT_PUBLIC_APP_URL OTA_DEPOT UPDATES_TOKEN OTA_CLE_PRIVEE; do
             if [ -z "${!nom}" ]; then
               manquantes="$manquantes $nom"
             fi
