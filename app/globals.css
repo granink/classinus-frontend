@@ -1269,3 +1269,65 @@ html[data-chat-glisse="true"] .dj-decale-chat {
 [data-theme="dark"] .dj-image-sombre {
   display: block;
 }
+
+/* Texte plus grand sur téléphone (08/12/2026, demande de Bourama : le texte est trop petit sur
+   téléphone, surtout dans le chat). Références : corps de texte d'au moins 17 pt sur iOS (Apple HIG),
+   16 sp sur Android (Material 3), 16 px sur le web mobile. Un seul coefficient pour tout le téléphone :
+   --dj-echelle-texte. Il multiplie les tailles de Tailwind (text-xs à text-xl) et les tailles en pixels
+   écrites en dur dans les composants (text-[11px] et autres). Sur ordinateur, rien ne change.
+   Le seuil (767 px) est celui de la classe md: de Tailwind et de useEstDesktop. */
+@media (max-width: 767px) {
+  :root {
+    --dj-echelle-texte: 1.12;
+  }
+  .text-xs {
+    font-size: calc(0.75rem * var(--dj-echelle-texte));
+    line-height: calc(1rem * var(--dj-echelle-texte));
+  }
+  .text-sm {
+    font-size: calc(0.875rem * var(--dj-echelle-texte));
+    line-height: calc(1.25rem * var(--dj-echelle-texte));
+  }
+  .text-base {
+    font-size: calc(1rem * var(--dj-echelle-texte));
+    line-height: calc(1.5rem * var(--dj-echelle-texte));
+  }
+  .text-lg {
+    font-size: calc(1.125rem * var(--dj-echelle-texte));
+    line-height: calc(1.75rem * var(--dj-echelle-texte));
+  }
+  .text-xl {
+    font-size: calc(1.25rem * var(--dj-echelle-texte));
+    line-height: calc(1.75rem * var(--dj-echelle-texte));
+  }
+  .text-\[8px\] {
+    font-size: calc(8px * var(--dj-echelle-texte));
+  }
+  .text-\[9px\] {
+    font-size: calc(9px * var(--dj-echelle-texte));
+  }
+  .text-\[10px\] {
+    font-size: calc(10px * var(--dj-echelle-texte));
+  }
+  .text-\[11px\] {
+    font-size: calc(11px * var(--dj-echelle-texte));
+  }
+  .text-\[12px\] {
+    font-size: calc(12px * var(--dj-echelle-texte));
+  }
+  .text-\[13px\] {
+    font-size: calc(13px * var(--dj-echelle-texte));
+  }
+  .text-\[15px\] {
+    font-size: calc(15px * var(--dj-echelle-texte));
+  }
+  .text-\[16px\] {
+    font-size: calc(16px * var(--dj-echelle-texte));
+  }
+  /* Un champ de saisie reste à 16 px au minimum : en dessous, Safari sur iPhone zoome la page à chaque
+     focus. Les cases à cocher et les boutons radio ne sont pas concernés. */
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}

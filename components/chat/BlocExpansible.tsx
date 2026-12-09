@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, ReactNode } from "react";
 import { ChevronDown, ChevronUp, Copy, Check, Maximize2, Minimize2, X, Loader2, LucideIcon } from "lucide-react";
 import { PleinEcranApercu } from "./PleinEcranApercu";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
+import { useEstDesktop } from "@/lib/useEstDesktop";
 import { telecharger } from "@/lib/telecharger";
 import {
   BarreProgressionTelechargement,
@@ -108,6 +109,10 @@ export function BlocExpansible({
 }) {
   const [ouvert, setOuvert] = useState(!!direct);
   const [pleinEcran, setPleinEcran] = useState(false);
+  // Sur téléphone (08/12/2026, demande de Bourama), un contenu qui se déplie ne s'ouvre plus dans le
+  // fil : la puce ouvre directement le plein écran, et fermer le plein écran ramène à la puce. `ouvert`
+  // reste donc faux. L'affichage direct (widget, animation) n'est pas concerné, il reste dans le fil.
+  const ouvertureEnPleinEcran = !useEstDesktop() && !direct;
   const [copie, setCopie] = useState(false);
   const [modalTelechargementOuverte, setModalTelechargementOuverte] = useState(false);
   // Action "ajouter à ma bibliothèque" : fournie par l'appelant (fichier de site
@@ -176,7 +181,8 @@ export function BlocExpansible({
       setPremiereOuvertureFaite(true);
       onPremiereOuverture?.();
     }
-    setOuvert((v) => !v);
+    if (ouvertureEnPleinEcran) setPleinEcran(true);
+    else setOuvert((v) => !v);
   }
 
   function copier() {
@@ -195,7 +201,9 @@ export function BlocExpansible({
 
   // Barre d'actions -- réutilisée telle quelle en haut du déroulé, dans
   // le rail sticky (icônes seules), et dans l'en-tête plein écran.
-  function BoutonsActions({ avecTexte, surAgrandir }: { avecTexte: boolean; surAgrandir: () => void }) {
+  // surAgrandir absent : pas de bouton Agrandir ni Rétrécir (plein écran sur téléphone, il n'y a pas
+  // d'état intermédiaire où rétrécir).
+  function BoutonsActions({ avecTexte, surAgrandir }: { avecTexte: boolean; surAgrandir?: () => void }) {
     const classe = avecTexte
       ? "flex items-center gap-1.5 rounded-lg border border-dj-bordure bg-dj-surface-haute px-2.5 py-1.5 text-xs text-dj-texte-muet hover:text-dj-texte"
       : "flex h-8 w-8 items-center justify-center rounded-lg border border-dj-bordure bg-dj-surface-haute text-dj-texte-muet hover:text-dj-texte";
@@ -220,29 +228,13 @@ export function BlocExpansible({
             {avecTexte && <LibelleTelechargement href={hrefTelechargement} defaut="Télécharger" />}
           </button>
         )}
-        <button onClick={surAgrandir} className={classe} aria-label={pleinEcran ? "Rétrécir" : "Agrandir"}>
-          {pleinEcran ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-          {avecTexte && (pleinEcran ? "Rétrécir" : "Agrandir")}
-        </button>
+        {surAgrandir && (
+          <button onClick={surAgrandir} className={classe} aria-label={pleinEcran ? "Rétrécir" : "Agrandir"}>
+            {pleinEcran ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+            {avecTexte && (pleinEcran ? "Rétrécir" : "Agrandir")}
+          </button>
+        )}
       </>
-    );
-  }
-
-  if (!ouvert) {
-    return (
-      <button
-        onClick={basculerOuvert}
-        className="my-2 flex w-full max-w-sm animate-dj-fade-in items-center gap-3 rounded-xl border border-dj-bordure bg-dj-surface p-3 text-left transition-colors hover:border-dj-bordure-forte"
-      >
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-dj-surface-haute text-dj-texte">
-          <Icone size={16} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm text-dj-texte">{titre}</span>
-          <span className="block text-[11px] uppercase text-dj-texte-muet">{sousTitre}</span>
-        </span>
-        {chargement ? <Loader2 size={16} className="shrink-0 animate-spin text-dj-texte-muet" /> : <ChevronDown size={16} className="shrink-0 text-dj-texte-muet" />}
-      </button>
     );
   }
 
@@ -325,8 +317,29 @@ export function BlocExpansible({
     />
   );
 
-  if (pleinEcran) {
-    return (
+  const puce = (
+    <button
+      onClick={basculerOuvert}
+      className="my-2 flex w-full max-w-sm animate-dj-fade-in items-center gap-3 rounded-xl border border-dj-bordure bg-dj-surface p-3 text-left transition-colors hover:border-dj-bordure-forte"
+    >
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-dj-surface-haute text-dj-texte">
+        <Icone size={16} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm text-dj-texte">{titre}</span>
+        <span className="block text-[11px] uppercase text-dj-texte-muet">{sousTitre}</span>
+      </span>
+      {chargement ? (
+        <Loader2 size={16} className="shrink-0 animate-spin text-dj-texte-muet" />
+      ) : ouvertureEnPleinEcran ? (
+        <Maximize2 size={16} className="shrink-0 text-dj-texte-muet" />
+      ) : (
+        <ChevronDown size={16} className="shrink-0 text-dj-texte-muet" />
+      )}
+    </button>
+  );
+
+  const ecranComplet = (
       <>
         <PleinEcranApercu
           titre={titre}
@@ -336,10 +349,18 @@ export function BlocExpansible({
             <div className="flex items-center justify-between gap-2">
               <span className="truncate text-sm font-medium text-dj-texte">{titre}</span>
               <div className="flex shrink-0 gap-1.5">
-                <BoutonsActions avecTexte surAgrandir={() => setPleinEcran(false)} />
-                <button onClick={() => demarrerFermeture(fermer)} className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-dj-texte-muet hover:text-dj-texte">
-                  <X size={14} /> Fermer
-                </button>
+                {/* Téléphone : icônes seules (la rangée avec texte déborderait), sans Rétrécir, et un
+                    Fermer de 40 px au toucher. */}
+                <BoutonsActions avecTexte={!ouvertureEnPleinEcran} surAgrandir={ouvertureEnPleinEcran ? undefined : () => setPleinEcran(false)} />
+                {ouvertureEnPleinEcran ? (
+                  <button onClick={() => demarrerFermeture(fermer)} className="flex h-10 w-10 items-center justify-center rounded-lg text-dj-texte-muet hover:text-dj-texte" aria-label="Fermer">
+                    <X size={18} />
+                  </button>
+                ) : (
+                  <button onClick={() => demarrerFermeture(fermer)} className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-dj-texte-muet hover:text-dj-texte">
+                    <X size={14} /> Fermer
+                  </button>
+                )}
               </div>
             </div>
           }
@@ -384,7 +405,18 @@ export function BlocExpansible({
         </PleinEcranApercu>
       </>
     );
+
+  // Sur téléphone la puce reste dans le fil sous le plein écran : fermer le plein écran la retrouve en place.
+  if (!ouvert) {
+    return (
+      <>
+        {puce}
+        {pleinEcran && ecranComplet}
+      </>
+    );
   }
+
+  if (pleinEcran) return ecranComplet;
 
   if (direct) {
     // Deux mécanismes de boutons, comme pour les autres blocs :

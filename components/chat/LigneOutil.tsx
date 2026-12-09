@@ -110,7 +110,7 @@ export function LigneOutil({
   const [demarreEnFinal] = useState(() => phaseInitiale(etat) === "final");
   const [ouvert, setOuvert] = useState(false);
   // Les cercles de sources déplient, sous la ligne, le bloc des sources de cet outil (BlocSources.tsx),
-  // vers le bas dans le fil, comme le résultat de l'outil.
+  // vers le bas dans le fil, comme le résultat de l'outil. Sur téléphone, il monte du bas dans un panneau.
   const [sourcesOuvert, setSourcesOuvert] = useState(false);
   // Vrai quand le libellé de l'outil est coupé par le fondu : une fois la ligne dépliée, la ligne
   // elle-même s'étale pour montrer tout son texte, sans le répéter en dessous (28/11/2026, puis
@@ -359,7 +359,7 @@ export function LigneOutil({
                 />
               </div>
             </div>
-            {aDesSources && <BlocSources sources={sources!} ouvert={sourcesOuvert} />}
+            {aDesSources && <BlocSources sources={sources!} ouvert={sourcesOuvert} onFerme={() => setSourcesOuvert(false)} />}
           </div>
         )}
       </div>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { Check, ChevronDown, Lock, X, Sparkles, AlignLeft, GraduationCap, BookOpen, KeyRound, Gauge } from "lucide-react";
+import { Check, ChevronDown, Lock, Sparkles, AlignLeft, GraduationCap, BookOpen, KeyRound, Gauge } from "lucide-react";
+import { FeuilleBas } from "@/components/FeuilleBas";
 import { LigneReglage, LARGEUR_VOLET_REM } from "./LigneReglage";
 import { GroupeFournisseur } from "./GroupeFournisseur";
 import {
@@ -179,9 +180,10 @@ export function BoutonReglages({
     }
   }, [ouvert]);
 
-  // Fermeture au clic extérieur et à la touche Echap.
+  // Fermeture au clic extérieur et à la touche Echap. Sur téléphone, le panneau du bas
+  // (FeuilleBas) gère lui-même le fond, la touche Echap et le bouton retour.
   useEffect(() => {
-    if (!ouvert) return;
+    if (!ouvert || mobile) return;
     function gererClicExterieur(e: MouseEvent) {
       const cible = e.target as Node;
       if (panneauRef.current?.contains(cible)) return;
@@ -197,7 +199,7 @@ export function BoutonReglages({
       document.removeEventListener("mousedown", gererClicExterieur);
       document.removeEventListener("keydown", gererTouche);
     };
-  }, [ouvert]);
+  }, [ouvert, mobile]);
 
   // Raccourci "/" (PC seulement) : ouvre ou ferme le bouton, seulement si le
   // champ de texte actif est vide au moment de la frappe, pour ne jamais
@@ -262,6 +264,169 @@ export function BoutonReglages({
 
   if (seulementModes && !afficherPersona && !afficherSource && !afficherCode) return null;
 
+  const lignesReglages = (
+    <>
+      {afficherModele && (
+        <LigneReglage Icone={Sparkles} titre="Modèle" {...ligneProps("modele")}>
+          {ORDRE_DISTRIBUTEURS_AFFICHAGE.filter((d) => modelesDisponibles.some((m) => m.distributeur === d)).map(
+            (distributeur) => (
+              <GroupeFournisseur key={distributeur} libelle={nomDistributeur(distributeur, modelesDisponibles)}>
+                {modelesDisponibles
+                  .filter((m) => m.distributeur === distributeur)
+                  .map((m) => (
+                    <Choix
+            grand={mobile}
+                      key={m.modele_id}
+                      actif={modeleSelectionne === m.modele_id}
+                      onClick={() => {
+                        onModeleChange?.(m.modele_id);
+                        fermer();
+                      }}
+                    >
+                      {m.label}
+                    </Choix>
+                  ))}
+              </GroupeFournisseur>
+            )
+          )}
+        </LigneReglage>
+      )}
+
+      {!seulementModes && (
+      <LigneReglage Icone={AlignLeft} titre="Longueur de réponse" {...ligneProps("longueur")}>
+        {NIVEAUX_LONGUEUR.map((valeur) => (
+          <Choix
+            grand={mobile}
+            key={valeur}
+            actif={longueur === valeur}
+            onClick={() => {
+              onLongueurChange(valeur);
+              fermer();
+            }}
+          >
+            {LABELS_LONGUEUR[valeur]}
+          </Choix>
+        ))}
+      </LigneReglage>
+      )}
+
+      {afficherEffort && (
+        <LigneReglage Icone={Gauge} titre="Effort" {...ligneProps("effort")}>
+          {effortsPossibles.map((valeur) => (
+            <Choix
+              grand={mobile}
+              key={valeur}
+              actif={effortAffiche === valeur}
+              onClick={() => {
+                onEffortChange(valeur);
+                fermer();
+              }}
+            >
+              {libelleEffort(modeleActuel, valeur)}
+            </Choix>
+          ))}
+        </LigneReglage>
+      )}
+
+      {afficherPersona && (
+        <LigneReglage Icone={GraduationCap} titre="Mode pédagogique" {...ligneProps("persona")}>
+          <Choix
+            grand={mobile}
+            actif={!pedagogie.persona}
+            onClick={() => {
+              pedagogie.choisirPersona(null);
+              fermer();
+            }}
+          >
+            Aucun mode
+          </Choix>
+          {PERSONAS.map((p) => (
+            <Choix
+            grand={mobile}
+              key={p.id}
+              actif={pedagogie.persona === p.id}
+              onClick={() => {
+                pedagogie.choisirPersona(p.id);
+                fermer();
+              }}
+            >
+              {p.label}
+            </Choix>
+          ))}
+        </LigneReglage>
+      )}
+
+      {afficherSource && (
+        <LigneReglage Icone={BookOpen} titre="Modes ressources" {...ligneProps("source")}>
+          <Choix
+              grand={mobile}
+            actif={!pedagogie.modeSource}
+            onClick={() => {
+              pedagogie.choisirModeSource(null);
+              fermer();
+            }}
+          >
+            Aucun
+          </Choix>
+          {MODES_SOURCE.map((m) => (
+            <Choix
+              grand={mobile}
+              key={m.id}
+              actif={pedagogie.modeSource === m.id}
+              onClick={() => {
+                pedagogie.choisirModeSource(m.id);
+                fermer();
+              }}
+            >
+              {m.label}
+            </Choix>
+          ))}
+        </LigneReglage>
+      )}
+
+      {afficherCode && (
+        <LigneReglage Icone={KeyRound} titre="Code enseignant" {...ligneProps("code")}>
+          {modeActif.verrouille && (
+            <p className="flex items-center gap-1.5 px-2 py-1 text-xs text-dj-texte-muet">
+              <Lock size={11} className="flex-shrink-0" />
+              Mode verrouillé pour cette conversation
+            </p>
+          )}
+          {!modeActif.mineur && (
+            <Choix
+            grand={mobile}
+              actif={!modeActif.modeActifId && modeActif.choisi}
+              desactive={modeActif.enCours || modeActif.verrouille}
+              sous="Classinus sans code pour cette conversation"
+              onClick={() => {
+                modeActif.choisir(null);
+                fermer();
+              }}
+            >
+              Aucun mode
+            </Choix>
+          )}
+          {modeActif.rattachements.map((r) => (
+            <Choix
+            grand={mobile}
+              key={r.rattachement_id}
+              actif={r.rattachement_id === modeActif.modeActifId}
+              desactive={modeActif.enCours || modeActif.verrouille}
+              sous={`Reçu de ${r.proprietaire_nom}`}
+              onClick={() => {
+                modeActif.choisir(r.rattachement_id);
+                fermer();
+              }}
+            >
+              {r.nom_code || r.code}
+            </Choix>
+          ))}
+        </LigneReglage>
+      )}
+    </>
+  );
+
+
   return (
     <div className="relative flex-shrink-0">
       <button
@@ -305,192 +470,26 @@ export function BoutonReglages({
         </div>
       )}
 
-      <div
-        ref={panneauRef}
-        role="menu"
-        aria-hidden={!ouvert}
-        className={
-          "z-40 border border-dj-bordure bg-dj-surface shadow-lg transition-all duration-150 ease-cgpt-doux " +
-          (mobile
-            ? "fixed bottom-[calc(6rem+var(--safe-bottom))] right-4 flex max-h-[45vh] w-64 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl shadow-xl "
-            : "absolute bottom-full mb-2 w-56 rounded-cgpt-carte p-1 " +
-              (ancrage === "gauche" ? "left-0 origin-bottom-left " : "right-0 origin-bottom-right ")) +
-          (ouvert ? "visible translate-y-0 scale-100 opacity-100" : "invisible translate-y-1 scale-95 opacity-0")
-        }
-      >
-        {mobile && (
-          <div className="flex items-center justify-between border-b border-dj-bordure px-3 py-1.5">
-            <span className="text-xs font-medium text-dj-texte-muet">{seulementModes ? "Mode pédagogique" : "Réglages"}</span>
-            <button
-              type="button"
-              onClick={fermer}
-              aria-label="Fermer"
-              className="flex-shrink-0 text-dj-texte-muet hover:text-dj-texte"
-            >
-              <X size={16} />
-            </button>
-          </div>
-        )}
-        <div className={mobile ? "overflow-y-auto p-1" : ""}>
-          {afficherModele && (
-            <LigneReglage Icone={Sparkles} titre="Modèle" {...ligneProps("modele")}>
-              {ORDRE_DISTRIBUTEURS_AFFICHAGE.filter((d) => modelesDisponibles.some((m) => m.distributeur === d)).map(
-                (distributeur) => (
-                  <GroupeFournisseur key={distributeur} libelle={nomDistributeur(distributeur, modelesDisponibles)}>
-                    {modelesDisponibles
-                      .filter((m) => m.distributeur === distributeur)
-                      .map((m) => (
-                        <Choix
-                grand={mobile}
-                          key={m.modele_id}
-                          actif={modeleSelectionne === m.modele_id}
-                          onClick={() => {
-                            onModeleChange?.(m.modele_id);
-                            fermer();
-                          }}
-                        >
-                          {m.label}
-                        </Choix>
-                      ))}
-                  </GroupeFournisseur>
-                )
-              )}
-            </LigneReglage>
-          )}
-
-          {!seulementModes && (
-          <LigneReglage Icone={AlignLeft} titre="Longueur de réponse" {...ligneProps("longueur")}>
-            {NIVEAUX_LONGUEUR.map((valeur) => (
-              <Choix
-                grand={mobile}
-                key={valeur}
-                actif={longueur === valeur}
-                onClick={() => {
-                  onLongueurChange(valeur);
-                  fermer();
-                }}
-              >
-                {LABELS_LONGUEUR[valeur]}
-              </Choix>
-            ))}
-          </LigneReglage>
-          )}
-
-          {afficherEffort && (
-            <LigneReglage Icone={Gauge} titre="Effort" {...ligneProps("effort")}>
-              {effortsPossibles.map((valeur) => (
-                <Choix
-                  grand={mobile}
-                  key={valeur}
-                  actif={effortAffiche === valeur}
-                  onClick={() => {
-                    onEffortChange(valeur);
-                    fermer();
-                  }}
-                >
-                  {libelleEffort(modeleActuel, valeur)}
-                </Choix>
-              ))}
-            </LigneReglage>
-          )}
-
-          {afficherPersona && (
-            <LigneReglage Icone={GraduationCap} titre="Mode pédagogique" {...ligneProps("persona")}>
-              <Choix
-                grand={mobile}
-                actif={!pedagogie.persona}
-                onClick={() => {
-                  pedagogie.choisirPersona(null);
-                  fermer();
-                }}
-              >
-                Aucun mode
-              </Choix>
-              {PERSONAS.map((p) => (
-                <Choix
-                grand={mobile}
-                  key={p.id}
-                  actif={pedagogie.persona === p.id}
-                  onClick={() => {
-                    pedagogie.choisirPersona(p.id);
-                    fermer();
-                  }}
-                >
-                  {p.label}
-                </Choix>
-              ))}
-            </LigneReglage>
-          )}
-
-          {afficherSource && (
-            <LigneReglage Icone={BookOpen} titre="Modes ressources" {...ligneProps("source")}>
-              <Choix
-                  grand={mobile}
-                actif={!pedagogie.modeSource}
-                onClick={() => {
-                  pedagogie.choisirModeSource(null);
-                  fermer();
-                }}
-              >
-                Aucun
-              </Choix>
-              {MODES_SOURCE.map((m) => (
-                <Choix
-                  grand={mobile}
-                  key={m.id}
-                  actif={pedagogie.modeSource === m.id}
-                  onClick={() => {
-                    pedagogie.choisirModeSource(m.id);
-                    fermer();
-                  }}
-                >
-                  {m.label}
-                </Choix>
-              ))}
-            </LigneReglage>
-          )}
-
-          {afficherCode && (
-            <LigneReglage Icone={KeyRound} titre="Code enseignant" {...ligneProps("code")}>
-              {modeActif.verrouille && (
-                <p className="flex items-center gap-1.5 px-2 py-1 text-xs text-dj-texte-muet">
-                  <Lock size={11} className="flex-shrink-0" />
-                  Mode verrouillé pour cette conversation
-                </p>
-              )}
-              {!modeActif.mineur && (
-                <Choix
-                grand={mobile}
-                  actif={!modeActif.modeActifId && modeActif.choisi}
-                  desactive={modeActif.enCours || modeActif.verrouille}
-                  sous="Classinus sans code pour cette conversation"
-                  onClick={() => {
-                    modeActif.choisir(null);
-                    fermer();
-                  }}
-                >
-                  Aucun mode
-                </Choix>
-              )}
-              {modeActif.rattachements.map((r) => (
-                <Choix
-                grand={mobile}
-                  key={r.rattachement_id}
-                  actif={r.rattachement_id === modeActif.modeActifId}
-                  desactive={modeActif.enCours || modeActif.verrouille}
-                  sous={`Reçu de ${r.proprietaire_nom}`}
-                  onClick={() => {
-                    modeActif.choisir(r.rattachement_id);
-                    fermer();
-                  }}
-                >
-                  {r.nom_code || r.code}
-                </Choix>
-              ))}
-            </LigneReglage>
-          )}
+      {!mobile && (
+        <div
+          ref={panneauRef}
+          role="menu"
+          aria-hidden={!ouvert}
+          className={
+            "absolute bottom-full z-40 mb-2 w-56 rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-1 shadow-lg transition-all duration-150 ease-cgpt-doux " +
+            (ancrage === "gauche" ? "left-0 origin-bottom-left " : "right-0 origin-bottom-right ") +
+            (ouvert ? "visible translate-y-0 scale-100 opacity-100" : "invisible translate-y-1 scale-95 opacity-0")
+          }
+        >
+          {lignesReglages}
         </div>
-      </div>
+      )}
+
+      {mobile && ouvert && (
+        <FeuilleBas titre={seulementModes ? "Mode pédagogique" : "Réglages"} onFerme={fermer}>
+          <div role="menu">{lignesReglages}</div>
+        </FeuilleBas>
+      )}
     </div>
   );
 }

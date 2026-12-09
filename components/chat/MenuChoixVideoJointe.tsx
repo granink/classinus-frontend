@@ -5,6 +5,8 @@ import { Pencil, Play } from "lucide-react";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { textesEditeurVideo } from "@/lib/textesEditeurVideo";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
+import { useEstDesktop } from "@/lib/useEstDesktop";
+import { FeuilleBas } from "@/components/FeuilleBas";
 import type { CoteFlottant } from "@/lib/placementFlottant";
 import { FlottantAncre } from "../FlottantAncre";
 
@@ -12,6 +14,9 @@ import { FlottantAncre } from "../FlottantAncre";
 // Bourama) : au lieu d'ouvrir directement l'éditeur, un petit menu propose
 // l'aperçu simple ou l'éditeur. Même mécanique que MenuActionsCarte : ancré
 // via FlottantAncre, fermeture animée, clic extérieur et Échap.
+
+// Sur téléphone (08/12/2026), le menu devient un panneau du bas (FeuilleBas) : même contenu,
+// mais il monte du bas de l'écran au lieu de flotter près de la vidéo.
 
 // Au dessus du bouton d'abord (la barre de saisie est en bas de l'écran), puis en dessous.
 const COTES_MENU: CoteFlottant[] = ["haut", "bas"];
@@ -30,13 +35,16 @@ export function MenuChoixVideoJointe({
   onFermer: () => void;
 }) {
   const t = textesEditeurVideo(useLocale());
+  const estDesktop = useEstDesktop();
   const menuRef = useRef<HTMLDivElement | null>(null);
   const { enSortie, demarrerFermeture } = useFermetureAnimee();
   const fermer = () => demarrerFermeture(onFermer);
   const fermerRef = useRef(fermer);
   fermerRef.current = fermer;
 
+  // Sur téléphone, FeuilleBas gère lui-même le fond, la touche Echap et le bouton retour.
   useEffect(() => {
+    if (!estDesktop) return;
     function surClicExterieur(e: MouseEvent) {
       const cible = e.target as Node;
       if (menuRef.current?.contains(cible)) return;
@@ -53,10 +61,45 @@ export function MenuChoixVideoJointe({
       document.removeEventListener("mousedown", surClicExterieur);
       document.removeEventListener("keydown", surTouche);
     };
-  }, [ancreRef]);
+  }, [ancreRef, estDesktop]);
 
   const classeAction =
     "flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm text-dj-texte transition-colors hover:bg-dj-surface";
+  const classeActionMobile =
+    "flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm text-dj-texte transition-colors hover:bg-dj-surface-haute";
+
+  if (!estDesktop) {
+    return (
+      <FeuilleBas titre="Vidéo jointe" onFerme={onFermer}>
+        <div role="menu">
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              onApercu();
+              onFermer();
+            }}
+            className={classeActionMobile}
+          >
+            <Play size={16} className="shrink-0" />
+            <span className="min-w-0 flex-1 truncate">{t.menuApercu}</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              onEditer();
+              onFermer();
+            }}
+            className={classeActionMobile}
+          >
+            <Pencil size={16} className="shrink-0" />
+            <span className="min-w-0 flex-1 truncate">{t.menuModifier}</span>
+          </button>
+        </div>
+      </FeuilleBas>
+    );
+  }
 
   return (
     <FlottantAncre

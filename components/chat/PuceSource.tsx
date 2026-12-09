@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import { CerclesSources } from "./CerclesSources";
-import { PanneauSources, LogoSource, libelleSource, usePanneauSources } from "./PanneauSources";
+import { FeuilleBas } from "@/components/FeuilleBas";
+import { useEstDesktop } from "@/lib/useEstDesktop";
+import { PanneauSources, LogoSource, ListeSources, libelleSource, ouvrirSourceEnApp, usePanneauSources } from "./PanneauSources";
 import type { SourcePanneau } from "./PanneauSources";
 
 // Puce de source dans le texte de la réponse : l'IA écrit [[n]] après le passage qui
@@ -57,6 +59,9 @@ export function PuceSource({ sources }: { sources: SourcePuce[] }) {
 
   const refBouton = useRef<HTMLButtonElement>(null);
   const panneau = usePanneauSources();
+  // Sur téléphone (08/12/2026, demande de Bourama), le clic sur la puce ouvre les sources dans un panneau
+  // du bas (FeuilleBas.tsx) au lieu d'un petit panneau flottant.
+  const estDesktop = useEstDesktop();
 
   // epingle : ouvert par un clic, il reste jusqu'au clic ailleurs. Ouvert au survol, il se
   // ferme quand la souris quitte la puce et le panneau, après un court délai qui laisse le
@@ -72,6 +77,12 @@ export function PuceSource({ sources }: { sources: SourcePuce[] }) {
     annulerFermeture();
     epingle.current = false;
     panneau.fermer();
+  }
+
+  function fermerFeuille() {
+    annulerFermeture();
+    epingle.current = false;
+    panneau.fermerDirect();
   }
 
   function auClicPuce() {
@@ -128,19 +139,30 @@ export function PuceSource({ sources }: { sources: SourcePuce[] }) {
     // Flex pour centrer la puce sur la ligne de texte, sans la remonter ni la descendre.
     <span className="mx-0.5 inline-flex max-w-full items-center align-middle animate-dj-fade-in-rapide">
       {bouton}
-      {panneau.ouvert && (
-        <PanneauSources
-          sources={sources}
-          ancreRef={refBouton}
-          enSortie={panneau.enSortie}
-          onFermer={fermerPanneau}
-          libelle={autres > 0 ? `${libelle} +${autres}` : libelle}
-          onPointerEnter={(e) => {
-            if (e.pointerType === "mouse") annulerFermeture();
-          }}
-          onPointerLeave={finSurvol}
-        />
-      )}
+      {panneau.ouvert &&
+        (estDesktop ? (
+          <PanneauSources
+            sources={sources}
+            ancreRef={refBouton}
+            enSortie={panneau.enSortie}
+            onFermer={fermerPanneau}
+            libelle={autres > 0 ? `${libelle} +${autres}` : libelle}
+            onPointerEnter={(e) => {
+              if (e.pointerType === "mouse") annulerFermeture();
+            }}
+            onPointerLeave={finSurvol}
+          />
+        ) : (
+          <FeuilleBas titre="Sources" onFerme={fermerFeuille}>
+            <ListeSources
+              sources={sources}
+              onChoisir={(cible) => {
+                fermerFeuille();
+                ouvrirSourceEnApp(cible);
+              }}
+            />
+          </FeuilleBas>
+        ))}
     </span>
   );
 }

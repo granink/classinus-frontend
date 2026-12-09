@@ -114,6 +114,7 @@ export function CanvasDessin({
     <PanneauFlottant
       onFerme={onFermer}
       pleine
+      pleineMobile
       enSortie={enSortie}
       entete={
         <div className="flex items-center justify-between">

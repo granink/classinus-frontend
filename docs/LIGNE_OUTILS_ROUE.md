@@ -37,3 +37,7 @@ Request of 25 November 2026. The backend part (the `commenter` tool and the `com
 - `components/chat/TexteFondu.tsx`: single-line text that fades out only when it overflows (width measurement), class `dj-fondu-fin` in `app/globals.css`.
 - `components/chat/RaisonnementBulle.tsx`: the former single block, now only for old messages saved without segments.
 - `lib/i18n/interface.ts`: English for "N outil(s) utilisé(s)". Notes are written by the AI in the conversation language and are never translated. The reasoning title word follows the interface language; the sentence after it is the model's own text.
+
+## On a phone (8 December 2026)
+
+On a phone, a click on the summary line "N tools used" no longer unfolds the list in the thread: it opens a bottom panel "Tools used" with the lines. The detail of one line still unfolds in place inside the panel. See [Panels and text size on a phone](./PANNEAUX_TELEPHONE.md).

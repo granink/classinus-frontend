@@ -559,6 +559,7 @@ const EN: Record<string, string> = {
   "Ouvrir le panneau": "Open panel",
   "Fermer le menu": "Close menu",
   "Ouvrir le menu": "Open menu",
+  "Outils utilisés": "Tools used",
   "Annuler": "Cancel",
   "Valider": "Confirm",
   "Oui": "Yes",
@@ -1061,6 +1062,10 @@ const EN: Record<string, string> = {
   "Dictée vocale": "Voice dictation",
   "Utilitaires": "Tools",
   "Fermer": "Close",
+  // Titres des panneaux du bas sur téléphone (08/12/2026).
+  "Dépôts GitHub": "GitHub repositories",
+  "Pages Notion": "Notion pages",
+  "Ajouter": "Add",
   "Écris ton message": "Write your message",
   "Rétrécir": "Shrink",
   "Masquer le mot de passe": "Hide password",

@@ -3,6 +3,8 @@
 import { useRef, useState } from "react";
 import type { ComponentProps } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
+import { FeuilleBas } from "@/components/FeuilleBas";
+import { useEstDesktop } from "@/lib/useEstDesktop";
 import { iconePrincipalePour, sousIconePour, useOutilsRegistre } from "@/lib/outils";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { titreReflexion } from "@/lib/titreReflexion";
@@ -11,6 +13,7 @@ import { GalerieImagesBulle } from "./GalerieImagesBulle";
 import { CartesVideosBulle } from "./CartesVideosBulle";
 import { LigneOutil, DonneesLigneOutil } from "./LigneOutil";
 import { LigneCommentaire } from "./LigneCommentaire";
+import { ContexteDansFeuille } from "./BlocSources";
 import type { SourcesBulle } from "./SourcesBulle";
 import { LigneReflexion } from "./LigneReflexion";
 import { RoueOutils, type ElementRoue } from "./RoueOutils";
@@ -297,6 +300,9 @@ export function OutilResultatBulle({
   // la ligne est une roue qui montre une ligne à la fois ; une fois le travail fini, elle devient
   // le résumé au participe passé (« Lu 2 documents, cherché sur le web »). Seul un clic la déplie (liste complète dans l'ordre).
   const [groupeOuvert, setGroupeOuvert] = useState(false);
+  // Sur téléphone (08/12/2026, demande de Bourama), la liste complète ne se déplie plus dans le fil : elle
+  // monte du bas dans un panneau (FeuilleBas.tsx). Appelé avant tout retour anticipé, comme les autres hooks.
+  const estDesktop = useEstDesktop();
   // Ligne seule montrée avant l'arrivée de la deuxième : la roue part d'elle pour tourner vers la suivante.
   const ligneSeuleRef = useRef<string | null>(null);
   // Vrai si le bloc est apparu déjà groupé : lui seul fait son fondu d'entrée. Un bloc qui devient
@@ -491,20 +497,33 @@ export function OutilResultatBulle({
         )}
       </button>
       {/* La ligne connectrice entre les lignes individuelles reste bien
-          présente une fois le groupe déplié (demande Bourama, 15/09) --
-          rien de spécifique à faire ici : chaque ligne porte déjà sa
+          présente une fois le groupe déplié (demande Bourama, 15/09) :
+          rien de spécifique à faire ici, chaque ligne porte déjà sa
           propre colonne icône/ligne, ce wrapper ne fait que
-          plier/déplier l'ensemble, jamais la ligne à l'intérieur. Les lignes restent
-          montées même repliées : leur état (shimmer, résultat) continue de vivre. */}
-      <div
-        className={`grid transition-[grid-template-rows] duration-300 ease-out ${
-          groupeOuvert ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-        }`}
-      >
-        <div className="overflow-hidden flex flex-col">
-          {elementsResultats}
+          plier/déplier l'ensemble, jamais la ligne à l'intérieur. Sur ordinateur, les lignes restent
+          montées même repliées : leur état (shimmer, résultat) continue de vivre. Sur téléphone, elles ne
+          sont montées que dans le panneau ouvert, et se remettent à jour à chaque nouvel appel d'outil. */}
+      {estDesktop ? (
+        <div
+          className={`grid transition-[grid-template-rows] duration-300 ease-out ${
+            groupeOuvert ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+          }`}
+        >
+          <div className="overflow-hidden flex flex-col">
+            {elementsResultats}
+          </div>
         </div>
-      </div>
+      ) : (
+        groupeOuvert && (
+          <FeuilleBas titre="Outils utilisés" onFerme={() => setGroupeOuvert(false)}>
+            <ContexteDansFeuille.Provider value={true}>
+              <div className="flex flex-col px-2 pt-1">
+                {elementsResultats}
+              </div>
+            </ContexteDansFeuille.Provider>
+          </FeuilleBas>
+        )
+      )}
       {galeriesExternes.length > 0 && (
         <div className="flex flex-col gap-1.5">{galeriesExternes}</div>
       )}

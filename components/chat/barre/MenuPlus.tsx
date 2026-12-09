@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Plus } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { FeuilleBas } from "@/components/FeuilleBas";
 import { TRAIT_ICONE_SECTION } from "@/lib/styleLignes";
 
 export type EntreeMenuPlus = {
@@ -41,9 +42,10 @@ export function MenuPlus({
   const [menuOuvert, setMenuOuvert] = useState(false);
   const racineRef = useRef<HTMLDivElement>(null);
 
-  // Fermeture du menu au clic extérieur et à la touche Echap.
+  // Fermeture du menu au clic extérieur et à la touche Echap. Sur téléphone, le panneau
+  // du bas (FeuilleBas) gère lui-même le fond, la touche Echap et le bouton retour.
   useEffect(() => {
-    if (!menuOuvert) return;
+    if (!menuOuvert || mobile) return;
     function gererClicExterieur(e: MouseEvent) {
       if (racineRef.current?.contains(e.target as Node)) return;
       setMenuOuvert(false);
@@ -57,7 +59,26 @@ export function MenuPlus({
       document.removeEventListener("mousedown", gererClicExterieur);
       document.removeEventListener("keydown", gererTouche);
     };
-  }, [menuOuvert]);
+  }, [menuOuvert, mobile]);
+
+  const lignesEntrees = entrees.map(({ cle, Icone, libelle, onClick, desactive }) => (
+    <button
+      key={cle}
+      type="button"
+      role="menuitem"
+      disabled={desactive}
+      onClick={() => {
+        onClick();
+        setMenuOuvert(false);
+      }}
+      className={
+        "flex w-full items-center gap-2 rounded-xl text-left text-dj-texte transition-colors hover:bg-dj-surface-haute disabled:cursor-not-allowed disabled:opacity-50 " +
+        (mobile ? "px-3 py-2.5 text-sm" : "px-2.5 py-2 text-xs")
+      }
+    >
+      <Icone size={mobile ? 16 : 14} /> {libelle}
+    </button>
+  ));
 
   return (
     <div ref={racineRef} className="relative flex-shrink-0">
@@ -80,36 +101,29 @@ export function MenuPlus({
         <Plus size={18} strokeWidth={TRAIT_ICONE_SECTION} className={"transition-transform duration-200 " + (menuOuvert ? "rotate-45" : "")} />
       </button>
 
-      <div
-        role="menu"
-        aria-hidden={!menuOuvert}
-        className={
-          "absolute z-30 w-56 max-w-[calc(100vw-2rem)] rounded-2xl border border-dj-bordure bg-dj-surface p-1 shadow-xl transition-all duration-150 ease-cgpt-doux " +
-          (ouverture === "droite" ? "bottom-0 left-full ml-2 origin-bottom-left " : "bottom-full left-0 mb-2 origin-bottom-left ") +
-          (menuOuvert
-            ? "visible translate-x-0 translate-y-0 scale-100 opacity-100"
-            : (ouverture === "droite" ? "invisible -translate-x-1 scale-95 opacity-0" : "invisible translate-y-1 scale-95 opacity-0"))
-        }
-      >
-        {entrees.map(({ cle, Icone, libelle, onClick, desactive }) => (
-          <button
-            key={cle}
-            type="button"
-            role="menuitem"
-            disabled={desactive}
-            onClick={() => {
-              onClick();
-              setMenuOuvert(false);
-            }}
-            className={
-              "flex w-full items-center gap-2 rounded-xl text-left text-dj-texte transition-colors hover:bg-dj-surface-haute disabled:cursor-not-allowed disabled:opacity-50 " +
-              (mobile ? "px-3 py-2.5 text-sm" : "px-2.5 py-2 text-xs")
-            }
-          >
-            <Icone size={mobile ? 16 : 14} /> {libelle}
-          </button>
-        ))}
-      </div>
+      {!mobile && (
+        <div
+          role="menu"
+          aria-hidden={!menuOuvert}
+          className={
+            "absolute z-30 w-56 max-w-[calc(100vw-2rem)] rounded-2xl border border-dj-bordure bg-dj-surface p-1 shadow-xl transition-all duration-150 ease-cgpt-doux " +
+            (ouverture === "droite" ? "bottom-0 left-full ml-2 origin-bottom-left " : "bottom-full left-0 mb-2 origin-bottom-left ") +
+            (menuOuvert
+              ? "visible translate-x-0 translate-y-0 scale-100 opacity-100"
+              : (ouverture === "droite" ? "invisible -translate-x-1 scale-95 opacity-0" : "invisible translate-y-1 scale-95 opacity-0"))
+          }
+        >
+          {lignesEntrees}
+        </div>
+      )}
+
+      {mobile && menuOuvert && (
+        <FeuilleBas titre="Ajouter" onFerme={() => setMenuOuvert(false)}>
+          <div role="menu">
+            {lignesEntrees}
+          </div>
+        </FeuilleBas>
+      )}
 
       {enfantsAncres}
     </div>

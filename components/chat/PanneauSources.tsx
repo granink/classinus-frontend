@@ -146,11 +146,13 @@ export function usePanneauSources() {
   const { enSortie, demarrerFermeture } = useFermetureAnimee();
   const fermer = useCallback(() => demarrerFermeture(() => setOuvert(false)), [demarrerFermeture]);
   const ouvrir = useCallback(() => setOuvert(true), []);
+  // Fermeture sans délai, pour le panneau du bas (FeuilleBas.tsx) : il joue lui-même son animation de sortie.
+  const fermerDirect = useCallback(() => setOuvert(false), []);
   const basculer = useCallback(() => {
     if (ouvert) fermer();
     else setOuvert(true);
   }, [ouvert, fermer]);
-  return { ouvert, enSortie, ouvrir, basculer, fermer };
+  return { ouvert, enSortie, ouvrir, basculer, fermer, fermerDirect };
 }
 
 export function PanneauSources({

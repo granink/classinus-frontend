@@ -32,6 +32,7 @@ export function FenetreMedia({
   return createPortal(
     <PanneauFlottant
       onFerme={fermer}
+      pleineMobile
       enSortie={enSortie}
       zIndex="z-[160]"
       entete={

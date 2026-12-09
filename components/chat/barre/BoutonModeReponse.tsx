@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AlignLeft, Check } from "lucide-react";
+import { FeuilleBas } from "@/components/FeuilleBas";
 import { LABELS_LONGUEUR, NIVEAUX_LONGUEUR, type LongueurReponse } from "./reglagesReponse";
 
 /**
@@ -23,8 +24,11 @@ export function BoutonModeReponse({
   const [ouvert, setOuvert] = useState(false);
   const racineRef = useRef<HTMLDivElement>(null);
 
+  // Sur téléphone, le panneau du bas (FeuilleBas) gère lui-même le fond, la touche Echap et le bouton retour.
+  const mobile = variante === "mobile";
+
   useEffect(() => {
-    if (!ouvert) return;
+    if (!ouvert || mobile) return;
     function fermerSiExterieur(e: MouseEvent) {
       if (!racineRef.current?.contains(e.target as Node)) setOuvert(false);
     }
@@ -37,7 +41,28 @@ export function BoutonModeReponse({
       document.removeEventListener("mousedown", fermerSiExterieur);
       document.removeEventListener("keydown", fermerAvecEchap);
     };
-  }, [ouvert]);
+  }, [ouvert, mobile]);
+
+  const lignesModes = NIVEAUX_LONGUEUR.map((valeur) => (
+    <button
+      key={valeur}
+      type="button"
+      role="menuitemradio"
+      aria-checked={mode === valeur}
+      onClick={() => {
+        onModeChange(valeur);
+        setOuvert(false);
+      }}
+      className={
+        "flex w-full items-center justify-between gap-2 rounded-lg text-left transition-colors hover:bg-dj-surface-haute " +
+        (mobile ? "px-3 py-2.5 text-sm " : "px-2.5 py-2 text-xs ") +
+        (mode === valeur ? "text-dj-accent-1-texte" : "text-dj-texte")
+      }
+    >
+      <span>{LABELS_LONGUEUR[valeur]}</span>
+      {mode === valeur && <Check size={mobile ? 16 : 14} />}
+    </button>
+  ));
 
   return (
     <div ref={racineRef} className="relative flex-shrink-0">
@@ -50,42 +75,32 @@ export function BoutonModeReponse({
         title="Mode de réponse"
         className={
           "flex items-center justify-center gap-1.5 rounded-cgpt-bouton font-semibold transition-colors " +
-          (variante === "mobile" ? "h-11 px-2.5 text-sm " : "px-1.5 py-1 text-xs ") +
+          (mobile ? "h-11 px-2.5 text-sm " : "px-1.5 py-1 text-xs ") +
           (ouvert ? "text-dj-texte" : "text-dj-texte-muet hover:text-dj-texte")
         }
       >
-        <AlignLeft size={variante === "mobile" ? 16 : 14} aria-hidden="true" />
+        <AlignLeft size={mobile ? 16 : 14} aria-hidden="true" />
         {LABELS_LONGUEUR[mode]}
       </button>
 
-      <div
-        role="menu"
-        aria-hidden={!ouvert}
-        className={
-          "absolute bottom-full right-0 z-30 mb-2 w-44 origin-bottom-right rounded-xl border border-dj-bordure bg-dj-surface p-1 shadow-xl transition-all duration-150 " +
-          (ouvert ? "visible translate-y-0 scale-100 opacity-100" : "invisible translate-y-1 scale-95 opacity-0")
-        }
-      >
-        {NIVEAUX_LONGUEUR.map((valeur) => (
-          <button
-            key={valeur}
-            type="button"
-            role="menuitemradio"
-            aria-checked={mode === valeur}
-            onClick={() => {
-              onModeChange(valeur);
-              setOuvert(false);
-            }}
-            className={
-              "flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors hover:bg-dj-surface-haute " +
-              (mode === valeur ? "text-dj-accent-1-texte" : "text-dj-texte")
-            }
-          >
-            <span>{LABELS_LONGUEUR[valeur]}</span>
-            {mode === valeur && <Check size={14} />}
-          </button>
-        ))}
-      </div>
+      {!mobile && (
+        <div
+          role="menu"
+          aria-hidden={!ouvert}
+          className={
+            "absolute bottom-full right-0 z-30 mb-2 w-44 origin-bottom-right rounded-xl border border-dj-bordure bg-dj-surface p-1 shadow-xl transition-all duration-150 " +
+            (ouvert ? "visible translate-y-0 scale-100 opacity-100" : "invisible translate-y-1 scale-95 opacity-0")
+          }
+        >
+          {lignesModes}
+        </div>
+      )}
+
+      {mobile && ouvert && (
+        <FeuilleBas titre="Mode de réponse" onFerme={() => setOuvert(false)}>
+          <div role="menu">{lignesModes}</div>
+        </FeuilleBas>
+      )}
     </div>
   );
 }

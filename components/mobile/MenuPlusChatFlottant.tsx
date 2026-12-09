@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import { MoreHorizontal } from "lucide-react";
-import { PanneauFlottant } from "@/components/PanneauFlottant";
+import { FeuilleBas } from "@/components/FeuilleBas";
 import { BlocsMenuPlus, SECTIONS_BASE } from "@/components/EspacePlus";
 import { useFermetureAuRetour } from "@/lib/contexteRetour";
-import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import {
   CELLULE_ICONE_TACTILE,
   ECART_ELEMENTS_TIROIR,
@@ -38,8 +37,12 @@ import {
 // local (`ouvert`, plus de paramètre d'URL) + `useFermetureAuRetour`
 // (donc `empiler`/`depiler`, jamais `router.push`), pour que les 3
 // calques utilisent tous la même méthode et ne se marchent plus dessus.
-// Reste un panneau flottant par-dessus le chat (PanneauFlottant,
-// inchangé), seul le mécanisme d'ouverture/fermeture change.
+// Depuis le 08/12/2026 (demande de Bourama : sur téléphone, les listes montent
+// du bas au lieu de flotter), le contenu s'affiche dans un panneau du bas
+// (FeuilleBas) par-dessus le chat. FeuilleBas n'enregistre pas sa propre
+// entrée dans la pile du bouton retour (gererRetour={false}) : ce composant
+// garde la sienne, plus haut, pour pouvoir la libérer sans consommer
+// l'historique avant une navigation (marquerFermetureSansHistorique).
 //
 // `marquerFermetureSansHistorique` (mêmes raisons que
 // marquerTiroirSansHistorique/marquerPleinEcranSansHistorique dans
@@ -52,10 +55,9 @@ import {
 // tiroir/le groupe/le menu profil le 03/09/2026.
 function MenuPlusChatFlottant({ onNaviguer }: { onNaviguer: (href: string) => void }) {
   const [ouvert, setOuvert] = useState(false);
-  const { enSortie, demarrerFermeture } = useFermetureAnimee();
 
   function fermerMenu() {
-    demarrerFermeture(() => setOuvert(false));
+    setOuvert(false);
   }
 
   const { marquerFermetureSansHistorique } = useFermetureAuRetour(ouvert, fermerMenu);
@@ -79,16 +81,10 @@ function MenuPlusChatFlottant({ onNaviguer }: { onNaviguer: (href: string) => vo
         <span className="text-sm font-semibold">Plus</span>
       </button>
 
-      {(ouvert || enSortie) && (
-        <PanneauFlottant
-          onFerme={fermerMenu}
-          entete={<span className="text-sm font-medium text-dj-texte">Plus</span>}
-          enSortie={enSortie}
-          zIndex="z-[150]"
-          gererRetour={false}
-        >
+      {ouvert && (
+        <FeuilleBas titre="Plus" onFerme={fermerMenu} gererRetour={false}>
           <BlocsMenuPlus sectionsNavigation={SECTIONS_BASE} onNaviguer={naviguerEtFermer} />
-        </PanneauFlottant>
+        </FeuilleBas>
       )}
     </div>
   );
