@@ -217,6 +217,15 @@ const config: Config = {
           "0%": { backgroundPosition: "200% 0" },
           "100%": { backgroundPosition: "-200% 0" },
         },
+        // Balayage calme pour les blocs skeleton uniquement (le texte qui
+        // scintille garde dj-shimmer). Sur un fond de 250% de large, la
+        // lumière n'est visible que de 140% à -40%, soit environ 1,8 fois la
+        // largeur du bloc, au lieu de 6 fois avec dj-shimmer : elle glisse
+        // sans temps mort, puis une courte pause avant de repartir.
+        "dj-shimmer-bloc": {
+          "0%": { backgroundPosition: "140% 0" },
+          "80%, 100%": { backgroundPosition: "-40% 0" },
+        },
         // Ligne connectrice entre outils (15/09/2026, demande Bourama) :
         // se trace du haut vers le bas plutôt que d'apparaître déjà en
         // place -- scaleY sur transform-origin:top, animation pure CSS
@@ -304,6 +313,7 @@ const config: Config = {
         // décélération franche de cgpt-doux n'a pas de sens répétée en
         // boucle.
         "dj-shimmer": "dj-shimmer 2.2s ease-in-out infinite",
+        "dj-shimmer-bloc": "dj-shimmer-bloc 3.2s ease-in-out infinite",
         "dj-ligne-trace": "dj-ligne-trace 0.18s ease-out both",
         "dj-roue-entree": "dj-roue-entree 0.16s ease-out both",
         "dj-roue-sortie": "dj-roue-sortie 0.16s ease-in both",

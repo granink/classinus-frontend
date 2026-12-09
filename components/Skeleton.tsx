@@ -4,7 +4,9 @@ import type { CSSProperties } from "react";
 // Bourama : remplacer animate-pulse -- simple respiration d'opacité --
 // partout où un contenu à venir est annoncé). Voir tailwind.config.ts
 // (backgroundImage.dj-shimmer + keyframes.dj-shimmer) pour le dégradé et
-// le mouvement.
+// le mouvement. Le balayage des blocs est volontairement calme
+// (keyframes.dj-shimmer-bloc, 3,2 s) ; le texte qui scintille garde
+// l'animation dj-shimmer, plus vive.
 //
 // Ne fixe ni la taille, ni les coins, ni la bordure : chaque appelant les
 // précise via className (évite tout conflit d'ordre de classes Tailwind
@@ -25,7 +27,7 @@ export function Skeleton({
   const Balise = as;
   return (
     <Balise
-      className={`animate-dj-shimmer bg-dj-shimmer bg-[length:250%_100%] ${className}`}
+      className={`animate-dj-shimmer-bloc bg-dj-shimmer bg-[length:250%_100%] ${className}`}
       style={style}
       aria-hidden
     />
