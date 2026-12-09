@@ -12,14 +12,14 @@ Demande du 4 décembre 2026. La partie serveur (la consigne et les numéros donn
 - Dans le panneau, chaque source montre aussi son passage (trois lignes au plus) quand il existe : le passage utilisé (`extrait`, bibliothèque) ou le début de la page (`apercu`, recherche web).
 - Un clic sur une ligne du panneau ouvre la source dans le lecteur de l'appli.
 - Pour un fichier de la bibliothèque, la puce affiche le titre du fichier avec une icône de document.
-- Sur une ligne d'outil, les sources de cet outil s'affichent en petits logos de sites qui se chevauchent ; un clic dessus déplie les sources sous la ligne, vers le bas dans le chat comme un résultat d'outil (pas de panneau par-dessus la page). Sous la réponse, sur la rangée des boutons d'action, le bouton « Sources (N) » (trois logos au plus) ouvre le panneau de sources, avec les sources de tous les outils du tour. La rangée commence à gauche par le logo et le nom du modèle qui a répondu (`SignatureModele.tsx`).
+- Sur une ligne d'outil, les sources de cet outil s'affichent en petits logos de sites qui se chevauchent ; un clic dessus déplie les sources sous la ligne, vers le bas dans le chat comme un résultat d'outil (pas de panneau par-dessus la page). Sous la réponse, sur la rangée des boutons d'action, le bouton « N sources » (trois logos au plus) ouvre le panneau de sources, avec les sources de tous les outils du tour. La rangée commence à gauche par le logo et le nom du modèle qui a répondu (`SignatureModele.tsx`). Quand le chat est étroit (moins de 34rem de large, popup ou colonne réduite), la rangée passe sur deux lignes : les boutons d'action en haut, puis le modèle et le bouton « N sources » dessous ; le nom du modèle se coupe alors avec des points de suspension avant de repousser le bouton. Le bouton écrit « 1 source » au singulier.
 
 ## Une seule liste de sources
 
 Demande du 5 décembre 2026. Partout où l'on peut ouvrir des sources, elles se présentent de la même façon : une seule liste, les sources empilées les unes sous les autres, chacune avec son logo, son titre, son site (ou son repère) et, quand il y en a un, son passage (trois lignes au plus). La liste est `ListeSources`, dans `PanneauSources.tsx`. Elle s'affiche de deux façons :
 
 - **Dans le fil** : `BlocSources.tsx` la déplie vers le bas dans le chat, dans le même cadre et avec le même dépliage animé que le résultat d'un outil (`BlocRequeteResultat.tsx`), depuis les cercles d'une ligne d'outil (`LigneOutil.tsx`, sources de cet outil). Un clic sur une ligne ouvre cette source dans le lecteur de l'appli.
-- **Dans le texte** : le bouton « Sources (N) » sous la réponse (`BoutonSourcesTour.tsx`) et la puce d'un passage (`PuceSource.tsx`, une source ou plusieurs) ouvrent un panneau flottant (`PanneauSources`, posé par `FlottantAncre`, donc jamais hors de l'écran). Il se ferme au clic ailleurs, à Échap, ou à un second clic sur la puce, avec un court fondu. `usePanneauSources` gère son ouverture et sa fermeture animée.
+- **Dans le texte** : le bouton « N sources » sous la réponse (`BoutonSourcesTour.tsx`) et la puce d'un passage (`PuceSource.tsx`, une source ou plusieurs) ouvrent un panneau flottant (`PanneauSources`, posé par `FlottantAncre`, donc jamais hors de l'écran). Il se ferme au clic ailleurs, à Échap, ou à un second clic sur la puce, avec un court fondu. `usePanneauSources` gère son ouverture et sa fermeture animée.
 
 `SourcesBulle.tsx` (la liste de puces qui passent à la ligne) n'est plus utilisée par les lignes d'outils ; seul le rendu de texte autonome (`RenduMarkdownAutonome.tsx`) s'en sert encore.
 
@@ -46,4 +46,4 @@ Le backend numérote les sources sur la conversation entière (voir `docs/chanti
 
 ## Sur téléphone
 
-Depuis le 8 décembre 2026, sur téléphone les sources ne se déplient plus dans le fil et ne s'ouvrent plus dans un panneau flottant : les cercles d'une ligne d'outil, le bouton « Sources (N) » sous la réponse et la puce de source dans le texte ouvrent tous un panneau du bas « Sources » avec la même liste. Voir [Panneaux et taille du texte sur téléphone](./PANNEAUX_TELEPHONE.fr.md).
+Depuis le 8 décembre 2026, sur téléphone les sources ne se déplient plus dans le fil et ne s'ouvrent plus dans un panneau flottant : les cercles d'une ligne d'outil, le bouton « N sources » sous la réponse et la puce de source dans le texte ouvrent tous un panneau du bas « Sources » avec la même liste. Voir [Panneaux et taille du texte sur téléphone](./PANNEAUX_TELEPHONE.fr.md).

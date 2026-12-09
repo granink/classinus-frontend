@@ -15,7 +15,7 @@ Request of 8 December 2026. On a phone (width under 768 px, the same threshold a
 | Element | On a phone |
 | --- | --- |
 | List of tools of a turn | Bottom panel "Tools used" (`OutilResultatBulle.tsx`) |
-| Sources of a tool, "Sources (N)" button under the answer, source chip in the text | Bottom panel "Sources" (`BlocSources.tsx`, `BoutonSourcesTour.tsx`, `PuceSource.tsx`) |
+| Sources of a tool, "N sources" button under the answer, source chip in the text | Bottom panel "Sources" (`BlocSources.tsx`, `BoutonSourcesTour.tsx`, `PuceSource.tsx`) |
 | GitHub repositories, Notion pages | Bottom panel (`BarreDeSaisie.tsx`) |
 | Plus menu, Response mode, Settings (input bar) | Bottom panel (`barre/MenuPlus.tsx`, `BoutonModeReponse.tsx`, `BoutonReglages.tsx`) |
 | Attached video choice | Bottom panel (`MenuChoixVideoJointe.tsx`) |

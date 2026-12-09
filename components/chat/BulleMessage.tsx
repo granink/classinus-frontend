@@ -1611,12 +1611,25 @@ function BulleMessageInterne({
       {(estUtilisateur || message.id !== null || message.erreurTour || (!estEnCoursDeGeneration && sourcesAplaties.length > 0)) && (
         <div
           className={`mt-1 flex max-w-full items-center gap-1 ${
-            estUtilisateur ? "opacity-0 transition-opacity group-hover:opacity-100" : "animate-dj-fade-in-rapide"
+            estUtilisateur
+              ? "opacity-0 transition-opacity group-hover:opacity-100"
+              : "animate-dj-fade-in-rapide flex-wrap @[34rem]:flex-nowrap"
           }`}
         >
-          {!estUtilisateur && modeleReponse && <SignatureModele modele={modeleReponse} />}
+          {/* Chat étroit (09/12/2026, demande de Bourama) : la rangée passe sur deux lignes, les
+              boutons d'action en haut, puis le logo et le nom du modèle avec le bouton des sources
+              dessous. Dès que le chat est assez large (34rem), tout reste sur une seule ligne. */}
+          {!estUtilisateur && modeleReponse && (
+            <SignatureModele modele={modeleReponse} className="max-w-[calc(100%-8rem)] @[34rem]:max-w-none" />
+          )}
           {(estUtilisateur || message.id !== null || message.erreurTour) && (
-          <>
+          <div
+            className={
+              estUtilisateur
+                ? "contents"
+                : "order-first flex basis-full items-center gap-1 @[34rem]:order-none @[34rem]:basis-auto"
+            }
+          >
           <button onClick={copier} aria-label="Copier" className="rounded-md p-1.5 text-dj-texte-muet hover:text-dj-texte">
             {copie ? <Check size={14} /> : <Copy size={14} />}
           </button>
@@ -1655,7 +1668,7 @@ function BulleMessageInterne({
               </button>
             </>
           )}
-          </>
+          </div>
           )}
           {!estUtilisateur && <BoutonSourcesTour sources={sourcesAplaties} />}
         </div>

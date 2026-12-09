@@ -15,7 +15,7 @@ Demande du 8 décembre 2026. Sur téléphone (largeur sous 768 px, le même seui
 | Élément | Sur téléphone |
 | --- | --- |
 | Liste des outils d'un tour | Panneau du bas « Outils utilisés » (`OutilResultatBulle.tsx`) |
-| Sources d'un outil, bouton « Sources (N) » sous la réponse, puce de source dans le texte | Panneau du bas « Sources » (`BlocSources.tsx`, `BoutonSourcesTour.tsx`, `PuceSource.tsx`) |
+| Sources d'un outil, bouton « N sources » sous la réponse, puce de source dans le texte | Panneau du bas « Sources » (`BlocSources.tsx`, `BoutonSourcesTour.tsx`, `PuceSource.tsx`) |
 | Dépôts GitHub, pages Notion | Panneau du bas (`BarreDeSaisie.tsx`) |
 | Menu Plus, Mode de réponse, Réglages (barre de saisie) | Panneau du bas (`barre/MenuPlus.tsx`, `BoutonModeReponse.tsx`, `BoutonReglages.tsx`) |
 | Choix de la vidéo jointe | Panneau du bas (`MenuChoixVideoJointe.tsx`) |
