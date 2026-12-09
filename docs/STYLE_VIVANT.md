@@ -60,7 +60,7 @@ While reasoning is in progress, the icon changes at the same irregular rhythm, w
 | Feather | `Feather` | Sways as if writing, 1.1 s |
 | Three dots | Custom drawing | Bounce in turn |
 
-Once reasoning is finished, the light bulb always remains, still.
+Once reasoning is finished, the small dot of the model's notes always remains, still (the same dot as on a note line of the tools list).
 
 ## Reading comfort
 

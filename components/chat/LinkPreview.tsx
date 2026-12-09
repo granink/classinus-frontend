@@ -40,10 +40,13 @@ import { BoutonCopierLien } from "./BoutonCopierLien";
 // carte vide ou cassée. Pendant le chargement, un squelette discret plutôt
 // qu'un vide brutal (cohérent avec la demande de fluidité de Bourama).
 // Plateformes vidéo reconnues en plus de YouTube : leurs liens ont une carte avec vignette, et se rangent dans la rangée média.
+// 09/12/2026, demande de Bourama : Instagram et Facebook (fb.watch compris) sont retirés de la liste. Ils exigent
+// une connexion et bloquent la lecture des balises Open Graph côté serveur, donc leur carte ne marchait jamais.
+// Leurs liens restent de simples liens soulignés, qui s'ouvrent dans le site.
 export function estPlateformeVideo(href: string): boolean {
   try {
     const hote = new URL(href).hostname.replace(/^www\./, "");
-    return ["vimeo.com", "dailymotion.com", "dai.ly", "tiktok.com", "facebook.com", "fb.watch", "twitch.tv", "instagram.com", "streamable.com", "rumble.com"]
+    return ["vimeo.com", "dailymotion.com", "dai.ly", "tiktok.com", "twitch.tv", "streamable.com", "rumble.com"]
       .some((domaine) => hote === domaine || hote.endsWith("." + domaine));
   } catch {
     return false;

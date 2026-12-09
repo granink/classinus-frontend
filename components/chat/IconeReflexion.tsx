@@ -6,7 +6,8 @@ import { DUREES_ATTENTE_MS, tirerAutre } from "@/lib/messageAttente";
 
 // Icône de la réflexion (27/11/2026, demande Bourama, remplace le cerveau).
 // Pendant que le modèle réfléchit, elle change à un rythme irrégulier parmi sept
-// icônes animées. Une fois la réflexion finie, l'ampoule reste, immobile.
+// icônes animées. Une fois la réflexion finie, c'est le petit point des notes du modèle qui reste (09/12/2026,
+// demande Bourama, remplace l'ampoule), le même que celui de LigneCommentaire et de la roue.
 
 type Variante = { Icone: LucideIcon | null; animation: string };
 
@@ -20,8 +21,6 @@ const VARIANTES: readonly Variante[] = [
   { Icone: Feather, animation: "animate-dj-icone-plume" },
   { Icone: null, animation: "" },
 ];
-
-const VARIANTE_FINIE: Variante = { Icone: Lightbulb, animation: "" };
 
 const DELAI_POINT_MS = 150;
 
@@ -42,6 +41,11 @@ function TroisPoints({ taille }: { taille: number }) {
   );
 }
 
+// Le point des notes du modèle : même dessin que dans LigneCommentaire.tsx et RoueOutils.tsx.
+function PointCommentaire() {
+  return <span className="h-1.5 w-1.5 rounded-full bg-dj-texte-muet" aria-hidden />;
+}
+
 export function IconeReflexion({ enCours, taille = 13 }: { enCours: boolean; taille?: number }) {
   const [courante, setCourante] = useState<Variante>(() => tirerAutre(VARIANTES));
 
@@ -54,18 +58,21 @@ export function IconeReflexion({ enCours, taille = 13 }: { enCours: boolean; tai
     return () => window.clearTimeout(minuteur);
   }, [enCours, courante]);
 
-  const variante = enCours ? courante : VARIANTE_FINIE;
-  const { Icone } = variante;
+  const { Icone, animation } = courante;
 
   return (
     // La clé relance le fondu à chaque changement d'icône.
     <span
-      key={enCours ? VARIANTES.indexOf(variante) : "finie"}
+      key={enCours ? VARIANTES.indexOf(courante) : "finie"}
       className="flex animate-dj-fade-in-rapide items-center justify-center text-dj-texte motion-reduce:animate-none"
     >
-      <span className={`flex ${enCours ? variante.animation : ""} motion-reduce:animate-none`}>
-        {Icone ? <Icone size={taille} /> : <TroisPoints taille={taille} />}
-      </span>
+      {enCours ? (
+        <span className={`flex ${animation} motion-reduce:animate-none`}>
+          {Icone ? <Icone size={taille} /> : <TroisPoints taille={taille} />}
+        </span>
+      ) : (
+        <PointCommentaire />
+      )}
     </span>
   );
 }
