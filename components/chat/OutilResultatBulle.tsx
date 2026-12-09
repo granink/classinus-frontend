@@ -172,7 +172,14 @@ function donneesDeLigne(ligne: Ligne): DonneesLigneOutil {
   }
   const courant = restants[restants.length - 1].donnees;
   const base = (courant.texteEnCours ?? courant.texteTermine ?? membres[0].nomLisible ?? "").replace(/(\.{3}|…)$/, "");
-  return { etat: "en_cours", texteEnCours: `${base}, ${termines.length} sur ${total}` };
+  // Le crayon et le texte que le modèle est en train d'écrire viennent de l'appel en cours : sans
+  // eux, un deuxième appel fusionné perdait son crayon et son texte en direct.
+  return {
+    etat: "en_cours",
+    texteEnCours: `${base}, ${termines.length} sur ${total}`,
+    ecriture: courant.ecriture,
+    requete: courant.requete,
+  };
 }
 
 export function OutilResultatBulle({

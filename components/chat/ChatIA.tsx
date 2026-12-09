@@ -339,6 +339,10 @@ export function ChatIA({
   // voir viderFileOutilsEnAttente(), appelée dès que le buffer de texte
   // se vide (tickAffichage).
   const fileOutilsEnAttenteRef = useRef<Array<{ type: string; evenement: any }>>([]);
+  // Appels dont la ligne "écriture en cours" est déjà affichée. Tant que ces lignes existent, la suite
+  // de leur texte (ajout, remplace, fin) est appliquée tout de suite même si du texte de la réponse
+  // s'affiche encore : elle ne touche que la ligne de l'outil, jamais la phrase en cours.
+  const idsEcritureAffichesRef = useRef<Set<string>>(new Set());
   // Raisonnement interne du modèle (24/07, voir RaisonnementBulle.tsx) --
   // enCours est un flag transitoire (vrai seulement pendant que LE
   // dernier message est en train de réfléchir) ; le texte lui-même est
@@ -581,6 +585,7 @@ export function ChatIA({
     setAffichageEnCours(false);
     setSauvegardeRecue(false);
     fileOutilsEnAttenteRef.current = [];
+    idsEcritureAffichesRef.current = new Set();
   }
 
   // Ajouté 04/09/2026 (bug de cascade signalé par Bourama) : quand le
@@ -660,6 +665,7 @@ export function ChatIA({
         const i = prec.findIndex((s) => s.id === idAppel);
         if (evenement.debut) {
           if (i !== -1) return prec;
+          idsEcritureAffichesRef.current.add(idAppel);
           const nom = typeof evenement.nom_lisible === "string" && evenement.nom_lisible ? evenement.nom_lisible : (evenement.nom_outil as string | undefined) ?? "";
           return [
             ...prec,
@@ -1118,7 +1124,13 @@ export function ChatIA({
       // "raisonnement" ajouté le 12/09/2026 (même cause : un raisonnement
       // qui arrive pendant qu'un texte précédent s'affiche encore coupait
       // la réponse en plein centre) -- voir appliquerEvenementOutil.
-      if (tickerActifRef.current) {
+      const idSuiteEcriture =
+        evenement.type === "outil_ecriture" && !evenement.debut && typeof evenement.id_appel === "string" ? evenement.id_appel : "";
+      const suiteEcritureImmediate =
+        idSuiteEcriture !== "" &&
+        idsEcritureAffichesRef.current.has(idSuiteEcriture) &&
+        !fileOutilsEnAttenteRef.current.some((e) => e.type === "outil_ecriture" && e.evenement?.id_appel === idSuiteEcriture);
+      if (tickerActifRef.current && !suiteEcritureImmediate) {
         fileOutilsEnAttenteRef.current.push({ type: evenement.type, evenement });
       } else {
         appliquerEvenementOutil({ type: evenement.type, evenement });
