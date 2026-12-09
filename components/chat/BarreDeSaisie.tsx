@@ -18,6 +18,8 @@ import katex from "katex";
 import { messageErreur } from "@/lib/erreurs";
 import { Skeleton } from "../Skeleton";
 import { PanneauFlottant } from "@/components/PanneauFlottant";
+import { FeuilleBas } from "@/components/FeuilleBas";
+import { useEstDesktop } from "@/lib/useEstDesktop";
 import { PleinEcranApercu } from "./PleinEcranApercu";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { BoutonRetour } from "@/components/BoutonRetour";
@@ -344,6 +346,10 @@ export function BarreDeSaisie({
   // 03/12/2026 : Mode pédagogique, Modes ressources et Code enseignant reviennent dans la barre, sous un
   // seul bouton, pour la personne qui a activé son Mode pédagogique (lib/sectionsMasquees.ts).
   const pedagogie = useReglagesPedagogiques(conversationId);
+  // Sur téléphone (moins de 768 px), les sélecteurs de cette barre (dépôts GitHub, pages Notion) s'ouvrent
+  // dans un panneau du bas (FeuilleBas, 08/12/2026). Il gère lui-même le fond, la touche Echap et le bouton
+  // retour : les clics extérieurs ci-dessous ne servent donc que sur PC.
+  const estDesktop = useEstDesktop();
   // Mode vocal du menu "+" : conversation vocale Gemini Live liée au chat.
   // Depuis le 02/10/2026, la voix est une pièce partagée montée dans InteractionGlobale
   // (lib/contexteVoixDirecte.tsx) : cette barre ne fait que la piloter.
@@ -727,25 +733,17 @@ export function BarreDeSaisie({
   const textesLimites = textesLimitesChat(useLocale());
   const [selecteurOuvert, setSelecteurOuvert] = useState(false);
   const selecteurRef = useRef<HTMLDivElement>(null);
-  // Panneau mobile ajouté séparément du bloc desktop (2026-07-30, voir plus
-  // bas) -- exclu ici aussi, sinon tout tap À L'INTÉRIEUR de ce nouveau
-  // panneau (ex: choisir un dépôt) serait interprété comme un clic
-  // EXTÉRIEUR (il n'est pas contenu dans selecteurRef) et refermerait le
-  // sélecteur avant même que choisirDepot() ait pu s'exécuter -- même piège
-  // que le bug initial.
-  const selecteurMobileRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!selecteurOuvert) return;
+    if (!selecteurOuvert || !estDesktop) return;
     function gererClicExterieur(e: MouseEvent) {
       const cible = e.target as Node;
       if (selecteurRef.current?.contains(cible)) return;
-      if (selecteurMobileRef.current?.contains(cible)) return;
       setSelecteurOuvert(false);
     }
     document.addEventListener("mousedown", gererClicExterieur);
     return () => document.removeEventListener("mousedown", gererClicExterieur);
-  }, [selecteurOuvert]);
+  }, [selecteurOuvert, estDesktop]);
 
   // Correctif (02/09/2026, signalé Bourama : 404 répétés en console) :
   // le bouton GitHub (githubDisponiblePourAgent, appli seule ou menu
@@ -780,19 +778,17 @@ export function BarreDeSaisie({
   const [rechercheNotion, setRechercheNotion] = useState("");
   const [selecteurNotionOuvert, setSelecteurNotionOuvert] = useState(false);
   const selecteurNotionRef = useRef<HTMLDivElement>(null);
-  const selecteurNotionMobileRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!selecteurNotionOuvert) return;
+    if (!selecteurNotionOuvert || !estDesktop) return;
     function gererClicExterieur(e: MouseEvent) {
       const cible = e.target as Node;
       if (selecteurNotionRef.current?.contains(cible)) return;
-      if (selecteurNotionMobileRef.current?.contains(cible)) return;
       setSelecteurNotionOuvert(false);
     }
     document.addEventListener("mousedown", gererClicExterieur);
     return () => document.removeEventListener("mousedown", gererClicExterieur);
-  }, [selecteurNotionOuvert]);
+  }, [selecteurNotionOuvert, estDesktop]);
 
   // Même correctif (02/09/2026) que githubConnecte plus haut : ne
   // vérifier le statut Notion que si le bouton Notion peut réellement
@@ -2036,22 +2032,9 @@ export function BarreDeSaisie({
         </div>
       )}
 
-      {/* Sélecteur de dépôts GitHub mobile (2026-07-30, bug signalé par
-          Bourama, même famille que les deux précédents : `cliquerGithub()`
-          bascule bien `selecteurOuvert` et charge la liste des dépôts sur
-          mobile aussi (executerActionAppli -> cliquerGithub, commun aux
-          deux plateformes), mais le rendu de cette liste n'existait qu'à
-          l'intérieur du bloc desktop (ligne ~1073, "hidden ... md:block")
-          -- ici, taper sur GitHub dans le panneau Applications refermait
-          ce panneau (setMenuAppliOuvert(false)) sans jamais rien afficher
-          à la place. Indépendant de menuAppliOuvert : ce sélecteur doit
-          rester ouvert même après la fermeture de ce panneau. */}
-      {selecteurOuvert && (
-        <div
-          ref={selecteurMobileRef}
-          data-sans-glissement=""
-          className="fixed inset-x-4 bottom-[calc(6rem+var(--safe-bottom))] z-40 max-h-[60vh] overflow-y-auto rounded-2xl border border-dj-bordure bg-dj-surface p-1 shadow-xl md:hidden"
-        >
+      {/* Sélecteur de dépôts GitHub sur téléphone : panneau du bas. Le même état selecteurOuvert que sur PC. */}
+      {!estDesktop && selecteurOuvert && (
+        <FeuilleBas titre="Dépôts GitHub" onFerme={() => setSelecteurOuvert(false)}>
           {depots === null && (
             <div className="space-y-1.5 px-3 py-2" aria-hidden>
               <Skeleton className="h-3 w-3/4 rounded" />
@@ -2087,22 +2070,14 @@ export function BarreDeSaisie({
               {textesLimites.depotsTronques(maximumDepotsAffiches)}
             </p>
           )}
-        </div>
+        </FeuilleBas>
       )}
 
-      {/* Sélecteur de pages Notion mobile (01/08) -- même raison d'être que
-          le sélecteur de dépôts GitHub mobile juste au-dessus : le rendu
-          desktop du panneau (bloc "hidden ... md:block") ne suffit pas sur
-          mobile, où l'entrée "Notion" est tapée depuis le panneau
-          Applications (menuAppliOuvert) plutôt que depuis appliSlotUnique. */}
-      {selecteurNotionOuvert && (
-        <div
-          ref={selecteurNotionMobileRef}
-          data-sans-glissement=""
-          className="fixed inset-x-4 bottom-[calc(6rem+var(--safe-bottom))] z-40 max-h-[60vh] overflow-y-auto rounded-2xl border border-dj-bordure bg-dj-surface p-1 shadow-xl md:hidden"
-        >
+      {/* Sélecteur de pages Notion sur téléphone : panneau du bas. Le même état selecteurNotionOuvert que sur PC. */}
+      {!estDesktop && selecteurNotionOuvert && (
+        <FeuilleBas titre="Pages Notion" onFerme={() => setSelecteurNotionOuvert(false)}>
           {contenuSelecteurNotion("bg-dj-surface-haute", "bg-dj-surface-haute")}
-        </div>
+        </FeuilleBas>
       )}
 
       {texteColleOuvert && (

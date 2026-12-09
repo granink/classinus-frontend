@@ -1,18 +1,22 @@
 "use client";
 
 import { useRef } from "react";
+import { FeuilleBas } from "@/components/FeuilleBas";
+import { useEstDesktop } from "@/lib/useEstDesktop";
 import { CerclesSources } from "./CerclesSources";
-import { PanneauSources, usePanneauSources } from "./PanneauSources";
+import { ListeSources, PanneauSources, ouvrirSourceEnApp, usePanneauSources } from "./PanneauSources";
 import type { SourcePanneau } from "./PanneauSources";
 
 // Bouton « Sources » du tour, sur la rangée des boutons d'action sous la réponse (08/12/2026) :
 // trois logos de sites au maximum et le nombre de sources. Un clic ouvre le panneau de toutes les
-// sources du message, le même que celui des puces du texte (PanneauSources.tsx).
+// sources du message, le même que celui des puces du texte (PanneauSources.tsx). Sur téléphone
+// (08/12/2026), il monte du bas dans un panneau (FeuilleBas.tsx) au lieu de flotter.
 const LOGOS_MAX = 3;
 
 export function BoutonSourcesTour({ sources }: { sources: SourcePanneau[] }) {
   const refBouton = useRef<HTMLButtonElement>(null);
   const panneau = usePanneauSources();
+  const estDesktop = useEstDesktop();
   const vues = new Set<string>();
   const uniques = sources.filter((source) => {
     const cle = `${source.numero}|${source.url}`;
@@ -35,15 +39,26 @@ export function BoutonSourcesTour({ sources }: { sources: SourcePanneau[] }) {
         <CerclesSources sources={uniques} compteur={false} max={LOGOS_MAX} />
         <span>Sources ({uniques.length})</span>
       </button>
-      {panneau.ouvert && (
-        <PanneauSources
-          sources={uniques}
-          ancreRef={refBouton}
-          enSortie={panneau.enSortie}
-          onFermer={panneau.fermer}
-          libelle="Sources"
-        />
-      )}
+      {panneau.ouvert &&
+        (estDesktop ? (
+          <PanneauSources
+            sources={uniques}
+            ancreRef={refBouton}
+            enSortie={panneau.enSortie}
+            onFermer={panneau.fermer}
+            libelle="Sources"
+          />
+        ) : (
+          <FeuilleBas titre="Sources" onFerme={panneau.fermerDirect}>
+            <ListeSources
+              sources={uniques}
+              onChoisir={(cible) => {
+                panneau.fermerDirect();
+                ouvrirSourceEnApp(cible);
+              }}
+            />
+          </FeuilleBas>
+        ))}
     </>
   );
 }

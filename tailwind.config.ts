@@ -189,6 +189,18 @@ const config: Config = {
           from: { opacity: "1", transform: "translateY(0) scale(1)" },
           to: { opacity: "0", transform: "translateY(8px) scale(.97)" },
         },
+        // Panneau du bas sur téléphone (08/12/2026, components/FeuilleBas.tsx) :
+        // monte depuis le bord bas de l'écran, et redescend à la fermeture.
+        // La durée de sortie reste alignée sur DUREE_FERMETURE_MS de
+        // useFermetureAnimee.ts (180 ms).
+        "dj-feuille-entree": {
+          from: { transform: "translateY(100%)" },
+          to: { transform: "translateY(0)" },
+        },
+        "dj-feuille-sortie": {
+          from: { transform: "translateY(0)" },
+          to: { transform: "translateY(100%)" },
+        },
         // Points du message d'attente (partie 5) : rythme
         // légèrement irrégulier plutôt que animate-bounce (délais
         // parfaitement réguliers) -- brief 4b.
@@ -284,6 +296,8 @@ const config: Config = {
         // -- si l'une change, changer l'autre (le hook attend cette durée
         // avant d'appeler le vrai démontage).
         "cgpt-sortie-modal": "cgpt-sortie-modal 0.18s cubic-bezier(.4,0,1,1) both",
+        "dj-feuille-entree": "dj-feuille-entree 0.28s cubic-bezier(.25,.8,.35,1) both",
+        "dj-feuille-sortie": "dj-feuille-sortie 0.18s cubic-bezier(.4,0,1,1) both",
         "cgpt-point-reflexion": "cgpt-point-reflexion 1.3s cubic-bezier(.25,.8,.35,1) infinite",
         // ease-in-out (pas cgpt-doux) : le shimmer représente un balayage
         // de lumière continu, pas une transition d'UI ponctuelle -- la

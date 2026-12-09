@@ -43,3 +43,7 @@ C'est l'IA qui écrit les marqueurs elle-même. Un placement automatique par l'a
 
 ## Sources de toute la conversation
 Le backend numérote les sources sur la conversation entière (voir `docs/chantiers/SOURCES_CONVERSATION.fr.md` du backend) : l'IA peut citer de nouveau, dans un message ultérieur, une source trouvée plus tôt. `ChatIA.tsx` fournit la liste de toutes les sources de la conversation (`ContexteSourcesConversation.tsx`, `useSourcesConversation`) ; chaque message cherche d'abord les sources de son propre message, puis celles du reste de la conversation (`sourcesPourMarqueurs`). Dans une ancienne conversation où un même numéro revient dans plusieurs messages, la source du message le plus récent l'emporte, mais le message qui a lancé la recherche retrouve toujours la sienne.
+
+## Sur téléphone
+
+Depuis le 8 décembre 2026, sur téléphone les sources ne se déplient plus dans le fil et ne s'ouvrent plus dans un panneau flottant : les cercles d'une ligne d'outil, le bouton « Sources (N) » sous la réponse et la puce de source dans le texte ouvrent tous un panneau du bas « Sources » avec la même liste. Voir [Panneaux et taille du texte sur téléphone](./PANNEAUX_TELEPHONE.fr.md).

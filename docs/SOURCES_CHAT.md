@@ -43,3 +43,7 @@ The AI writes the markers itself. An automatic placement by the app was tried on
 
 ## Sources of the whole conversation
 The backend numbers sources across the whole conversation (see the backend's `docs/chantiers/SOURCES_CONVERSATION.md`): the AI can cite again, in a later message, a source found earlier. `ChatIA.tsx` provides the list of all the conversation's sources (`ContexteSourcesConversation.tsx`, `useSourcesConversation`); each message first looks up the sources of its own message, then those of the rest of the conversation (`sourcesPourMarqueurs`). In an older conversation where the same number appears in several messages, the source of the most recent message wins, but the message that ran the search always finds its own.
+
+## On a phone
+
+Since 8 December 2026, on a phone the sources do not unfold in the thread and do not open as a floating panel: the circles of a tool line, the "Sources (N)" button under the answer and the source chip in the text all open a bottom panel "Sources" with the same list. See [Panels and text size on a phone](./PANNEAUX_TELEPHONE.md).

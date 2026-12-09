@@ -84,6 +84,7 @@ export function FenetreTexteColle({
     <PanneauFlottant
       onFerme={fermer}
       large
+      pleineMobile
       enSortie={enSortie}
       zIndex="z-[160]"
       entete={

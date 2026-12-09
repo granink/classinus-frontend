@@ -139,6 +139,7 @@ export function EditeurMathsRiche({
     <PanneauFlottant
       onFerme={onFermer}
       pleine
+      pleineMobile
       enSortie={enSortie}
       entete={
         <div className="flex items-center justify-between">

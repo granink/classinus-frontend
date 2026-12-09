@@ -56,6 +56,7 @@ export function PanneauFlottant({
   // ChatFlottant.tsx) passe explicitement une valeur plus haute.
   zIndex = "z-50",
   enHaut = false,
+  pleineMobile = false,
 }: {
   children: ReactNode;
   onFerme?: () => void;
@@ -76,6 +77,9 @@ export function PanneauFlottant({
   /** Carte collée en haut de l'écran (sous la marge de sécurité) au lieu d'être centrée : le
    * titre de l'en-tête occupe alors le haut de l'écran, sans grand vide au dessus. */
   enHaut?: boolean;
+  /** Sur téléphone (moins de 768 px), la carte prend tout l'écran, sans marge ni coins arrondis.
+   * Pour les éditeurs et les contenus de travail (08/12/2026, demande de Bourama). Sur ordinateur, rien ne change. */
+  pleineMobile?: boolean;
 }) {
   // Bouton retour matériel Android / popstate web mobile (31/08/2026,
   // suite de lib/contexteRetour.tsx -- même raisonnement que
@@ -102,6 +106,8 @@ export function PanneauFlottant({
   return (
     <div
       className={`fixed inset-0 ${zIndex} flex justify-center bg-black/60 p-2 backdrop-blur-sm sm:p-6 ${
+        pleineMobile ? "max-md:p-0" : ""
+      } ${
         enHaut ? "items-start pt-[calc(0.5rem+var(--safe-top,0px))] sm:items-center sm:pt-6" : "items-center"
       } ${
         enSortie ? "opacity-0 transition-opacity duration-150 ease-in" : "animate-dj-fade-in-rapide"
@@ -114,6 +120,10 @@ export function PanneauFlottant({
         className={`flex w-full ${
           pleine ? "max-w-6xl max-h-[94vh]" : large ? "max-w-4xl max-h-[88vh]" : "max-w-2xl max-h-[88vh]"
         } flex-col overflow-hidden rounded-cgpt-carte border border-dj-bordure bg-dj-surface shadow-[0_8px_40px_rgba(0,0,0,0.45)] ${
+          pleineMobile
+            ? "max-md:h-[100dvh] max-md:max-h-none max-md:max-w-none max-md:rounded-none max-md:border-0 max-md:pb-[var(--safe-bottom,0px)] max-md:pt-[var(--safe-top,0px)]"
+            : ""
+        } ${
           enSortie ? "animate-cgpt-sortie-modal" : "animate-cgpt-entree-modal"
         }`}
       >

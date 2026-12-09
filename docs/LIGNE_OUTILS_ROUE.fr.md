@@ -37,3 +37,7 @@ Demande du 25 novembre 2026. La partie backend (l'outil `commenter` et l'événe
 - `components/chat/TexteFondu.tsx` : le texte sur une seule ligne qui finit en fondu seulement quand il dépasse (mesure de la largeur), classe `dj-fondu-fin` dans `app/globals.css`.
 - `components/chat/RaisonnementBulle.tsx` : l'ancien bloc unique, maintenant réservé aux anciens messages enregistrés sans segments.
 - `lib/i18n/interface.ts` : anglais de « N outil(s) utilisé(s) ». Les notes sont écrites par l'IA dans la langue de la conversation et ne sont jamais traduites. Le mot du titre de réflexion suit la langue de l'interface ; la phrase qui le suit est le texte du modèle.
+
+## Sur téléphone (8 décembre 2026)
+
+Sur téléphone, un clic sur la ligne de résumé « N outils utilisés » ne déplie plus la liste dans le fil : il ouvre un panneau du bas « Outils utilisés » avec les lignes. Le détail d'une ligne se déplie toujours sur place dans le panneau. Voir [Panneaux et taille du texte sur téléphone](./PANNEAUX_TELEPHONE.fr.md).
