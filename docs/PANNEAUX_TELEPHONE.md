@@ -18,6 +18,7 @@ Request of 8 December 2026. On a phone (width under 768 px, the same threshold a
 | Sources of a tool, "Sources (N)" button under the answer, source chip in the text | Bottom panel "Sources" (`BlocSources.tsx`, `BoutonSourcesTour.tsx`, `PuceSource.tsx`) |
 | GitHub repositories, Notion pages | Bottom panel (`BarreDeSaisie.tsx`) |
 | Plus menu, Response mode, Settings (input bar) | Bottom panel (`barre/MenuPlus.tsx`, `BoutonModeReponse.tsx`, `BoutonReglages.tsx`) |
+| "Add context" from the Plus menu (touch) | Bottom panel with four tabs (`PanneauContexteToucher` in `contexte/EntreeContexteMenuPlus.tsx`) |
 | Attached video choice | Bottom panel (`MenuChoixVideoJointe.tsx`) |
 | Plus menu of the floating chat | Bottom panel (`mobile/MenuPlusChatFlottant.tsx`) |
 | Code files, PDF, Office, text and notes (the folded chip) | Full screen, opened straight from the chip (`BlocExpansible.tsx`) |
@@ -37,6 +38,7 @@ On a computer nothing changes.
 
 ## Known limits
 
+- The "/" and "@" panels stay a small panel above the input bar: they filter while the person types, so a sheet that covers the bar and the keyboard would break them.
 - Widgets and animations shown directly in the thread (`direct` mode of `BlocExpansible.tsx`) stay in the thread: they have to start inside the page and be recorded there.
 - Code blocks written inside the answer text (`BlocCode.tsx`) stay in the thread with their enlarge button.
 - A tool line that is alone (not grouped) unfolds in the thread.

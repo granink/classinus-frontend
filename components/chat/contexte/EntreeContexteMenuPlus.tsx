@@ -69,10 +69,14 @@ export function EntreeContexteMenuPlus({
   menuOuvert,
   fermerMenu,
   ancreMenuRef,
+  surToucher,
 }: {
   mobile: boolean;
   menuOuvert: boolean;
   fermerMenu: () => void;
+  // Téléphone, au toucher (08/12/2026) : au lieu de poser un panneau flottant, prévient le menu « + »
+  // qui ouvre PanneauContexteToucher dans un panneau du bas (FeuilleBas).
+  surToucher?: () => void;
   // Le bouton « + » et son menu : le panneau du toucher s'y pose.
   ancreMenuRef: RefObject<HTMLElement | null>;
 }) {
@@ -160,6 +164,10 @@ export function EntreeContexteMenuPlus({
       annulerDelais();
       setOuvert(true);
       setEpingle(true);
+      return;
+    }
+    if (mobile && surToucher) {
+      surToucher();
       return;
     }
     // Toucher : le panneau prend la place du menu.
@@ -271,6 +279,42 @@ export function EntreeContexteMenuPlus({
           </div>
         </FlottantAncre>
       )}
+    </div>
+  );
+}
+
+// Contenu du panneau du bas sur téléphone (08/12/2026) : les quatre onglets et la liste du type choisi,
+// comme le panneau tactile ci-dessus, mais dans une feuille qui monte du bas au lieu de flotter.
+export function PanneauContexteToucher() {
+  const textes = TEXTES_PANNEAUX_CONTEXTE[useLocale()];
+  const [type, setType] = useState<OngletPanneau>(ONGLETS_PANNEAU[0]);
+  return (
+    <div>
+      <div role="tablist" aria-label={textes.typesElements} className="sticky top-0 z-10 flex gap-0.5 bg-dj-surface px-1.5 pt-1">
+        {ONGLETS_PANNEAU.map((o) => {
+          const Icone = ICONE_ONGLET[o];
+          const actif = o === type;
+          const nom = libelleOnglet(o, textes);
+          return (
+            <button
+              key={o}
+              type="button"
+              role="tab"
+              aria-selected={actif}
+              aria-label={nom}
+              title={nom}
+              onClick={() => setType(o)}
+              className={
+                "flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-t-lg border-b-2 px-2 text-[12px] font-medium transition-all duration-150 " +
+                (actif ? "flex-[3] border-dj-texte text-dj-texte" : "flex-1 border-transparent text-dj-texte-muet")
+              }>
+              <Icone size={16} aria-hidden className="flex-shrink-0" />
+              {actif && <span className="min-w-0 truncate">{nom}</span>}
+            </button>
+          );
+        })}
+      </div>
+      <CorpsListe onglet={type} onAjoute={() => undefined} />
     </div>
   );
 }

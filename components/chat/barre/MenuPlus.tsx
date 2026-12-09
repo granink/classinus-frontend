@@ -4,8 +4,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Plus } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { FeuilleBas } from "@/components/FeuilleBas";
+import { useLocale } from "@/lib/i18n/useLocale";
+import { TEXTES_PANNEAUX_CONTEXTE } from "@/lib/textesPanneauxContexte";
 import { TRAIT_ICONE_SECTION } from "@/lib/styleLignes";
-import { ATTRIBUT_PANNEAU_MENU_PLUS, EntreeContexteMenuPlus } from "../contexte/EntreeContexteMenuPlus";
+import { ATTRIBUT_PANNEAU_MENU_PLUS, EntreeContexteMenuPlus, PanneauContexteToucher } from "../contexte/EntreeContexteMenuPlus";
 
 export type EntreeMenuPlus = {
   cle: string;
@@ -44,6 +46,10 @@ export function MenuPlus({
 }) {
   const mobile = variante === "mobile";
   const [menuOuvert, setMenuOuvert] = useState(false);
+  // Téléphone, au toucher : « Ajouter du contexte » ouvre son propre panneau du bas à la place du menu.
+  // L'état vit ici et non dans l'entrée, car l'entrée disparaît avec le panneau du menu qui se ferme.
+  const [contexteToucheOuvert, setContexteToucheOuvert] = useState(false);
+  const titreContexte = TEXTES_PANNEAUX_CONTEXTE[useLocale()].ajouterContexte;
   const racineRef = useRef<HTMLDivElement>(null);
 
   // Fermeture du menu au clic extérieur et à la touche Echap. Sur téléphone, le panneau
@@ -131,9 +137,24 @@ export function MenuPlus({
           <div role="menu">
             {lignesEntrees}
             {avecContexte && (
-              <EntreeContexteMenuPlus mobile={mobile} menuOuvert={menuOuvert} fermerMenu={() => setMenuOuvert(false)} ancreMenuRef={racineRef} />
+              <EntreeContexteMenuPlus
+                mobile={mobile}
+                menuOuvert={menuOuvert}
+                fermerMenu={() => setMenuOuvert(false)}
+                ancreMenuRef={racineRef}
+                surToucher={() => {
+                  setMenuOuvert(false);
+                  setContexteToucheOuvert(true);
+                }}
+              />
             )}
           </div>
+        </FeuilleBas>
+      )}
+
+      {mobile && contexteToucheOuvert && (
+        <FeuilleBas titre={titreContexte} onFerme={() => setContexteToucheOuvert(false)}>
+          <PanneauContexteToucher />
         </FeuilleBas>
       )}
 
