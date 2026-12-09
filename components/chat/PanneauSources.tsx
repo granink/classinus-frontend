@@ -3,6 +3,7 @@
 import { PointerEvent, RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { ExternalLink, FileText } from "lucide-react";
 import { FlottantAncre } from "@/components/FlottantAncre";
+import { FondFlou } from "@/components/FondFlou";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { ouvrirPosition } from "./visionneurPositionEvenement";
 
@@ -163,6 +164,7 @@ export function PanneauSources({
   libelle,
   onPointerEnter,
   onPointerLeave,
+  avecFlou = false,
 }: {
   sources: SourcePanneau[];
   /** Le bouton qui ouvre le panneau : le panneau se pose à côté de lui. */
@@ -174,6 +176,8 @@ export function PanneauSources({
   /** Pour un panneau ouvert au survol (puce du texte) : la souris entre dans le panneau ou le quitte. */
   onPointerEnter?: (e: PointerEvent<HTMLDivElement>) => void;
   onPointerLeave?: (e: PointerEvent<HTMLDivElement>) => void;
+  /** Flou le contenu derrière le panneau (bouton Sources sous la réponse, sur ordinateur). Jamais pour l'ouverture au survol : le fond gênerait la souris. */
+  avecFlou?: boolean;
 }) {
   const refPanneau = useRef<HTMLDivElement | null>(null);
 
@@ -200,6 +204,8 @@ export function PanneauSources({
   }, [ancreRef, onFermer]);
 
   return (
+    <>
+      {avecFlou && <FondFlou sortie={enSortie} />}
     <FlottantAncre
       ancreRef={ancreRef}
       innerRef={refPanneau}
@@ -220,5 +226,6 @@ export function PanneauSources({
         />
       </div>
     </FlottantAncre>
+    </>
   );
 }

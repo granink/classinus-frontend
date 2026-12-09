@@ -4,6 +4,8 @@ import { useEffect, useRef, type RefObject } from "react";
 import { Cable, Check, FileText, Library, Lock, ScrollText, type LucideIcon } from "lucide-react";
 import type { CoteFlottant } from "@/lib/placementFlottant";
 import { FlottantAncre } from "../../FlottantAncre";
+import { FondFlou } from "../../FondFlou";
+import { useEstDesktop } from "@/lib/useEstDesktop";
 import { IconeFournisseur } from "../IconeFournisseur";
 import { IconeElement } from "./IconeElement";
 import { ONGLETS_PANNEAU, type EntreePanneau, type OngletPanneau, type SectionPanneau, useSaisieContexte } from "./useSaisieContexte";
@@ -48,6 +50,7 @@ function libelleOnglet(onglet: SectionPanneau, textes: Saisie["textes"]): string
 export function PanneauSaisie({ saisie, ancreRef }: { saisie: Saisie; ancreRef: RefObject<HTMLElement | null> }) {
   const { ouvert, textes, entrees, indexActif, idEntree } = saisie;
   const panneauRef = useRef<HTMLDivElement | null>(null);
+  const estDesktop = useEstDesktop();
 
   // La ligne choisie au clavier reste toujours visible dans la liste.
   useEffect(() => {
@@ -62,6 +65,10 @@ export function PanneauSaisie({ saisie, ancreRef }: { saisie: Saisie; ancreRef: 
   const titre = saisie.mode === "arobase" ? textes.panneauModeles : libelleOnglet(saisie.onglet, textes);
 
   return (
+    <>
+      {/* Téléphone seulement (09/12/2026) : le contenu derrière est flouté pour bien lire le panneau. Le flou s'arrête
+          en haut de la barre de saisie, pour que le texte tapé reste net. Sur ordinateur, rien ne change. */}
+      {!estDesktop && <FondFlou arreterAuHautDe={ancreRef} />}
     <FlottantAncre
       ancreRef={ancreRef}
       innerRef={panneauRef}
@@ -108,6 +115,7 @@ export function PanneauSaisie({ saisie, ancreRef }: { saisie: Saisie; ancreRef: 
         )}
       </div>
     </FlottantAncre>
+    </>
   );
 }
 

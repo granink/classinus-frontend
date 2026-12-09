@@ -1,5 +1,8 @@
 "use client";
 
+import { FlottantAncre } from "../FlottantAncre";
+import { FondFlou } from "../FondFlou";
+import { useEstDesktop } from "@/lib/useEstDesktop";
 import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Lock } from "lucide-react";
@@ -92,12 +95,16 @@ export function SelecteurModeleHaut({
   const router = useRouter();
   const idListe = useId();
   const racineRef = useRef<HTMLDivElement>(null);
+  // Téléphone : le panneau vit dans le corps de la page (FlottantAncre), plus dans la racine.
+  const panneauTelephoneRef = useRef<HTMLDivElement | null>(null);
+  const estDesktop = useEstDesktop();
   const { effort } = useReglagesProchainMessage();
 
   useEffect(() => {
     if (!ouvert) return;
     function gererClicExterieur(e: MouseEvent) {
-      if (racineRef.current?.contains(e.target as Node)) return;
+      const cible = e.target as Node;
+      if (racineRef.current?.contains(cible) || panneauTelephoneRef.current?.contains(cible)) return;
       setOuvert(false);
     }
     function gererTouche(e: KeyboardEvent) {
@@ -137,50 +144,10 @@ export function SelecteurModeleHaut({
     setOuvert(false);
   }
 
-  return (
-    <div ref={racineRef} className={"pointer-events-auto" + (dansEntete ? " min-w-0 max-w-full" : " relative")}>
-      <button
-        type="button"
-        onClick={() => setOuvert((v) => !v)}
-        aria-haspopup="listbox"
-        aria-expanded={ouvert}
-        aria-controls={idListe}
-        className={
-          "flex items-center rounded-xl text-sm font-medium text-dj-texte transition-colors hover:bg-dj-surface-haute " +
-          (dansEntete ? "max-w-full gap-1.5 whitespace-nowrap px-2 py-1" : "max-w-[70vw] gap-2 px-3 py-1.5")
-        }
-      >
-        <IconeFournisseur distributeur={modeleActif?.distributeur ?? null} />
-        <span className="flex min-w-0 items-baseline gap-1.5">
-          <span className="truncate whitespace-nowrap">{modeleActif?.label ?? ""}</span>
-          {effortAffiche && (
-            <motion.span
-              key={effortAffiche}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.15, ease: "easeOut" }}
-              className="flex flex-shrink-0 items-baseline gap-1.5 whitespace-nowrap font-normal text-dj-texte-muet">
-              <span aria-hidden="true">·</span>
-              <span>{libelleEffort(modeleActif ?? undefined, effortAffiche)}</span>
-            </motion.span>
-          )}
-        </span>
-      </button>
-
-      <AnimatePresence>
-        {ouvert && (
-          <div
-            className={
-              dansEntete
-                ? "absolute left-1/2 top-full z-30 mt-1 w-72 max-w-[calc(100%-1.5rem)] -translate-x-1/2"
-                : "absolute left-1/2 top-full z-30 mt-1 w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2"
-            }>
-            <motion.div
-              initial={{ opacity: 0, y: -6, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -6, scale: 0.98 }}
-              transition={{ duration: 0.15, ease: "easeOut" }}
-              className="overflow-hidden rounded-2xl border border-dj-bordure bg-dj-surface shadow-lg">
+  // Le contenu du panneau, partagé par ordinateur (panneau sous le bouton) et téléphone (panneau posé dans le corps de la page,
+  // sur un fond flou).
+  const contenuPanneau = (
+    <>
               {effortAffiche && (
                 <div role="radiogroup" aria-label={libelleTitreEffort(modeleActif ?? undefined)} className="flex flex-wrap gap-1 border-b border-dj-bordure p-1.5">
                   {effortsDuModele(modeleActif ?? undefined).map((niveau) => (
@@ -236,6 +203,71 @@ export function SelecteurModeleHaut({
                 )
               )}
               </div>
+    </>
+  );
+
+  return (
+    <div ref={racineRef} className={"pointer-events-auto" + (dansEntete ? " min-w-0 max-w-full" : " relative")}>
+      <button
+        type="button"
+        onClick={() => setOuvert((v) => !v)}
+        aria-haspopup="listbox"
+        aria-expanded={ouvert}
+        aria-controls={idListe}
+        className={
+          "flex items-center rounded-xl text-sm font-medium text-dj-texte transition-colors hover:bg-dj-surface-haute " +
+          (dansEntete ? "max-w-full gap-1.5 whitespace-nowrap px-2 py-1" : "max-w-[70vw] gap-2 px-3 py-1.5")
+        }
+      >
+        <IconeFournisseur distributeur={modeleActif?.distributeur ?? null} />
+        <span className="flex min-w-0 items-baseline gap-1.5">
+          <span className="truncate whitespace-nowrap">{modeleActif?.label ?? ""}</span>
+          {effortAffiche && (
+            <motion.span
+              key={effortAffiche}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.15, ease: "easeOut" }}
+              className="flex flex-shrink-0 items-baseline gap-1.5 whitespace-nowrap font-normal text-dj-texte-muet">
+              <span aria-hidden="true">·</span>
+              <span>{libelleEffort(modeleActif ?? undefined, effortAffiche)}</span>
+            </motion.span>
+          )}
+        </span>
+      </button>
+
+      {/* Téléphone seulement (09/12/2026) : le contenu derrière est flouté pour bien lire la liste des modèles. */}
+      {ouvert && !estDesktop && (
+        <>
+          <FondFlou />
+          <FlottantAncre
+            ancreRef={racineRef}
+            innerRef={panneauTelephoneRef}
+            cotes={["bas", "haut"]}
+            alignement="centre"
+            ecart={4}
+            role="dialog"
+            className="w-72 max-w-[calc(100vw-2rem)] animate-cgpt-entree-modal overflow-hidden rounded-2xl border border-dj-bordure bg-dj-surface shadow-lg">
+            {contenuPanneau}
+          </FlottantAncre>
+        </>
+      )}
+
+      <AnimatePresence>
+        {ouvert && estDesktop && (
+          <div
+            className={
+              dansEntete
+                ? "absolute left-1/2 top-full z-30 mt-1 w-72 max-w-[calc(100%-1.5rem)] -translate-x-1/2"
+                : "absolute left-1/2 top-full z-30 mt-1 w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2"
+            }>
+            <motion.div
+              initial={{ opacity: 0, y: -6, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6, scale: 0.98 }}
+              transition={{ duration: 0.15, ease: "easeOut" }}
+              className="overflow-hidden rounded-2xl border border-dj-bordure bg-dj-surface shadow-lg">
+              {contenuPanneau}
             </motion.div>
           </div>
         )}

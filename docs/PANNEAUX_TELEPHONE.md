@@ -41,3 +41,11 @@ On a computer nothing changes.
 - Code blocks written inside the answer text (`BlocCode.tsx`) stay in the thread with their enlarge button.
 - A tool line that is alone (not grouped) unfolds in the thread.
 - Picking an item in a bottom panel closes it without the slide-down animation. Closing it with its button, the background, a swipe or Escape plays the animation.
+
+## Blurred background behind the panels (9 December 2026)
+
+Request of 9 December 2026. So that a panel reads well, the page behind it is blurred and slightly darkened by one shared component, `components/FondFlou.tsx`. It sits in the page body just under the anchored panels (`COUCHE_MAX_APPLICATION - 3`), so it always stays under the agent layer. It handles no click: the panels already close on a press outside.
+
+- **Computer**: only the panel of the "N sources" button under an answer is blurred (`PanneauSources.tsx`, `avecFlou`). The source chip in the text opens on hover and is never blurred, because the background would get in the way of the mouse. Every other panel is unchanged.
+- **Phone**: the models list at the top (`SelecteurModeleHaut.tsx`, now placed in the page body by `FlottantAncre` on a phone) and the "/" and "@" panels (`contexte/PanneauSaisie.tsx`). For the "/" and "@" panels the blur stops at the top edge of the input bar, so the text being typed stays sharp.
+- The bottom panels (`FeuilleBas.tsx`) already dim their background and are unchanged.
