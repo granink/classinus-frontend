@@ -1,7 +1,9 @@
 "use client";
 
 import type { RessourceUi } from "@/lib/mcpUi";
-import type { ElementContexte } from "@/lib/contexteAjoute";
+import { separerBlocContexte, type ElementContexte } from "@/lib/contexteAjoute";
+import { IconeElement } from "./contexte/IconeElement";
+import { elementContexteOuvrable, ouvrirElementContexte } from "@/lib/ouvertureContexte";
 import { useEffect, useRef, useState, useMemo, useCallback, isValidElement, ReactNode, memo, useContext } from "react";
 import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import type { PluggableList } from "unified";
@@ -250,8 +252,7 @@ export interface MessageAffiche {
   contenuEnvoye?: string;
   // Éléments ajoutés avec le panneau "/" quand la question est partie (skills, fichiers de la bibliothèque,
   // connecteurs, ressources). Gardés en mémoire pour qu'un renvoi, une régénération ou une modification
-  // de la question les reprennent. Non conservés après un rechargement de la page (le serveur ne les
-  // enregistre pas avec le message).
+  // de la question les reprennent. Enregistrés dans le bloc de contexte du message.
   contexteAjoute?: readonly ElementContexte[];
   created_at?: string;
   // Ajouté 20/09/2026 (minuteurs du chat, demande Bourama) : message envoyé
@@ -596,7 +597,8 @@ function ligneVersMessage(l: LigneHistorique): MessageAffiche {
       segments: segmentsAvecRequetes(l.meta?.segments, l.meta?.outils ?? undefined),
     };
   }
-  const { texte, piecesJointes } = nettoyerMessageHistorique(l.content);
+  const { texte: sansContexte, elements } = separerBlocContexte(l.content);
+  const { texte, piecesJointes } = nettoyerMessageHistorique(sansContexte);
   return {
     id: l.id ?? null,
     role: l.role,
@@ -605,6 +607,7 @@ function ligneVersMessage(l: LigneHistorique): MessageAffiche {
     contenuEnvoye: l.content !== texte ? l.content : undefined,
     created_at: l.created_at,
     piecesJointes: piecesJointes ?? l.meta?.pieces_jointes ?? undefined,
+    contexteAjoute: elements.length ? elements : undefined,
     automatique: l.meta?.automatique === true ? true : undefined,
   };
 }
@@ -1246,6 +1249,33 @@ function BulleMessageInterne({
               "max-w-full break-words px-1 py-1 font-lecture text-[16px] leading-relaxed text-dj-texte md:max-w-[80%]"
         }
       >
+        {message.role === "user" && message.contexteAjoute && (
+          <div className="mb-2 flex flex-wrap gap-1">
+            {message.contexteAjoute.map((element) => {
+              const contenu = (
+                <>
+                  <IconeElement element={element} taille={14} />
+                  <span className="truncate">{element.nom}</span>
+                </>
+              );
+              const classe = "inline-flex max-w-full items-center gap-1.5 rounded-md bg-dj-surface-haute px-1.5 py-0.5 font-sans text-[13px] font-medium";
+              return elementContexteOuvrable(element) ? (
+                <button
+                  key={`${element.type}:${element.id}:${element.uri ?? ""}`}
+                  type="button"
+                  title={element.nom}
+                  onClick={() => ouvrirElementContexte(element)}
+                  className={classe + " cursor-pointer hover:underline"}>
+                  {contenu}
+                </button>
+              ) : (
+                <span key={`${element.type}:${element.id}:${element.uri ?? ""}`} title={element.nom} className={classe}>
+                  {contenu}
+                </span>
+              );
+            })}
+          </div>
+        )}
         {message.piecesJointes && message.piecesJointes.length > 0 && (
           // Même ligne défilable que dans la barre de saisie (voir
           // LigneApercuPieces.tsx), sans croix de retrait. Un fichier qui a

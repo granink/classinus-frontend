@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
-import { ArrowLeft, Cable, Check, ChevronRight, FileText, Layers, Library, ScrollText, type LucideIcon } from "lucide-react";
+import { Cable, Check, ChevronRight, FileText, Layers, Library, ScrollText, type LucideIcon } from "lucide-react";
 import { abonnerContexteAjoute, ajouterAuContexte, lireContexteAjoute } from "@/lib/contexteAjoute";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { TEXTES_PANNEAUX_CONTEXTE, type TextesPanneauxContexte } from "@/lib/textesPanneauxContexte";
@@ -319,8 +319,8 @@ export function PanneauContexteToucher() {
   );
 }
 
-// Liste d'un type : la même chose en cascade (souris) et dans l'onglet (toucher). Un connecteur de
-// l'onglet Ressources ouvre la liste de ses ressources, avec une flèche de retour.
+// Liste d'un type : la même chose en cascade (souris) et dans l'onglet (toucher). L'onglet Ressources montre
+// à plat les ressources de tous les connecteurs, comme le panneau « / ».
 function CorpsListe({ onglet, onAjoute }: { onglet: OngletPanneau; onAjoute: () => void }) {
   const textes = TEXTES_PANNEAUX_CONTEXTE[useLocale()];
   const elementsAjoutes = useSyncExternalStore(abonnerContexteAjoute, lireContexteAjoute, lireContexteAjoute);
@@ -328,10 +328,6 @@ function CorpsListe({ onglet, onAjoute }: { onglet: OngletPanneau; onAjoute: () 
   const [message, setMessage] = useState<string | null>(null);
 
   function choisir(entree: EntreeMenuContexte) {
-    if (entree.peutOuvrir) {
-      liste.ouvrirSousVue(entree.element.id, entree.element.nom, entree.element.serveurUrl);
-      return;
-    }
     if (entree.dejaAjoute) return;
     if (ajouterAuContexte(entree.element) === "plein") {
       setMessage(textes.limiteAtteinte);
@@ -343,19 +339,6 @@ function CorpsListe({ onglet, onAjoute }: { onglet: OngletPanneau; onAjoute: () 
 
   return (
     <>
-      {liste.sousVue && (
-        <div className="sticky top-0 z-10 flex items-center gap-1.5 bg-dj-surface px-3 pb-1 pt-2.5 text-[11px] font-semibold uppercase tracking-wide text-dj-texte-muet">
-          <button
-            type="button"
-            onClick={liste.retourSousVue}
-            aria-label={textes.retour}
-            title={textes.retour}
-            className="-ml-1 flex h-6 w-6 items-center justify-center rounded-lg text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte">
-            <ArrowLeft size={14} aria-hidden />
-          </button>
-          <span className="min-w-0 truncate">{liste.sousVue.serveurNom}</span>
-        </div>
-      )}
       <div role="listbox" aria-label={libelleOnglet(onglet, textes)} className="p-1">
         {liste.chargement ? (
           <SqueletteLignes />
@@ -367,7 +350,7 @@ function CorpsListe({ onglet, onAjoute }: { onglet: OngletPanneau; onAjoute: () 
             </button>
           </div>
         ) : liste.entrees.length === 0 ? (
-          <p className="px-3 py-3 text-[13px] text-dj-texte-muet">{liste.sousVue ? textes.aucuneRessource : textes.rienAAjouter}</p>
+          <p className="px-3 py-3 text-[13px] text-dj-texte-muet">{textes.rienAAjouter}</p>
         ) : (
           liste.entrees.map((entree) => (
             <div
@@ -385,12 +368,20 @@ function CorpsListe({ onglet, onAjoute }: { onglet: OngletPanneau; onAjoute: () 
                 {entree.detail && <span className="block truncate text-[12px] text-dj-texte-muet">{entree.detail}</span>}
               </span>
               {entree.dejaAjoute && <Check size={14} className="flex-shrink-0 text-dj-texte-muet" aria-label={textes.deja} />}
-              {entree.peutOuvrir && <ChevronRight size={15} className="flex-shrink-0 text-dj-texte-muet" aria-label={textes.voirRessources(entree.element.nom)} />}
             </div>
           ))
         )}
       </div>
-      {message && <p className="border-t border-dj-bordure px-3 py-1.5 text-[11px] text-dj-texte-muet">{message}</p>}
+      {!liste.chargement && !liste.erreur && (message || liste.tronque || liste.incomplete) && (
+        <div className="flex items-center justify-between gap-3 border-t border-dj-bordure px-3 py-1.5 text-[11px] text-dj-texte-muet">
+          <span>{message ?? (liste.incomplete ? textes.ressourcesIncompletes : textes.listeTronqueeMenu)}</span>
+          {!message && liste.incomplete && (
+            <button type="button" onClick={liste.recharger} className="flex-shrink-0 rounded-lg px-2 py-0.5 text-dj-texte transition-colors hover:bg-dj-surface-haute">
+              {textes.reessayer}
+            </button>
+          )}
+        </div>
+      )}
     </>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Pin, Mic, Square, AudioLines, ArrowUp, X, MapPin, FileText, ArrowUpRight, Minimize2, Code, PenLine, Wrench, FileSearch, Map, FileType, FileSpreadsheet, Presentation, FolderSearch, Package, Archive, Download, Image as IconImage, Bell, FolderTree, FileCode, Edit3, Sigma, Check, LayoutGrid, Globe } from "lucide-react";
+import { Pin, Mic, Square, AudioLines, ArrowUp, X, MapPin, FileText, ArrowUpRight, Minimize2, Code, PenLine, Wrench, FileSearch, Map, FileType, FileSpreadsheet, Presentation, FolderSearch, Package, Archive, Download, Image as IconImage, Bell, FolderTree, FileCode, Edit3, Sigma, Check, Layers, Globe } from "lucide-react";
 import { statutConnexion, demarrerConnexion, deconnecterPlateformeMcp, depotsGithub, pagesNotion, lignesBaseNotion, creerPageNotion, extraireFormuleImage, lireOutilsChatAgent } from "@/lib/api";
 import { APPLIS_DISPONIBLES, SERVICES_MCP_OAUTH, useOutilsRegistre } from "@/lib/outils";
 import { LecteurMedia } from "./LecteurMedia";
@@ -41,7 +41,7 @@ import { detecterLangageCode, type TexteColle } from "@/lib/texteColle";
 import { segmenterTexteAvecFormules } from "@/lib/segmenterFormules";
 import { ContexteVoixDirecte } from "@/lib/contexteVoixDirecte";
 import { entreeDoitEnvoyer } from "@/lib/toucheEntreeEnvoi";
-import { abonnerContexteAjoute, lireContexteAjoute, type ElementContexte } from "@/lib/contexteAjoute";
+import { abonnerContexteAjoute, lireContexteAjoute, viderContexteAjoute, type ElementContexte } from "@/lib/contexteAjoute";
 import { ContexteDansBarre, type ReglageJoint } from "./contexte/ContexteDansBarre";
 import { PanneauSaisie } from "./contexte/PanneauSaisie";
 import { useSaisieContexte, type ModeleDuPanneau } from "./contexte/useSaisieContexte";
@@ -1367,7 +1367,7 @@ export function BarreDeSaisie({
       undefined,
       elementsAjoutes
     );
-    // Les éléments ajoutés restent : ils valent pour toute la conversation (lib/contexteAjoute.ts).
+    viderContexteAjoute();
     setTexte("");
     viderFichiers();
     // Les fichiers venus d'un autre écran sont partis avec le message : ils ne doivent pas revenir
@@ -1801,7 +1801,7 @@ export function BarreDeSaisie({
                 title={saisieContexte.textes.ajouterContexte}
                 className={"relative rounded-cgpt-bouton p-1 transition-colors " + (panneauContexteOuvert ? "bg-dj-accent-1/10 text-dj-accent-1-texte" : "text-dj-texte-muet hover:text-dj-texte")}
               >
-                <LayoutGrid size={18} strokeWidth={TRAIT_ICONE_SECTION} />
+                <Layers size={18} strokeWidth={TRAIT_ICONE_SECTION} />
               </button>
             )}
             {genererEnCours ? (
@@ -1975,7 +1975,7 @@ export function BarreDeSaisie({
             title={saisieContexte.textes.ajouterContexte}
             className={"flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-cgpt-bouton transition-colors " + (panneauContexteOuvert ? "bg-dj-accent-1/10 text-dj-accent-1-texte" : "text-dj-texte-muet hover:bg-dj-surface hover:text-dj-texte")}
           >
-            <LayoutGrid size={18} strokeWidth={TRAIT_ICONE_SECTION} />
+            <Layers size={18} strokeWidth={TRAIT_ICONE_SECTION} />
           </button>
         )}
         {genererEnCours ? (

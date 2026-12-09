@@ -26,7 +26,7 @@ import { obtenirLocale } from "@/lib/i18n/locale";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { TEXTES_PANNEAUX_CONTEXTE, type TextesPanneauxContexte } from "@/lib/textesPanneauxContexte";
 import { ORDRE_DISTRIBUTEURS_AFFICHAGE } from "../barre/reglagesReponse";
-import { useConnecteursAvecRessources, useDonneesContexte, useRessourcesConnecteur } from "./useDonneesContexte";
+import { useDonneesContexte, useToutesRessources } from "./useDonneesContexte";
 
 // Panneaux "/" et "@" de la barre de saisie (05/12/2026, refonte du 07/12/2026, demande de Bourama).
 // "/" : ajouter à la conversation un skill, un connecteur, une ressource d'un connecteur ou un fichier de
@@ -51,8 +51,6 @@ export type EntreePanneau =
       element: ElementContexte;
       detail: string;
       dejaAjoute: boolean;
-      // Connecteur de l'onglet Ressources : un clic ouvre la liste de ses ressources au lieu de l'ajouter.
-      peutOuvrir: boolean;
     }
   | {
       cle: string;
@@ -124,7 +122,6 @@ export function useSaisieContexte({
   // Clé du déclencheur fermé avec Échap : il ne se rouvre que pour un autre mot.
   const [ferme, setFerme] = useState<string | null>(null);
   const [indexActif, setIndexActif] = useState(0);
-  const [sousVue, setSousVue] = useState<{ serveurId: string; serveurNom: string; serveurUrl?: string } | null>(null);
   // Onglet du "/" : gardé d'une ouverture à l'autre, la personne retrouve celui qu'elle utilisait.
   const [onglet, setOnglet] = useState<OngletPanneau>("skills");
   const [message, setMessage] = useState<string | null>(null);
@@ -146,7 +143,6 @@ export function useSaisieContexte({
 
   // Un autre mot (ou un autre mode) repart d'une liste propre.
   useEffect(() => {
-    setSousVue(null);
     setMessage(null);
     setIndexActif(0);
   }, [cleDeclencheur]);
@@ -155,15 +151,13 @@ export function useSaisieContexte({
   useEffect(() => {
     setIndexActif(0);
     setMessage(null);
-  }, [requete, sousVue]);
+  }, [requete]);
 
   // Champ vidé (envoi, effacement) : le curseur repart au début, sinon un ancien curseur pourrait
   // réveiller un déclencheur dans un texte inséré ensuite par l'appli.
   useEffect(() => {
     if (texte === "") setCurseur(0);
   }, [texte]);
-
-  const ressources = useRessourcesConnecteur(ouvert && mode === "slash" ? sousVue?.serveurId ?? null : null);
 
   useEffect(() => {
     const debut = ajoutDepuis.current;
@@ -177,9 +171,9 @@ export function useSaisieContexte({
     setCurseur(suite.curseur);
   }, [ouvert, texte, setTexte]);
 
-  const avecRessources = useConnecteursAvecRessources(
+  const ressources = useToutesRessources(
     donnees.connecteurs.map((c) => c.id),
-    ouvert && mode === "slash" && onglet === "ressources" && !sousVue
+    ouvert && mode === "slash" && onglet === "ressources"
   );
 
   const { entrees, raccourci } = useMemo(() => {
@@ -230,30 +224,8 @@ export function useSaisieContexte({
         const base = versEntree(x);
         const cle = `${base.element.type}:${base.element.id}:${base.element.uri ?? ""}`;
         // Clé propre à l'onglet : un connecteur apparaît dans deux onglets, sans jamais partager de ligne.
-        resultat.push({ cle: `${section}:${cle}`, section, genre: "element", dejaAjoute: !base.peutOuvrir && dejaDans.has(cle), ...base });
+        resultat.push({ cle: `${section}:${cle}`, section, genre: "element", dejaAjoute: dejaDans.has(cle), ...base });
       }
-    }
-
-    if (sousVue) {
-      ajouterSection(
-        "ressources",
-        ressources.ressources,
-        (r) => r.nom,
-        (r) => ({
-          element: {
-            type: "ressource",
-            id: r.uri,
-            nom: r.nom,
-            serveurId: sousVue.serveurId,
-            serveurNom: sousVue.serveurNom,
-            serveurUrl: sousVue.serveurUrl,
-            uri: r.uri,
-          },
-          detail: couper(r.description),
-          peutOuvrir: false,
-        })
-      );
-      return { entrees: resultat, raccourci: raccourci || ressources.tronque };
     }
 
     if (onglet === "skills") {
@@ -261,29 +233,35 @@ export function useSaisieContexte({
         "skills",
         donnees.skills,
         (x) => x.nom,
-        (x) => ({ element: { type: "skill", id: x.id, nom: x.nom }, detail: couper(x.description), peutOuvrir: false })
+        (x) => ({ element: { type: "skill", id: x.id, nom: x.nom }, detail: couper(x.description) })
       );
     } else if (onglet === "connecteurs") {
       ajouterSection(
         "connecteurs",
-        donnees.connecteurs,
+        [...donnees.applications.map((a) => ({ ...a, url: undefined })), ...donnees.connecteurs],
         (x) => x.nom,
-        (x) => ({ element: { type: "connecteur", id: x.id, nom: x.nom, serveurUrl: x.url }, detail: "", peutOuvrir: false })
+        (x) => ({ element: { type: "connecteur", id: x.id, nom: x.nom, serveurUrl: x.url }, detail: "" })
       );
     } else if (onglet === "ressources") {
-      // Les ressources appartiennent à un connecteur : on choisit d'abord le connecteur, puis sa ressource.
       ajouterSection(
         "ressources",
-        donnees.connecteurs.filter((c) => avecRessources.ids.has(c.id)),
-        (x) => x.nom,
-        (x) => ({ element: { type: "connecteur", id: x.id, nom: x.nom, serveurUrl: x.url }, detail: "", peutOuvrir: true })
+        ressources.liste,
+        (r) => r.nom,
+        (r) => {
+          const serveur = donnees.connecteurs.find((c) => c.id === r.serveurId);
+          return {
+            element: { type: "ressource", id: r.uri, nom: r.nom, uri: r.uri, serveurId: r.serveurId, serveurNom: serveur?.nom, serveurUrl: serveur?.url },
+            detail: couper(r.description),
+          };
+        }
       );
+      raccourci = raccourci || ressources.tronque;
     } else {
       ajouterSection(
         "bibliotheque",
         donnees.fichiers,
         (x) => x.nom_fichier,
-        (x) => ({ element: { type: "fichier", id: x.id, nom: x.nom_fichier, typeMime: x.type_mime }, detail: couper(x.description), peutOuvrir: false })
+        (x) => ({ element: { type: "fichier", id: x.id, nom: x.nom_fichier, typeMime: x.type_mime }, detail: couper(x.description) })
       );
     }
     return { entrees: resultat, raccourci };
@@ -292,7 +270,6 @@ export function useSaisieContexte({
     mode,
     onglet,
     requete,
-    sousVue,
     elementsAjoutes,
     modelesDisponibles,
     modelesReserveAbonnement,
@@ -301,9 +278,9 @@ export function useSaisieContexte({
     donnees.skills,
     donnees.connecteurs,
     donnees.fichiers,
-    ressources.ressources,
+    donnees.applications.length,
+    ressources.cle,
     ressources.tronque,
-    avecRessources.cle,
   ]);
 
   const nombre = entrees.length;
@@ -317,7 +294,6 @@ export function useSaisieContexte({
     ajoutDepuis.current = null;
     setTexte(nouveau);
     setCurseur(c);
-    setSousVue(null);
     const zone = zoneRef.current;
     if (zone) {
       requestAnimationFrame(() => {
@@ -333,15 +309,7 @@ export function useSaisieContexte({
 
   const fermer = useCallback(() => {
     if (cleDeclencheur) setFerme(cleDeclencheur);
-    setSousVue(null);
   }, [cleDeclencheur]);
-
-  const ouvrirSousVue = useCallback((serveurId: string, serveurNom: string, serveurUrl?: string) => {
-    setSousVue({ serveurId, serveurNom, serveurUrl });
-    setIndexActif(0);
-  }, []);
-
-  const retourSousVue = useCallback(() => setSousVue(null), []);
 
   const choisirEntree = useCallback(
     (entree: EntreePanneau) => {
@@ -357,10 +325,6 @@ export function useSaisieContexte({
         retirerEtFermer();
         return;
       }
-      if (entree.peutOuvrir) {
-        ouvrirSousVue(entree.element.id, entree.element.nom, entree.element.serveurUrl);
-        return;
-      }
       const resultat = ajouterAuContexte(entree.element);
       if (resultat === "plein") {
         setMessage(textes.limiteAtteinte);
@@ -373,7 +337,7 @@ export function useSaisieContexte({
       setCurseur(declencheur.debut + 1);
       requestAnimationFrame(() => zoneRef.current?.setSelectionRange(declencheur.debut + 1, declencheur.debut + 1));
     },
-    [onModeleChange, ouvrirSousVue, retirerEtFermer, router, textes.limiteAtteinte, declencheur, texte, setTexte]
+    [onModeleChange, retirerEtFermer, router, textes.limiteAtteinte, declencheur, texte, setTexte]
   );
 
   // Branchements sur le champ de texte (bureau, mobile) : chaque champ appelle ces fonctions.
@@ -426,7 +390,7 @@ export function useSaisieContexte({
           return true;
         case "Tab": {
           // Dans le "/" (hors liste de ressources), Tab passe à l'onglet suivant, Maj+Tab au précédent.
-          if (mode !== "slash" || sousVue) return false;
+          if (mode !== "slash") return false;
           e.preventDefault();
           setOnglet((o) => {
             const i = ONGLETS_PANNEAU.indexOf(o);
@@ -436,19 +400,18 @@ export function useSaisieContexte({
         }
         case "Escape":
           e.preventDefault();
-          if (sousVue) retourSousVue();
-          else fermer();
+          fermer();
           return true;
         default:
           return false;
       }
     },
-    [choisirEntree, entreeActive, fermer, mode, nombre, ouvert, retirerEtFermer, retourSousVue, sousVue]
+    [choisirEntree, entreeActive, fermer, mode, nombre, ouvert, retirerEtFermer]
   );
 
-  const listeRessources = mode === "slash" && onglet === "ressources" && !sousVue;
-  const chargement = sousVue ? ressources.chargement : mode === "slash" ? donnees.chargement || (listeRessources && avecRessources.chargement) : false;
-  const erreur = sousVue ? ressources.erreur : mode === "slash" ? donnees.erreur || (listeRessources && avecRessources.erreur) : false;
+  const surRessources = mode === "slash" && onglet === "ressources";
+  const chargement = mode === "slash" && (donnees.chargement || (surRessources && ressources.chargement));
+  const erreur = mode === "slash" && (donnees.erreur || (surRessources && ressources.erreur));
 
   return {
     textes,
@@ -459,18 +422,15 @@ export function useSaisieContexte({
     raccourci,
     indexActif: indexBorne,
     setIndexActif,
-    sousVue,
     onglet,
     changerOnglet: setOnglet,
     chargement,
     erreur,
-    recharger: sousVue ? ressources.recharger : listeRessources ? avecRessources.recharger : donnees.recharger,
+    recharger: surRessources ? ressources.recharger : donnees.recharger,
     message,
     idPanneau,
     idEntree,
     choisirEntree,
-    ouvrirSousVue,
-    retourSousVue,
     fermer,
     surChangement,
     surSelection,
