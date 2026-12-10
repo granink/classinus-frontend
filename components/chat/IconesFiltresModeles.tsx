@@ -1,4 +1,4 @@
-import { Bot, Code, Palette, PenLine, Search, Sigma, Sparkles, Zap, type LucideIcon } from "lucide-react";
+import { Bot, Code, Palette, PenLine, Search, Sigma, Sparkles, Star, Zap, type LucideIcon } from "lucide-react";
 
 // Icônes des filtres du panneau des modèles (08/12/2026, demande de Bourama). Chaque spécialité et chaque niveau de
 // puissance a la sienne ; "Tous" et "Disponible" n'en ont pas. L'icône de puissance d'un filtre est aussi celle qui
@@ -21,33 +21,33 @@ export function IconeSpecialite({ id, taille = 15 }: { id: string; taille?: numb
   return <Icone size={taille} aria-hidden="true" className="flex-shrink-0" />;
 }
 
+// Couleur de l'étoile de puissance (09/12/2026, demande de Bourama : une étoile, une couleur par niveau), du plus puissant
+// au plus léger : or, violet, bleu, vert, gris. Ce sont des couleurs de signification (niveau), pas du thème : elles restent
+// lisibles en clair et en sombre. Avec un autre nombre de niveaux que cinq, le niveau est ramené sur cette échelle.
+const COULEURS_PUISSANCE = ["#F5B301", "#A855F7", "#3B82F6", "#22C55E", "#9CA3AF"];
+
+export function couleurPuissance(groupe: number, niveaux: number): string {
+  const dernier = COULEURS_PUISSANCE.length - 1;
+  const total = Math.max(1, niveaux);
+  const rang = total === 1 ? 0 : Math.round(((Math.min(total, Math.max(1, groupe)) - 1) * dernier) / (total - 1));
+  return COULEURS_PUISSANCE[rang];
+}
+
 /**
- * Icône de puissance : des barres de plus en plus hautes, comme un indicateur de signal. Le groupe 1 (le plus puissant)
- * les remplit toutes, le dernier groupe n'en remplit qu'une ; les autres restent estompées. Le nombre de barres suit
- * le catalogue (nombre de niveaux), il n'est jamais écrit en dur. Elle prend la couleur du texte qui l'entoure.
+ * Icône de puissance : une étoile pleine dont la couleur donne le niveau (couleurPuissance). Le groupe 1 (le plus
+ * puissant) est or, le dernier groupe est gris. Le nombre de niveaux suit le catalogue, il n'est jamais écrit en dur.
  * `titre` est le nom de la puissance : nom accessible de l'icône, jamais affiché en texte.
  */
 export function IconePuissance({ groupe, niveaux, taille = 15, titre = "" }: { groupe: number; niveaux: number; taille?: number; titre?: string }) {
-  const total = Math.max(1, niveaux);
-  const rempli = Math.min(total, Math.max(1, total - groupe + 1));
-  const ecart = 1;
-  const largeurBarre = (16 - (total - 1) * ecart) / total;
-  const barres = Array.from({ length: total }, (_, i) => {
-    const hauteur = total === 1 ? 16 : 5 + (i * 11) / (total - 1);
-    return { x: i * (largeurBarre + ecart), hauteur, plein: i < rempli };
-  });
+  const couleur = couleurPuissance(groupe, niveaux);
   return (
-    <svg
-      width={taille}
-      height={taille}
-      viewBox="0 0 16 16"
+    <Star
+      size={taille}
       role={titre ? "img" : undefined}
       aria-label={titre || undefined}
       aria-hidden={titre ? undefined : true}
-      className="flex-shrink-0 fill-current">
-      {barres.map((b, i) => (
-        <rect key={i} x={b.x} y={16 - b.hauteur} width={largeurBarre} height={b.hauteur} rx={0.6} opacity={b.plein ? 1 : 0.25} />
-      ))}
-    </svg>
+      className="flex-shrink-0"
+      style={{ color: couleur, fill: couleur }}
+    />
   );
 }

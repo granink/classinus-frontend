@@ -12,7 +12,7 @@ import { noterEtapeListeAttente, urlPageAbonnements } from "@/lib/listeAttente";
 import { effortApplique, effortsDuModele, libelleEffort, libelleParLangue, libelleTitreEffort } from "@/lib/effortModele";
 import { definirEffortProchainMessage } from "@/lib/reglagesProchainMessage";
 import { useReglagesProchainMessage } from "@/lib/useReglagesProchainMessage";
-import { BoutonFiltresModeles, PanneauFiltresModeles } from "./PanneauFiltresModeles";
+import { CommandeFiltresModeles } from "./PanneauFiltresModeles";
 import { IconePuissance } from "./IconesFiltresModeles";
 import {
   FILTRE_VIDE,
@@ -21,6 +21,7 @@ import {
   libellePuissance,
   modeleCorrespond,
   niveauxDePuissance,
+  nombreFiltresActifs,
   texteFiltre,
   type FiltreActif,
   type FiltresModeles,
@@ -81,11 +82,13 @@ function libelleBadge(libelles?: Record<string, string>): string {
  * (et le badge Max pour les modèles frontière), à la suite des modèles utilisables de leur fournisseur. Le canal en direct garde,
  * lui, la ligne Modèle dans son propre bouton Réglages.
  *
- * Filtres (07/12/2026, refonte du 08/12/2026, demande de Bourama) : sous la ligne d'efforts, un seul bouton qui ouvre un
- * panneau à droite (PanneauFiltresModeles.tsx) avec Tous, Disponible, les spécialités et les puissances, chacune avec son
- * icône sauf Tous et Disponible. Un clic filtre la liste en direct. Spécialité et puissance cachent les modèles qui ne
- * correspondent pas ; Disponible ne cache rien : les modèles utilisables restent en haut et les verrouillés passent
- * dessous. À droite de chaque modèle, l'icône de sa puissance remplace le nom (Élite, Puissant...), gardé en infobulle.
+ * Filtres (07/12/2026, refonte du 08/12/2026, puis du 09/12/2026, demande de Bourama) : un seul bouton, dans la ligne des
+ * efforts, qui ouvre au survol un panneau à côté (PanneauFiltresModeles.tsx) avec Tous, Disponible, les spécialités à
+ * gauche et les puissances à droite, chacune avec son icône sauf Tous et Disponible. Un clic filtre la liste en direct.
+ * Spécialité et puissance cachent les modèles qui ne correspondent pas ; Disponible ne cache rien : les modèles
+ * utilisables restent en haut et les verrouillés passent dessous. Dès qu'un filtre est actif, les modèles s'affichent
+ * directement, sans titres de fournisseur. À droite de chaque modèle, une étoile de la couleur de sa puissance remplace
+ * le nom (Élite, Puissant...), gardé en infobulle.
  * Tous les mots viennent de Supabase via le backend (filtresModeles) ; sans catalogue, le panneau reste comme avant.
  * Les filtres reviennent à zéro à chaque fermeture du panneau.
  *
@@ -198,13 +201,21 @@ export function SelecteurModeleHaut({
     return { icone: <IconePuissance groupe={groupe} niveaux={niveauxPuissance} />, nom };
   }
 
+  // Dès qu'un filtre est actif (09/12/2026, demande de Bourama), les modèles s'affichent directement, sans titres de
+  // fournisseur : le logo de chaque ligne suffit.
+  const sansTitres = nombreFiltresActifs(filtre) > 0;
+
   // Les modèles groupés par fournisseur, dans l'ordre d'affichage habituel : d'abord les utilisables du fournisseur, puis
   // ses verrouillés. Sert une fois (affichage normal) ou deux fois (Disponible : utilisables en haut, verrouillés en bas).
+  // Sans titres (filtre actif), même ordre mais sans l'en-tête dépliable du fournisseur.
   function rendreGroupes(dispos: ModeleDisponible[], reserves: ModeleDisponible[]) {
     return ORDRE_DISTRIBUTEURS_AFFICHAGE.filter(
       (d) => dispos.some((m) => m.distributeur === d) || reserves.some((m) => m.distributeur === d)
     ).map((distributeur) => (
-      <GroupeFournisseur key={distributeur} libelle={nomDistributeur(distributeur, [...modelesDisponibles, ...modelesReserveAbonnement])}>
+      <ConteneurFournisseur
+        key={distributeur}
+        sansTitre={sansTitres}
+        libelle={nomDistributeur(distributeur, [...modelesDisponibles, ...modelesReserveAbonnement])}>
         {dispos
           .filter((m) => m.distributeur === distributeur)
           .map((m) => (
@@ -234,7 +245,7 @@ export function SelecteurModeleHaut({
               {m.label}
             </OptionModele>
           ))}
-      </GroupeFournisseur>
+      </ConteneurFournisseur>
     ));
   }
 
@@ -283,34 +294,45 @@ export function SelecteurModeleHaut({
               exit={{ opacity: 0, y: -6, scale: 0.98 }}
               transition={{ duration: 0.15, ease: "easeOut" }}
               className="overflow-hidden rounded-2xl border border-dj-bordure bg-dj-surface shadow-lg">
-              {effortAffiche && (
-                <div role="radiogroup" aria-label={libelleTitreEffort(modeleActif ?? undefined)} className="flex flex-wrap gap-1 border-b border-dj-bordure p-1.5">
-                  {effortsDuModele(modeleActif ?? undefined).map((niveau) => (
-                    <button
-                      key={niveau}
-                      type="button"
-                      role="radio"
-                      aria-checked={effortAffiche === niveau}
-                      onClick={() => definirEffortProchainMessage(niveau)}
-                      className={
-                        "rounded-lg px-2 py-1 text-xs transition-colors " +
-                        (effortAffiche === niveau
-                          ? "bg-dj-surface-haute font-medium text-dj-accent-1-texte"
-                          : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte")
-                      }>
-                      {libelleEffort(modeleActif ?? undefined, niveau)}
-                    </button>
-                  ))}
-                </div>
-              )}
-              {afficherFiltres && filtresModeles && (
-                <div className="flex items-center border-b border-dj-bordure px-1.5 py-1">
-                  <BoutonFiltresModeles
-                    filtres={filtresModeles}
-                    filtre={filtre}
-                    ouvert={filtresOuverts}
-                    onClick={() => setFiltresOuverts((v) => !v)}
-                  />
+              {/* Ligne du haut (09/12/2026) : les niveaux d'effort à gauche, le bouton Filtres à droite. Sans effort, le
+                  bouton reste seul à droite, avec son nom. */}
+              {(effortAffiche || (afficherFiltres && filtresModeles)) && (
+                <div className="flex items-start gap-1 border-b border-dj-bordure p-1.5">
+                  {effortAffiche ? (
+                    <div role="radiogroup" aria-label={libelleTitreEffort(modeleActif ?? undefined)} className="flex min-w-0 flex-1 flex-wrap gap-1">
+                      {effortsDuModele(modeleActif ?? undefined).map((niveau) => (
+                        <button
+                          key={niveau}
+                          type="button"
+                          role="radio"
+                          aria-checked={effortAffiche === niveau}
+                          onClick={() => definirEffortProchainMessage(niveau)}
+                          className={
+                            "rounded-lg px-2 py-1 text-xs transition-colors " +
+                            (effortAffiche === niveau
+                              ? "bg-dj-surface-haute font-medium text-dj-accent-1-texte"
+                              : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte")
+                          }>
+                          {libelleEffort(modeleActif ?? undefined, niveau)}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="flex-1" />
+                  )}
+                  {afficherFiltres && filtresModeles && (
+                    <CommandeFiltresModeles
+                      filtres={filtresModeles}
+                      filtre={filtre}
+                      onChange={setFiltre}
+                      avecDisponible={aDesModelesReserves}
+                      avecNom={!effortAffiche}
+                      ouvert={filtresOuverts}
+                      setOuvert={setFiltresOuverts}
+                      ancreRef={panneauModelesRef}
+                      panneauRef={panneauFiltresRef}
+                    />
+                  )}
                 </div>
               )}
               <div id={idListe} role="listbox" className={(afficherFiltres ? "max-h-[min(20rem,48vh)]" : "max-h-[min(24rem,60vh)]") + " overflow-y-auto p-1"}>
@@ -335,22 +357,18 @@ export function SelecteurModeleHaut({
                 </motion.div>
               </div>
             </motion.div>
-            {filtresOuverts && afficherFiltres && filtresModeles && (
-              <PanneauFiltresModeles
-                filtres={filtresModeles}
-                filtre={filtre}
-                onChange={setFiltre}
-                avecDisponible={aDesModelesReserves}
-                ancreRef={panneauModelesRef}
-                panneauRef={panneauFiltresRef}
-              />
-            )}
           </div>
         )}
       </AnimatePresence>
 
     </div>
   );
+}
+
+// Les modèles d'un fournisseur : avec son titre dépliable, ou posés directement quand un filtre est actif.
+function ConteneurFournisseur({ sansTitre, libelle, children }: { sansTitre: boolean; libelle: string; children: ReactNode }) {
+  if (sansTitre) return <>{children}</>;
+  return <GroupeFournisseur libelle={libelle}>{children}</GroupeFournisseur>;
 }
 
 function OptionModele({

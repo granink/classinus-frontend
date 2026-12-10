@@ -1,9 +1,10 @@
 "use client";
 
-import type { MutableRefObject, ReactNode, RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type Dispatch, type MutableRefObject, type ReactNode, type RefObject, type SetStateAction } from "react";
 import { Check, SlidersHorizontal } from "lucide-react";
 import type { CoteFlottant } from "@/lib/placementFlottant";
 import { libelleParLangue } from "@/lib/effortModele";
+import { useSurvolDisponible } from "@/lib/useSurvolDisponible";
 import {
   FILTRE_VIDE,
   basculerPuissance,
@@ -17,24 +18,91 @@ import {
 import { FlottantAncre } from "../FlottantAncre";
 import { IconePuissance, IconeSpecialite } from "./IconesFiltresModeles";
 
-// Filtres du panneau des modèles (08/12/2026, demande de Bourama) : un seul bouton, en haut du panneau, qui ouvre un
-// second panneau à droite (avant, deux lignes d'onglets restaient affichées en permanence). Le panneau liste "Tous" et
-// "Disponible" (sans icône), puis chaque spécialité et chaque niveau de puissance avec son icône (IconesFiltresModeles.tsx).
-// Un clic applique le filtre tout de suite sur la liste des modèles, panneau resté ouvert ; un second clic sur le même
-// filtre le retire. Ancré avec FlottantAncre (règle du dépôt) : à droite du panneau des modèles, sinon à gauche, sinon dessous.
+// Filtres du panneau des modèles. Un seul bouton, dans la ligne des efforts, en haut du panneau des modèles (09/12/2026,
+// demande de Bourama, avant : une ligne à part en dessous). Comme le bouton "Ajouter du contexte" du menu "+", le survol
+// du bouton ouvre le panneau des filtres à côté du panneau des modèles ; il reste ouvert tant que le pointeur est sur le
+// bouton ou sur le panneau (délai de grâce pour passer de l'un à l'autre). Un clic sur le bouton l'épingle : il ne se
+// ferme alors plus qu'en cliquant ailleurs, avec Echap, ou en recliquant le bouton. Au toucher (pas de survol) : un tap
+// ouvre, un tap referme.
+//
+// Variante A (09/12/2026) : un seul panneau court à deux colonnes, les spécialités à gauche et les puissances à droite,
+// côte à côte, avec Tous et Disponible sur une ligne au-dessus. Pas de fournisseurs ici : la liste des modèles s'affiche
+// directement, sans titres de fournisseur, dès qu'un filtre est actif (SelecteurModeleHaut.tsx).
+// Un clic applique le filtre tout de suite sur la liste, panneau resté ouvert ; un second clic sur le même filtre le retire.
+// Ancré avec FlottantAncre (règle du dépôt) : à droite du panneau des modèles, sinon à gauche, sinon dessous.
 // Tous les mots viennent de Supabase (lib/filtresModeles.ts), jamais d'ici.
 const COTES_FILTRES: CoteFlottant[] = ["droite", "gauche", "bas", "haut"];
+const DELAI_FERMETURE_MS = 350;
+
+/**
+ * Ouverture au survol, avec épinglage au clic. `ouvert` vient du parent (qui le remet à zéro à la fermeture du panneau des
+ * modèles et le ferme avec Echap). Rend les gestes à brancher sur le conteneur du bouton ET des panneaux : React fait
+ * remonter survol et sortie depuis les panneaux posés dans le corps de la page (FlottantAncre), donc un seul conteneur suffit.
+ */
+export function useOuvertureAuSurvol(ouvert: boolean, setOuvert: Dispatch<SetStateAction<boolean>>) {
+  const survol = useSurvolDisponible();
+  const [epingle, setEpingle] = useState(false);
+  const delai = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const annuler = useCallback(() => {
+    if (delai.current) clearTimeout(delai.current);
+    delai.current = null;
+  }, []);
+
+  useEffect(() => annuler, [annuler]);
+
+  // Fermé par un clic ailleurs, Echap ou la fermeture du panneau des modèles : plus rien n'est épinglé.
+  useEffect(() => {
+    if (!ouvert) {
+      annuler();
+      setEpingle(false);
+    }
+  }, [ouvert, annuler]);
+
+  const surEntree = useCallback(() => {
+    if (!survol) return;
+    annuler();
+    setOuvert(true);
+  }, [survol, annuler, setOuvert]);
+
+  const surSortie = useCallback(() => {
+    if (!survol || epingle) return;
+    annuler();
+    delai.current = setTimeout(() => setOuvert(false), DELAI_FERMETURE_MS);
+  }, [survol, epingle, annuler, setOuvert]);
+
+  const surClic = useCallback(() => {
+    annuler();
+    if (!survol) {
+      setOuvert((v) => !v);
+      return;
+    }
+    if (ouvert && epingle) {
+      setEpingle(false);
+      setOuvert(false);
+      return;
+    }
+    setOuvert(true);
+    setEpingle(true);
+  }, [survol, ouvert, epingle, annuler, setOuvert]);
+
+  return { surEntree, surSortie, surClic };
+}
 
 export function BoutonFiltresModeles({
   filtres,
   filtre,
   ouvert,
   onClick,
+  avecNom,
 }: {
   filtres: FiltresModeles;
   filtre: FiltreActif;
   ouvert: boolean;
   onClick: () => void;
+  // Le nom du bouton ne s'écrit que quand la place le permet : dans la ligne des efforts, seule l'icône reste (le nom est
+  // alors en infobulle et pour les lecteurs d'écran).
+  avecNom: boolean;
 }) {
   const nom = texteFiltre(filtres, "bouton");
   const actifs = nombreFiltresActifs(filtre);
@@ -51,11 +119,68 @@ export function BoutonFiltresModeles({
         (ouvert || actifs > 0 ? "bg-dj-surface-haute text-dj-accent-1-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte")
       }>
       <SlidersHorizontal size={14} aria-hidden="true" className="flex-shrink-0" />
-      {nom && <span>{nom}</span>}
+      {avecNom && nom && <span>{nom}</span>}
       {actifs > 0 && (
         <span className="rounded-full bg-dj-accent-1 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#1A0D02]">{actifs}</span>
       )}
     </button>
+  );
+}
+
+/**
+ * Le bouton Filtres et son panneau, avec l'ouverture au survol. Le conteneur porte les gestes du survol : le bouton et le
+ * panneau (posé dans le corps de la page) comptent comme une seule zone.
+ */
+export function CommandeFiltresModeles({
+  filtres,
+  filtre,
+  onChange,
+  avecDisponible,
+  avecNom,
+  ouvert,
+  setOuvert,
+  ancreRef,
+  panneauRef,
+}: {
+  filtres: FiltresModeles;
+  filtre: FiltreActif;
+  onChange: (filtre: FiltreActif) => void;
+  avecDisponible: boolean;
+  avecNom: boolean;
+  ouvert: boolean;
+  setOuvert: Dispatch<SetStateAction<boolean>>;
+  // Le panneau des modèles : celui à côté duquel les filtres s'ouvrent.
+  ancreRef: RefObject<HTMLElement | null>;
+  // Pour le clic extérieur du panneau des modèles : le panneau des filtres n'est plus un descendant DOM de lui.
+  panneauRef: MutableRefObject<HTMLDivElement | null>;
+}) {
+  const { surEntree, surSortie, surClic } = useOuvertureAuSurvol(ouvert, setOuvert);
+  const conteneurRef = useRef<HTMLDivElement | null>(null);
+
+  // Clic ailleurs : referme les filtres (le panneau des modèles a son propre clic extérieur). Un clic dans la liste des
+  // modèles referme donc les filtres, ce qui est voulu : on a fini de filtrer.
+  useEffect(() => {
+    if (!ouvert) return;
+    function clicExterieur(e: MouseEvent | TouchEvent) {
+      const cible = e.target as Node;
+      if (conteneurRef.current?.contains(cible) || panneauRef.current?.contains(cible)) return;
+      setOuvert(false);
+    }
+    document.addEventListener("mousedown", clicExterieur);
+    document.addEventListener("touchstart", clicExterieur);
+    return () => {
+      document.removeEventListener("mousedown", clicExterieur);
+      document.removeEventListener("touchstart", clicExterieur);
+    };
+  }, [ouvert, panneauRef, setOuvert]);
+
+  return (
+    <div ref={conteneurRef} onMouseEnter={surEntree} onMouseLeave={surSortie} className="flex-shrink-0">
+      <BoutonFiltresModeles filtres={filtres} filtre={filtre} ouvert={ouvert} onClick={surClic} avecNom={avecNom} />
+      {ouvert && (
+        <PanneauFiltresModeles filtres={filtres} filtre={filtre} onChange={onChange} avecDisponible={avecDisponible} ancreRef={ancreRef} panneauRef={panneauRef} />
+      )}
+    </div>
   );
 }
 
@@ -72,9 +197,7 @@ export function PanneauFiltresModeles({
   onChange: (filtre: FiltreActif) => void;
   // Disponible n'a de sens que s'il existe des modèles verrouillés à laisser en bas.
   avecDisponible: boolean;
-  // Le panneau des modèles : celui à côté duquel les filtres s'ouvrent.
   ancreRef: RefObject<HTMLElement | null>;
-  // Pour le clic extérieur du panneau des modèles : ce panneau n'est plus un descendant DOM de lui.
   panneauRef: MutableRefObject<HTMLDivElement | null>;
 }) {
   const tous = texteFiltre(filtres, "tous");
@@ -82,6 +205,7 @@ export function PanneauFiltresModeles({
   const afficherDisponible = avecDisponible && Boolean(disponible);
   const niveaux = niveauxDePuissance(filtres);
   const aucunFiltre = nombreFiltresActifs(filtre) === 0;
+  const avecEntete = Boolean(tous) || afficherDisponible;
   return (
     <FlottantAncre
       ancreRef={ancreRef}
@@ -90,65 +214,83 @@ export function PanneauFiltresModeles({
       alignement="debut"
       ecart={8}
       role="group"
-      className="w-52 max-w-[calc(100vw-2rem)] animate-cgpt-entree-modal rounded-2xl border border-dj-bordure bg-dj-surface p-1 shadow-lg">
-      {tous && (
-        <LigneFiltre actif={aucunFiltre} onClick={() => onChange(FILTRE_VIDE)}>
-          {tous}
-        </LigneFiltre>
+      className="w-[26rem] max-w-[calc(100vw-2rem)] animate-cgpt-entree-modal rounded-2xl border border-dj-bordure bg-dj-surface p-1 shadow-lg">
+      {avecEntete && (
+        <div className="mb-1 flex gap-1 border-b border-dj-bordure pb-1">
+          {tous && (
+            <LigneFiltre compact actif={aucunFiltre} onClick={() => onChange(FILTRE_VIDE)}>
+              {tous}
+            </LigneFiltre>
+          )}
+          {afficherDisponible && (
+            <LigneFiltre compact actif={filtre.disponibleSeulement} onClick={() => onChange({ ...filtre, disponibleSeulement: !filtre.disponibleSeulement })}>
+              {disponible}
+            </LigneFiltre>
+          )}
+        </div>
       )}
-      {afficherDisponible && (
-        <LigneFiltre actif={filtre.disponibleSeulement} onClick={() => onChange({ ...filtre, disponibleSeulement: !filtre.disponibleSeulement })}>
-          {disponible}
-        </LigneFiltre>
-      )}
-      {filtres.specialites.length > 0 && (
-        <Groupe etiquette={texteFiltre(filtres, "aria_specialites")}>
+      <div className="grid grid-cols-2 gap-1">
+        <Colonne etiquette={texteFiltre(filtres, "aria_specialites")}>
           {filtres.specialites.map((s) => (
             <LigneFiltre
               key={s.id}
+              compact
               actif={filtre.specialite === s.id}
               icone={<IconeSpecialite id={s.id} />}
               onClick={() => onChange(basculerSpecialite(filtre, s.id))}>
               {libelleParLangue(s.libelles)}
             </LigneFiltre>
           ))}
-        </Groupe>
-      )}
-      {filtres.puissances.length > 0 && (
-        <Groupe etiquette={texteFiltre(filtres, "aria_puissances")}>
+        </Colonne>
+        <Colonne etiquette={texteFiltre(filtres, "aria_puissances")} separee>
           {filtres.puissances.map((p) => (
             <LigneFiltre
               key={p.groupe}
+              compact
               actif={filtre.puissance === p.groupe}
               icone={<IconePuissance groupe={p.groupe} niveaux={niveaux} />}
               onClick={() => onChange(basculerPuissance(filtre, p.groupe))}>
               {libelleParLangue(p.libelles)}
             </LigneFiltre>
           ))}
-        </Groupe>
-      )}
+        </Colonne>
+      </div>
     </FlottantAncre>
   );
 }
 
-// Une famille de filtres : un trait la sépare de ce qui précède, et son nom (le même que celui lu par les lecteurs d'écran)
-// la désigne pour eux.
-function Groupe({ etiquette, children }: { etiquette: string; children: ReactNode }) {
+// Une famille de filtres, en colonne. Son nom (le même que celui lu par les lecteurs d'écran) la désigne pour eux ; la
+// colonne de droite est séparée de celle de gauche par un trait. Une colonne sans filtre (catalogue incomplet) reste vide.
+function Colonne({ etiquette, separee = false, children }: { etiquette: string; separee?: boolean; children: ReactNode }) {
   return (
-    <div role="group" aria-label={etiquette || undefined} className="mt-1 border-t border-dj-bordure pt-1">
+    <div role="group" aria-label={etiquette || undefined} className={"min-w-0 " + (separee ? "border-l border-dj-bordure pl-1" : "")}>
       {children}
     </div>
   );
 }
 
-function LigneFiltre({ actif, icone, onClick, children }: { actif: boolean; icone?: ReactNode; onClick: () => void; children: ReactNode }) {
+export function LigneFiltre({
+  actif,
+  icone,
+  compact = false,
+  onClick,
+  children,
+}: {
+  actif: boolean;
+  icone?: ReactNode;
+  // Ligne resserrée du panneau à deux colonnes.
+  compact?: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
   return (
     <button
       type="button"
       aria-pressed={actif}
       onClick={onClick}
       className={
-        "flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors hover:bg-dj-surface-haute " +
+        "flex w-full min-w-0 items-center gap-2 rounded-xl px-2.5 text-left text-[13px] transition-colors hover:bg-dj-surface-haute " +
+        (compact ? "py-1.5 " : "py-2 ") +
         (actif ? "text-dj-accent-1-texte" : "text-dj-texte")
       }>
       {icone}
