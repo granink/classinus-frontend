@@ -42,7 +42,7 @@ export const QUESTIONS_DECOUVRIR_GENERAL: GroupeQuestionsDecouvrir[] = [
       {
         question: "Quels modèles d'IA puis-je utiliser dans Classinus ?",
         reponse:
-          "Le sélecteur de modèle, en haut de la conversation, affiche les modèles regroupés par fournisseur. Ceux que ton abonnement ne couvre pas sont verrouillés et mènent à la page Abonnements. Un bouton de filtres, à côté des niveaux d'effort, ouvre au survol un panneau pour filtrer les modèles par spécialité et par puissance (une étoile de couleur indique la puissance). Quand un filtre est actif, les modèles s'affichent sans titres de fournisseur. La liste détaillée est dans le guide des modèles d'IA disponibles.",
+          "Le sélecteur de modèle, en haut de la conversation, affiche les modèles regroupés par fournisseur. Ceux que ton abonnement ne couvre pas sont verrouillés et mènent à la page Abonnements. Un bouton de filtres, à côté des niveaux d'effort, ouvre au survol un menu en cascade pour filtrer les modèles par spécialité et par puissance (une étoile de couleur indique la puissance). Quand un filtre est actif, les modèles s'affichent sans titres de fournisseur. La liste détaillée est dans le guide des modèles d'IA disponibles.",
       },
       {
         question: "Où s'affiche Classinus quand je suis sur une autre page de l'application ?",
