@@ -3,12 +3,11 @@
 import { FlottantAncre } from "../FlottantAncre";
 import { FondFlou } from "../FondFlou";
 import { useEstDesktop } from "@/lib/useEstDesktop";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Lock } from "lucide-react";
 import { IconeFournisseur } from "./IconeFournisseur";
 import { ORDRE_DISTRIBUTEURS_AFFICHAGE, nomDistributeur } from "./barre/reglagesReponse";
-import { GroupeFournisseur } from "./barre/GroupeFournisseur";
 import { obtenirLocale } from "@/lib/i18n/locale";
 import { useRouter } from "next/navigation";
 import { noterEtapeListeAttente, urlPageAbonnements } from "@/lib/listeAttente";
@@ -23,7 +22,6 @@ import {
   cleAnimationFiltre,
   filtresAffichables,
   modeleCorrespond,
-  nombreFiltresActifs,
   texteFiltre,
   type FiltreActif,
   type FiltresModeles,
@@ -67,9 +65,9 @@ function libelleBadge(libelles?: Record<string, string>): string {
  * Bouton du modèle, en haut au milieu du chat (14/10/2026, demande Bourama). Il montre
  * le nom du modèle actif avec l'icône de son fournisseur. Il n'y a plus de choix "Auto"
  * (15/10/2026) : le modèle actif est toujours un vrai modèle, voir lib/modeleActif.ts.
- * Au clic il déplie la liste de tous les modèles, groupés par
- * fournisseur dans le même ordre que partout ailleurs (reglagesReponse.ts). Chaque
- * fournisseur est une liste dépliable, dépliée par défaut (GroupeFournisseur.tsx).
+ * Au clic il déplie la liste de tous les modèles, rangés par
+ * fournisseur dans le même ordre que partout ailleurs (reglagesReponse.ts), sans titres de fournisseur (le logo de
+ * chaque ligne suffit, 10/12/2026).
  *
  * Le niveau d'effort de réflexion du modèle actif suit son nom, en gris, séparé par un point au milieu,
  * et sans chevron (30/11/2026, demande Bourama, comme le sélecteur de Claude) : c'est l'effort réellement appliqué (lib/effortModele.ts),
@@ -86,13 +84,12 @@ function libelleBadge(libelles?: Record<string, string>): string {
  *
  * Filtres (07/12/2026, refonte du 08/12/2026, du 09/12/2026, puis du 10/12/2026, demande de Bourama) : trois filtres,
  * la spécialité, la puissance et le fournisseur (avec son logo). Sur PC (souris), un seul bouton dans la ligne des efforts
- * ouvre au survol un menu en cascade à côté du panneau (PanneauFiltresModeles.tsx) : Tous, puis une ligne par filtre dont
- * la liste s'ouvre au survol. Sur téléphone (toucher), trois lignes d'onglets dans l'en-tête du panneau, qui défilent sur
+ * ouvre au survol un menu en cascade à côté du panneau (PanneauFiltresModeles.tsx) : une ligne par filtre, dont la liste
+ * s'ouvre au survol et commence par son propre Tous. Choisir un filtre ne ferme rien : on peut en combiner plusieurs. Sur téléphone (toucher), trois lignes d'onglets dans l'en-tête du panneau, qui défilent sur
  * le côté avec une flèche qui dit de glisser vers la droite (OngletsFiltresModeles.tsx). Les spécialités et les
  * fournisseurs ont leur icône ou leur logo, les puissances sont en texte seul (plus d'étoiles, ni dans le panneau ni à
  * droite des modèles). Un clic filtre la liste en direct et cache les modèles qui ne correspondent pas. Disponible n'est
- * plus un filtre : les modèles utilisables sont toujours en haut, les verrouillés passent dessous. Dès qu'un filtre est
- * actif, les modèles s'affichent directement, sans titres de fournisseur.
+ * plus un filtre : les modèles utilisables sont toujours en haut, les verrouillés passent dessous.
  * Tous les mots viennent de Supabase via le backend (filtresModeles) ; sans catalogue, le panneau reste comme avant.
  * À chaque ouverture et fermeture du panneau, les filtres reviennent à zéro.
  *
@@ -136,13 +133,22 @@ export function SelecteurModeleHaut({
   const estDesktop = useEstDesktop();
   const panneauModelesRef = useRef<HTMLDivElement>(null);
   const panneauFiltresRef = useRef<HTMLDivElement | null>(null);
+  // La liste ouverte à côté d'une ligne du menu des filtres (spécialités, puissances, fournisseurs) est un second panneau
+  // dans le corps de la page : le clic extérieur doit le connaître aussi, sinon chaque clic dedans fermait tout le panneau.
+  const sousPanneauFiltresRef = useRef<HTMLDivElement | null>(null);
   const { effort } = useReglagesProchainMessage();
 
   useEffect(() => {
     if (!ouvert) return;
     function gererClicExterieur(e: MouseEvent) {
       const cible = e.target as Node;
-      if (racineRef.current?.contains(cible) || panneauTelephoneRef.current?.contains(cible) || panneauFiltresRef.current?.contains(cible)) return;
+      if (
+        racineRef.current?.contains(cible) ||
+        panneauTelephoneRef.current?.contains(cible) ||
+        panneauFiltresRef.current?.contains(cible) ||
+        sousPanneauFiltresRef.current?.contains(cible)
+      )
+        return;
       setOuvert(false);
     }
     // Echap ferme d'abord le panneau des filtres, puis le panneau des modèles.
@@ -207,21 +213,14 @@ export function SelecteurModeleHaut({
   const reservesFiltres = modelesReserveAbonnement.filter((m) => modeleCorrespond(m, filtre));
   const aucunResultat = disponiblesFiltres.length === 0 && reservesFiltres.length === 0;
 
-  // Dès qu'un filtre est actif (09/12/2026, demande de Bourama), les modèles s'affichent directement, sans titres de
-  // fournisseur : le logo de chaque ligne suffit.
-  const sansTitres = nombreFiltresActifs(filtre) > 0;
-
-  // Les modèles groupés par fournisseur, dans l'ordre d'affichage habituel. Sert deux fois : les utilisables en haut (avec
-  // les titres de fournisseur), puis les verrouillés en bas, sans titres (le logo de chaque ligne suffit). Sans titres
-  // aussi quand un filtre est actif.
-  function rendreGroupes(dispos: ModeleDisponible[], reserves: ModeleDisponible[], sansTitreForce = false) {
+  // Les modèles rangés par fournisseur, dans l'ordre d'affichage habituel, sans titres de fournisseur (10/12/2026, demande
+  // de Bourama) : le logo de chaque ligne suffit, que la liste soit filtrée ou non. Sert deux fois : les utilisables en
+  // haut, puis les verrouillés en bas.
+  function rendreGroupes(dispos: ModeleDisponible[], reserves: ModeleDisponible[]) {
     return ORDRE_DISTRIBUTEURS_AFFICHAGE.filter(
       (d) => dispos.some((m) => m.distributeur === d) || reserves.some((m) => m.distributeur === d)
     ).map((distributeur) => (
-      <ConteneurFournisseur
-        key={distributeur}
-        sansTitre={sansTitres || sansTitreForce}
-        libelle={nomDistributeur(distributeur, [...modelesDisponibles, ...modelesReserveAbonnement])}>
+      <Fragment key={distributeur}>
         {dispos
           .filter((m) => m.distributeur === distributeur)
           .map((m) => (
@@ -247,7 +246,7 @@ export function SelecteurModeleHaut({
               {m.label}
             </OptionModele>
           ))}
-      </ConteneurFournisseur>
+      </Fragment>
     ));
   }
 
@@ -292,6 +291,7 @@ export function SelecteurModeleHaut({
                       setOuvert={setFiltresOuverts}
                       ancreRef={estDesktop ? panneauModelesRef : panneauTelephoneRef}
                       panneauRef={panneauFiltresRef}
+                      sousPanneauRef={sousPanneauFiltresRef}
                     />
                   )}
                 </div>
@@ -313,7 +313,7 @@ export function SelecteurModeleHaut({
                       {rendreGroupes(disponiblesFiltres, [])}
                       {reservesFiltres.length > 0 && (
                         <div className={disponiblesFiltres.length > 0 ? "mt-1 border-t border-dj-bordure pt-1" : ""}>
-                          {rendreGroupes([], reservesFiltres, true)}
+                          {rendreGroupes([], reservesFiltres)}
                         </div>
                       )}
                     </>
@@ -393,12 +393,6 @@ export function SelecteurModeleHaut({
 
     </div>
   );
-}
-
-// Les modèles d'un fournisseur : avec son titre dépliable, ou posés directement quand un filtre est actif.
-function ConteneurFournisseur({ sansTitre, libelle, children }: { sansTitre: boolean; libelle: string; children: ReactNode }) {
-  if (sansTitre) return <>{children}</>;
-  return <GroupeFournisseur libelle={libelle}>{children}</GroupeFournisseur>;
 }
 
 function OptionModele({

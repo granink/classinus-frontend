@@ -56,10 +56,10 @@ Règles communes :
 
 - Les spécialités et les fournisseurs ont leur icône ou leur logo (`components/chat/IconesFiltresModeles.tsx`, `components/chat/IconeFournisseur.tsx`) ; les puissances et **Tous** sont en texte seul. Il n'y a plus d'étoile de puissance (retirée le 10 décembre 2026) : ni dans les filtres, ni à droite des modèles dans la liste. Une spécialité sans dessin dans `IconesFiltresModeles.tsx` (ajoutée plus tard dans Supabase) prend une icône de repli.
 - Les fournisseurs viennent des modèles eux-mêmes, dans l'ordre d'affichage habituel, avec le nom envoyé par le backend. Le filtre Fournisseur ne s'affiche que si le texte `filtre_aria_fournisseurs` existe dans Supabase.
-- Un clic applique le filtre tout de suite sur la liste des modèles ; un second clic sur le même filtre le retire. **Tous** efface tous les filtres.
+- Un clic applique le filtre tout de suite sur la liste des modèles ; un second clic sur le même filtre le retire. Chacun des trois filtres a son propre **Tous**, qui n'efface que ce filtre ; les autres restent. Choisir un filtre ne ferme jamais le panneau, on peut donc combiner une spécialité, une puissance et un fournisseur.
 - Un modèle peut avoir plusieurs spécialités. Choisir une spécialité cache les modèles qui ne l'ont pas, qu'ils soient utilisables ou verrouillés. Un modèle pas encore classé disparaît dès qu'une spécialité est choisie. Choisir une puissance cache les modèles d'un autre groupe. Choisir un fournisseur cache les modèles des autres fournisseurs.
 - **Disponible n'est plus un filtre** (10 décembre 2026) : les modèles utilisables sont toujours en haut, et les verrouillés toujours en dessous, sous un trait et sans titres de fournisseur (le logo de chaque ligne suffit).
-- Dès qu'un filtre est actif, les modèles s'affichent directement, sans titres de fournisseur. Sans filtre, les modèles utilisables restent regroupés par fournisseur.
+- Il n'y a plus de titres de fournisseur dans la liste (10 décembre 2026), avec ou sans filtre : les modèles restent dans l'ordre habituel des fournisseurs et le logo de chaque ligne suffit.
 - Echap ferme d'abord le menu des filtres, puis le panneau des modèles. Les filtres reviennent à zéro à chaque fermeture du panneau des modèles. La liste se fond à chaque changement de filtre. Sans résultat, un message le dit.
 - Sans catalogue (serveur pas encore à jour, ou textes absents), aucun filtre n'est affiché et le panneau reste comme avant.
 

@@ -56,10 +56,10 @@ Common rules:
 
 - The specialties and the providers have their icon or logo (`components/chat/IconesFiltresModeles.tsx`, `components/chat/IconeFournisseur.tsx`); the powers and **All** are plain text. There is no power star any more (removed on 10 December 2026): neither in the filters nor on the right of the models in the list. A specialty with no drawing in `IconesFiltresModeles.tsx` (one added later in Supabase) gets a fallback icon.
 - The providers come from the models themselves, in the usual display order, with the name sent by the backend. The Provider filter only shows when the text `filtre_aria_fournisseurs` exists in Supabase.
-- A click applies the filter at once on the model list; a second click on the same filter removes it. **All** clears every filter.
+- A click applies the filter at once on the model list; a second click on the same filter removes it. Each of the three filters has its own **All**, which clears only that filter; the others stay. Choosing a filter never closes the panel, so a specialty, a power and a provider can be combined.
 - A model can have several specialties. Picking a specialty hides the models that do not have it, usable or locked. A model not classified yet disappears as soon as a specialty is picked. Picking a power hides the models of another group. Picking a provider hides the models of the other providers.
 - **Available is no longer a filter** (10 December 2026): the usable models are always at the top, and the locked ones always below, under a line and without provider titles (the logo of each row is enough).
-- As soon as a filter is active, the models are shown directly, without provider titles. Without a filter, the usable models stay grouped by provider.
+- There are no provider titles in the list (10 December 2026), with or without a filter: the models stay in the usual provider order and the logo of each row is enough.
 - Escape closes the filters menu first, then the model panel. Filters go back to zero every time the model panel closes. The list fades on every filter change. With no result, a message says so.
 - Without a catalogue (backend not updated yet, or texts missing), no filter is shown and the panel stays as before.
 
