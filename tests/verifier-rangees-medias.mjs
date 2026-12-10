@@ -63,6 +63,27 @@ assert.equal(citation.children[0].children.length, 1);
 assert.equal(citation.children[0].children[0].children.length, 2);
 // Deux groupes séparés par une légende : deux rangées.
 assert.deepEqual(forme(`${IMG(1)}\n\n${IMG(2)}\n\nLégende\n\n${IMG(3)}\n\n${IMG(4)}`), ["P[2 medias]", "P[texte]", "P[2 medias]"]);
+// CAS REEL (réponse du 11/12) : titre en gras puis images à la ligne, sans ligne vide : le titre se
+// sépare, les images forment une rangée.
+const TITRE = (n) => `**Titre ${n}**`;
+assert.deepEqual(forme(`${TITRE(1)}\n${IMG(1)}\n${IMG(2)}\n${IMG(3)}`), ["P[texte]", "P[3 medias]"]);
+// Deux sections de ce genre à la suite : deux titres, deux rangées.
+assert.deepEqual(
+  forme(`${TITRE(1)}\n${IMG(1)}\n${IMG(2)}\n${IMG(3)}\n\n${TITRE(2)}\n${IMG(4)}\n${IMG(5)}`),
+  ["P[texte]", "P[3 medias]", "P[texte]", "P[2 medias]"],
+);
+// Titre + une seule image : rien ne change (un seul paragraphe, comme avant).
+assert.deepEqual(forme(`${TITRE(1)}\n${IMG(1)}`), ["P[texte]"]);
+// Texte avant, suite de médias, texte après dans un même paragraphe.
+assert.deepEqual(forme(`Avant\n${IMG(1)}\n${IMG(2)}\nAprès`), ["P[texte]", "P[2 medias]", "P[texte]"]);
+// Titre + vidéos YouTube à la ligne : titre séparé, vidéos en rangée.
+assert.deepEqual(forme(`${TITRE(1)}\n${YT1}\n${YT2}`), ["P[texte]", "P[2 medias]"]);
+// Images séparées par du texte dans le même paragraphe : rien n'est séparé ni fusionné.
+assert.deepEqual(forme(`${IMG(1)}\nlégende\n${IMG(2)}`), ["P[texte]"]);
+// Le texte du titre reste intact (pas de blanc parasite, pas de perte).
+const avecTitre = traiter.runSync(traiter.parse(`Mon titre :\n${IMG(1)}\n${IMG(2)}`));
+assert.equal(avecTitre.children[0].children[0].value, "Mon titre :");
+assert.equal(avecTitre.children[1].children.filter((e) => e.type === "image").length, 2);
 // Texte seul et document vide : aucune erreur.
 assert.deepEqual(forme("Bonjour"), ["P[texte]"]);
 assert.deepEqual(forme(""), []);
