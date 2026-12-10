@@ -1,7 +1,8 @@
 "use client";
 
 import type { RessourceUi } from "@/lib/mcpUi";
-import { separerBlocContexte, type ElementContexte } from "@/lib/contexteAjoute";
+import { IconeFournisseur } from "./IconeFournisseur";
+import { separerBlocContexte, type ElementContexte, type ModeleQuestion } from "@/lib/contexteAjoute";
 import { IconeElement } from "./contexte/IconeElement";
 import { elementContexteOuvrable, ouvrirElementContexte } from "@/lib/ouvertureContexte";
 import { useEffect, useRef, useState, useMemo, useCallback, isValidElement, ReactNode, memo, useContext } from "react";
@@ -254,6 +255,8 @@ export interface MessageAffiche {
   // connecteurs, ressources). Gardés en mémoire pour qu'un renvoi, une régénération ou une modification
   // de la question les reprennent. Enregistrés dans le bloc de contexte du message.
   contexteAjoute?: readonly ElementContexte[];
+  // Modèle choisi avec le "@" pour cette question seulement (lib/contexteAjoute.ts).
+  modeleQuestion?: ModeleQuestion;
   created_at?: string;
   // Ajouté 20/09/2026 (minuteurs du chat, demande Bourama) : message envoyé
   // par l'appli et non par l'étudiant (fin d'un minuteur). Gardé dans la
@@ -597,7 +600,7 @@ function ligneVersMessage(l: LigneHistorique): MessageAffiche {
       segments: segmentsAvecRequetes(l.meta?.segments, l.meta?.outils ?? undefined),
     };
   }
-  const { texte: sansContexte, elements } = separerBlocContexte(l.content);
+  const { texte: sansContexte, elements, modele: modeleQuestion } = separerBlocContexte(l.content);
   const { texte, piecesJointes } = nettoyerMessageHistorique(sansContexte);
   return {
     id: l.id ?? null,
@@ -608,6 +611,7 @@ function ligneVersMessage(l: LigneHistorique): MessageAffiche {
     created_at: l.created_at,
     piecesJointes: piecesJointes ?? l.meta?.pieces_jointes ?? undefined,
     contexteAjoute: elements.length ? elements : undefined,
+    modeleQuestion: modeleQuestion ?? undefined,
     automatique: l.meta?.automatique === true ? true : undefined,
   };
 }
@@ -1249,9 +1253,20 @@ function BulleMessageInterne({
               "max-w-full break-words px-1 py-1 font-lecture text-[16px] leading-relaxed text-dj-texte md:max-w-[80%]"
         }
       >
-        {message.role === "user" && message.contexteAjoute && (
+        {message.role === "user" && (message.contexteAjoute || message.modeleQuestion) && (
           <div className="mb-2 flex flex-wrap gap-1">
-            {message.contexteAjoute.map((element) => {
+            {message.modeleQuestion && (
+              <span
+                title={message.modeleQuestion.label}
+                className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-dj-surface-haute px-1.5 py-0.5 font-sans text-[13px] font-medium">
+                <span aria-hidden className="text-dj-texte-muet">
+                  @
+                </span>
+                <IconeFournisseur distributeur={message.modeleQuestion.distributeur} taille={14} />
+                <span className="truncate">{message.modeleQuestion.label}</span>
+              </span>
+            )}
+            {(message.contexteAjoute ?? []).map((element) => {
               const contenu = (
                 <>
                   <IconeElement element={element} taille={14} />

@@ -25,6 +25,8 @@ export type TextesPanneauxContexte = {
   rechercheForcee: string;
   positionJointe: string;
   ajouterContexte: string;
+  rechercher: string;
+  modelePourQuestion: string;
 };
 
 export const TEXTES_PANNEAUX_CONTEXTE: Record<Locale, TextesPanneauxContexte> = {
@@ -39,7 +41,7 @@ export const TEXTES_PANNEAUX_CONTEXTE: Record<Locale, TextesPanneauxContexte> = 
     erreurChargement: "Impossible de charger cette liste",
     reessayer: "Réessayer",
     listeTronquee: "Liste raccourcie, précise ta recherche",
-    listeTronqueeMenu: "Liste coupée, tape « / » dans la barre pour chercher",
+    listeTronqueeMenu: "Liste coupée, précise ta recherche",
     ressourcesIncompletes: "Certains connecteurs n'ont pas répondu",
     modeleActif: "Modèle actif",
     limiteAtteinte: "Tu as atteint le maximum d'éléments pour un message",
@@ -50,6 +52,8 @@ export const TEXTES_PANNEAUX_CONTEXTE: Record<Locale, TextesPanneauxContexte> = 
     rechercheForcee: "Recherche web",
     positionJointe: "Position jointe",
     ajouterContexte: "Ajouter du contexte",
+    rechercher: "Rechercher",
+    modelePourQuestion: "Modèle choisi pour cette question",
   },
   en: {
     sectionSkills: "Skills",
@@ -62,7 +66,7 @@ export const TEXTES_PANNEAUX_CONTEXTE: Record<Locale, TextesPanneauxContexte> = 
     erreurChargement: "Could not load this list",
     reessayer: "Try again",
     listeTronquee: "Short list, narrow your search",
-    listeTronqueeMenu: "List cut short, type “/” in the bar to search",
+    listeTronqueeMenu: "List cut short, narrow your search",
     ressourcesIncompletes: "Some connectors did not respond",
     modeleActif: "Active model",
     limiteAtteinte: "You reached the maximum number of items for one message",
@@ -73,5 +77,7 @@ export const TEXTES_PANNEAUX_CONTEXTE: Record<Locale, TextesPanneauxContexte> = 
     rechercheForcee: "Web search",
     positionJointe: "Location attached",
     ajouterContexte: "Add context",
+    rechercher: "Search",
+    modelePourQuestion: "Model chosen for this question",
   },
 };

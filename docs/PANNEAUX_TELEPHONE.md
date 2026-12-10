@@ -18,7 +18,7 @@ Request of 8 December 2026. On a phone (width under 768 px, the same threshold a
 | Sources of a tool, "Sources (N)" button under the answer, source chip in the text | Bottom panel "Sources" (`BlocSources.tsx`, `BoutonSourcesTour.tsx`, `PuceSource.tsx`) |
 | GitHub repositories, Notion pages | Bottom panel (`BarreDeSaisie.tsx`) |
 | Plus menu, Response mode, Settings (input bar) | Bottom panel (`barre/MenuPlus.tsx`, `BoutonModeReponse.tsx`, `BoutonReglages.tsx`) |
-| "Add context" from the Plus menu (touch) | Bottom panel with four tabs (`PanneauContexteToucher` in `contexte/EntreeContexteMenuPlus.tsx`) |
+| "Add context" from the Plus menu or from the layers button of the input bar (touch) | Bottom panel with four tabs (`PanneauContexteToucher` in `contexte/EntreeContexteMenuPlus.tsx`) |
 | Attached video choice | Bottom panel (`MenuChoixVideoJointe.tsx`) |
 | Plus menu of the floating chat | Bottom panel (`mobile/MenuPlusChatFlottant.tsx`) |
 | Code files, PDF, Office, text and notes (the folded chip) | Full screen, opened straight from the chip (`BlocExpansible.tsx`) |

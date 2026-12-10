@@ -1,11 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { Cable, Check, ChevronRight, FileText, Layers, Library, ScrollText, type LucideIcon } from "lucide-react";
-import { abonnerContexteAjoute, ajouterAuContexte, lireContexteAjoute } from "@/lib/contexteAjoute";
+import { abonnerContexteAjoute, ajouterAuContexte, filtrerParRequete, lireContexteAjoute } from "@/lib/contexteAjoute";
+import { TRAIT_ICONE_SECTION } from "@/lib/styleLignes";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { TEXTES_PANNEAUX_CONTEXTE, type TextesPanneauxContexte } from "@/lib/textesPanneauxContexte";
+import { FeuilleBas } from "../../FeuilleBas";
 import { FlottantAncre } from "../../FlottantAncre";
+import { ChampRecherche } from "./ChampRecherche";
 import { IconeElement } from "./IconeElement";
 import { SqueletteLignes } from "./PanneauSaisie";
 import { ONGLETS_PANNEAU, type OngletPanneau } from "./useSaisieContexte";
@@ -19,6 +22,10 @@ import { useContexteMenu, type EntreeMenuContexte } from "./useContexteMenu";
 // l'un à l'autre (délai de grâce). Un clic ajoute un élément ou épingle le panneau : il ne se ferme alors
 // plus qu'en cliquant ailleurs, avec Échap ou en refermant le menu « + », pour pouvoir ajouter plusieurs
 // éléments à la suite. Au toucher (pas de survol) : un tap ouvre un seul panneau, avec les quatre onglets.
+//
+// Le même composant sert le bouton de contexte de la barre de saisie (icône des calques, 10/12/2026, demande de Bourama) :
+// variante "icone", même survol, même clic, même panneau du bas sur téléphone, mêmes listes. Chaque liste a sa barre de
+// recherche, qui filtre en direct (l'élément tapé dans la barre ne sort jamais du panneau).
 //
 // Tous les panneaux sont posés avec FlottantAncre (règle du dépôt) et portent data-menu-plus-flottant : le
 // clic extérieur du menu « + » ne les prend pas pour un clic ailleurs.
@@ -66,25 +73,32 @@ function useSurvolDisponible(): boolean {
 
 export function EntreeContexteMenuPlus({
   mobile,
-  menuOuvert,
-  fermerMenu,
+  menuOuvert = true,
+  fermerMenu = () => undefined,
   ancreMenuRef,
   surToucher,
+  variante = "ligne",
 }: {
   mobile: boolean;
-  menuOuvert: boolean;
-  fermerMenu: () => void;
+  menuOuvert?: boolean;
+  fermerMenu?: () => void;
+  // "ligne" : l'entrée du menu "+". "icone" : le bouton de la barre de saisie, qui ouvre exactement les mêmes panneaux.
+  variante?: "ligne" | "icone";
   // Téléphone, au toucher (08/12/2026) : au lieu de poser un panneau flottant, prévient le menu « + »
   // qui ouvre PanneauContexteToucher dans un panneau du bas (FeuilleBas).
   surToucher?: () => void;
   // Le bouton « + » et son menu : le panneau du toucher s'y pose.
-  ancreMenuRef: RefObject<HTMLElement | null>;
+  ancreMenuRef?: RefObject<HTMLElement | null>;
 }) {
   const textes = TEXTES_PANNEAUX_CONTEXTE[useLocale()];
   const survol = useSurvolDisponible();
   const [ouvert, setOuvert] = useState(false);
   const [type, setType] = useState<OngletPanneau | null>(null);
   const [epingle, setEpingle] = useState(false);
+  const [requete, setRequete] = useState("");
+  // Variante icône sur téléphone : le panneau du bas est porté par le bouton lui-même (pas de menu "+" autour).
+  const [feuilleOuverte, setFeuilleOuverte] = useState(false);
+  const icone = variante === "icone";
 
   const groupeRef = useRef<HTMLDivElement | null>(null);
   const ligneRef = useRef<HTMLButtonElement | null>(null);
@@ -109,6 +123,7 @@ export function EntreeContexteMenuPlus({
     setOuvert(false);
     setType(null);
     setEpingle(false);
+    setRequete("");
   }, [annulerDelais]);
 
   useEffect(() => annulerDelais, [annulerDelais]);
@@ -160,14 +175,27 @@ export function EntreeContexteMenuPlus({
 
   function cliquerLigne() {
     if (survol) {
+      // Le bouton de la barre se referme au second clic ; l'entrée du menu "+" reste épinglée (le menu se ferme autour).
+      if (icone && ouvert && epingle) {
+        toutFermer();
+        return;
+      }
       // Le clic épingle le panneau déjà ouvert par le survol.
       annulerDelais();
       setOuvert(true);
       setEpingle(true);
       return;
     }
+    if (mobile && icone) {
+      setFeuilleOuverte(true);
+      return;
+    }
     if (mobile && surToucher) {
       surToucher();
+      return;
+    }
+    if (icone && ouvert) {
+      toutFermer();
       return;
     }
     // Toucher : le panneau prend la place du menu.
@@ -176,29 +204,54 @@ export function EntreeContexteMenuPlus({
     fermerMenu();
   }
 
+  const ancreToucher = icone ? ligneRef : ancreMenuRef;
+  const classeBouton =
+    "relative flex flex-shrink-0 items-center justify-center rounded-cgpt-bouton transition-colors " +
+    (mobile ? "h-11 w-11 " : "p-1 ") +
+    (ouvert || feuilleOuverte
+      ? "bg-dj-accent-1/10 text-dj-accent-1-texte"
+      : mobile
+        ? "text-dj-texte-muet hover:bg-dj-surface hover:text-dj-texte"
+        : "text-dj-texte-muet hover:text-dj-texte");
+
   const classeLigne =
     "flex w-full items-center gap-2 rounded-xl text-left text-dj-texte transition-colors hover:bg-dj-surface-haute " +
     (mobile ? "px-3 py-2.5 text-sm" : "px-2.5 py-2 text-xs");
 
   return (
     <div ref={groupeRef} onMouseEnter={entrerGroupe} onMouseLeave={quitterGroupe}>
-      <button
-        ref={ligneRef}
-        type="button"
-        role="menuitem"
-        aria-haspopup="true"
-        aria-expanded={ouvert}
-        onClick={cliquerLigne}
-        className={classeLigne + (ouvert && survol ? " bg-dj-surface-haute" : "")}>
-        <Layers size={mobile ? 16 : 14} aria-hidden />
-        <span className="min-w-0 flex-1 truncate">{textes.ajouterContexte}</span>
-        {survol && <ChevronRight size={14} className="flex-shrink-0 text-dj-texte-muet" aria-hidden />}
-      </button>
+      {icone ? (
+        <button
+          ref={ligneRef}
+          type="button"
+          onMouseDown={(e) => e.preventDefault()}
+          aria-haspopup="true"
+          aria-expanded={ouvert || feuilleOuverte}
+          aria-label={textes.ajouterContexte}
+          title={textes.ajouterContexte}
+          onClick={cliquerLigne}
+          className={classeBouton}>
+          <Layers size={18} strokeWidth={TRAIT_ICONE_SECTION} aria-hidden />
+        </button>
+      ) : (
+        <button
+          ref={ligneRef}
+          type="button"
+          role="menuitem"
+          aria-haspopup="true"
+          aria-expanded={ouvert}
+          onClick={cliquerLigne}
+          className={classeLigne + (ouvert && survol ? " bg-dj-surface-haute" : "")}>
+          <Layers size={mobile ? 16 : 14} aria-hidden />
+          <span className="min-w-0 flex-1 truncate">{textes.ajouterContexte}</span>
+          {survol && <ChevronRight size={14} className="flex-shrink-0 text-dj-texte-muet" aria-hidden />}
+        </button>
+      )}
 
       {ouvert && survol && (
         <FlottantAncre
           ancreRef={ligneRef}
-          cotes={COTES_LATERAUX}
+          cotes={icone ? COTES_VERTICAUX : COTES_LATERAUX}
           alignement="debut"
           className="w-56 max-w-[calc(100vw-2rem)] animate-cgpt-entree-modal rounded-2xl border border-dj-bordure bg-dj-surface shadow-lg">
           <div {...{ [ATTRIBUT_PANNEAU_MENU_PLUS]: "" }} onMouseDown={(e) => e.preventDefault()} className="p-1" role="menu" aria-label={textes.typesElements}>
@@ -236,8 +289,11 @@ export function EntreeContexteMenuPlus({
               cotes={COTES_LATERAUX}
               alignement="debut"
               className="w-64 max-w-[calc(100vw-2rem)] max-h-80 animate-cgpt-entree-modal rounded-2xl border border-dj-bordure bg-dj-surface shadow-lg">
-              <div {...{ [ATTRIBUT_PANNEAU_MENU_PLUS]: "" }} onMouseDown={(e) => e.preventDefault()}>
-                <CorpsListe onglet={type} onAjoute={() => setEpingle(true)} />
+              <div {...{ [ATTRIBUT_PANNEAU_MENU_PLUS]: "" }} onMouseDown={empecherPerteFocus}>
+                <div className="sticky top-0 z-10 bg-dj-surface">
+                  <ChampRecherche valeur={requete} onChange={setRequete} onFocus={() => setEpingle(true)} />
+                </div>
+                <CorpsListe onglet={type} requete={requete} onAjoute={() => setEpingle(true)} />
               </div>
             </FlottantAncre>
           )}
@@ -246,12 +302,13 @@ export function EntreeContexteMenuPlus({
 
       {ouvert && !survol && type && (
         <FlottantAncre
-          ancreRef={ancreMenuRef}
+          ancreRef={ancreToucher ?? ligneRef}
           cotes={COTES_VERTICAUX}
           alignement="debut"
           className="w-72 max-w-[calc(100vw-2rem)] max-h-80 animate-cgpt-entree-modal rounded-2xl border border-dj-bordure bg-dj-surface shadow-lg">
-          <div {...{ [ATTRIBUT_PANNEAU_MENU_PLUS]: "" }} onMouseDown={(e) => e.preventDefault()}>
-            <div role="tablist" aria-label={textes.typesElements} className="sticky top-0 z-10 flex gap-0.5 bg-dj-surface px-1.5 pt-1.5">
+          <div {...{ [ATTRIBUT_PANNEAU_MENU_PLUS]: "" }} onMouseDown={empecherPerteFocus}>
+            <div className="sticky top-0 z-10 bg-dj-surface">
+            <div role="tablist" aria-label={textes.typesElements} className="flex gap-0.5 px-1.5 pt-1.5">
               {ONGLETS_PANNEAU.map((o) => {
                 const Icone = ICONE_ONGLET[o];
                 const actif = o === type;
@@ -275,12 +332,26 @@ export function EntreeContexteMenuPlus({
                 );
               })}
             </div>
-            <CorpsListe onglet={type} onAjoute={() => undefined} />
+            <ChampRecherche valeur={requete} onChange={setRequete} />
+            </div>
+            <CorpsListe onglet={type} requete={requete} onAjoute={() => undefined} />
           </div>
         </FlottantAncre>
       )}
+
+      {icone && mobile && feuilleOuverte && (
+        <FeuilleBas titre={textes.ajouterContexte} onFerme={() => setFeuilleOuverte(false)}>
+          <PanneauContexteToucher />
+        </FeuilleBas>
+      )}
     </div>
   );
+}
+
+// Le clic dans un panneau garde le focus où il est (le champ de texte du chat), sauf dans la barre de recherche.
+function empecherPerteFocus(e: { target: EventTarget; preventDefault: () => void }) {
+  if ((e.target as HTMLElement).closest("input")) return;
+  e.preventDefault();
 }
 
 // Contenu du panneau du bas sur téléphone (08/12/2026) : les quatre onglets et la liste du type choisi,
@@ -288,9 +359,11 @@ export function EntreeContexteMenuPlus({
 export function PanneauContexteToucher() {
   const textes = TEXTES_PANNEAUX_CONTEXTE[useLocale()];
   const [type, setType] = useState<OngletPanneau>(ONGLETS_PANNEAU[0]);
+  const [requete, setRequete] = useState("");
   return (
     <div>
-      <div role="tablist" aria-label={textes.typesElements} className="sticky top-0 z-10 flex gap-0.5 bg-dj-surface px-1.5 pt-1">
+      <div className="sticky top-0 z-10 bg-dj-surface">
+      <div role="tablist" aria-label={textes.typesElements} className="flex gap-0.5 px-1.5 pt-1">
         {ONGLETS_PANNEAU.map((o) => {
           const Icone = ICONE_ONGLET[o];
           const actif = o === type;
@@ -314,17 +387,20 @@ export function PanneauContexteToucher() {
           );
         })}
       </div>
-      <CorpsListe onglet={type} onAjoute={() => undefined} />
+      <ChampRecherche valeur={requete} onChange={setRequete} grand />
+      </div>
+      <CorpsListe onglet={type} requete={requete} onAjoute={() => undefined} />
     </div>
   );
 }
 
 // Liste d'un type : la même chose en cascade (souris) et dans l'onglet (toucher). L'onglet Ressources montre
 // à plat les ressources de tous les connecteurs, comme le panneau « / ».
-function CorpsListe({ onglet, onAjoute }: { onglet: OngletPanneau; onAjoute: () => void }) {
+function CorpsListe({ onglet, requete, onAjoute }: { onglet: OngletPanneau; requete: string; onAjoute: () => void }) {
   const textes = TEXTES_PANNEAUX_CONTEXTE[useLocale()];
   const elementsAjoutes = useSyncExternalStore(abonnerContexteAjoute, lireContexteAjoute, lireContexteAjoute);
   const liste = useContexteMenu(onglet, elementsAjoutes);
+  const entreesFiltrees = useMemo(() => filtrerParRequete(liste.entrees, requete, (e) => e.element.nom), [liste.entrees, requete]);
   const [message, setMessage] = useState<string | null>(null);
 
   function choisir(entree: EntreeMenuContexte) {
@@ -349,10 +425,10 @@ function CorpsListe({ onglet, onAjoute }: { onglet: OngletPanneau; onAjoute: () 
               {textes.reessayer}
             </button>
           </div>
-        ) : liste.entrees.length === 0 ? (
-          <p className="px-3 py-3 text-[13px] text-dj-texte-muet">{textes.rienAAjouter}</p>
+        ) : entreesFiltrees.length === 0 ? (
+          <p className="px-3 py-3 text-[13px] text-dj-texte-muet">{requete.trim() ? textes.aucunResultat : textes.rienAAjouter}</p>
         ) : (
-          liste.entrees.map((entree) => (
+          entreesFiltrees.map((entree) => (
             <div
               key={entree.cle}
               role="option"

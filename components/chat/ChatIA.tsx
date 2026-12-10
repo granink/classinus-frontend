@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { activerConversationContexte, avecBlocContexte, versPayloadContexte, type ElementContexte } from "@/lib/contexteAjoute";
+import { activerConversationContexte, avecBlocContexte, versPayloadContexte, type ElementContexte, type ModeleQuestion } from "@/lib/contexteAjoute";
 import Image from "next/image";
 import { createPortal } from "react-dom";
 import { appelerApi, appelerApiStream, lireEtatTourEnCours, signalerPedagogique, suivreTourEnCours } from "@/lib/api";
@@ -1418,7 +1418,10 @@ export function ChatIA({
     questionRenvoyee?: MessageAffiche,
     // Éléments ajoutés au message avec le panneau "/" de la barre de saisie (05/12/2026) : skills, fichiers de la
     // bibliothèque, connecteurs, ressources. Seuls des identifiants partent, le serveur les résout en parallèle.
-    contexteAjoute: readonly ElementContexte[] = []
+    contexteAjoute: readonly ElementContexte[] = [],
+    // Modèle choisi avec le "@" pour cette question seulement : il prend la place du modèle du sélecteur du haut,
+    // sans le changer (lib/contexteAjoute.ts). Une question renvoyée reprend le sien.
+    modeleQuestion: ModeleQuestion | null = null
   ) {
     // Doit être le tout premier test de la fonction : si le parent
     // bloque (limite invité atteinte), on sort avant de toucher à quoi
@@ -1453,11 +1456,13 @@ export function ChatIA({
 
     // Les éléments de ce message ; une question renvoyée reprend les siens.
     const contexteEffectif = contexteAjoute.length > 0 ? contexteAjoute : questionRenvoyee?.contexteAjoute ?? [];
+    const modeleEffectif = modeleQuestion ?? questionRenvoyee?.modeleQuestion ?? null;
     const messageUtilisateur: MessageAffiche = {
       id: null,
       role: "user",
       content: texte,
       contexteAjoute: contexteEffectif.length > 0 ? contexteEffectif : undefined,
+      modeleQuestion: modeleEffectif ?? undefined,
       created_at: new Date().toISOString(),
       automatique: automatique || undefined,
       // Le texte collé reste visible dans le message après l'envoi, comme une
@@ -1625,7 +1630,7 @@ export function ChatIA({
     // sans ça le modèle ne retrouvait plus le document dès le message d'après.
     // Repéré par sa position (le message de la personne est juste avant la réponse
     // vide), car l'objet a pu être remplacé plus haut par une copie.
-    texteEnrichi = avecBlocContexte(texteEnrichi, contexteEffectif);
+    texteEnrichi = avecBlocContexte(texteEnrichi, contexteEffectif, modeleEffectif);
 
     if (texteEnrichi !== texte) {
       majMessages((prec) => {
@@ -1708,7 +1713,7 @@ export function ChatIA({
           // l'agent n'a rien debloque ou que l'utilisateur n'a pas
           // change le defaut, voir modeleSelectionne plus haut. Revalide
           // cote backend avant d'etre honore (api/chat.py:_resoudre_modele_force).
-          modele: modeleSelectionne,
+          modele: modeleEffectif?.modele_id ?? modeleSelectionne,
           // Reglage Effort (04/10/2026) : effort de reflexion de DeepSeek, lu au
           // moment de l'envoi. Revalide cote backend (none, low, high, max).
           effort_reflexion: lireReglagesProchainMessage().effort,
@@ -1820,7 +1825,7 @@ export function ChatIA({
           ...((messageUtilisateur.contexteAjoute ?? []).length
             ? { contexte_ajoute: versPayloadContexte((messageUtilisateur.contexteAjoute ?? [])) }
             : {}),
-          modele: modeleSelectionne,
+          modele: messageUtilisateur.modeleQuestion?.modele_id ?? modeleSelectionne,
           // Reglage Effort (04/10/2026) : meme principe que l'envoi principal plus haut.
           effort_reflexion: lireReglagesProchainMessage().effort,
         },
@@ -1887,6 +1892,7 @@ export function ChatIA({
       contenuEnvoye: blocs ? texteEnvoye : undefined,
       piecesJointes: ancienMessage.piecesJointes,
       contexteAjoute: ancienMessage.contexteAjoute,
+      modeleQuestion: ancienMessage.modeleQuestion,
     };
 
     majMessages((prec) => [
@@ -1921,7 +1927,7 @@ export function ChatIA({
           ...((ancienMessage.contexteAjoute ?? []).length
             ? { contexte_ajoute: versPayloadContexte((ancienMessage.contexteAjoute ?? [])) }
             : {}),
-          modele: modeleSelectionne,
+          modele: ancienMessage.modeleQuestion?.modele_id ?? modeleSelectionne,
           // Reglage Effort (04/10/2026) : meme principe que l'envoi principal plus haut.
           effort_reflexion: lireReglagesProchainMessage().effort,
         },
@@ -2412,8 +2418,6 @@ export function ChatIA({
               texteInitial={texteInitial}
               modelesDisponibles={modelesDisponibles}
               modeleSelectionne={modeleSelectionne}
-              onModeleChange={setModeleSelectionne}
-              modelesReserveAbonnement={modelesReserveAbonnement}
               boutonSansEnseignant={boutonSansEnseignant}
               outilsActifsAgent={outilsActifsAgent}
               conversationId={conversationId}
@@ -2735,8 +2739,6 @@ export function ChatIA({
             agentId={agentId}
             modelesDisponibles={modelesDisponibles}
             modeleSelectionne={modeleSelectionne}
-            onModeleChange={setModeleSelectionne}
-            modelesReserveAbonnement={modelesReserveAbonnement}
             boutonSansEnseignant={boutonSansEnseignant}
             outilsActifsAgent={outilsActifsAgent}
             conversationId={conversationId}

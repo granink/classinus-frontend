@@ -134,4 +134,25 @@ assert.deepEqual(JSON.parse(JSON.stringify(payload)), [
   { type: "ressource", id: "r1", nom: "Schéma", serveur_id: "srv", serveur_nom: "Mon CRM", uri: "crm://schema" },
 ]);
 
+// Modèle choisi avec le "@" pour une seule question : aller-retour dans le message enregistré, sans toucher aux éléments.
+const modeleQ = { modele_id: "gpt-x", label: "GPT X", distributeur: "openai" };
+const livreQ = { type: "skill", id: "s9", nom: "Résumé" };
+const avecModeleSeul = c.avecBlocContexte("Bonjour", [], modeleQ);
+const lu1 = c.separerBlocContexte(avecModeleSeul);
+assert.equal(lu1.texte, "Bonjour");
+assert.deepEqual(JSON.parse(JSON.stringify(lu1.modele)), modeleQ, "le modèle de la question se relit");
+assert.equal(lu1.elements.length, 0);
+const avecTout = c.avecBlocContexte("Bonjour", [livreQ], modeleQ);
+const lu2 = c.separerBlocContexte(avecTout);
+assert.equal(lu2.texte, "Bonjour", "le texte affiché reste propre");
+assert.deepEqual(JSON.parse(JSON.stringify(lu2.elements)), [livreQ], "les éléments se relisent à côté du modèle");
+assert.deepEqual(JSON.parse(JSON.stringify(lu2.modele)), modeleQ);
+assert.equal(c.separerBlocContexte(c.avecBlocContexte("Salut", [livreQ])).modele, null, "sans modèle choisi, rien n'est relu");
+assert.equal(c.avecBlocContexte("Salut", [], null), "Salut", "ni élément ni modèle : le message ne change pas");
+// Le modèle de la question vit à côté des éléments et repart à zéro en changeant de conversation.
+c.definirModeleQuestion(modeleQ);
+assert.deepEqual(JSON.parse(JSON.stringify(c.lireModeleQuestion())), modeleQ);
+c.activerConversationContexte("conv-modele-autre");
+assert.equal(c.lireModeleQuestion(), null, "un autre chat repart sans modèle choisi");
+
 console.log("Contexte ajouté : tous les contrôles passent.");

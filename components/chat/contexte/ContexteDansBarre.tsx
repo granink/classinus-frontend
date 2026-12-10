@@ -5,13 +5,17 @@ import { AnimatePresence, motion } from "framer-motion";
 import { X, type LucideIcon } from "lucide-react";
 import {
   abonnerContexteAjoute,
+  abonnerModeleQuestion,
   cleElementContexte,
+  definirModeleQuestion,
   lireContexteAjoute,
+  lireModeleQuestion,
   retirerDuContexte,
   type ElementContexte,
 } from "@/lib/contexteAjoute";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { TEXTES_PANNEAUX_CONTEXTE } from "@/lib/textesPanneauxContexte";
+import { IconeFournisseur } from "../IconeFournisseur";
 import { IconeElement } from "./IconeElement";
 import { elementContexteOuvrable, ouvrirElementContexte } from "@/lib/ouvertureContexte";
 
@@ -25,10 +29,11 @@ export type ReglageJoint = { cle: "recherche" | "position"; Icone: LucideIcon; o
 export function ContexteDansBarre({ className = "", reglages = [] }: { className?: string; reglages?: readonly ReglageJoint[] }) {
   const textes = TEXTES_PANNEAUX_CONTEXTE[useLocale()];
   const elements = useSyncExternalStore(abonnerContexteAjoute, lireContexteAjoute, lireContexteAjoute);
+  const modele = useSyncExternalStore(abonnerModeleQuestion, lireModeleQuestion, lireModeleQuestion);
 
   return (
     <AnimatePresence initial={false}>
-      {elements.length + reglages.length > 0 && (
+      {elements.length + reglages.length + (modele ? 1 : 0) > 0 && (
         <motion.div
           key="contexte-dans-barre"
           initial={{ opacity: 0, height: 0 }}
@@ -38,6 +43,23 @@ export function ContexteDansBarre({ className = "", reglages = [] }: { className
           className="overflow-hidden">
           <div className={"flex flex-wrap items-center gap-1 pb-1.5 " + className}>
             <AnimatePresence initial={false}>
+              {/* Modèle choisi avec le "@" : pour cette question seulement, le sélecteur du haut ne bouge pas. */}
+              {modele && (
+                <Joint
+                  key="modele-question"
+                  nom={modele.label}
+                  infobulle={`${textes.modelePourQuestion} : ${modele.label}`}
+                  icone={
+                    <>
+                      <span aria-hidden className="flex-shrink-0 text-dj-texte-muet">
+                        @
+                      </span>
+                      <IconeFournisseur distributeur={modele.distributeur} taille={14} />
+                    </>
+                  }
+                  onRetirer={() => definirModeleQuestion(null)}
+                />
+              )}
               {elements.map((element) => (
                 <Joint
                   key={cleElementContexte(element)}

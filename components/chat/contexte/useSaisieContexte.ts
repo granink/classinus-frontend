@@ -7,25 +7,25 @@ import {
   useRef,
   useState,
   useId,
+  useSyncExternalStore,
   type ChangeEvent,
   type KeyboardEvent,
   type SyntheticEvent,
 } from "react";
-import { useRouter } from "next/navigation";
 import {
+  abonnerModeleQuestion,
   ajouterAuContexte,
+  definirModeleQuestion,
   detecterDeclencheur,
   filtrerParRequete,
+  lireModeleQuestion,
   retirerDeclencheur,
   type ElementContexte,
   type ModeDeclencheur,
 } from "@/lib/contexteAjoute";
-import { libelleParLangue } from "@/lib/effortModele";
-import { noterEtapeListeAttente, urlPageAbonnements } from "@/lib/listeAttente";
-import { obtenirLocale } from "@/lib/i18n/locale";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { TEXTES_PANNEAUX_CONTEXTE, type TextesPanneauxContexte } from "@/lib/textesPanneauxContexte";
-import { ORDRE_DISTRIBUTEURS_AFFICHAGE } from "../barre/reglagesReponse";
+import { ORDRE_DISTRIBUTEURS_AFFICHAGE, nomDistributeur } from "../barre/reglagesReponse";
 import { useDonneesContexte, useToutesRessources } from "./useDonneesContexte";
 
 // Panneaux "/" et "@" de la barre de saisie (05/12/2026, refonte du 07/12/2026, demande de Bourama).
@@ -59,10 +59,9 @@ export type EntreePanneau =
       modeleId: string;
       label: string;
       distributeur: string;
+      // Titre de la ligne de fournisseur, posé seulement sur le premier modèle de chaque fournisseur (comme le sélecteur du haut).
+      titreGroupe: string | null;
       actif: boolean;
-      verrouille: boolean;
-      badge: string;
-      libelleVerrou: string;
     };
 
 // Forme minimale d'un modèle : celle de ModeleDisponible et celle des modèles réservés aux abonnés de ChatIA.
@@ -70,20 +69,16 @@ export type ModeleDuPanneau = {
   modele_id: string;
   label: string;
   distributeur: string;
-  libelles_reserve_abonnement?: Record<string, string>;
-  // Ancien nom (avant le 07/12/2026), encore envoyé pour les applications déjà installées.
-  libelles_bientot?: Record<string, string>;
-  libelles_badge?: Record<string, string>;
 };
 
 type Options = {
   texte: string;
   setTexte: (valeur: string) => void;
   elementsAjoutes: readonly ElementContexte[];
+  // Seuls les modèles utilisables : le "@" ne montre ni les modèles verrouillés ni les filtres du sélecteur du haut.
   modelesDisponibles?: ModeleDuPanneau[];
-  modelesReserveAbonnement?: ModeleDuPanneau[];
+  // Modèle du sélecteur du haut : il garde la coche tant qu'aucun modèle n'est choisi pour la question.
   modeleSelectionne?: string | null;
-  onModeleChange?: (modeleId: string) => void;
   // Faux quand la barre est bloquée (accès mineur sans code enseignant, génération en cours n'est pas un blocage).
   actif?: boolean;
 };
@@ -105,20 +100,20 @@ export function useSaisieContexte({
   setTexte,
   elementsAjoutes,
   modelesDisponibles = [],
-  modelesReserveAbonnement = [],
   modeleSelectionne = null,
-  onModeleChange,
   actif = true,
 }: Options) {
   const locale = useLocale();
   const textes: TextesPanneauxContexte = TEXTES_PANNEAUX_CONTEXTE[locale];
-  const router = useRouter();
   const idPanneau = useId();
 
   const donnees = useDonneesContexte();
+  const modeleQuestion = useSyncExternalStore(abonnerModeleQuestion, lireModeleQuestion, lireModeleQuestion);
 
   const [curseur, setCurseur] = useState(0);
   const [enFocus, setEnFocus] = useState(false);
+  // La barre de recherche du panneau a le focus : le panneau reste ouvert même si le champ de texte l'a perdu.
+  const [rechercheEnFocus, setRechercheEnFocus] = useState(false);
   // Clé du déclencheur fermé avec Échap : il ne se rouvre que pour un autre mot.
   const [ferme, setFerme] = useState<string | null>(null);
   const [indexActif, setIndexActif] = useState(0);
@@ -131,7 +126,7 @@ export function useSaisieContexte({
 
   const declencheurBrut = useMemo(() => detecterDeclencheur(texte, curseur), [texte, curseur]);
   const cleDeclencheur = declencheurBrut ? `${declencheurBrut.mode}:${declencheurBrut.debut}` : null;
-  const declencheur = actif && enFocus && declencheurBrut && cleDeclencheur !== ferme ? declencheurBrut : null;
+  const declencheur = actif && (enFocus || rechercheEnFocus) && declencheurBrut && cleDeclencheur !== ferme ? declencheurBrut : null;
   const ouvert = declencheur !== null;
   const mode: ModeDeclencheur | null = declencheur?.mode ?? null;
   const requete = declencheur?.requete ?? "";
@@ -184,30 +179,23 @@ export function useSaisieContexte({
     const dejaDans = new Set(elementsAjoutes.map((e) => `${e.type}:${e.id}:${e.uri ?? ""}`));
 
     if (mode === "arobase") {
-      const tous = [
-        ...modelesDisponibles.map((m) => ({ m, verrouille: false })),
-        ...modelesReserveAbonnement.map((m) => ({ m, verrouille: true })),
-      ];
-      const filtres = filtrerParRequete(tous, requete, (x) => x.m.label);
-      // Même ordre de fournisseurs que le sélecteur du haut ; au sein d'un fournisseur, les modèles utilisables d'abord.
-      const tries = [...filtres].sort(
-        (a, b) =>
-          rangDistributeur(a.m.distributeur) - rangDistributeur(b.m.distributeur) ||
-          Number(a.verrouille) - Number(b.verrouille)
-      );
-      for (const { m, verrouille } of tries) {
+      const filtres = filtrerParRequete(modelesDisponibles, requete, (m) => m.label);
+      // Même ordre de fournisseurs que le sélecteur du haut.
+      const tries = [...filtres].sort((x, y) => rangDistributeur(x.distributeur) - rangDistributeur(y.distributeur));
+      const actuel = modeleQuestion?.modele_id ?? modeleSelectionne;
+      let precedent: string | null = null;
+      for (const m of tries) {
         resultat.push({
-          cle: `modele:${m.modele_id}:${verrouille ? "v" : "d"}`,
+          cle: `modele:${m.modele_id}`,
           section: "modeles",
           genre: "modele",
           modeleId: m.modele_id,
           label: m.label,
           distributeur: m.distributeur,
-          actif: !verrouille && m.modele_id === modeleSelectionne,
-          verrouille,
-          badge: m.libelles_badge?.[locale] ?? m.libelles_badge?.fr ?? "",
-          libelleVerrou: libelleParLangue(m.libelles_reserve_abonnement ?? m.libelles_bientot),
+          titreGroupe: m.distributeur === precedent ? null : nomDistributeur(m.distributeur, modelesDisponibles),
+          actif: m.modele_id === actuel,
         });
+        precedent = m.distributeur;
       }
       return { entrees: resultat, raccourci };
     }
@@ -272,9 +260,8 @@ export function useSaisieContexte({
     requete,
     elementsAjoutes,
     modelesDisponibles,
-    modelesReserveAbonnement,
     modeleSelectionne,
-    locale,
+    modeleQuestion,
     donnees.skills,
     donnees.connecteurs,
     donnees.fichiers,
@@ -314,14 +301,8 @@ export function useSaisieContexte({
   const choisirEntree = useCallback(
     (entree: EntreePanneau) => {
       if (entree.genre === "modele") {
-        if (entree.verrouille) {
-          // Même parcours que le sélecteur du haut : un modèle pas encore ouvert mène à la page des abonnements.
-          noterEtapeListeAttente("modele_grise_clique", entree.modeleId, obtenirLocale());
-          retirerEtFermer();
-          router.push(urlPageAbonnements(entree.modeleId, entree.label));
-          return;
-        }
-        onModeleChange?.(entree.modeleId);
+        // Pour cette question seulement : le modèle du sélecteur du haut ne change pas.
+        definirModeleQuestion({ modele_id: entree.modeleId, label: entree.label, distributeur: entree.distributeur });
         retirerEtFermer();
         return;
       }
@@ -337,8 +318,36 @@ export function useSaisieContexte({
       setCurseur(declencheur.debut + 1);
       requestAnimationFrame(() => zoneRef.current?.setSelectionRange(declencheur.debut + 1, declencheur.debut + 1));
     },
-    [onModeleChange, retirerEtFermer, router, textes.limiteAtteinte, declencheur, texte, setTexte]
+    [retirerEtFermer, textes.limiteAtteinte, declencheur, texte, setTexte]
   );
+
+  // Barre de recherche du panneau "/" : ce qu'on y écrit prend la place de ce qui suit le "/" dans le champ de texte,
+  // donc écrire dans la barre ou écrire directement après le "/" filtre exactement la même chose.
+  const changerRequete = useCallback(
+    (valeur: string) => {
+      if (!declencheur) return;
+      const propre = valeur.replace(/[\s/@]/g, "");
+      setTexte(texte.slice(0, declencheur.debut + 1) + propre + texte.slice(declencheur.fin));
+      setCurseur(declencheur.debut + 1 + propre.length);
+    },
+    [declencheur, setTexte, texte]
+  );
+
+  // Rend le focus au champ de texte (Entrée, Échap dans la barre de recherche).
+  const rendreFocusChamp = useCallback(() => {
+    const zone = zoneRef.current;
+    if (!zone) return;
+    requestAnimationFrame(() => {
+      zone.focus();
+      const fin = zone.value.length;
+      const position = declencheur ? Math.min(declencheur.debut + 1 + requete.length, fin) : fin;
+      try {
+        zone.setSelectionRange(position, position);
+      } catch {
+        // Champ déjà démonté : rien à replacer.
+      }
+    });
+  }, [declencheur, requete.length]);
 
   // Branchements sur le champ de texte (bureau, mobile) : chaque champ appelle ces fonctions.
   const surChangement = useCallback(
@@ -367,7 +376,7 @@ export function useSaisieContexte({
   // Renvoie vrai quand la touche a été prise par le panneau : l'appelant s'arrête alors là
   // (pas d'envoi du message, pas de retour à la ligne).
   const surTouche = useCallback(
-    (e: KeyboardEvent<HTMLTextAreaElement>): boolean => {
+    (e: KeyboardEvent<HTMLTextAreaElement | HTMLInputElement>): boolean => {
       if (!ouvert || e.nativeEvent.isComposing) return false;
       switch (e.key) {
         case "ArrowDown":
@@ -437,6 +446,9 @@ export function useSaisieContexte({
     surFocus,
     surFlou,
     surTouche,
+    changerRequete,
+    rendreFocusChamp,
+    setRechercheEnFocus,
     // Attributs d'accessibilité à poser sur les champs de texte.
     ariaChamp: {
       "aria-autocomplete": "list" as const,

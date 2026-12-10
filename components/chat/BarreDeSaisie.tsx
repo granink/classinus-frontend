@@ -1,7 +1,7 @@
 "use client";
 
 import { useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Pin, Mic, Square, AudioLines, ArrowUp, X, MapPin, FileText, ArrowUpRight, Minimize2, Code, PenLine, Wrench, FileSearch, Map, FileType, FileSpreadsheet, Presentation, FolderSearch, Package, Archive, Download, Image as IconImage, Bell, FolderTree, FileCode, Edit3, Sigma, Check, Layers, Globe } from "lucide-react";
+import { Pin, Mic, Square, AudioLines, ArrowUp, X, MapPin, FileText, ArrowUpRight, Minimize2, Code, PenLine, Wrench, FileSearch, Map, FileType, FileSpreadsheet, Presentation, FolderSearch, Package, Archive, Download, Image as IconImage, Bell, FolderTree, FileCode, Edit3, Sigma, Check, Globe } from "lucide-react";
 import { statutConnexion, demarrerConnexion, deconnecterPlateformeMcp, depotsGithub, pagesNotion, lignesBaseNotion, creerPageNotion, extraireFormuleImage, lireOutilsChatAgent } from "@/lib/api";
 import { APPLIS_DISPONIBLES, SERVICES_MCP_OAUTH, useOutilsRegistre } from "@/lib/outils";
 import { LecteurMedia } from "./LecteurMedia";
@@ -41,10 +41,11 @@ import { detecterLangageCode, type TexteColle } from "@/lib/texteColle";
 import { segmenterTexteAvecFormules } from "@/lib/segmenterFormules";
 import { ContexteVoixDirecte } from "@/lib/contexteVoixDirecte";
 import { entreeDoitEnvoyer } from "@/lib/toucheEntreeEnvoi";
-import { abonnerContexteAjoute, lireContexteAjoute, viderContexteAjoute, type ElementContexte } from "@/lib/contexteAjoute";
+import { abonnerContexteAjoute, definirModeleQuestion, lireContexteAjoute, lireModeleQuestion, viderContexteAjoute, type ElementContexte, type ModeleQuestion } from "@/lib/contexteAjoute";
 import { ContexteDansBarre, type ReglageJoint } from "./contexte/ContexteDansBarre";
+import { EntreeContexteMenuPlus } from "./contexte/EntreeContexteMenuPlus";
 import { PanneauSaisie } from "./contexte/PanneauSaisie";
-import { useSaisieContexte, type ModeleDuPanneau } from "./contexte/useSaisieContexte";
+import { useSaisieContexte } from "./contexte/useSaisieContexte";
 import { TRAIT_ICONE_SECTION } from "@/lib/styleLignes";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { textesLimitesChat } from "@/lib/textesLimitesChat";
@@ -130,9 +131,7 @@ export function BarreDeSaisie({
   onArreter,
   agentId,
   modelesDisponibles = [],
-  modelesReserveAbonnement = [],
   modeleSelectionne = null,
-  onModeleChange,
   outilsActifsAgent = null,
   texteInitial,
   conversationId,
@@ -152,7 +151,9 @@ export function BarreDeSaisie({
     // Position réservée à la question renvoyée (voir ChatIA.tsx:envoyerMessage), jamais utilisée ici.
     questionRenvoyee?: undefined,
     // Éléments ajoutés au message avec le panneau "/" (lib/contexteAjoute.ts).
-    contexteAjoute?: readonly ElementContexte[]
+    contexteAjoute?: readonly ElementContexte[],
+    // Modèle choisi avec le "@" pour cette question seulement.
+    modeleQuestion?: ModeleQuestion | null
   ) => void;
   desactive?: boolean;
   // Ajouté 20/09/2026 (demande Bourama : bouton arrêter, jusque-là
@@ -173,10 +174,7 @@ export function BarreDeSaisie({
   // doit survivre au closure de envoyerMessage sans passer par
   // onEnvoyer (deja tres charge), voir ChatIA.tsx:modeleSelectionne.
   modelesDisponibles?: ModeleDisponible[];
-  // Modèles pas encore ouverts : le panneau "@" les montre grisés avec un verrou, comme le sélecteur du haut du chat.
-  modelesReserveAbonnement?: ModeleDuPanneau[];
   modeleSelectionne?: string | null;
-  onModeleChange?: (modeleId: string) => void;
   // Agent "Classinus" / contenu dynamique par matière (06/08/2026, demande
   // Bourama) -- affiche le bouton "Sans enseignant" (voir sansEnseignant
   // plus bas), qui force le prompt généraliste pour le prochain message,
@@ -221,9 +219,7 @@ export function BarreDeSaisie({
     setTexte,
     elementsAjoutes,
     modelesDisponibles,
-    modelesReserveAbonnement,
     modeleSelectionne,
-    onModeleChange,
     actif: !desactive,
   });
   // Ancres du panneau, qui s'ouvre au dessus de la barre (FlottantAncre) : la barre dans la page, et la ligne du
@@ -401,31 +397,6 @@ export function BarreDeSaisie({
         inputPhotoRef.current?.click();
         break;
     }
-  }
-
-  // Bouton de la barre (08/12/2026) : ouvre le même panneau que taper « / ». On écrit donc un « / » au
-  // curseur, au début d'un mot, et le panneau existant (useSaisieContexte) s'ouvre tout seul. Un second clic
-  // le ferme. Le bouton garde le focus de la zone de saisie (onMouseDown), sinon le flou fermerait le panneau.
-  const panneauContexteOuvert = saisieContexte.ouvert && saisieContexte.mode === "slash";
-  function basculerPanneauContexte() {
-    if (panneauContexteOuvert) {
-      saisieContexte.fermer();
-      return;
-    }
-    const visible = [zoneTexteRef.current, zoneTexteMobileRef.current].find((el) => el && el.getClientRects().length > 0);
-    if (!visible) return;
-    const debut = visible.selectionStart ?? texte.length;
-    const fin = visible.selectionEnd ?? debut;
-    const avant = texte.slice(0, debut);
-    const apres = texte.slice(fin);
-    const prefixe = avant.length > 0 && !/\s$/.test(avant) ? " " : "";
-    const suffixe = apres.length > 0 && !/^\s/.test(apres) ? " " : "";
-    const position = avant.length + prefixe.length + 1;
-    setTexte(avant + prefixe + "/" + suffixe + apres);
-    requestAnimationFrame(() => {
-      visible.focus();
-      visible.setSelectionRange(position, position);
-    });
   }
 
   function executerActionAppli(nom: string) {
@@ -1365,9 +1336,11 @@ export function BarreDeSaisie({
       false,
       undefined,
       undefined,
-      elementsAjoutes
+      elementsAjoutes,
+      lireModeleQuestion()
     );
     viderContexteAjoute();
+    definirModeleQuestion(null);
     setTexte("");
     viderFichiers();
     // Les fichiers venus d'un autre écran sont partis avec le message : ils ne doivent pas revenir
@@ -1792,18 +1765,7 @@ export function BarreDeSaisie({
               modeActif={modeActif}
             />
             <BoutonModeReponse variante="bureau" mode={longueur} onModeChange={choisirModeReponse} />
-            {AFFICHER_BOUTON_APPLICATIONS && applisPourAgent.length > 0 && (
-              <button
-                type="button"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={basculerPanneauContexte}
-                aria-label={saisieContexte.textes.ajouterContexte}
-                title={saisieContexte.textes.ajouterContexte}
-                className={"relative rounded-cgpt-bouton p-1 transition-colors " + (panneauContexteOuvert ? "bg-dj-accent-1/10 text-dj-accent-1-texte" : "text-dj-texte-muet hover:text-dj-texte")}
-              >
-                <Layers size={18} strokeWidth={TRAIT_ICONE_SECTION} />
-              </button>
-            )}
+            {AFFICHER_BOUTON_APPLICATIONS && applisPourAgent.length > 0 && <EntreeContexteMenuPlus variante="icone" mobile={false} />}
             {genererEnCours ? (
               <button
                 onClick={onArreter}
@@ -1966,18 +1928,7 @@ export function BarreDeSaisie({
           modeActif={modeActif}
         />
         <BoutonModeReponse variante="mobile" mode={longueur} onModeChange={choisirModeReponse} />
-        {AFFICHER_BOUTON_APPLICATIONS && applisPourAgent.length > 0 && (
-          <button
-            type="button"
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={basculerPanneauContexte}
-            aria-label={saisieContexte.textes.ajouterContexte}
-            title={saisieContexte.textes.ajouterContexte}
-            className={"flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-cgpt-bouton transition-colors " + (panneauContexteOuvert ? "bg-dj-accent-1/10 text-dj-accent-1-texte" : "text-dj-texte-muet hover:bg-dj-surface hover:text-dj-texte")}
-          >
-            <Layers size={18} strokeWidth={TRAIT_ICONE_SECTION} />
-          </button>
-        )}
+        {AFFICHER_BOUTON_APPLICATIONS && applisPourAgent.length > 0 && <EntreeContexteMenuPlus variante="icone" mobile />}
         {genererEnCours ? (
           <button
             onClick={onArreter}
