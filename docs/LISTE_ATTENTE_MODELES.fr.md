@@ -45,6 +45,36 @@ La page défile comme n'importe quelle page, avec un bouton « Retour » en haut
 
 `SelecteurModeleHaut.tsx` montre une icône de verrou sur chaque modèle verrouillé, sauf les modèles du groupe 1 où le badge Max prend sa place. L'info-bulle et son nom accessible viennent du backend (`libelles_reserve_abonnement`, le texte de la clé `reserve_abonnement` ; renommés depuis `libelles_bientot` et `bientot` le 7 décembre 2026, l'ancien champ est encore lu quand le nouveau manque, pour les anciennes applications installées). Ce badge, à droite à la place du verrou, vient de `libelles_badge` (texte `badge_groupe_1`, « Max »), envoyé seulement pour les modèles du groupe 1. Les noms des niveaux d'effort de réflexion affichés en haut du même panneau (Aucun, Faible, Élevé, Max, etc.) et le titre de cette ligne viennent de `libelles_efforts` et `libelle_effort_titre` (textes `effort_<niveau>` et `effort_titre`), lus par `libelleEffort` dans `lib/effortModele.ts`. Tous ces textes sont dans Supabase, en français et en anglais, aucun n'est écrit dans le code, et un texte manquant s'affiche simplement vide.
 
+## Filtres du panneau des modèles
+
+Ajoutés le 7 décembre 2026 et refondus les 8, 9 et 10 décembre 2026, à la demande de Bourama, dans `SelecteurModeleHaut.tsx`. Il y a trois filtres : la **spécialité** (Code, Design, Rédaction...), la **puissance** (Élite, Puissant, Avancé, Standard, Basique) et le **fournisseur** (avec son logo). Deux présentations, choisies selon l'appareil (`lib/useSurvolDisponible.ts`) :
+
+- **Ordinateur (souris), menu en cascade** (`components/chat/PanneauFiltresModeles.tsx`, repris de la branche `feat/filtres-modeles-cascade`). Un seul bouton Filtres, dans la même ligne que les niveaux d'effort, en haut à droite du panneau des modèles. Sans ligne d'efforts, il reste seul sur cette ligne, avec son nom ; à côté des efforts, seule son icône s'affiche (le nom reste en infobulle). Le survol du bouton ouvre un petit menu à côté du panneau des modèles (ancré avec `FlottantAncre` : à droite d'abord, puis à gauche, puis dessous ou dessus quand la place manque) : **Tous**, puis une ligne par filtre. Le survol d'une ligne ouvre sa liste juste à côté, comme les sous-menus du bouton « Ajouter du contexte » du menu « + ». Le menu reste ouvert tant que le pointeur est sur le bouton ou sur un des panneaux ; un clic sur le bouton l'épingle (clic ailleurs, Echap ou un second clic le ferme). La logique du survol est dans `useOuvertureAuSurvol`. Le bouton montre une petite pastille avec le nombre de filtres actifs.
+- **Téléphone (toucher), onglets dans l'en-tête** (`components/chat/OngletsFiltresModeles.tsx`, la première version du 7 décembre 2026) : trois lignes d'onglets en haut du panneau des modèles, une par filtre, chacune commençant par **Tous**. Une ligne défile sur le côté, sans barre visible, quand la place manque. Tant qu'il reste des onglets cachés à droite, un dégradé et une petite flèche au bord droit de la ligne disent de glisser vers la droite (`RangeeDefilante`) ; ils s'estompent en arrivant au bout, et la flèche reste immobile quand le système demande de réduire les animations.
+
+Règles communes :
+
+- Les spécialités et les fournisseurs ont leur icône ou leur logo (`components/chat/IconesFiltresModeles.tsx`, `components/chat/IconeFournisseur.tsx`) ; les puissances et **Tous** sont en texte seul. Il n'y a plus d'étoile de puissance (retirée le 10 décembre 2026) : ni dans les filtres, ni à droite des modèles dans la liste. Une spécialité sans dessin dans `IconesFiltresModeles.tsx` (ajoutée plus tard dans Supabase) prend une icône de repli.
+- Les fournisseurs viennent des modèles eux-mêmes, dans l'ordre d'affichage habituel, avec le nom envoyé par le backend. Le filtre Fournisseur ne s'affiche que si le texte `filtre_aria_fournisseurs` existe dans Supabase.
+- Un clic applique le filtre tout de suite sur la liste des modèles ; un second clic sur le même filtre le retire. **Tous** efface tous les filtres.
+- Un modèle peut avoir plusieurs spécialités. Choisir une spécialité cache les modèles qui ne l'ont pas, qu'ils soient utilisables ou verrouillés. Un modèle pas encore classé disparaît dès qu'une spécialité est choisie. Choisir une puissance cache les modèles d'un autre groupe. Choisir un fournisseur cache les modèles des autres fournisseurs.
+- **Disponible n'est plus un filtre** (10 décembre 2026) : les modèles utilisables sont toujours en haut, et les verrouillés toujours en dessous, sous un trait et sans titres de fournisseur (le logo de chaque ligne suffit).
+- Dès qu'un filtre est actif, les modèles s'affichent directement, sans titres de fournisseur. Sans filtre, les modèles utilisables restent regroupés par fournisseur.
+- Echap ferme d'abord le menu des filtres, puis le panneau des modèles. Les filtres reviennent à zéro à chaque fermeture du panneau des modèles. La liste se fond à chaque changement de filtre. Sans résultat, un message le dit.
+- Sans catalogue (serveur pas encore à jour, ou textes absents), aucun filtre n'est affiché et le panneau reste comme avant.
+
+D'où viennent les données, tout dans Supabase, en français et en anglais, rien dans le code :
+
+| Donnée | Où |
+|---|---|
+| Spécialités d'un modèle | colonne `specialites` (liste de texte) de `modeles_llm`, vide au départ, à remplir modèle par modèle |
+| Ordre des onglets de spécialité | texte `specialites_ordre` de `textes_modeles_llm` (identifiants séparés par une barre verticale) |
+| Nom d'une spécialité | texte `specialite_<id>` |
+| Nom d'une puissance | texte `puissance_groupe_<n>`, le groupe 1 étant le plus puissant ; la puissance d'un modèle est son `groupe` |
+| Mots des filtres | textes `filtre_tous`, `filtre_aucun_resultat`, `filtre_aria_specialites`, `filtre_aria_puissances`, `filtre_aria_fournisseurs` (nom du filtre Fournisseur, ajouté le 10 décembre 2026 ; sans lui le filtre n'est pas affiché) et `filtre_bouton` (nom du bouton Filtres, ajouté le 8 décembre 2026 ; sans lui le bouton ne montre que son icône) |
+
+Le backend (`core/fournisseurs_llm.py`, fonction `filtres_modeles`) lit ces textes dans le cache de configuration, sans jamais faire attendre le chat, et les envoie dans le champ `filtres_modeles` de la fiche de l'agent ; chaque modèle porte sa liste `specialites`. Côté frontend, la logique est dans `lib/filtresModeles.ts`, vérifiée par `npm run test:filtres-modeles`. Pour classer un modèle, il suffit de remplir sa colonne `specialites` dans Supabase. Une spécialité s'ajoute avec son texte `specialite_<id>` et son identifiant dans `specialites_ordre`.
+
 ## Limites connues
 
 - Un visiteur sans compte voit la page, mais pas son inscription (il n'en a pas) ; ses étapes d'entonnoir ne sont pas notées. Pour rejoindre la liste, il doit se connecter.

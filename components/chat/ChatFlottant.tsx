@@ -768,6 +768,7 @@ export function ChatFlottant({
               onMessagesChange={setNbMessages}
               modelesDisponibles={agent.modeles_disponibles}
               modelesReserveAbonnement={agent.modeles_reserve_abonnement ?? agent.modeles_bientot}
+              filtresModeles={agent.filtres_modeles}
               outilsActifsAgent={outilsActifsAgent}
               boutonSansEnseignant={false}
               avantEnvoi={verifierLimiteInvite}

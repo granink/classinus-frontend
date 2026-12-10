@@ -50,6 +50,7 @@
     "test:historique-branches": "node tests/verifier-historique-branches.mjs",
     "postinstall": "node scripts/appliquer-correctif-lector.mjs",
     "test:i18n": "node tests/verifier-i18n.mjs",
+    "test:filtres-modeles": "node tests/verifier-filtres-modeles.mjs",
     "audit:i18n": "node tests/auditer-i18n.mjs",
     "test:montage-video": "node tests/verifier-montage-video.mjs",
     "test:carte-connecteur": "node tests/verifier-carte-connecteur.mjs",

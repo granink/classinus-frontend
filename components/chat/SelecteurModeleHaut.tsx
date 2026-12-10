@@ -3,7 +3,7 @@
 import { FlottantAncre } from "../FlottantAncre";
 import { FondFlou } from "../FondFlou";
 import { useEstDesktop } from "@/lib/useEstDesktop";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Lock } from "lucide-react";
 import { IconeFournisseur } from "./IconeFournisseur";
@@ -15,6 +15,19 @@ import { noterEtapeListeAttente, urlPageAbonnements } from "@/lib/listeAttente";
 import { effortApplique, effortsDuModele, libelleEffort, libelleParLangue, libelleTitreEffort } from "@/lib/effortModele";
 import { definirEffortProchainMessage } from "@/lib/reglagesProchainMessage";
 import { useReglagesProchainMessage } from "@/lib/useReglagesProchainMessage";
+import { CommandeFiltresModeles } from "./PanneauFiltresModeles";
+import { OngletsFiltresModeles } from "./OngletsFiltresModeles";
+import { useSurvolDisponible } from "@/lib/useSurvolDisponible";
+import {
+  FILTRE_VIDE,
+  cleAnimationFiltre,
+  filtresAffichables,
+  modeleCorrespond,
+  nombreFiltresActifs,
+  texteFiltre,
+  type FiltreActif,
+  type FiltresModeles,
+} from "@/lib/filtresModeles";
 
 // libelles_reserve_abonnement : l'info-bulle du verrou d'un modèle réservé aux abonnés, par langue (renommé le
 // 07/12/2026, avant libelles_bientot). libelles_badge : le badge à droite à la place du verrou, par langue (Max pour les
@@ -36,6 +49,8 @@ type ModeleDisponible = {
   libelles_bientot?: Record<string, string>;
   groupe?: number | null;
   libelles_badge?: Record<string, string>;
+  // Spécialités du modèle (07/12/2026), plusieurs possibles, vides tant que le classement n'est pas fait (Supabase, modeles_llm.specialites).
+  specialites?: string[];
 };
 
 // Info-bulle du verrou et badge : la langue choisie, sinon le français, sinon rien (jamais de mot écrit ici).
@@ -69,6 +84,18 @@ function libelleBadge(libelles?: Record<string, string>): string {
  * (et le badge Max pour les modèles frontière), à la suite des modèles utilisables de leur fournisseur. Le canal en direct garde,
  * lui, la ligne Modèle dans son propre bouton Réglages.
  *
+ * Filtres (07/12/2026, refonte du 08/12/2026, du 09/12/2026, puis du 10/12/2026, demande de Bourama) : trois filtres,
+ * la spécialité, la puissance et le fournisseur (avec son logo). Sur PC (souris), un seul bouton dans la ligne des efforts
+ * ouvre au survol un menu en cascade à côté du panneau (PanneauFiltresModeles.tsx) : Tous, puis une ligne par filtre dont
+ * la liste s'ouvre au survol. Sur téléphone (toucher), trois lignes d'onglets dans l'en-tête du panneau, qui défilent sur
+ * le côté avec une flèche qui dit de glisser vers la droite (OngletsFiltresModeles.tsx). Les spécialités et les
+ * fournisseurs ont leur icône ou leur logo, les puissances sont en texte seul (plus d'étoiles, ni dans le panneau ni à
+ * droite des modèles). Un clic filtre la liste en direct et cache les modèles qui ne correspondent pas. Disponible n'est
+ * plus un filtre : les modèles utilisables sont toujours en haut, les verrouillés passent dessous. Dès qu'un filtre est
+ * actif, les modèles s'affichent directement, sans titres de fournisseur.
+ * Tous les mots viennent de Supabase via le backend (filtresModeles) ; sans catalogue, le panneau reste comme avant.
+ * À chaque ouverture et fermeture du panneau, les filtres reviennent à zéro.
+ *
  * Se ferme au clic extérieur, à la touche Echap et après un choix. L'ouverture et la
  * fermeture glissent et s'estompent, jamais d'affichage brut.
  */
@@ -78,6 +105,7 @@ export function SelecteurModeleHaut({
   modeleSelectionne,
   onModeleChange,
   dansEntete = false,
+  filtresModeles = null,
 }: {
   modelesDisponibles: ModeleDisponible[];
   // Modèles à crédit montrés grisés avec un verrou, jamais choisissables.
@@ -90,25 +118,38 @@ export function SelecteurModeleHaut({
   // suspension quand la place manque (30/11/2026), sans jamais passer sous les boutons. La liste s'ouvre sous l'en-tête, centrée (la colonne du chat coupe ce qui
   // dépasse, voir CadreChatLateral.tsx). Aussi dans la fenêtre flottante (paramètres).
   dansEntete?: boolean;
+  // Catalogue des filtres envoyé par le backend (spécialités, puissances, mots des onglets) ; absent ou vide : aucun filtre.
+  filtresModeles?: FiltresModeles | null;
 }) {
   const [ouvert, setOuvert] = useState(false);
+  const [filtre, setFiltre] = useState<FiltreActif>(FILTRE_VIDE);
+  // Souris : menu en cascade. Toucher : onglets dans l'en-tête du panneau.
+  const survol = useSurvolDisponible();
+  // Le panneau des filtres, à droite du panneau des modèles (08/12/2026). Il est rendu dans le corps de la page
+  // (FlottantAncre) : le clic extérieur doit donc le connaître, il n'est plus un descendant de la racine.
+  const [filtresOuverts, setFiltresOuverts] = useState(false);
   const router = useRouter();
   const idListe = useId();
   const racineRef = useRef<HTMLDivElement>(null);
   // Téléphone : le panneau vit dans le corps de la page (FlottantAncre), plus dans la racine.
   const panneauTelephoneRef = useRef<HTMLDivElement | null>(null);
   const estDesktop = useEstDesktop();
+  const panneauModelesRef = useRef<HTMLDivElement>(null);
+  const panneauFiltresRef = useRef<HTMLDivElement | null>(null);
   const { effort } = useReglagesProchainMessage();
 
   useEffect(() => {
     if (!ouvert) return;
     function gererClicExterieur(e: MouseEvent) {
       const cible = e.target as Node;
-      if (racineRef.current?.contains(cible) || panneauTelephoneRef.current?.contains(cible)) return;
+      if (racineRef.current?.contains(cible) || panneauTelephoneRef.current?.contains(cible) || panneauFiltresRef.current?.contains(cible)) return;
       setOuvert(false);
     }
+    // Echap ferme d'abord le panneau des filtres, puis le panneau des modèles.
     function gererTouche(e: KeyboardEvent) {
-      if (e.key === "Escape") setOuvert(false);
+      if (e.key !== "Escape") return;
+      if (panneauFiltresRef.current) setFiltresOuverts(false);
+      else setOuvert(false);
     }
     document.addEventListener("mousedown", gererClicExterieur);
     document.addEventListener("keydown", gererTouche);
@@ -116,6 +157,15 @@ export function SelecteurModeleHaut({
       document.removeEventListener("mousedown", gererClicExterieur);
       document.removeEventListener("keydown", gererTouche);
     };
+  }, [ouvert]);
+
+  // Les filtres repartent de zéro à chaque fermeture : la prochaine ouverture montre toute la liste, jamais une liste
+  // déjà réduite par un choix oublié.
+  useEffect(() => {
+    if (!ouvert) {
+      setFiltre(FILTRE_VIDE);
+      setFiltresOuverts(false);
+    }
   }, [ouvert]);
 
   // Première étape de l'entonnoir de la liste d'attente : le sélecteur s'ouvre alors qu'il montre des
@@ -144,64 +194,131 @@ export function SelecteurModeleHaut({
     setOuvert(false);
   }
 
+  // Filtres (07/12/2026). Spécialité, puissance et fournisseur cachent les modèles qui ne correspondent pas, utilisables ou
+  // verrouillés. Les utilisables restent toujours en haut, les verrouillés en dessous (voir plus bas).
+  const afficherFiltres = filtresAffichables(filtresModeles);
+  // Les fournisseurs du filtre : ceux des modèles de la liste, dans l'ordre d'affichage habituel, avec le nom de Supabase.
+  const tousLesModeles = [...modelesDisponibles, ...modelesReserveAbonnement];
+  const fournisseursFiltre = ORDRE_DISTRIBUTEURS_AFFICHAGE.filter((d) => tousLesModeles.some((m) => m.distributeur === d)).map((d) => ({
+    id: d,
+    nom: nomDistributeur(d, tousLesModeles),
+  }));
+  const disponiblesFiltres = modelesDisponibles.filter((m) => modeleCorrespond(m, filtre));
+  const reservesFiltres = modelesReserveAbonnement.filter((m) => modeleCorrespond(m, filtre));
+  const aucunResultat = disponiblesFiltres.length === 0 && reservesFiltres.length === 0;
+
+  // Dès qu'un filtre est actif (09/12/2026, demande de Bourama), les modèles s'affichent directement, sans titres de
+  // fournisseur : le logo de chaque ligne suffit.
+  const sansTitres = nombreFiltresActifs(filtre) > 0;
+
+  // Les modèles groupés par fournisseur, dans l'ordre d'affichage habituel. Sert deux fois : les utilisables en haut (avec
+  // les titres de fournisseur), puis les verrouillés en bas, sans titres (le logo de chaque ligne suffit). Sans titres
+  // aussi quand un filtre est actif.
+  function rendreGroupes(dispos: ModeleDisponible[], reserves: ModeleDisponible[], sansTitreForce = false) {
+    return ORDRE_DISTRIBUTEURS_AFFICHAGE.filter(
+      (d) => dispos.some((m) => m.distributeur === d) || reserves.some((m) => m.distributeur === d)
+    ).map((distributeur) => (
+      <ConteneurFournisseur
+        key={distributeur}
+        sansTitre={sansTitres || sansTitreForce}
+        libelle={nomDistributeur(distributeur, [...modelesDisponibles, ...modelesReserveAbonnement])}>
+        {dispos
+          .filter((m) => m.distributeur === distributeur)
+          .map((m) => (
+            <OptionModele
+              key={m.modele_id}
+              actif={modeleSelectionne === m.modele_id}
+              distributeur={m.distributeur}
+              onClick={() => choisir(m.modele_id)}>
+              {m.label}
+            </OptionModele>
+          ))}
+        {reserves
+          .filter((m) => m.distributeur === distributeur)
+          .map((m) => (
+            <OptionModele
+              key={m.modele_id}
+              actif={false}
+              verrouille
+              libelleVerrou={libelleVerrou(m)}
+              badge={libelleBadge(m.libelles_badge)}
+              distributeur={m.distributeur}
+              onClick={() => ouvrirListeAttente(m)}>
+              {m.label}
+            </OptionModele>
+          ))}
+      </ConteneurFournisseur>
+    ));
+  }
+
   // Le contenu du panneau, partagé par ordinateur (panneau sous le bouton) et téléphone (panneau posé dans le corps de la page,
   // sur un fond flou).
   const contenuPanneau = (
     <>
-              {effortAffiche && (
-                <div role="radiogroup" aria-label={libelleTitreEffort(modeleActif ?? undefined)} className="flex flex-wrap gap-1 border-b border-dj-bordure p-1.5">
-                  {effortsDuModele(modeleActif ?? undefined).map((niveau) => (
-                    <button
-                      key={niveau}
-                      type="button"
-                      role="radio"
-                      aria-checked={effortAffiche === niveau}
-                      onClick={() => definirEffortProchainMessage(niveau)}
-                      className={
-                        "rounded-lg px-2 py-1 text-xs transition-colors " +
-                        (effortAffiche === niveau
-                          ? "bg-dj-surface-haute font-medium text-dj-accent-1-texte"
-                          : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte")
-                      }>
-                      {libelleEffort(modeleActif ?? undefined, niveau)}
-                    </button>
-                  ))}
+              {/* Ligne du haut (09/12/2026) : les niveaux d'effort à gauche, le bouton Filtres à droite. Sans effort, le
+                  bouton reste seul à droite, avec son nom. */}
+              {(effortAffiche || (afficherFiltres && filtresModeles && survol)) && (
+                <div className="flex items-start gap-1 border-b border-dj-bordure p-1.5">
+                  {effortAffiche ? (
+                    <div role="radiogroup" aria-label={libelleTitreEffort(modeleActif ?? undefined)} className="flex min-w-0 flex-1 flex-wrap gap-1">
+                      {effortsDuModele(modeleActif ?? undefined).map((niveau) => (
+                        <button
+                          key={niveau}
+                          type="button"
+                          role="radio"
+                          aria-checked={effortAffiche === niveau}
+                          onClick={() => definirEffortProchainMessage(niveau)}
+                          className={
+                            "rounded-lg px-2 py-1 text-xs transition-colors " +
+                            (effortAffiche === niveau
+                              ? "bg-dj-surface-haute font-medium text-dj-accent-1-texte"
+                              : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte")
+                          }>
+                          {libelleEffort(modeleActif ?? undefined, niveau)}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="flex-1" />
+                  )}
+                  {afficherFiltres && filtresModeles && survol && (
+                    <CommandeFiltresModeles
+                      filtres={filtresModeles}
+                      filtre={filtre}
+                      onChange={setFiltre}
+                      fournisseurs={fournisseursFiltre}
+                      avecNom={!effortAffiche}
+                      ouvert={filtresOuverts}
+                      setOuvert={setFiltresOuverts}
+                      ancreRef={estDesktop ? panneauModelesRef : panneauTelephoneRef}
+                      panneauRef={panneauFiltresRef}
+                    />
+                  )}
                 </div>
               )}
-              <div id={idListe} role="listbox" className="max-h-[min(24rem,60vh)] overflow-y-auto p-1">
-              {ORDRE_DISTRIBUTEURS_AFFICHAGE.filter(
-                (d) => modelesDisponibles.some((m) => m.distributeur === d) || modelesReserveAbonnement.some((m) => m.distributeur === d)
-              ).map(
-                (distributeur) => (
-                  <GroupeFournisseur key={distributeur} libelle={nomDistributeur(distributeur, [...modelesDisponibles, ...modelesReserveAbonnement])}>
-                    {modelesDisponibles
-                      .filter((m) => m.distributeur === distributeur)
-                      .map((m) => (
-                        <OptionModele
-                          key={m.modele_id}
-                          actif={modeleSelectionne === m.modele_id}
-                          distributeur={m.distributeur}
-                          onClick={() => choisir(m.modele_id)}>
-                          {m.label}
-                        </OptionModele>
-                      ))}
-                    {modelesReserveAbonnement
-                      .filter((m) => m.distributeur === distributeur)
-                      .map((m) => (
-                        <OptionModele
-                          key={m.modele_id}
-                          actif={false}
-                          verrouille
-                          libelleVerrou={libelleVerrou(m)}
-                          badge={libelleBadge(m.libelles_badge)}
-                          distributeur={m.distributeur}
-                          onClick={() => ouvrirListeAttente(m)}>
-                          {m.label}
-                        </OptionModele>
-                      ))}
-                  </GroupeFournisseur>
-                )
+              {afficherFiltres && filtresModeles && !survol && (
+                <OngletsFiltresModeles filtres={filtresModeles} filtre={filtre} onChange={setFiltre} fournisseurs={fournisseursFiltre} />
               )}
+              <div id={idListe} role="listbox" className={(afficherFiltres ? "max-h-[min(20rem,48vh)]" : "max-h-[min(24rem,60vh)]") + " overflow-y-auto p-1"}>
+                {/* La liste se fond à chaque changement de filtre (clé de l'animation), jamais d'affichage brut. */}
+                <motion.div
+                  key={cleAnimationFiltre(filtre)}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.15, ease: "easeOut" }}>
+                  {aucunResultat ? (
+                    <p className="px-3 py-6 text-center text-xs text-dj-texte-muet">{texteFiltre(filtresModeles, "aucun_resultat")}</p>
+                  ) : (
+                    <>
+                      {rendreGroupes(disponiblesFiltres, [])}
+                      {reservesFiltres.length > 0 && (
+                        <div className={disponiblesFiltres.length > 0 ? "mt-1 border-t border-dj-bordure pt-1" : ""}>
+                          {rendreGroupes([], reservesFiltres, true)}
+                        </div>
+                      )}
+                    </>
+                  )}
+                </motion.div>
               </div>
     </>
   );
@@ -262,6 +379,7 @@ export function SelecteurModeleHaut({
                 : "absolute left-1/2 top-full z-30 mt-1 w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2"
             }>
             <motion.div
+              ref={panneauModelesRef}
               initial={{ opacity: 0, y: -6, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -6, scale: 0.98 }}
@@ -275,6 +393,12 @@ export function SelecteurModeleHaut({
 
     </div>
   );
+}
+
+// Les modèles d'un fournisseur : avec son titre dépliable, ou posés directement quand un filtre est actif.
+function ConteneurFournisseur({ sansTitre, libelle, children }: { sansTitre: boolean; libelle: string; children: ReactNode }) {
+  if (sansTitre) return <>{children}</>;
+  return <GroupeFournisseur libelle={libelle}>{children}</GroupeFournisseur>;
 }
 
 function OptionModele({
