@@ -207,7 +207,7 @@ math-field {
    jamais ce bouton (voir md:hidden sur les trois), donc rien a reserver
    la-bas. */
 :root {
-  --dj-hamburger-espace: 3.25rem;
+  --dj-hamburger-espace: 3.5rem;
 }
 @media (min-width: 768px) {
   :root {

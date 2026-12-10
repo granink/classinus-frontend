@@ -2343,7 +2343,7 @@ export function ChatIA({
             className={
               "pointer-events-none absolute inset-x-0 top-0 z-20 flex h-11 items-center justify-center" +
               (pleinEcran
-                ? " md:top-[var(--safe-top)] max-md:fixed max-md:top-[calc(0.5rem+var(--safe-top))] max-md:z-[25] max-md:h-8"
+                ? " md:top-[var(--safe-top)] max-md:fixed max-md:top-[calc(0.75rem+var(--safe-top))] max-md:z-[25] max-md:h-8"
                 : "")
             }>
             <SelecteurModeleHaut
@@ -2475,7 +2475,7 @@ export function ChatIA({
         <div
           className={
             pleinEcran
-              ? "pointer-events-none flex items-center justify-center md:absolute md:inset-x-0 md:top-[var(--safe-top)] md:z-20 md:h-11 max-md:fixed max-md:inset-x-0 max-md:top-[calc(0.5rem+var(--safe-top))] max-md:z-[25] max-md:h-8"
+              ? "pointer-events-none flex items-center justify-center md:absolute md:inset-x-0 md:top-[var(--safe-top)] md:z-20 md:h-11 max-md:fixed max-md:inset-x-0 max-md:top-[calc(0.75rem+var(--safe-top))] max-md:z-[25] max-md:h-8"
               : "relative z-20 flex h-11 flex-shrink-0 items-center justify-center"
           }>
           <SelecteurModeleHaut

@@ -641,12 +641,12 @@ export function AppSidebar({
         <button
           onClick={() => (ouverte ? fermerTiroirMobile(() => setOuverte(false)) : setOuverte(true))}
           aria-label={ouverte ? "Replier le panneau de Classinus" : "Déplier le panneau de Classinus"}
-          className="group fixed left-2 top-[calc(0.5rem+var(--safe-top))] z-40 flex h-8 w-8 items-center justify-center text-dj-texte md:hidden"
+          className="group fixed left-1 top-[calc(0.375rem+var(--safe-top))] z-40 flex h-11 w-11 items-center justify-center text-dj-texte md:hidden"
         >
           <svg viewBox="0 0 24 24" width={24} height={24} aria-hidden="true" className="transition-transform duration-200 group-hover:scale-95">
-            <rect x="3" y="6" width="18" height="3" rx="1.5" fill="currentColor" />
-            <rect x="3" y="11" width="12" height="3" rx="1.5" fill="currentColor" />
-            <rect x="3" y="16" width="6" height="3" rx="1.5" fill="currentColor" />
+            <rect x="2" y="4" width="20" height="3" rx="1.5" fill="currentColor" />
+            <rect x="2" y="10.5" width="14" height="3" rx="1.5" fill="currentColor" />
+            <rect x="2" y="17" width="8" height="3" rx="1.5" fill="currentColor" />
           </svg>
         </button>
       )}
@@ -1034,9 +1034,9 @@ export function AppSidebar({
           <div className="mt-[var(--safe-top)] flex-shrink-0">
             {/* Identité en tête du panneau : même logo que le reste de l'appli,
                 suivi du nom, avec le même séparateur que le rail desktop. Le
-                pl-10 garde le logo à droite du bouton hamburger flottant, sur la même
+                pl-12 garde le logo à droite du bouton hamburger flottant, sur la même
                 ligne : plus de grand vide en haut du tiroir. */}
-            <div className="flex h-8 items-center gap-2 pl-10 pr-2">
+            <div className="flex h-10 items-center gap-2 pl-12 pr-2">
               <Logo taille={28} sansFond />
               <span className="text-base font-semibold text-dj-texte">Classinus</span>
               <BoutonCreer

@@ -7,6 +7,7 @@ import { BlocsMenuPlus, SECTIONS_BASE } from "@/components/EspacePlus";
 import { ProfilEnteteMenuPlus } from "@/components/mobile/ProfilEnteteMenuPlus";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { useFermerChat } from "@/lib/contexteChat";
+import { useAvecRetour } from "@/lib/contexteEnTete";
 import { estPageChat } from "@/lib/routesApp";
 
 // Créé le 30/08/2026, audit navigation web mobile vs natif, étape 1.
@@ -50,9 +51,9 @@ import { estPageChat } from "@/lib/routesApp";
 function IconeMenu() {
   return (
     <svg viewBox="0 0 24 24" width={24} height={24} aria-hidden="true" className="transition-transform duration-200 group-hover:scale-95">
-      <rect x="3" y="6" width="18" height="3" rx="1.5" fill="currentColor" />
-      <rect x="3" y="11" width="12" height="3" rx="1.5" fill="currentColor" />
-      <rect x="3" y="16" width="6" height="3" rx="1.5" fill="currentColor" />
+      <rect x="2" y="4" width="20" height="3" rx="1.5" fill="currentColor" />
+      <rect x="2" y="10.5" width="14" height="3" rx="1.5" fill="currentColor" />
+      <rect x="2" y="17" width="8" height="3" rx="1.5" fill="currentColor" />
     </svg>
   );
 }
@@ -74,6 +75,7 @@ export function MenuHamburgerWeb({ connecte }: { connecte: boolean }) {
 
 function MenuHamburgerWebInterne({ connecte }: { connecte: boolean }) {
   const pathname = usePathname();
+  const avecRetour = useAvecRetour();
   const router = useRouter();
   const searchParams = useSearchParams();
   const fermerChat = useFermerChat();
@@ -137,13 +139,15 @@ function MenuHamburgerWebInterne({ connecte }: { connecte: boolean }) {
 
   return (
     <>
-      <button
-        onClick={ouvrirMenu}
-        aria-label="Ouvrir le menu"
-        className="group fixed left-2 top-[calc(0.5rem+var(--safe-top,0px))] z-40 flex h-8 w-8 items-center justify-center text-dj-texte md:hidden"
-      >
-        <IconeMenu />
-      </button>
+      {!avecRetour && (
+        <button
+          onClick={ouvrirMenu}
+          aria-label="Ouvrir le menu"
+          className="group fixed left-1 top-[calc(0.375rem+var(--safe-top,0px))] z-40 flex h-11 w-11 items-center justify-center text-dj-texte md:hidden"
+        >
+          <IconeMenu />
+        </button>
+      )}
 
       {monte && (
         <PanneauFlottant

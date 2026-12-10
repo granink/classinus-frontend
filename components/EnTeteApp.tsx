@@ -2,7 +2,7 @@
 
 import { BoutonRetour } from "./BoutonRetour";
 import { BoutonInfoSection } from "./BoutonInfoSection";
-import { useEnTeteApp } from "@/lib/contexteEnTete";
+import { useAvecRetour, useEnTeteApp } from "@/lib/contexteEnTete";
 import { trouverRubriqueAide } from "@/lib/aideSections";
 import { useModePedagogique } from "@/lib/useMasquage";
 
@@ -14,12 +14,13 @@ import { useModePedagogique } from "@/lib/useMasquage";
 export function EnTeteApp() {
   const { titre, retour, infoId, action } = useEnTeteApp();
   const modePedagogique = useModePedagogique();
+  const avecRetour = useAvecRetour();
   if (!titre) return null;
   const rubrique = infoId ? trouverRubriqueAide(infoId, modePedagogique) : undefined;
   return (
-    <header className={`flex h-[calc(2.5rem_+_var(--safe-top,0px))] shrink-0 items-center gap-1.5 border-b border-dj-bordure bg-dj-fond px-4 pb-1 pt-[calc(0.5rem_+_var(--safe-top,0px))] pl-8 md:pl-4 ${action ? "pr-[7.5rem]" : "pr-[5.5rem]"}`}>
-      {retour && <BoutonRetour href={retour} padding="p-1" className="-ml-1" />}
-      <h1 className="truncate font-display text-xl font-bold text-dj-texte">{titre}</h1>
+    <header className={`flex h-[calc(3.5rem_+_var(--safe-top,0px))] shrink-0 items-center gap-2 border-b border-dj-bordure bg-dj-fond pt-[var(--safe-top,0px)] md:h-[calc(2.5rem_+_var(--safe-top,0px))] md:gap-1.5 md:pb-1 md:pl-4 md:pt-[calc(0.5rem_+_var(--safe-top,0px))] ${avecRetour ? "pl-1" : "pl-14"} ${action ? "pr-[7.5rem]" : "pr-[5.5rem]"}`}>
+      {avecRetour && retour && <BoutonRetour href={retour} padding="p-1" className="md:-ml-1" />}
+      <h1 className="truncate font-display text-lg font-bold md:text-xl text-dj-texte">{titre}</h1>
       {rubrique && (
         <BoutonInfoSection rubriqueId={rubrique.id} texteCourt={rubrique.texteCourt} hrefEnSavoirPlus={rubrique.lienDecouvrir} />
       )}

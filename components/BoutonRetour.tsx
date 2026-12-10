@@ -47,7 +47,11 @@ export function BoutonRetour(
   props: PropsBase & ({ onClick: () => void; href?: undefined } | { href: string; onClick?: undefined })
 ) {
   const { taille = 16, avecTexte = false, padding = "p-1.5", className = "" } = props;
-  const classes = `flex flex-shrink-0 items-center gap-1 rounded-lg ${padding} text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte ${className}`;
+  // Sur téléphone, l'icône seule est un grand chevron dans une zone de 44 px.
+  const mobile = avecTexte
+    ? ""
+    : "max-md:h-11 max-md:w-11 max-md:justify-center max-md:text-dj-texte max-md:[&>svg]:h-7 max-md:[&>svg]:w-7 max-md:[&>svg]:[stroke-width:2.25]";
+  const classes = `flex flex-shrink-0 items-center gap-1 rounded-lg ${padding} text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte ${mobile} ${className}`;
   const contenu = (
     <>
       <ChevronLeft size={taille} strokeWidth={TRAIT_ICONE_SECTION} />
