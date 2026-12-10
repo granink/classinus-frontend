@@ -172,7 +172,7 @@ export function useSaisieContexte({
   }, [ouvert, texte, setTexte]);
 
   const ressources = useToutesRessources(
-    donnees.connecteurs.map((c) => c.id),
+    donnees.serveursRessources,
     ouvert && mode === "slash" && onglet === "ressources"
   );
 
@@ -248,7 +248,7 @@ export function useSaisieContexte({
         ressources.liste,
         (r) => r.nom,
         (r) => {
-          const serveur = donnees.connecteurs.find((c) => c.id === r.serveurId);
+          const serveur = donnees.serveurDeRessource(r.serveurId);
           return {
             element: { type: "ressource", id: r.uri, nom: r.nom, uri: r.uri, serveurId: r.serveurId, serveurNom: serveur?.nom, serveurUrl: serveur?.url },
             detail: couper(r.description),

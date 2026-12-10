@@ -29,7 +29,7 @@ export type EntreeMenuContexte = {
 export function useContexteMenu(onglet: OngletPanneau | null, elementsAjoutes: readonly ElementContexte[]) {
   const donnees = useDonneesContexte();
   const ressources = useToutesRessources(
-    donnees.connecteurs.map((c) => c.id),
+    donnees.serveursRessources,
     onglet === "ressources"
   );
 
@@ -49,7 +49,7 @@ export function useContexteMenu(onglet: OngletPanneau | null, elementsAjoutes: r
       for (const x of donnees.connecteurs) pousser("connecteurs", { type: "connecteur", id: x.id, nom: x.nom, serveurUrl: x.url }, "");
     } else if (onglet === "ressources") {
       for (const r of ressources.liste) {
-        const serveur = donnees.connecteurs.find((c) => c.id === r.serveurId);
+        const serveur = donnees.serveurDeRessource(r.serveurId);
         pousser(
           "ressources",
           { type: "ressource", id: r.uri, nom: r.nom, uri: r.uri, serveurId: r.serveurId, serveurNom: serveur?.nom, serveurUrl: serveur?.url },

@@ -3194,6 +3194,32 @@ export async function lireRessourceMcp(id: string, uri: string) {
   return appelerApi(`/api/mcp-personnalises/${encodeURIComponent(id)}/ressource?uri=${encodeURIComponent(uri)}`) as Promise<{ texte: string }>;
 }
 
+// Ressources de nos propres applications (GitHub, Notion, Vercel, Railway, Supabase...), 10/12/2026. Mêmes
+// formes que pour un connecteur personnalisé. Dans le panneau, une application a l'identifiant « app:nom »
+// (nom technique de lib/outils.ts) ; un connecteur personnalisé garde son identifiant, jamais préfixé.
+export const PREFIXE_ID_APPLICATION = "app:";
+
+export async function listerRessourcesApplication(nom: string, options?: { signal?: AbortSignal }) {
+  return appelerApi(`/api/applications/${encodeURIComponent(nom)}/ressources`, { signal: options?.signal }) as Promise<{ ressources: RessourceMcp[]; tronque: boolean }>;
+}
+
+export async function lireRessourceApplication(nom: string, uri: string) {
+  return appelerApi(`/api/applications/${encodeURIComponent(nom)}/ressource?uri=${encodeURIComponent(uri)}`) as Promise<{ texte: string }>;
+}
+
+// Le panneau et le lecteur ne font pas la différence : l'identifiant du serveur dit où aller.
+export async function listerRessourcesServeur(id: string, options?: { signal?: AbortSignal }) {
+  return id.startsWith(PREFIXE_ID_APPLICATION)
+    ? listerRessourcesApplication(id.slice(PREFIXE_ID_APPLICATION.length), options)
+    : listerRessourcesMcp(id, options);
+}
+
+export async function lireRessourceServeur(id: string, uri: string) {
+  return id.startsWith(PREFIXE_ID_APPLICATION)
+    ? lireRessourceApplication(id.slice(PREFIXE_ID_APPLICATION.length), uri)
+    : lireRessourceMcp(id, uri);
+}
+
 export type PayloadMcpPersonnalise = {
   nom: string;
   url: string;

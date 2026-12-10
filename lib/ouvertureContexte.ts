@@ -6,10 +6,12 @@ import type { ElementContexte } from "@/lib/contexteAjoute";
 let ouvert: ElementContexte | null = null;
 const ecouteurs = new Set<() => void>();
 
-// Un skill n'a rien à ouvrir, et une de nos applications (id « app:... ») n'est pas un connecteur personnalisé :
-// leur nom reste affiché, sans clic. Utilisé par la barre de saisie et par la bulle du message envoyé.
+// Un skill n'a rien à ouvrir, et une de nos applications (type connecteur, id « app:... ») n'est pas un
+// connecteur personnalisé : leur nom reste affiché, sans clic. Une ressource, même d'une application, s'ouvre
+// dans le lecteur. Utilisé par la barre de saisie et par la bulle du message envoyé.
 export function elementContexteOuvrable(element: ElementContexte): boolean {
-  return element.type !== "skill" && !element.id.startsWith("app:");
+  if (element.type === "skill") return false;
+  return !(element.type === "connecteur" && element.id.startsWith("app:"));
 }
 
 export function ouvrirElementContexte(element: ElementContexte | null) {

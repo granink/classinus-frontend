@@ -5,7 +5,8 @@ import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   appelerApi,
   listerMcpPersonnalises,
-  listerRessourcesMcp,
+  listerRessourcesServeur,
+  PREFIXE_ID_APPLICATION,
   listerSkillsIndependants,
   statutConnexion,
   type FichierBibliothequePersonnelle,
@@ -35,7 +36,7 @@ export function useDonneesContexte() {
   useEffect(
     () =>
       ecouterChangementContexteChat(() => {
-        // Le préfixe couvre les skills, les connecteurs et les ressources de chaque connecteur.
+        // Le préfixe couvre les skills, les connecteurs, nos applications et les ressources de chacun.
         void queryClient.invalidateQueries({ queryKey: ["contexte-chat"] });
       }),
     [queryClient]
@@ -88,12 +89,24 @@ export function useDonneesContexte() {
     },
   });
 
+  const connecteursActifs = (connecteurs.data ?? []).filter((c) => c.actif && c.connecte);
+  const applications = (applis.data ?? []).map((a) => ({ id: `${PREFIXE_ID_APPLICATION}${a.nom}`, nom: a.label }));
+
   return {
     // Seuls les skills actifs peuvent être consultés par l'IA.
     skills: (skills.data ?? []).filter((s) => s.actif),
     // Seuls les connecteurs actifs ET connectés ont des outils et des ressources à offrir.
-    connecteurs: (connecteurs.data ?? []).filter((c) => c.actif && c.connecte),
-    applications: (applis.data ?? []).map((a) => ({ id: `app:${a.nom}`, nom: a.label })),
+    connecteurs: connecteursActifs,
+    applications,
+    // Tout ce qui peut porter des ressources : nos applications connectées, puis les connecteurs personnalisés.
+    serveursRessources: [...applications.map((a) => a.id), ...connecteursActifs.map((c) => c.id)],
+    // Nom et adresse (pour le logo) du serveur qui porte une ressource ; une application n'a pas d'adresse.
+    serveurDeRessource: (id: string): { nom?: string; url?: string } => {
+      const appli = applications.find((a) => a.id === id);
+      if (appli) return { nom: appli.nom };
+      const connecteur = connecteursActifs.find((c) => c.id === id);
+      return { nom: connecteur?.nom, url: connecteur?.url };
+    },
     // Les pièces jointes de conversation (origine "chat") ne sont pas de la bibliothèque : les outils de l'IA
     // les écartent aussi (voir api/bibliotheque_utilisateur.py).
     fichiers: (fichiers.data ?? []).filter((f) => f.origine !== "chat"),
@@ -107,12 +120,13 @@ export function useDonneesContexte() {
   };
 }
 
-// Ressources de tous les connecteurs personnalisés, lues seulement quand l'onglet Ressources est affiché.
+// Ressources de nos applications et de tous les connecteurs personnalisés, lues seulement quand l'onglet
+// Ressources est affiché. Une application qui n'a pas de ressources répond par une liste vide, sans erreur.
 export function useToutesRessources(ids: readonly string[], actif: boolean) {
   const requetes = useQueries({
     queries: ids.map((id) => ({
       queryKey: clesRequetes.contexteRessources(id),
-      queryFn: ({ signal }: { signal: AbortSignal }) => listerRessourcesMcp(id, { signal }),
+      queryFn: ({ signal }: { signal: AbortSignal }) => listerRessourcesServeur(id, { signal }),
       enabled: actif,
       staleTime: 5 * 60 * 1000,
       retry: false,
@@ -123,7 +137,7 @@ export function useToutesRessources(ids: readonly string[], actif: boolean) {
     liste,
     cle: liste.map((r) => r.serveurId + r.uri).join(","),
     tronque: requetes.some((r) => r.data?.tronque),
-    // Connecteurs dont la liste n'a pas pu être lue : leurs ressources manquent sans que la liste soit vide.
+    // Serveurs dont la liste n'a pas pu être lue : leurs ressources manquent sans que la liste soit vide.
     echecs: requetes.filter((r) => r.isError).length,
     chargement: actif && liste.length === 0 && requetes.some((r) => r.isPending),
     erreur: ids.length > 0 && requetes.every((r) => r.isError),

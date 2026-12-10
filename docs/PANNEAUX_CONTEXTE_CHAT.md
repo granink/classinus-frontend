@@ -7,7 +7,7 @@ Request of 5 December 2026, reworked on 7 December 2026 (narrow panel with tabs,
 ## What the user sees
 
 - Typing `/` at the start of a word opens a small narrow panel just above the input bar, the size of a menu, never as wide as the bar. It has four tabs, in this order: Skills, Connectors, Resources, Library. Only the active tab shows its name, the others show their icon. The panel filters on every letter (accents and capitals ignored). Mouse, touch, and keyboard (arrows, Enter to pick, Tab and Shift+Tab to change tab, Escape to close) all work. No key reminder is shown.
-- The Resources tab lists, at once, the resources of all connected custom connectors: a click adds a resource. Our own apps (GitHub, Notion and the others) have no resources there: only their entries in the Connectors tab exist (known limit as of December 10, 2026, the server can only list the resources of custom connectors). The Connectors tab starts with our connected apps, then the custom connectors: a click adds the connector itself.
+- The Resources tab lists, at once, the resources of all our connected apps (GitHub, Notion, Vercel, Railway, Supabase and the others) and of all connected custom connectors: a click adds a resource. An app whose server offers no resources simply adds nothing to the list. The server routes are `/api/applications/{name}/resources` and `/api/applications/{name}/resource` for our apps, `/api/mcp-personnalises/{id}/...` for custom connectors; the panel tells them apart by the identifier (`app:name` for an app, see `lib/api.ts`). The Connectors tab starts with our connected apps, then the custom connectors: a click adds the connector itself.
 - Typing `@` at the start of a word opens a panel, narrow too, to change the model. It behaves like the model picker at the top of the chat: the chosen model stays for the following messages, and a locked model leads to the Plans page.
 - A `/` or `@` inside a word (an e-mail address, a link, a path) opens nothing.
 - What is attached shows in the input bar itself: icon (connector logo, Skills icon or file format icon) and name on a neutral background, with no color per type, and a small cross to remove it. Forced web search and attached location show the same way (next message only). Nothing shows while nothing is attached.
@@ -24,7 +24,7 @@ Request of 5 December 2026, reworked on 7 December 2026 (narrow panel with tabs,
 
 ## Speed
 
-The lists (skills, connectors, library) load as soon as the bar appears, are cached, and refresh when a skill or a connector changes (`lib/invalidationContexteChat.ts`). The resources of all connectors are read only when the Resources tab is displayed, in the "/" panel or in the "+" menu. Nothing here makes the model wait.
+The lists (skills, connectors, library) load as soon as the bar appears, are cached, and refresh when a skill or a connector changes (`lib/invalidationContexteChat.ts`). The resources of all our apps and connectors are read only when the Resources tab is displayed, in the "/" panel or in the "+" menu. Nothing here makes the model wait.
 
 ## Decisions by Bourama (7 December 2026)
 
@@ -33,7 +33,7 @@ The lists (skills, connectors, library) load as soon as the bar appears, are cac
 - Added items applied to the message and to the whole conversation (replaced on 8 December 2026: they now attach to the message at send).
 - `@` changes the model for all following messages, like the top picker.
 
-- Clicking an attached item opens it: connector panel, file or resource in the side reader. The "/" panel stays open after adding and closes on an outside click. In the sent message, the items of the bubble are clickable too and open the same way (a skill and our own apps have nothing to open, so they are not clickable).
+- Clicking an attached item opens it: connector panel, file or resource in the side reader. The "/" panel stays open after adding and closes on an outside click. In the sent message, the items of the bubble are clickable too and open the same way (a skill and the entry of one of our apps in the Connectors tab have nothing to open, so they are not clickable; a resource of one of our apps opens in the reader like any other).
 
 ## The "Add context" button of the "+" menu (8 December 2026)
 
@@ -41,6 +41,6 @@ The lists (skills, connectors, library) load as soon as the bar appears, are cac
 - With a mouse: hovering the button opens the list of the four types, hovering a type opens its content next to it. Nothing closes while the pointer stays on the button, on one of the panels, or on its way from one to the other (short grace delay). Clicking adds an item, or pins the panel: it then closes only on an outside click, Escape, or when the "+" menu is closed, so several items can be added in a row. An added item shows a check mark.
 - On touch (no hover): a tap opens one panel with the four tabs, same lists.
 - Same data and same cache as the "/" panel (`useContexteMenu.ts` reuses `useDonneesContexte.ts`), same items sent with the message. Not shown in the live channel "+" menu.
-- The Resources tab of the menu shows the resources of all custom connectors at once, like the "/" panel. A note appears when a connector cut its list at the server limit (type "/" in the bar to search) and when some connectors did not respond (with a Try again button), so a missing resource is never silent.
+- The Resources tab of the menu shows the resources of all our apps and custom connectors at once, like the "/" panel. A note appears when a server cut its list at its limit (type "/" in the bar to search) and when some apps or connectors did not respond (with a Try again button), so a missing resource is never silent.
 - Files: `components/chat/contexte/EntreeContexteMenuPlus.tsx` (button and panels, anchored with `FlottantAncre`, marked `data-menu-plus-flottant` so the outside click of `components/chat/barre/MenuPlus.tsx` ignores them), `components/chat/contexte/useContexteMenu.ts` (lists), texts in `lib/textesPanneauxContexte.ts`.
 - The **Applications** button of the input bar (layers icon, the same as the menu entry) no longer opens a list of apps: a click opens the same panel as typing "/" (it writes a "/" at the cursor), a second click closes it. Apps are now chosen in the Connectors tab of that panel.

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { McpPersonnalises } from "@/components/connexions/McpPersonnalises";
 import { VisionneuseBibliotheque, type FichierBiblio } from "@/components/VisionneuseBibliotheque";
-import { lireRessourceMcp, listerBibliothequePersonnelle } from "@/lib/api";
+import { lireRessourceServeur, listerBibliothequePersonnelle } from "@/lib/api";
 import { clesRequetes } from "@/lib/clesRequetes";
 import type { ElementContexte } from "@/lib/contexteAjoute";
 import { ouvrirElementContexte, useElementContexteOuvert } from "@/lib/ouvertureContexte";
@@ -36,7 +36,7 @@ function Ressource({ element }: { element: ElementContexte }) {
   useEffect(() => {
     let annule = false;
     let adresse = "";
-    lireRessourceMcp(element.serveurId as string, element.uri as string)
+    lireRessourceServeur(element.serveurId as string, element.uri as string)
       .then(({ texte }) => {
         if (annule) return;
         adresse = URL.createObjectURL(new Blob([texte], { type: "text/markdown" }));
