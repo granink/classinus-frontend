@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type Dispatch, type MutableRefObject, type ReactNode, type RefObject, type SetStateAction } from "react";
-import { Check, SlidersHorizontal } from "lucide-react";
+import { Check, ChevronRight, SlidersHorizontal } from "lucide-react";
 import type { CoteFlottant } from "@/lib/placementFlottant";
 import { libelleParLangue } from "@/lib/effortModele";
 import { useSurvolDisponible } from "@/lib/useSurvolDisponible";
 import {
   FILTRE_VIDE,
+  basculerFournisseur,
   basculerPuissance,
   basculerSpecialite,
   nombreFiltresActifs,
@@ -15,24 +16,25 @@ import {
   type FiltresModeles,
 } from "@/lib/filtresModeles";
 import { FlottantAncre } from "../FlottantAncre";
+import { IconeFournisseur } from "./IconeFournisseur";
 import { IconeSpecialite } from "./IconesFiltresModeles";
 
-// Filtres du panneau des modèles. Un seul bouton, dans la ligne des efforts, en haut du panneau des modèles (09/12/2026,
-// demande de Bourama, avant : une ligne à part en dessous). Comme le bouton "Ajouter du contexte" du menu "+", le survol
-// du bouton ouvre le panneau des filtres à côté du panneau des modèles ; il reste ouvert tant que le pointeur est sur le
-// bouton ou sur le panneau (délai de grâce pour passer de l'un à l'autre). Un clic sur le bouton l'épingle : il ne se
-// ferme alors plus qu'en cliquant ailleurs, avec Echap, ou en recliquant le bouton. Au toucher (pas de survol) : un tap
-// ouvre, un tap referme.
-//
-// Variante A (09/12/2026) : un seul panneau court à deux colonnes, les spécialités à gauche (avec leur icône) et les
-// puissances à droite (texte seul, sans étoile depuis le 10/12/2026), côte à côte, avec Tous et Disponible sur une ligne
-// au-dessus. Pas de fournisseurs ici : la liste des modèles s'affiche
-// directement, sans titres de fournisseur, dès qu'un filtre est actif (SelecteurModeleHaut.tsx).
+// Filtres du panneau des modèles, version PC (souris), en cascade (10/12/2026, demande de Bourama, reprise de la branche
+// feat/filtres-modeles-cascade). Un seul bouton, dans la ligne des efforts, en haut du panneau des modèles. Comme le bouton
+// "Ajouter du contexte" du menu "+", le survol du bouton ouvre un petit menu à côté du panneau des modèles : Tous, puis trois
+// lignes, les spécialités, les puissances et les fournisseurs. Le survol d'une ligne ouvre sa liste juste à côté, comme les
+// sous-menus du bouton "Ajouter du contexte". Les fournisseurs montrent leur logo. Le menu reste ouvert tant que le pointeur est
+// sur le bouton ou sur un des panneaux (délai de grâce pour passer de l'un à l'autre). Un clic sur le bouton l'épingle : il ne
+// se ferme alors plus qu'en cliquant ailleurs, avec Echap, ou en recliquant le bouton. Au toucher, c'est la version à onglets
+// qui sert (OngletsFiltresModeles.tsx), pas celle-ci.
 // Un clic applique le filtre tout de suite sur la liste, panneau resté ouvert ; un second clic sur le même filtre le retire.
+// Disponible n'est plus un filtre (10/12/2026) : les modèles utilisables sont toujours en haut de la liste.
 // Ancré avec FlottantAncre (règle du dépôt) : à droite du panneau des modèles, sinon à gauche, sinon dessous.
 // Tous les mots viennent de Supabase (lib/filtresModeles.ts), jamais d'ici.
 const COTES_FILTRES: CoteFlottant[] = ["droite", "gauche", "bas", "haut"];
 const DELAI_FERMETURE_MS = 350;
+
+export type FournisseurFiltre = { id: string; nom: string };
 
 /**
  * Ouverture au survol, avec épinglage au clic. `ouvert` vient du parent (qui le remet à zéro à la fermeture du panneau des
@@ -128,14 +130,14 @@ export function BoutonFiltresModeles({
 }
 
 /**
- * Le bouton Filtres et son panneau, avec l'ouverture au survol. Le conteneur porte les gestes du survol : le bouton et le
- * panneau (posé dans le corps de la page) comptent comme une seule zone.
+ * Le bouton Filtres et son menu en cascade, avec l'ouverture au survol. Le conteneur porte les gestes du survol : le bouton
+ * et les panneaux (posés dans le corps de la page) comptent comme une seule zone.
  */
 export function CommandeFiltresModeles({
   filtres,
   filtre,
   onChange,
-  avecDisponible,
+  fournisseurs,
   avecNom,
   ouvert,
   setOuvert,
@@ -145,7 +147,8 @@ export function CommandeFiltresModeles({
   filtres: FiltresModeles;
   filtre: FiltreActif;
   onChange: (filtre: FiltreActif) => void;
-  avecDisponible: boolean;
+  // Fournisseurs présents dans la liste des modèles, dans l'ordre d'affichage habituel, avec leur nom.
+  fournisseurs: FournisseurFiltre[];
   avecNom: boolean;
   ouvert: boolean;
   setOuvert: Dispatch<SetStateAction<boolean>>;
@@ -156,6 +159,8 @@ export function CommandeFiltresModeles({
 }) {
   const { surEntree, surSortie, surClic } = useOuvertureAuSurvol(ouvert, setOuvert);
   const conteneurRef = useRef<HTMLDivElement | null>(null);
+  // La liste ouverte à côté d'une ligne (spécialités, puissances ou fournisseurs) est un second panneau dans le corps de la page.
+  const sousPanneauRef = useRef<HTMLDivElement | null>(null);
 
   // Clic ailleurs : referme les filtres (le panneau des modèles a son propre clic extérieur). Un clic dans la liste des
   // modèles referme donc les filtres, ce qui est voulu : on a fini de filtrer.
@@ -163,7 +168,7 @@ export function CommandeFiltresModeles({
     if (!ouvert) return;
     function clicExterieur(e: MouseEvent | TouchEvent) {
       const cible = e.target as Node;
-      if (conteneurRef.current?.contains(cible) || panneauRef.current?.contains(cible)) return;
+      if (conteneurRef.current?.contains(cible) || panneauRef.current?.contains(cible) || sousPanneauRef.current?.contains(cible)) return;
       setOuvert(false);
     }
     document.addEventListener("mousedown", clicExterieur);
@@ -178,106 +183,190 @@ export function CommandeFiltresModeles({
     <div ref={conteneurRef} onMouseEnter={surEntree} onMouseLeave={surSortie} className="flex-shrink-0">
       <BoutonFiltresModeles filtres={filtres} filtre={filtre} ouvert={ouvert} onClick={surClic} avecNom={avecNom} />
       {ouvert && (
-        <PanneauFiltresModeles filtres={filtres} filtre={filtre} onChange={onChange} avecDisponible={avecDisponible} ancreRef={ancreRef} panneauRef={panneauRef} />
+        <PanneauFiltresModeles
+          filtres={filtres}
+          filtre={filtre}
+          onChange={onChange}
+          fournisseurs={fournisseurs}
+          ancreRef={ancreRef}
+          panneauRef={panneauRef}
+          sousPanneauRef={sousPanneauRef}
+        />
       )}
     </div>
   );
 }
+
+type FamilleFiltre = "specialites" | "puissances" | "fournisseurs";
 
 export function PanneauFiltresModeles({
   filtres,
   filtre,
   onChange,
-  avecDisponible,
+  fournisseurs,
   ancreRef,
   panneauRef,
+  sousPanneauRef,
 }: {
   filtres: FiltresModeles;
   filtre: FiltreActif;
   onChange: (filtre: FiltreActif) => void;
-  // Disponible n'a de sens que s'il existe des modèles verrouillés à laisser en bas.
-  avecDisponible: boolean;
+  fournisseurs: FournisseurFiltre[];
   ancreRef: RefObject<HTMLElement | null>;
   panneauRef: MutableRefObject<HTMLDivElement | null>;
+  sousPanneauRef: MutableRefObject<HTMLDivElement | null>;
 }) {
+  const [famille, setFamille] = useState<FamilleFiltre | null>(null);
+  const ligneSpecialitesRef = useRef<HTMLButtonElement | null>(null);
+  const lignePuissancesRef = useRef<HTMLButtonElement | null>(null);
+  const ligneFournisseursRef = useRef<HTMLButtonElement | null>(null);
   const tous = texteFiltre(filtres, "tous");
-  const disponible = texteFiltre(filtres, "disponible");
-  const afficherDisponible = avecDisponible && Boolean(disponible);
   const aucunFiltre = nombreFiltresActifs(filtre) === 0;
-  const avecEntete = Boolean(tous) || afficherDisponible;
+  const nomSpecialites = texteFiltre(filtres, "aria_specialites");
+  const nomPuissances = texteFiltre(filtres, "aria_puissances");
+  const nomFournisseurs = texteFiltre(filtres, "aria_fournisseurs");
+
+  // Survol d'une ligne : sa liste s'ouvre à côté. Au toucher, un tap sur la ligne l'ouvre ou la referme.
+  const ouvrir = (f: FamilleFiltre | null) => () => setFamille(f);
+  const basculer = (f: FamilleFiltre) => () => setFamille((v) => (v === f ? null : f));
+
+  const ancreFamille =
+    famille === "specialites" ? ligneSpecialitesRef : famille === "puissances" ? lignePuissancesRef : ligneFournisseursRef;
+
   return (
-    <FlottantAncre
-      ancreRef={ancreRef}
-      innerRef={panneauRef}
-      cotes={COTES_FILTRES}
-      alignement="debut"
-      ecart={8}
-      role="group"
-      className="w-[26rem] max-w-[calc(100vw-2rem)] animate-cgpt-entree-modal rounded-2xl border border-dj-bordure bg-dj-surface p-1 shadow-lg">
-      {avecEntete && (
-        <div className="mb-1 flex gap-1 border-b border-dj-bordure pb-1">
-          {tous && (
-            <LigneFiltre compact actif={aucunFiltre} onClick={() => onChange(FILTRE_VIDE)}>
+    <>
+      <FlottantAncre
+        ancreRef={ancreRef}
+        innerRef={panneauRef}
+        cotes={COTES_FILTRES}
+        alignement="debut"
+        ecart={8}
+        role="menu"
+        className="w-56 max-w-[calc(100vw-2rem)] animate-cgpt-entree-modal rounded-2xl border border-dj-bordure bg-dj-surface p-1 shadow-lg">
+        {tous && (
+          <div onMouseEnter={ouvrir(null)}>
+            <LigneFiltre actif={aucunFiltre} onClick={() => onChange(FILTRE_VIDE)}>
               {tous}
             </LigneFiltre>
-          )}
-          {afficherDisponible && (
-            <LigneFiltre compact actif={filtre.disponibleSeulement} onClick={() => onChange({ ...filtre, disponibleSeulement: !filtre.disponibleSeulement })}>
-              {disponible}
-            </LigneFiltre>
-          )}
-        </div>
+          </div>
+        )}
+        {tous && <div className="my-1 border-t border-dj-bordure" />}
+        {nomSpecialites && filtres.specialites.length > 0 && (
+          <LigneFamille
+            refBouton={ligneSpecialitesRef}
+            ouverte={famille === "specialites"}
+            active={filtre.specialite !== null}
+            onSurvol={ouvrir("specialites")}
+            onClick={basculer("specialites")}>
+            {nomSpecialites}
+          </LigneFamille>
+        )}
+        {nomPuissances && filtres.puissances.length > 0 && (
+          <LigneFamille
+            refBouton={lignePuissancesRef}
+            ouverte={famille === "puissances"}
+            active={filtre.puissance !== null}
+            onSurvol={ouvrir("puissances")}
+            onClick={basculer("puissances")}>
+            {nomPuissances}
+          </LigneFamille>
+        )}
+        {nomFournisseurs && fournisseurs.length > 0 && (
+          <LigneFamille
+            refBouton={ligneFournisseursRef}
+            ouverte={famille === "fournisseurs"}
+            active={filtre.fournisseur !== null}
+            onSurvol={ouvrir("fournisseurs")}
+            onClick={basculer("fournisseurs")}>
+            {nomFournisseurs}
+          </LigneFamille>
+        )}
+      </FlottantAncre>
+      {famille && (
+        <FlottantAncre
+          ancreRef={ancreFamille}
+          innerRef={sousPanneauRef}
+          cotes={COTES_FILTRES}
+          alignement="debut"
+          ecart={6}
+          role="group"
+          className="w-56 max-w-[calc(100vw-2rem)] animate-cgpt-entree-modal rounded-2xl border border-dj-bordure bg-dj-surface p-1 shadow-lg">
+          {famille === "specialites" &&
+            filtres.specialites.map((s) => (
+              <LigneFiltre
+                key={s.id}
+                actif={filtre.specialite === s.id}
+                icone={<IconeSpecialite id={s.id} />}
+                onClick={() => onChange(basculerSpecialite(filtre, s.id))}>
+                {libelleParLangue(s.libelles)}
+              </LigneFiltre>
+            ))}
+          {famille === "puissances" &&
+            filtres.puissances.map((p) => (
+              <LigneFiltre key={p.groupe} actif={filtre.puissance === p.groupe} onClick={() => onChange(basculerPuissance(filtre, p.groupe))}>
+                {libelleParLangue(p.libelles)}
+              </LigneFiltre>
+            ))}
+          {famille === "fournisseurs" &&
+            fournisseurs.map((f) => (
+              <LigneFiltre
+                key={f.id}
+                actif={filtre.fournisseur === f.id}
+                icone={<IconeFournisseur distributeur={f.id} />}
+                onClick={() => onChange(basculerFournisseur(filtre, f.id))}>
+                {f.nom}
+              </LigneFiltre>
+            ))}
+        </FlottantAncre>
       )}
-      <div className="grid grid-cols-2 gap-1">
-        <Colonne etiquette={texteFiltre(filtres, "aria_specialites")}>
-          {filtres.specialites.map((s) => (
-            <LigneFiltre
-              key={s.id}
-              compact
-              actif={filtre.specialite === s.id}
-              icone={<IconeSpecialite id={s.id} />}
-              onClick={() => onChange(basculerSpecialite(filtre, s.id))}>
-              {libelleParLangue(s.libelles)}
-            </LigneFiltre>
-          ))}
-        </Colonne>
-        <Colonne etiquette={texteFiltre(filtres, "aria_puissances")} separee>
-          {filtres.puissances.map((p) => (
-            <LigneFiltre
-              key={p.groupe}
-              compact
-              actif={filtre.puissance === p.groupe}
-              onClick={() => onChange(basculerPuissance(filtre, p.groupe))}>
-              {libelleParLangue(p.libelles)}
-            </LigneFiltre>
-          ))}
-        </Colonne>
-      </div>
-    </FlottantAncre>
+    </>
   );
 }
 
-// Une famille de filtres, en colonne. Son nom (le même que celui lu par les lecteurs d'écran) la désigne pour eux ; la
-// colonne de droite est séparée de celle de gauche par un trait. Une colonne sans filtre (catalogue incomplet) reste vide.
-function Colonne({ etiquette, separee = false, children }: { etiquette: string; separee?: boolean; children: ReactNode }) {
+// Une ligne du petit menu qui ouvre une liste à côté (flèche à droite). Un point la marque quand un de ses filtres est actif.
+function LigneFamille({
+  refBouton,
+  ouverte,
+  active,
+  onSurvol,
+  onClick,
+  children,
+}: {
+  refBouton: MutableRefObject<HTMLButtonElement | null>;
+  ouverte: boolean;
+  active: boolean;
+  onSurvol: () => void;
+  onClick: () => void;
+  children: ReactNode;
+}) {
   return (
-    <div role="group" aria-label={etiquette || undefined} className={"min-w-0 " + (separee ? "border-l border-dj-bordure pl-1" : "")}>
-      {children}
-    </div>
+    <button
+      ref={refBouton}
+      type="button"
+      aria-haspopup="true"
+      aria-expanded={ouverte}
+      onMouseEnter={onSurvol}
+      onClick={onClick}
+      className={
+        "flex w-full min-w-0 items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors hover:bg-dj-surface-haute " +
+        (ouverte ? "bg-dj-surface-haute " : "") +
+        (active ? "text-dj-accent-1-texte" : "text-dj-texte")
+      }>
+      <span className="min-w-0 flex-1 truncate">{children}</span>
+      {active && <span aria-hidden="true" className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-dj-accent-1" />}
+      <ChevronRight size={14} aria-hidden="true" className="flex-shrink-0 text-dj-texte-muet" />
+    </button>
   );
 }
 
 export function LigneFiltre({
   actif,
   icone,
-  compact = false,
   onClick,
   children,
 }: {
   actif: boolean;
   icone?: ReactNode;
-  // Ligne resserrée du panneau à deux colonnes.
-  compact?: boolean;
   onClick: () => void;
   children: ReactNode;
 }) {
@@ -287,8 +376,7 @@ export function LigneFiltre({
       aria-pressed={actif}
       onClick={onClick}
       className={
-        "flex w-full min-w-0 items-center gap-2 rounded-xl px-2.5 text-left text-[13px] transition-colors hover:bg-dj-surface-haute " +
-        (compact ? "py-1.5 " : "py-2 ") +
+        "flex w-full min-w-0 items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors hover:bg-dj-surface-haute " +
         (actif ? "text-dj-accent-1-texte" : "text-dj-texte")
       }>
       {icone}

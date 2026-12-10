@@ -13,9 +13,11 @@ import { effortApplique, effortsDuModele, libelleEffort, libelleParLangue, libel
 import { definirEffortProchainMessage } from "@/lib/reglagesProchainMessage";
 import { useReglagesProchainMessage } from "@/lib/useReglagesProchainMessage";
 import { CommandeFiltresModeles } from "./PanneauFiltresModeles";
+import { OngletsFiltresModeles } from "./OngletsFiltresModeles";
+import { useSurvolDisponible } from "@/lib/useSurvolDisponible";
 import {
+  FILTRE_VIDE,
   cleAnimationFiltre,
-  filtreParDefaut,
   filtresAffichables,
   modeleCorrespond,
   nombreFiltresActifs,
@@ -79,15 +81,17 @@ function libelleBadge(libelles?: Record<string, string>): string {
  * (et le badge Max pour les modèles frontière), à la suite des modèles utilisables de leur fournisseur. Le canal en direct garde,
  * lui, la ligne Modèle dans son propre bouton Réglages.
  *
- * Filtres (07/12/2026, refonte du 08/12/2026, puis du 09/12/2026, demande de Bourama) : un seul bouton, dans la ligne des
- * efforts, qui ouvre au survol un panneau à côté (PanneauFiltresModeles.tsx) avec Tous, Disponible, les spécialités à
- * gauche et les puissances à droite. Les spécialités ont leur icône, les puissances et Tous / Disponible sont en texte
- * seul (10/12/2026, demande de Bourama : plus d'étoiles, ni dans le panneau ni à droite des modèles). Un clic filtre la
- * liste en direct. Spécialité et puissance cachent les modèles qui ne correspondent pas ; Disponible ne cache rien : les
- * modèles utilisables restent en haut et les verrouillés passent dessous. Dès qu'un filtre est actif, les modèles
- * s'affichent directement, sans titres de fournisseur.
+ * Filtres (07/12/2026, refonte du 08/12/2026, du 09/12/2026, puis du 10/12/2026, demande de Bourama) : trois filtres,
+ * la spécialité, la puissance et le fournisseur (avec son logo). Sur PC (souris), un seul bouton dans la ligne des efforts
+ * ouvre au survol un menu en cascade à côté du panneau (PanneauFiltresModeles.tsx) : Tous, puis une ligne par filtre dont
+ * la liste s'ouvre au survol. Sur téléphone (toucher), trois lignes d'onglets dans l'en-tête du panneau, qui défilent sur
+ * le côté avec une flèche qui dit de glisser vers la droite (OngletsFiltresModeles.tsx). Les spécialités et les
+ * fournisseurs ont leur icône ou leur logo, les puissances sont en texte seul (plus d'étoiles, ni dans le panneau ni à
+ * droite des modèles). Un clic filtre la liste en direct et cache les modèles qui ne correspondent pas. Disponible n'est
+ * plus un filtre : les modèles utilisables sont toujours en haut, les verrouillés passent dessous. Dès qu'un filtre est
+ * actif, les modèles s'affichent directement, sans titres de fournisseur.
  * Tous les mots viennent de Supabase via le backend (filtresModeles) ; sans catalogue, le panneau reste comme avant.
- * À chaque ouverture et fermeture du panneau, les filtres reviennent à leur état par défaut : Disponible actif (filtreParDefaut).
+ * À chaque ouverture et fermeture du panneau, les filtres reviennent à zéro.
  *
  * Se ferme au clic extérieur, à la touche Echap et après un choix. L'ouverture et la
  * fermeture glissent et s'estompent, jamais d'affichage brut.
@@ -115,7 +119,9 @@ export function SelecteurModeleHaut({
   filtresModeles?: FiltresModeles | null;
 }) {
   const [ouvert, setOuvert] = useState(false);
-  const [filtre, setFiltre] = useState<FiltreActif>(() => filtreParDefaut(modelesReserveAbonnement.length > 0));
+  const [filtre, setFiltre] = useState<FiltreActif>(FILTRE_VIDE);
+  // Souris : menu en cascade. Toucher : onglets dans l'en-tête du panneau.
+  const survol = useSurvolDisponible();
   // Le panneau des filtres, à droite du panneau des modèles (08/12/2026). Il est rendu dans le corps de la page
   // (FlottantAncre) : le clic extérieur doit donc le connaître, il n'est plus un descendant de la racine.
   const [filtresOuverts, setFiltresOuverts] = useState(false);
@@ -147,14 +153,14 @@ export function SelecteurModeleHaut({
     };
   }, [ouvert]);
 
-  // Les filtres repartent de leur état par défaut à chaque ouverture et à chaque fermeture (10/12/2026, demande de
-  // Bourama : Disponible actif par défaut, pas Tous) : jamais une liste déjà réduite par un choix oublié. Disponible
-  // ne cache rien, il remonte seulement les modèles utilisables.
-  const nombreReserves = modelesReserveAbonnement.length;
+  // Les filtres repartent de zéro à chaque fermeture : la prochaine ouverture montre toute la liste, jamais une liste
+  // déjà réduite par un choix oublié.
   useEffect(() => {
-    setFiltre(filtreParDefaut(nombreReserves > 0));
-    if (!ouvert) setFiltresOuverts(false);
-  }, [ouvert, nombreReserves]);
+    if (!ouvert) {
+      setFiltre(FILTRE_VIDE);
+      setFiltresOuverts(false);
+    }
+  }, [ouvert]);
 
   // Première étape de l'entonnoir de la liste d'attente : le sélecteur s'ouvre alors qu'il montre des
   // modèles verrouillés. Une note par ouverture, jamais bloquante (voir lib/listeAttente.ts).
@@ -182,9 +188,15 @@ export function SelecteurModeleHaut({
     setOuvert(false);
   }
 
-  // Filtres (07/12/2026). Spécialité et puissance cachent les modèles qui ne correspondent pas, utilisables ou verrouillés.
-  // Disponible ne cache rien (voir plus bas) : il change seulement l'ordre.
+  // Filtres (07/12/2026). Spécialité, puissance et fournisseur cachent les modèles qui ne correspondent pas, utilisables ou
+  // verrouillés. Les utilisables restent toujours en haut, les verrouillés en dessous (voir plus bas).
   const afficherFiltres = filtresAffichables(filtresModeles);
+  // Les fournisseurs du filtre : ceux des modèles de la liste, dans l'ordre d'affichage habituel, avec le nom de Supabase.
+  const tousLesModeles = [...modelesDisponibles, ...modelesReserveAbonnement];
+  const fournisseursFiltre = ORDRE_DISTRIBUTEURS_AFFICHAGE.filter((d) => tousLesModeles.some((m) => m.distributeur === d)).map((d) => ({
+    id: d,
+    nom: nomDistributeur(d, tousLesModeles),
+  }));
   const disponiblesFiltres = modelesDisponibles.filter((m) => modeleCorrespond(m, filtre));
   const reservesFiltres = modelesReserveAbonnement.filter((m) => modeleCorrespond(m, filtre));
   const aucunResultat = disponiblesFiltres.length === 0 && reservesFiltres.length === 0;
@@ -194,16 +206,16 @@ export function SelecteurModeleHaut({
   // fournisseur : le logo de chaque ligne suffit.
   const sansTitres = nombreFiltresActifs(filtre) > 0;
 
-  // Les modèles groupés par fournisseur, dans l'ordre d'affichage habituel : d'abord les utilisables du fournisseur, puis
-  // ses verrouillés. Sert une fois (affichage normal) ou deux fois (Disponible : utilisables en haut, verrouillés en bas).
-  // Sans titres (filtre actif), même ordre mais sans l'en-tête dépliable du fournisseur.
-  function rendreGroupes(dispos: ModeleDisponible[], reserves: ModeleDisponible[]) {
+  // Les modèles groupés par fournisseur, dans l'ordre d'affichage habituel. Sert deux fois : les utilisables en haut (avec
+  // les titres de fournisseur), puis les verrouillés en bas, sans titres (le logo de chaque ligne suffit). Sans titres
+  // aussi quand un filtre est actif.
+  function rendreGroupes(dispos: ModeleDisponible[], reserves: ModeleDisponible[], sansTitreForce = false) {
     return ORDRE_DISTRIBUTEURS_AFFICHAGE.filter(
       (d) => dispos.some((m) => m.distributeur === d) || reserves.some((m) => m.distributeur === d)
     ).map((distributeur) => (
       <ConteneurFournisseur
         key={distributeur}
-        sansTitre={sansTitres}
+        sansTitre={sansTitres || sansTitreForce}
         libelle={nomDistributeur(distributeur, [...modelesDisponibles, ...modelesReserveAbonnement])}>
         {dispos
           .filter((m) => m.distributeur === distributeur)
@@ -281,7 +293,7 @@ export function SelecteurModeleHaut({
               className="overflow-hidden rounded-2xl border border-dj-bordure bg-dj-surface shadow-lg">
               {/* Ligne du haut (09/12/2026) : les niveaux d'effort à gauche, le bouton Filtres à droite. Sans effort, le
                   bouton reste seul à droite, avec son nom. */}
-              {(effortAffiche || (afficherFiltres && filtresModeles)) && (
+              {(effortAffiche || (afficherFiltres && filtresModeles && survol)) && (
                 <div className="flex items-start gap-1 border-b border-dj-bordure p-1.5">
                   {effortAffiche ? (
                     <div role="radiogroup" aria-label={libelleTitreEffort(modeleActif ?? undefined)} className="flex min-w-0 flex-1 flex-wrap gap-1">
@@ -305,12 +317,12 @@ export function SelecteurModeleHaut({
                   ) : (
                     <span className="flex-1" />
                   )}
-                  {afficherFiltres && filtresModeles && (
+                  {afficherFiltres && filtresModeles && survol && (
                     <CommandeFiltresModeles
                       filtres={filtresModeles}
                       filtre={filtre}
                       onChange={setFiltre}
-                      avecDisponible={aDesModelesReserves}
+                      fournisseurs={fournisseursFiltre}
                       avecNom={!effortAffiche}
                       ouvert={filtresOuverts}
                       setOuvert={setFiltresOuverts}
@@ -319,6 +331,9 @@ export function SelecteurModeleHaut({
                     />
                   )}
                 </div>
+              )}
+              {afficherFiltres && filtresModeles && !survol && (
+                <OngletsFiltresModeles filtres={filtresModeles} filtre={filtre} onChange={setFiltre} fournisseurs={fournisseursFiltre} />
               )}
               <div id={idListe} role="listbox" className={(afficherFiltres ? "max-h-[min(20rem,48vh)]" : "max-h-[min(24rem,60vh)]") + " overflow-y-auto p-1"}>
                 {/* La liste se fond à chaque changement de filtre (clé de l'animation), jamais d'affichage brut. */}
@@ -329,15 +344,15 @@ export function SelecteurModeleHaut({
                   transition={{ duration: 0.15, ease: "easeOut" }}>
                   {aucunResultat ? (
                     <p className="px-3 py-6 text-center text-xs text-dj-texte-muet">{texteFiltre(filtresModeles, "aucun_resultat")}</p>
-                  ) : filtre.disponibleSeulement ? (
+                  ) : (
                     <>
                       {rendreGroupes(disponiblesFiltres, [])}
                       {reservesFiltres.length > 0 && (
-                        <div className="mt-1 border-t border-dj-bordure pt-1">{rendreGroupes([], reservesFiltres)}</div>
+                        <div className={disponiblesFiltres.length > 0 ? "mt-1 border-t border-dj-bordure pt-1" : ""}>
+                          {rendreGroupes([], reservesFiltres, true)}
+                        </div>
                       )}
                     </>
-                  ) : (
-                    rendreGroupes(disponiblesFiltres, reservesFiltres)
                   )}
                 </motion.div>
               </div>

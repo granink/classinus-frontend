@@ -14,7 +14,6 @@ const source = (await readFile(new URL("../lib/filtresModeles.ts", import.meta.u
 const js = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
 const {
   FILTRE_VIDE,
-  filtreParDefaut,
   filtresAffichables,
   texteFiltre,
   modeleCorrespond,
@@ -22,6 +21,7 @@ const {
   nombreFiltresActifs,
   basculerSpecialite,
   basculerPuissance,
+  basculerFournisseur,
 } = await import(
   `data:text/javascript;base64,${Buffer.from(js).toString("base64")}`
 );
@@ -35,7 +35,7 @@ const catalogue = {
     { groupe: 1, libelles: { fr: "Élite", en: "Elite" } },
     { groupe: 2, libelles: { fr: "Puissant", en: "Powerful" } },
   ],
-  textes: { tous: { fr: "Tous", en: "All" }, disponible: { fr: "Disponible", en: "Available" } },
+  textes: { tous: { fr: "Tous", en: "All" }, aria_fournisseurs: { fr: "Filtrer par fournisseur", en: "Filter by provider" } },
 };
 
 // Sans catalogue, ou catalogue vide : aucun filtre affiché, le panneau reste comme avant.
@@ -66,12 +66,18 @@ assert.equal(modeleCorrespond({ groupe: null }, { ...FILTRE_VIDE, puissance: 1 }
 assert.equal(modeleCorrespond(polyvalent, { ...FILTRE_VIDE, specialite: "code", puissance: 2 }), true);
 assert.equal(modeleCorrespond(polyvalent, { ...FILTRE_VIDE, specialite: "code", puissance: 1 }), false);
 
-// Disponible ne cache jamais rien : il ne change que l'ordre.
-assert.equal(modeleCorrespond({}, { ...FILTRE_VIDE, disponibleSeulement: true }), true);
+// Fournisseur (10/12/2026) : la clé distributeur doit être exactement celle choisie ; il se cumule avec les autres filtres.
+const claude = { distributeur: "claude", specialites: ["code"], groupe: 1 };
+assert.equal(modeleCorrespond(claude, { ...FILTRE_VIDE, fournisseur: "claude" }), true);
+assert.equal(modeleCorrespond(claude, { ...FILTRE_VIDE, fournisseur: "gpt" }), false);
+assert.equal(modeleCorrespond({}, { ...FILTRE_VIDE, fournisseur: "claude" }), false);
+assert.equal(modeleCorrespond(claude, { specialite: "code", puissance: 1, fournisseur: "claude" }), true);
+assert.equal(modeleCorrespond(claude, { specialite: "code", puissance: 2, fournisseur: "claude" }), false);
 
 // Mots des onglets : vides quand Supabase n'en donne pas (jamais de mot de repli écrit dans le code).
 assert.equal(texteFiltre(catalogue, "tous"), "Tous");
 assert.equal(texteFiltre(catalogue, "aucun_resultat"), "");
+assert.equal(texteFiltre(catalogue, "aria_fournisseurs"), "Filtrer par fournisseur");
 assert.equal(texteFiltre(null, "tous"), "");
 
 // La clé de l'animation change à chaque changement de filtre, et seulement à ce moment.
@@ -79,17 +85,17 @@ const cles = new Set([
   cleAnimationFiltre(FILTRE_VIDE),
   cleAnimationFiltre({ ...FILTRE_VIDE, specialite: "code" }),
   cleAnimationFiltre({ ...FILTRE_VIDE, puissance: 1 }),
-  cleAnimationFiltre({ ...FILTRE_VIDE, disponibleSeulement: true }),
-  cleAnimationFiltre({ specialite: "code", puissance: 1, disponibleSeulement: true }),
+  cleAnimationFiltre({ ...FILTRE_VIDE, fournisseur: "claude" }),
+  cleAnimationFiltre({ specialite: "code", puissance: 1, fournisseur: "claude" }),
 ]);
 assert.equal(cles.size, 5);
-assert.equal(cleAnimationFiltre(FILTRE_VIDE), cleAnimationFiltre({ specialite: null, puissance: null, disponibleSeulement: false }));
-// Pastille du bouton des filtres : nombre de filtres actifs, Disponible compris.
+assert.equal(cleAnimationFiltre(FILTRE_VIDE), cleAnimationFiltre({ specialite: null, puissance: null, fournisseur: null }));
+// Pastille du bouton des filtres : nombre de filtres actifs (Disponible n'est plus un filtre).
 assert.equal(nombreFiltresActifs(FILTRE_VIDE), 0);
-assert.equal(nombreFiltresActifs({ specialite: "code", puissance: null, disponibleSeulement: false }), 1);
-assert.equal(nombreFiltresActifs({ specialite: "code", puissance: 2, disponibleSeulement: true }), 3);
+assert.equal(nombreFiltresActifs({ specialite: "code", puissance: null, fournisseur: null }), 1);
+assert.equal(nombreFiltresActifs({ specialite: "code", puissance: 2, fournisseur: "gpt" }), 3);
 // Le groupe 0 ou une spécialité vide ne comptent pas comme "aucun filtre" par erreur : seul null veut dire "pas de filtre".
-assert.equal(nombreFiltresActifs({ specialite: null, puissance: 0, disponibleSeulement: false }), 1);
+assert.equal(nombreFiltresActifs({ specialite: null, puissance: 0, fournisseur: null }), 1);
 
 // Un clic sur le filtre déjà choisi le retire, un clic sur un autre le remplace, sans toucher aux autres filtres.
 assert.equal(basculerSpecialite(FILTRE_VIDE, "code").specialite, "code");
@@ -99,14 +105,12 @@ assert.equal(basculerPuissance(FILTRE_VIDE, 2).puissance, 2);
 assert.equal(basculerPuissance({ ...FILTRE_VIDE, puissance: 2 }, 2).puissance, null);
 assert.equal(basculerPuissance({ ...FILTRE_VIDE, puissance: 2 }, 1).puissance, 1);
 assert.deepEqual(
-  basculerPuissance({ specialite: "code", puissance: null, disponibleSeulement: true }, 3),
-  { specialite: "code", puissance: 3, disponibleSeulement: true }
+  basculerPuissance({ specialite: "code", puissance: null, fournisseur: "claude" }, 3),
+  { specialite: "code", puissance: 3, fournisseur: "claude" }
 );
-
-// Filtre à l'ouverture (10/12/2026) : Disponible actif quand il existe des modèles verrouillés, sinon aucun filtre.
-assert.deepEqual(filtreParDefaut(true), { specialite: null, puissance: null, disponibleSeulement: true });
-assert.deepEqual(filtreParDefaut(false), FILTRE_VIDE);
-assert.equal(nombreFiltresActifs(filtreParDefaut(true)), 1);
+assert.equal(basculerFournisseur(FILTRE_VIDE, "gpt").fournisseur, "gpt");
+assert.equal(basculerFournisseur({ ...FILTRE_VIDE, fournisseur: "gpt" }, "gpt").fournisseur, null);
+assert.equal(basculerFournisseur({ ...FILTRE_VIDE, fournisseur: "gpt" }, "claude").fournisseur, "claude");
 // Le mot du bouton est vide quand Supabase n'en donne pas encore.
 assert.equal(texteFiltre(catalogue, "bouton"), "");
 console.log("OK : filtres du panneau des modèles");
