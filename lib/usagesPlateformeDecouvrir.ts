@@ -1,4 +1,5 @@
 import { ROUTES_DECOUVRIR } from "./routesDecouvrir";
+import { ROUTES_DOCUMENTATION } from "./routesDocumentation";
 import type { UsageDecouvrir } from "./usagesDecouvrir";
 
 // Usages qui font le cœur de Classinus (25/11/2026, demande Bourama) : agents,
@@ -26,19 +27,19 @@ export const USAGES_PLATEFORME_DECOUVRIR: UsageDecouvrir[] = [
         titre: "Écrire tes propres consignes",
         texte:
           "Crée des skills : chacun contient des consignes et, si besoin, des fichiers de référence que Classinus utilise quand ils correspondent à ta demande. Tu peux aussi importer ceux de Claude, ChatGPT ou Gemini, les activer ou les désactiver, et les publier dans le catalogue public.",
-        lien: { href: ROUTES_DECOUVRIR.perso.skills, libelle: "Voir le guide Mes skills" },
+        lien: { href: ROUTES_DOCUMENTATION.perso.skills, libelle: "Voir le guide Mes skills" },
       },
       {
         titre: "Définir des règles et des styles",
         texte:
           "Dans la configuration, définis des procédures (des étapes à suivre dans l'ordre), des règles, des comportements pour une situation précise et des styles de rédaction. Tu peux les activer ou les désactiver à tout moment, ou importer ta configuration depuis une autre IA.",
-        lien: { href: ROUTES_DECOUVRIR.perso.configuration, libelle: "Voir le guide Configuration" },
+        lien: { href: ROUTES_DOCUMENTATION.perso.configuration, libelle: "Voir le guide Configuration" },
       },
       {
         titre: "Garder la main sur la mémoire",
         texte:
           "La mémoire se construit automatiquement au fil des conversations. Tu peux consulter ce que Classinus retient, modifier ou supprimer des lignes, oublier un fichier entier, importer ta mémoire depuis une autre IA ou tout effacer depuis les Paramètres.",
-        lien: { href: ROUTES_DECOUVRIR.perso.memoire, libelle: "Voir le guide Ma mémoire" },
+        lien: { href: ROUTES_DOCUMENTATION.perso.memoire, libelle: "Voir le guide Ma mémoire" },
       },
       {
         titre: "Choisir le modèle d'IA",
@@ -81,7 +82,7 @@ export const USAGES_PLATEFORME_DECOUVRIR: UsageDecouvrir[] = [
         texte:
           "Connecte les applications et services proposés, comme GitHub, Notion, Higgsfield, Vercel, Railway, Supabase ou Render. Certaines demandent une autorisation sur le site du service, d'autres un jeton personnel à coller dans le champ prévu. Tu peux ensuite gérer ou retirer la connexion depuis la carte de l'application.",
         lien: {
-          href: ROUTES_DECOUVRIR.perso.appliMcp,
+          href: ROUTES_DOCUMENTATION.perso.appliMcp,
           libelle: "Voir le guide Applications connectées",
         },
       },
@@ -145,7 +146,7 @@ export const USAGES_PLATEFORME_DECOUVRIR: UsageDecouvrir[] = [
         titre: "Ranger tes fichiers",
         texte:
           "Importe et organise tes documents dans ta bibliothèque personnelle, puis demande à Classinus de les retrouver, les analyser ou de travailler à partir de leur contenu.",
-        lien: { href: ROUTES_DECOUVRIR.perso.bibliotheque, libelle: "Voir la bibliothèque personnelle" },
+        lien: { href: ROUTES_DOCUMENTATION.perso.bibliotheque, libelle: "Voir la bibliothèque personnelle" },
       },
       {
         titre: "Chercher avant de rédiger",

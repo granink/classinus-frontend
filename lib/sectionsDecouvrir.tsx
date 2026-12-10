@@ -29,8 +29,8 @@ function cartesVisibles(cartes: CarteDecouvrir[]): CarteDecouvrir[] {
 }
 
 // 10/12/2026, demande de Bourama : Découvrir est la vitrine (ce qu'est Classinus et ce qu'on peut en faire), le détail
-// de chaque fonction vit dans la Documentation (/documentation). Les guides de lib/guidesDecouvrir/ n'ont plus de page
-// ici : leurs anciennes adresses renvoient vers la Documentation (next.config.mjs).
+// de chaque fonction vit dans la Documentation (/documentation). Les anciennes pages de guide n'existent plus
+// ici : leurs adresses renvoient vers la Documentation (next.config.mjs).
 
 const CARTE_USAGES: CarteDecouvrir = {
   slug: "usages",

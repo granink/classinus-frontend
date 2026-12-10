@@ -1,23 +1,22 @@
-# Pages Découvrir (`/decouvrir`) : comment elles sont construites
+# Découvrir et Documentation : qui fait quoi
 
-Depuis le 04/12/2026, les pages publiques Découvrir suivent l'organisation de la base de connaissance (table `documents` de Supabase, agent `clovis`), qui est la source de vérité de ce que fait l'appli.
+Depuis le 10/12/2026, les deux espaces sont séparés.
 
-> **10/12/2026 : ces guides n'ont plus de page `/decouvrir/...`.** Leur contenu (français et anglais) vit dans Supabase, table `articles_blog`, rubrique `documentation` (un chapitre par guide de premier niveau, une page par sous guide) ; les anciennes adresses renvoient vers `/documentation/...` (`next.config.mjs`). Le dossier `lib/guidesDecouvrir/` ne sert plus qu'à retrouver le titre et la section de l'appli d'une adresse, il reste à le retirer quand ces derniers usages seront reliés à la Documentation. La route `app/decouvrir/[...guide]` et `PageGuideDecouvrir` ont été supprimées.
-
-## Structure
-
-Classinus, Éditeur, Communauté, Higgsfield, Perso, Tableau de bord, Paramètres, Abonnements, Connexions externes (Connecter Claude, Thonny). Les pages d'usage (`/decouvrir/usages/...`) restent. Le Bureau, les codes de partage et les modes de conversation sont masqués par défaut ; le Bureau, les codes et les modes de conversation peuvent réapparaître pour une personne qui active le mode pédagogique personnel. La Concentration reste masquée (`lib/sectionsMasquees.ts`).
+* **Découvrir (`/decouvrir`)** : la vitrine. Elle dit ce qu'est Classinus et ce qu'on peut faire avec (les pages d'usage `/decouvrir/usages/...`), avec une foire aux questions générale. Elle n'explique pas le détail des fonctions. Les outils facultatifs (Thonny) et, quand ils sont visibles, le Bureau et Concentration ont encore leurs pages `/decouvrir/...`.
+* **Documentation (`/documentation`)** : le mode d'emploi, fonction par fonction. Un chapitre par partie de l'appli (Utiliser Classinus, Éditeur, Communauté, Higgsfield, Perso, Tableau de bord, Paramètres, Abonnements, Connecter Claude) et une page par sous partie. Chaque page commence par « Cette page explique comment... » puis détaille les étapes, les liens utiles et les questions fréquentes.
 
 ## Où se trouvent les choses
 
-* `lib/guidesDecouvrir/` : un fichier par famille (`classinus`, `communaute`, `perso`, `parametres`, `autres`). Chaque guide a un titre, un résumé de carte, un titre de page, une description, une introduction, des sections, des liens facultatifs et des questions. `types.ts` décrit la forme, `index.ts` assemble les guides et leur donne un ordre et une icône.
-* `app/decouvrir/[...guide]/page.tsx` : la page unique qui affiche tous les guides (`components/PageGuideDecouvrir.tsx`). Les pages statiques (`usages`, `thonny`, `bureau`, `concentration`) gardent la priorité.
-* `lib/routesDecouvrir.ts` : la seule source des adresses.
-* `lib/sectionsDecouvrir.tsx`, `lib/questionsDecouvrir.ts`, `lib/ctaDecouvrir.ts`, `lib/donneesPageDecouvrir.ts`, `app/sitemap.ts`, `app/llms.txt/route.ts` lisent les guides : ajouter un guide met à jour les cartes, la FAQ, le bouton « Ouvrir X », les données structurées, le plan du site et `/llms.txt` sans recopier de texte.
-* Anglais : `lib/i18n/textesGuidesDecouvrir.ts` associe chaque texte français à sa version anglaise (fusionné dans `lib/i18n/interface.ts`). Chaque nouveau texte français a son entrée anglaise dans la même modification.
-* Anciennes adresses (`/decouvrir/bibliotheque/...`, `/decouvrir/personnaliser/...`, `/decouvrir/produits`, `/decouvrir/profil`, `/decouvrir/bureau/editeur`) : redirections dans `next.config.mjs`.
+* Le contenu de la Documentation (français et anglais) est dans Supabase, table `articles_blog`, rubrique `documentation` : un chapitre par article de premier niveau, une page par sous article (`parent_id`, un seul niveau). Modifier un texte se fait là, sans toucher au code.
+* `lib/routesDocumentation.ts` : la seule source des adresses de documentation dans le code (liens « En savoir plus » des bulles d'info, boutons des pages d'usage).
+* `lib/routesDecouvrir.ts` : les adresses de Découvrir (usages, Thonny, Bureau, Concentration).
+* `lib/sectionsDecouvrir.tsx`, `lib/usagesDecouvrir.ts`, `lib/usagesPlateformeDecouvrir.ts`, `lib/questionsDecouvrir.ts` : les cartes, les pages d'usage et la foire aux questions de Découvrir.
+* `app/sitemap.ts` et `app/llms.txt/route.ts` listent Découvrir et la Documentation (les pages de documentation sont lues dans Supabase).
+* Anciennes adresses `/decouvrir/<section>` (classinus, editeur, communaute, higgsfield, perso, tableau-de-bord, parametres, abonnements, connecter-claude et leurs sous pages) : redirections permanentes vers `/documentation/...` dans `next.config.mjs`.
+* Anglais des textes restant dans Découvrir : `lib/i18n/textesDecouvrirUsages.ts` et `lib/i18n/positionnementDecouvrir.ts`, fusionnés dans `lib/i18n/interface.ts`.
 
-## Ajouter ou modifier un guide
+## Ajouter ou modifier une page de documentation
 
-1. Lire d'abord l'article correspondant de la base de connaissance : le guide doit dire ce que dit l'article.
-2. Modifier le guide dans `lib/guidesDecouvrir/`, ajouter ou changer ses entrées anglaises, puis lancer `node tests/verifier-i18n.mjs` et `node tests/auditer-i18n.mjs`.
+1. Lire d'abord l'article correspondant de la base de connaissance : la page doit dire ce que dit l'article.
+2. Écrire ou modifier l'article dans Supabase, en français et en anglais, dans la rubrique `documentation`.
+3. Pour une nouvelle fonction, ajouter aussi son adresse dans `lib/routesDocumentation.ts` si un bouton ou une bulle d'info y mène.

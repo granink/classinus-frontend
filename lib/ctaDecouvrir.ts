@@ -4,7 +4,6 @@ import { ROUTES_BIBLIOTHEQUE } from "./routesBibliotheque";
 import { ROUTES_BUREAU } from "./routesBureau";
 import { ROUTES_CONCENTRATION } from "./routesConcentration";
 import { ROUTES_DECOUVRIR } from "./routesDecouvrir";
-import { guideParHref } from "./guidesDecouvrir";
 import { GROUPES_RAIL, trouverSection } from "./groupesRail";
 
 // Chantier SEO/AEO de Classinus (18/10/2026, demande Bourama). Les pages
@@ -36,8 +35,7 @@ export const URL_TELECHARGEMENT_THONNY = "https://thonny.org/";
 /** `externe` : lien vers un autre site, ouvert dans un nouvel onglet. */
 export type CtaSectionDecouvrir = { href: string; libelle: string; Icone: LucideIcon; externe?: boolean };
 
-// Page /decouvrir -> adresse de la section de l'appli dont elle parle. Les guides de lib/guidesDecouvrir/ la
-// déclarent eux mêmes (champ `appli`) ; seules les pages qui ne sont pas des guides sont listées ici.
+// Page /decouvrir -> adresse de la section de l'appli dont elle parle.
 const APPLI_PAR_PAGE_DECOUVRIR: Record<string, string> = {
   [ROUTES_DECOUVRIR.concentration.accueil]: ROUTES_CONCENTRATION.accueil,
   [ROUTES_DECOUVRIR.concentration.session]: ROUTES_CONCENTRATION.session,
@@ -70,7 +68,7 @@ export function ctaSectionDecouvrir(chemin: string): CtaSectionDecouvrir | null 
     return { href: URL_TELECHARGEMENT_THONNY, libelle: "Télécharger Thonny", Icone: Download, externe: true };
   }
 
-  const href = guideParHref(sansSlashFinal(chemin))?.appli ?? APPLI_PAR_PAGE_DECOUVRIR[sansSlashFinal(chemin)];
+  const href = APPLI_PAR_PAGE_DECOUVRIR[sansSlashFinal(chemin)];
   if (!href) return null;
 
   const groupe = GROUPES_RAIL.find((g) => g.href === href);

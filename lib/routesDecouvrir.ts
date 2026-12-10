@@ -13,41 +13,8 @@ export const ROUTES_DECOUVRIR = {
   accueilClassinus: "/decouvrir/usages",
   // Page de présentation du plugin Classinus intégré à l'éditeur Thonny (connexion externe).
   thonny: "/decouvrir/thonny",
-  // 04/12/2026, demande Bourama : la page Découvrir suit l'organisation de la base de connaissance. Les guides
-  // ci dessous vivent dans lib/guidesDecouvrir/ et sont servis par app/decouvrir/[...guide]/page.tsx.
-  classinus: {
-    accueil: "/decouvrir/classinus",
-    modeles: "/decouvrir/classinus/modeles",
-    fichiers: "/decouvrir/classinus/fichiers",
-    outils: "/decouvrir/classinus/outils",
-    reponses: "/decouvrir/classinus/reponses",
-    executeur: "/decouvrir/classinus/executeur-de-code",
-    minuteurs: "/decouvrir/classinus/minuteurs",
-  },
-  editeur: "/decouvrir/editeur",
-  communaute: {
-    accueil: "/decouvrir/communaute",
-    bibliotheque: "/decouvrir/communaute/bibliotheque",
-    skills: "/decouvrir/communaute/skills",
-    produits: "/decouvrir/communaute/produits",
-  },
-  higgsfield: "/decouvrir/higgsfield",
-  perso: {
-    accueil: "/decouvrir/perso",
-    bibliotheque: "/decouvrir/perso/bibliotheque",
-    produits: "/decouvrir/perso/produits",
-    skills: "/decouvrir/perso/skills",
-    memoire: "/decouvrir/perso/memoire",
-    configuration: "/decouvrir/perso/configuration",
-    appliMcp: "/decouvrir/perso/appli-mcp",
-  },
-  tableauDeBord: "/decouvrir/tableau-de-bord",
-  parametres: {
-    accueil: "/decouvrir/parametres",
-    profil: "/decouvrir/parametres/profil",
-  },
-  abonnements: "/decouvrir/abonnements",
-  connecterClaude: "/decouvrir/connecter-claude",
+  // 10/12/2026 : le détail des fonctions (modèles, fichiers, Perso, Paramètres, abonnements...) est dans la Documentation,
+  // voir lib/routesDocumentation.ts.
   // Concentration et Bureau ne sont plus accessibles aux utilisateurs depuis le 28/11/2026 (lib/sectionsMasquees.ts).
   concentration: {
     accueil: "/decouvrir/concentration",

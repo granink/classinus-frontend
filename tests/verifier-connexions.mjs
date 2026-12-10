@@ -2,12 +2,11 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const lire = (chemin) => readFile(new URL(chemin, import.meta.url), "utf8");
-const [catalogue, espace, barre, api, aide, packageJson, guideClaude] = await Promise.all([
+const [catalogue, espace, barre, api, packageJson, guideClaude] = await Promise.all([
   lire("../lib/outils.ts"),
   lire("../components/connexions/EspaceConnexions.tsx"),
   lire("../components/chat/BarreDeSaisie.tsx"),
   lire("../lib/api.ts"),
-  lire("../lib/guidesDecouvrir/perso.ts"),
   lire("../package.json"),
   lire("../components/EspaceConnecterClaude.tsx"),
 ]);
@@ -46,7 +45,7 @@ for (const [nom, visibleBouton, visibleEspace] of applications) {
 }
 
 // Aucun détail interne de la plateforme ne doit être montré aux utilisateurs.
-for (const [nom, texte] of [["catalogue", catalogue], ["espace", espace], ["aide", aide]]) {
+for (const [nom, texte] of [["catalogue", catalogue], ["espace", espace]]) {
   assert.ok(!/TAVILY|Wolfram|MCP_SERVEURS_COMPLEMENTAIRES/.test(texte), "informations internes visibles dans " + nom);
 }
 assert.ok(guideClaude.includes("URL_MCP_CLASSINUS_CLAUDE"), "le guide Claude doit utiliser l'URL centralisée");
@@ -73,8 +72,6 @@ assert.ok(catalogue.includes('window.addEventListener("focus", reessayerSiDispon
 assert.match(api, /\/api\/connexions\/\$\{service\}\/statut/);
 assert.match(api, /\/api\/connexions\/\$\{service\}\/demarrer/);
 assert.match(api, /\/api\/connexions\/\$\{service\}\/deconnecter/);
-assert.ok(aide.includes("Google Drive n’est pas proposé dans les interfaces de connexion"));
-assert.ok(aide.includes("Render") && !/Netlify|Cloudflare|Microsoft/.test(aide), "l’aide ne cite plus les services masqués");
 assert.ok(packageJson.includes('"test:connexions": "node tests/verifier-connexions.mjs"'));
 
 assert.ok(barre.includes(' .catch(() => setGithubConnecte(null))'.trim()), "GitHub inconnu en cas d’échec du statut");

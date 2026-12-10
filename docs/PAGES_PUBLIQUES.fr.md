@@ -23,7 +23,7 @@ Table `pages_site` (page, type `entete` `bloc` `libelle`, clé, textes, images, 
 
 ## Ce qui est encore dans le code
 
-Les cartes des usages sous `/decouvrir/usages/...` et la foire aux questions générale (voir [DECOUVRIR_GUIDES.fr.md](DECOUVRIR_GUIDES.fr.md)), et les textes d'interface du blog. Depuis le 10 décembre 2026, les anciens guides `/decouvrir/<section>` sont des articles de la rubrique documentation (table `articles_blog`) et leurs anciennes adresses renvoient vers eux (`next.config.mjs`).
+Les cartes des usages sous `/decouvrir/usages/...` et la foire aux questions générale (voir [DECOUVRIR_GUIDES.fr.md](DECOUVRIR_GUIDES.fr.md)), et les textes d'interface du blog. Depuis le 10 décembre 2026, les anciens guides `/decouvrir/<section>` (supprimés du code) sont des articles de la rubrique documentation (table `articles_blog`) et leurs anciennes adresses renvoient vers eux (`next.config.mjs`).
 
 ## Navigation
 

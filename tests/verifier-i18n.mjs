@@ -20,7 +20,7 @@ function charger(chemin, dependances = {}) {
 
 // interface.ts fusionne la table du repositionnement : le test charge les deux fichiers.
 const positionnement = charger("lib/i18n/positionnementDecouvrir.ts");
-const guides = charger("lib/i18n/textesGuidesDecouvrir.ts");
+const usagesDecouvrir = charger("lib/i18n/textesDecouvrirUsages.ts");
 const produits = charger("lib/i18n/textesProduits.ts");
 const profils = charger("lib/i18n/textesProfils.ts");
 const blog = charger("lib/i18n/textesBlog.ts");
@@ -28,7 +28,7 @@ const editeurBlog = charger("lib/i18n/textesEditeurBlog.ts");
 const affichagesRiches = charger("lib/i18n/textesAffichagesRiches.ts");
 const module = charger("lib/i18n/interface.ts", {
   "@/lib/i18n/positionnementDecouvrir": positionnement.exports,
-  "@/lib/i18n/textesGuidesDecouvrir": guides.exports,
+  "@/lib/i18n/textesDecouvrirUsages": usagesDecouvrir.exports,
   "@/lib/i18n/textesProduits": produits.exports,
   "@/lib/i18n/textesProfils": profils.exports,
   "@/lib/i18n/textesBlog": blog.exports,

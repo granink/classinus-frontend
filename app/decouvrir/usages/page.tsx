@@ -25,6 +25,7 @@ import type { LucideIcon } from "lucide-react";
 import { DonneesStructurees } from "@/components/DonneesStructurees";
 import { ListeQuestionsReponses, donneesFaq } from "@/components/PageUsageDecouvrir";
 import { ROUTES_DECOUVRIR } from "@/lib/routesDecouvrir";
+import { ROUTES_DOCUMENTATION } from "@/lib/routesDocumentation";
 import { MASQUAGE } from "@/lib/sectionsMasquees";
 import { QUESTIONS_GENERALES_CLASSINUS, RESUME_CLASSINUS, USAGES_DECOUVRIR } from "@/lib/usagesDecouvrir";
 
@@ -60,7 +61,7 @@ const AUTRES_PARCOURS: Parcours[] = [
     titre: "Retrouver et organiser tes documents",
     description:
       "Range tes documents dans ta bibliothèque personnelle, explore les ressources partagées par la communauté.",
-    href: ROUTES_DECOUVRIR.perso.bibliotheque,
+    href: ROUTES_DOCUMENTATION.perso.bibliotheque,
     lien: "Explorer la bibliothèque",
     Icone: Library,
   },
@@ -68,7 +69,7 @@ const AUTRES_PARCOURS: Parcours[] = [
     titre: "Adapter l'assistant à ta façon de travailler",
     description:
       "Choisis un modèle d'IA parmi ceux activés, prépare tes consignes avec les skills et consulte les informations enregistrées dans ta mémoire.",
-    href: ROUTES_DECOUVRIR.perso.accueil,
+    href: ROUTES_DOCUMENTATION.perso.accueil,
     lien: "Découvrir la personnalisation",
     Icone: SlidersHorizontal,
   },
@@ -93,7 +94,7 @@ const AUTRES_PARCOURS: Parcours[] = [
     titre: "Créer des images et des vidéos avec Higgsfield",
     description:
       "Parcours le catalogue d'effets Higgsfield et lance une génération d'image ou de vidéo depuis Classinus.",
-    href: ROUTES_DECOUVRIR.higgsfield,
+    href: ROUTES_DOCUMENTATION.higgsfield,
     lien: "Découvrir Higgsfield",
     Icone: Clapperboard,
   },
