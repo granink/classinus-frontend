@@ -13,14 +13,11 @@ import { effortApplique, effortsDuModele, libelleEffort, libelleParLangue, libel
 import { definirEffortProchainMessage } from "@/lib/reglagesProchainMessage";
 import { useReglagesProchainMessage } from "@/lib/useReglagesProchainMessage";
 import { CommandeFiltresModeles } from "./PanneauFiltresModeles";
-import { IconePuissance } from "./IconesFiltresModeles";
 import {
-  FILTRE_VIDE,
   cleAnimationFiltre,
+  filtreParDefaut,
   filtresAffichables,
-  libellePuissance,
   modeleCorrespond,
-  niveauxDePuissance,
   nombreFiltresActifs,
   texteFiltre,
   type FiltreActif,
@@ -84,13 +81,13 @@ function libelleBadge(libelles?: Record<string, string>): string {
  *
  * Filtres (07/12/2026, refonte du 08/12/2026, puis du 09/12/2026, demande de Bourama) : un seul bouton, dans la ligne des
  * efforts, qui ouvre au survol un panneau à côté (PanneauFiltresModeles.tsx) avec Tous, Disponible, les spécialités à
- * gauche et les puissances à droite, chacune avec son icône sauf Tous et Disponible. Un clic filtre la liste en direct.
- * Spécialité et puissance cachent les modèles qui ne correspondent pas ; Disponible ne cache rien : les modèles
- * utilisables restent en haut et les verrouillés passent dessous. Dès qu'un filtre est actif, les modèles s'affichent
- * directement, sans titres de fournisseur. À droite de chaque modèle, une étoile de la couleur de sa puissance remplace
- * le nom (Élite, Puissant...), gardé en infobulle.
+ * gauche et les puissances à droite. Les spécialités ont leur icône, les puissances et Tous / Disponible sont en texte
+ * seul (10/12/2026, demande de Bourama : plus d'étoiles, ni dans le panneau ni à droite des modèles). Un clic filtre la
+ * liste en direct. Spécialité et puissance cachent les modèles qui ne correspondent pas ; Disponible ne cache rien : les
+ * modèles utilisables restent en haut et les verrouillés passent dessous. Dès qu'un filtre est actif, les modèles
+ * s'affichent directement, sans titres de fournisseur.
  * Tous les mots viennent de Supabase via le backend (filtresModeles) ; sans catalogue, le panneau reste comme avant.
- * Les filtres reviennent à zéro à chaque fermeture du panneau.
+ * À chaque ouverture et fermeture du panneau, les filtres reviennent à leur état par défaut : Disponible actif (filtreParDefaut).
  *
  * Se ferme au clic extérieur, à la touche Echap et après un choix. L'ouverture et la
  * fermeture glissent et s'estompent, jamais d'affichage brut.
@@ -118,7 +115,7 @@ export function SelecteurModeleHaut({
   filtresModeles?: FiltresModeles | null;
 }) {
   const [ouvert, setOuvert] = useState(false);
-  const [filtre, setFiltre] = useState<FiltreActif>(FILTRE_VIDE);
+  const [filtre, setFiltre] = useState<FiltreActif>(() => filtreParDefaut(modelesReserveAbonnement.length > 0));
   // Le panneau des filtres, à droite du panneau des modèles (08/12/2026). Il est rendu dans le corps de la page
   // (FlottantAncre) : le clic extérieur doit donc le connaître, il n'est plus un descendant de la racine.
   const [filtresOuverts, setFiltresOuverts] = useState(false);
@@ -150,14 +147,14 @@ export function SelecteurModeleHaut({
     };
   }, [ouvert]);
 
-  // Les filtres repartent de zéro à chaque fermeture : la prochaine ouverture montre toute la liste, jamais une liste
-  // déjà réduite par un choix oublié.
+  // Les filtres repartent de leur état par défaut à chaque ouverture et à chaque fermeture (10/12/2026, demande de
+  // Bourama : Disponible actif par défaut, pas Tous) : jamais une liste déjà réduite par un choix oublié. Disponible
+  // ne cache rien, il remonte seulement les modèles utilisables.
+  const nombreReserves = modelesReserveAbonnement.length;
   useEffect(() => {
-    if (!ouvert) {
-      setFiltre(FILTRE_VIDE);
-      setFiltresOuverts(false);
-    }
-  }, [ouvert]);
+    setFiltre(filtreParDefaut(nombreReserves > 0));
+    if (!ouvert) setFiltresOuverts(false);
+  }, [ouvert, nombreReserves]);
 
   // Première étape de l'entonnoir de la liste d'attente : le sélecteur s'ouvre alors qu'il montre des
   // modèles verrouillés. Une note par ouverture, jamais bloquante (voir lib/listeAttente.ts).
@@ -191,15 +188,7 @@ export function SelecteurModeleHaut({
   const disponiblesFiltres = modelesDisponibles.filter((m) => modeleCorrespond(m, filtre));
   const reservesFiltres = modelesReserveAbonnement.filter((m) => modeleCorrespond(m, filtre));
   const aucunResultat = disponiblesFiltres.length === 0 && reservesFiltres.length === 0;
-  const niveauxPuissance = niveauxDePuissance(filtresModeles);
   const largeurPanneau = "w-72";
-
-  // Icône de puissance du modèle, à droite de son nom (08/12/2026) ; rien quand son groupe n'a pas de nom dans Supabase.
-  function iconePuissanceDe(groupe: number | null | undefined) {
-    const nom = libellePuissance(filtresModeles, groupe);
-    if (!nom || !groupe) return { icone: null, nom: "" };
-    return { icone: <IconePuissance groupe={groupe} niveaux={niveauxPuissance} />, nom };
-  }
 
   // Dès qu'un filtre est actif (09/12/2026, demande de Bourama), les modèles s'affichent directement, sans titres de
   // fournisseur : le logo de chaque ligne suffit.
@@ -222,8 +211,6 @@ export function SelecteurModeleHaut({
             <OptionModele
               key={m.modele_id}
               actif={modeleSelectionne === m.modele_id}
-              puissance={iconePuissanceDe(m.groupe).icone}
-              titrePuissance={iconePuissanceDe(m.groupe).nom}
               distributeur={m.distributeur}
               onClick={() => choisir(m.modele_id)}>
               {m.label}
@@ -238,8 +225,6 @@ export function SelecteurModeleHaut({
               verrouille
               libelleVerrou={libelleVerrou(m)}
               badge={libelleBadge(m.libelles_badge)}
-              puissance={iconePuissanceDe(m.groupe).icone}
-              titrePuissance={iconePuissanceDe(m.groupe).nom}
               distributeur={m.distributeur}
               onClick={() => ouvrirListeAttente(m)}>
               {m.label}
@@ -376,8 +361,6 @@ function OptionModele({
   verrouille = false,
   libelleVerrou = "",
   badge = "",
-  puissance = null,
-  titrePuissance = "",
   distributeur,
   onClick,
   children,
@@ -390,11 +373,6 @@ function OptionModele({
   libelleVerrou?: string;
   // Badge Max des modèles frontière, à droite à la place du verrou ; vide sans badge.
   badge?: string;
-  // Icône de puissance du modèle, à droite du nom, en gris (07/12/2026, demande de Bourama ; icône à la place du nom le
-  // 08/12/2026) : pour voir d'un coup d'oeil quel modèle est puissant ou pas. Absente quand le groupe du modèle n'a pas
-  // de nom dans Supabase. titrePuissance est ce nom, en infobulle.
-  puissance?: ReactNode;
-  titrePuissance?: string;
   distributeur: string | null;
   onClick: () => void;
   children: string;
@@ -416,11 +394,6 @@ function OptionModele({
         <IconeFournisseur distributeur={distributeur} />
       </span>
       <span className="min-w-0 flex-1 truncate">{children}</span>
-      {puissance && (
-        <span title={titrePuissance || undefined} className="flex flex-shrink-0 items-center text-dj-texte-muet">
-          {puissance}
-        </span>
-      )}
       {/* Le badge (Max) prend la place du verrou, sur la ligne grisée ; sans badge, c'est le verrou. */}
       {verrouille && badge && (
         <span

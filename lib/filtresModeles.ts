@@ -15,7 +15,7 @@ export type CleTexteFiltre = "tous" | "disponible" | "aucun_resultat" | "aria_sp
 export type FiltresModeles = {
   // Onglets de la première ligne, dans l'ordre voulu (specialites_ordre dans Supabase).
   specialites: { id: string; libelles: LibellesParLangue }[];
-  // Onglets de la deuxième ligne, du plus puissant (groupe 1) au plus léger. Le même nom s'affiche à droite de chaque modèle du groupe.
+  // Puissances du panneau, de la plus puissante (groupe 1) à la plus légère.
   puissances: { groupe: number; libelles: LibellesParLangue }[];
   textes: Partial<Record<CleTexteFiltre, LibellesParLangue>>;
 };
@@ -30,6 +30,12 @@ export type FiltreActif = {
 
 export const FILTRE_VIDE: FiltreActif = { specialite: null, puissance: null, disponibleSeulement: false };
 
+// État du panneau à l'ouverture (10/12/2026, demande de Bourama) : Disponible actif plutôt que Tous. Disponible n'a de sens
+// que s'il existe des modèles verrouillés ; sans eux, le panneau s'ouvre sans filtre.
+export function filtreParDefaut(avecModelesVerrouilles: boolean): FiltreActif {
+  return avecModelesVerrouilles ? { ...FILTRE_VIDE, disponibleSeulement: true } : FILTRE_VIDE;
+}
+
 // Sans spécialité ni puissance dans le catalogue (serveur pas encore à jour, ou textes absents de Supabase),
 // le panneau reste exactement comme avant : aucun filtre n'est affiché.
 export function filtresAffichables(filtres: FiltresModeles | null | undefined): boolean {
@@ -38,12 +44,6 @@ export function filtresAffichables(filtres: FiltresModeles | null | undefined): 
 
 export function texteFiltre(filtres: FiltresModeles | null | undefined, cle: CleTexteFiltre): string {
   return libelleParLangue(filtres?.textes?.[cle]);
-}
-
-// Nom de puissance d'un modèle d'après son groupe ; vide quand le groupe n'a pas de nom.
-export function libellePuissance(filtres: FiltresModeles | null | undefined, groupe: number | null | undefined): string {
-  if (!filtres || !groupe) return "";
-  return libelleParLangue(filtres.puissances?.find((p) => p.groupe === groupe)?.libelles);
 }
 
 // Un modèle a plusieurs spécialités possibles : il correspond dès qu'il a celle choisie.
@@ -65,12 +65,6 @@ export function basculerSpecialite(filtre: FiltreActif, id: string): FiltreActif
 
 export function basculerPuissance(filtre: FiltreActif, groupe: number): FiltreActif {
   return { ...filtre, puissance: filtre.puissance === groupe ? null : groupe };
-}
-
-// Nombre de niveaux de puissance du catalogue (le plus grand groupe) : sert à dessiner l'icône de puissance, qui montre
-// le niveau du modèle sur ce total. 0 sans catalogue.
-export function niveauxDePuissance(filtres: FiltresModeles | null | undefined): number {
-  return Math.max(0, ...(filtres?.puissances ?? []).map((p) => p.groupe));
 }
 
 // Clé qui change à chaque changement de filtre, pour que la liste se fonde au lieu d'apparaître d'un coup.

@@ -9,14 +9,13 @@ import {
   FILTRE_VIDE,
   basculerPuissance,
   basculerSpecialite,
-  niveauxDePuissance,
   nombreFiltresActifs,
   texteFiltre,
   type FiltreActif,
   type FiltresModeles,
 } from "@/lib/filtresModeles";
 import { FlottantAncre } from "../FlottantAncre";
-import { IconePuissance, IconeSpecialite } from "./IconesFiltresModeles";
+import { IconeSpecialite } from "./IconesFiltresModeles";
 
 // Filtres du panneau des modèles. Un seul bouton, dans la ligne des efforts, en haut du panneau des modèles (09/12/2026,
 // demande de Bourama, avant : une ligne à part en dessous). Comme le bouton "Ajouter du contexte" du menu "+", le survol
@@ -25,8 +24,9 @@ import { IconePuissance, IconeSpecialite } from "./IconesFiltresModeles";
 // ferme alors plus qu'en cliquant ailleurs, avec Echap, ou en recliquant le bouton. Au toucher (pas de survol) : un tap
 // ouvre, un tap referme.
 //
-// Variante A (09/12/2026) : un seul panneau court à deux colonnes, les spécialités à gauche et les puissances à droite,
-// côte à côte, avec Tous et Disponible sur une ligne au-dessus. Pas de fournisseurs ici : la liste des modèles s'affiche
+// Variante A (09/12/2026) : un seul panneau court à deux colonnes, les spécialités à gauche (avec leur icône) et les
+// puissances à droite (texte seul, sans étoile depuis le 10/12/2026), côte à côte, avec Tous et Disponible sur une ligne
+// au-dessus. Pas de fournisseurs ici : la liste des modèles s'affiche
 // directement, sans titres de fournisseur, dès qu'un filtre est actif (SelecteurModeleHaut.tsx).
 // Un clic applique le filtre tout de suite sur la liste, panneau resté ouvert ; un second clic sur le même filtre le retire.
 // Ancré avec FlottantAncre (règle du dépôt) : à droite du panneau des modèles, sinon à gauche, sinon dessous.
@@ -203,7 +203,6 @@ export function PanneauFiltresModeles({
   const tous = texteFiltre(filtres, "tous");
   const disponible = texteFiltre(filtres, "disponible");
   const afficherDisponible = avecDisponible && Boolean(disponible);
-  const niveaux = niveauxDePuissance(filtres);
   const aucunFiltre = nombreFiltresActifs(filtre) === 0;
   const avecEntete = Boolean(tous) || afficherDisponible;
   return (
@@ -248,7 +247,6 @@ export function PanneauFiltresModeles({
               key={p.groupe}
               compact
               actif={filtre.puissance === p.groupe}
-              icone={<IconePuissance groupe={p.groupe} niveaux={niveaux} />}
               onClick={() => onChange(basculerPuissance(filtre, p.groupe))}>
               {libelleParLangue(p.libelles)}
             </LigneFiltre>

@@ -14,15 +14,14 @@ const source = (await readFile(new URL("../lib/filtresModeles.ts", import.meta.u
 const js = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
 const {
   FILTRE_VIDE,
+  filtreParDefaut,
   filtresAffichables,
   texteFiltre,
-  libellePuissance,
   modeleCorrespond,
   cleAnimationFiltre,
   nombreFiltresActifs,
   basculerSpecialite,
   basculerPuissance,
-  niveauxDePuissance,
 } = await import(
   `data:text/javascript;base64,${Buffer.from(js).toString("base64")}`
 );
@@ -70,13 +69,6 @@ assert.equal(modeleCorrespond(polyvalent, { ...FILTRE_VIDE, specialite: "code", 
 // Disponible ne cache jamais rien : il ne change que l'ordre.
 assert.equal(modeleCorrespond({}, { ...FILTRE_VIDE, disponibleSeulement: true }), true);
 
-// Noms de puissance : connus, inconnus, groupe absent.
-assert.equal(libellePuissance(catalogue, 1), "Élite");
-assert.equal(libellePuissance(catalogue, 2), "Puissant");
-assert.equal(libellePuissance(catalogue, 5), "");
-assert.equal(libellePuissance(catalogue, null), "");
-assert.equal(libellePuissance(null, 1), "");
-
 // Mots des onglets : vides quand Supabase n'en donne pas (jamais de mot de repli écrit dans le code).
 assert.equal(texteFiltre(catalogue, "tous"), "Tous");
 assert.equal(texteFiltre(catalogue, "aucun_resultat"), "");
@@ -111,10 +103,10 @@ assert.deepEqual(
   { specialite: "code", puissance: 3, disponibleSeulement: true }
 );
 
-// Nombre de niveaux de puissance (pour l'icône) : le plus grand groupe du catalogue, 0 sans catalogue.
-assert.equal(niveauxDePuissance(catalogue), 2);
-assert.equal(niveauxDePuissance({ specialites: [], puissances: [], textes: {} }), 0);
-assert.equal(niveauxDePuissance(null), 0);
+// Filtre à l'ouverture (10/12/2026) : Disponible actif quand il existe des modèles verrouillés, sinon aucun filtre.
+assert.deepEqual(filtreParDefaut(true), { specialite: null, puissance: null, disponibleSeulement: true });
+assert.deepEqual(filtreParDefaut(false), FILTRE_VIDE);
+assert.equal(nombreFiltresActifs(filtreParDefaut(true)), 1);
 // Le mot du bouton est vide quand Supabase n'en donne pas encore.
 assert.equal(texteFiltre(catalogue, "bouton"), "");
 console.log("OK : filtres du panneau des modèles");
