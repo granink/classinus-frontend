@@ -15,7 +15,7 @@ import {
   type FiltresModeles,
 } from "@/lib/filtresModeles";
 import { FlottantAncre } from "../FlottantAncre";
-import { IconeFournisseur } from "./IconeFournisseur";
+import { IconeEntreprise } from "@/components/abonnements/IconeEntreprise";
 import { IconeSpecialite } from "./IconesFiltresModeles";
 
 // Filtres du panneau des modèles, version PC (souris), en cascade (10/12/2026, demande de Bourama, reprise de la branche
@@ -23,7 +23,7 @@ import { IconeSpecialite } from "./IconesFiltresModeles";
 // "Ajouter du contexte" du menu "+", le survol du bouton ouvre un petit menu à côté du panneau des modèles : trois
 // lignes, les spécialités, les puissances et les fournisseurs. Le survol d'une ligne ouvre sa liste juste à côté, comme les
 // sous-menus du bouton "Ajouter du contexte". Chaque liste commence par son propre Tous (il ne retire que le filtre de cette
-// liste, 10/12/2026). Les fournisseurs montrent leur logo. Le menu reste ouvert tant que le pointeur est
+// liste, 10/12/2026). Les fournisseurs montrent le logo de leur entreprise (Anthropic, Google, Alibaba...), pas celui du modèle (Claude, Gemini, Qwen...). Le menu reste ouvert tant que le pointeur est
 // sur le bouton ou sur un des panneaux (délai de grâce pour passer de l'un à l'autre). Un clic sur le bouton l'épingle : il ne
 // se ferme alors plus qu'en cliquant ailleurs, avec Echap, ou en recliquant le bouton. Au toucher, c'est la version à onglets
 // qui sert (OngletsFiltresModeles.tsx), pas celle-ci.
@@ -321,7 +321,7 @@ export function PanneauFiltresModeles({
               <LigneFiltre
                 key={f.id}
                 actif={filtre.fournisseur === f.id}
-                icone={<IconeFournisseur distributeur={f.id} />}
+                icone={<IconeEntreprise distributeur={f.id} taille={16} />}
                 onClick={() => onChange(basculerFournisseur(filtre, f.id))}>
                 {f.nom}
               </LigneFiltre>
