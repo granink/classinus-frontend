@@ -12,7 +12,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { ArrowLeftToLine, History, Maximize2, MessageSquarePlus, MoreHorizontal, X } from "lucide-react";
+import { ArrowLeftToLine, History, Maximize2, MoreHorizontal, SquarePen, X } from "lucide-react";
 import { FlottantAncre } from "@/components/FlottantAncre";
 import { useFermetureAuRetour } from "@/lib/contexteRetour";
 import { COLONNES_ENTETE_TELEPHONE, colonnesEntete } from "@/lib/enteteChat";
@@ -226,8 +226,8 @@ export function EnteteChatFlottant({
                       }}
                       className={CLASSE_LIGNE_MENU}
                     >
-                      <MessageSquarePlus size={16} className="flex-shrink-0 text-dj-texte-muet" />
-                      <span className="min-w-0 flex-1 truncate">Nouvelle conversation</span>
+                      <SquarePen size={16} className="flex-shrink-0 text-dj-texte-muet" />
+                      <span className="min-w-0 flex-1 truncate">Créer</span>
                     </button>
                   )}
                   {historiqueDisponible && (
@@ -285,10 +285,11 @@ export function EnteteChatFlottant({
               <button
                 onClick={surNouvelleConversation}
                 onPointerDown={arreterGlissement}
-                title="Nouvelle conversation"
+                title="Créer"
+                aria-label="Créer"
                 className={CLASSE_BOUTON}
               >
-                <MessageSquarePlus size={16} className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:rotate-6" />
+                <SquarePen size={16} className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:rotate-6" />
               </button>
             )}
             {historiqueDisponible && (
