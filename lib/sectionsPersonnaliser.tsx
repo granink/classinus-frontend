@@ -1,4 +1,4 @@
-import { Library, Package, ScrollText, Brain, Cable, ClipboardList } from "lucide-react";
+import { Library, Package, ScrollText, Brain, Cable, ClipboardList, Shapes } from "lucide-react";
 import { ROUTES_PERSONNALISER } from "./routesPersonnaliser";
 import { ROUTES_PRODUITS } from "./routesProduits";
 import { ROUTES_BIBLIOTHEQUE } from "./routesBibliotheque";
@@ -20,6 +20,14 @@ export const SECTIONS_PERSONNALISER: SectionDeGroupe[] = [
     Icone: Library,
   },
   ...(MASQUAGE.telephone ? [] : [SECTION_DOSSIERS_TELEPHONE]),
+  {
+    // 10/12/2026, demande de Bourama : un seul espace, avec deux onglets (animations, fiches),
+    // qui range tout ce que l'IA a créé.
+    href: ROUTES_PERSONNALISER.mesCreations,
+    label: "Mes créations",
+    description: "Les animations et les fiches que Classinus a créées pour toi",
+    Icone: Shapes,
+  },
   {
     href: ROUTES_PRODUITS.mesProduits,
     label: "Produits",

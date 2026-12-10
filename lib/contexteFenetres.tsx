@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 import type { CleSection } from "@/lib/cleSections";
 import { ROUTES_BIBLIOTHEQUE } from "@/lib/routesBibliotheque";
+import { ROUTES_PERSONNALISER } from "@/lib/routesPersonnaliser";
 
 // Fenêtres flottantes de sections par-dessus le chat plein écran
 // (22/08/2026, demande explicite Bourama : "je veux que quand on
@@ -64,6 +65,7 @@ export const ONGLETS_LARGES = new Set<CleFenetre>([
   ROUTES_BIBLIOTHEQUE.perso,
   ROUTES_BIBLIOTHEQUE.publique,
   ROUTES_BIBLIOTHEQUE.telephone,
+  ROUTES_PERSONNALISER.mesCreations,
 ]);
 const TAILLE_NORMALE = { width: 480, height: 560 };
 const TAILLE_LARGE = { width: 760, height: 640 };

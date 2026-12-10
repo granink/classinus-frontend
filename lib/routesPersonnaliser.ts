@@ -17,4 +17,6 @@ export const ROUTES_PERSONNALISER = {
   // 28/10/2026, demande Bourama : la Configuration quitte Bureau et rejoint Personnaliser.
   // Adresse à la racine, comme /comportements et /memoire.
   configuration: "/perso/configuration",
+  // 10/12/2026, demande de Bourama : les animations et fiches créées par l'IA, dans Perso.
+  mesCreations: "/perso/mes-creations",
 } as const;

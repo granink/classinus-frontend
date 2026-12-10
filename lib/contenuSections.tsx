@@ -17,6 +17,7 @@ import { ListeCorrectionsProf } from "@/components/ListeCorrectionsProf";
 import { EditeurCode } from "@/components/bureau/EditeurCode";
 import { ConfigurationBureau } from "@/components/bureau/ConfigurationBureau";
 import { EspaceBibliotheque } from "@/components/EspaceBibliotheque";
+import { EspaceMesCreations } from "@/components/creations/EspaceMesCreations";
 import { BibliothequePublique } from "@/components/BibliothequePublique";
 import { EspaceDossiers } from "@/components/EspaceDossiers";
 import { EspaceControleSession } from "@/components/EspaceControleSession";
@@ -120,6 +121,12 @@ const CONTENU_SECTIONS: Record<CleSection, (amorce?: AmorceCatalogue) => ReactNo
     </>
   ),
   [ROUTES_PERSONNALISER.connexions]: () => <EspaceConnexions />,
+  [ROUTES_PERSONNALISER.mesCreations]: () => (
+    <>
+      <DefinirInfoSection id="perso-mes-creations" />
+      <EspaceMesCreations />
+    </>
+  ),
 };
 
 /**

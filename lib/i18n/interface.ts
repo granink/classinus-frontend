@@ -14,6 +14,11 @@ import { EN_AFFICHAGES_RICHES } from "@/lib/i18n/textesAffichagesRiches";
  * l'IA ne sont pas traduits par cette couche.
  */
 const EN: Record<string, string> = {
+  // Mes créations, section de Perso (10/12/2026).
+  "Mes créations": "My creations",
+  "Les animations et les fiches que Classinus a créées pour toi": "The animations and sheets Classinus has created for you",
+  "Retrouve ici les animations et les fiches que Classinus a créées dans tes conversations, rangées toutes seules.": "Find here the animations and sheets Classinus created in your conversations, filed automatically.",
+  "Chaque animation et chaque fiche créée par Classinus dans le chat apparaît ici automatiquement, dans l'onglet qui lui correspond, de la plus récente à la plus ancienne. Quand une réponse a été refaite, seule la version affichée dans le chat est gardée ici. Si tu supprimes une conversation, ses animations et ses fiches disparaissent aussi de cette page.": "Every animation and sheet Classinus creates in the chat appears here automatically, in its own tab, from the most recent to the oldest. When an answer was regenerated, only the version shown in the chat is kept here. If you delete a conversation, its animations and sheets disappear from this page too.",
   // Titres de bienvenue des pages d'inscription et de connexion (30/11/2026).
   "Bon retour sur Classinus": "Welcome back to Classinus",
   // Sections masquées, Communauté et Perso (28/11/2026).

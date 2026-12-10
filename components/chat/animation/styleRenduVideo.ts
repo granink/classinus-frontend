@@ -16,12 +16,12 @@ export type FormatVideo = keyof typeof FORMATS_VIDEO;
 
 // Sans légende, sa bande reste en place mais invisible : sinon la bande du titre
 // prendrait toute la place et l'animation se retrouverait en bas de l'image.
-// Règle de contenu voulue par Bourama : les textes dessinés DANS l'animation
-// portent l'explication. Le titre de la partie (en haut) et la légende (en
-// bas) ne servent qu'à suivre la progression, on fait comme si l'utilisateur
-// ne les voyait pas. En 16:9, la scène occupe donc toute l'image, sans
-// bandeau. En 9:16, la scène reste au milieu avec une bande en haut (titre de
-// la partie) et une bande en bas (légende).
+// 22/10/2026, demande Bourama : les gens ne regardent que la vidéo, la légende
+// (sous-titre de la partie en cours) doit donc y être dans les deux formats.
+// En 16:9, la scène se réduit un peu pour laisser une bande en bas où s'affiche
+// la légende ; sans légende, la scène occupe toute l'image comme avant. En
+// 9:16, la scène reste au milieu avec une bande en haut (titre de la partie)
+// et une bande en bas (légende).
 export function construireStyleRenduVideo(p: Palette, format: FormatVideo): string {
   const { largeur, hauteur } = FORMATS_VIDEO[format];
   const commun = `
@@ -33,7 +33,9 @@ html,body{width:${largeur}px;height:${hauteur}px;overflow:hidden;background:${p.
 #an-titre-rendu{display:none;}`;
   if (format === "16:9") {
     return `${commun}
-#an-legende{display:none !important;}
+#an-zone{flex:1 1 0;min-height:0;width:100%;}
+#an-legende{display:flex !important;flex:none;align-items:center;justify-content:center;height:128px;margin:0;min-height:0;padding:0 72px;text-align:center;font-size:32px;line-height:1.35;color:${p.texte};}
+body.sans-legende #an-legende{display:none !important;}
 `;
   }
   return `${commun}
