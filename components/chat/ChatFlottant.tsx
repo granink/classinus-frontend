@@ -640,19 +640,14 @@ export function ChatFlottant({
             (estDesktop
               ? "rounded-cgpt-carte shadow-[0_4px_30px_rgba(0,0,0,0.45)]"
               : "rounded-t-cgpt-carte border-b-0 shadow-[0_-4px_30px_rgba(0,0,0,0.35)]")) +
-        // Sur mobile, la fenêtre est centrée (inset-x-0 mx-auto) et entièrement
-        // visible. Le panneau d'historique est à z-30 pour passer au dessus de la
-        // rangée du modèle du chat (z-20).
-        // Classes de position/taille : uniquement sur mobile désormais
-        // (desktop les reçoit via le style inline ci-dessus -- voir
-        // commentaire juste au-dessus). 28/08/2026, chantier "web mobile
-        // façon appli" : bottom-5 remplacé par un calc() incluant
-        // --dj-barre-onglets-web (vaut 0px en natif et sur desktop, voir
-        // app/globals.css), pour lever le popup au-dessus de
-        // BarreOngletsWeb sur mobile web.
+        // Téléphone : panneau du bas, pleine largeur, collé au bord bas de l'écran. Il passe
+        // au dessus de la barre d'onglets (z-40 contre z-30 pour BarreOngletsWeb) : rien ne doit
+        // rester visible sous lui, pas même les sections (10/12/2026, demande de Bourama).
+        // Le panneau d'historique est à z-30 pour passer au dessus de la rangée du modèle (z-20).
+        // Sur ordinateur, position et taille viennent du style inline ci-dessus.
         (docke || estDesktop
           ? ""
-          : " inset-x-0 bottom-[var(--dj-barre-onglets-web,0px)] h-[min(70dvh,600px)] w-full pb-[var(--safe-bottom,0px)]") +
+          : " inset-x-0 bottom-0 h-[min(70dvh,600px)] w-full pb-[var(--safe-bottom,0px)]") +
         // Glissement depuis la droite à l'ouverture, retour vers la droite à la
         // fermeture (juste
         // avant le démontage réel, voir fermerAvecFondu) -- demande
@@ -684,6 +679,7 @@ export function ChatFlottant({
       )}
       <EnteteChatFlottant
         docke={docke}
+        telephone={!docke && !estDesktop}
         glissable={!docke}
         surGlissement={estDesktop ? demarrerGlissementPopup : demarrerTirageFeuille}
         titre={titreConversation}

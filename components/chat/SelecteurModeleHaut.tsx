@@ -221,7 +221,7 @@ export function SelecteurModeleHaut({
       >
         <IconeFournisseur distributeur={modeleActif?.distributeur ?? null} />
         <span className="flex min-w-0 items-baseline gap-1.5">
-          <span className="truncate whitespace-nowrap">{modeleActif?.label ?? ""}</span>
+          <span data-etiquette-modele="" className="truncate whitespace-nowrap">{modeleActif?.label ?? ""}</span>
           {effortAffiche && (
             <motion.span
               key={effortAffiche}
