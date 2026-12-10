@@ -13,7 +13,7 @@ import {
 import { useLocale } from "@/lib/i18n/useLocale";
 import { TEXTES_PANNEAUX_CONTEXTE } from "@/lib/textesPanneauxContexte";
 import { IconeElement } from "./IconeElement";
-import { ouvrirElementContexte } from "@/lib/ouvertureContexte";
+import { elementContexteOuvrable, ouvrirElementContexte } from "@/lib/ouvertureContexte";
 
 // Ce qui est joint, dans la barre de saisie elle-même : icône et nom sur un fond neutre, sans couleur par
 // type. Éléments du panneau "/" (ils restent pour toute la conversation, lib/contexteAjoute.ts), puis
@@ -45,7 +45,7 @@ export function ContexteDansBarre({ className = "", reglages = [] }: { className
                   infobulle={element.type === "ressource" && element.serveurNom ? `${element.nom} (${element.serveurNom})` : element.nom}
                   icone={<IconeElement element={element} taille={14} />}
                   onRetirer={() => retirerDuContexte(cleElementContexte(element))}
-                  onOuvrir={element.type === "skill" ? undefined : () => ouvrirElementContexte(element)}
+                  onOuvrir={elementContexteOuvrable(element) ? () => ouvrirElementContexte(element) : undefined}
                 />
               ))}
               {reglages.map(({ cle, Icone, onRetirer }) => {

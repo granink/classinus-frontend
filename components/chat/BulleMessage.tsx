@@ -3,6 +3,7 @@
 import type { RessourceUi } from "@/lib/mcpUi";
 import { separerBlocContexte, type ElementContexte } from "@/lib/contexteAjoute";
 import { IconeElement } from "./contexte/IconeElement";
+import { elementContexteOuvrable, ouvrirElementContexte } from "@/lib/ouvertureContexte";
 import { useEffect, useRef, useState, useMemo, useCallback, isValidElement, ReactNode, memo, useContext } from "react";
 import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import type { PluggableList } from "unified";
@@ -1251,12 +1252,29 @@ function BulleMessageInterne({
       >
         {message.role === "user" && message.contexteAjoute && (
           <div className="mb-2 flex flex-wrap gap-1">
-            {message.contexteAjoute.map((element) => (
-              <span key={`${element.type}:${element.id}`} title={element.nom} className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-dj-surface-haute px-1.5 py-0.5 font-sans text-[13px] font-medium">
-                <IconeElement element={element} taille={14} />
-                <span className="truncate">{element.nom}</span>
-              </span>
-            ))}
+            {message.contexteAjoute.map((element) => {
+              const contenu = (
+                <>
+                  <IconeElement element={element} taille={14} />
+                  <span className="truncate">{element.nom}</span>
+                </>
+              );
+              const classe = "inline-flex max-w-full items-center gap-1.5 rounded-md bg-dj-surface-haute px-1.5 py-0.5 font-sans text-[13px] font-medium";
+              return elementContexteOuvrable(element) ? (
+                <button
+                  key={`${element.type}:${element.id}:${element.uri ?? ""}`}
+                  type="button"
+                  title={element.nom}
+                  onClick={() => ouvrirElementContexte(element)}
+                  className={classe + " cursor-pointer hover:underline"}>
+                  {contenu}
+                </button>
+              ) : (
+                <span key={`${element.type}:${element.id}:${element.uri ?? ""}`} title={element.nom} className={classe}>
+                  {contenu}
+                </span>
+              );
+            })}
           </div>
         )}
         {message.piecesJointes && message.piecesJointes.length > 0 && (

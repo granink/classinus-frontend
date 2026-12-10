@@ -123,6 +123,8 @@ export function useToutesRessources(ids: readonly string[], actif: boolean) {
     liste,
     cle: liste.map((r) => r.serveurId + r.uri).join(","),
     tronque: requetes.some((r) => r.data?.tronque),
+    // Connecteurs dont la liste n'a pas pu être lue : leurs ressources manquent sans que la liste soit vide.
+    echecs: requetes.filter((r) => r.isError).length,
     chargement: actif && liste.length === 0 && requetes.some((r) => r.isPending),
     erreur: ids.length > 0 && requetes.every((r) => r.isError),
     recharger: () => requetes.forEach((r) => void r.refetch()),

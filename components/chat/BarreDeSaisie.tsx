@@ -1,7 +1,7 @@
 "use client";
 
 import { useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Pin, Mic, Square, AudioLines, ArrowUp, X, MapPin, FileText, ArrowUpRight, Minimize2, Code, PenLine, Wrench, FileSearch, Map, FileType, FileSpreadsheet, Presentation, FolderSearch, Package, Archive, Download, Image as IconImage, Bell, FolderTree, FileCode, Edit3, Sigma, Check, LayoutGrid, Globe } from "lucide-react";
+import { Pin, Mic, Square, AudioLines, ArrowUp, X, MapPin, FileText, ArrowUpRight, Minimize2, Code, PenLine, Wrench, FileSearch, Map, FileType, FileSpreadsheet, Presentation, FolderSearch, Package, Archive, Download, Image as IconImage, Bell, FolderTree, FileCode, Edit3, Sigma, Check, Layers, Globe } from "lucide-react";
 import { statutConnexion, demarrerConnexion, deconnecterPlateformeMcp, depotsGithub, pagesNotion, lignesBaseNotion, creerPageNotion, extraireFormuleImage, lireOutilsChatAgent } from "@/lib/api";
 import { APPLIS_DISPONIBLES, SERVICES_MCP_OAUTH, useOutilsRegistre } from "@/lib/outils";
 import { LecteurMedia } from "./LecteurMedia";
@@ -330,7 +330,6 @@ export function BarreDeSaisie({
   // et de la page de retour /oauth/retour (demande Bourama).
   const AFFICHER_BOUTON_APPLICATIONS = true;
 
-  const appliButtonVisible = AFFICHER_BOUTON_APPLICATIONS && applisPourAgent.length > 1;
   // Booléens stables (contrairement à applisPourAgent, un nouveau tableau
   // à chaque rendu) pour les deps des useEffect de statut plus bas --
   // équivalent de appliSlotUnique?.nom === "x" mais qui reste vrai aussi
@@ -347,11 +346,6 @@ export function BarreDeSaisie({
   // 03/12/2026 : Mode pédagogique, Modes ressources et Code enseignant reviennent dans la barre, sous un
   // seul bouton, pour la personne qui a activé son Mode pédagogique (lib/sectionsMasquees.ts).
   const pedagogie = useReglagesPedagogiques(conversationId);
-  const [menuAppliOuvert, setMenuAppliOuvert] = useState(false);
-  const menuAppliRef = useRef<HTMLDivElement>(null);
-  const menuAppliMobileRef = useRef<HTMLDivElement>(null);
-  const boutonAppliRef = useRef<HTMLButtonElement>(null);
-  const boutonAppliMobileRef = useRef<HTMLButtonElement>(null);
   // Sur téléphone (moins de 768 px), les sélecteurs de cette barre (dépôts GitHub, pages Notion) s'ouvrent
   // dans un panneau du bas (FeuilleBas, 08/12/2026). Il gère lui-même le fond, la touche Echap et le bouton
   // retour : les clics extérieurs ci-dessous ne servent donc que sur PC.
@@ -373,19 +367,6 @@ export function BarreDeSaisie({
   // ce qui coupait la voix et fermait son plein écran. Elle vit dans ChatIA.tsx,
   // qui reste monté tant que la conversation est la même.
 
-  useEffect(() => {
-    if (!menuAppliOuvert) return;
-    function gererClicExterieur(e: MouseEvent) {
-      const cible = e.target as Node;
-      if (menuAppliRef.current?.contains(cible)) return;
-      if (menuAppliMobileRef.current?.contains(cible)) return;
-      if (boutonAppliRef.current?.contains(cible)) return;
-      if (boutonAppliMobileRef.current?.contains(cible)) return;
-      setMenuAppliOuvert(false);
-    }
-    document.addEventListener("mousedown", gererClicExterieur);
-    return () => document.removeEventListener("mousedown", gererClicExterieur);
-  }, [menuAppliOuvert]);
 
   // Certaines entrées de OUTILS_DISPONIBLES (préfixe "ui_") ne sont pas des
   // outils backend forcés mais d'anciennes icônes autonomes de la barre --
@@ -420,6 +401,31 @@ export function BarreDeSaisie({
         inputPhotoRef.current?.click();
         break;
     }
+  }
+
+  // Bouton de la barre (08/12/2026) : ouvre le même panneau que taper « / ». On écrit donc un « / » au
+  // curseur, au début d'un mot, et le panneau existant (useSaisieContexte) s'ouvre tout seul. Un second clic
+  // le ferme. Le bouton garde le focus de la zone de saisie (onMouseDown), sinon le flou fermerait le panneau.
+  const panneauContexteOuvert = saisieContexte.ouvert && saisieContexte.mode === "slash";
+  function basculerPanneauContexte() {
+    if (panneauContexteOuvert) {
+      saisieContexte.fermer();
+      return;
+    }
+    const visible = [zoneTexteRef.current, zoneTexteMobileRef.current].find((el) => el && el.getClientRects().length > 0);
+    if (!visible) return;
+    const debut = visible.selectionStart ?? texte.length;
+    const fin = visible.selectionEnd ?? debut;
+    const avant = texte.slice(0, debut);
+    const apres = texte.slice(fin);
+    const prefixe = avant.length > 0 && !/\s$/.test(avant) ? " " : "";
+    const suffixe = apres.length > 0 && !/^\s/.test(apres) ? " " : "";
+    const position = avant.length + prefixe.length + 1;
+    setTexte(avant + prefixe + "/" + suffixe + apres);
+    requestAnimationFrame(() => {
+      visible.focus();
+      visible.setSelectionRange(position, position);
+    });
   }
 
   function executerActionAppli(nom: string) {
@@ -909,16 +915,6 @@ export function BarreDeSaisie({
   type EtatConnexionMcp = "chargement" | "connecte" | "deconnecte" | "a_reconnecter" | "erreur";
   const [platformMcpEtat, setPlatformMcpEtat] = useState<Record<string, EtatConnexionMcp>>({});
   const [platformMcpEnCours, setPlatformMcpEnCours] = useState<string | null>(null);
-
-  function etiquetteConnexionMcp(nom: string): string | null {
-    const etat = platformMcpEtat[nom];
-    if (etat === "chargement") return "Vérification…";
-    if (etat === "connecte") return "Connecté";
-    if (etat === "deconnecte") return "Non connecté";
-    if (etat === "a_reconnecter") return "À reconnecter";
-    if (etat === "erreur") return "Statut indisponible";
-    return null;
-  }
 
   useEffect(() => {
     const services = cleServicesMcpDisponibles ? cleServicesMcpDisponibles.split(",") : [];
@@ -1688,6 +1684,7 @@ export function BarreDeSaisie({
                 Le canal et les applications n'y figurent plus. */}
             <MenuPlus
               variante="bureau"
+              avecContexte
               entrees={entreesMenuPlus()}
               enfantsAncres={
                 <>
@@ -1796,35 +1793,16 @@ export function BarreDeSaisie({
             />
             <BoutonModeReponse variante="bureau" mode={longueur} onModeChange={choisirModeReponse} />
             {AFFICHER_BOUTON_APPLICATIONS && applisPourAgent.length > 0 && (
-              <div className="relative">
-                <button
-                  ref={boutonAppliRef}
-                  type="button"
-                  onClick={() => {
-                    if (appliButtonVisible) setMenuAppliOuvert((v) => !v);
-                    else executerActionAppli(applisPourAgent[0].nom);
-                  }}
-                  aria-label="Applications"
-                  title="Applications"
-                  className={"relative rounded-cgpt-bouton p-1 transition-colors " + (menuAppliOuvert ? "bg-dj-accent-1/10 text-dj-accent-1-texte" : "text-dj-texte-muet hover:text-dj-texte")}
-                >
-                  <LayoutGrid size={18} strokeWidth={TRAIT_ICONE_SECTION} />
-                </button>
-                {appliButtonVisible && (
-                  <div
-                    ref={menuAppliRef}
-                    className={"absolute bottom-full right-0 z-30 mb-2 max-h-72 w-56 origin-bottom-right overflow-y-auto rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-1 shadow-lg transition-all duration-150 ease-cgpt-doux " + (menuAppliOuvert ? "visible translate-y-0 scale-100 opacity-100" : "invisible translate-y-1 scale-95 opacity-0")}
-                  >
-                    {[...applisPourAgent].sort((a, b) => a.label.localeCompare(b.label, "fr")).map(({ nom, label, Icone }) => (
-                      <button key={nom} type="button" onClick={() => { executerActionAppli(nom); setMenuAppliOuvert(false); }} className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs text-dj-texte transition-colors hover:bg-dj-surface-haute">
-                        <Icone size={14} />
-                        <span className="flex-1">{label}</span>
-                        {etiquetteConnexionMcp(nom) && <span className="text-xs text-dj-texte-muet">{etiquetteConnexionMcp(nom)}</span>}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={basculerPanneauContexte}
+                aria-label={saisieContexte.textes.ajouterContexte}
+                title={saisieContexte.textes.ajouterContexte}
+                className={"relative rounded-cgpt-bouton p-1 transition-colors " + (panneauContexteOuvert ? "bg-dj-accent-1/10 text-dj-accent-1-texte" : "text-dj-texte-muet hover:text-dj-texte")}
+              >
+                <Layers size={18} strokeWidth={TRAIT_ICONE_SECTION} />
+              </button>
             )}
             {genererEnCours ? (
               <button
@@ -1970,7 +1948,7 @@ export function BarreDeSaisie({
             onAnnuler={dictee.annuler}
           />
           <div className={dicteeActive ? "hidden" : "contents"}>
-            <MenuPlus variante="mobile" entrees={entreesMenuPlus()} />
+            <MenuPlus variante="mobile" avecContexte entrees={entreesMenuPlus()} />
           </div>
 
         <div className={"flex items-center gap-1" + (dicteeActive ? " hidden" : "")}>
@@ -1990,17 +1968,14 @@ export function BarreDeSaisie({
         <BoutonModeReponse variante="mobile" mode={longueur} onModeChange={choisirModeReponse} />
         {AFFICHER_BOUTON_APPLICATIONS && applisPourAgent.length > 0 && (
           <button
-            ref={boutonAppliMobileRef}
             type="button"
-            onClick={() => {
-              if (appliButtonVisible) setMenuAppliOuvert((v) => !v);
-              else executerActionAppli(applisPourAgent[0].nom);
-            }}
-            aria-label="Applications"
-            title="Applications"
-            className={"flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-cgpt-bouton transition-colors " + (menuAppliOuvert ? "bg-dj-accent-1/10 text-dj-accent-1-texte" : "text-dj-texte-muet hover:bg-dj-surface hover:text-dj-texte")}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={basculerPanneauContexte}
+            aria-label={saisieContexte.textes.ajouterContexte}
+            title={saisieContexte.textes.ajouterContexte}
+            className={"flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-cgpt-bouton transition-colors " + (panneauContexteOuvert ? "bg-dj-accent-1/10 text-dj-accent-1-texte" : "text-dj-texte-muet hover:bg-dj-surface hover:text-dj-texte")}
           >
-            <LayoutGrid size={18} strokeWidth={TRAIT_ICONE_SECTION} />
+            <Layers size={18} strokeWidth={TRAIT_ICONE_SECTION} />
           </button>
         )}
         {genererEnCours ? (
@@ -2054,33 +2029,6 @@ export function BarreDeSaisie({
             }}
             valeurInitiale={formuleInitiale}
           />
-        </div>
-      )}
-
-      {/* Panneau Applications mobile (2026-07-28) -- même principe,
-          même état `menuAppliOuvert` que l'icône desktop. */}
-      {menuAppliOuvert && appliButtonVisible && (
-        <div
-          ref={menuAppliMobileRef}
-          data-sans-glissement=""
-          className="fixed inset-x-4 bottom-[calc(6rem+var(--safe-bottom))] z-40 max-h-[60vh] overflow-y-auto rounded-2xl border border-dj-bordure bg-dj-surface p-1 shadow-xl md:hidden"
-        >
-          {[...applisPourAgent]
-            .sort((a, b) => a.label.localeCompare(b.label, "fr"))
-            .map(({ nom, label, Icone }) => (
-              <button
-                key={nom}
-                onClick={() => {
-                  executerActionAppli(nom);
-                  setMenuAppliOuvert(false);
-                }}
-                className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm text-dj-texte transition-colors hover:bg-dj-surface-haute"
-              >
-                <Icone size={16} />
-                <span className="flex-1">{label}</span>
-                {etiquetteConnexionMcp(nom) && <span className="text-xs text-dj-texte-muet">{etiquetteConnexionMcp(nom)}</span>}
-              </button>
-            ))}
         </div>
       )}
 

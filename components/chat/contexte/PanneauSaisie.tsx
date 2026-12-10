@@ -204,7 +204,7 @@ function LigneEntree({ entree, actif, saisie, index }: { entree: EntreePanneau; 
 }
 
 // Même forme que les lignes : rien ne saute quand les vraies lignes arrivent.
-function SqueletteLignes() {
+export function SqueletteLignes() {
   return (
     <div aria-hidden className="space-y-1 px-1 py-1.5">
       {[0, 1, 2].map((i) => (
