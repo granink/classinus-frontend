@@ -8,6 +8,7 @@ import { API_URL } from "@/lib/api";
 import { FichierChip } from "./FichierChip";
 import { LecteurMedia, typeMedia } from "./LecteurMedia";
 import { BoutonCopierLien } from "./BoutonCopierLien";
+import { estPlateformeVideo, idYoutube } from "@/lib/liensVideo";
 
 // Lien dans le chat. Utilisé par le composant `a` custom de BulleMessage.tsx pour tout lien qui
 // n'est ni un fichier téléchargeable (FichierChip) ni un média direct (LecteurMedia).
@@ -39,30 +40,8 @@ import { BoutonCopierLien } from "./BoutonCopierLien";
 // réseau, timeout...), on retombe sur un lien texte classique -- jamais de
 // carte vide ou cassée. Pendant le chargement, un squelette discret plutôt
 // qu'un vide brutal (cohérent avec la demande de fluidité de Bourama).
-// Plateformes vidéo reconnues en plus de YouTube : leurs liens ont une carte avec vignette, et se rangent dans la rangée média.
-// 09/12/2026, demande de Bourama : Instagram et Facebook (fb.watch compris) sont retirés de la liste. Ils exigent
-// une connexion et bloquent la lecture des balises Open Graph côté serveur, donc leur carte ne marchait jamais.
-// Leurs liens restent de simples liens soulignés, qui s'ouvrent dans le site.
-export function estPlateformeVideo(href: string): boolean {
-  try {
-    const hote = new URL(href).hostname.replace(/^www\./, "");
-    return ["vimeo.com", "dailymotion.com", "dai.ly", "tiktok.com", "twitch.tv", "streamable.com", "rumble.com"]
-      .some((domaine) => hote === domaine || hote.endsWith("." + domaine));
-  } catch {
-    return false;
-  }
-}
-
-export function idYoutube(href: string): string | null {
-  const motifs = [
-    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
-  ];
-  for (const motif of motifs) {
-    const trouve = href.match(motif);
-    if (trouve) return trouve[1];
-  }
-  return null;
-}
+// Reconnaissance des liens vidéo : voir lib/liensVideo.ts (réexportée ici pour les imports existants).
+export { estPlateformeVideo, idYoutube };
 
 // 12/10/2026, demande de Bourama : la dernière ligne de la carte est toujours l'adresse
 // du site (son nom de domaine), jamais le titre ou le nom que le site se donne (og:site_name),

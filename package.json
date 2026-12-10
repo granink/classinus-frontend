@@ -17,6 +17,7 @@
     "test:widget-mcp-ui": "node tests/verifier-widget-mcp-ui.mjs",
     "test:contexte-ajoute": "node tests/verifier-contexte-ajoute.mjs",
     "test:affichages-riches": "node tests/verifier-affichages-riches.mjs",
+    "test:rangees-medias": "node tests/verifier-rangees-medias.mjs",
     "test:suggestions-suivi": "node tests/verifier-suggestions-suivi.mjs",
     "test:entete-skill": "node tests/verifier-entete-skill.mjs",
     "test:titre-reflexion": "node tests/verifier-titre-reflexion.mjs",
