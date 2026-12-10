@@ -4,7 +4,6 @@ import { ChevronRight } from "lucide-react";
 import { AccordeonQuestionsDecouvrir } from "@/components/AccordeonQuestionsDecouvrir";
 import { BlocsPage } from "@/components/publications/BlocsPage";
 import { ImageEmplacement } from "@/components/publications/ImageEmplacement";
-import { NavigationPublique } from "@/components/publications/NavigationPublique";
 import { Texte } from "@/components/publications/Textes";
 import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import { QUESTIONS_DECOUVRIR_GENERAL } from "@/lib/questionsDecouvrir";
@@ -62,11 +61,7 @@ export default async function PageDecouvrir() {
 
   return (
     <main>
-      <div className="flex justify-center">
-        <NavigationPublique />
-      </div>
-
-      <header className="mx-auto mt-12 max-w-3xl text-center">
+      <header className="mx-auto mt-4 max-w-3xl text-center">
         <p className="text-xs font-semibold uppercase tracking-wider text-dj-texte-muet">
           <Texte element={entete} champ="surtitre" />
         </p>

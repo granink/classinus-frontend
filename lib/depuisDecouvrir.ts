@@ -13,8 +13,8 @@ import { useSearchParams } from "next/navigation";
 // useSearchParams côté client (jamais searchParams côté Server
 // Component) : lire l'URL côté serveur a déjà cassé l'export statique
 // mobile ailleurs dans ce dépôt (voir le commentaire de
-// SectionPageRetourDepuis.tsx). Chaque appelant (BoutonRetourDecouvrir,
-// MiseEnPageDecouvrirGroupeAvecDepuis) s'entoure de son propre
+// SectionPageRetourDepuis.tsx). Chaque appelant (les composants qui reportent ?depuis=,
+// comme MiseEnPageDecouvrirGroupeAvecDepuis) s'entoure de son propre
 // <Suspense> ciblé, avec un repli identique mais sans ?depuis=, pour que
 // le vrai contenu de la page ne soit jamais caché derrière un repli.
 export function useDepuisDecouvrir() {

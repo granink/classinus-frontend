@@ -8,7 +8,6 @@ import {
   Bot,
   Brain,
   Clapperboard,
-  ChevronLeft,
   ChevronRight,
   Code,
   FileText,
@@ -177,15 +176,7 @@ export default function PageDecouvrirUsages() {
     <main className="mx-auto max-w-3xl">
       <DonneesStructurees donnees={donneesFaq(QUESTIONS_GENERALES_CLASSINUS)} />
 
-      <Link
-        href={ROUTES_DECOUVRIR.accueil}
-        className="flex items-center gap-1 text-xs font-medium text-dj-texte-muet hover:text-dj-texte hover:underline"
-      >
-        <ChevronLeft size={14} />
-        Découvrir Classinus
-      </Link>
-
-      <header className="mt-5">
+      <header>
         <p className="text-xs font-semibold uppercase tracking-wider text-dj-texte-muet">
           Du besoin au résultat
         </p>

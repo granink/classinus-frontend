@@ -24,3 +24,7 @@ Table `pages_site` (page, type `entete` `bloc` `libelle`, key, texts, images, li
 ## What still lives in the code
 
 The use-case cards under `/decouvrir/usages/...` and the general FAQ (see [DECOUVRIR_GUIDES.md](DECOUVRIR_GUIDES.md)), and the blog interface texts. Since 10 December 2026 the former `/decouvrir/<section>` guides are articles of the documentation rubric (`articles_blog` table) and their old addresses redirect to them (`next.config.mjs`).
+
+## Navigation
+
+Découvrir, Documentation, News, Blog and About share one header (`components/publications/EnTetePublic.tsx`): logo, return to the app screen you came from, then the sections. Découvrir sub-pages show a breadcrumb.

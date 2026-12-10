@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
-import { ChevronLeft, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { DonneesStructurees } from "@/components/DonneesStructurees";
 import { ListeQuestionsReponses, donneesFaq } from "@/components/PageUsageDecouvrir";
 import { ROUTES_DECOUVRIR } from "@/lib/routesDecouvrir";
@@ -75,15 +75,7 @@ export default function PageDecouvrirThonny() {
     <main className="mx-auto max-w-2xl">
       <DonneesStructurees donnees={donneesFaq(QUESTIONS_THONNY)} />
 
-      <Link
-        href={ROUTES_DECOUVRIR.accueil}
-        className="flex items-center gap-1 text-xs font-medium text-dj-texte-muet hover:text-dj-texte hover:underline"
-      >
-        <ChevronLeft size={14} />
-        Découvrir Classinus
-      </Link>
-
-      <h1 className="mt-4 font-display text-2xl font-bold text-dj-texte">
+      <h1 className="font-display text-2xl font-bold text-dj-texte">
         Classinus directement dans Thonny
       </h1>
       <p className="mt-4 text-sm leading-relaxed text-dj-texte-muet">

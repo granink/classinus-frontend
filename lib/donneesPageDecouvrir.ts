@@ -41,6 +41,15 @@ function sansSlashFinal(chemin: string): string {
   return chemin.length > 1 ? chemin.replace(/\/+$/, "") : chemin;
 }
 
+/** Chemin de la racine jusqu'à la page, vide si la page est inconnue. Sert aussi au fil d'Ariane affiché. */
+export function filArianeDecouvrir(chemin: string): EntreeDecouvrir[] {
+  const cheminPropre = sansSlashFinal(chemin);
+  if (!ENTREES.some((e) => e.href === cheminPropre)) return [];
+  // Chaque début d'adresse connu, du plus court au plus long. Un niveau sans page propre est sauté.
+  const segments = cheminPropre.split("/").filter(Boolean);
+  return segments.flatMap((_, i) => ENTREES.find((e) => e.href === `/${segments.slice(0, i + 1).join("/")}`) ?? []);
+}
+
 /**
  * Fiches pour les machines d'une page /decouvrir, ou null si l'adresse n'est
  * pas une page connue (aucune fiche inventée).
@@ -50,15 +59,7 @@ export function donneesPageDecouvrir(chemin: string): Record<string, unknown> | 
   const page = ENTREES.find((e) => e.href === cheminPropre);
   if (!page) return null;
 
-  // Fil d'ariane : chaque début d'adresse connu, du plus court au plus long.
-  // Un niveau sans page propre (aucune entrée à cette adresse) est sauté.
-  const segments = cheminPropre.split("/").filter(Boolean);
-  const ariane: EntreeDecouvrir[] = [];
-  for (let i = 1; i <= segments.length; i++) {
-    const debut = `/${segments.slice(0, i).join("/")}`;
-    const entree = ENTREES.find((e) => e.href === debut);
-    if (entree) ariane.push(entree);
-  }
+  const ariane = filArianeDecouvrir(cheminPropre);
 
   const aDesFilles = ENTREES.some((e) => e.href.startsWith(`${cheminPropre}/`));
   const url = `${URL_BASE}${page.href}`;
