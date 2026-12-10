@@ -56,6 +56,7 @@
     "test:logos-sites": "node tests/verifier-logos-sites.mjs",
     "test:formules-dollar": "node tests/verifier-formules-dollar.mjs",
     "test:markdown-produit": "node tests/verifier-markdown-produit.mjs",
+    "test:domaines-nus": "node tests/verifier-domaines-nus.mjs",
     "test:skills-github": "node tests/verifier-skills-github.mjs"
   },
   "dependencies": {

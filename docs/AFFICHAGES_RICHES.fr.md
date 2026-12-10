@@ -43,6 +43,12 @@ Ajouté le 05/12/2026. Sous la dernière réponse d'un tour terminé, Classinus 
 
 Ajouté en décembre 2026. Quand la personne le demande (ou accepte sa proposition), Classinus cherche des skills dans le catalogue public ou sur GitHub et les montre en liste (`CarteSkills.tsx`). Un clic ouvre l'aperçu dans le panneau de droite des lecteurs, comme un fichier (`ContenuSkillLecteur.tsx` dans `VoletLecteur.tsx`, genre `skill` de `lib/lecteurLateral.ts`) ; là où ce panneau n'existe pas, l'ancienne fenêtre (`ApercuSkillModal.tsx`) prend le relais. Seul le bouton Ajouter de l'aperçu ajoute le skill (`lib/apercuSkill.ts`). Le raccourci Skills de l'écran vide du chat (`lib/raccourcisChat.ts`) sert maintenant à créer un skill et aussi à en chercher parmi les skills publiés (catalogue public et GitHub). Un skill GitHub est signalé comme non vérifié, avec ses scripts. Ajouter deux fois le même skill ne crée pas de copie. La lecture du bloc est dans `lib/affichageSkills.ts`, l'erreur est `AFFICHAGE_SKILLS_INVALIDE`, le test est `npm run test:skills-github`.
 
+## Domaines écrits sans https
+
+Ajouté le 10 décembre 2026. Quand le modèle écrit un domaine nu dans une phrase (`exemple.ai`, `site.com/page`), le chat en fait un vrai lien : souligné, cliquable, avec le même aperçu que n'importe quel autre lien. Le lecteur Markdown seul (remark-gfm) ne lie que les adresses qui commencent par `http(s)://` ou `www.`, donc `lib/remarkDomainesNus.ts` ajoute le cas manquant, en dernière étape de `PLUGINS_REMARK` dans `BulleMessage.tsx` (utilisé aussi par `RenduMarkdownAutonome.tsx`). Le texte affiché reste tel qu'écrit ; seule l'adresse derrière reçoit `https://`.
+
+Seule une liste fermée de fins de domaine est reconnue, donc les noms de fichiers comme `script.sh`, `notes.md` ou `main.py` restent du texte. Rien n'est lié dans le code, dans un lien existant, dans une image, dans du HTML brut ni dans une formule. Un domaine collé à un mot, à un `@` (adresse e-mail) ou à un `.` ou `/` qui précède est laissé tel quel, et la ponctuation de fin de phrase reste hors du lien. Pour reconnaître une nouvelle fin de domaine, l'ajouter à `EXTENSIONS` dans ce fichier.
+
 ## Sécurité et limites
 
 Le contenu vient d'un modèle de langage, donc il n'est jamais cru sur parole. Les textes sont coupés à une longueur raisonnable, les listes sont plafonnées et les liens ne gardent que `http` et `https` (un lien `javascript:` ou `data:` est retiré). Rien n'est injecté en HTML et aucun stockage n'est utilisé. Les cartes n'emploient que les couleurs du thème et n'ont aucun défilement horizontal, sur téléphone comme sur ordinateur.
@@ -53,3 +59,4 @@ Le contenu vient d'un modèle de langage, donc il n'est jamais cru sur parole. L
 - `node tests/verifier-gestion-erreurs.mjs` : les cinq messages d'erreur existent dans les deux langues.
 - `node tests/verifier-i18n.mjs` : la version anglaise de l'entrée de FAQ sur ces cartes.
 - `npm run test:suggestions-suivi` : lecture du bloc `suivi`, limites, retrait du texte copié et câblage.
+- `npm run test:domaines-nus` : les domaines nus deviennent des liens, ponctuation de fin, noms de fichiers, e-mails et code laissés intacts.

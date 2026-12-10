@@ -13,6 +13,7 @@ import rehypeKatex from "rehype-katex";
 import { Copy, RotateCw, Pencil, Volume2, ThumbsUp, ThumbsDown, Check, MessageSquareQuote, FileText, AlertTriangle, ChevronLeft, ChevronRight } from "lucide-react";
 import { formaterHeure } from "@/lib/formatageHeure";
 import { PLUGINS_FORMULES, normaliserDelimiteursLatex } from "@/lib/formulesDollar";
+import { remarkDomainesNus } from "@/lib/remarkDomainesNus";
 import dynamic from "next/dynamic";
 import { MenuSignalementCorrection, type ChoixSignalement } from "./MenuSignalementCorrection";
 import { IndicateurReflexion } from "@/components/IndicateurReflexion";
@@ -47,7 +48,7 @@ import type { CodeErreurTour } from "@/lib/erreurTour";
 // nouvelle référence à chaque rendu -- donc à chaque chunk reçu en
 // streaming pour le message en cours -- alors que leur contenu ne
 // change jamais. Même valeurs qu'avant, juste calculées une seule fois.
-export const PLUGINS_REMARK: PluggableList = [remarkGfm, ...PLUGINS_FORMULES];
+export const PLUGINS_REMARK: PluggableList = [remarkGfm, ...PLUGINS_FORMULES, remarkDomainesNus];
 // rehype-sanitize retire par défaut tout href dont le "protocole" n'est
 // pas dans une liste blanche (http/https/mailto...) -- il faut y ajouter
 // "citation" explicitement, sinon [n](citation:n) (26/08, voir a() plus

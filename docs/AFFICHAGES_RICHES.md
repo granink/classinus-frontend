@@ -43,6 +43,12 @@ Added on 2026-12-05. Under the latest answer of a finished turn, Classinus can s
 
 Added in December 2026. When the person asks (or accepts its offer), Classinus searches the public catalogue or GitHub for skills and shows them as a list (`CarteSkills.tsx`). A click opens the preview in the right-hand reader panel, like a file (`ContenuSkillLecteur.tsx` in `VoletLecteur.tsx`, genre `skill` of `lib/lecteurLateral.ts`); where that panel does not exist, the old window (`ApercuSkillModal.tsx`) takes over. Only the Add button of the preview adds the skill (`lib/apercuSkill.ts`). The Skills shortcut of the empty chat screen (`lib/raccourcisChat.ts`) now covers both creating a skill and searching for published ones (public catalogue and GitHub). A GitHub skill is flagged as unverified, with its scripts. Adding the same skill twice creates no copy. The block is read in `lib/affichageSkills.ts`, the error is `AFFICHAGE_SKILLS_INVALIDE`, the test is `npm run test:skills-github`.
 
+## Domain names written without https
+
+Added on 10 December 2026. When the model writes a bare domain in a sentence (`exemple.ai`, `site.com/page`), the chat turns it into a real link: underlined, clickable, with the same preview as any other link. The Markdown reader alone (remark-gfm) only links addresses that start with `http(s)://` or `www.`, so `lib/remarkDomainesNus.ts` adds the missing case as the last step of `PLUGINS_REMARK` in `BulleMessage.tsx` (also used by `RenduMarkdownAutonome.tsx`). The text shown stays as written; only the address behind it gets `https://`.
+
+Only a closed list of domain endings is recognized, so file names such as `script.sh`, `notes.md` or `main.py` stay plain text. Nothing is linked inside code, inside an existing link, in an image, in raw HTML or in a formula. A domain glued to a word, to an `@` (e-mail address) or to a preceding `.` or `/` is left alone, and the final punctuation of a sentence stays outside the link. To recognize a new ending, add it to `EXTENSIONS` in that file.
+
 ## Safety and limits
 
 The content comes from a language model, so it is never trusted. Texts are cut to a sensible length, lists are capped, and links keep only `http` and `https` (a `javascript:` or `data:` link is dropped). Nothing is injected as HTML and no storage is used. The cards use only the theme colors and have no horizontal scroll, on phone and desktop.
@@ -53,3 +59,4 @@ The content comes from a language model, so it is never trusted. Texts are cut t
 - `node tests/verifier-gestion-erreurs.mjs`: the five error messages exist in both languages.
 - `node tests/verifier-i18n.mjs`: the English version of the FAQ entry about these cards.
 - `npm run test:suggestions-suivi`: reading of the `suivi` block, limits, removal from copied text, and the wiring.
+- `npm run test:domaines-nus`: bare domains become links, final punctuation, file names, e-mails and code left untouched.
