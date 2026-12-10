@@ -7,8 +7,8 @@
 //   conversation ; le modèle les utilise selon la demande.
 // - Ils appartiennent à une conversation : changer de conversation change la liste. Ils sont gardés
 //   dans la session du navigateur (sessionStorage), donc ils survivent à un rechargement de la page.
-// - Le "@" change le modèle exactement comme le sélecteur du haut du chat (lib/reglagesProchainMessage.ts),
-//   donc il reste choisi d'un message à l'autre tant qu'on ne le change pas.
+// - Le "@" choisit le modèle de CETTE question seulement (décision de Bourama, 10/12/2026) : le sélecteur du haut
+//   du chat ne change pas. Le choix se montre dans la barre comme un élément joint, puis dans la bulle envoyée.
 
 export type TypeElementContexte = "skill" | "fichier" | "connecteur" | "ressource";
 
@@ -90,6 +90,7 @@ export function activerConversationContexte(conversationId: string | null | unde
   if (cible === conversationActive) return;
   conversationActive = cible;
   etat = lireStockage(cible);
+  definirModeleQuestion(null);
   notifier();
 }
 
@@ -124,6 +125,30 @@ export function retirerDuContexte(cle: string) {
 export function viderContexteAjoute() {
   if (etat.length === 0) return;
   definir([]);
+}
+
+// Modèle choisi avec le "@" pour la prochaine question seulement. Même vie qu'un élément joint : montré dans la
+// barre, il part avec le message puis reste dans la bulle. Il ne touche jamais au modèle du sélecteur du haut.
+export type ModeleQuestion = { modele_id: string; label: string; distributeur: string };
+
+let modeleQuestionEtat: ModeleQuestion | null = null;
+const ecouteursModele = new Set<() => void>();
+
+export function lireModeleQuestion(): ModeleQuestion | null {
+  return modeleQuestionEtat;
+}
+
+export function abonnerModeleQuestion(ecouteur: () => void): () => void {
+  ecouteursModele.add(ecouteur);
+  return () => {
+    ecouteursModele.delete(ecouteur);
+  };
+}
+
+export function definirModeleQuestion(modele: ModeleQuestion | null) {
+  if (modeleQuestionEtat === modele) return;
+  modeleQuestionEtat = modele;
+  ecouteursModele.forEach((ecouteur) => ecouteur());
 }
 
 // Forme attendue par POST /api/chat (champ contexte_ajoute, voir core/contexte_ajoute.py).
@@ -162,11 +187,29 @@ function origine(url: string | undefined): string | undefined {
   }
 }
 
-export function separerBlocContexte(contenu: string): { texte: string; elements: ElementContexte[] } {
-  const debut = contenu.lastIndexOf(MARQUEUR_BLOC);
-  if (debut < 0) return { texte: contenu, elements: [] };
+// Modèle de la question : une section à part, tout à la fin du message enregistré.
+const MARQUEUR_MODELE = "\n\n[Modèle choisi pour cette question]\n";
+
+export function separerBlocContexte(contenu: string): { texte: string; elements: ElementContexte[]; modele: ModeleQuestion | null } {
+  let reste = contenu;
+  let modele: ModeleQuestion | null = null;
+  const debutModele = reste.lastIndexOf(MARQUEUR_MODELE);
+  if (debutModele >= 0) {
+    const ligne = reste.slice(debutModele + MARQUEUR_MODELE.length).trim();
+    try {
+      const lu = JSON.parse(ligne.startsWith("- ") ? ligne.slice(2) : ligne) as Partial<ModeleQuestion>;
+      if (lu && typeof lu.modele_id === "string" && typeof lu.label === "string") {
+        modele = { modele_id: lu.modele_id, label: lu.label, distributeur: typeof lu.distributeur === "string" ? lu.distributeur : "" };
+      }
+    } catch {
+      // Ligne illisible : ignorée.
+    }
+    reste = reste.slice(0, debutModele);
+  }
+  const debut = reste.lastIndexOf(MARQUEUR_BLOC);
+  if (debut < 0) return { texte: reste, elements: [], modele };
   const elements: ElementContexte[] = [];
-  for (const ligne of contenu.slice(debut + MARQUEUR_BLOC.length).split("\n")) {
+  for (const ligne of reste.slice(debut + MARQUEUR_BLOC.length).split("\n")) {
     if (!ligne.startsWith("- {")) continue;
     try {
       elements.push(JSON.parse(ligne.slice(2)) as ElementContexte);
@@ -174,14 +217,18 @@ export function separerBlocContexte(contenu: string): { texte: string; elements:
       // Ligne illisible : ignorée.
     }
   }
-  return { texte: contenu.slice(0, debut), elements };
+  return { texte: reste.slice(0, debut), elements, modele };
 }
 
-export function avecBlocContexte(contenu: string, elements: readonly ElementContexte[]): string {
+export function avecBlocContexte(contenu: string, elements: readonly ElementContexte[], modele: ModeleQuestion | null = null): string {
   const { texte } = separerBlocContexte(contenu);
-  if (elements.length === 0) return texte;
-  const lignes = elements.map((e) => "- " + JSON.stringify({ ...e, serveurUrl: origine(e.serveurUrl) }));
-  return texte + MARQUEUR_BLOC + CONSIGNE_BLOC + "\n" + lignes.join("\n");
+  let resultat = texte;
+  if (elements.length > 0) {
+    const lignes = elements.map((e) => "- " + JSON.stringify({ ...e, serveurUrl: origine(e.serveurUrl) }));
+    resultat += MARQUEUR_BLOC + CONSIGNE_BLOC + "\n" + lignes.join("\n");
+  }
+  if (modele) resultat += MARQUEUR_MODELE + "- " + JSON.stringify(modele);
+  return resultat;
 }
 
 // Détection du "/" et du "@" dans le texte, autour du curseur.

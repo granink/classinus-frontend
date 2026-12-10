@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
-import { Cable, Check, FileText, Library, Lock, ScrollText, type LucideIcon } from "lucide-react";
+import { Cable, Check, FileText, Library, ScrollText, type LucideIcon } from "lucide-react";
 import type { CoteFlottant } from "@/lib/placementFlottant";
 import { FlottantAncre } from "../../FlottantAncre";
 import { FondFlou } from "../../FondFlou";
 import { useEstDesktop } from "@/lib/useEstDesktop";
 import { IconeFournisseur } from "../IconeFournisseur";
+import { ChampRecherche } from "./ChampRecherche";
 import { IconeElement } from "./IconeElement";
 import { ONGLETS_PANNEAU, type EntreePanneau, type OngletPanneau, type SectionPanneau, useSaisieContexte } from "./useSaisieContexte";
 
@@ -75,13 +76,30 @@ export function PanneauSaisie({ saisie, ancreRef }: { saisie: Saisie; ancreRef: 
       cotes={COTES_PANNEAU}
       alignement="debut"
       className="w-72 max-w-[calc(100vw-2rem)] max-h-80 animate-cgpt-entree-modal rounded-2xl border border-dj-bordure bg-dj-surface shadow-lg">
-      <div onMouseDown={(e) => e.preventDefault()}>
-        {saisie.mode === "arobase" ? (
-          <div className="sticky top-0 z-10 flex items-center gap-1.5 bg-dj-surface px-3 pb-1 pt-2.5 text-[11px] font-semibold uppercase tracking-wide text-dj-texte-muet">
-            <span className="min-w-0 truncate">{titre}</span>
-          </div>
-        ) : (
-          <Onglets saisie={saisie} />
+      <div
+        onMouseDown={(e) => {
+          // Le champ de recherche doit pouvoir prendre le focus ; partout ailleurs, le clic garde le focus du champ de texte.
+          if ((e.target as HTMLElement).closest("input")) return;
+          e.preventDefault();
+        }}>
+        {saisie.mode === "arobase" ? null : (
+          <>
+            <Onglets saisie={saisie} />
+            <ChampRecherche
+              valeur={saisie.requete}
+              onChange={saisie.changerRequete}
+              onFocus={() => saisie.setRechercheEnFocus(true)}
+              onBlur={() => saisie.setRechercheEnFocus(false)}
+              onKeyDown={(e) => {
+                if (saisie.surTouche(e)) {
+                  // Échap et Entrée rendent la main au champ de texte.
+                  if (e.key === "Escape" || e.key === "Enter") saisie.rendreFocusChamp();
+                  return;
+                }
+                if (e.key === "Backspace" && saisie.requete === "") saisie.rendreFocusChamp();
+              }}
+            />
+          </>
         )}
 
         <div id={saisie.idPanneau} role="listbox" aria-label={titre} className="px-1 pb-1">
@@ -161,27 +179,25 @@ function LigneEntree({ entree, actif, saisie, index }: { entree: EntreePanneau; 
 
   if (entree.genre === "modele") {
     return (
-      <div
-        id={saisie.idEntree(entree.cle)}
-        role="option"
-        aria-selected={actif}
-        onClick={() => saisie.choisirEntree(entree)}
-        onMouseMove={() => saisie.setIndexActif(index)}
-        className={classeLigne + (entree.verrouille ? "text-dj-texte-muet" : "text-dj-texte")}>
-        <span className="text-dj-texte">
+      <>
+        {/* Même ligne de fournisseur que le sélecteur du haut du chat. */}
+        {entree.titreGroupe && (
+          <div className="px-2 pb-0.5 pt-1.5 text-[10px] font-semibold uppercase tracking-wide text-dj-texte-muet">
+            <span className="block truncate">{entree.titreGroupe}</span>
+          </div>
+        )}
+        <div
+          id={saisie.idEntree(entree.cle)}
+          role="option"
+          aria-selected={actif}
+          onClick={() => saisie.choisirEntree(entree)}
+          onMouseMove={() => saisie.setIndexActif(index)}
+          className={classeLigne + (entree.actif ? "text-dj-accent-1-texte" : "text-dj-texte")}>
           <IconeFournisseur distributeur={entree.distributeur} />
-        </span>
-        <span className="min-w-0 flex-1 truncate">{entree.label}</span>
-        {entree.verrouille && entree.badge ? (
-          <span title={entree.libelleVerrou} aria-label={entree.libelleVerrou} className="flex-shrink-0 rounded-md bg-dj-surface-haute px-1.5 py-0.5 text-[10px] font-semibold text-dj-texte-muet">
-            {entree.badge}
-          </span>
-        ) : entree.verrouille ? (
-          <Lock size={13} className="flex-shrink-0" aria-label={entree.libelleVerrou} />
-        ) : entree.actif ? (
-          <Check size={14} className="flex-shrink-0" aria-label={textes.modeleActif} />
-        ) : null}
-      </div>
+          <span className="min-w-0 flex-1 truncate">{entree.label}</span>
+          {entree.actif && <Check size={14} className="flex-shrink-0" aria-label={textes.modeleActif} />}
+        </div>
+      </>
     );
   }
 

@@ -18,6 +18,7 @@ Demande du 8 décembre 2026. Sur téléphone (largeur sous 768 px, le même seui
 | Sources d'un outil, bouton « N sources » sous la réponse, puce de source dans le texte | Panneau du bas « Sources » (`BlocSources.tsx`, `BoutonSourcesTour.tsx`, `PuceSource.tsx`) |
 | Dépôts GitHub, pages Notion | Panneau du bas (`BarreDeSaisie.tsx`) |
 | Menu Plus, Mode de réponse, Réglages (barre de saisie) | Panneau du bas (`barre/MenuPlus.tsx`, `BoutonModeReponse.tsx`, `BoutonReglages.tsx`) |
+| « Ajouter du contexte » du menu Plus ou du bouton des calques de la barre (toucher) | Panneau du bas à quatre onglets (`PanneauContexteToucher` dans `contexte/EntreeContexteMenuPlus.tsx`) |
 | Choix de la vidéo jointe | Panneau du bas (`MenuChoixVideoJointe.tsx`) |
 | Menu Plus du chat flottant | Panneau du bas (`mobile/MenuPlusChatFlottant.tsx`) |
 | Fichiers de code, PDF, Office, texte et notes (la puce repliée) | Plein écran, ouvert directement depuis la puce (`BlocExpansible.tsx`) |
