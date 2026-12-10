@@ -6,8 +6,8 @@
 
 | Address | Role |
 | --- | --- |
-| `/decouvrir` | Showcase: what Classinus is, short and illustrated. |
-| `/documentation` | How it works, in detail. Updated at the same address when the product changes. |
+| `/decouvrir` | Showcase: what Classinus is and what you can do with it (the use cases), short and illustrated. No feature detail here. |
+| `/documentation` | How it works, feature by feature: one chapter per part of the app (Using Classinus, Editor, Community, Personal space, Settings, Plans...) and its pages. Updated at the same address when the product changes. |
 | `/news` | Dated announcements of what changed. |
 | `/blog` | Editorial articles (see [BLOG.md](BLOG.md)). |
 | `/a-propos` | About Classinus. A single page (header and blocks), created empty on 9 December 2026: the content is added later from `/admin/pages`. |
@@ -23,4 +23,4 @@ Table `pages_site` (page, type `entete` `bloc` `libelle`, key, texts, images, li
 
 ## What still lives in the code
 
-The cards and detailed guides under `/decouvrir/...` and the FAQ (see [DECOUVRIR_GUIDES.md](DECOUVRIR_GUIDES.md)), and the blog interface texts.
+The use-case cards under `/decouvrir/usages/...` and the general FAQ (see [DECOUVRIR_GUIDES.md](DECOUVRIR_GUIDES.md)), and the blog interface texts. Since 10 December 2026 the former `/decouvrir/<section>` guides are articles of the documentation rubric (`articles_blog` table) and their old addresses redirect to them (`next.config.mjs`).

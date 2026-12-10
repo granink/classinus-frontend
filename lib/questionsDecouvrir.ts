@@ -1,5 +1,4 @@
 import type { QuestionReponse } from "./usagesDecouvrir";
-import { GUIDES_DECOUVRIR } from "./guidesDecouvrir";
 import { MASQUAGE } from "./sectionsMasquees";
 
 export type LienQuestion = { texte: string; href: string };
@@ -127,11 +126,3 @@ export const QUESTIONS_DECOUVRIR_BUREAU: GroupeQuestionsDecouvrir[] = [
     ],
   },
 ];
-
-/**
- * Questions fréquentes des guides de lib/guidesDecouvrir/, un groupe par guide (04/12/2026). Elles alimentent
- * /llms.txt ; chaque page de guide affiche les siennes.
- */
-export const QUESTIONS_DECOUVRIR_GUIDES: GroupeQuestionsDecouvrir[] = GUIDES_DECOUVRIR.filter(
-  (guide) => guide.questions.length > 0,
-).map((guide) => ({ titre: guide.titre, questions: guide.questions }));

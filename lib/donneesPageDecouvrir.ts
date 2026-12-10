@@ -4,7 +4,6 @@ import {
   SECTIONS_DECOUVRIR,
   SOUS_PAGES_DECOUVRIR_BUREAU,
   SOUS_PAGES_DECOUVRIR_CONCENTRATION,
-  SOUS_PAGES_DECOUVRIR_GUIDES,
 } from "./sectionsDecouvrir";
 import { USAGES_DECOUVRIR } from "./usagesDecouvrir";
 
@@ -27,13 +26,12 @@ type EntreeDecouvrir = { href: string; titre: string; description: string };
 const RACINE: EntreeDecouvrir = {
   href: ROUTES_DECOUVRIR.accueil,
   titre: "Découvrir Classinus",
-  description: "Les fonctionnalités de Classinus, présentées section par section.",
+  description: "Ce qu'est Classinus et ce qu'on peut faire avec lui.",
 };
 
 const ENTREES: EntreeDecouvrir[] = [
   RACINE,
   ...SECTIONS_DECOUVRIR,
-  ...SOUS_PAGES_DECOUVRIR_GUIDES,
   ...SOUS_PAGES_DECOUVRIR_CONCENTRATION,
   ...SOUS_PAGES_DECOUVRIR_BUREAU,
   ...USAGES_DECOUVRIR.map((u) => ({ href: u.href, titre: u.titreCarte, description: u.description })),

@@ -1,7 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { Sparkles, Terminal, Timer, Users } from "lucide-react";
 import { ROUTES_DECOUVRIR } from "./routesDecouvrir";
-import { GUIDES_PREMIER_NIVEAU, sousGuides, type GuideDecouvrir } from "./guidesDecouvrir";
 import { MASQUAGE } from "./sectionsMasquees";
 
 export type CarteDecouvrir = {
@@ -29,23 +28,9 @@ function cartesVisibles(cartes: CarteDecouvrir[]): CarteDecouvrir[] {
   return cartes.filter((carte) => !(carte.masquePar && MASQUAGE[carte.masquePar]));
 }
 
-/** Carte d'un guide décrit dans lib/guidesDecouvrir/ (04/12/2026). */
-export function carteDuGuide(guide: GuideDecouvrir): CarteDecouvrir {
-  return {
-    slug: guide.slug,
-    href: guide.href,
-    titre: guide.titre,
-    description: guide.resume,
-    facultatif: guide.facultatif,
-    Icone: guide.Icone,
-  };
-}
-
-// Ordre voulu (04/12/2026, demande Bourama : la page Découvrir suit l'organisation de la base de connaissance) :
-// Classinus, Éditeur, Communauté, Higgsfield, Perso, Tableau de bord, Paramètres, Abonnements, Connexions externes.
-// Les usages (ce que tu peux faire avec Classinus) viennent juste après la présentation de Classinus, et les
-// outils facultatifs en dernier.
-const GUIDES_AVANT_USAGES = ["classinus"];
+// 10/12/2026, demande de Bourama : Découvrir est la vitrine (ce qu'est Classinus et ce qu'on peut en faire), le détail
+// de chaque fonction vit dans la Documentation (/documentation). Les guides de lib/guidesDecouvrir/ n'ont plus de page
+// ici : leurs anciennes adresses renvoient vers la Documentation (next.config.mjs).
 
 const CARTE_USAGES: CarteDecouvrir = {
   slug: "usages",
@@ -84,12 +69,7 @@ const CARTES_FACULTATIVES: CarteDecouvrir[] = [
   },
 ];
 
-const TOUTES_SECTIONS_DECOUVRIR: CarteDecouvrir[] = [
-  ...GUIDES_PREMIER_NIVEAU.filter((guide) => GUIDES_AVANT_USAGES.includes(guide.slug)).map(carteDuGuide),
-  CARTE_USAGES,
-  ...GUIDES_PREMIER_NIVEAU.filter((guide) => !GUIDES_AVANT_USAGES.includes(guide.slug)).map(carteDuGuide),
-  ...CARTES_FACULTATIVES,
-];
+const TOUTES_SECTIONS_DECOUVRIR: CarteDecouvrir[] = [CARTE_USAGES, ...CARTES_FACULTATIVES];
 
 const TOUTES_SOUS_PAGES_DECOUVRIR_CONCENTRATION: CarteDecouvrir[] = [
   {
@@ -148,9 +128,5 @@ const TOUTES_SOUS_PAGES_DECOUVRIR_BUREAU: CarteDecouvrir[] = [
 
 // Listes publiées : les cartes d'une partie masquée de l'appli n'y figurent pas (voir `masquePar`).
 export const SECTIONS_DECOUVRIR = cartesVisibles(TOUTES_SECTIONS_DECOUVRIR);
-/** Sous-pages des guides mères, tirées de lib/guidesDecouvrir/ (plan du site, /llms.txt, données structurées). */
-export const SOUS_PAGES_DECOUVRIR_GUIDES: CarteDecouvrir[] = GUIDES_PREMIER_NIVEAU.flatMap((guide) =>
-  sousGuides(guide.href).map(carteDuGuide),
-);
 export const SOUS_PAGES_DECOUVRIR_CONCENTRATION = cartesVisibles(TOUTES_SOUS_PAGES_DECOUVRIR_CONCENTRATION);
 export const SOUS_PAGES_DECOUVRIR_BUREAU = cartesVisibles(TOUTES_SOUS_PAGES_DECOUVRIR_BUREAU);

@@ -6,8 +6,8 @@
 
 | Adresse | Rôle |
 | --- | --- |
-| `/decouvrir` | Vitrine : ce qu'est Classinus, courte et illustrée. |
-| `/documentation` | Comment ça marche, en détail. Mise à jour sur la même adresse quand le produit change. |
+| `/decouvrir` | Vitrine : ce qu'est Classinus et ce qu'on peut en faire (les usages), courte et illustrée. Aucun détail de fonction ici. |
+| `/documentation` | Comment ça marche, fonction par fonction : un chapitre par partie de l'appli (Utiliser Classinus, Éditeur, Communauté, Perso, Paramètres, Abonnements...) et ses pages. Mise à jour sur la même adresse quand le produit change. |
 | `/news` | Annonces datées de ce qui change. |
 | `/blog` | Articles éditoriaux (voir [BLOG.fr.md](BLOG.fr.md)). |
 | `/a-propos` | À propos de Classinus. Une page seule (haut de page et blocs), créée vide le 9 décembre 2026 : le contenu s'ajoute plus tard depuis `/admin/pages`. |
@@ -23,4 +23,4 @@ Table `pages_site` (page, type `entete` `bloc` `libelle`, clé, textes, images, 
 
 ## Ce qui est encore dans le code
 
-Les cartes et les guides détaillés sous `/decouvrir/...` ainsi que la foire aux questions (voir [DECOUVRIR_GUIDES.fr.md](DECOUVRIR_GUIDES.fr.md)), et les textes d'interface du blog.
+Les cartes des usages sous `/decouvrir/usages/...` et la foire aux questions générale (voir [DECOUVRIR_GUIDES.fr.md](DECOUVRIR_GUIDES.fr.md)), et les textes d'interface du blog. Depuis le 10 décembre 2026, les anciens guides `/decouvrir/<section>` sont des articles de la rubrique documentation (table `articles_blog`) et leurs anciennes adresses renvoient vers eux (`next.config.mjs`).

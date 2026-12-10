@@ -2594,7 +2594,7 @@ const EN: Record<string, string> = {
   "Tous tes signalements": "All your reports",
   "Essayer Classinus": "Try Classinus",
   "Télécharger Thonny": "Download Thonny",
-  "Les fonctionnalités de Classinus, présentées section par section.": "Classinus features, presented section by section.",
+  "Ce qu'est Classinus et ce qu'on peut faire avec lui.": "What Classinus is and what you can do with it.",
   "La demande de l étudiant, transmise fidèlement avec ses propres mots.": "The student's request, faithfully relayed in their own words.",
   "Calcul symbolique (résoudre, dériver, intégrer)": "Symbolic math (solve, differentiate, integrate)",
   "Cartographier un site": "Map a website",

@@ -1,15 +1,15 @@
 import { ROUTES_DECOUVRIR } from "@/lib/routesDecouvrir";
 import { ROUTES_PUBLICATIONS } from "@/lib/routesBlog";
+import { adresseArticle } from "@/lib/routesBlog";
+import { lireListeArticlesServeur } from "@/lib/serveurBlog";
 import { lirePageSite } from "@/lib/serveurPages";
 import {
   SECTIONS_DECOUVRIR,
   SOUS_PAGES_DECOUVRIR_BUREAU,
-  SOUS_PAGES_DECOUVRIR_GUIDES,
 } from "@/lib/sectionsDecouvrir";
 import {
   QUESTIONS_DECOUVRIR_BUREAU,
   QUESTIONS_DECOUVRIR_GENERAL,
-  QUESTIONS_DECOUVRIR_GUIDES,
   groupesVisibles,
 } from "@/lib/questionsDecouvrir";
 import { QUESTIONS_GENERALES_CLASSINUS, RESUME_CLASSINUS, USAGES_DECOUVRIR } from "@/lib/usagesDecouvrir";
@@ -19,7 +19,8 @@ import { QUESTIONS_GENERALES_CLASSINUS, RESUME_CLASSINUS, USAGES_DECOUVRIR } fro
 // Ajouter une page à ces registres la rend visible ici sans recopier son texte.
 // Les outils facultatifs (étude, Thonny) sont
 // listés à part, pour qu'une IA ne les prenne pas pour le cœur de Classinus.
-export const dynamic = "force-static";
+// 10/12/2026 : la liste des pages de documentation vient de Supabase, le fichier se refabrique toutes les heures.
+export const revalidate = 3600;
 
 const URL_BASE = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
@@ -45,9 +46,10 @@ export async function GET(): Promise<Response> {
       return nom ? [`## ${nom}`, "", lien(nom, ROUTES_PUBLICATIONS[rubrique], description), ""] : [];
     }),
   );
+  const lectureDoc = await lireListeArticlesServeur(500, { rubrique: "documentation" });
+  const pagesDoc = lectureDoc.etat === "ok" ? lectureDoc.articles : [];
   const pagesPrincipales = [
     ...SECTIONS_DECOUVRIR.filter((section) => section.slug !== "usages" && !section.facultatif),
-    ...SOUS_PAGES_DECOUVRIR_GUIDES,
     // Le Bureau et la Concentration sont masqués (lib/sectionsMasquees.ts) et reviennent tout seuls dans ces
     // listes si le masquage est levé.
     ...SOUS_PAGES_DECOUVRIR_BUREAU,
@@ -92,9 +94,13 @@ export async function GET(): Promise<Response> {
     lien("Vue d'ensemble des usages", ROUTES_DECOUVRIR.usages.accueil, RESUME_CLASSINUS.description),
     ...usagesPrincipaux.map((usage) => lien(usage.titreCarte, usage.href, usage.description)),
     "",
-    "## Guides et pages Découvrir",
+    "## Découvrir",
     "",
     ...pagesPrincipales.map((page) => lien(page.titre, page.href, page.description)),
+    "",
+    "## Documentation détaillée (comment utiliser chaque fonction)",
+    "",
+    ...pagesDoc.map((a) => lien(a.titre_fr, adresseArticle(a.slug, "documentation"), a.resume_fr)),
     "",
     // 02/12/2026, demande de Bourama : le blog public. La liste des articles est dans le plan du site (sitemap.xml) ;
     // ce fichier est figé à la construction, il ne liste donc que la page du blog.
@@ -116,7 +122,6 @@ export async function GET(): Promise<Response> {
     ...lignesQuestions(
       groupesVisibles([
         ...QUESTIONS_DECOUVRIR_GENERAL,
-        ...QUESTIONS_DECOUVRIR_GUIDES,
         ...QUESTIONS_DECOUVRIR_BUREAU,
       ]),
     ),

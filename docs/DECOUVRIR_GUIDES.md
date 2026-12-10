@@ -2,6 +2,8 @@
 
 Since 04/12/2026 the public Discover pages follow the organization of the knowledge base (the `documents` table in Supabase, agent `clovis`), which is the source of truth for what the app does.
 
+> **10/12/2026: these guides no longer have a `/decouvrir/...` page.** Their content (French and English) lives in Supabase, `articles_blog` table, `documentation` rubric (one chapter per top-level guide, one page per sub-guide); the old addresses redirect to `/documentation/...` (`next.config.mjs`). The `lib/guidesDecouvrir/` folder is now only used to look up the title and app section of an address; remove it once those last uses point to the Documentation. The `app/decouvrir/[...guide]` route and `PageGuideDecouvrir` were deleted.
+
 ## Structure
 
 Classinus, Editor, Community, Higgsfield, Personal space, Dashboard, Settings, Plans, External connections (Connect Claude, Thonny). The usage pages (`/decouvrir/usages/...`) stay. Bureau, sharing codes, and conversation modes are hidden by default; Bureau, codes, and conversation modes can reappear for a person who enables the personal Pedagogical mode. Concentration stays hidden (`lib/sectionsMasquees.ts`).
