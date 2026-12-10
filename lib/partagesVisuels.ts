@@ -6,7 +6,7 @@ import { URL_SITE } from "./routesProfils";
 
 export type TypeVisuelPartageable = "widget" | "animation" | "svg";
 
-export type PartageCree = { id: string; type: TypeVisuelPartageable; cree_a: string | null; deja_partage: boolean };
+export type PartageCree = { id: string; slug?: string | null; type: TypeVisuelPartageable; cree_a: string | null; deja_partage: boolean };
 
 export type PartagePublic = {
   id: string;
@@ -44,8 +44,8 @@ export async function arreterPartageVisuel(id: string): Promise<void> {
 
 // 04/12/2026, demande de Bourama : un site publié par Classinus (action publier_page du workspace) s'ouvre dans
 // le volet à côté du chat, comme le lecteur. Cette fonction reconnaît son lien : adresse de l'appli ou du site
-// public, chemin /partage/<identifiant>. Tout autre lien reste un lien ordinaire.
-const MOTIF_CHEMIN_PARTAGE = /^\/partage\/([A-Za-z0-9_-]{16,40})\/?$/;
+// public, chemin /partage/<nom ou identifiant>. Tout autre lien reste un lien ordinaire.
+const MOTIF_CHEMIN_PARTAGE = /^\/partage\/([A-Za-z0-9_-]{3,60})\/?$/;
 
 function origineDe(adresse: string): string | null {
   try {
@@ -82,4 +82,12 @@ export const INTERVALLE_VERSION_PAGE_PUBLIQUE_MS = 15000;
 export async function lireVersionPartage(id: string): Promise<string> {
   const r = (await appelerApi(`/api/partages-visuels/${encodeURIComponent(id)}/version`)) as { version: string };
   return r.version;
+}
+
+/** Change le nom du lien (/partage/<nom>). Lance une ErreurApi(409) si le nom est déjà pris. */
+export async function renommerLien(partageId: string, slug: string): Promise<{ slug: string; url: string }> {
+  return (await appelerApi(`/api/partages-visuels/${encodeURIComponent(partageId)}/nom`, {
+    method: "PUT",
+    body: JSON.stringify({ slug }),
+  })) as { slug: string; url: string };
 }

@@ -69,3 +69,7 @@ The long description of a product is written in markdown and shown formatted on 
 - New packages: `tiptap-markdown` (0.8.x, for Tiptap 2), `@tiptap/extension-link` and the four `@tiptap/extension-table*` packages.
 - Limit: 5000 characters of markdown, counter in the editor. Only the long description uses this editor.
 - Known server limit: `_texte` in the backend (`core/produits_publics.py`) collapses runs of spaces into one, so the indentation of nested lists and of indented code is lost on save. To be fixed on the server side.
+
+## Unpublished products and links (10/12/2026)
+
+My products also lists unpublished products (status `brouillon`): every Classinus link, plus any address saved with "Garder sans publier". Classinus link names can be changed there. Pages under `/partage/` skip the opening animation (script in `app/layout.tsx`).

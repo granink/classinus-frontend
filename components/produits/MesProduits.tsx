@@ -13,6 +13,7 @@ import { adresseProduit } from "@/lib/routesProduits";
 import { FormulaireProduit } from "@/components/produits/FormulaireProduit";
 import { SkeletonMesProduits } from "@/components/produits/SkeletonProduits";
 import { LIGNE_TRAIT_LOGO_40 } from "@/lib/styleLignes";
+import { NomDuLien } from "@/components/produits/NomDuLien";
 import { VignetteLogoProduit } from "@/components/produits/VignetteLogoProduit";
 import { CLASSE_BOUTON_PRIMAIRE, CLASSE_BOUTON_SECONDAIRE } from "@/components/produits/champsProduit";
 
@@ -61,12 +62,18 @@ export function MesProduits() {
       <FormulaireProduit
         produit={edition.produit}
         onAnnuler={() => setEdition(null)}
-        onTermine={() => {
+        onTermine={(resultat) => {
           queryClient.invalidateQueries({ queryKey: cle });
           // Vide la mémoire de navigation de Next.js : la page publique du produit se recharge au prochain affichage.
           router.refresh();
           setEdition(null);
-          setMessage(edition.produit ? "Modifications enregistrées." : "Ton produit est publié.");
+          setMessage(
+            resultat.statut === "brouillon"
+              ? "Gardé sans être publié."
+              : edition.produit && edition.produit.statut !== "brouillon"
+                ? "Modifications enregistrées."
+                : "Ton produit est publié."
+          );
         }}
       />
     );
@@ -91,7 +98,7 @@ export function MesProduits() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-dj-texte-muet">Tes produits publiés. Ils sont visibles par tout le monde.</p>
+        <p className="text-sm text-dj-texte-muet">Tes produits. Seuls les produits publiés sont visibles par tout le monde.</p>
         <button
           type="button"
           onClick={() => {
@@ -110,7 +117,7 @@ export function MesProduits() {
         <SkeletonMesProduits />
       ) : produits && produits.length === 0 ? (
         <div className="px-4 py-10 text-center">
-          <p className="text-sm font-semibold text-dj-texte">Tu n&apos;as pas encore publié de produit</p>
+          <p className="text-sm font-semibold text-dj-texte">Tu n&apos;as pas encore de produit</p>
           <p className="mt-1 text-sm text-dj-texte-muet">Présente ton site, ton appli ou ta plateforme avec des images et une description.</p>
         </div>
       ) : (
@@ -120,15 +127,22 @@ export function MesProduits() {
               <div className="flex flex-wrap items-center gap-3 px-4 py-4">
                 <VignetteLogoProduit nom={p.nom} logoUrl={p.logo_url} taille={40} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-dj-texte">{p.nom}</p>
+                  <p className="flex items-center gap-2 text-sm font-semibold text-dj-texte">
+                    <span className="truncate">{p.nom}</span>
+                    {p.statut === "brouillon" ? (
+                      <span className="shrink-0 rounded-full border border-dj-bordure px-2 py-0.5 text-[11px] font-normal text-dj-texte-muet">Non publié</span>
+                    ) : null}
+                  </p>
                   <a href={p.url} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-1 truncate text-xs text-dj-texte-muet hover:text-dj-texte">
-                    {domaineDe(p.url)} <ExternalLink size={11} aria-hidden />
+                    <span className="truncate">{p.partage_id ? p.url.replace(/^https?:\/\//, "") : domaineDe(p.url)}</span> <ExternalLink size={11} aria-hidden />
                   </a>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Link href={adresseProduit(p)} className={CLASSE_BOUTON_SECONDAIRE}>
-                    Voir la page
-                  </Link>
+                  {p.statut !== "brouillon" ? (
+                    <Link href={adresseProduit(p)} className={CLASSE_BOUTON_SECONDAIRE}>
+                      Voir la page
+                    </Link>
+                  ) : null}
                   <button
                     type="button"
                     onClick={() => {
@@ -137,16 +151,17 @@ export function MesProduits() {
                     }}
                     className={CLASSE_BOUTON_SECONDAIRE}
                   >
-                    <Pencil size={13} aria-hidden /> Modifier
+                    <Pencil size={13} aria-hidden /> {p.statut === "brouillon" ? "Publier" : "Modifier"}
                   </button>
                   <button type="button" aria-label={`Supprimer le produit « ${p.nom} »`} onClick={() => setASupprimer(p.id)} className={CLASSE_BOUTON_SECONDAIRE}>
                     <Trash2 size={13} aria-hidden />
                   </button>
                 </div>
               </div>
+              {p.partage_id ? <NomDuLien partageId={p.partage_id} url={p.url} onChange={() => queryClient.invalidateQueries({ queryKey: cle })} /> : null}
               {aSupprimer === p.id ? (
                 <div className="flex animate-dj-fade-in-rapide flex-wrap items-center gap-3 pb-4 pl-[68px] pr-4">
-                  <p className="flex-1 text-sm text-dj-texte">Supprimer ce produit pour toujours ? Sa page publique disparaîtra.</p>
+                  <p className="flex-1 text-sm text-dj-texte">Supprimer ce produit pour toujours ? Sa page publique disparaîtra s'il est publié.</p>
                   <button type="button" disabled={suppressionEnCours} onClick={() => supprimer(p.id)} className={CLASSE_BOUTON_PRIMAIRE}>
                     {suppressionEnCours ? "Suppression..." : "Oui, supprimer"}
                   </button>

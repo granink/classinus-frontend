@@ -45,6 +45,8 @@ export const MESSAGES: Record<Locale, Record<string, string>> = {
     PARTAGE_VISUEL_VIDE: "Il n'y a rien à partager.",
     PARTAGE_VISUEL_TROP_GRAND: "Ce visuel est trop gros pour être partagé par lien.",
     PARTAGE_VISUEL_TROP_DE_PARTAGES: "Tu as atteint le nombre maximal de liens actifs. Arrête un partage pour en créer un autre.",
+    PARTAGE_VISUEL_NOM_INVALIDE: "Le nom du lien doit contenir au moins 3 lettres ou chiffres.",
+    PARTAGE_VISUEL_NOM_PRIS: "Ce nom de lien est déjà pris.",
     PARTAGE_VISUEL_INDISPONIBLE: "Le partage n'est pas disponible pour le moment, réessaie dans un instant.",
     // 20/09/2026, minuteurs du chat : codes à garder synchronisés avec
     // core/erreurs.py côté backend (voir core/minuteurs.py).
@@ -413,6 +415,8 @@ export const MESSAGES: Record<Locale, Record<string, string>> = {
     PARTAGE_VISUEL_VIDE: "There is nothing to share.",
     PARTAGE_VISUEL_TROP_GRAND: "This visual is too large to share by link.",
     PARTAGE_VISUEL_TROP_DE_PARTAGES: "You've reached the maximum number of active links. Stop one to create another.",
+    PARTAGE_VISUEL_NOM_INVALIDE: "The link name needs at least 3 letters or digits.",
+    PARTAGE_VISUEL_NOM_PRIS: "This link name is already taken.",
     PARTAGE_VISUEL_INDISPONIBLE: "Sharing isn't available right now, try again in a moment.",
     PRECISE_LA_VALEUR_POUR: "Specify a value for {libelle}.",
     EST_DEJA_PRISE_PAR_UNE: "{libelle} is already taken.",

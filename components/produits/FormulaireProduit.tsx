@@ -111,6 +111,9 @@ export function FormulaireProduit({
 
   const url = normaliserAdresse(adresse);
   const L = LIMITES_PRODUIT;
+  const peutRester = !produit || produit.statut === "brouillon";
+  // Garder sans publier demande seulement un nom et une adresse.
+  const raisonBrouillon = nom.trim().length < L.nomMin || !url || description.length > L.descriptionMax;
   const raison = !nom.trim() || nom.trim().length < L.nomMin ? "nom" : accroche.trim().length < L.accrocheMin ? "accroche" : !url ? "adresse" : description.length > L.descriptionMax ? "description" : null;
 
   useEffect(() => {
@@ -176,8 +179,8 @@ export function FormulaireProduit({
     [nom, accroche, description, type, url, logo, images, etiquettes, pays]
   );
 
-  async function enregistrer() {
-    if (raison || envoi) return;
+  async function enregistrer(brouillon = false) {
+    if ((brouillon ? raisonBrouillon : raison) || envoi) return;
     setEnvoi(true);
     setErreur(null);
     const donnees: DonneesProduit = {
@@ -190,6 +193,7 @@ export function FormulaireProduit({
       images: images.map((i) => ({ chemin: i.chemin, alt: i.alt })),
       etiquettes,
       pays,
+      brouillon,
     };
     try {
       const resultat = produit ? await modifierProduit(produit.id, donnees) : await publierProduit(donnees);
@@ -261,10 +265,15 @@ export function FormulaireProduit({
 
         {erreur ? <p className="text-sm text-[var(--dj-erreur)]">{erreur}</p> : null}
         <div className="flex flex-wrap items-center gap-3 pt-1">
-          <button type="button" disabled={!!raison || envoi} onClick={enregistrer} className={CLASSE_BOUTON_PRIMAIRE}>
+          <button type="button" disabled={!!raison || envoi} onClick={() => enregistrer()} className={CLASSE_BOUTON_PRIMAIRE}>
             {envoi ? <Loader2 size={15} aria-hidden className="animate-spin" /> : null}
-            {produit ? "Enregistrer les modifications" : "Publier mon produit"}
+            {!produit ? "Publier mon produit" : produit.statut === "brouillon" ? "Publier" : "Enregistrer les modifications"}
           </button>
+          {peutRester ? (
+            <button type="button" disabled={raisonBrouillon || envoi} onClick={() => enregistrer(true)} className={CLASSE_BOUTON_SECONDAIRE}>
+              Garder sans publier
+            </button>
+          ) : null}
           <button type="button" disabled={envoi} onClick={onAnnuler} className={CLASSE_BOUTON_SECONDAIRE}>
             Annuler
           </button>

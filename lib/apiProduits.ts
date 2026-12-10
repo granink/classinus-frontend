@@ -44,6 +44,10 @@ export type ProduitPublic = {
   pays: string[];
   createur_nom: string | null;
   publie_le: string | null;
+  /** "brouillon" : gardé dans Mes produits, visible par son créateur seulement. */
+  statut?: "publie" | "brouillon";
+  /** Présent quand le produit est un lien Classinus : son nom est alors modifiable. */
+  partage_id?: string | null;
   modifie_le: string | null;
   /** Nombre d'ouvertures de la page du produit. */
   ouvertures: number;
@@ -88,6 +92,7 @@ export type DonneesProduit = {
   images: { chemin: string; alt: string }[];
   etiquettes: string[];
   pays: string[];
+  brouillon?: boolean;
 };
 
 export type ImageEnvoyee = { chemin: string; url: string | null };

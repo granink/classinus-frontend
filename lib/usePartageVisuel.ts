@@ -41,10 +41,12 @@ export function usePartageVisuel(type: TypeVisuelPartageable, code: string, titr
     setErreur(null);
     setEtat("envoi");
     let id = idPartage;
+    let nomDuLien: string | null = null;
     try {
       if (!id) {
         const cree = await creerPartageVisuel(type, code, titre);
         id = cree.id;
+        nomDuLien = cree.slug ?? null;
         setIdPartage(id);
       }
     } catch (e) {
@@ -52,7 +54,7 @@ export function usePartageVisuel(type: TypeVisuelPartageable, code: string, titr
       confirmer("echec");
       return;
     }
-    const lien = adressePartageVisuel(id);
+    const lien = adressePartageVisuel(nomDuLien ?? id);
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({ title: titre || undefined, url: lien });
