@@ -9,6 +9,7 @@ import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { IconeTelechargement, classeEtatTelechargement } from "@/components/EtatTelechargement";
 import { useEtatTelechargement } from "@/lib/etatTelechargements";
 import { signalerImageCassee, useImagesCassees } from "@/lib/imagesCassees";
+import { detailsSource } from "./RangeeImagesContexte";
 
 // Glissement entre deux images : l'image qui arrive vient du côté vers lequel on va, celle qui part s'en va de l'autre côté.
 const VARIANTES_GLISSEMENT = {
@@ -193,26 +194,48 @@ export function VisionneuseImage({
           className="max-h-[80vh] max-w-[90vw] rounded-xl object-contain"
         />
       </AnimatePresence>
-      {/* Légende façon Google Images : le titre, puis sa source (11/12/2026). */}
-      {(courante.alt || courante.source) && (
-        <div
-          className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-6 pb-5 pt-10 text-center"
-          onClick={(e) => e.stopPropagation()}
-        >
-          {courante.alt && <p className="mx-auto line-clamp-2 max-w-2xl text-sm font-medium text-white">{courante.alt}</p>}
-          {courante.source && (
-            <a
-              href={courante.src}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-0.5 inline-block max-w-full truncate text-xs text-white/70 no-underline hover:text-white"
-            >
-              {courante.source}
-            </a>
-          )}
-        </div>
+      {/* Légende (11/12/2026, Bourama) : d'abord la source (logo, nom du site, domaine parent, jamais l'adresse
+          entière), puis le titre de l'image. */}
+      {(courante.alt || courante.source || courante.src) && (
+        <LegendeImage src={courante.src} alt={courante.alt} source={courante.source} />
       )}
     </div>,
     document.body
+  );
+}
+
+function LegendeImage({ src, alt, source }: { src: string; alt?: string; source?: string }) {
+  const { nom, domaine } = detailsSource(src, source);
+  const [logoEnErreur, setLogoEnErreur] = useState(false);
+  if (!alt && !nom && !domaine) return null;
+  return (
+    <div
+      className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-6 pb-5 pt-10 text-center"
+      onClick={(e) => e.stopPropagation()}
+    >
+      {domaine && (
+        <a
+          href={src}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mx-auto flex max-w-full items-center justify-center gap-2 text-xs text-white/80 no-underline hover:text-white"
+        >
+          {!logoEnErreur && (
+            // eslint-disable-next-line @next/next/no-img-element -- logo du site, adresse externe
+            <img
+              src={`https://www.google.com/s2/favicons?sz=32&domain=${domaine}`}
+              alt=""
+              width={16}
+              height={16}
+              className="shrink-0 rounded-[3px]"
+              onError={() => setLogoEnErreur(true)}
+            />
+          )}
+          {nom && <span className="min-w-0 truncate font-medium text-white">{nom}</span>}
+          <span className="shrink-0 text-white/60">{domaine}</span>
+        </a>
+      )}
+      {alt && <p className="mx-auto mt-1 line-clamp-2 max-w-2xl text-sm text-white">{alt}</p>}
+    </div>
   );
 }

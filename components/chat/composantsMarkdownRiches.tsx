@@ -42,7 +42,7 @@ import { AnimationLecteur } from "./AnimationLecteur";
 import { DessinSvg } from "./DessinSvg";
 import { ImageMessage } from "./ImageMessage";
 import { ContexteRangeeImages, sourceDeImage, type ImageDeRangee } from "./RangeeImagesContexte";
-import { RangeeImagesGoogle } from "./RangeeImagesGoogle";
+import { MosaiqueImages } from "./MosaiqueImages";
 import { TableauMessage } from "./TableauMessage";
 import { FichierChip, extensionFichier } from "./FichierChip";
 import { FichierCode, estFichierCodeAffichable } from "./FichierCode";
@@ -288,11 +288,11 @@ function ParagrapheMarkdown({ children }: { children?: ReactNode }) {
         ? [{ src: props.src, alt: props.alt, source: sourceDeImage(props.src, props.title) }]
         : [];
     });
-    // Que des images (11/12/2026, Bourama) : rangée façon Google, 3 ou 4 visibles avec "+N", sans défilement.
+    // Que des images (11/12/2026, Bourama) : mosaïque (une grande à gauche, deux à droite) avec "+N" s'il y en a plus.
     if (imagesDeLaRangee.length === enfants.length) {
       return (
         <div>
-          <RangeeImagesGoogle images={imagesDeLaRangee} />
+          <MosaiqueImages images={imagesDeLaRangee} />
         </div>
       );
     }
