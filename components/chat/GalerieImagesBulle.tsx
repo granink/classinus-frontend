@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { VisionneuseImage } from "./VisionneuseImage";
 import { ouvrirDansLecteur, useContenuLecteur } from "@/lib/lecteurLateral";
+import { signalerImageCassee, useImagesCassees } from "@/lib/imagesCassees";
+import { sourceDeImage } from "./RangeeImagesContexte";
 
 // Galerie d'images affichée automatiquement par les outils qui renvoient une
 // liste d'images (captures du navigateur, Higgsfield...), embarquée par
@@ -24,13 +26,17 @@ export function GalerieImagesBulle({ images }: { images?: Image[] }) {
   // la conversation (vignettes et flèches pour passer d'une image à l'autre).
   // La miniature affichée dans le volet est entourée de doré.
   const dansLeVolet = useContenuLecteur();
-  if (!images || !images.length) return null;
+  const cassees = useImagesCassees();
+  // 10/12/2026 : une image au lien cassé n'est pas affichée.
+  const valides = (images ?? []).filter((i) => !cassees.has(i.url));
+  if (!valides.length) return null;
+  images = valides;
   const identifiantGalerie = `images:${images.map((i) => i.url).join("|")}`;
   function ouvrir(index: number) {
     const auVolet = ouvrirDansLecteur({
       genre: "images",
       id: identifiantGalerie,
-      liste: images!.map((i) => ({ src: i.url, alt: i.titre })),
+      liste: images!.map((i) => ({ src: i.url, alt: i.titre, source: i.credit || sourceDeImage(i.url) })),
       index,
     });
     if (!auVolet) setIndexOuvert(index);
@@ -57,6 +63,7 @@ export function GalerieImagesBulle({ images }: { images?: Image[] }) {
           <img
             src={image.miniature}
             alt={image.titre}
+            onError={() => signalerImageCassee(image.url)}
             className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
           />
         </button>

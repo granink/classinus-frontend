@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, ImageOff, Minus, Plus } from "lucide-react";
 import type { ImageLecteur } from "@/lib/lecteurLateral";
+import { signalerImageCassee, useImagesCassees } from "@/lib/imagesCassees";
 
 // Contenu du volet pour une ou plusieurs images (27/11/2026, demande de Bourama).
 // Une image s'ouvre grande, avec le zoom en haut ; quand il y en a plusieurs
@@ -28,7 +29,10 @@ export function ContenuImagesLecteur({
   surChoisir: (index: number) => void;
 }) {
   const courante = liste[index] ?? liste[0];
-  const plusieurs = liste.length > 1;
+  // 10/12/2026 : une image au lien cassé disparaît des vignettes et des flèches.
+  const cassees = useImagesCassees();
+  const indexValides = liste.flatMap((image, i) => (cassees.has(image.src) && i !== index ? [] : [i]));
+  const plusieurs = indexValides.length > 1;
   const [zoom, setZoom] = useState(1);
   const [enErreur, setEnErreur] = useState(false);
   const [chargee, setChargee] = useState(false);
@@ -49,7 +53,8 @@ export function ContenuImagesLecteur({
 
   function aller(sens: 1 | -1) {
     if (!plusieurs) return;
-    surChoisir((index + sens + liste.length) % liste.length);
+    const position = indexValides.indexOf(index);
+    surChoisir(indexValides[(position + sens + indexValides.length) % indexValides.length]);
   }
 
   function surTouche(e: React.KeyboardEvent) {
@@ -121,7 +126,15 @@ export function ContenuImagesLecteur({
               src={courante.src}
               alt={courante.alt || ""}
               onLoad={() => setChargee(true)}
-              onError={() => setEnErreur(true)}
+              onError={() => {
+                signalerImageCassee(courante.src);
+                // Une image cassée passe à la suivante qui marche, sinon on le dit.
+                const suivante = liste.findIndex((autre, i) => i !== index && !cassees.has(autre.src) && i > index);
+                const premiere = liste.findIndex((autre, i) => i !== index && !cassees.has(autre.src));
+                const cible = suivante >= 0 ? suivante : premiere;
+                if (cible >= 0) surChoisir(cible);
+                else setEnErreur(true);
+              }}
               style={zoom === 1 ? undefined : { width: `${zoom * 100}%` }}
               className={`m-auto rounded-xl object-contain transition-opacity duration-300 ${
                 zoom === 1 ? "max-h-full max-w-full" : "max-w-none"
@@ -131,6 +144,23 @@ export function ContenuImagesLecteur({
         )}
       </div>
 
+      {/* Légende façon Google Images : le titre, puis sa source. */}
+      {!enErreur && (courante.alt || courante.source) && (
+        <div className="shrink-0 border-t border-dj-bordure px-4 py-2.5">
+          {courante.alt && <p className="line-clamp-2 text-sm font-medium text-dj-texte">{courante.alt}</p>}
+          {courante.source && (
+            <a
+              href={courante.src}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-0.5 block truncate text-xs text-dj-texte-muet no-underline transition-colors hover:text-dj-texte"
+            >
+              {courante.source}
+            </a>
+          )}
+        </div>
+      )}
+
       {plusieurs && (
         <div className="flex shrink-0 items-center justify-center gap-2 border-t border-dj-bordure px-3 py-2.5">
           <button type="button" onClick={() => aller(-1)} aria-label="Image précédente" className={classeBoutonRond}>
@@ -138,6 +168,7 @@ export function ContenuImagesLecteur({
           </button>
           <div className="flex min-w-0 max-w-full gap-2 overflow-x-auto overscroll-x-contain py-1">
             {liste.map((image, i) => {
+              if (!indexValides.includes(i)) return null;
               const active = i === index;
               return (
                 <button
@@ -153,7 +184,12 @@ export function ContenuImagesLecteur({
                 >
                   {/* Source dynamique, miniature d'une image du chat. */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={image.src} alt="" className="h-full w-full object-cover" />
+                  <img
+                    src={image.src}
+                    alt=""
+                    onError={() => signalerImageCassee(image.src)}
+                    className="h-full w-full object-cover"
+                  />
                 </button>
               );
             })}

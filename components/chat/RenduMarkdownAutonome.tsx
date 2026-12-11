@@ -116,8 +116,8 @@ function creerComposants({ conversationId, sources, onRepondreQuestion, question
         <code className="rounded bg-dj-surface-haute px-1.5 py-0.5 font-mono text-[13px] text-dj-texte">{children}</code>
       );
     },
-    img({ src, alt }: { src?: string | Blob; alt?: string }) {
-      return <ImageMessage src={typeof src === "string" ? src : undefined} alt={alt} />;
+    img({ src, alt, title }: { src?: string | Blob; alt?: string; title?: string }) {
+      return <ImageMessage src={typeof src === "string" ? src : undefined} alt={alt} titre={title} />;
     },
     table({ children }: { children?: ReactNode }) {
       return <TableauMessage>{children}</TableauMessage>;

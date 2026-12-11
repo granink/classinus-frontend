@@ -26,6 +26,8 @@ import type { SkillAffiche } from "@/lib/affichageSkills";
 export type ImageLecteur = {
   src: string;
   alt?: string;
+  /** Source affichée sous le titre dans l'aperçu (nom du site ou crédit), comme sur Google Images. */
+  source?: string;
   /** Ajout à la bibliothèque proposé avec le téléchargement (fichier externe ou public). */
   surCopie?: () => Promise<void>;
 };

@@ -41,7 +41,7 @@ import { WidgetSandbox } from "./WidgetSandbox";
 import { AnimationLecteur } from "./AnimationLecteur";
 import { DessinSvg } from "./DessinSvg";
 import { ImageMessage } from "./ImageMessage";
-import { ContexteRangeeImages, type ImageDeRangee } from "./RangeeImagesContexte";
+import { ContexteRangeeImages, sourceDeImage, type ImageDeRangee } from "./RangeeImagesContexte";
 import { TableauMessage } from "./TableauMessage";
 import { FichierChip, extensionFichier } from "./FichierChip";
 import { FichierCode, estFichierCodeAffichable } from "./FichierCode";
@@ -155,8 +155,8 @@ function CodeMarkdown({ children }: { children?: ReactNode }) {
   );
 }
 
-function ImgMarkdown({ src, alt }: { src?: string | Blob; alt?: string }) {
-  return <ImageMessage src={typeof src === "string" ? src : undefined} alt={alt} />;
+function ImgMarkdown({ src, alt, title }: { src?: string | Blob; alt?: string; title?: string }) {
+  return <ImageMessage src={typeof src === "string" ? src : undefined} alt={alt} titre={title} />;
 }
 
 function TableMarkdown({ children }: { children?: ReactNode }) {
@@ -282,8 +282,10 @@ function ParagrapheMarkdown({ children }: { children?: ReactNode }) {
   if (enfants.length >= 2 && enfants.every(estMediaPlace)) {
     const imagesDeLaRangee: ImageDeRangee[] = enfants.flatMap((e) => {
       if (!isValidElement(e) || e.type !== ImgMarkdown) return [];
-      const props = e.props as { src?: unknown; alt?: string };
-      return typeof props.src === "string" ? [{ src: props.src, alt: props.alt }] : [];
+      const props = e.props as { src?: unknown; alt?: string; title?: string };
+      return typeof props.src === "string"
+        ? [{ src: props.src, alt: props.alt, source: sourceDeImage(props.src, props.title) }]
+        : [];
     });
     return (
       <ContexteRangeeImages.Provider value={imagesDeLaRangee}>
@@ -291,7 +293,7 @@ function ParagrapheMarkdown({ children }: { children?: ReactNode }) {
         {enfants.map((enfant, i) => (
           <div
             key={i}
-            className={`shrink-0 snap-start ${isValidElement(enfant) && enfant.type === ImgMarkdown ? "" : "w-72 sm:w-80"}`}
+            className={`shrink-0 snap-start empty:hidden ${isValidElement(enfant) && enfant.type === ImgMarkdown ? "" : "w-72 sm:w-80"}`}
           >
             {enfant}
           </div>
