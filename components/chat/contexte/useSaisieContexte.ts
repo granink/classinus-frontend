@@ -31,6 +31,7 @@ import { noterEtapeListeAttente, urlPageAbonnements } from "@/lib/listeAttente";
 import { TEXTES_PANNEAUX_CONTEXTE, type TextesPanneauxContexte } from "@/lib/textesPanneauxContexte";
 import { ORDRE_DISTRIBUTEURS_PANNEAU_MODELES } from "../barre/reglagesReponse";
 import { libelleBadge, libelleVerrou } from "../SelecteurModeleHaut";
+import { estModeleVitrine, fusionnerModelesVitrine } from "@/lib/modelesVitrine";
 import { useDonneesContexte, useToutesRessources } from "./useDonneesContexte";
 
 // Panneaux "/" et "@" de la barre de saisie (05/12/2026, refonte du 07/12/2026, demande de Bourama).
@@ -67,6 +68,8 @@ export type EntreePanneau =
       // Modèle pas encore ouvert à l'abonnement : grisé avec un verrou (ou un badge), un clic mène à la page des abonnements.
       verrouille: boolean;
       libelleVerrou: string;
+      // Modèle en vitrine (lib/modelesVitrine.ts) : verrouillé et seulement affiché, un clic ne fait rien, comme dans le sélecteur du haut.
+      inerte: boolean;
       badge: string;
       // Vrai sur le premier modèle verrouillé quand des modèles utilisables le précèdent : la ligne qui sépare les deux, comme le sélecteur du haut.
       separateurAvant: boolean;
@@ -200,7 +203,11 @@ export function useSaisieContexte({
       // puis les verrouillés, séparés par une ligne.
       const parFournisseur = (x: ModeleDuPanneau, y: ModeleDuPanneau) => rangDistributeur(x.distributeur) - rangDistributeur(y.distributeur);
       const utilisables = filtrerParRequete(modelesDisponibles, requete, (m) => m.label).sort(parFournisseur);
-      const verrouilles = filtrerParRequete(modelesReserveAbonnement, requete, (m) => m.label).sort(parFournisseur);
+      // Les modèles en vitrine (11/12/2026) sont ajoutés aux verrouillés, comme dans le sélecteur du haut, avec le même texte de verrou.
+      const modelesVitrine = fusionnerModelesVitrine([...modelesDisponibles, ...modelesReserveAbonnement]);
+      const libelleVerrouVitrine = modelesReserveAbonnement.length > 0 ? libelleVerrou({ ...modelesReserveAbonnement[0], palier: modelesReserveAbonnement[0].palier ?? "" }) : "";
+      const verrouillesBrut: ModeleDuPanneau[] = [...modelesReserveAbonnement, ...modelesVitrine];
+      const verrouilles = filtrerParRequete(verrouillesBrut, requete, (m) => m.label).sort(parFournisseur);
       const actuel = modeleQuestion?.modele_id ?? modeleSelectionne;
       for (const m of utilisables) {
         resultat.push({
@@ -212,6 +219,7 @@ export function useSaisieContexte({
           distributeur: m.distributeur,
           verrouille: false,
           libelleVerrou: "",
+          inerte: false,
           badge: "",
           separateurAvant: false,
           actif: m.modele_id === actuel,
@@ -226,7 +234,8 @@ export function useSaisieContexte({
           label: m.label,
           distributeur: m.distributeur,
           verrouille: true,
-          libelleVerrou: libelleVerrou({ ...m, palier: m.palier ?? "" }),
+          libelleVerrou: estModeleVitrine(m.modele_id) ? libelleVerrouVitrine : libelleVerrou({ ...m, palier: m.palier ?? "" }),
+          inerte: estModeleVitrine(m.modele_id),
           badge: libelleBadge(m.libelles_badge),
           separateurAvant: i === 0 && utilisables.length > 0,
           actif: false,
@@ -336,6 +345,7 @@ export function useSaisieContexte({
 
   const choisirEntree = useCallback(
     (entree: EntreePanneau) => {
+      if (entree.genre === "modele" && entree.inerte) return;
       if (entree.genre === "modele" && entree.verrouille) {
         // Modèle verrouillé : comme dans le sélecteur du haut, un clic mène à la page des abonnements.
         noterEtapeListeAttente("modele_grise_clique", entree.modeleId, obtenirLocale());

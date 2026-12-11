@@ -1,7 +1,7 @@
 // Modèles en vitrine du panneau des modèles en haut du chat (11/12/2026, demande de Bourama). Ils sont seulement
 // affichés, verrouillés, avec le logo du modèle et celui de son fournisseur. Ils ne sont branchés nulle part : aucun
-// appel au serveur, aucune base de données, aucun clic qui mène quelque part, et ils n'apparaissent dans aucun autre
-// panneau (ni le menu "@", ni les réglages de la barre de saisie). Il n'y a pas d'Élite : tous sont verrouillés, sans badge.
+// appel au serveur, aucune base de données, aucun clic qui mène quelque part. Ils sont dans le panneau du haut et dans le menu "@" (11/12/2026, demande de Bourama), mais
+// pas dans les réglages de la barre de saisie. Il n'y a pas d'Élite : tous sont verrouillés, sans badge.
 // Les noms ci-dessous sont des noms propres de modèles et d'entreprises, identiques en français et en anglais, donc
 // rien à traduire ici. Le texte du verrou, lui, vient de Supabase par le backend, comme pour les autres modèles verrouillés.
 // Quand un modèle de cette liste devient réel, le backend l'envoie : le doublon est alors masqué ici (voir
