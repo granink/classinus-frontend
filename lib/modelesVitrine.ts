@@ -1,0 +1,53 @@
+// Modèles en vitrine du panneau des modèles en haut du chat (11/12/2026, demande de Bourama). Ils sont seulement
+// affichés, verrouillés, avec le logo du modèle et celui de son fournisseur. Ils ne sont branchés nulle part : aucun
+// appel au serveur, aucune base de données, aucun clic qui mène quelque part, et ils n'apparaissent dans aucun autre
+// panneau (ni le menu "@", ni les réglages de la barre de saisie). Il n'y a pas d'Élite : tous sont verrouillés, sans badge.
+// Les noms ci-dessous sont des noms propres de modèles et d'entreprises, identiques en français et en anglais, donc
+// rien à traduire ici. Le texte du verrou, lui, vient de Supabase par le backend, comme pour les autres modèles verrouillés.
+// Quand un modèle de cette liste devient réel, le backend l'envoie : le doublon est alors masqué ici (voir
+// fusionnerModelesVitrine), puis on le retire de cette liste.
+
+export type ModeleVitrine = {
+  modele_id: string;
+  label: string;
+  distributeur: string;
+  nom_distributeur: string;
+  palier: string;
+  groupe: number | null;
+  specialites: string[];
+};
+
+function vitrine(id: string, label: string, distributeur: string, nomDistributeur: string): ModeleVitrine {
+  return { modele_id: `vitrine_${id}`, label, distributeur, nom_distributeur: nomDistributeur, palier: "vitrine", groupe: null, specialites: [] };
+}
+
+export const MODELES_VITRINE: ModeleVitrine[] = [
+  vitrine("sonar", "Sonar", "perplexity", "Perplexity"),
+  vitrine("kimi_k3_1_pro", "Kimi K3.1 Pro", "kimi", "Moonshot AI"),
+  vitrine("mistral_large_4", "Mistral Large 4", "mistral", "Mistral AI"),
+  vitrine("qwen_4_petit_35b", "Qwen 4 petit (35B)", "alibaba", "Alibaba"),
+  vitrine("qwen4_max", "Qwen4-Max", "alibaba", "Alibaba"),
+  vitrine("amazon_ergo", "Amazon Ergo", "amazon", "Amazon"),
+  vitrine("minimax_m4", "MiniMax M4", "minimax", "MiniMax"),
+  vitrine("minimax_m3_1_flash", "MiniMax M3.1 Flash", "minimax", "MiniMax"),
+  vitrine("wan_3_0", "Wan 3.0", "wan", "Wan"),
+];
+
+export function estModeleVitrine(modeleId: string): boolean {
+  return modeleId.startsWith("vitrine_");
+}
+
+function cleNom(label: string): string {
+  return label.trim().toLowerCase();
+}
+
+/**
+ * Les modèles en vitrine à ajouter à la liste des verrouillés. Un modèle que le serveur envoie déjà (même nom) n'est pas
+ * montré deux fois.
+ */
+export function fusionnerModelesVitrine(
+  deLeurServeur: { label: string }[]
+): ModeleVitrine[] {
+  const dejaLa = new Set(deLeurServeur.map((m) => cleNom(m.label)));
+  return MODELES_VITRINE.filter((m) => !dejaLa.has(cleNom(m.label)));
+}

@@ -75,6 +75,28 @@ export const LABELS_DISTRIBUTEUR: Record<string, string> = {
   nvidia: "NVIDIA",
 };
 
+// Ordre des fournisseurs dans le panneau des modèles en haut du chat seulement (11/12/2026, demande de Bourama) : Claude,
+// ChatGPT, Google, Grok, Meta, puis DeepSeek, Perplexity, puis Kimi, Mistral, Qwen, Amazon, MiniMax et Wan. Z.ai et NVIDIA, que
+// cette demande n'a pas placés, restent à la fin pour ne pas disparaître. L'ordre ci-dessus continue de servir au menu "@"
+// et aux réglages de la barre de saisie, qui ne changent pas.
+export const ORDRE_DISTRIBUTEURS_PANNEAU_MODELES = [
+  "claude",
+  "gpt",
+  "gemini",
+  "grok",
+  "meta",
+  "deepseek",
+  "perplexity",
+  "kimi",
+  "mistral",
+  "alibaba",
+  "amazon",
+  "minimax",
+  "wan",
+  "zai",
+  "nvidia",
+];
+
 // Nom affiché d'un fournisseur : celui que Supabase donne (nom_distributeur, porté par chacun de ses
 // modèles), sinon la liste de repli ci-dessus, sinon l'identifiant lui-même.
 export function nomDistributeur(

@@ -7,7 +7,8 @@ import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Lock } from "lucide-react";
 import { IconeFournisseur } from "./IconeFournisseur";
-import { ORDRE_DISTRIBUTEURS_AFFICHAGE, nomDistributeur } from "./barre/reglagesReponse";
+import { ORDRE_DISTRIBUTEURS_PANNEAU_MODELES, nomDistributeur } from "./barre/reglagesReponse";
+import { estModeleVitrine, fusionnerModelesVitrine } from "@/lib/modelesVitrine";
 import { obtenirLocale } from "@/lib/i18n/locale";
 import { useRouter } from "next/navigation";
 import { noterEtapeListeAttente, urlPageAbonnements } from "@/lib/listeAttente";
@@ -118,6 +119,11 @@ export function SelecteurModeleHaut({
   // Catalogue des filtres envoyé par le backend (spécialités, puissances, mots des onglets) ; absent ou vide : aucun filtre.
   filtresModeles?: FiltresModeles | null;
 }) {
+  // Modèles en vitrine (11/12/2026) : ajoutés à la fin des verrouillés, seulement affichés (lib/modelesVitrine.ts). Le texte
+  // de leur verrou est celui des autres modèles verrouillés.
+  const modelesVitrine = fusionnerModelesVitrine([...modelesDisponibles, ...modelesReserveAbonnement]);
+  const libelleVerrouVitrine = modelesReserveAbonnement.length > 0 ? libelleVerrou(modelesReserveAbonnement[0]) : "";
+  const reservesAvecVitrine: ModeleDisponible[] = [...modelesReserveAbonnement, ...modelesVitrine];
   const [ouvert, setOuvert] = useState(false);
   const [filtre, setFiltre] = useState<FiltreActif>(FILTRE_VIDE);
   // Souris : menu en cascade. Toucher : onglets dans l'en-tête du panneau.
@@ -204,20 +210,20 @@ export function SelecteurModeleHaut({
   // verrouillés. Les utilisables restent toujours en haut, les verrouillés en dessous (voir plus bas).
   const afficherFiltres = filtresAffichables(filtresModeles);
   // Les fournisseurs du filtre : ceux des modèles de la liste, dans l'ordre d'affichage habituel, avec le nom de Supabase.
-  const tousLesModeles = [...modelesDisponibles, ...modelesReserveAbonnement];
-  const fournisseursFiltre = ORDRE_DISTRIBUTEURS_AFFICHAGE.filter((d) => tousLesModeles.some((m) => m.distributeur === d)).map((d) => ({
+  const tousLesModeles = [...modelesDisponibles, ...reservesAvecVitrine];
+  const fournisseursFiltre = ORDRE_DISTRIBUTEURS_PANNEAU_MODELES.filter((d) => tousLesModeles.some((m) => m.distributeur === d)).map((d) => ({
     id: d,
     nom: nomDistributeur(d, tousLesModeles),
   }));
   const disponiblesFiltres = modelesDisponibles.filter((m) => modeleCorrespond(m, filtre));
-  const reservesFiltres = modelesReserveAbonnement.filter((m) => modeleCorrespond(m, filtre));
+  const reservesFiltres = reservesAvecVitrine.filter((m) => modeleCorrespond(m, filtre));
   const aucunResultat = disponiblesFiltres.length === 0 && reservesFiltres.length === 0;
 
   // Les modèles rangés par fournisseur, dans l'ordre d'affichage habituel, sans titres de fournisseur (10/12/2026, demande
   // de Bourama) : le logo de chaque ligne suffit, que la liste soit filtrée ou non. Sert deux fois : les utilisables en
   // haut, puis les verrouillés en bas.
   function rendreGroupes(dispos: ModeleDisponible[], reserves: ModeleDisponible[]) {
-    return ORDRE_DISTRIBUTEURS_AFFICHAGE.filter(
+    return ORDRE_DISTRIBUTEURS_PANNEAU_MODELES.filter(
       (d) => dispos.some((m) => m.distributeur === d) || reserves.some((m) => m.distributeur === d)
     ).map((distributeur) => (
       <Fragment key={distributeur}>
@@ -239,7 +245,8 @@ export function SelecteurModeleHaut({
               key={m.modele_id}
               actif={false}
               verrouille
-              libelleVerrou={libelleVerrou(m)}
+              inerte={estModeleVitrine(m.modele_id)}
+              libelleVerrou={estModeleVitrine(m.modele_id) ? libelleVerrouVitrine : libelleVerrou(m)}
               badge={libelleBadge(m.libelles_badge)}
               distributeur={m.distributeur}
               onClick={() => ouvrirListeAttente(m)}>
@@ -398,6 +405,7 @@ export function SelecteurModeleHaut({
 function OptionModele({
   actif,
   verrouille = false,
+  inerte = false,
   libelleVerrou = "",
   badge = "",
   distributeur,
@@ -408,6 +416,8 @@ function OptionModele({
   // Modèle à crédit pas encore ouvert : grisé avec un verrou, jamais choisissable. Un clic ouvre la
   // page des abonnements (components/abonnements/PageAbonnements.tsx).
   verrouille?: boolean;
+  // Modèle en vitrine (lib/modelesVitrine.ts) : verrouillé et seulement affiché, un clic ne fait rien.
+  inerte?: boolean;
   // Info-bulle et nom accessible du verrou (réglés dans Supabase, voir libelleVerrou plus haut ; vide sans texte).
   libelleVerrou?: string;
   // Badge Max des modèles frontière, à droite à la place du verrou ; vide sans badge.
@@ -421,10 +431,11 @@ function OptionModele({
       type="button"
       role="option"
       aria-selected={actif}
-      onClick={onClick}
+      aria-disabled={inerte || undefined}
+      onClick={inerte ? undefined : onClick}
       className={
         "flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors " +
-        (verrouille ? "text-dj-texte-muet hover:bg-dj-surface-haute " : "hover:bg-dj-surface-haute ") +
+        (inerte ? "cursor-default text-dj-texte-muet " : verrouille ? "text-dj-texte-muet hover:bg-dj-surface-haute " : "hover:bg-dj-surface-haute ") +
         (actif ? "text-dj-accent-1-texte" : verrouille ? "" : "text-dj-texte")
       }>
       {/* Le logo du fournisseur n'est jamais grisé, même sur une ligne verrouillée : plus d'opacité, et les logos
