@@ -29,7 +29,7 @@ import { useLocale } from "@/lib/i18n/useLocale";
 import { obtenirLocale } from "@/lib/i18n/locale";
 import { noterEtapeListeAttente, urlPageAbonnements } from "@/lib/listeAttente";
 import { TEXTES_PANNEAUX_CONTEXTE, type TextesPanneauxContexte } from "@/lib/textesPanneauxContexte";
-import { ORDRE_DISTRIBUTEURS_AFFICHAGE } from "../barre/reglagesReponse";
+import { ORDRE_DISTRIBUTEURS_PANNEAU_MODELES } from "../barre/reglagesReponse";
 import { libelleBadge, libelleVerrou } from "../SelecteurModeleHaut";
 import { useDonneesContexte, useToutesRessources } from "./useDonneesContexte";
 
@@ -106,8 +106,8 @@ function couper(texte: string | null | undefined): string {
 }
 
 function rangDistributeur(distributeur: string): number {
-  const i = ORDRE_DISTRIBUTEURS_AFFICHAGE.indexOf(distributeur);
-  return i === -1 ? ORDRE_DISTRIBUTEURS_AFFICHAGE.length : i;
+  const i = ORDRE_DISTRIBUTEURS_PANNEAU_MODELES.indexOf(distributeur);
+  return i === -1 ? ORDRE_DISTRIBUTEURS_PANNEAU_MODELES.length : i;
 }
 
 export function useSaisieContexte({

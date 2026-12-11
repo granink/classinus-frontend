@@ -14,10 +14,9 @@ import { Sparkles } from "lucide-react";
 // même paquet), pas celui d'Alibaba. La clé reste "alibaba" côté backend et base de données,
 // seul le fichier d'icône change, voir FICHIER_ICONE.
 //
-// 11/12/2026, demande de Bourama : logos de Perplexity, Kimi, Mistral, Amazon, MiniMax et Wan pour les modèles en
-// vitrine du panneau (lib/modelesVitrine.ts). Kimi et Amazon sont d'une seule couleur. Le paquet n'a pas de logo Wan :
-// wan.svg est une copie du logo d'Alibaba, dont Wan est un produit ; à remplacer par le vrai logo de Wan.
-const ICONES_COULEUR = new Set(["claude", "gemini", "deepseek", "meta", "alibaba", "nvidia", "perplexity", "mistral", "minimax", "wan"]);
+// 11/12/2026, demande de Bourama : logos de Perplexity, Kimi, Mistral, Amazon et MiniMax pour les modèles en
+// vitrine du panneau (lib/modelesVitrine.ts). Kimi et Amazon sont d'une seule couleur.
+const ICONES_COULEUR = new Set(["claude", "gemini", "deepseek", "meta", "alibaba", "nvidia", "perplexity", "mistral", "minimax"]);
 const ICONES_MONOCHROME = new Set(["gpt", "grok", "zai", "kimi", "amazon"]);
 
 // Fournisseur dont le fichier d'icône n'a pas le même nom que la clé "distributeur".
