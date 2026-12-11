@@ -38,9 +38,6 @@ export function ImageMessage({ src, alt, titre }: { src?: string; alt?: string; 
 
   // Les voisines cassées sont retirées de la liste donnée au lecteur.
   const voisines = rangee && rangee.length > 1 ? rangee.filter((i) => i.src === src || !cassees.has(i.src)) : null;
-  // Dans une rangée, chaque image est une vignette de même taille (comme les images
-  // trouvées sous un message) ; le reste se voit en cliquant, dans l'aperçu.
-  const enVignette = !!rangee && rangee.length > 1;
 
   const liste = voisines && voisines.length > 1 ? voisines : null;
   const index = liste ? Math.max(0, liste.findIndex((i) => i.src === src)) : 0;
@@ -57,7 +54,7 @@ export function ImageMessage({ src, alt, titre }: { src?: string; alt?: string; 
         type="button"
         onClick={() => setOuverte(true)}
         className={`block overflow-hidden rounded-xl transition-shadow duration-200 ${
-          enVignette ? "my-1 h-44 w-56" : "my-2 max-h-96"
+          "my-2 max-h-96"
         }`}
         aria-label={alt || "Agrandir l'image"}
         title={alt || undefined}
@@ -71,9 +68,7 @@ export function ImageMessage({ src, alt, titre }: { src?: string; alt?: string; 
             setEnErreur(true);
             signalerImageCassee(src);
           }}
-          className={`transition-opacity duration-500 ${
-            enVignette ? "h-full w-full object-cover" : "max-h-96 w-auto"
-          } ${chargee ? "opacity-100" : "opacity-0"}`}
+          className={`max-h-96 w-auto transition-opacity duration-500 ${chargee ? "opacity-100" : "opacity-0"}`}
         />
       </button>
 

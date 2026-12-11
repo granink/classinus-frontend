@@ -1,65 +1,32 @@
 "use client";
 
-import { useState } from "react";
-import { VisionneuseImage } from "./VisionneuseImage";
-import { signalerImageCassee, useImagesCassees } from "@/lib/imagesCassees";
 import { sourceDeImage } from "./RangeeImagesContexte";
+import { RangeeImagesGoogle } from "./RangeeImagesGoogle";
 
 // Galerie d'images affichée automatiquement par les outils qui renvoient une
 // liste d'images (captures du navigateur, Higgsfield...), embarquée par
 // OutilResultatBulle.tsx -- même principe que SourcesBulle.tsx (rendu "bête"
-// d'une liste, pas de toggle propre), mais en grille de miniatures plutôt
-// qu'en puces de texte, et TOUJOURS visible (pas besoin de déplier).
+// d'une liste, pas de toggle propre), TOUJOURS visible (pas besoin de déplier).
 // Depuis le 08/11/2026 l'outil rechercher_image n'en fait plus partie : c'est
 // le modèle qui choisit quelles images montrer et où, en les écrivant dans sa
 // réponse (rendues par ImageMessage.tsx).
 //
-// Clic sur une image -> aperçu plein écran en app (VisionneuseImage.tsx) avec
-// flèches, balayage, et téléchargement de l'image affichée.
+// 11/12/2026, Bourama : même présentation que les images écrites par le modèle, façon Google
+// (RangeeImagesGoogle.tsx) : 3 ou 4 visibles, "+N" sur la dernière, sans défilement. Un clic ouvre
+// l'aperçu du centre (VisionneuseImage.tsx), plein écran sur téléphone, jamais le lecteur de droite.
 type Image = { titre: string; url: string; miniature: string; credit?: string | null };
 
 // 02/11/2026, décision de Bourama : cet élément s'affiche sans cadre (ni bordure ni fond de carte), le contenu repose directement sur le fond du chat. Ne jamais remettre de cadre sans que Bourama le demande.
 export function GalerieImagesBulle({ images }: { images?: Image[] }) {
-  const [indexOuvert, setIndexOuvert] = useState<number | null>(null);
-  const cassees = useImagesCassees();
-  // 10/12/2026 : une image au lien cassé n'est pas affichée.
-  const valides = (images ?? []).filter((i) => !cassees.has(i.url));
-  if (!valides.length) return null;
-  images = valides;
-  // 11/12/2026, Bourama : l'aperçu est celui du centre (plein écran sur téléphone), pas le lecteur de droite.
-
+  if (!images || !images.length) return null;
   return (
-    <>
-    <div className="mt-1.5 flex w-full gap-2 overflow-x-auto overscroll-x-contain pb-1">
-      {images.map((image, index) => (
-        <button
-          key={image.url + index}
-          type="button"
-          onClick={() => setIndexOuvert(index)}
-          title={image.credit ? `${image.titre} · ${image.credit}` : image.titre}
-          className="group relative h-44 w-56 shrink-0 overflow-hidden rounded-xl"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element -- image
-              externe (Pixabay/Pexels), pas un asset local optimisable par
-              next/image */}
-          <img
-            src={image.miniature}
-            alt={image.titre}
-            onError={() => signalerImageCassee(image.url)}
-            className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
-          />
-        </button>
-      ))}
-    </div>
-    {indexOuvert !== null && (
-      <VisionneuseImage
-        src={images[indexOuvert].url}
-        alt={images[indexOuvert].titre}
-        onFermer={() => setIndexOuvert(null)}
-        liste={images.map((i) => ({ src: i.url, alt: i.titre, source: i.credit || sourceDeImage(i.url) }))}
-        indexInitial={indexOuvert}
-      />
-    )}
-    </>
+    <RangeeImagesGoogle
+      images={images.map((i) => ({
+        src: i.url,
+        miniature: i.miniature,
+        alt: i.titre,
+        source: i.credit || sourceDeImage(i.url),
+      }))}
+    />
   );
 }

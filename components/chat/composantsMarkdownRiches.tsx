@@ -42,6 +42,7 @@ import { AnimationLecteur } from "./AnimationLecteur";
 import { DessinSvg } from "./DessinSvg";
 import { ImageMessage } from "./ImageMessage";
 import { ContexteRangeeImages, sourceDeImage, type ImageDeRangee } from "./RangeeImagesContexte";
+import { RangeeImagesGoogle } from "./RangeeImagesGoogle";
 import { TableauMessage } from "./TableauMessage";
 import { FichierChip, extensionFichier } from "./FichierChip";
 import { FichierCode, estFichierCodeAffichable } from "./FichierCode";
@@ -287,6 +288,14 @@ function ParagrapheMarkdown({ children }: { children?: ReactNode }) {
         ? [{ src: props.src, alt: props.alt, source: sourceDeImage(props.src, props.title) }]
         : [];
     });
+    // Que des images (11/12/2026, Bourama) : rangée façon Google, 3 ou 4 visibles avec "+N", sans défilement.
+    if (imagesDeLaRangee.length === enfants.length) {
+      return (
+        <div>
+          <RangeeImagesGoogle images={imagesDeLaRangee} />
+        </div>
+      );
+    }
     return (
       <ContexteRangeeImages.Provider value={imagesDeLaRangee}>
       <div className="my-2 flex w-full snap-x items-start gap-3 overflow-x-auto overscroll-x-contain pb-1">
