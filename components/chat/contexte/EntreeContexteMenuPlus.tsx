@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
-import { Cable, Check, ChevronRight, FileText, Layers, Library, ScrollText, type LucideIcon } from "lucide-react";
+import { Cable, Check, ChevronRight, FileText, Layers, Library, MessageSquareText, ScrollText, type LucideIcon } from "lucide-react";
 import { abonnerContexteAjoute, ajouterAuContexte, filtrerParRequete, lireContexteAjoute } from "@/lib/contexteAjoute";
 import { TRAIT_ICONE_SECTION } from "@/lib/styleLignes";
 import { useLocale } from "@/lib/i18n/useLocale";
@@ -15,13 +15,13 @@ import { ONGLETS_PANNEAU, type OngletPanneau } from "./useSaisieContexte";
 import { useContexteMenu, type EntreeMenuContexte } from "./useContexteMenu";
 
 // Bouton « Ajouter du contexte » du menu « + » (08/12/2026, demande de Bourama). Ajoute au chat les mêmes
-// éléments que le panneau « / » (skills, connecteurs, ressources, bibliothèque), mais sans taper de texte.
+// éléments que le panneau « / » (skills, connecteurs, ressources, prompts, bibliothèque), mais sans taper de texte.
 //
-// Avec une souris : le survol du bouton ouvre la liste des quatre types, le survol d'un type ouvre son contenu
+// Avec une souris : le survol du bouton ouvre la liste des cinq types, le survol d'un type ouvre son contenu
 // à côté. Rien ne se ferme tant que le pointeur reste sur le bouton, sur l'un des panneaux ou en route de
 // l'un à l'autre (délai de grâce). Un clic ajoute un élément ou épingle le panneau : il ne se ferme alors
 // plus qu'en cliquant ailleurs, avec Échap ou en refermant le menu « + », pour pouvoir ajouter plusieurs
-// éléments à la suite. Au toucher (pas de survol) : un tap ouvre un seul panneau, avec les quatre onglets.
+// éléments à la suite. Au toucher (pas de survol) : un tap ouvre un seul panneau, avec les cinq onglets.
 //
 // Le même composant sert le bouton de contexte de la barre de saisie (icône des calques, 10/12/2026, demande de Bourama) :
 // variante "icone", même survol, même clic, même panneau du bas sur téléphone, mêmes listes. Chaque liste a sa barre de
@@ -41,6 +41,7 @@ const ICONE_ONGLET: Record<OngletPanneau, LucideIcon> = {
   skills: ScrollText,
   connecteurs: Cable,
   ressources: FileText,
+  prompts: MessageSquareText,
   bibliotheque: Library,
 };
 
@@ -52,6 +53,8 @@ function libelleOnglet(onglet: OngletPanneau, textes: TextesPanneauxContexte): s
       return textes.sectionConnecteurs;
     case "ressources":
       return textes.sectionRessources;
+    case "prompts":
+      return textes.sectionPrompts;
     case "bibliotheque":
       return textes.sectionBibliotheque;
   }
@@ -106,6 +109,7 @@ export function EntreeContexteMenuPlus({
     skills: { current: null },
     connecteurs: { current: null },
     ressources: { current: null },
+    prompts: { current: null },
     bibliotheque: { current: null },
   });
   const delaiFermeture = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -354,7 +358,7 @@ function empecherPerteFocus(e: { target: EventTarget; preventDefault: () => void
   e.preventDefault();
 }
 
-// Contenu du panneau du bas sur téléphone (08/12/2026) : les quatre onglets et la liste du type choisi,
+// Contenu du panneau du bas sur téléphone (08/12/2026) : les cinq onglets et la liste du type choisi,
 // comme le panneau tactile ci-dessus, mais dans une feuille qui monte du bas au lieu de flotter.
 export function PanneauContexteToucher() {
   const textes = TEXTES_PANNEAUX_CONTEXTE[useLocale()];
@@ -394,8 +398,8 @@ export function PanneauContexteToucher() {
   );
 }
 
-// Liste d'un type : la même chose en cascade (souris) et dans l'onglet (toucher). L'onglet Ressources montre
-// à plat les ressources de tous les connecteurs, comme le panneau « / ».
+// Liste d'un type : la même chose en cascade (souris) et dans l'onglet (toucher). Les onglets Ressources et
+// Prompts montrent à plat ceux de tous les connecteurs, comme le panneau « / ».
 function CorpsListe({ onglet, requete, onAjoute }: { onglet: OngletPanneau; requete: string; onAjoute: () => void }) {
   const textes = TEXTES_PANNEAUX_CONTEXTE[useLocale()];
   const elementsAjoutes = useSyncExternalStore(abonnerContexteAjoute, lireContexteAjoute, lireContexteAjoute);

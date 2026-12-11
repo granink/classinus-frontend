@@ -5,6 +5,7 @@ import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   appelerApi,
   listerMcpPersonnalises,
+  listerPromptsServeur,
   listerRessourcesServeur,
   PREFIXE_ID_APPLICATION,
   listerSkillsIndependants,
@@ -98,7 +99,8 @@ export function useDonneesContexte() {
     // Seuls les connecteurs actifs ET connectés ont des outils et des ressources à offrir.
     connecteurs: connecteursActifs,
     applications,
-    // Tout ce qui peut porter des ressources : nos applications connectées, puis les connecteurs personnalisés.
+    // Tout ce qui peut porter des ressources ou des prompts : nos applications connectées, puis les connecteurs
+    // personnalisés.
     serveursRessources: [...applications.map((a) => a.id), ...connecteursActifs.map((c) => c.id)],
     // Nom et adresse (pour le logo) du serveur qui porte une ressource ; une application n'a pas d'adresse.
     serveurDeRessource: (id: string): { nom?: string; url?: string } => {
@@ -138,6 +140,32 @@ export function useToutesRessources(ids: readonly string[], actif: boolean) {
     cle: liste.map((r) => r.serveurId + r.uri).join(","),
     tronque: requetes.some((r) => r.data?.tronque),
     // Serveurs dont la liste n'a pas pu être lue : leurs ressources manquent sans que la liste soit vide.
+    echecs: requetes.filter((r) => r.isError).length,
+    chargement: actif && liste.length === 0 && requetes.some((r) => r.isPending),
+    erreur: ids.length > 0 && requetes.every((r) => r.isError),
+    recharger: () => requetes.forEach((r) => void r.refetch()),
+  };
+}
+
+// Prompts (modèles de consigne) de nos applications et de tous les connecteurs personnalisés, lus seulement quand
+// l'onglet Prompts est affiché (11/12/2026). Même fonctionnement que les ressources : un serveur qui ne déclare
+// aucun prompt répond par une liste vide, sans erreur.
+export function useTousPrompts(ids: readonly string[], actif: boolean) {
+  const requetes = useQueries({
+    queries: ids.map((id) => ({
+      queryKey: clesRequetes.contextePrompts(id),
+      queryFn: ({ signal }: { signal: AbortSignal }) => listerPromptsServeur(id, { signal }),
+      enabled: actif,
+      staleTime: 5 * 60 * 1000,
+      retry: false,
+    })),
+  });
+  const liste = ids.flatMap((id, i) => (requetes[i]?.data?.prompts ?? []).map((p) => ({ ...p, serveurId: id })));
+  return {
+    liste,
+    cle: liste.map((p) => p.serveurId + "|" + p.nom).join(","),
+    tronque: requetes.some((r) => r.data?.tronque),
+    // Serveurs dont la liste n'a pas pu être lue : leurs prompts manquent sans que la liste soit vide.
     echecs: requetes.filter((r) => r.isError).length,
     chargement: actif && liste.length === 0 && requetes.some((r) => r.isPending),
     erreur: ids.length > 0 && requetes.every((r) => r.isError),

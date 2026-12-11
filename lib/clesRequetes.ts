@@ -30,6 +30,8 @@ export const clesRequetes = {
   contexteSkills: ["contexte-chat", "skills"] as const,
   contexteConnecteurs: ["contexte-chat", "connecteurs"] as const,
   contexteRessources: (serveurId: string) => ["contexte-chat", "ressources", serveurId] as const,
+  // Prompts (modèles de consigne) d'un connecteur ou d'une application, onglet Prompts (11/12/2026).
+  contextePrompts: (serveurId: string) => ["contexte-chat", "prompts", serveurId] as const,
   codes: ["codes"] as const,
   programmeNotions: (codeId: string) => ["programme-notions", "notions", codeId] as const,
   etablissements: ["etablissements"] as const,

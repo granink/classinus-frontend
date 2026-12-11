@@ -1,4 +1,4 @@
-// Rafraîchissement des listes du panneau "/" (05/12/2026). Les listes (skills, connecteurs, ressources)
+// Rafraîchissement des listes du panneau "/" (05/12/2026). Les listes (skills, connecteurs, ressources, prompts)
 // sont préchargées à l'arrivée dans l'appli et gardées en cache ; dès qu'un skill ou un connecteur est
 // créé, modifié, activé, déconnecté ou supprimé, lib/api.ts appelle signalerChangementContexteChat() et le
 // panneau invalide son cache. Pas de React ici : lib/api.ts n'a pas accès au client de requêtes.

@@ -8,6 +8,7 @@ export type TextesPanneauxContexte = {
   sectionConnecteurs: string;
   sectionBibliotheque: string;
   sectionRessources: string;
+  sectionPrompts: string;
   sectionModeles: string;
   aucunResultat: string;
   rienAAjouter: string;
@@ -35,6 +36,7 @@ export const TEXTES_PANNEAUX_CONTEXTE: Record<Locale, TextesPanneauxContexte> = 
     sectionConnecteurs: "Connecteurs",
     sectionBibliotheque: "Bibliothèque",
     sectionRessources: "Ressources",
+    sectionPrompts: "Prompts",
     sectionModeles: "Modèles",
     aucunResultat: "Aucun résultat",
     rienAAjouter: "Rien à ajouter pour le moment",
@@ -60,6 +62,7 @@ export const TEXTES_PANNEAUX_CONTEXTE: Record<Locale, TextesPanneauxContexte> = 
     sectionConnecteurs: "Connectors",
     sectionBibliotheque: "Library",
     sectionRessources: "Resources",
+    sectionPrompts: "Prompts",
     sectionModeles: "Models",
     aucunResultat: "No result",
     rienAAjouter: "Nothing to add yet",

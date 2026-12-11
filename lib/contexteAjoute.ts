@@ -10,13 +10,14 @@
 // - Le "@" choisit le modèle de CETTE question seulement (décision de Bourama, 10/12/2026) : le sélecteur du haut
 //   du chat ne change pas. Le choix se montre dans la barre comme un élément joint, puis dans la bulle envoyée.
 
-export type TypeElementContexte = "skill" | "fichier" | "connecteur" | "ressource";
+export type TypeElementContexte = "skill" | "fichier" | "connecteur" | "ressource" | "prompt";
 
 export type ElementContexte = {
   type: TypeElementContexte;
   id: string;
   nom: string;
-  // Ressource seulement : le connecteur qui la porte et son adresse.
+  // Ressource et prompt : le connecteur qui la porte. Ressource seulement : son adresse (uri). Pour un prompt,
+  // `id` est le nom du modèle de consigne tel que le serveur le déclare (11/12/2026).
   serveurId?: string;
   serveurNom?: string;
   uri?: string;
@@ -29,8 +30,9 @@ export type ElementContexte = {
 // Même plafond que le serveur (core/contexte_ajoute.py:NOMBRE_MAX_ELEMENTS).
 export const NOMBRE_MAX_ELEMENTS_CONTEXTE = 20;
 
-export function cleElementContexte(e: Pick<ElementContexte, "type" | "id" | "uri">): string {
-  return `${e.type}:${e.id}:${e.uri ?? ""}`;
+// Deux connecteurs peuvent proposer un prompt du même nom : pour un prompt, le connecteur fait partie de la clé.
+export function cleElementContexte(e: Pick<ElementContexte, "type" | "id" | "uri" | "serveurId">): string {
+  return e.type === "prompt" ? `${e.type}:${e.id}::${e.serveurId ?? ""}` : `${e.type}:${e.id}:${e.uri ?? ""}`;
 }
 
 // État des éléments de la conversation affichée : une seule source de vérité, lue par la barre de saisie
@@ -59,7 +61,7 @@ function lireStockage(conversation: string): readonly ElementContexte[] {
     return liste
       .filter(
         (e): e is ElementContexte =>
-          !!e && typeof e === "object" && typeof e.id === "string" && typeof e.nom === "string" && ["skill", "fichier", "connecteur", "ressource"].includes(e.type)
+          !!e && typeof e === "object" && typeof e.id === "string" && typeof e.nom === "string" && ["skill", "fichier", "connecteur", "ressource", "prompt"].includes(e.type)
       )
       .slice(0, NOMBRE_MAX_ELEMENTS_CONTEXTE);
   } catch {

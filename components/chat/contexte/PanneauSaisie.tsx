@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
-import { Cable, Check, FileText, Library, Lock, ScrollText, type LucideIcon } from "lucide-react";
+import { Cable, Check, FileText, Library, Lock, MessageSquareText, ScrollText, type LucideIcon } from "lucide-react";
 import type { CoteFlottant } from "@/lib/placementFlottant";
 import { FlottantAncre } from "../../FlottantAncre";
 import { FondFlou } from "../../FondFlou";
@@ -13,7 +13,7 @@ import { ONGLETS_PANNEAU, type EntreePanneau, type OngletPanneau, type SectionPa
 
 // Panneau "/" et "@" au-dessus de la barre de saisie (05/12/2026, refonte du 07/12/2026, demande de Bourama).
 // Étroit, de la taille d'un petit menu, jamais de la largeur de la barre. Le "/" a un onglet par type
-// (Skills, Connecteurs, Ressources, Bibliothèque) au lieu d'une longue liste où tout est empilé ; le "@"
+// (Skills, Connecteurs, Ressources, Prompts, Bibliothèque) au lieu d'une longue liste où tout est empilé ; le "@"
 // n'a que la liste des modèles. Aucun rappel de touches en bas. Ancré avec FlottantAncre (règle du dépôt) :
 // il s'ouvre au dessus de la barre et se replace tout seul s'il manque de la place. Il ne contient aucune
 // logique : tout vient de useSaisieContexte. Le clic ne retire jamais le focus du champ de texte, donc le
@@ -23,11 +23,12 @@ import { ONGLETS_PANNEAU, type EntreePanneau, type OngletPanneau, type SectionPa
 const COTES_PANNEAU: CoteFlottant[] = ["haut", "bas"];
 
 // Les icônes de ces sections ailleurs dans l'appli (lib/sectionsPersonnaliser.tsx). Les ressources n'ont
-// pas de section à elles : elles prennent l'icône de document.
+// pas de section à elles : elles prennent l'icône de document, et les prompts celle d'un message.
 const ICONE_ONGLET: Record<OngletPanneau, LucideIcon> = {
   skills: ScrollText,
   connecteurs: Cable,
   ressources: FileText,
+  prompts: MessageSquareText,
   bibliotheque: Library,
 };
 
@@ -43,6 +44,8 @@ function libelleOnglet(onglet: SectionPanneau, textes: Saisie["textes"]): string
       return textes.sectionBibliotheque;
     case "ressources":
       return textes.sectionRessources;
+    case "prompts":
+      return textes.sectionPrompts;
     case "modeles":
       return textes.sectionModeles;
   }
@@ -138,7 +141,7 @@ export function PanneauSaisie({ saisie, ancreRef }: { saisie: Saisie; ancreRef: 
   );
 }
 
-// Quatre onglets en haut. Seul l'onglet actif montre son nom : les trois autres ne montrent que leur
+// Cinq onglets en haut. Seul l'onglet actif montre son nom : les quatre autres ne montrent que leur
 // icône (nom en infobulle et pour les lecteurs d'écran), ce qui tient dans un panneau étroit.
 function Onglets({ saisie }: { saisie: Saisie }) {
   const { textes, onglet } = saisie;

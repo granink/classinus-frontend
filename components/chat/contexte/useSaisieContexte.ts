@@ -23,6 +23,7 @@ import {
   retirerDeclencheur,
   type ElementContexte,
   type ModeDeclencheur,
+  cleElementContexte,
 } from "@/lib/contexteAjoute";
 import { useRouter } from "next/navigation";
 import { useLocale } from "@/lib/i18n/useLocale";
@@ -32,7 +33,7 @@ import { TEXTES_PANNEAUX_CONTEXTE, type TextesPanneauxContexte } from "@/lib/tex
 import { ORDRE_DISTRIBUTEURS_PANNEAU_MODELES } from "../barre/reglagesReponse";
 import { libelleBadge, libelleVerrou } from "../SelecteurModeleHaut";
 import { estModeleVitrine, fusionnerModelesVitrine } from "@/lib/modelesVitrine";
-import { useDonneesContexte, useToutesRessources } from "./useDonneesContexte";
+import { useDonneesContexte, useToutesRessources, useTousPrompts } from "./useDonneesContexte";
 
 // Panneaux "/" et "@" de la barre de saisie (05/12/2026, refonte du 07/12/2026, demande de Bourama).
 // "/" : ajouter à la conversation un skill, un connecteur, une ressource d'un connecteur ou un fichier de
@@ -43,11 +44,12 @@ import { useDonneesContexte, useToutesRessources } from "./useDonneesContexte";
 // Nombre maximal de lignes montrées par section : une grande bibliothèque ne doit pas alourdir le panneau.
 const LIGNES_MAX_PAR_SECTION = 30;
 
-export type SectionPanneau = "skills" | "connecteurs" | "ressources" | "bibliotheque" | "modeles";
+export type SectionPanneau = "skills" | "connecteurs" | "ressources" | "prompts" | "bibliotheque" | "modeles";
 
 // Onglets du panneau "/", dans l'ordre voulu par Bourama (07/12/2026).
 export type OngletPanneau = Exclude<SectionPanneau, "modeles">;
-export const ONGLETS_PANNEAU: readonly OngletPanneau[] = ["skills", "connecteurs", "ressources", "bibliotheque"];
+// Prompts (11/12/2026) suit Ressources : ce sont deux contenus que porte un connecteur.
+export const ONGLETS_PANNEAU: readonly OngletPanneau[] = ["skills", "connecteurs", "ressources", "prompts", "bibliotheque"];
 
 export type EntreePanneau =
   | {
@@ -191,12 +193,17 @@ export function useSaisieContexte({
     ouvert && mode === "slash" && onglet === "ressources"
   );
 
+  const prompts = useTousPrompts(
+    donnees.serveursRessources,
+    ouvert && mode === "slash" && onglet === "prompts"
+  );
+
   const { entrees, raccourci } = useMemo(() => {
     const resultat: EntreePanneau[] = [];
     let raccourci = false;
     if (!ouvert) return { entrees: resultat, raccourci };
 
-    const dejaDans = new Set(elementsAjoutes.map((e) => `${e.type}:${e.id}:${e.uri ?? ""}`));
+    const dejaDans = new Set(elementsAjoutes.map(cleElementContexte));
 
     if (mode === "arobase") {
       // Même ordre de fournisseurs que le sélecteur du haut, sans titres de fournisseur : les modèles utilisables d'abord,
@@ -254,7 +261,7 @@ export function useSaisieContexte({
       if (filtres.length > LIGNES_MAX_PAR_SECTION) raccourci = true;
       for (const x of filtres.slice(0, LIGNES_MAX_PAR_SECTION)) {
         const base = versEntree(x);
-        const cle = `${base.element.type}:${base.element.id}:${base.element.uri ?? ""}`;
+        const cle = cleElementContexte(base.element);
         // Clé propre à l'onglet : un connecteur apparaît dans deux onglets, sans jamais partager de ligne.
         resultat.push({ cle: `${section}:${cle}`, section, genre: "element", dejaAjoute: dejaDans.has(cle), ...base });
       }
@@ -288,6 +295,20 @@ export function useSaisieContexte({
         }
       );
       raccourci = raccourci || ressources.tronque;
+    } else if (onglet === "prompts") {
+      ajouterSection(
+        "prompts",
+        prompts.liste,
+        (p) => p.titre || p.nom,
+        (p) => {
+          const serveur = donnees.serveurDeRessource(p.serveurId);
+          return {
+            element: { type: "prompt", id: p.nom, nom: p.titre || p.nom, serveurId: p.serveurId, serveurNom: serveur?.nom, serveurUrl: serveur?.url },
+            detail: couper(p.description),
+          };
+        }
+      );
+      raccourci = raccourci || prompts.tronque;
     } else {
       ajouterSection(
         "bibliotheque",
@@ -313,6 +334,8 @@ export function useSaisieContexte({
     donnees.applications.length,
     ressources.cle,
     ressources.tronque,
+    prompts.cle,
+    prompts.tronque,
   ]);
 
   const nombre = entrees.length;
@@ -484,8 +507,9 @@ export function useSaisieContexte({
   );
 
   const surRessources = mode === "slash" && onglet === "ressources";
-  const chargement = mode === "slash" && (donnees.chargement || (surRessources && ressources.chargement));
-  const erreur = mode === "slash" && (donnees.erreur || (surRessources && ressources.erreur));
+  const surPrompts = mode === "slash" && onglet === "prompts";
+  const chargement = mode === "slash" && (donnees.chargement || (surRessources && ressources.chargement) || (surPrompts && prompts.chargement));
+  const erreur = mode === "slash" && (donnees.erreur || (surRessources && ressources.erreur) || (surPrompts && prompts.erreur));
 
   return {
     textes,
@@ -500,7 +524,7 @@ export function useSaisieContexte({
     changerOnglet: setOnglet,
     chargement,
     erreur,
-    recharger: surRessources ? ressources.recharger : donnees.recharger,
+    recharger: surRessources ? ressources.recharger : surPrompts ? prompts.recharger : donnees.recharger,
     message,
     idPanneau,
     idEntree,

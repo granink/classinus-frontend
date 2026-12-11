@@ -81,11 +81,19 @@ assert.equal(appels, 1);
 // Deux ressources de même identifiant mais d'adresse différente restent distinctes.
 assert.equal(c.ajouterAuContexte({ type: "ressource", id: "r", nom: "A", serveurId: "x", uri: "a://1" }), "ajoute");
 assert.equal(c.ajouterAuContexte({ type: "ressource", id: "r", nom: "B", serveurId: "x", uri: "a://2" }), "ajoute");
+// Un prompt est distingué par son connecteur : le même nom sur deux connecteurs fait deux éléments.
+assert.equal(c.ajouterAuContexte({ type: "prompt", id: "resume", nom: "Résumé", serveurId: "srv1", serveurNom: "CRM" }), "ajoute");
+assert.equal(c.ajouterAuContexte({ type: "prompt", id: "resume", nom: "Résumé", serveurId: "srv2", serveurNom: "Wiki" }), "ajoute");
+assert.equal(c.ajouterAuContexte({ type: "prompt", id: "resume", nom: "Résumé", serveurId: "srv2", serveurNom: "Wiki" }), "deja");
+assert.notEqual(
+  c.cleElementContexte({ type: "prompt", id: "resume", serveurId: "srv1" }),
+  c.cleElementContexte({ type: "prompt", id: "resume", serveurId: "srv2" })
+);
 const avant = c.lireContexteAjoute();
 c.retirerDuContexte("inexistant");
 assert.equal(c.lireContexteAjoute(), avant, "retirer un absent ne change pas la référence");
 c.retirerDuContexte(c.cleElementContexte(skill));
-assert.equal(c.lireContexteAjoute().length, 2);
+assert.equal(c.lireContexteAjoute().length, 4);
 c.viderContexteAjoute();
 assert.equal(c.lireContexteAjoute().length, 0);
 const appelsApresVidage = appels;
@@ -128,10 +136,12 @@ c.viderContexteAjoute();
 const payload = c.versPayloadContexte([
   { type: "skill", id: "s1", nom: "Résumé" },
   { type: "ressource", id: "r1", nom: "Schéma", serveurId: "srv", serveurNom: "Mon CRM", uri: "crm://schema" },
+  { type: "prompt", id: "resume_client", nom: "Résumé client", serveurId: "srv", serveurNom: "Mon CRM", serveurUrl: "https://crm.example.com/mcp" },
 ]);
 assert.deepEqual(JSON.parse(JSON.stringify(payload)), [
   { type: "skill", id: "s1", nom: "Résumé" },
   { type: "ressource", id: "r1", nom: "Schéma", serveur_id: "srv", serveur_nom: "Mon CRM", uri: "crm://schema" },
+  { type: "prompt", id: "resume_client", nom: "Résumé client", serveur_id: "srv", serveur_nom: "Mon CRM" },
 ]);
 
 // Modèle choisi avec le "@" pour une seule question : aller-retour dans le message enregistré, sans toucher aux éléments.

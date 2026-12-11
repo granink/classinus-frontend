@@ -3194,6 +3194,15 @@ export async function lireRessourceMcp(id: string, uri: string) {
   return appelerApi(`/api/mcp-personnalises/${encodeURIComponent(id)}/ressource?uri=${encodeURIComponent(uri)}`) as Promise<{ texte: string }>;
 }
 
+// Modèles de consigne (prompts MCP) d'un connecteur, pour l'onglet Prompts du panneau "/" (11/12/2026).
+// Même règle que les ressources : lus sur le serveur seulement quand la personne ouvre l'onglet, jamais avant
+// un envoi. Seule la liste vient ici ; le texte d'un prompt est demandé par le modèle avec ses outils.
+export type ArgumentPromptMcp = { nom: string; obligatoire: boolean; description: string };
+export type PromptMcp = { nom: string; titre: string; description: string; arguments: ArgumentPromptMcp[] };
+export async function listerPromptsMcp(id: string, options?: { signal?: AbortSignal }) {
+  return appelerApi(`/api/mcp-personnalises/${encodeURIComponent(id)}/prompts`, { signal: options?.signal }) as Promise<{ prompts: PromptMcp[]; tronque: boolean }>;
+}
+
 // Ressources de nos propres applications (GitHub, Notion, Vercel, Railway, Supabase...), 10/12/2026. Mêmes
 // formes que pour un connecteur personnalisé. Dans le panneau, une application a l'identifiant « app:nom »
 // (nom technique de lib/outils.ts) ; un connecteur personnalisé garde son identifiant, jamais préfixé.
@@ -3207,11 +3216,21 @@ export async function lireRessourceApplication(nom: string, uri: string) {
   return appelerApi(`/api/applications/${encodeURIComponent(nom)}/ressource?uri=${encodeURIComponent(uri)}`) as Promise<{ texte: string }>;
 }
 
+export async function listerPromptsApplication(nom: string, options?: { signal?: AbortSignal }) {
+  return appelerApi(`/api/applications/${encodeURIComponent(nom)}/prompts`, { signal: options?.signal }) as Promise<{ prompts: PromptMcp[]; tronque: boolean }>;
+}
+
 // Le panneau et le lecteur ne font pas la différence : l'identifiant du serveur dit où aller.
 export async function listerRessourcesServeur(id: string, options?: { signal?: AbortSignal }) {
   return id.startsWith(PREFIXE_ID_APPLICATION)
     ? listerRessourcesApplication(id.slice(PREFIXE_ID_APPLICATION.length), options)
     : listerRessourcesMcp(id, options);
+}
+
+export async function listerPromptsServeur(id: string, options?: { signal?: AbortSignal }) {
+  return id.startsWith(PREFIXE_ID_APPLICATION)
+    ? listerPromptsApplication(id.slice(PREFIXE_ID_APPLICATION.length), options)
+    : listerPromptsMcp(id, options);
 }
 
 export async function lireRessourceServeur(id: string, uri: string) {

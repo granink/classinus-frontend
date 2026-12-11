@@ -64,7 +64,7 @@ export function ContexteDansBarre({ className = "", reglages = [] }: { className
                 <Joint
                   key={cleElementContexte(element)}
                   nom={element.nom}
-                  infobulle={element.type === "ressource" && element.serveurNom ? `${element.nom} (${element.serveurNom})` : element.nom}
+                  infobulle={(element.type === "ressource" || element.type === "prompt") && element.serveurNom ? `${element.nom} (${element.serveurNom})` : element.nom}
                   icone={<IconeElement element={element} taille={14} />}
                   onRetirer={() => retirerDuContexte(cleElementContexte(element))}
                   onOuvrir={elementContexteOuvrable(element) ? () => ouvrirElementContexte(element) : undefined}

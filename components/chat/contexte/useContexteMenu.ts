@@ -3,14 +3,15 @@
 import { useMemo } from "react";
 import type { ElementContexte } from "@/lib/contexteAjoute";
 import { cleElementContexte } from "@/lib/contexteAjoute";
-import { useDonneesContexte, useToutesRessources } from "./useDonneesContexte";
+import { useDonneesContexte, useToutesRessources, useTousPrompts } from "./useDonneesContexte";
 import type { OngletPanneau } from "./useSaisieContexte";
 
 // Données du bouton « Ajouter du contexte » du menu « + » (08/12/2026, demande de Bourama). Même source que
 // le panneau « / » (useDonneesContexte : mêmes requêtes, même cache, donc aucun chargement de plus), mais sans
 // dépendre du texte tapé : la liste d'un onglet s'affiche dès qu'on le survole. Comme le panneau « / »
 // (09/12/2026), l'onglet Ressources montre à plat les ressources de tous les connecteurs, sans passer par
-// une liste de connecteurs, et l'onglet Connecteurs commence par nos applications connectées.
+// une liste de connecteurs, l'onglet Prompts (11/12/2026) fait de même, et l'onglet Connecteurs commence par
+// nos applications connectées.
 
 const DETAIL_MAX = 90;
 
@@ -32,6 +33,7 @@ export function useContexteMenu(onglet: OngletPanneau | null, elementsAjoutes: r
     donnees.serveursRessources,
     onglet === "ressources"
   );
+  const prompts = useTousPrompts(donnees.serveursRessources, onglet === "prompts");
 
   const entrees = useMemo<EntreeMenuContexte[]>(() => {
     if (!onglet) return [];
@@ -56,6 +58,15 @@ export function useContexteMenu(onglet: OngletPanneau | null, elementsAjoutes: r
           couper(r.description)
         );
       }
+    } else if (onglet === "prompts") {
+      for (const p of prompts.liste) {
+        const serveur = donnees.serveurDeRessource(p.serveurId);
+        pousser(
+          "prompts",
+          { type: "prompt", id: p.nom, nom: p.titre || p.nom, serveurId: p.serveurId, serveurNom: serveur?.nom, serveurUrl: serveur?.url },
+          couper(p.description)
+        );
+      }
     } else {
       for (const x of donnees.fichiers) {
         pousser("bibliotheque", { type: "fichier", id: x.id, nom: x.nom_fichier, typeMime: x.type_mime }, couper(x.description));
@@ -63,17 +74,19 @@ export function useContexteMenu(onglet: OngletPanneau | null, elementsAjoutes: r
     }
     return resultat;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onglet, elementsAjoutes, ressources.cle, donnees.skills, donnees.connecteurs, donnees.fichiers, donnees.applications.length]);
+  }, [onglet, elementsAjoutes, ressources.cle, prompts.cle, donnees.skills, donnees.connecteurs, donnees.fichiers, donnees.applications.length]);
 
+  // Ressources et prompts se lisent pareil : une liste par connecteur, rassemblées à plat.
   const surRessources = onglet === "ressources";
+  const lecture = surRessources ? ressources : onglet === "prompts" ? prompts : null;
   return {
     entrees,
     // Liste coupée par le serveur d'un connecteur : le menu n'a pas de recherche, on renvoie vers le « / ».
-    tronque: surRessources && ressources.tronque,
+    tronque: !!lecture && lecture.tronque,
     // Une partie seulement des connecteurs a répondu : la liste est incomplète, la personne doit le savoir.
-    incomplete: surRessources && ressources.echecs > 0 && !ressources.erreur,
-    chargement: donnees.chargement || (surRessources && ressources.chargement),
-    erreur: donnees.erreur || (surRessources && ressources.erreur),
-    recharger: surRessources ? ressources.recharger : donnees.recharger,
+    incomplete: !!lecture && lecture.echecs > 0 && !lecture.erreur,
+    chargement: donnees.chargement || (!!lecture && lecture.chargement),
+    erreur: donnees.erreur || (!!lecture && lecture.erreur),
+    recharger: lecture ? lecture.recharger : donnees.recharger,
   };
 }
