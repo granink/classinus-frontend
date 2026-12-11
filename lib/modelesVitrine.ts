@@ -17,19 +17,22 @@ export type ModeleVitrine = {
   specialites: string[];
 };
 
-function vitrine(id: string, label: string, distributeur: string, nomDistributeur: string): ModeleVitrine {
-  return { modele_id: `vitrine_${id}`, label, distributeur, nom_distributeur: nomDistributeur, palier: "vitrine", groupe: null, specialites: [] };
+// Le groupe est le groupe de puissance du filtre du panneau (11/12/2026, demande de Bourama). Les mots viennent de Supabase
+// (textes_modeles_llm, puissance_groupe_N) : 2 = Puissant, 3 = Avancé, 4 = Standard. Sans groupe (null), le modèle disparaît
+// dès qu'une puissance est choisie : Sonar et Wan n'en ont pas encore, Bourama ne leur en a pas donné.
+function vitrine(id: string, label: string, distributeur: string, nomDistributeur: string, groupe: number | null = null): ModeleVitrine {
+  return { modele_id: `vitrine_${id}`, label, distributeur, nom_distributeur: nomDistributeur, palier: "vitrine", groupe, specialites: [] };
 }
 
 export const MODELES_VITRINE: ModeleVitrine[] = [
   vitrine("sonar", "Sonar", "perplexity", "Perplexity"),
-  vitrine("kimi_k3_1_pro", "Kimi K3.1 Pro", "kimi", "Moonshot AI"),
-  vitrine("mistral_large_4", "Mistral Large 4", "mistral", "Mistral AI"),
-  vitrine("qwen_4_petit_35b", "Qwen 4 petit (35B)", "alibaba", "Alibaba"),
-  vitrine("qwen4_max", "Qwen4-Max", "alibaba", "Alibaba"),
-  vitrine("amazon_ergo", "Amazon Ergo", "amazon", "Amazon"),
-  vitrine("minimax_m4", "MiniMax M4", "minimax", "MiniMax"),
-  vitrine("minimax_m3_1_flash", "MiniMax M3.1 Flash", "minimax", "MiniMax"),
+  vitrine("kimi_k3_1_pro", "Kimi K3.1 Pro", "kimi", "Moonshot AI", 2),
+  vitrine("mistral_large_4", "Mistral Large 4", "mistral", "Mistral AI", 3),
+  vitrine("qwen_4_petit_35b", "Qwen 4 petit (35B)", "alibaba", "Alibaba", 4),
+  vitrine("qwen4_max", "Qwen4-Max", "alibaba", "Alibaba", 2),
+  vitrine("amazon_ergo", "Amazon Ergo", "amazon", "Amazon", 3),
+  vitrine("minimax_m4", "MiniMax M4", "minimax", "MiniMax", 2),
+  vitrine("minimax_m3_1_flash", "MiniMax M3.1 Flash", "minimax", "MiniMax", 4),
   vitrine("wan_3_0", "Wan 3.0", "wan", "Wan"),
 ];
 
