@@ -131,6 +131,7 @@ export function BarreDeSaisie({
   onArreter,
   agentId,
   modelesDisponibles = [],
+  modelesReserveAbonnement = [],
   modeleSelectionne = null,
   outilsActifsAgent = null,
   texteInitial,
@@ -174,6 +175,8 @@ export function BarreDeSaisie({
   // doit survivre au closure de envoyerMessage sans passer par
   // onEnvoyer (deja tres charge), voir ChatIA.tsx:modeleSelectionne.
   modelesDisponibles?: ModeleDisponible[];
+  // Modèles verrouillés (à crédit), montrés sous les utilisables dans le panneau "@" comme dans le sélecteur du haut.
+  modelesReserveAbonnement?: ModeleDisponible[];
   modeleSelectionne?: string | null;
   // Agent "Classinus" / contenu dynamique par matière (06/08/2026, demande
   // Bourama) -- affiche le bouton "Sans enseignant" (voir sansEnseignant
@@ -219,6 +222,7 @@ export function BarreDeSaisie({
     setTexte,
     elementsAjoutes,
     modelesDisponibles,
+    modelesReserveAbonnement,
     modeleSelectionne,
     actif: !desactive,
   });

@@ -2417,6 +2417,7 @@ export function ChatIA({
               agentId={agentId}
               texteInitial={texteInitial}
               modelesDisponibles={modelesDisponibles}
+              modelesReserveAbonnement={modelesReserveAbonnement}
               modeleSelectionne={modeleSelectionne}
               boutonSansEnseignant={boutonSansEnseignant}
               outilsActifsAgent={outilsActifsAgent}
@@ -2738,6 +2739,7 @@ export function ChatIA({
             onArreter={arreterGeneration}
             agentId={agentId}
             modelesDisponibles={modelesDisponibles}
+            modelesReserveAbonnement={modelesReserveAbonnement}
             modeleSelectionne={modeleSelectionne}
             boutonSansEnseignant={boutonSansEnseignant}
             outilsActifsAgent={outilsActifsAgent}

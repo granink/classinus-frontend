@@ -52,12 +52,12 @@ type ModeleDisponible = {
 };
 
 // Info-bulle du verrou et badge : la langue choisie, sinon le français, sinon rien (jamais de mot écrit ici).
-function libelleVerrou(modele: ModeleDisponible): string {
+export function libelleVerrou(modele: ModeleDisponible): string {
   return libelleParLangue(modele.libelles_reserve_abonnement ?? modele.libelles_bientot);
 }
 
 // Badge devant le nom du modèle : vide quand le modèle n'en a pas.
-function libelleBadge(libelles?: Record<string, string>): string {
+export function libelleBadge(libelles?: Record<string, string>): string {
   return libelleParLangue(libelles);
 }
 

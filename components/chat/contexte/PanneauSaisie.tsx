@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
-import { Cable, Check, FileText, Library, ScrollText, type LucideIcon } from "lucide-react";
+import { Cable, Check, FileText, Library, Lock, ScrollText, type LucideIcon } from "lucide-react";
 import type { CoteFlottant } from "@/lib/placementFlottant";
 import { FlottantAncre } from "../../FlottantAncre";
 import { FondFlou } from "../../FondFlou";
@@ -77,6 +77,7 @@ export function PanneauSaisie({ saisie, ancreRef }: { saisie: Saisie; ancreRef: 
       alignement="debut"
       className="w-72 max-w-[calc(100vw-2rem)] max-h-80 animate-cgpt-entree-modal rounded-2xl border border-dj-bordure bg-dj-surface shadow-lg">
       <div
+        data-panneau-saisie=""
         onMouseDown={(e) => {
           // Le champ de recherche doit pouvoir prendre le focus ; partout ailleurs, le clic garde le focus du champ de texte.
           if ((e.target as HTMLElement).closest("input")) return;
@@ -89,7 +90,7 @@ export function PanneauSaisie({ saisie, ancreRef }: { saisie: Saisie; ancreRef: 
               valeur={saisie.requete}
               onChange={saisie.changerRequete}
               onFocus={() => saisie.setRechercheEnFocus(true)}
-              onBlur={() => saisie.setRechercheEnFocus(false)}
+              onBlur={saisie.surFlouRecherche}
               onKeyDown={(e) => {
                 if (saisie.surTouche(e)) {
                   // Échap et Entrée rendent la main au champ de texte.
@@ -180,21 +181,31 @@ function LigneEntree({ entree, actif, saisie, index }: { entree: EntreePanneau; 
   if (entree.genre === "modele") {
     return (
       <>
-        {/* Même ligne de fournisseur que le sélecteur du haut du chat. */}
-        {entree.titreGroupe && (
-          <div className="px-2 pb-0.5 pt-1.5 text-[10px] font-semibold uppercase tracking-wide text-dj-texte-muet">
-            <span className="block truncate">{entree.titreGroupe}</span>
-          </div>
-        )}
+        {/* La ligne qui sépare les modèles utilisables des verrouillés, la même que dans le sélecteur du haut du chat. */}
+        {entree.separateurAvant && <div aria-hidden className="mx-1 mb-1 mt-1 border-t border-dj-bordure" />}
         <div
           id={saisie.idEntree(entree.cle)}
           role="option"
           aria-selected={actif}
           onClick={() => saisie.choisirEntree(entree)}
           onMouseMove={() => saisie.setIndexActif(index)}
-          className={classeLigne + (entree.actif ? "text-dj-accent-1-texte" : "text-dj-texte")}>
-          <IconeFournisseur distributeur={entree.distributeur} />
+          className={classeLigne + (entree.verrouille ? "text-dj-texte-muet" : entree.actif ? "text-dj-accent-1-texte" : "text-dj-texte")}>
+          {/* Le logo du fournisseur n'est jamais grisé, même sur une ligne verrouillée (comme dans le sélecteur du haut). */}
+          <span className={entree.verrouille ? "text-dj-texte" : ""}>
+            <IconeFournisseur distributeur={entree.distributeur} />
+          </span>
           <span className="min-w-0 flex-1 truncate">{entree.label}</span>
+          {entree.verrouille && entree.badge && (
+            <span
+              title={entree.libelleVerrou || undefined}
+              aria-label={entree.libelleVerrou || undefined}
+              className="flex-shrink-0 rounded-full bg-dj-accent-1 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#1A0D02]">
+              {entree.badge}
+            </span>
+          )}
+          {entree.verrouille && !entree.badge && (
+            <Lock size={13} aria-label={entree.libelleVerrou || undefined} role="img" className="flex-shrink-0 text-dj-texte-muet" />
+          )}
           {entree.actif && <Check size={14} className="flex-shrink-0" aria-label={textes.modeleActif} />}
         </div>
       </>
