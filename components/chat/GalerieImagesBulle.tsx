@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { VisionneuseImage } from "./VisionneuseImage";
-import { ouvrirDansLecteur, useContenuLecteur } from "@/lib/lecteurLateral";
 import { signalerImageCassee, useImagesCassees } from "@/lib/imagesCassees";
 import { sourceDeImage } from "./RangeeImagesContexte";
 
@@ -22,27 +21,12 @@ type Image = { titre: string; url: string; miniature: string; credit?: string | 
 // 02/11/2026, décision de Bourama : cet élément s'affiche sans cadre (ni bordure ni fond de carte), le contenu repose directement sur le fond du chat. Ne jamais remettre de cadre sans que Bourama le demande.
 export function GalerieImagesBulle({ images }: { images?: Image[] }) {
   const [indexOuvert, setIndexOuvert] = useState<number | null>(null);
-  // 27/11/2026 : sur la page du chat, la galerie s'ouvre dans le lecteur à côté de
-  // la conversation (vignettes et flèches pour passer d'une image à l'autre).
-  // La miniature affichée dans le volet est entourée de doré.
-  const dansLeVolet = useContenuLecteur();
   const cassees = useImagesCassees();
   // 10/12/2026 : une image au lien cassé n'est pas affichée.
   const valides = (images ?? []).filter((i) => !cassees.has(i.url));
   if (!valides.length) return null;
   images = valides;
-  const identifiantGalerie = `images:${images.map((i) => i.url).join("|")}`;
-  function ouvrir(index: number) {
-    const auVolet = ouvrirDansLecteur({
-      genre: "images",
-      id: identifiantGalerie,
-      liste: images!.map((i) => ({ src: i.url, alt: i.titre, source: i.credit || sourceDeImage(i.url) })),
-      index,
-    });
-    if (!auVolet) setIndexOuvert(index);
-  }
-  const indexAuVolet =
-    dansLeVolet?.genre === "images" && dansLeVolet.id === identifiantGalerie ? dansLeVolet.index : null;
+  // 11/12/2026, Bourama : l'aperçu est celui du centre (plein écran sur téléphone), pas le lecteur de droite.
 
   return (
     <>
@@ -51,11 +35,9 @@ export function GalerieImagesBulle({ images }: { images?: Image[] }) {
         <button
           key={image.url + index}
           type="button"
-          onClick={() => ouvrir(index)}
+          onClick={() => setIndexOuvert(index)}
           title={image.credit ? `${image.titre} · ${image.credit}` : image.titre}
-          className={`group relative h-44 w-56 shrink-0 overflow-hidden rounded-xl transition-shadow duration-200 ${
-            indexAuVolet === index ? "ring-2 ring-dj-accent-1" : ""
-          }`}
+          className="group relative h-44 w-56 shrink-0 overflow-hidden rounded-xl"
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- image
               externe (Pixabay/Pexels), pas un asset local optimisable par
@@ -74,7 +56,7 @@ export function GalerieImagesBulle({ images }: { images?: Image[] }) {
         src={images[indexOuvert].url}
         alt={images[indexOuvert].titre}
         onFermer={() => setIndexOuvert(null)}
-        liste={images.map((i) => ({ src: i.url, alt: i.titre }))}
+        liste={images.map((i) => ({ src: i.url, alt: i.titre, source: i.credit || sourceDeImage(i.url) }))}
         indexInitial={indexOuvert}
       />
     )}

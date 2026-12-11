@@ -5,7 +5,6 @@ import { VisionneuseImage } from "./VisionneuseImage";
 import { ContexteRangeeImages, sourceDeImage } from "./RangeeImagesContexte";
 import { signalerImageCassee, useImagesCassees } from "@/lib/imagesCassees";
 import { telecharger as telechargerFichier } from "@/lib/telecharger";
-import { ouvrirDansLecteur, useImageOuverte } from "@/lib/lecteurLateral";
 
 // Remplace le <img> par défaut de ReactMarkdown (![alt](url) en markdown).
 // Trois problèmes réglés par rapport au <img> nu :
@@ -28,10 +27,8 @@ export function ImageMessage({ src, alt, titre }: { src?: string; alt?: string; 
   const [ouverte, setOuverte] = useState(false);
   const rangee = useContext(ContexteRangeeImages);
   const cassees = useImagesCassees();
-  // 27/11/2026 : sur la page du chat, l'image s'ouvre dans le lecteur à côté de la
-  // conversation, avec ses voisines de la rangée en vignettes. Sa miniature est
-  // entourée de doré tant qu'elle y est affichée.
-  const dansLeVolet = useImageOuverte(src ?? "");
+  // 11/12/2026, Bourama : les images s'ouvrent toujours dans l'aperçu du centre (plein écran sur
+  // téléphone), jamais dans le lecteur de droite.
 
   if (!src) return null;
 
@@ -45,17 +42,8 @@ export function ImageMessage({ src, alt, titre }: { src?: string; alt?: string; 
   // trouvées sous un message) ; le reste se voit en cliquant, dans l'aperçu.
   const enVignette = !!rangee && rangee.length > 1;
 
-  function ouvrir() {
-    const liste = voisines && voisines.length > 1 ? voisines : [{ src: src!, alt, source: sourceDeImage(src!, titre) }];
-    const index = Math.max(0, liste.findIndex((i) => i.src === src));
-    const auVolet = ouvrirDansLecteur({
-      genre: "images",
-      id: `images:${liste.map((i) => i.src).join("|")}`,
-      liste: liste.map((i) => ({ src: i.src, alt: i.alt, source: i.source })),
-      index,
-    });
-    if (!auVolet) setOuverte(true);
-  }
+  const liste = voisines && voisines.length > 1 ? voisines : null;
+  const index = liste ? Math.max(0, liste.findIndex((i) => i.src === src)) : 0;
 
   // 12/09/2026, Bourama : vrai téléchargement système sur Android (au
   // lieu du fetch+blob web ici depuis toujours) -- voir lib/telecharger.ts.
@@ -67,10 +55,10 @@ export function ImageMessage({ src, alt, titre }: { src?: string; alt?: string; 
     <>
       <button
         type="button"
-        onClick={ouvrir}
+        onClick={() => setOuverte(true)}
         className={`block overflow-hidden rounded-xl transition-shadow duration-200 ${
           enVignette ? "my-1 h-44 w-56" : "my-2 max-h-96"
-        } ${dansLeVolet ? "ring-2 ring-dj-accent-1" : ""}`}
+        }`}
         aria-label={alt || "Agrandir l'image"}
         title={alt || undefined}
       >
@@ -99,8 +87,9 @@ export function ImageMessage({ src, alt, titre }: { src?: string; alt?: string; 
           alt={alt}
           onFermer={() => setOuverte(false)}
           onTelecharger={telecharger}
-          liste={voisines && voisines.length > 1 ? voisines : undefined}
-          indexInitial={voisines ? Math.max(0, voisines.findIndex((i) => i.src === src)) : 0}
+          liste={liste ?? undefined}
+          indexInitial={index}
+          source={sourceDeImage(src, titre)}
         />
       )}
     </>

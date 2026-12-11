@@ -8,6 +8,7 @@ import { telecharger as telechargerFichier } from "@/lib/telecharger";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { IconeTelechargement, classeEtatTelechargement } from "@/components/EtatTelechargement";
 import { useEtatTelechargement } from "@/lib/etatTelechargements";
+import { signalerImageCassee, useImagesCassees } from "@/lib/imagesCassees";
 
 // Glissement entre deux images : l'image qui arrive vient du côté vers lequel on va, celle qui part s'en va de l'autre côté.
 const VARIANTES_GLISSEMENT = {
@@ -32,6 +33,7 @@ export function VisionneuseImage({
   onTelecharger,
   liste,
   indexInitial = 0,
+  source,
 }: {
   src: string;
   alt?: string;
@@ -39,7 +41,9 @@ export function VisionneuseImage({
   /** Plusieurs images à parcourir : flèches, touches gauche/droite et
    * balayage au doigt, avec téléchargement de l'image affichée. Sans cette
    * liste, comportement inchangé (une seule image, `src`). */
-  liste?: { src: string; alt?: string }[];
+  liste?: { src: string; alt?: string; source?: string }[];
+  /** Source de l'image seule (sans liste), affichée sous son titre. */
+  source?: string;
   indexInitial?: number;
   /** Bouton de téléchargement affiché uniquement si fourni (FichierChip.tsx
    * et ImageMessage.tsx en ont un ; BulleMessage.tsx et BarreDeSaisie.tsx
@@ -53,8 +57,10 @@ export function VisionneuseImage({
   const fermer = () => demarrerFermeture(onFermer);
 
   const [index, setIndex] = useState(indexInitial);
+  // Une image au lien cassé est sautée dans les flèches (11/12/2026).
+  const cassees = useImagesCassees();
   const plusieurs = !!liste && liste.length > 1;
-  const courante = liste && liste[index] ? liste[index] : { src, alt };
+  const courante: { src: string; alt?: string; source?: string } = liste && liste[index] ? liste[index] : { src, alt, source };
   const etatTelechargement = useEtatTelechargement(courante.src);
   // 22/11/2026 (Bourama : « quand on glisse il faut que ça glisse au lieu de ce changement brusque ») : l'image suit
   // le doigt, puis la suivante entre en glissant du côté opposé. Les flèches et les touches glissent de la même façon.
@@ -63,7 +69,13 @@ export function VisionneuseImage({
   const aller = (sens: 1 | -1) => {
     if (!liste || liste.length < 2) return;
     setDirection(sens);
-    setIndex((i) => (i + sens + liste.length) % liste.length);
+    setIndex((i) => {
+      for (let pas = 1; pas <= liste.length; pas++) {
+        const suivant = (i + sens * pas + liste.length * pas) % liste.length;
+        if (!cassees.has(liste[suivant].src)) return suivant;
+      }
+      return i;
+    });
   };
 
   // 24/09/2026 (même bug que PleinEcranApercu.tsx, corrigé le 20/09) : rendu
@@ -173,10 +185,33 @@ export function VisionneuseImage({
             if (Math.abs(info.offset.x) > 80 || Math.abs(info.velocity.x) > 500) aller(info.offset.x < 0 ? 1 : -1);
           }}
           draggable={false}
+          onError={() => {
+            signalerImageCassee(courante.src);
+            aller(1);
+          }}
           style={{ touchAction: "pan-y" }}
-          className="max-h-[90vh] max-w-[90vw] rounded-xl object-contain"
+          className="max-h-[80vh] max-w-[90vw] rounded-xl object-contain"
         />
       </AnimatePresence>
+      {/* Légende façon Google Images : le titre, puis sa source (11/12/2026). */}
+      {(courante.alt || courante.source) && (
+        <div
+          className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-6 pb-5 pt-10 text-center"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {courante.alt && <p className="mx-auto line-clamp-2 max-w-2xl text-sm font-medium text-white">{courante.alt}</p>}
+          {courante.source && (
+            <a
+              href={courante.src}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-0.5 inline-block max-w-full truncate text-xs text-white/70 no-underline hover:text-white"
+            >
+              {courante.source}
+            </a>
+          )}
+        </div>
+      )}
     </div>,
     document.body
   );
