@@ -691,6 +691,17 @@ select:focus-visible {
   animation: dj-balayage 900ms linear both;
 }
 
+/* Une source entre dans la rangée pendant la recherche : elle glisse depuis la droite, sans fondu
+   (RangeeSourcesRecherche.tsx). Le décalage vaut le pas entre deux icônes, plus une bordure. */
+@keyframes dj-source-entre {
+  from {
+    transform: translateX(12px);
+  }
+}
+.animate-dj-source-entre {
+  animation: dj-source-entre 300ms ease-out both;
+}
+
 .dj-reveal {
   opacity: 0;
   transform: translateY(16px);

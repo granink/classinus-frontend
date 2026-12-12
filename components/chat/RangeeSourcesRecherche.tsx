@@ -13,8 +13,12 @@ import type { SourcePanneau } from "./PanneauSources";
 // ne prend le relais qu'une fois la réponse terminée.
 const PLACES = 5;
 const DELAI_REMPLACEMENT_MS = 900;
+// Les icônes se chevauchent : chacune commence PAS pixels après la précédente.
+const TAILLE = 16;
+const PAS = 11;
 
-type Place = { cle: string; precedente: string | null };
+// L'identifiant est unique à chaque entrée : une source qui revient entre de nouveau par la droite.
+type Place = { id: number; cle: string };
 
 function Icone({ cle }: { cle: string }) {
   return cle === CLE_DOCUMENT ? <FileText size={10} /> : <LogoSite domaine={cle} size={12} />;
@@ -30,7 +34,9 @@ export function RangeeSourcesRecherche({ sources, visible }: { sources: SourcePa
   // Icônes en attente (les jamais montrées passent devant) et prochaine place à remplacer.
   const fileRef = useRef<string[]>([]);
   const connuesRef = useRef(new Set<string>());
-  const prochaineRef = useRef(0);
+  const compteurRef = useRef(0);
+  // La dernière icône sortie, gardée le temps qu'elle glisse hors de la rangée.
+  const sortanteRef = useRef<Place | null>(null);
   // Rien n'est monté sous les anciennes réponses : la rangée n'existe que si une recherche a eu lieu ici.
   const dejaVueRef = useRef(false);
   if (visible) dejaVueRef.current = true;
@@ -43,12 +49,12 @@ export function RangeeSourcesRecherche({ sources, visible }: { sources: SourcePa
       connuesRef.current.clear();
       fileRef.current = [];
       placesRef.current = [];
-      prochaineRef.current = 0;
+      sortanteRef.current = null;
     }
     const nouvelles = actuelles.filter((cle) => !connuesRef.current.has(cle));
     nouvelles.forEach((cle) => connuesRef.current.add(cle));
     const libres = PLACES - placesRef.current.length;
-    placesRef.current = [...placesRef.current, ...nouvelles.slice(0, libres).map((cle) => ({ cle, precedente: null }))];
+    placesRef.current = [...placesRef.current, ...nouvelles.slice(0, libres).map((cle) => ({ id: ++compteurRef.current, cle }))];
     fileRef.current = [...nouvelles.slice(libres), ...fileRef.current];
     setPlaces(placesRef.current);
   }, [signature]);
@@ -58,11 +64,11 @@ export function RangeeSourcesRecherche({ sources, visible }: { sources: SourcePa
     const minuteur = setInterval(() => {
       const entrante = fileRef.current.shift();
       if (!entrante) return;
-      const index = prochaineRef.current;
-      prochaineRef.current = (index + 1) % PLACES;
-      const sortante = placesRef.current[index].cle;
-      fileRef.current.push(sortante);
-      placesRef.current = placesRef.current.map((place, i) => (i === index ? { cle: entrante, precedente: sortante } : place));
+      // La plus ancienne sort par la gauche, les autres avancent, la nouvelle entre par la droite.
+      const [sortante, ...restantes] = placesRef.current;
+      sortanteRef.current = sortante;
+      fileRef.current.push(sortante.cle);
+      placesRef.current = [...restantes, { id: ++compteurRef.current, cle: entrante }];
       setPlaces(placesRef.current);
     }, DELAI_REMPLACEMENT_MS);
     return () => clearInterval(minuteur);
@@ -77,23 +83,23 @@ export function RangeeSourcesRecherche({ sources, visible }: { sources: SourcePa
     >
       <div className="overflow-hidden">
         <div className="flex items-center gap-1.5 p-1.5 text-[13px] leading-none text-dj-texte-muet">
-          <span className="flex shrink-0 items-center" aria-hidden="true">
-            {places.map((place, index) => (
-              <span
-                key={index}
-                style={{ marginLeft: index === 0 ? 0 : -5, zIndex: PLACES - index }}
-                className="relative flex h-4 w-4 animate-dj-fade-in-rapide items-center justify-center overflow-hidden rounded-full border border-dj-bordure bg-dj-fond"
-              >
-                {place.precedente && (
-                  <span key={`sort-${place.precedente}`} className="absolute inset-0 flex items-center justify-center bg-dj-fond">
-                    <Icone cle={place.precedente} />
-                  </span>
-                )}
-                <span key={place.cle} className="absolute inset-0 flex animate-dj-fade-in items-center justify-center bg-dj-fond">
+          <span
+            aria-hidden="true"
+            className="relative h-4 shrink-0 overflow-hidden transition-[width] duration-300 ease-out"
+            style={{ width: TAILLE + (places.length - 1) * PAS }}
+          >
+            {(sortanteRef.current ? [sortanteRef.current, ...places] : places).map((place) => {
+              const position = places.indexOf(place);
+              return (
+                <span
+                  key={place.id}
+                  style={{ left: position * PAS, zIndex: PLACES - position }}
+                  className="absolute top-0 flex h-4 w-4 animate-dj-source-entre items-center justify-center overflow-hidden rounded-full border border-dj-bordure bg-dj-fond transition-[left] duration-300 ease-out"
+                >
                   <Icone cle={place.cle} />
                 </span>
-              </span>
-            ))}
+              );
+            })}
           </span>
           <span className="whitespace-nowrap">
             {uniques.length} {uniques.length > 1 ? "sources" : "source"}
