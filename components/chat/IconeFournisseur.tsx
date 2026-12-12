@@ -35,6 +35,11 @@ const FICHIER_ICONE: Record<string, string> = { alibaba: "qwen" };
 
 // uneCouleur (21/11/2026, demande de Bourama, tableau des abonnements) : même les icônes en couleur
 // s'affichent alors en une seule couleur, celle du texte, comme les icônes d'une seule couleur.
+// Vrai si ce fournisseur ou créateur a un logo ici.
+export function aUnLogo(distributeur: string): boolean {
+  return ICONES_COULEUR.has(distributeur) || ICONES_MONOCHROME.has(distributeur);
+}
+
 export function IconeFournisseur({
   distributeur,
   taille = 16,
