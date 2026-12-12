@@ -9,6 +9,7 @@
     "test:composants-natifs": "node tests/verifier-composants-natifs.mjs",
     "test:couleurs-theme": "node tests/verifier-couleurs-theme.mjs",
     "test:connexions": "node tests/verifier-connexions.mjs",
+    "test:citations": "node --experimental-strip-types tests/verifier-citations.mjs",
     "test:voix-bambara": "node tests/verifier-voix-bambara.mjs",
     "start": "next start",
     "lint": "next lint",

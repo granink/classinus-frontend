@@ -47,8 +47,9 @@ import { Skeleton } from "../Skeleton";
 import { SourcesBulle } from "./SourcesBulle";
 import { GalerieImagesBulle } from "./GalerieImagesBulle";
 import { PuceSource, numerosCitation, sourcesDuMarqueur } from "./PuceSource";
+import { normaliserCitations } from "./citations";
 import type { ImageCanal, SourceCanal } from "@/lib/contexteCanalEnDirect";
-import { PLUGINS_REHYPE, PLUGINS_REMARK, normaliserCitations, normaliserLatex, texteBrut, transformerAdresse } from "./BulleMessage";
+import { PLUGINS_REHYPE, PLUGINS_REMARK, normaliserLatex, texteBrut, transformerAdresse } from "./BulleMessage";
 
 // Même chargement à la demande que dans BulleMessage.tsx : recharts ne
 // sert que si le texte contient réellement un bloc ```chart.
@@ -187,7 +188,7 @@ export const RenduMarkdownAutonome = memo(function RenduMarkdownAutonome({
   return (
     <div className={`${CLASSES_CONTENEUR} ${className}`}>
       <ReactMarkdown remarkPlugins={PLUGINS_REMARK} rehypePlugins={PLUGINS_REHYPE} urlTransform={transformerAdresse} components={composants}>
-        {normaliserCitations(normaliserLatex(texte))}
+        {normaliserCitations(normaliserLatex(texte), new Set(sources.map((s) => s.numero)))}
       </ReactMarkdown>
       <GalerieImagesBulle images={images} />
       <SourcesBulle sources={sources} />

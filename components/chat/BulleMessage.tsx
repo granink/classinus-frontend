@@ -43,6 +43,7 @@ import { COMPOSANTS_MARKDOWN, ContexteRenduBulle, type EtatRenduBulle } from "./
 import { numerosCitation } from "./PuceSource";
 import { ContexteSourcesConversation, sourcesPourMarqueurs } from "./ContexteSourcesConversation";
 import { texteBrut } from "./texteBrut";
+import { masquerFinCitationIncomplete, normaliserCitations } from "./citations";
 import { Skeleton } from "../Skeleton";
 import type { CodeErreurTour } from "@/lib/erreurTour";
 
@@ -206,25 +207,6 @@ export function normaliserLatex(texte: string): string {
   return normaliserDelimiteursLatex(texte);
 }
 
-// Citation inline (2026-09-02, remplace l'ancien format [n](citation:n)) :
-// le modèle écrit désormais [[n]], un marqueur beaucoup plus simple à
-// reproduire correctement -- voir <citations_sources> côté backend. Converti
-// ici vers le format de lien que le handler `a` ci-dessous sait déjà
-// afficher (voir plus bas), pour ne rien changer au rendu de la pilule
-// elle-même, seulement à ce qui déclenche son affichage.
-export function normaliserCitations(texte: string): string {
-  // Plusieurs sources sur le même passage ([[3, 4]], [[3,4]] ou [[3]] [[4]] côte à côte sur
-  // la même ligne) : UN seul lien citation:3,4, donc UNE seule puce (demande Bourama,
-  // 05/12/2026). Le texte du lien ne sert que si une source est introuvable.
-  return texte.replace(SUITE_MARQUEURS_CITATION, (suite) => {
-    const numeros = Array.from(new Set(suite.match(/\d+/g) ?? []));
-    return `[${numeros.join(",")}](citation:${numeros.join(",")})`;
-  });
-}
-
-const MARQUEUR_CITATION = String.raw`\[\[\s*\d+(?:\s*[,;]\s*\d+)*\s*\]\]`;
-const SUITE_MARQUEURS_CITATION = new RegExp(`${MARQUEUR_CITATION}(?:[ \\t]*${MARQUEUR_CITATION})*`, "g");
-
 // 03/11/2026, demande Bourama : pendant la génération, un lien Markdown encore en train
 // d'arriver ("[Titre](https://exe") s'affichait tel quel une fraction de seconde, avant de
 // devenir un lien souligné. On masque donc seulement la FIN du texte reçu tant que le lien
@@ -234,9 +216,8 @@ const SUITE_MARQUEURS_CITATION = new RegExp(`${MARQUEUR_CITATION}(?:[ \\t]*${MAR
 // N'est appliqué que pendant la génération (voir rendreMarkdown).
 export function masquerFinLienIncomplet(texte: string): string {
   if (((texte.match(/```/g) ?? []).length % 2) === 1) return texte;
-  return texte
+  return masquerFinCitationIncomplete(texte)
     .replace(/!\[[^\]\n]*\]?(\([^)\n]*)?$/, "")
-    .replace(/\[\[[\d,;\s]*\]?$/, "")
     .replace(/\[([^\]\n]*)\]\([^)\n]*$/, "$1")
     .replace(/\[([^\]\n]*)\]?$/, "$1");
 }
@@ -955,6 +936,7 @@ function BulleMessageInterne({
     () => sourcesPourMarqueurs(sourcesAplaties, sourcesConversation),
     [sourcesAplaties, sourcesConversation],
   );
+  const numerosConnus = useMemo(() => new Set(sourcesDesMarqueurs.map((s) => s.numero)), [sourcesDesMarqueurs]);
   const [texteEdition, setTexteEdition] = useState(message.content);
   // 24/09/2026 (bug remonté par Bourama : le champ "Modifier le message" restait
   // sur quelques lignes, plus petit que le message affiché) : la zone grandit
@@ -1441,7 +1423,7 @@ function BulleMessageInterne({
                         elements.push(
                           <div key={i}>
                             {rendreMarkdown(
-                              normaliserCitations(normaliserLatex(segment.texte)),
+                              normaliserCitations(normaliserLatex(segment.texte), numerosConnus),
                               !!estEnCoursDeGeneration && i === segments.length - 1,
                               i,
                             )}
@@ -1543,7 +1525,7 @@ function BulleMessageInterne({
                   })()}
                 </div>
               ) : (
-                rendreMarkdown(normaliserCitations(normaliserLatex(message.content)), !!estEnCoursDeGeneration)
+                rendreMarkdown(normaliserCitations(normaliserLatex(message.content), numerosConnus), !!estEnCoursDeGeneration)
               )}
             </div>
             {modeQuestionsGroupees && !estEnCoursDeGeneration && !questionDejaRepondue && !reponsesGroupeesEnvoyees && (
