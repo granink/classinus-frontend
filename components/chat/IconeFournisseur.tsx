@@ -19,8 +19,16 @@ import { Sparkles } from "lucide-react";
 //
 // 11/12/2026, demande de Bourama : logos de Perplexity, Kimi, Mistral, Amazon et MiniMax pour les modèles en
 // vitrine du panneau (lib/modelesVitrine.ts). Kimi et Amazon sont d'une seule couleur.
-const ICONES_COULEUR = new Set(["claude", "gemini", "deepseek", "meta", "alibaba", "nvidia", "perplexity", "mistral", "minimax"]);
-const ICONES_MONOCHROME = new Set(["gpt", "grok", "zai", "kimi", "amazon", "openrouter"]);
+//
+// 12/12/2026, demande de Bourama : sous une réponse du routeur gratuit OpenRouter, l'écran montre le vrai
+// modèle qui a répondu avec le logo de son créateur : Gemma, Microsoft, Cohere, Upstage, StepFun, Tencent,
+// Baidu, Ai2, Arcee, Deep Cogito, Ling, LongCat et Poolside en couleur ; Nous Research, IBM, Liquid et
+// Xiaomi d'une seule couleur. Le backend donne la clé (core/modele_reel_openrouter.py).
+const ICONES_COULEUR = new Set([
+  "claude", "gemini", "deepseek", "meta", "alibaba", "nvidia", "perplexity", "mistral", "minimax",
+  "gemma", "microsoft", "cohere", "upstage", "stepfun", "tencent", "baidu", "ai2", "arcee", "deepcogito", "ling", "longcat", "poolside",
+]);
+const ICONES_MONOCHROME = new Set(["gpt", "grok", "zai", "kimi", "amazon", "openrouter", "nous", "ibm", "liquid", "xiaomi"]);
 
 // Fournisseur dont le fichier d'icône n'a pas le même nom que la clé "distributeur".
 const FICHIER_ICONE: Record<string, string> = { alibaba: "qwen" };

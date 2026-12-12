@@ -2,6 +2,7 @@
 
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { activerConversationContexte, avecBlocContexte, versPayloadContexte, type ElementContexte, type ModeleQuestion } from "@/lib/contexteAjoute";
+import { modeleReponseDuModeleReel } from "@/lib/modeleReponse";
 import Image from "next/image";
 import { createPortal } from "react-dom";
 import { appelerApi, appelerApiStream, lireEtatTourEnCours, signalerPedagogique, suivreTourEnCours } from "@/lib/api";
@@ -1077,6 +1078,7 @@ export function ChatIA({
           created_at: evenement.created_at_assistant ?? copie[iAssistant].created_at,
           qualiteReduite: evenement.modele_qualite_reduite === true,
           modele: evenement.modele ?? null,
+          modeleReel: evenement.modele_reel ?? null,
         };
         if (iUser >= 0 && copie[iUser]?.role === "user" && evenement.message_id_user) copie[iUser] = { ...copie[iUser], id: evenement.message_id_user };
         return copie;
@@ -2510,10 +2512,12 @@ export function ChatIA({
               <BulleMessage
                 message={message}
                 modeleReponse={
-                  message.modele
+                  // Routeur gratuit OpenRouter : le modèle qui a vraiment répondu, jamais le routeur.
+                  modeleReponseDuModeleReel(message.modeleReel) ??
+                  (message.modele
                     ? (modelesDisponibles.find((m) => m.modele_id === message.modele) ??
                       modelesReserveAbonnement.find((m) => m.modele_id === message.modele))
-                    : undefined
+                    : undefined)
                 }
                 nomAgent={nomAgent}
                 conversationId={conversationId}
