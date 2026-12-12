@@ -3,12 +3,15 @@ import { Sparkles } from "lucide-react";
 // Icônes des fournisseurs de modèles (14/10/2026, demande Bourama), SVG du paquet
 // open source @lobehub/icons-static-svg (licence MIT), copiés dans
 // public/icones-fournisseurs/ sous le nom de la clé "distributeur" que renvoie le
-// backend (claude, gpt, gemini, deepseek, grok, meta, zai, alibaba, nvidia). Pour ajouter un fournisseur : déposer son
+// backend (claude, gpt, gemini, deepseek, grok, meta, zai, alibaba, nvidia, openrouter). Pour ajouter un fournisseur : déposer son
 // SVG dans ce dossier, puis l'ajouter ici.
 //
 // Les icônes Claude, Gemini, DeepSeek, Meta, Alibaba et NVIDIA sont en couleur. Celles de GPT, de Grok et de Z.ai sont d'une seule
 // couleur : elle est posée comme masque et prend la couleur du texte, pour rester
 // visible en thème clair comme en thème sombre.
+//
+// 11/12/2026, demande de Bourama : OpenRouter (modèle openrouter/free) a son propre logo, d'une seule
+// couleur, pour qu'il ne s'affiche ni comme "Auto" ni avec l'étoile de repli.
 //
 // 15/11/2026, demande de Bourama : le fournisseur "alibaba" affiche le logo de Qwen (qwen.svg,
 // même paquet), pas celui d'Alibaba. La clé reste "alibaba" côté backend et base de données,
@@ -17,7 +20,7 @@ import { Sparkles } from "lucide-react";
 // 11/12/2026, demande de Bourama : logos de Perplexity, Kimi, Mistral, Amazon et MiniMax pour les modèles en
 // vitrine du panneau (lib/modelesVitrine.ts). Kimi et Amazon sont d'une seule couleur.
 const ICONES_COULEUR = new Set(["claude", "gemini", "deepseek", "meta", "alibaba", "nvidia", "perplexity", "mistral", "minimax"]);
-const ICONES_MONOCHROME = new Set(["gpt", "grok", "zai", "kimi", "amazon"]);
+const ICONES_MONOCHROME = new Set(["gpt", "grok", "zai", "kimi", "amazon", "openrouter"]);
 
 // Fournisseur dont le fichier d'icône n'a pas le même nom que la clé "distributeur".
 const FICHIER_ICONE: Record<string, string> = { alibaba: "qwen" };

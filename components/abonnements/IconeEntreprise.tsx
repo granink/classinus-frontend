@@ -1,7 +1,7 @@
 import { Building2 } from "lucide-react";
 
 // Logos des entreprises qui font les modèles (19/11/2026, demande de Bourama) : Anthropic, OpenAI,
-// Google, xAI, Meta, DeepSeek, Z.ai, Alibaba et NVIDIA. Ce n'est pas le logo de l'IA elle-même
+// Google, xAI, Meta, DeepSeek, Z.ai, Alibaba, NVIDIA et OpenRouter. Ce n'est pas le logo de l'IA elle-même
 // (Claude, GPT, Gemini...), qui reste celui de components/chat/IconeFournisseur.tsx.
 // SVG du paquet open source @lobehub/icons-static-svg (licence MIT), copiés dans
 // public/logos-entreprises/. La clé est le "distributeur" que renvoie le serveur.
@@ -25,8 +25,9 @@ const FICHIER_PAR_DISTRIBUTEUR: Record<string, string> = {
   mistral: "mistral",
   amazon: "amazon",
   minimax: "minimax",
+  openrouter: "openrouter",
 };
-const FICHIERS_MONOCHROMES = new Set(["anthropic", "openai", "xai", "zai", "moonshot", "amazon"]);
+const FICHIERS_MONOCHROMES = new Set(["anthropic", "openai", "xai", "zai", "moonshot", "amazon", "openrouter"]);
 
 export function IconeEntreprise({ distributeur, taille = 24 }: { distributeur: string; taille?: number }) {
   const fichier = FICHIER_PAR_DISTRIBUTEUR[distributeur];
