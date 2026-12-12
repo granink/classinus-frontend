@@ -97,8 +97,9 @@ type NoeudHastPartiel = {
 // cours de génération, voir estEnCoursDeGeneration dans le composant) :
 // parcourt le HAST FINAL -- donc après resolution complète du Markdown
 // par remark/rehype (gras, italique, liens, LaTeX déjà en éléments) --
-// et enveloppe chaque MOT dans un <span class="dj-mot-fade"> pour qu'il
-// fonde en fondu à sa première apparition. `seuil` = nombre de mots déjà
+// et enveloppe les MOTS nouvellement révélés d'un même texte dans un seul
+// <span class="dj-balayage"> : ils apparaissent par balayage à leur première
+// apparition. `seuil` = nombre de mots déjà
 // révélés lors d'un rendu précédent (voir motsDejaAnimesRef dans
 // BulleMessage) : en dessous, texte brut, jamais ré-animé.
 // `rapporterTotal` reçoit le nombre total de mots vus, pour que le
@@ -118,24 +119,35 @@ function pluginMotsFade(options: { seuil: number; rapporterTotal: (n: number) =>
       const morceaux = noeud.value.split(/(\s+)/).filter((p) => p.length > 0);
       if (morceaux.length === 0) return noeud;
       const resultat: NoeudHastPartiel[] = [];
+      // Texte des mots nouveaux (et des espaces entre eux) en attente d'être
+      // enveloppés ensemble dans un seul bloc balayé.
+      let groupe = "";
+      const viderGroupe = () => {
+        if (groupe.length === 0) return;
+        resultat.push({
+          type: "element",
+          tagName: "span",
+          properties: { className: ["dj-balayage"] },
+          children: [{ type: "text", value: groupe }],
+        });
+        groupe = "";
+      };
       for (const morceau of morceaux) {
         if (/^\s+$/.test(morceau)) {
-          resultat.push({ type: "text", value: morceau });
+          if (groupe.length > 0) groupe += morceau;
+          else resultat.push({ type: "text", value: morceau });
           continue;
         }
         const monIndex = indexGlobal;
         indexGlobal += 1;
         if (monIndex >= seuil) {
-          resultat.push({
-            type: "element",
-            tagName: "span",
-            properties: { className: ["dj-mot-fade"] },
-            children: [{ type: "text", value: morceau }],
-          });
+          groupe += morceau;
         } else {
+          viderGroupe();
           resultat.push({ type: "text", value: morceau });
         }
       }
+      viderGroupe();
       return resultat;
     }
     if (noeud.children) {

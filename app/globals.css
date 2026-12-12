@@ -647,12 +647,6 @@ select:focus-visible {
   }
 }
 
-/* Fade mot par mot du texte streamé dans le chat (BulleMessage.tsx,
-   plugin rehype pluginMotsFade, actif uniquement pour le message
-   assistant en cours de génération). Chaque mot nouvellement révélé
-   reçoit cette classe une seule fois, à sa première apparition -- les
-   mots déjà affichés restent du texte brut et ne sont jamais
-   ré-animés. */
 /* Editeur de code piloté par l'IA (28/09/2026) : lignes montrées ou écrites
    par Classinus, surlignées un court instant puis estompées. Classe posée
    par CodeMirror, donc en CSS brut ici et non en utilitaire Tailwind. */
@@ -672,21 +666,29 @@ select:focus-visible {
   animation: dj-ligne-agent 2.6s ease-out forwards;
 }
 
-@keyframes dj-mot-fade {
+/* Apparition par balayage du texte streamé dans le chat (BulleMessage.tsx,
+   plugin rehype pluginMotsFade, actif uniquement pour le message assistant
+   en cours de génération). Les mots révélés au même rendu forment un seul
+   bloc en ligne qui reçoit cette classe une seule fois : un masque dégradé
+   le découvre. Les mots déjà affichés restent du texte brut et ne sont
+   jamais ré-animés. Avec prefers-reduced-motion, la règle globale du haut
+   de ce fichier ramène la durée à presque zéro. */
+@keyframes dj-balayage {
   from {
-    opacity: 0;
-    filter: blur(3px);
-    transform: translateY(3px);
+    -webkit-mask-position: 0 100%;
+    mask-position: 0 100%;
   }
   to {
-    opacity: 1;
-    filter: blur(0);
-    transform: translateY(0);
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
   }
 }
-.dj-mot-fade {
-  display: inline-block;
-  animation: dj-mot-fade 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+.dj-balayage {
+  -webkit-mask-image: linear-gradient(180deg, #000 33%, transparent 66%);
+  mask-image: linear-gradient(180deg, #000 33%, transparent 66%);
+  -webkit-mask-size: 100% 300%;
+  mask-size: 100% 300%;
+  animation: dj-balayage 900ms linear both;
 }
 
 .dj-reveal {
