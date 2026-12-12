@@ -225,8 +225,8 @@ function LigneEntree({ entree, actif, saisie, index }: { entree: EntreePanneau; 
       className={classeLigne + "text-dj-texte"}>
       <IconeElement element={entree.element} taille={16} />
       <span className="min-w-0 flex-1">
-        <span className="block break-words">{entree.element.nom}</span>
-        {entree.detail && <span className="block break-words text-[12px] text-dj-texte-muet">{entree.detail}</span>}
+        <span className="block truncate">{entree.element.nom}</span>
+        {entree.detail && <span className="block truncate text-[12px] text-dj-texte-muet">{entree.detail}</span>}
       </span>
       {entree.dejaAjoute && <Check size={14} className="flex-shrink-0 text-dj-texte-muet" aria-label={textes.deja} />}
     </div>

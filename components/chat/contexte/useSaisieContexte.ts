@@ -104,9 +104,11 @@ type Options = {
   actif?: boolean;
 };
 
-// Description sur une seule ligne de texte, jamais raccourcie (12/12/2026) : la ligne passe à la ligne si besoin.
+const DETAIL_MAX = 90;
+
 function couper(texte: string | null | undefined): string {
-  return (texte ?? "").replace(/\s+/g, " ").trim();
+  const propre = (texte ?? "").replace(/\s+/g, " ").trim();
+  return propre.length > DETAIL_MAX ? propre.slice(0, DETAIL_MAX - 1) + "…" : propre;
 }
 
 function rangDistributeur(distributeur: string): number {
