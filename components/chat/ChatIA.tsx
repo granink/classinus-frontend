@@ -44,6 +44,7 @@ import { IconeGenerique } from "@/components/icones/IconeGenerique";
 import { obtenirLectureEditeurPourChat } from "@/lib/pontEditeurAgent";
 import { detecterLangageCode } from "@/lib/texteColle";
 import { estTexteEchecOuAnnulation, obtenirLocale } from "@/lib/i18n/locale";
+import { finPremierParagraphe } from "@/lib/paragrapheStream";
 import type { ModeleDisponible } from "./barre/reglagesReponse";
 import type { ContexteVideoMontage } from "@/lib/videoMontage";
 
@@ -55,6 +56,10 @@ const CARACTERES_MIN_PARAGRAPHE_VOIX = 200;
 
 // Temps laissé au serveur pour renvoyer l'état de reprise après un clic sur Arrêter.
 const DELAI_ATTENTE_ARRET_MS = 2500;
+
+// Délai entre deux affichages de paragraphe, et délai de vérification quand le
+// paragraphe en cours n'est pas encore complet.
+const DELAI_PARAGRAPHE_MS = 42;
 
 // L'aperçu interne (VisionneurPositionGlobal) n'est plus monté ici depuis
 // le 20/09/2026 : il vit dans le layout racine (VisionneurGlobalRacine.tsx)
@@ -429,18 +434,6 @@ export function ChatIA({
     });
   }
 
-  // Découpe le buffer en attente en un "mot" (espaces de tête inclus
-  // dans le morceau suivant, jamais révélés seuls) : révéler mot par mot
-  // reste lisible tout en limitant le nombre de re-renders par rapport à
-  // un caractère par caractère.
-  function decouperProchainMot(buffer: string): [string, string] {
-    if (buffer.length === 0) return ["", ""];
-    let i = 0;
-    while (i < buffer.length && /\s/.test(buffer[i])) i++;
-    while (i < buffer.length && !/\s/.test(buffer[i])) i++;
-    return [buffer.slice(0, i), buffer.slice(i)];
-  }
-
   // Timeline en direct (05/09/2026, demande Bourama) : construit
   // MessageAffiche.segments au fil des événements SSE, EN PLUS des champs
   // existants (content/raisonnement/outilsResultats), sans y toucher --
@@ -473,22 +466,20 @@ export function ChatIA({
       if (!genEnCoursRef.current && !tickerActifRef.current) setRaisonnementEnCours(false);
       return;
     }
-    // Rattrapage : si le buffer s'accumule (le réseau va plus vite que
-    // l'affichage, ou un gros paquet est arrivé d'un coup), on révèle
-    // plusieurs mots par tick pour ne jamais laisser un décalage
-    // perceptible entre le texte affiché et la vraie réponse déjà reçue.
-    // Rattrapage plus doux qu'avant (demande Bourama : "calmement,
-    // comme s'il respirait") -- on accepte un peu plus de retard avant
-    // d'accélérer, et on n'accélère jamais autant que le rythme de base
-    // ne se voie plus.
-    const nbMots = buffer.length > 500 ? 4 : buffer.length > 200 ? 2 : 1;
-    let morceau = "";
-    let reste = buffer;
-    for (let i = 0; i < nbMots && reste.length > 0; i++) {
-      const [mot, r] = decouperProchainMot(reste);
-      morceau += mot;
-      reste = r;
+    // Le texte s'affiche paragraphe par paragraphe : chaque paragraphe complet
+    // apparaît d'un coup et se découvre par balayage (classe dj-balayage, voir
+    // pluginBalayageBlocs dans BulleMessage.tsx). Le paragraphe en cours
+    // d'écriture attend sa fin. Il est affiché tout de suite quand la réponse
+    // est terminée, ou quand un outil attend son tour dans la file : sans cela
+    // l'outil resterait bloqué derrière un texte qui n'a pas de fin.
+    const fin = finPremierParagraphe(buffer);
+    const toutAfficher = fin === -1 && (!genEnCoursRef.current || fileOutilsEnAttenteRef.current.length > 0);
+    if (fin === -1 && !toutAfficher) {
+      tickerIdRef.current = setTimeout(tickAffichage, DELAI_PARAGRAPHE_MS);
+      return;
     }
+    const morceau = toutAfficher ? buffer : buffer.slice(0, fin);
+    const reste = toutAfficher ? "" : buffer.slice(fin);
     bufferAffichageRef.current = reste;
     majMessages((prec) => {
       const copie = [...prec];
@@ -500,7 +491,7 @@ export function ChatIA({
       };
       return copie;
     });
-    tickerIdRef.current = setTimeout(tickAffichage, 42);
+    tickerIdRef.current = setTimeout(tickAffichage, DELAI_PARAGRAPHE_MS);
   }
 
   // Ajoute un morceau de texte d'un seul coup au dernier message, sans
@@ -524,7 +515,7 @@ export function ChatIA({
     setAffichageEnCours(true);
     if (tickerActifRef.current) return;
     tickerActifRef.current = true;
-    tickerIdRef.current = setTimeout(tickAffichage, 42);
+    tickerIdRef.current = setTimeout(tickAffichage, DELAI_PARAGRAPHE_MS);
   }
 
   // Le texte qui arrive après un outil déjà mis en attente passe lui aussi dans
