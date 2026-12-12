@@ -56,6 +56,10 @@ const CARACTERES_MIN_PARAGRAPHE_VOIX = 200;
 // Temps laissé au serveur pour renvoyer l'état de reprise après un clic sur Arrêter.
 const DELAI_ATTENTE_ARRET_MS = 2500;
 
+// Délai entre deux mots révélés dans la réponse en cours (vague douce, fondu
+// d'opacité dans app/globals.css, classe dj-mot-fade).
+const DELAI_MOT_MS = 16;
+
 // L'aperçu interne (VisionneurPositionGlobal) n'est plus monté ici depuis
 // le 20/09/2026 : il vit dans le layout racine (VisionneurGlobalRacine.tsx)
 // pour marcher sur toutes les pages.
@@ -500,7 +504,7 @@ export function ChatIA({
       };
       return copie;
     });
-    tickerIdRef.current = setTimeout(tickAffichage, 42);
+    tickerIdRef.current = setTimeout(tickAffichage, DELAI_MOT_MS);
   }
 
   // Ajoute un morceau de texte d'un seul coup au dernier message, sans
@@ -524,7 +528,7 @@ export function ChatIA({
     setAffichageEnCours(true);
     if (tickerActifRef.current) return;
     tickerActifRef.current = true;
-    tickerIdRef.current = setTimeout(tickAffichage, 42);
+    tickerIdRef.current = setTimeout(tickAffichage, DELAI_MOT_MS);
   }
 
   // Le texte qui arrive après un outil déjà mis en attente passe lui aussi dans

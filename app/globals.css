@@ -672,21 +672,20 @@ select:focus-visible {
   animation: dj-ligne-agent 2.6s ease-out forwards;
 }
 
+/* Vague douce : chaque mot streamé dans le chat apparaît par un simple fondu
+   d'opacité, sans flou ni glissement, à un rythme rapide (voir
+   tickAffichage dans ChatIA.tsx). Avec prefers-reduced-motion, la règle
+   globale du haut de ce fichier ramène la durée à presque zéro. */
 @keyframes dj-mot-fade {
   from {
     opacity: 0;
-    filter: blur(3px);
-    transform: translateY(3px);
   }
   to {
     opacity: 1;
-    filter: blur(0);
-    transform: translateY(0);
   }
 }
 .dj-mot-fade {
-  display: inline-block;
-  animation: dj-mot-fade 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: dj-mot-fade 500ms ease-out both;
 }
 
 .dj-reveal {
