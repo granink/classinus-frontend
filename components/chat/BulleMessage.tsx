@@ -78,7 +78,7 @@ export function transformerAdresse(adresse: string): string {
   return numerosCitation(adresse) ? adresse : defaultUrlTransform(adresse);
 }
 
-// Noeud HAST minimal -- on ne type que ce dont pluginMotsFade a besoin,
+// Noeud HAST minimal : on ne type que ce dont pluginMotsFade a besoin,
 // pas la forme complète de hast.Node (évite d'ajouter @types/hast comme
 // dépendance juste pour ce plugin interne).
 type NoeudHastPartiel = {
@@ -89,23 +89,17 @@ type NoeudHastPartiel = {
   children?: NoeudHastPartiel[];
 };
 
-// Plugin rehype interne (branché UNIQUEMENT sur le message assistant en
-// cours de génération, voir estEnCoursDeGeneration dans le composant) :
-// parcourt le HAST FINAL -- donc après resolution complète du Markdown
-// par remark/rehype (gras, italique, liens, LaTeX déjà en éléments) --
-// et enveloppe chaque MOT dans un <span class="dj-mot-fade"> pour qu'il
-// fonde en fondu à sa première apparition. `seuil` = nombre de mots déjà
-// révélés lors d'un rendu précédent (voir motsDejaAnimesRef dans
-// BulleMessage) : en dessous, texte brut, jamais ré-animé.
-// `rapporterTotal` reçoit le nombre total de mots vus, pour que le
-// composant puisse mettre à jour ce seuil après le rendu.
-// Ignore le contenu de <pre>/<code> : les découper casserait
-// l'espacement/la coloration syntaxique, et le code arrive de toute
-// façon rarement de façon lisible mot par mot.
-function pluginMotsFade(options: { seuil: number; rapporterTotal: (n: number) => void }) {
-  const { seuil, rapporterTotal } = options;
-  let indexGlobal = 0;
-
+// Plugin rehype interne, branché sur le message assistant écrit en direct :
+// parcourt le HAST FINAL (donc après résolution du Markdown : gras, liens,
+// LaTeX déjà en éléments) et enveloppe chaque MOT dans un
+// <span class="dj-mot-fade"> (vague douce, voir app/globals.css).
+// Le span d'un mot déjà affiché n'est JAMAIS retiré : l'animation ne démarre
+// qu'une fois, quand l'élément est créé, et React garde les éléments
+// existants d'un rendu à l'autre. Remettre un mot en texte brut coupait net
+// son fondu au rendu suivant : seul le début de chaque paragraphe se voyait.
+// Ignore le contenu de <pre>/<code> : les découper casserait l'espacement et
+// la coloration syntaxique.
+function pluginMotsFade() {
   function visiter(noeud: NoeudHastPartiel): NoeudHastPartiel | NoeudHastPartiel[] {
     if (noeud.type === "element" && (noeud.tagName === "pre" || noeud.tagName === "code")) {
       return noeud;
@@ -113,26 +107,16 @@ function pluginMotsFade(options: { seuil: number; rapporterTotal: (n: number) =>
     if (noeud.type === "text" && typeof noeud.value === "string") {
       const morceaux = noeud.value.split(/(\s+)/).filter((p) => p.length > 0);
       if (morceaux.length === 0) return noeud;
-      const resultat: NoeudHastPartiel[] = [];
-      for (const morceau of morceaux) {
-        if (/^\s+$/.test(morceau)) {
-          resultat.push({ type: "text", value: morceau });
-          continue;
-        }
-        const monIndex = indexGlobal;
-        indexGlobal += 1;
-        if (monIndex >= seuil) {
-          resultat.push({
-            type: "element",
-            tagName: "span",
-            properties: { className: ["dj-mot-fade"] },
-            children: [{ type: "text", value: morceau }],
-          });
-        } else {
-          resultat.push({ type: "text", value: morceau });
-        }
-      }
-      return resultat;
+      return morceaux.map((morceau): NoeudHastPartiel =>
+        /^\s+$/.test(morceau)
+          ? { type: "text", value: morceau }
+          : {
+              type: "element",
+              tagName: "span",
+              properties: { className: ["dj-mot-fade"] },
+              children: [{ type: "text", value: morceau }],
+            },
+      );
     }
     if (noeud.children) {
       const nouveauxEnfants: NoeudHastPartiel[] = [];
@@ -146,9 +130,8 @@ function pluginMotsFade(options: { seuil: number; rapporterTotal: (n: number) =>
     return noeud;
   }
 
-  return function transformer(tree: NoeudHastPartiel) {
-    visiter(tree);
-    rapporterTotal(indexGlobal);
+  return function transformer(arbre: NoeudHastPartiel) {
+    visiter(arbre);
   };
 }
 
@@ -968,46 +951,12 @@ function BulleMessageInterne({
   const [enLecture, setEnLecture] = useState(false);
   const estUtilisateur = message.role === "user";
 
-  // Fade mot par mot, formatage live conservé (demande explicite de
-  // Bourama : l'option "pulsation par bloc" tremblait et ne montrait pas
-  // de vrai fondu -- voir historique). Le découpage se fait au niveau du
-  // HAST FINAL (après remark/rehype/sanitize/katex, donc gras/italique/
-  // liens/LaTeX déjà résolus -- voir pluginMotsFade plus bas et son
-  // branchement dans PLUGINS_REHYPE). motsDejaAnimesRef retient combien
-  // de mots ont déjà été révélés lors d'un rendu précédent : seuls les
-  // mots au-delà de ce seuil reçoivent la classe d'animation pour CE
-  // rendu ; totalMotsCourantRef reçoit, pendant le traitement du
-  // Markdown, le nombre total de mots vus par le plugin -- l'effet
-  // ci-dessous le recopie dans motsDejaAnimesRef une fois le rendu
-  // commité, pour que ces mots ne se ré-animent plus au rendu suivant.
-  //
-  // Limite connue et acceptée (comme chez Streamdown, voir recherche) :
-  // un marqueur de mise en forme (ex. "**") qui se ferme EXACTEMENT au
-  // moment d'un chunk peut faire réapparaître d'un coup, sans fondu, le
-  // passage concerné -- inhérent à l'analyse Markdown incrémentale
-  // (impossible de savoir que c'est du gras avant la fermeture du
-  // marqueur), pas un bug de notre plugin.
-  // Un curseur PAR CLÉ (05/09/2026, chantier timeline) plutôt qu'un seul
-  // nombre : le chemin par défaut (message.content en un seul bloc) utilise
-  // la clé -1, exactement comme avant sur cette clé unique -- comportement
-  // inchangé. Chaque segment "texte" de la timeline (voir plus bas) a sa
-  // PROPRE clé (son index dans message.segments), donc son propre seuil :
-  // un segment déjà figé (plus le dernier de la liste) n'est simplement
-  // plus jamais remis à jour, pendant que le segment activement en train
-  // de grandir anime ses propres nouveaux mots sans se mélanger aux autres.
-  const motsDejaAnimesRef = useRef<Record<number, number>>({});
-  const totalMotsCourantRef = useRef<Record<number, number>>({});
-  useEffect(() => {
-    motsDejaAnimesRef.current = { ...totalMotsCourantRef.current };
-  }, [message.content, estEnCoursDeGeneration]);
-  useEffect(() => {
-    // Nouveau message (bulle vidée puis réutilisée, ex. régénération) :
-    // repartir de zéro plutôt que de garder un seuil obsolète.
-    if (message.content.length === 0) {
-      motsDejaAnimesRef.current = {};
-      totalMotsCourantRef.current = {};
-    }
-  }, [message.content.length]);
+  // Vrai dès que ce message a été écrit en direct dans cette bulle : les mots
+  // gardent alors leur fondu jusqu'à la fin, sinon la fin de l'animation des
+  // derniers mots serait coupée net quand la réponse se termine. Un message
+  // rechargé depuis l'historique n'est jamais animé.
+  const aEteEcritEnDirectRef = useRef(false);
+  if (estEnCoursDeGeneration) aEteEcritEnDirectRef.current = true;
 
 
   // Sélection de texte -> "expliquer ce passage" (2026-07-20). Signal
@@ -1158,15 +1107,11 @@ function BulleMessageInterne({
   }
 
   // Extrait le 05/09/2026 (chantier timeline chronologique, demande
-  // Bourama) : identique au rendu d'origine, juste paramétré sur `texte`,
-  // `avecFade` et `cle` au lieu d'être câblé en dur sur message.content et
-  // estEnCoursDeGeneration -- le chemin par défaut (segments absent/vide)
-  // appelle cette fonction avec exactement les mêmes valeurs qu'avant
-  // (cle=-1), comportement inchangé. Pour chaque segment "texte" de la
-  // timeline, avecFade n'est activé QUE pour le dernier segment (celui qui
-  // grandit encore -- les précédents sont déjà figés), avec sa propre clé
-  // (son index) pour ne pas mélanger son seuil d'animation avec celui d'un
-  // autre segment -- voir motsDejaAnimesRef/totalMotsCourantRef plus haut.
+  // Bourama) : identique au rendu d'origine, juste paramétré sur `texte` et
+  // `avecFade` au lieu d'être câblé en dur sur message.content et
+  // estEnCoursDeGeneration. Pour chaque segment "texte" de la timeline,
+  // avecFade n'est activé QUE pour le dernier segment (celui qui grandit
+  // encore), et sert à masquer un lien pas encore complet.
   // Correctif du 23/09/2026 (bug remonté par Bourama : pendant la génération,
   // tout élément riche disparaissait et réapparaissait, perdant réponse
   // cochée, aperçu ouvert, chargement). Les composants qui affichent ces
@@ -1183,7 +1128,7 @@ function BulleMessageInterne({
     estUtilisateur,
   };
 
-  function rendreMarkdown(texteBrut: string, avecFade: boolean, cle: number = -1) {
+  function rendreMarkdown(texteBrut: string, avecFade: boolean) {
     // avecFade n'est vrai que pour le texte encore en train d'arriver : on y masque un lien
     // pas encore complet (voir masquerFinLienIncomplet).
     const texte = avecFade ? masquerFinLienIncomplet(texteBrut) : texteBrut;
@@ -1193,20 +1138,7 @@ function BulleMessageInterne({
             remarkPlugins={PLUGINS_REMARK}
             urlTransform={transformerAdresse}
             rehypePlugins={
-              avecFade
-                ? [
-                    ...PLUGINS_REHYPE,
-                    [
-                      pluginMotsFade,
-                      {
-                        seuil: motsDejaAnimesRef.current[cle] ?? 0,
-                        rapporterTotal: (n: number) => {
-                          totalMotsCourantRef.current[cle] = n;
-                        },
-                      },
-                    ],
-                  ]
-                : PLUGINS_REHYPE
+              avecFade || aEteEcritEnDirectRef.current ? [...PLUGINS_REHYPE, pluginMotsFade] : PLUGINS_REHYPE
             }
             components={COMPOSANTS_MARKDOWN}
           >
@@ -1441,7 +1373,6 @@ function BulleMessageInterne({
                             {rendreMarkdown(
                               normaliserCitations(normaliserLatex(segment.texte)),
                               !!estEnCoursDeGeneration && i === segments.length - 1,
-                              i,
                             )}
                           </div>,
                         );
