@@ -13,11 +13,9 @@ import type { OngletPanneau } from "./useSaisieContexte";
 // une liste de connecteurs, l'onglet Prompts (11/12/2026) fait de même, et l'onglet Connecteurs commence par
 // nos applications connectées.
 
-const DETAIL_MAX = 90;
-
+// Description jamais raccourcie (12/12/2026, demande de Bourama) : la ligne passe à la ligne si besoin.
 function couper(texte: string | null | undefined): string {
-  const propre = (texte ?? "").replace(/\s+/g, " ").trim();
-  return propre.length > DETAIL_MAX ? propre.slice(0, DETAIL_MAX - 1) + "…" : propre;
+  return (texte ?? "").replace(/\s+/g, " ").trim();
 }
 
 export type EntreeMenuContexte = {

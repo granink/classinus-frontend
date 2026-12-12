@@ -439,13 +439,13 @@ function CorpsListe({ onglet, requete, onAjoute }: { onglet: OngletPanneau; requ
               aria-selected={entree.dejaAjoute}
               onClick={() => choisir(entree)}
               className={
-                "flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[13px] text-dj-texte transition-colors hover:bg-dj-surface-haute " +
+                "[content-visibility:auto] [contain-intrinsic-size:auto_44px] flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[13px] text-dj-texte transition-colors hover:bg-dj-surface-haute " +
                 (entree.dejaAjoute ? "cursor-default" : "cursor-pointer")
               }>
               <IconeElement element={entree.element} taille={16} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate">{entree.element.nom}</span>
-                {entree.detail && <span className="block truncate text-[12px] text-dj-texte-muet">{entree.detail}</span>}
+                <span className="block break-words">{entree.element.nom}</span>
+                {entree.detail && <span className="block break-words text-[12px] text-dj-texte-muet">{entree.detail}</span>}
               </span>
               {entree.dejaAjoute && <Check size={14} className="flex-shrink-0 text-dj-texte-muet" aria-label={textes.deja} />}
             </div>

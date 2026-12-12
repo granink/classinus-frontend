@@ -41,8 +41,9 @@ import { useDonneesContexte, useToutesRessources, useTousPrompts } from "./useDo
 // se filtrent pendant qu'on tape, au clavier comme au toucher, et s'affichent juste au-dessus de la barre.
 // Ce hook porte toute la logique ; components/chat/contexte/PanneauSaisie.tsx ne fait qu'afficher.
 
-// Nombre maximal de lignes montrées par section : une grande bibliothèque ne doit pas alourdir le panneau.
-const LIGNES_MAX_PAR_SECTION = 30;
+// Aucune limite de lignes (12/12/2026, demande de Bourama) : tout s'affiche, la liste défile dans le panneau.
+// Les lignes hors écran ne sont pas dessinées (content-visibility dans PanneauSaisie), donc une grande bibliothèque
+// n'alourdit pas le panneau.
 
 export type SectionPanneau = "skills" | "connecteurs" | "ressources" | "prompts" | "bibliotheque" | "modeles";
 
@@ -103,11 +104,9 @@ type Options = {
   actif?: boolean;
 };
 
-const DETAIL_MAX = 90;
-
+// Description sur une seule ligne de texte, jamais raccourcie (12/12/2026) : la ligne passe à la ligne si besoin.
 function couper(texte: string | null | undefined): string {
-  const propre = (texte ?? "").replace(/\s+/g, " ").trim();
-  return propre.length > DETAIL_MAX ? propre.slice(0, DETAIL_MAX - 1) + "…" : propre;
+  return (texte ?? "").replace(/\s+/g, " ").trim();
 }
 
 function rangDistributeur(distributeur: string): number {
@@ -258,8 +257,7 @@ export function useSaisieContexte({
       versEntree: (x: T) => Omit<Extract<EntreePanneau, { genre: "element" }>, "cle" | "section" | "genre" | "dejaAjoute">
     ) {
       const filtres = filtrerParRequete(liste, requete, nomDe);
-      if (filtres.length > LIGNES_MAX_PAR_SECTION) raccourci = true;
-      for (const x of filtres.slice(0, LIGNES_MAX_PAR_SECTION)) {
+      for (const x of filtres) {
         const base = versEntree(x);
         const cle = cleElementContexte(base.element);
         // Clé propre à l'onglet : un connecteur apparaît dans deux onglets, sans jamais partager de ligne.
