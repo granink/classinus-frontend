@@ -276,7 +276,7 @@ function estMediaPlace(enfant: ReactNode): boolean {
   return false;
 }
 
-function ParagrapheMarkdown({ children }: { children?: ReactNode }) {
+function ParagrapheMarkdown({ children, className }: { children?: ReactNode; className?: string }) {
   const enfants = Children.toArray(children).filter(
     (e) => !(typeof e === "string" && e.trim() === "") && !(isValidElement(e) && e.type === "br"),
   );
@@ -291,14 +291,14 @@ function ParagrapheMarkdown({ children }: { children?: ReactNode }) {
     // Que des images (11/12/2026, Bourama) : mosaïque (une grande à gauche, deux à droite) avec "+N" s'il y en a plus.
     if (imagesDeLaRangee.length === enfants.length) {
       return (
-        <div>
+        <div className={className}>
           <MosaiqueImages images={imagesDeLaRangee} />
         </div>
       );
     }
     return (
       <ContexteRangeeImages.Provider value={imagesDeLaRangee}>
-      <div className="my-2 flex w-full snap-x items-start gap-3 overflow-x-auto overscroll-x-contain pb-1">
+      <div className={`my-2 flex w-full snap-x items-start gap-3 overflow-x-auto overscroll-x-contain pb-1 ${className ?? ""}`}>
         {enfants.map((enfant, i) => (
           <div
             key={i}
@@ -311,16 +311,31 @@ function ParagrapheMarkdown({ children }: { children?: ReactNode }) {
       </ContexteRangeeImages.Provider>
     );
   }
-  return <p>{children}</p>;
+  return <p className={className}>{children}</p>;
+}
+
+// Le balayage (classe dj-balayage posée par pluginBalayageBlocs dans
+// BulleMessage.tsx) arrive en className. Les blocs de code et les tableaux
+// sont rendus par nos propres composants, qui ne transmettent pas cette
+// classe : on la pose sur une enveloppe pour que leur apparition se balaye
+// aussi. Sans classe, aucune enveloppe n'est ajoutée.
+function PreBalayage({ children, className }: { children?: ReactNode; className?: string }) {
+  const contenu = <PreMarkdown>{children}</PreMarkdown>;
+  return className ? <div className={className}>{contenu}</div> : contenu;
+}
+
+function TableBalayage({ children, className }: { children?: ReactNode; className?: string }) {
+  const contenu = <TableMarkdown>{children}</TableMarkdown>;
+  return className ? <div className={className}>{contenu}</div> : contenu;
 }
 
 // Créé une seule fois et jamais recréé : c'est ce qui garde chaque élément
 // riche monté pendant toute la génération du message.
 export const COMPOSANTS_MARKDOWN = {
-  pre: PreMarkdown,
+  pre: PreBalayage,
   code: CodeMarkdown,
   img: ImgMarkdown,
-  table: TableMarkdown,
+  table: TableBalayage,
   a: LienMarkdown,
   p: ParagrapheMarkdown,
   input: InputMarkdown,
