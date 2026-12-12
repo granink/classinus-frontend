@@ -34,6 +34,7 @@ import { infosFichierJoint } from "./typeMimePieceJointe";
 import { detecterLangageCode } from "@/lib/texteColle";
 import { RaisonnementBulle } from "./RaisonnementBulle";
 import { BoutonSourcesTour } from "./BoutonSourcesTour";
+import { RangeeSourcesRecherche } from "./RangeeSourcesRecherche";
 import { SignatureModele, type ModeleReponse } from "./SignatureModele";
 import { SuggestionsSuivi } from "./SuggestionsSuivi";
 import { extraireSuggestionsSuivi, retirerBlocSuivi } from "@/lib/suggestionsSuivi";
@@ -788,6 +789,7 @@ function BulleMessageInterne({
   enAttente,
   estEnCoursDeGeneration,
   travailEnCours,
+  attenteAutorisation,
   raisonnement,
   raisonnementEnCours,
   outilsResultats,
@@ -865,6 +867,8 @@ function BulleMessageInterne({
   // Vrai tant que la réponse de ce message n'est pas finie, y compris entre deux outils ou
   // pendant une confirmation (26/11/2026). Pilote la ligne des outils, voir OutilResultatBulle.tsx.
   travailEnCours?: boolean;
+  /** Une carte d'autorisation attend la réponse de l'utilisateur : rien ne se cherche. */
+  attenteAutorisation?: boolean;
   raisonnement?: string;
   raisonnementEnCours?: boolean;
   outilsResultats?: { nomOutil: string; nomLisible: string; resultat: string; arguments?: string; argumentsAffiches?: string; resultatComplet?: string; resultatTaille?: number; action?: string; domaines?: string[]; langage?: string; idAppel?: string; texteTermine?: string; sources?: { numero: number; titre: string; url: string; extrait?: string; url_extrait?: string; reperage?: string; position_type?: "page" | "timestamp"; position_valeur?: number; type_mime?: string | null }[]; images?: { titre: string; url: string; miniature: string; credit?: string | null }[]; videos?: { titre: string; url: string; miniature?: string | null; chaine?: string | null; duree?: string | null; id_video?: string | null }[]; ressourcesUi?: RessourceUi[] }[];
@@ -1210,6 +1214,14 @@ function BulleMessageInterne({
   // l'ancien affichage groupé (raisonnement en haut / outils en bas) le
   // temps qu'il se termine, ce qui romprait la timeline en plein milieu.
   const enTimeline = !!(message.segments && message.segments.length > 0) || !!(outilsEnCours && outilsEnCours.length > 0);
+  // La recherche dure tant que Classinus travaille sans écrire sa réponse : un outil tourne, ou la
+  // dernière chose arrivée n'est pas du texte.
+  const rechercheEnCours =
+    !estUtilisateur &&
+    !!travailEnCours &&
+    !attenteAutorisation &&
+    (!!outilsEnCours?.length ||
+      (message.segments?.length ? message.segments[message.segments.length - 1].type !== "texte" : !message.content));
 
   return (
     <div className={`group flex flex-col ${estUtilisateur ? "items-end" : "items-start"}`}>
@@ -1614,6 +1626,8 @@ function BulleMessageInterne({
         </div>
       )}
 
+      {!estUtilisateur && <RangeeSourcesRecherche sources={sourcesAplaties} visible={rechercheEnCours} />}
+
       {/* Boutons d'action (31/07, demande Bourama) : pour l'assistant,
           n'apparaissent qu'une fois la génération VRAIMENT terminée --
           message.id reste null tant que la réponse est en cours de
@@ -1625,7 +1639,7 @@ function BulleMessageInterne({
           Sous une réponse, ils restent toujours visibles (08/12/2026),
           avec le bouton des sources. Sous un message envoyé, ils
           apparaissent au survol. */}
-      {(estUtilisateur || message.id !== null || message.erreurTour || (!estEnCoursDeGeneration && sourcesAplaties.length > 0)) && (
+      {(estUtilisateur || message.id !== null || message.erreurTour || (!travailEnCours && sourcesAplaties.length > 0)) && (
         <div
           className={`mt-1 flex max-w-full items-center gap-1 ${
             estUtilisateur
@@ -1687,7 +1701,7 @@ function BulleMessageInterne({
           )}
           </div>
           )}
-          {!estUtilisateur && <BoutonSourcesTour sources={sourcesAplaties} />}
+          {!estUtilisateur && !rechercheEnCours && <BoutonSourcesTour sources={sourcesAplaties} />}
         </div>
       )}
 
@@ -1752,6 +1766,7 @@ function memeApparence(
     precedent.enAttente === suivant.enAttente &&
     precedent.estEnCoursDeGeneration === suivant.estEnCoursDeGeneration &&
     precedent.travailEnCours === suivant.travailEnCours &&
+    precedent.attenteAutorisation === suivant.attenteAutorisation &&
     precedent.raisonnement === suivant.raisonnement &&
     precedent.raisonnementEnCours === suivant.raisonnementEnCours &&
     precedent.outilsResultats === suivant.outilsResultats &&

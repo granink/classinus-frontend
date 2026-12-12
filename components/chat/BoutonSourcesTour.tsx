@@ -14,17 +14,21 @@ import type { SourcePanneau } from "./PanneauSources";
 // (08/12/2026), il monte du bas dans un panneau (FeuilleBas.tsx) au lieu de flotter.
 const LOGOS_MAX = 3;
 
-export function BoutonSourcesTour({ sources }: { sources: SourcePanneau[] }) {
-  const refBouton = useRef<HTMLButtonElement>(null);
-  const panneau = usePanneauSources();
-  const estDesktop = useEstDesktop();
+export function sourcesUniques(sources: SourcePanneau[]): SourcePanneau[] {
   const vues = new Set<string>();
-  const uniques = sources.filter((source) => {
+  return sources.filter((source) => {
     const cle = `${source.numero}|${source.url}`;
     if (vues.has(cle)) return false;
     vues.add(cle);
     return true;
   });
+}
+
+export function BoutonSourcesTour({ sources }: { sources: SourcePanneau[] }) {
+  const refBouton = useRef<HTMLButtonElement>(null);
+  const panneau = usePanneauSources();
+  const estDesktop = useEstDesktop();
+  const uniques = sourcesUniques(sources);
   if (!uniques.length) return null;
 
   return (

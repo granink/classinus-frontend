@@ -2574,6 +2574,7 @@ export function ChatIA({
                 message.role === "assistant" &&
                 ((genEnCours && !sauvegardeRecue) || affichageEnCours || !!confirmation)
               }
+              attenteAutorisation={estDernier && !!confirmation}
               raisonnement={message.raisonnement}
               raisonnementEnCours={estDernier ? raisonnementEnCours : false}
               outilsResultats={message.outilsResultats}

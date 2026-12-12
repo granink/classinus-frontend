@@ -13,6 +13,7 @@ Request of 4 December 2026. The backend part (the instruction and the numbers gi
 - Clicking a row in the panel opens the source in the in-app viewer.
 - For a file from the library, the chip shows the file title with a document icon.
 - On a tool line, the sources of that tool are shown as small overlapping site logos; a click on them unfolds the sources under the line, going down in the chat like a tool result (no panel on top of the page). Under the answer, on the row of action buttons, the "N sources" button (three logos at most) opens the sources panel, with the sources of every tool of the turn. The row starts on the left with the logo and name of the model that answered (`SignatureModele.tsx`). When the chat is narrow (under 34rem wide, popup or reduced column), the row wraps onto two lines: the action buttons on top, then the model and the "N sources" button below; the model name is cut with an ellipsis before it can push the button away. The button reads "1 source" in the singular.
+- **While searching** (12 December 2026), under the tools: five small icons that keep replacing each other (the oldest one gives up its place, with a fade) for as long as Classinus is searching, with the "N sources" counter, not clickable (`RangeeSourcesRecherche.tsx`). The row disappears when it starts writing, and the button under the answer only appears once the answer is finished.
 
 ## One sources list
 
