@@ -33,7 +33,7 @@ The lists (skills, connectors, library) load as soon as the bar appears, are cac
 - Added items applied to the message and to the whole conversation (replaced on 8 December 2026: they now attach to the message at send).
 - `@` changed the model for all following messages, like the top picker (replaced on 10 December 2026: it now applies to one question, see below).
 
-- Clicking an attached item opens it: connector panel, file or resource in the side reader. The "/" panel stays open after adding and closes on an outside click. In the sent message, the items of the bubble are clickable too and open the same way (a skill, a prompt and the entry of one of our apps in the Connectors tab have nothing to open, so they are not clickable; a resource of one of our apps opens in the reader like any other).
+- Clicking an attached item opens it: connector panel, file, resource or prompt in the side reader. The "/" panel stays open after adding and closes on an outside click. In the sent message, the items of the bubble are clickable too and open the same way (a skill and the entry of one of our apps in the Connectors tab have nothing to open, so they are not clickable; a resource of one of our apps opens in the reader like any other). A prompt opens in the reader as Markdown, read from the connector on click (`/prompt` route). If it has required arguments, its text depends on their values: the reader then shows its description and the list of its arguments.
 
 ## The "Add context" button of the "+" menu (8 December 2026)
 

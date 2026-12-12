@@ -3196,7 +3196,7 @@ export async function lireRessourceMcp(id: string, uri: string) {
 
 // Modèles de consigne (prompts MCP) d'un connecteur, pour l'onglet Prompts du panneau "/" (11/12/2026).
 // Même règle que les ressources : lus sur le serveur seulement quand la personne ouvre l'onglet, jamais avant
-// un envoi. Seule la liste vient ici ; le texte d'un prompt est demandé par le modèle avec ses outils.
+// un envoi. Ici, la liste ; le texte d'un prompt est lu au clic (lirePromptServeur) ou demandé par le modèle.
 export type ArgumentPromptMcp = { nom: string; obligatoire: boolean; description: string };
 export type PromptMcp = { nom: string; titre: string; description: string; arguments: ArgumentPromptMcp[] };
 export async function listerPromptsMcp(id: string, options?: { signal?: AbortSignal }) {
@@ -3231,6 +3231,16 @@ export async function listerPromptsServeur(id: string, options?: { signal?: Abor
   return id.startsWith(PREFIXE_ID_APPLICATION)
     ? listerPromptsApplication(id.slice(PREFIXE_ID_APPLICATION.length), options)
     : listerPromptsMcp(id, options);
+}
+
+// Texte d'un prompt, lu seulement au clic pour l'ouvrir dans le lecteur (12/12/2026). `texte` est vide quand le
+// prompt a des arguments obligatoires : son texte dépend alors des valeurs, la description et les arguments
+// sont montrés à la place.
+export type PromptMcpLu = { texte: string | null; description: string; arguments: ArgumentPromptMcp[] };
+export async function lirePromptServeur(id: string, nom: string) {
+  return (id.startsWith(PREFIXE_ID_APPLICATION)
+    ? appelerApi(`/api/applications/${encodeURIComponent(id.slice(PREFIXE_ID_APPLICATION.length))}/prompt?prompt=${encodeURIComponent(nom)}`)
+    : appelerApi(`/api/mcp-personnalises/${encodeURIComponent(id)}/prompt?nom=${encodeURIComponent(nom)}`)) as Promise<PromptMcpLu>;
 }
 
 export async function lireRessourceServeur(id: string, uri: string) {

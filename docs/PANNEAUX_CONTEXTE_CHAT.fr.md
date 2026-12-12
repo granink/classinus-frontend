@@ -33,7 +33,7 @@ Les listes (skills, connecteurs, bibliothèque) se chargent dès l'apparition de
 - Les éléments ajoutés valaient pour le message et pour toute la conversation (remplacé le 8 décembre 2026 : ils s'attachent désormais au message à l'envoi).
 - Le `@` changeait le modèle pour tous les messages suivants, comme le sélecteur du haut (remplacé le 10 décembre 2026 : il vaut maintenant pour une seule question, voir plus bas).
 
-- Un clic sur un élément joint l'ouvre : panneau du connecteur, fichier ou ressource dans le lecteur à droite. Le panneau "/" reste ouvert après un ajout et se ferme en cliquant ailleurs. Dans le message envoyé, les éléments de la bulle sont aussi cliquables et s'ouvrent de la même façon (un skill, un prompt et l'entrée d'une de nos applications dans l'onglet Connecteurs n'ont rien à ouvrir, ils ne sont donc pas cliquables ; une ressource d'une de nos applications s'ouvre dans le lecteur comme les autres).
+- Un clic sur un élément joint l'ouvre : panneau du connecteur, fichier, ressource ou prompt dans le lecteur à droite. Le panneau "/" reste ouvert après un ajout et se ferme en cliquant ailleurs. Dans le message envoyé, les éléments de la bulle sont aussi cliquables et s'ouvrent de la même façon (un skill et l'entrée d'une de nos applications dans l'onglet Connecteurs n'ont rien à ouvrir, ils ne sont donc pas cliquables ; une ressource d'une de nos applications s'ouvre dans le lecteur comme les autres). Un prompt s'ouvre dans le lecteur en Markdown, lu sur le connecteur au clic (route `/prompt`). S'il a des arguments obligatoires, son texte dépend de leurs valeurs : le lecteur montre alors sa description et la liste de ses arguments.
 
 ## Le bouton « Ajouter du contexte » du menu « + » (8 décembre 2026)
 

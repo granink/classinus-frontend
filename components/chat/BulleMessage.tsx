@@ -2,7 +2,7 @@
 
 import type { RessourceUi } from "@/lib/mcpUi";
 import { IconeFournisseur } from "./IconeFournisseur";
-import { separerBlocContexte, type ElementContexte, type ModeleQuestion } from "@/lib/contexteAjoute";
+import { cleElementContexte, separerBlocContexte, type ElementContexte, type ModeleQuestion } from "@/lib/contexteAjoute";
 import { IconeElement } from "./contexte/IconeElement";
 import { elementContexteOuvrable, ouvrirElementContexte } from "@/lib/ouvertureContexte";
 import { useEffect, useRef, useState, useMemo, useCallback, isValidElement, ReactNode, memo, useContext } from "react";
@@ -1278,7 +1278,7 @@ function BulleMessageInterne({
               const classe = "inline-flex max-w-full items-center gap-1.5 rounded-md bg-dj-surface-haute px-1.5 py-0.5 font-sans text-[13px] font-medium";
               return elementContexteOuvrable(element) ? (
                 <button
-                  key={`${element.type}:${element.id}:${element.uri ?? ""}`}
+                  key={cleElementContexte(element)}
                   type="button"
                   title={element.nom}
                   onClick={() => ouvrirElementContexte(element)}
@@ -1286,7 +1286,7 @@ function BulleMessageInterne({
                   {contenu}
                 </button>
               ) : (
-                <span key={`${element.type}:${element.id}:${element.uri ?? ""}`} title={element.nom} className={classe}>
+                <span key={cleElementContexte(element)} title={element.nom} className={classe}>
                   {contenu}
                 </span>
               );

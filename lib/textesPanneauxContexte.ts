@@ -28,6 +28,11 @@ export type TextesPanneauxContexte = {
   ajouterContexte: string;
   rechercher: string;
   modelePourQuestion: string;
+  // Prompt ouvert dans le lecteur quand son texte dépend d'arguments à remplir.
+  promptArguments: string;
+  promptObligatoire: string;
+  promptFacultatif: string;
+  promptDependDesValeurs: string;
 };
 
 export const TEXTES_PANNEAUX_CONTEXTE: Record<Locale, TextesPanneauxContexte> = {
@@ -56,6 +61,10 @@ export const TEXTES_PANNEAUX_CONTEXTE: Record<Locale, TextesPanneauxContexte> = 
     ajouterContexte: "Ajouter du contexte",
     rechercher: "Rechercher",
     modelePourQuestion: "Modèle choisi pour cette question",
+    promptArguments: "Arguments",
+    promptObligatoire: "obligatoire",
+    promptFacultatif: "facultatif",
+    promptDependDesValeurs: "Le texte de ce prompt dépend des valeurs de ses arguments : il est composé au moment où Classinus le demande au connecteur.",
   },
   en: {
     sectionSkills: "Skills",
@@ -82,5 +91,9 @@ export const TEXTES_PANNEAUX_CONTEXTE: Record<Locale, TextesPanneauxContexte> = 
     ajouterContexte: "Add context",
     rechercher: "Search",
     modelePourQuestion: "Model chosen for this question",
+    promptArguments: "Arguments",
+    promptObligatoire: "required",
+    promptFacultatif: "optional",
+    promptDependDesValeurs: "The text of this prompt depends on the values of its arguments: it is built when Classinus requests it from the connector.",
   },
 };
