@@ -98,6 +98,9 @@ const config: Config = {
         // variable de next/font est introuvable, la valeur de secours dans
         // var() garde une police à empattements au lieu de la police simple.
         lecture: ["\"Classinus Lecture\"", "var(--font-lecture, Georgia, serif)", "Georgia", "serif"],
+        // Messages du chat (BulleMessage) : questions et réponses, voir
+        // app/polices-lecture.css.
+        chat: ["\"Classinus Chat\"", "Georgia", "serif"],
       },
       transitionTimingFunction: {
         // Apparitions (fade-in, entrée d'un message, ouverture d'un
