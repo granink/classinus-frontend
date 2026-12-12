@@ -46,7 +46,10 @@ function etatEffectifOutil(outil: OutilPermission, categorie: CategoriePermissio
   return choisi === "autoriser" && !outil.autorisation_possible ? "demander" : choisi;
 }
 
-// Trois boutons collés, un seul choisi (pas de liste native : voir CLAUDE.md).
+// Trois choix dans un tunnel gris, un seul choisi : une pastille neutre glisse d'un choix à l'autre
+// (pas de liste native : voir CLAUDE.md). Aucune couleur d'accent, sauf le texte rouge de « Bloquer ».
+// Les trois cases ont la même largeur (grille à colonnes égales), ce qui permet de placer la pastille
+// par simple décalage de sa propre largeur.
 function ChoixEtat({
   valeur,
   onChoisir,
@@ -60,8 +63,19 @@ function ChoixEtat({
 }) {
   const locale = useLocale();
   const t = (texte: string) => traduireTexteInterface(texte, locale);
+  const rang = Math.max(0, ETATS.findIndex((e) => e.valeur === valeur));
   return (
-    <div role="radiogroup" aria-label={libelleGroupe} className="inline-flex shrink-0 overflow-hidden rounded-lg border border-dj-bordure">
+    <div
+      role="radiogroup"
+      aria-label={libelleGroupe}
+      className="relative inline-grid shrink-0 rounded-lg bg-dj-bordure p-1"
+      style={{ gridTemplateColumns: `repeat(${ETATS.length}, 1fr)` }}
+    >
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-1 left-1 rounded-md bg-dj-surface shadow-sm ring-1 ring-dj-bordure transition-transform duration-200 ease-out motion-reduce:transition-none"
+        style={{ width: `calc((100% - 0.5rem) / ${ETATS.length})`, transform: `translateX(${rang * 100}%)` }}
+      />
       {ETATS.map(({ valeur: etat, libelle }) => {
         const choisi = valeur === etat;
         const interdit = etat === "autoriser" && !autorisationPossible;
@@ -75,12 +89,12 @@ function ChoixEtat({
             title={interdit ? t("Cette action demande toujours ta confirmation.") : undefined}
             onClick={() => { if (!choisi) onChoisir(etat); }}
             className={
-              "px-2.5 py-1.5 text-xs font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40 " +
+              "relative z-10 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors duration-200 motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-40 " +
               (choisi
                 ? etat === "bloquer"
-                  ? "bg-dj-surface font-bold text-[var(--dj-erreur)] ring-1 ring-inset ring-[var(--dj-erreur)]"
-                  : "bg-dj-accent-1 text-[#1A0D02]"
-                : "text-dj-texte hover:bg-dj-surface-haute")
+                  ? "text-[var(--dj-erreur)]"
+                  : "text-dj-texte"
+                : "text-dj-texte-muet hover:text-dj-texte")
             }
           >
             {t(libelle)}
