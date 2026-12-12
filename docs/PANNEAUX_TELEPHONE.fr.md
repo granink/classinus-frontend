@@ -43,10 +43,9 @@ Sur ordinateur, rien ne change.
 - Une ligne d'outil seule (non groupée) se déplie dans le fil.
 - Choisir un élément dans un panneau du bas le ferme sans l'animation de descente. Le fermer par son bouton, le fond, un glissement ou Echap joue l'animation.
 
-## Fond flou derrière les panneaux (9 décembre 2026)
+## Fond sombre derrière les panneaux (12 décembre 2026)
 
-Demande du 9 décembre 2026. Pour qu'un panneau se lise bien, la page derrière lui est floutée et légèrement assombrie par un composant partagé, `components/FondFlou.tsx`. Il est posé dans le corps de la page, juste sous les panneaux ancrés (`COUCHE_MAX_APPLICATION - 3`), donc toujours sous la couche de l'agent. Il ne gère aucun clic : les panneaux se ferment déjà sur un appui à l'extérieur.
+Le flou ajouté le 9 décembre a été retiré le 12 décembre à la demande de Bourama : la page est seulement assombrie (noir à 50 %), comme derrière les panneaux du bas. Le composant partagé est `components/FondSombre.tsx`, posé dans le corps de la page, juste sous les panneaux ancrés (`COUCHE_MAX_APPLICATION - 3`), donc toujours sous la couche de l'agent. Il ne gère aucun clic.
 
-- **Ordinateur** : seul le panneau du bouton « N sources » sous une réponse est flouté (`PanneauSources.tsx`, `avecFlou`). La puce de source dans le texte s'ouvre au survol et n'est jamais floutée, car le fond gênerait la souris. Tous les autres panneaux restent comme avant.
-- **Téléphone** : la liste des modèles en haut (`SelecteurModeleHaut.tsx`, posée dans le corps de la page par `FlottantAncre` sur téléphone) et les panneaux « / » et « @ » (`contexte/PanneauSaisie.tsx`). Pour « / » et « @ », le flou s'arrête au bord haut de la barre de saisie, pour que le texte tapé reste net.
-- Les panneaux du bas (`FeuilleBas.tsx`) assombrissaient déjà leur fond et ne changent pas.
+- **Ordinateur** : seul le panneau du bouton « N sources » sous une réponse l'utilise (`PanneauSources.tsx`, `avecFond`). La puce de source dans le texte n'en a pas, car le fond gênerait la souris.
+- **Téléphone** : la liste des modèles en haut (`SelecteurModeleHaut.tsx`) et les panneaux « / » et « @ » (`contexte/PanneauSaisie.tsx`). Pour « / » et « @ », l'assombrissement s'arrête au bord haut de la barre de saisie.

@@ -1,7 +1,7 @@
 "use client";
 
 import { FlottantAncre } from "../FlottantAncre";
-import { FondFlou } from "../FondFlou";
+import { FondSombre } from "../FondSombre";
 import { useEstDesktop } from "@/lib/useEstDesktop";
 import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -258,7 +258,7 @@ export function SelecteurModeleHaut({
   }
 
   // Le contenu du panneau, partagé par ordinateur (panneau sous le bouton) et téléphone (panneau posé dans le corps de la page,
-  // sur un fond flou).
+  // sur un fond sombre).
   const contenuPanneau = (
     <>
               {/* Ligne du haut (09/12/2026) : les niveaux d'effort à gauche, le bouton Filtres à droite. Sans effort, le
@@ -360,10 +360,10 @@ export function SelecteurModeleHaut({
         </span>
       </button>
 
-      {/* Téléphone seulement (09/12/2026) : le contenu derrière est flouté pour bien lire la liste des modèles. */}
+      {/* Téléphone seulement (09/12/2026) : le contenu derrière est assombri pour bien lire la liste des modèles. */}
       {ouvert && !estDesktop && (
         <>
-          <FondFlou />
+          <FondSombre />
           <FlottantAncre
             ancreRef={racineRef}
             innerRef={panneauTelephoneRef}

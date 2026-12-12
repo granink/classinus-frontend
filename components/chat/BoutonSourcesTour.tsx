@@ -52,7 +52,7 @@ export function BoutonSourcesTour({ sources }: { sources: SourcePanneau[] }) {
             enSortie={panneau.enSortie}
             onFermer={panneau.fermer}
             libelle="Sources"
-            avecFlou
+            avecFond
           />
         ) : (
           <FeuilleBas titre="Sources" onFerme={panneau.fermerDirect}>

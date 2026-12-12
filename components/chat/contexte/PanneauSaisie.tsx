@@ -4,7 +4,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import { Cable, Check, FileText, Library, Lock, MessageSquareText, ScrollText, type LucideIcon } from "lucide-react";
 import type { CoteFlottant } from "@/lib/placementFlottant";
 import { FlottantAncre } from "../../FlottantAncre";
-import { FondFlou } from "../../FondFlou";
+import { FondSombre } from "../../FondSombre";
 import { useEstDesktop } from "@/lib/useEstDesktop";
 import { IconeFournisseur } from "../IconeFournisseur";
 import { ChampRecherche } from "./ChampRecherche";
@@ -70,9 +70,9 @@ export function PanneauSaisie({ saisie, ancreRef }: { saisie: Saisie; ancreRef: 
 
   return (
     <>
-      {/* Téléphone seulement (09/12/2026) : le contenu derrière est flouté pour bien lire le panneau. Le flou s'arrête
+      {/* Téléphone seulement (09/12/2026) : le contenu derrière est assombri pour bien lire le panneau. L'assombrissement s'arrête
           en haut de la barre de saisie, pour que le texte tapé reste net. Sur ordinateur, rien ne change. */}
-      {!estDesktop && <FondFlou arreterAuHautDe={ancreRef} />}
+      {!estDesktop && <FondSombre arreterAuHautDe={ancreRef} />}
     <FlottantAncre
       ancreRef={ancreRef}
       innerRef={panneauRef}
