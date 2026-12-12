@@ -29,3 +29,30 @@
   font-display: swap;
   src: url("/fonts/source-serif-4-latin-600.woff2") format("woff2");
 }
+
+/* Police des messages du chat (questions de l'utilisateur et réponses de l'IA) :
+   Merriweather, latin, servie par l'application comme la police de lecture.
+   Licence : public/fonts/merriweather-LICENSE.txt. */
+@font-face {
+  font-family: "Classinus Chat";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/merriweather-latin-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Classinus Chat";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/merriweather-latin-500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Classinus Chat";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/merriweather-latin-600.woff2") format("woff2");
+}

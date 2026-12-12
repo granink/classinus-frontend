@@ -1174,7 +1174,7 @@ function BulleMessageInterne({
       <div
         className={
           estUtilisateur
-            ? "max-w-[80%] break-words rounded-cgpt-carte bg-dj-surface px-4 py-2.5 text-[15px] text-dj-texte"
+            ? "max-w-[80%] break-words rounded-cgpt-carte bg-dj-surface px-4 py-2.5 font-chat text-[15px] text-dj-texte"
             : // 2026-09-02 (demande Bourama) : sur mobile/natif Capacitor
               // (webview embarquee, meme largeur de viewport qu'un navigateur
               // mobile -- meme convention que md:hidden ailleurs dans ce
@@ -1182,7 +1182,7 @@ function BulleMessageInterne({
               // n'a donc pas besoin d'etre plafonne a 80% en plus du
               // conteneur de chat (max-w-3xl) : max-w-full jusqu'a md,
               // 80% conserve a partir du desktop (md:) comme avant.
-              "max-w-full break-words px-1 py-1 font-lecture text-[16px] leading-relaxed text-dj-texte md:max-w-[80%]"
+              "max-w-full break-words px-1 py-1 font-chat text-[16px] leading-relaxed text-dj-texte md:max-w-[80%]"
         }
       >
         {message.role === "user" && (message.contexteAjoute || message.modeleQuestion) && (
@@ -1322,7 +1322,7 @@ function BulleMessageInterne({
             <div
               ref={conteneurRef}
               onMouseUp={gererFinSelection}
-              className="dj-markdown [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-2 last:[&_p]:mb-0 [&_h1]:font-lecture [&_h1]:font-semibold [&_h1]:tracking-[-0.01em] [&_h1]:text-dj-texte [&_h1]:text-xl max-md:[&_h1]:text-[1.4rem] [&_h1]:mb-2 [&_h1]:mt-3 [&_h2]:font-lecture [&_h2]:font-semibold [&_h2]:tracking-[-0.01em] [&_h2]:text-dj-texte [&_h2]:text-lg max-md:[&_h2]:text-[1.25rem] [&_h2]:mb-2 [&_h2]:mt-3 [&_h3]:font-lecture [&_h3]:font-semibold [&_h3]:tracking-[-0.01em] [&_h3]:text-dj-texte [&_h3]:text-base [&_h3]:mb-1.5 [&_h3]:mt-2"
+              className="dj-markdown [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-2 last:[&_p]:mb-0 [&_h1]:font-chat [&_h1]:font-semibold [&_h1]:tracking-[-0.01em] [&_h1]:text-dj-texte [&_h1]:text-xl max-md:[&_h1]:text-[1.4rem] [&_h1]:mb-2 [&_h1]:mt-3 [&_h2]:font-chat [&_h2]:font-semibold [&_h2]:tracking-[-0.01em] [&_h2]:text-dj-texte [&_h2]:text-lg max-md:[&_h2]:text-[1.25rem] [&_h2]:mb-2 [&_h2]:mt-3 [&_h3]:font-chat [&_h3]:font-semibold [&_h3]:tracking-[-0.01em] [&_h3]:text-dj-texte [&_h3]:text-base [&_h3]:mb-1.5 [&_h3]:mt-2"
             >
               {/* remarkGfm (tableaux/gras/liens) + PLUGINS_FORMULES (remark-math et
                   règle du dollar) + rehypeKatex (LaTeX) tournent dans LA MÊME passe de parsing -- c'est ça
