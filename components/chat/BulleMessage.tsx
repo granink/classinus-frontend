@@ -33,6 +33,7 @@ import { detecterLangageCode } from "@/lib/texteColle";
 import { RaisonnementBulle } from "./RaisonnementBulle";
 import { BoutonSourcesTour } from "./BoutonSourcesTour";
 import { SignatureModele, type ModeleReponse } from "./SignatureModele";
+import type { ModeleReel } from "@/lib/modeleReponse";
 import { SuggestionsSuivi } from "./SuggestionsSuivi";
 import { extraireSuggestionsSuivi, retirerBlocSuivi } from "@/lib/suggestionsSuivi";
 import { OutilResultatBulle, OutilEnCours } from "./OutilResultatBulle";
@@ -271,6 +272,9 @@ export interface MessageAffiche {
   // "meta" ou relu dans l'historique. ChatIA.tsx en tire le nom et le logo affichés sous la
   // réponse ; un identifiant absent des modèles de l'agent (secours interne) n'affiche rien.
   modele?: string | null;
+  // Vrai modèle gratuit qui a répondu quand `modele` est le routeur OpenRouter (12/12/2026) : ChatIA.tsx
+  // affiche celui-ci sous la réponse à la place du routeur. Reçu avec l'événement "meta" ou relu dans meta.
+  modeleReel?: ModeleReel | null;
   // Ajouté 2026-07-26 (bug trouvé par Bourama : le raisonnement et les
   // sources disparaissaient dès qu'on posait la question suivante --
   // avant ce fix, ils vivaient uniquement dans un state séparé de
@@ -537,6 +541,7 @@ export interface LigneHistorique {
   selectionne_le?: string | null;
   modele?: string | null;
   meta?: {
+    modele_reel?: ModeleReel | null;
     outils?: MessageAffiche["outilsResultats"];
     pieces_jointes?: MessageAffiche["piecesJointes"];
     segments?: SegmentMessage[];
@@ -579,6 +584,7 @@ function ligneVersMessage(l: LigneHistorique): MessageAffiche {
       content: l.content,
       created_at: l.created_at,
       modele: l.modele ?? null,
+      modeleReel: l.meta?.modele_reel ?? null,
       outilsResultats: l.meta?.outils ?? undefined,
       segments: segmentsAvecRequetes(l.meta?.segments, l.meta?.outils ?? undefined),
     };
