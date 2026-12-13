@@ -694,7 +694,7 @@ export function AppSidebar({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/logo-classinus-sans-fond.webp"
-              alt=""
+              alt="Logo de Classinus"
               aria-hidden="true"
               width={22}
               height={22}

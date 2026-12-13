@@ -83,7 +83,7 @@ export const metadata: Metadata = {
   // d'adresse), construite à partir de metadataBase, donc rien en dur ici.
   alternates: { canonical: "./" },
   title: "Classinus",
-  description: RESUME_CLASSINUS.description,
+  description: RESUME_CLASSINUS.descriptionCourte,
   keywords: [
     "Classinus",
     "accès aux grands modèles d'IA en Afrique",
@@ -110,7 +110,7 @@ export const metadata: Metadata = {
   // URL en dur ici).
   openGraph: {
     title: "Classinus",
-    description: RESUME_CLASSINUS.description,
+    description: RESUME_CLASSINUS.descriptionCourte,
     siteName: "Classinus",
     locale: "fr_FR",
     type: "website",
@@ -118,7 +118,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Classinus",
-    description: RESUME_CLASSINUS.description,
+    description: RESUME_CLASSINUS.descriptionCourte,
   },
   // Icône d'onglet (favicon) et icône iOS "ajouter à l'écran d'accueil"
   // (12/08) : désormais générées automatiquement par Next.js depuis

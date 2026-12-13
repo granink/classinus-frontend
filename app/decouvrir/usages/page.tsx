@@ -31,7 +31,7 @@ import { QUESTIONS_GENERALES_CLASSINUS, RESUME_CLASSINUS, USAGES_DECOUVRIR } fro
 
 export const metadata: Metadata = metadonneesDecouvrir({
   title: "Classinus : modèles d'IA, connecteurs, création et développement",
-  description: RESUME_CLASSINUS.description,
+  description: RESUME_CLASSINUS.descriptionCourte,
 });
 
 const ICONES_USAGE: Record<(typeof USAGES_DECOUVRIR)[number]["slug"], LucideIcon> = {

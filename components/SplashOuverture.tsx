@@ -63,7 +63,7 @@ export function SplashOuverture() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/logo-classinus-sans-fond.webp"
-              alt=""
+              alt="Logo de Classinus"
               aria-hidden="true"
               draggable={false}
               className="h-full w-full select-none"

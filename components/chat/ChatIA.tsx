@@ -2379,7 +2379,12 @@ export function ChatIA({
                     <IconeGenerique className="h-9 w-9 text-dj-accent-1-texte" />
                   )}
                 </span>
-                <h1 className="font-display text-3xl font-bold tracking-[-0.01em] text-dj-texte sm:text-4xl">{titreRevele}</h1>
+                <h1 className="font-display text-3xl font-bold tracking-[-0.01em] text-dj-texte sm:text-4xl">
+                  {/* 13/12/2026 : le titre complet est dans le HTML envoyé par le serveur (lu par les moteurs et les
+                      lecteurs d'écran), la partie animée est masquée aux lecteurs pour ne pas être lue deux fois. */}
+                  <span className="sr-only">{titreAccueil}</span>
+                  <span aria-hidden="true">{titreRevele}</span>
+                </h1>
               </div>
             </div>
           ) : (
