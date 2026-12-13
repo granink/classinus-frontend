@@ -135,3 +135,12 @@ the project owner's order from 28 November 2026. It is a rule, not a question.
 - Whenever a preference is added, removed, moved, or changes size (a longer description, a new block), update the skeleton in the same change.
 - Count the switch rows, selects, and text lines, and make the skeleton show the same number in the same order.
 - A task that changes Preferences without updating the skeleton is not finished.
+
+## Scrollbars: native, on the panel, never over the content
+
+the project owner's decision from 13 December 2026 must never be reversed. A scrollbar belongs to the panel it scrolls: it reserves its own place, it never covers content, and it moves and closes with its panel. The overlay layer of home-made bars (`lib/barresDefilement.ts`) caused bars that lagged behind sliding panels and stayed after a panel closed; it was removed.
+
+- The bars are the browser's native bars, styled once in `app/globals.css` (thumb, one arrow at each end, reserved gutter). Never draw bars in JavaScript and never position them over the content.
+- The small arrows at both ends are kept. They come from `::-webkit-scrollbar-button` (Chrome, Edge, Safari, Android, Electron). Firefox has no arrows and keeps the same color with a thin bar.
+- Do not set `scrollbar-width` or `scrollbar-color` for the webkit browsers: Chrome ignores the `::-webkit-scrollbar` styles (and so the arrows) as soon as one of them is set. They are only used for Firefox and to hide a bar.
+- To hide a bar: class `dj-scrollbar-cachee`, or `scrollbar-width: none`. To hide bars on a phone only: attribute `data-dj-sans-barre-mobile` on the zone.

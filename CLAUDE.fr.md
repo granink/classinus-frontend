@@ -186,3 +186,12 @@ Ordre du responsable du projet du 28 novembre 2026. C'est une règle, pas une qu
 - Dès qu'une préférence est ajoutée, retirée, déplacée, ou change de taille (description plus longue, nouveau bloc), on met à jour le skeleton dans le même changement.
 - Compter les lignes d'interrupteurs, les listes et les lignes de texte, et montrer le même nombre dans le même ordre dans le skeleton.
 - Une tâche qui change les Préférences sans mettre à jour le skeleton n'est pas terminée.
+
+## Barres de défilement : natives, sur le panneau, jamais sur le contenu
+
+Décision du propriétaire du projet du 13 décembre 2026, à ne jamais inverser. Une barre de défilement appartient au panneau qu'elle fait défiler : elle réserve sa propre place, ne recouvre jamais le contenu, et bouge et se ferme avec son panneau. La couche de barres maison posée par-dessus (`lib/barresDefilement.ts`) donnait des barres en retard sur les panneaux qui glissent et qui restaient après leur fermeture ; elle a été retirée.
+
+- Les barres sont les barres natives du navigateur, stylées une seule fois dans `app/globals.css` (curseur, une flèche à chaque bout, place réservée). Ne jamais dessiner de barre en JavaScript ni la positionner par-dessus le contenu.
+- Les petites flèches aux deux bouts sont conservées. Elles viennent de `::-webkit-scrollbar-button` (Chrome, Edge, Safari, Android, Electron). Firefox n'a pas de flèches et garde la même couleur avec une barre fine.
+- Ne pas déclarer `scrollbar-width` ni `scrollbar-color` pour les navigateurs webkit : Chrome ignore le style `::-webkit-scrollbar` (donc les flèches) dès que l'un des deux est posé. Ils ne servent que pour Firefox et pour cacher une barre.
+- Pour cacher une barre : classe `dj-scrollbar-cachee`, ou `scrollbar-width: none`. Pour cacher les barres sur téléphone seulement : attribut `data-dj-sans-barre-mobile` sur la zone.
