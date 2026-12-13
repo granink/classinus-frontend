@@ -506,6 +506,8 @@ export interface LigneHistorique {
     // pour que construireMessagesDepuisHistorique ne le fasse pas
     // réapparaître comme une bulle normale au rechargement.
     automatique?: boolean;
+    // Réponse arrêtée ou coupée avant la fin : le bandeau revient à la réouverture.
+    interrompue?: boolean;
   } | null;
 }
 
@@ -540,6 +542,7 @@ function ligneVersMessage(l: LigneHistorique): MessageAffiche {
       created_at: l.created_at,
       modele: l.modele ?? null,
       modeleReel: l.meta?.modele_reel ?? null,
+      interrompue: l.meta?.interrompue === true ? true : undefined,
       outilsResultats: l.meta?.outils ?? undefined,
       segments: segmentsAvecRequetes(l.meta?.segments, l.meta?.outils ?? undefined),
     };

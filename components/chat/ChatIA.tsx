@@ -78,7 +78,7 @@ const DELAI_PARAGRAPHE_MS = 42;
 // Une réponse coupée avant d'avoir écrit quoi que ce soit n'est pas envoyée au serveur comme
 // historique : un message d'assistant vide serait refusé par certains fournisseurs.
 function garderDansHistorique(m: MessageAffiche) {
-  return !(m.erreurTour && !m.content.trim());
+  return !((m.erreurTour || m.interrompue) && !m.content.trim());
 }
 
 // Ce qui a été ajouté au texte affiché d'une question avant son envoi (textes collés et blocs
@@ -1911,6 +1911,8 @@ export function ChatIA({
           historique: historiquePourApi,
           conversation_id: conversationId,
           parent_id: parentIdPourNouvelle,
+          // La nouvelle version prend la place de l'ancienne dans la discussion enregistrée.
+          ...(ancienMessage.id != null ? { version_de: ancienMessage.id } : {}),
           longueur_reponse: lireReglagesProchainMessage().longueur,
           sans_enseignant: false,
           // Même raison que dans regenererDepuis ci-dessus.
@@ -2643,7 +2645,7 @@ export function ChatIA({
                   onReessayer={() => regenererDepuis(index)}
                 />
               )}
-              {message.interrompue && (!genEnCours || arretEnCours) && (
+              {message.interrompue && index === messages.length - 1 && (!genEnCours || arretEnCours) && (
                 <BandeauReponseInterrompue
                   enAttente={genEnCours}
                   arretEnCours={arretEnCours}
