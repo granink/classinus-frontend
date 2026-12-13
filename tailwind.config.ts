@@ -81,7 +81,7 @@ const config: Config = {
         "dj-shimmer-texte": "var(--dj-shimmer-texte)",
       },
       fontFamily: {
-        display: ["var(--font-fraunces)", "serif"],
+        display: ["var(--font-newsreader)", "serif"],
         sans: ["var(--font-inter)", "sans-serif"],
         mono: ["var(--font-jetbrains-mono)", "monospace"],
         // 02/11/2026 : police des blocs de code du chat uniquement (BlocCode,

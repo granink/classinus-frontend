@@ -1,7 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource/fraunces/latin-500.css";
-import "@fontsource/fraunces/latin-600.css";
-import "@fontsource/fraunces/latin-700.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
 import "@fontsource/inter/latin-400.css";
@@ -9,6 +6,9 @@ import "@fontsource/inter/latin-500.css";
 import "@fontsource/inter/latin-600.css";
 import "@fontsource/jetbrains-mono/latin-400.css";
 import "@fontsource/jetbrains-mono/latin-500.css";
+import "@fontsource/newsreader/latin-500.css";
+import "@fontsource/newsreader/latin-600.css";
+import "@fontsource/newsreader/latin-700.css";
 import "./globals.css";
 import "./polices.css";
 import "./polices-lecture.css";
@@ -53,6 +53,8 @@ import { RESUME_CLASSINUS } from "@/lib/usagesDecouvrir";
 // (serif éditoriale, dans l'esprit de la police maison de Perplexity)
 // sur demande explicite de Bourama. Portée : titres/UI (font-display)
 // uniquement. Le texte courant est en Inter.
+// 13/12/2026, demande Bourama : Fraunces remplacée par Newsreader pour
+// les titres (même classe font-display, choix fait après simulation).
 //
 // Volontairement ABSENT ici : SessionSyncVitrine (synchronisation de
 // session avec djiguigne-ai.vercel.app). Classinus ne doit jamais
@@ -69,7 +71,7 @@ export const viewport: Viewport = {
 // Police serif éditoriale pour le corps des réponses de l'IA uniquement
 // (09/08, demande Bourama : "façon Claude" pour le texte des réponses --
 // pas pour les titres, qui restent en display, juste agrandis). Distincte
-// de la police display (Fraunces depuis le 27/08) -- reste Source Serif 4,
+// de la police display (Newsreader depuis le 13/12) -- reste Source Serif 4,
 // partagée avec djiguigne-frontend pour ce seul élément.
 
 export const metadata: Metadata = {
