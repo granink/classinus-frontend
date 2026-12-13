@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/Skeleton";
 import { AnimationLecteur } from "@/components/chat/AnimationLecteur";
 import { DessinSvg } from "@/components/chat/DessinSvg";
 import { SitePublie } from "./SitePublie";
+import { SignalerSiteModal } from "./SignalerSiteModal";
 import { useSurveillanceVersion } from "@/lib/useSurveillanceVersion";
 
 // Contenu de /partage/[id] : lit le lien puis affiche le visuel dans le composant du chat qui lui correspond, sans
@@ -26,6 +27,7 @@ function titreDuCode(code: string): string {
 
 export function PagePartageVisuel({ id }: { id: string }) {
   const t = textesPartageVisuel(useLocale());
+  const [signalement, setSignalement] = useState(false);
   const [lecture, setLecture] = useState<Lecture>({ etat: "chargement" });
 
   const charger = useCallback(() => {
@@ -63,15 +65,21 @@ export function PagePartageVisuel({ id }: { id: string }) {
     return (
       <main className="fixed inset-0 bg-white">
         <SitePublie code={lecture.partage.code} titre={titreSite || t.titreEnTete} />
-        <a
-          href="/"
-          target="_blank"
-          rel="noopener noreferrer"
+        <div
           style={{ bottom: "max(0.5rem, env(safe-area-inset-bottom))", right: "max(0.5rem, env(safe-area-inset-right))" }}
-          className="fixed z-10 rounded-full bg-black/55 px-2.5 py-1 text-[11px] text-white/90 backdrop-blur hover:bg-black/75"
+          className="fixed z-10 flex items-center gap-2 rounded-full bg-black/55 px-2.5 py-1 text-[11px] text-white/90 backdrop-blur"
         >
-          {t.creeAvec}
-        </a>
+          <a href="/" target="_blank" rel="noopener noreferrer" className="hover:underline">
+            {t.creeAvec}
+          </a>
+          <span aria-hidden>·</span>
+          <button type="button" onClick={() => setSignalement(true)} className="hover:underline">
+            {t.signaler}
+          </button>
+        </div>
+        {signalement && (
+          <SignalerSiteModal partageId={lecture.partage.id} textes={t} onFermer={() => setSignalement(false)} />
+        )}
       </main>
     );
   }
