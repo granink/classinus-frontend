@@ -1,5 +1,6 @@
 "use client";
 
+import { completerFinManquante, retirerQuestionsDoublees } from "@/lib/nettoyageHistorique";
 import type { RessourceUi } from "@/lib/mcpUi";
 import { IconeFournisseur } from "./IconeFournisseur";
 import { cleElementContexte, separerBlocContexte, type ElementContexte, type ModeleQuestion } from "@/lib/contexteAjoute";
@@ -533,6 +534,11 @@ function segmentsAvecRequetes(segments: SegmentMessage[] | undefined, outils: Me
   });
 }
 
+function segmentsDeLaLigne(l: LigneHistorique): SegmentMessage[] | undefined {
+  const segments = segmentsAvecRequetes(l.meta?.segments, l.meta?.outils ?? undefined);
+  return segments && completerFinManquante(segments, l.content);
+}
+
 function ligneVersMessage(l: LigneHistorique): MessageAffiche {
   if (l.role !== "user") {
     return {
@@ -544,7 +550,7 @@ function ligneVersMessage(l: LigneHistorique): MessageAffiche {
       modeleReel: l.meta?.modele_reel ?? null,
       interrompue: l.meta?.interrompue === true ? true : undefined,
       outilsResultats: l.meta?.outils ?? undefined,
-      segments: segmentsAvecRequetes(l.meta?.segments, l.meta?.outils ?? undefined),
+      segments: segmentsDeLaLigne(l),
     };
   }
   const { texte: sansContexte, elements, modele: modeleQuestion } = separerBlocContexte(l.content);
@@ -570,7 +576,8 @@ function ligneVersMessage(l: LigneHistorique): MessageAffiche {
 // utilisé à la place de l'ancien .map() plat par ChatSection.tsx et
 // ChatFlottant.tsx quand une conversation est rouverte. Voir
 // MessageAffiche.versions pour la forme du résultat.
-export function construireMessagesDepuisHistorique(lignes: LigneHistorique[]): MessageAffiche[] {
+export function construireMessagesDepuisHistorique(lignesEnregistrees: LigneHistorique[]): MessageAffiche[] {
+  const lignes = retirerQuestionsDoublees(lignesEnregistrees);
   const enfantsParParent = new Map<string, LigneHistorique[]>();
   for (const l of lignes) {
     // Clés de map en string uniquement (id/parent_id sont des bigint

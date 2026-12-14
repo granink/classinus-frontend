@@ -2107,8 +2107,13 @@ export function ChatIA({
           base.pop();
         }
       }
+      // La question est enregistrée dès son arrivée : la discussion rouverte la contient souvent
+      // déjà. La redessiner l'affichait deux fois, l'une sous l'autre.
+      const derniere = base[base.length - 1];
+      const dejaAffichee =
+        !!resume?.message && derniere?.role === "user" && resume.message.includes(derniere.content.trim());
       const suite: MessageAffiche[] = [];
-      if (resume?.message && !resume.automatique) {
+      if (resume?.message && !resume.automatique && !dejaAffichee) {
         suite.push({ id: null, role: "user", content: resume.message, created_at: new Date().toISOString() });
       }
       suite.push({ id: null, role: "assistant", content: "", segments: [] });
