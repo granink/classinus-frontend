@@ -8,19 +8,19 @@
 
 // Vitesse, en mots par seconde : les mots en attente divisés par TEMPS_RATTRAPAGE_S, jamais en dessous
 // du minimum.
-const VITESSE_MIN_MOTS_S = 14;
-const TEMPS_RATTRAPAGE_S = 0.8;
+const VITESSE_MIN_MOTS_S = 90;
+const TEMPS_RATTRAPAGE_S = 0.15;
 // Le changement de vitesse se lisse sur ce temps : pas d'accélération brusque quand du texte arrive.
-const LISSAGE_VITESSE_MS = 180;
+const LISSAGE_VITESSE_MS = 50;
 // Durée de l'animation d'un mot, la même que dj-encre dans app/globals.css.
-const DUREE_ENCRE_MS = 500;
+const DUREE_ENCRE_MS = 150;
 // Ce qui apparaît à son tour : les mots, et les éléments qui ne sont pas découpés en mots ou qui ont un
 // dessin à eux (puce, bordure, fond).
 const UNITES = ".dj-texte-encre :is(.dj-mot, li, tr, hr, img, pre, code, .katex, table, blockquote, a)";
 // Ces blocs contiennent d'autres unités : leur bas n'indique pas où en est la lecture.
 const BLOCS_CONTENANTS = "li, tr, table, blockquote, a";
 // La liste rejoint la position voulue en environ ce temps, avec un ralentissement progressif.
-const LISSAGE_DEFILEMENT_MS = 260;
+const LISSAGE_DEFILEMENT_MS = 100;
 // Marge laissée sous le dernier mot dans la zone visible.
 const MARGE_BAS_PX = 28;
 // Durée maximale comptée pour une image : au delà, le retard est ignoré plutôt que rattrapé.

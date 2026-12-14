@@ -660,12 +660,12 @@ html[data-superposition] *::-webkit-scrollbar {
   opacity: 0;
 }
 .dj-encre-active [data-vu="encre"] {
-  animation: dj-encre 500ms ease-out;
+  animation: dj-encre 150ms ease-out;
 }
 @keyframes dj-encre {
   from {
     opacity: 0;
-    filter: blur(6px);
+    filter: blur(3px);
   }
 }
 

@@ -61,7 +61,7 @@ const DELAI_ATTENTE_ARRET_MS = 2500;
 
 // Délai entre deux affichages de paragraphe, et délai de vérification quand le
 // paragraphe en cours n'est pas encore complet.
-const DELAI_PARAGRAPHE_MS = 42;
+const DELAI_PARAGRAPHE_MS = 16;
 
 // L'aperçu interne (VisionneurPositionGlobal) n'est plus monté ici depuis
 // le 20/09/2026 : il vit dans le layout racine (VisionneurGlobalRacine.tsx)
