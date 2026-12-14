@@ -509,7 +509,8 @@ export function OutilResultatBulle({
             groupeOuvert ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
           }`}
         >
-          <div className="overflow-hidden flex flex-col">
+          {/* overflow-clip et non hidden : hidden empêcherait la flèche des réflexions de flotter. */}
+          <div className="flex min-h-0 flex-col overflow-clip">
             {elementsResultats}
           </div>
         </div>
