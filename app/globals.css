@@ -672,13 +672,14 @@ select:focus-visible {
   animation: dj-ligne-agent 2.6s ease-out forwards;
 }
 
-/* Vague douce : chaque mot streamé dans le chat apparaît par un simple fondu
-   d'opacité, sans flou ni glissement, à un rythme rapide (voir
+/* Encre qui prend : chaque mot streamé dans le chat apparaît flou et pâle puis
+   devient net, sans glissement, à un rythme rapide (voir
    tickAffichage dans ChatIA.tsx). Avec prefers-reduced-motion, la règle
    globale du haut de ce fichier ramène la durée à presque zéro. */
 @keyframes dj-mot-fade {
   from {
     opacity: 0;
+    filter: blur(6px);
   }
   to {
     opacity: 1;
@@ -686,6 +687,23 @@ select:focus-visible {
 }
 .dj-mot-fade {
   animation: dj-mot-fade 500ms ease-out both;
+}
+/* Plume lumineuse (lib/usePlume.ts) : un point au bout du dernier mot écrit. Il est posé par dessus la
+   zone du texte, et non dans le mot, pour rester net et ne jamais changer la place du texte. */
+[data-plume] {
+  position: relative;
+}
+[data-plume]::after {
+  content: "";
+  position: absolute;
+  left: var(--dj-plume-x);
+  top: var(--dj-plume-y);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dj-accent-1);
+  box-shadow: 0 0 8px 2px var(--dj-accent-1);
+  pointer-events: none;
 }
 
 .dj-reveal {

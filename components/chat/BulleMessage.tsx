@@ -1,6 +1,7 @@
 "use client";
 
 import type { RessourceUi } from "@/lib/mcpUi";
+import { usePlume } from "@/lib/usePlume";
 import { IconeFournisseur } from "./IconeFournisseur";
 import { separerBlocContexte, type ElementContexte, type ModeleQuestion } from "@/lib/contexteAjoute";
 import { IconeElement } from "./contexte/IconeElement";
@@ -969,6 +970,8 @@ function BulleMessageInterne({
   // utilisateur non textuel : on capte la sélection native du navigateur
   // dans la bulle assistant, pas un nouveau composant de sélection custom.
   const conteneurRef = useRef<HTMLDivElement>(null);
+  // Le point de lumière suit le dernier mot écrit, et s'efface pendant qu'un outil travaille.
+  usePlume(conteneurRef, message.role !== "user" && !!estEnCoursDeGeneration && !outilsEnCours?.length);
   const [selection, setSelection] = useState<{ texte: string; x: number; y: number } | null>(null);
 
   // Réponses groupées aux questions (18/09/2026, demande Bourama : quand
