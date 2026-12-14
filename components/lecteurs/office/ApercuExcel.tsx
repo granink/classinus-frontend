@@ -1,9 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import type { Cell, Worksheet } from "exceljs";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import type { Cell, Workbook, Worksheet } from "exceljs";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { formaterDate, formaterNombre, lettresColonne, numeroColonne } from "@/lib/lecteurs/formatCellulesExcel";
+import { lireGraphiques } from "@/lib/lecteurs/graphiquesExcel/lireGraphiques";
+import { normaliserDessins } from "@/lib/lecteurs/graphiquesExcel/normaliserDessins";
+import type { GraphiqueFeuille } from "@/lib/lecteurs/graphiquesExcel/types";
 import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
 import { BarreApercuOffice } from "./BarreApercuOffice";
 import { useZoomOffice } from "./useZoomOffice";
@@ -14,6 +18,10 @@ import type { PropsApercuOffice } from "./typesApercuOffice";
 // demande de Bourama). Lecture avec exceljs, rendu en tableau : en-têtes de colonnes et de lignes, largeurs,
 // cellules fusionnées, gras, italique, couleurs de texte et de fond, alignement. Les feuilles sont des onglets
 // en bas, comme dans Excel. Les lignes s'affichent par paquets pour que les grands classeurs restent fluides.
+// Les graphiques (14/12/2026) sont lus dans le fichier d'origine et dessinés à leur place exacte par-dessus le
+// tableau (lib/lecteurs/graphiquesExcel, CalqueGraphiquesExcel.tsx), chargés seulement si la feuille en a.
+
+const CalqueGraphiquesExcel = dynamic(() => import("./CalqueGraphiquesExcel").then((m) => m.CalqueGraphiquesExcel), { ssr: false });
 
 const LIGNES_PAR_PAQUET = 200;
 const COLONNES_MAX = 40;
@@ -77,7 +85,29 @@ function alignementCellule(cellule: Cell): "left" | "right" | "center" | "justif
   }
 }
 
-function CorpsFeuille({ feuille, lignesVisibles, locale }: { feuille: Worksheet; lignesVisibles: number; locale: "fr" | "en" }) {
+function CorpsFeuille({
+  feuille,
+  lignesVisibles,
+  totalLignes,
+  locale,
+  classeur,
+  graphiques,
+  surMasques,
+}: {
+  feuille: Worksheet;
+  lignesVisibles: number;
+  totalLignes: number;
+  locale: "fr" | "en";
+  classeur: Workbook | null;
+  graphiques: GraphiqueFeuille[];
+  surMasques: (nombre: number) => void;
+}) {
+  const tableRef = useRef<HTMLTableElement>(null);
+  const [etendue, setEtendue] = useState({ largeur: 0, hauteur: 0 });
+  const surEtendue = useCallback(
+    (largeur: number, hauteur: number) => setEtendue((p) => (p.largeur === largeur && p.hauteur === hauteur ? p : { largeur, hauteur })),
+    []
+  );
   const nombreColonnes = Math.min(Math.max(feuille.columnCount, 1), COLONNES_MAX);
   const fusions = useMemo(() => lireFusions(feuille), [feuille]);
 
@@ -107,7 +137,8 @@ function CorpsFeuille({ feuille, lignesVisibles, locale }: { feuille: Worksheet;
   const lignes = Array.from({ length: lignesVisibles }, (_, i) => i + 1);
 
   return (
-    <table className="border-collapse bg-white text-[13px] text-black" style={{ tableLayout: "fixed" }}>
+    <div className="relative" style={{ minWidth: etendue.largeur || undefined, minHeight: etendue.hauteur || undefined }}>
+    <table ref={tableRef} className="border-collapse bg-white text-[13px] text-black" style={{ tableLayout: "fixed" }}>
       <colgroup>
         <col style={{ width: LARGEUR_ENTETE_LIGNE }} />
         {largeurs.map((l, i) => (
@@ -166,6 +197,21 @@ function CorpsFeuille({ feuille, lignesVisibles, locale }: { feuille: Worksheet;
         })}
       </tbody>
     </table>
+    {classeur && graphiques.length > 0 && (
+      <CalqueGraphiquesExcel
+        graphiques={graphiques}
+        classeur={classeur}
+        tableRef={tableRef}
+        largeurs={largeurs}
+        largeurEntete={LARGEUR_ENTETE_LIGNE}
+        lignesAffichees={lignesVisibles}
+        totalLignes={totalLignes}
+        locale={locale}
+        surEtendue={surEtendue}
+        surMasques={surMasques}
+      />
+    )}
+    </div>
   );
 }
 
@@ -174,19 +220,50 @@ export function ApercuExcel({ tampon, nomFichier, typeMime, adresse, surErreur }
   const t = textesLecteurs(locale);
   const zoneRef = useRef<HTMLDivElement>(null);
   const [feuilles, setFeuilles] = useState<Worksheet[]>([]);
+  const [classeur, setClasseur] = useState<Workbook | null>(null);
+  const [graphiques, setGraphiques] = useState<GraphiqueFeuille[]>([]);
+  const [graphiquesIllisibles, setGraphiquesIllisibles] = useState(false);
+  const [masques, setMasques] = useState({ rang: -1, nombre: 0 });
   const [active, setActive] = useState(0);
   const [lignesVisibles, setLignesVisibles] = useState(LIGNES_PAR_PAQUET);
   const zoom = useZoomOffice(zoneRef);
 
   useEffect(() => {
     let annule = false;
-    import("exceljs")
-      .then(async (module) => {
-        const classeur = new module.Workbook();
-        await classeur.xlsx.load(tampon);
+    Promise.all([import("exceljs"), import("jszip")])
+      .then(async ([module, { default: JSZip }]) => {
+        // Les dessins du fichier sont mis au format que exceljs sait lire (normaliserDessins.ts), sans rien retirer. Ensuite
+        // les graphiques (lus dans le fichier) et les cellules (lues par exceljs) sont chargés en même temps.
+        let zip: Awaited<ReturnType<typeof JSZip.loadAsync>> | null = null;
+        let corrige = false;
+        try {
+          zip = await JSZip.loadAsync(tampon);
+          corrige = await normaliserDessins(zip);
+        } catch {
+          // Pas une archive lisible : exceljs donne l'erreur, comme avant.
+        }
+        const lectureGraphiques = zip
+          ? lireGraphiques(zip).then(
+              (liste) => ({ liste, illisibles: false }),
+              (e: unknown) => {
+                console.warn("Graphiques du classeur illisibles dans Classinus :", e);
+                return { liste: [] as GraphiqueFeuille[], illisibles: true };
+              }
+            )
+          : Promise.resolve({ liste: [] as GraphiqueFeuille[], illisibles: false });
+        const lectureCellules = (async () => {
+          const donnees = zip && corrige ? await zip.generateAsync({ type: "uint8array", compression: "STORE" }) : tampon;
+          const classeurLu = new module.Workbook();
+          await classeurLu.xlsx.load(donnees as ArrayBuffer);
+          return classeurLu;
+        })();
+        const [{ liste: trouves, illisibles }, lu] = await Promise.all([lectureGraphiques, lectureCellules]);
         if (annule) return;
-        const visibles = classeur.worksheets.filter((f) => f.state === "visible");
-        setFeuilles(visibles.length > 0 ? visibles : classeur.worksheets);
+        const visibles = lu.worksheets.filter((f) => f.state === "visible");
+        setClasseur(lu);
+        setGraphiques(trouves);
+        setGraphiquesIllisibles(illisibles);
+        setFeuilles(visibles.length > 0 ? visibles : lu.worksheets);
       })
       .catch(() => !annule && surErreur());
     return () => {
@@ -195,6 +272,12 @@ export function ApercuExcel({ tampon, nomFichier, typeMime, adresse, surErreur }
   }, [tampon, surErreur]);
 
   const feuille = feuilles[active];
+  const graphiquesFeuille = useMemo(() => (feuille ? graphiques.filter((g) => g.feuille === feuille.name) : []), [feuille, graphiques]);
+  const surMasques = useCallback(
+    (nombre: number) => setMasques((p) => (p.rang === active && p.nombre === nombre ? p : { rang: active, nombre })),
+    [active]
+  );
+  const graphiquesMasques = masques.rang === active ? masques.nombre : 0;
   const totalLignes = feuille ? Math.max(feuille.actualRowCount, feuille.rowCount) : 0;
   const affichees = Math.min(lignesVisibles, totalLignes);
   const colonnesTotal = feuille ? feuille.columnCount : 0;
@@ -205,6 +288,8 @@ export function ApercuExcel({ tampon, nomFichier, typeMime, adresse, surErreur }
       {colonnesTotal > COLONNES_MAX && (
         <span className="ml-2">{t.colonnesCoupees(COLONNES_MAX, colonnesTotal)}</span>
       )}
+      {graphiquesMasques > 0 && <span className="ml-2">{t.graphiqueMasque(graphiquesMasques)}</span>}
+      {graphiquesIllisibles && <span className="ml-2">{t.graphiquesIllisibles}</span>}
     </span>
   ) : null;
 
@@ -221,11 +306,19 @@ export function ApercuExcel({ tampon, nomFichier, typeMime, adresse, surErreur }
         adresse={adresse}
       />
       <div ref={zoneRef} className="min-h-0 flex-1 overflow-auto bg-dj-surface-haute">
-        {feuille && totalLignes === 0 && <p className="p-6 text-sm text-dj-texte-muet">{t.feuilleVide}</p>}
-        {feuille && totalLignes > 0 && (
+        {feuille && totalLignes === 0 && graphiquesFeuille.length === 0 && <p className="p-6 text-sm text-dj-texte-muet">{t.feuilleVide}</p>}
+        {feuille && (totalLignes > 0 || graphiquesFeuille.length > 0) && (
           <div key={active} className="animate-dj-fade-in-rapide">
             <ZoneZoom zoom={zoom.zoom} onMesure={zoom.onMesure}>
-              <CorpsFeuille feuille={feuille} lignesVisibles={affichees} locale={locale} />
+              <CorpsFeuille
+                feuille={feuille}
+                lignesVisibles={affichees}
+                totalLignes={totalLignes}
+                locale={locale}
+                classeur={classeur}
+                graphiques={graphiquesFeuille}
+                surMasques={surMasques}
+              />
             </ZoneZoom>
             {totalLignes > affichees && (
               <div className="flex justify-center p-3">

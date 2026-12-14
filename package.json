@@ -60,7 +60,8 @@
     "test:formules-dollar": "node tests/verifier-formules-dollar.mjs",
     "test:markdown-produit": "node tests/verifier-markdown-produit.mjs",
     "test:domaines-nus": "node tests/verifier-domaines-nus.mjs",
-    "test:skills-github": "node tests/verifier-skills-github.mjs"
+    "test:skills-github": "node tests/verifier-skills-github.mjs",
+    "test:graphiques-excel": "node tests/verifier-graphiques-excel.mjs"
   },
   "dependencies": {
     "@anaralabs/lector": "3.7.1",
@@ -157,6 +158,7 @@
     "@types/node": "^20.14.0",
     "@types/react": "^18.3.0",
     "@types/react-dom": "^18.3.0",
+    "@xmldom/xmldom": "^0.9.12",
     "autoprefixer": "^10.4.19",
     "cross-env": "^10.1.0",
     "electron": "^43.7.6",
