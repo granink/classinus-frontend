@@ -405,7 +405,7 @@ export function AppSidebar({
   // afficher pour un visiteur, voir rendu plus bas). Chargé ici (jamais
   // remonté à AppShell, qui ne connaît que le booléen `connecte`) car
   // c'est le seul endroit de l'app qui en a besoin.
-  const { avatarUrl, nomAffiche } = useMonProfilAffiche(connecte);
+  const { avatarUrl, nomAffiche, email } = useMonProfilAffiche(connecte);
 
   // Telephone, page du chat (28/11/2026, demande Bourama) : un glissement vers
   // la droite ouvre le menu, et le menu se referme des qu'une conversation est
@@ -940,6 +940,7 @@ export function AppSidebar({
           <MenuProfil
             avatarUrl={avatarUrl}
             nomAffiche={nomAffiche}
+            email={email}
             ouverte={railOuvert}
             LibelleRail={LibelleRail}
             menuOuvert={profilDeplie}
@@ -1167,6 +1168,7 @@ export function AppSidebar({
               <MenuProfil
                 avatarUrl={avatarUrl}
                 nomAffiche={nomAffiche}
+                email={email}
                 ouverte
                 LibelleRail={LibelleRail}
                 mobile
@@ -1196,7 +1198,7 @@ export function AppSidebar({
                   // du router.push brut.
                   // 07/09/2026 : naviguerVersSection (donc le router.push)
                   // retiré d'ici -- MenuProfil utilise maintenant un vrai
-                  // Link pour "Paramètres"/"Voir le profil" (même
+                  // Link pour "Paramètres" et pour le profil (même
                   // technique que les autres sections), qui gère la
                   // navigation lui-même. Les effets de bord ci-dessus
                   // (fermeture du tiroir/menu, marquage historique)

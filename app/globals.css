@@ -674,7 +674,7 @@ html[data-superposition] *::-webkit-scrollbar {
   mask-image: linear-gradient(180deg, #000 33%, transparent 66%);
   -webkit-mask-size: 100% 300%;
   mask-size: 100% 300%;
-  animation: dj-balayage 900ms linear both;
+  animation: dj-balayage 450ms linear both;
 }
 
 /* Une source entre dans la rangée pendant la recherche : elle glisse depuis la droite, sans fondu

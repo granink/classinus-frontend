@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { LogOut, Settings } from "lucide-react";
+import { ChevronRight, LogOut, Settings } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { FlottantAncre } from "@/components/FlottantAncre";
 import type { CoteFlottant } from "@/lib/placementFlottant";
@@ -32,6 +32,7 @@ function LibelleMenu({ children }: { ouverte: boolean; children: React.ReactNode
 export function MenuProfil({
   avatarUrl,
   nomAffiche,
+  email,
   ouverte,
   LibelleRail = LibelleMenu,
   mobile = false,
@@ -48,6 +49,8 @@ export function MenuProfil({
 }: {
   avatarUrl: string | null;
   nomAffiche: string | null;
+  // Email de la session, montré sous le nom dans le panneau du profil.
+  email?: string | null;
   ouverte: boolean;
   LibelleRail?: React.ComponentType<{ ouverte: boolean; children: React.ReactNode }>;
   mobile?: boolean;
@@ -75,7 +78,7 @@ export function MenuProfil({
   onFermerMenu: () => void;
   enSortieMenu: boolean;
   onNaviguerVersParametres: () => void;
-  // 04/09/2026 : "Voir le profil" ouvrait Paramètres tout court, comme le
+  // 04/09/2026 : la ligne du profil ouvrait Paramètres tout court, comme le
   // bouton "Paramètres" juste en dessous, au lieu d'aller directement sur
   // la section Profil (photo/nom/bio) à l'intérieur de Paramètres. Prop
   // séparée, même principe que onNaviguerVersParametres, mais vers
@@ -153,10 +156,11 @@ export function MenuProfil({
         className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-dj-surface-haute"
       >
         {Avatar}
-        <div className="flex flex-col overflow-hidden">
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
           <span className="truncate text-sm font-medium text-dj-texte">{libelle}</span>
-          <span className="text-xs text-dj-texte-muet">Voir le profil</span>
+          {email && <span className="truncate text-xs text-dj-texte-muet">{email}</span>}
         </div>
+        <ChevronRight size={16} strokeWidth={TRAIT_ICONE_RAIL} aria-hidden="true" className="flex-shrink-0 text-dj-texte-muet" />
       </Link>
 
       <div className="border-t border-dj-bordure" />

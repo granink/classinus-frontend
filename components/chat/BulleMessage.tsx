@@ -1555,9 +1555,12 @@ function BulleMessageInterne({
           core/main.py:chat()). Avant, ces boutons (copier, régénérer...)
           étaient cliquables pendant que le texte s'écrivait encore.
           Sous une réponse, ils restent toujours visibles (08/12/2026),
-          avec le bouton des sources. Sous un message envoyé, ils
-          apparaissent au survol. */}
-      {(estUtilisateur || message.id !== null || message.erreurTour || (!travailEnCours && sourcesAplaties.length > 0)) && (
+          avec le bouton des sources, mais seulement une fois le texte
+          entièrement affiché (14/12/2026, demande de Bourama : le signal
+          "meta" arrive avant la fin de l'écriture à l'écran, les boutons
+          apparaissaient donc sous un texte encore en train de s'écrire).
+          Sous un message envoyé, ils apparaissent au survol. */}
+      {(estUtilisateur || (message.id !== null && !travailEnCours) || message.erreurTour || (!travailEnCours && sourcesAplaties.length > 0)) && (
         <div
           className={`mt-1 flex max-w-full items-center gap-1 ${
             estUtilisateur

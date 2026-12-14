@@ -62,6 +62,16 @@ const DELAI_ATTENTE_ARRET_MS = 2500;
 // paragraphe en cours n'est pas encore complet.
 const DELAI_PARAGRAPHE_MS = 42;
 
+// Rythme des paragraphes (14/12/2026, demande de Bourama : le paragraphe du dessous apparaissait avant
+// que celui du dessus ait commencé à se découvrir, et le tout était trop lent). Un nouveau paragraphe
+// n'est révélé qu'après une pause, pendant que le précédent se découvre encore : ils se suivent de haut
+// en bas sans se chevaucher. Quand beaucoup de texte attend, la pause se raccourcit pour rattraper.
+// DUREE_BALAYAGE_MS doit rester égale à la durée de l'animation dj-balayage dans app/globals.css.
+const DUREE_BALAYAGE_MS = 450;
+const PAUSE_ENTRE_PARAGRAPHES_MS = 260;
+const PAUSE_RATTRAPAGE_MS = 100;
+const TEXTE_EN_ATTENTE_RATTRAPAGE = 900;
+
 // L'aperçu interne (VisionneurPositionGlobal) n'est plus monté ici depuis
 // le 20/09/2026 : il vit dans le layout racine (VisionneurGlobalRacine.tsx)
 // pour marcher sur toutes les pages.
@@ -497,7 +507,15 @@ export function ChatIA({
       };
       return copie;
     });
-    tickerIdRef.current = setTimeout(tickAffichage, DELAI_PARAGRAPHE_MS);
+    // Après le dernier paragraphe d'une réponse terminée, on attend la fin de son balayage avant de
+    // déclarer l'affichage fini : c'est ce qui fait apparaître les boutons du bas.
+    const pause =
+      reste.length > TEXTE_EN_ATTENTE_RATTRAPAGE
+        ? PAUSE_RATTRAPAGE_MS
+        : reste.length === 0 && !genEnCoursRef.current
+          ? DUREE_BALAYAGE_MS
+          : PAUSE_ENTRE_PARAGRAPHES_MS;
+    tickerIdRef.current = setTimeout(tickAffichage, pause);
   }
 
   // Ajoute un morceau de texte d'un seul coup au dernier message, sans
