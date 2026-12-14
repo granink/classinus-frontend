@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { IconeReflexion } from "./IconeReflexion";
 import { TexteFondu } from "./TexteFondu";
+import { BoutonReplierReflexion, revenirAuTitre } from "./BoutonReplierReflexion";
 
 // Une réflexion du modèle dans la liste dépliée des outils (26/11/2026, demande Bourama), à la même
 // place que les outils et les notes, dans l'ordre réel. La ligne montre son titre ; un clic la déplie
@@ -23,6 +24,7 @@ export function LigneReflexion({
   estDerniere: boolean;
 }) {
   const [ouvert, setOuvert] = useState(false);
+  const titreRef = useRef<HTMLButtonElement>(null);
   return (
     <div className="flex animate-dj-fade-in-rapide gap-2.5">
       <div className="flex w-4 flex-col items-center">
@@ -33,6 +35,7 @@ export function LigneReflexion({
       </div>
       <div className={`min-w-0 flex-1 ${estDerniere ? "" : "pb-3"}`}>
         <button
+          ref={titreRef}
           type="button"
           onClick={() => setOuvert((precedent) => !precedent)}
           aria-expanded={ouvert}
@@ -54,11 +57,19 @@ export function LigneReflexion({
           }`}
         >
           <div className="overflow-hidden">
-            <div className="mt-1.5 whitespace-pre-wrap break-words text-[13px] italic leading-relaxed text-dj-texte-muet">
+            <div className="mt-1.5 whitespace-pre-wrap break-words pb-9 text-[13px] italic leading-relaxed text-dj-texte-muet">
               {brut}
             </div>
           </div>
         </div>
+        {ouvert && (
+          <BoutonReplierReflexion
+            onReplier={() => {
+              setOuvert(false);
+              revenirAuTitre(titreRef.current);
+            }}
+          />
+        )}
       </div>
     </div>
   );
