@@ -1,6 +1,6 @@
 "use client";
 
-import { MessageSquare, MessagesSquare, X } from "lucide-react";
+import { MessageSquare, SquarePen, X } from "lucide-react";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 
 // 27/09/2026, chantier "éditeur de code du Bureau", pont retour éditeur
@@ -55,8 +55,8 @@ export function DialogueRetourChat({
           }}
           className="flex items-center gap-2 rounded-xl border border-dj-bordure bg-dj-surface-haute px-3 py-2.5 text-left text-sm text-dj-texte transition-colors hover:border-dj-bordure-forte"
         >
-          <MessagesSquare size={15} className="flex-shrink-0 text-dj-texte-muet" />
-          Nouvelle conversation
+          <SquarePen size={15} className="flex-shrink-0 text-dj-texte-muet" />
+          Créer
         </button>
       </div>
     </div>

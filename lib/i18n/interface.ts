@@ -298,6 +298,7 @@ const EN: Record<string, string> = {
   "annuler le téléchargement": "Cancel download",
   "nouveau": "New",
   "nouvelle conversation": "New conversation",
+  "Nouvelle conversation": "New conversation",
   "nouvelle procédure": "New procedure",
   "nouvelle règle": "New rule",
   "historique": "History",
