@@ -13,6 +13,8 @@ const VITESSE_MIN_PX_S = 160;
 const TEMPS_RATTRAPAGE_S = 0.55;
 // Le changement de vitesse se lisse sur ce temps : pas d'accélération brusque quand du texte arrive.
 const LISSAGE_VITESSE_MS = 180;
+// La liste rejoint la position voulue en environ ce temps, avec un ralentissement progressif.
+const LISSAGE_DEFILEMENT_MS = 260;
 // Marge laissée sous le front dans la zone visible.
 const MARGE_BAS_PX = 28;
 // Durée maximale comptée pour une image : au delà, le retard est ignoré plutôt que rattrapé.
@@ -108,7 +110,13 @@ export function creerRevelationContinue(zone: HTMLElement, auFin: () => void): R
       const hautZone =
         zone.getBoundingClientRect().top - defilement.getBoundingClientRect().top + defilement.scrollTop;
       const voulu = hautZone + front - defilement.clientHeight + MARGE_BAS_PX;
-      if (voulu > defilement.scrollTop) defilement.scrollTop = voulu;
+      // La liste glisse vers la position voulue en ralentissant doucement, au lieu de la suivre d'un
+      // coup : le texte arrive ligne après ligne, et sans cela la liste avancerait par à-coups.
+      const ecart = voulu - defilement.scrollTop;
+      if (ecart > 0) {
+        const part = 1 - Math.exp(-Math.min(ecoule, DUREE_IMAGE_MAX_MS) / LISSAGE_DEFILEMENT_MS);
+        defilement.scrollTop += ecart < 1 ? ecart : ecart * part;
+      }
     }
 
     if (texteFini && front >= cible - 0.5) {

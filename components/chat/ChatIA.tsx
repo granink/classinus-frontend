@@ -45,7 +45,7 @@ import { IconeGenerique } from "@/components/icones/IconeGenerique";
 import { obtenirLectureEditeurPourChat } from "@/lib/pontEditeurAgent";
 import { detecterLangageCode } from "@/lib/texteColle";
 import { estTexteEchecOuAnnulation, obtenirLocale } from "@/lib/i18n/locale";
-import { finPremierParagraphe } from "@/lib/paragrapheStream";
+import { finPremierParagraphe, finSurDeTexte } from "@/lib/paragrapheStream";
 import { revelationActive } from "@/lib/revelationContinue";
 import type { ModeleDisponible } from "./barre/reglagesReponse";
 import type { ContexteVideoMontage } from "@/lib/videoMontage";
@@ -285,6 +285,8 @@ export function ChatIA({
   // fade mot par mot (pluginMotsFade) de BulleMessage.tsx sur le VRAI
   // rythme d'affichage plutôt que sur celui, brut, du réseau.
   const bufferAffichageRef = useRef("");
+  // Début du paragraphe en cours d'arrivée déjà affiché à l'écran (le reste attend dans le buffer).
+  const debutParagrapheRef = useRef("");
   const tickerActifRef = useRef(false);
   const tickerIdRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [affichageEnCours, setAffichageEnCours] = useState(false);
@@ -473,21 +475,26 @@ export function ChatIA({
       if (!genEnCoursRef.current && !tickerActifRef.current) setRaisonnementEnCours(false);
       return;
     }
-    // Le texte s'affiche paragraphe par paragraphe : chaque paragraphe complet
-    // arrive d'un coup dans le texte, et c'est la révélation continue (lib/revelationContinue.ts)
-    // qui le découvre. Le paragraphe en cours
-    // d'écriture attend sa fin. Il est affiché tout de suite quand la réponse
-    // est terminée, ou quand un outil attend son tour dans la file : sans cela
-    // l'outil resterait bloqué derrière un texte qui n'a pas de fin.
+    // Le texte s'affiche au fur et à mesure, et c'est la révélation continue (lib/revelationContinue.ts)
+    // qui le découvre. Un paragraphe fragile (gras, code, formule, lien ou tableau pas encore fermé)
+    // attend sa fin. Tout est affiché tout de suite quand la réponse est terminée, ou quand un outil
+    // attend son tour dans la file : sans cela l'outil resterait bloqué derrière un texte qui n'a pas de fin.
     const fin = finPremierParagraphe(buffer);
     const toutAfficher = fin === -1 && (!genEnCoursRef.current || fileOutilsEnAttenteRef.current.length > 0);
+    // Un paragraphe pas encore fini s'affiche quand même mot après mot tant qu'il est sûr de le faire
+    // (finSurDeTexte), pour que le texte avance sans s'arrêter à chaque fin de paragraphe.
+    let coupe = fin;
     if (fin === -1 && !toutAfficher) {
-      tickerIdRef.current = setTimeout(tickAffichage, DELAI_PARAGRAPHE_MS);
-      return;
+      coupe = finSurDeTexte(debutParagrapheRef.current, buffer);
+      if (coupe <= 0) {
+        tickerIdRef.current = setTimeout(tickAffichage, DELAI_PARAGRAPHE_MS);
+        return;
+      }
     }
-    const morceau = toutAfficher ? buffer : buffer.slice(0, fin);
-    const reste = toutAfficher ? "" : buffer.slice(fin);
+    const morceau = toutAfficher ? buffer : buffer.slice(0, coupe);
+    const reste = toutAfficher ? "" : buffer.slice(coupe);
     bufferAffichageRef.current = reste;
+    debutParagrapheRef.current = toutAfficher || fin !== -1 ? "" : debutParagrapheRef.current + morceau;
     majMessages((prec) => {
       const copie = [...prec];
       const dernier = copie[copie.length - 1];
@@ -548,6 +555,7 @@ export function ChatIA({
     tickerActifRef.current = false;
     const restant = bufferAffichageRef.current;
     bufferAffichageRef.current = "";
+    debutParagrapheRef.current = "";
     setAffichageEnCours(false);
     ecrireTexteDirect(restant);
     viderFileOutilsEnAttente(true);
@@ -571,6 +579,7 @@ export function ChatIA({
     if (tickerIdRef.current) clearTimeout(tickerIdRef.current);
     tickerActifRef.current = false;
     bufferAffichageRef.current = "";
+    debutParagrapheRef.current = "";
     setAffichageEnCours(false);
     setSauvegardeRecue(false);
     fileOutilsEnAttenteRef.current = [];

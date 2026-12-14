@@ -16,3 +16,39 @@ export function finPremierParagraphe(texte: string): number {
     depart = position + 2;
   }
 }
+
+// Vrai quand le texte d'un paragraphe encore en train d'arriver s'afficherait de travers s'il était montré
+// tel quel : un gras, un code, une formule, un lien, une balise ou un tableau pas encore fermé. Dans ce
+// cas on attend la fin du paragraphe, comme avant. Sinon le texte s'affiche au fur et à mesure.
+export function paragrapheFragile(texte: string): boolean {
+  const compte = (motif: RegExp) => (texte.match(motif) ?? []).length;
+  if (compte(/```/g) % 2 === 1) return true;
+  if (/^\s*\|/m.test(texte)) return true;
+  if (compte(/\*\*/g) % 2 === 1) return true;
+  const sansGras = texte.replace(/\*\*/g, "").replace(/^\s*\* /gm, "");
+  if ((sansGras.match(/\*/g) ?? []).length % 2 === 1) return true;
+  if (compte(/`/g) % 2 === 1) return true;
+  if (compte(/\$/g) % 2 === 1) return true;
+  if (compte(/\\\(/g) !== compte(/\\\)/g)) return true;
+  if (compte(/\\\[/g) !== compte(/\\\]/g)) return true;
+  if (compte(/\[/g) > compte(/\]/g)) return true;
+  if (/\]\([^)]*$/.test(texte)) return true;
+  if (texte.lastIndexOf("<") > texte.lastIndexOf(">")) return true;
+  return false;
+}
+
+// Position, dans `tampon`, jusqu'où on peut afficher tout de suite le début d'un paragraphe pas encore
+// fini (14/12/2026, demande de Bourama : le texte n'apparaissait qu'à la fin de chaque paragraphe, donc le
+// mouvement s'arrêtait à chaque fois). On coupe juste après le dernier espace ou retour à la ligne, pour ne
+// jamais montrer la moitié d'un mot. Retourne 0 s'il faut attendre. `debut` est la partie de ce paragraphe
+// déjà affichée.
+export function finSurDeTexte(debut: string, tampon: string): number {
+  const coupe = Math.max(tampon.lastIndexOf(" "), tampon.lastIndexOf("\n")) + 1;
+  if (coupe <= 0) return 0;
+  const complet = debut + tampon.slice(0, coupe);
+  // Un bloc de code ouvert attend sa fin, même s'il contient des lignes vides.
+  if (((complet.match(/```/g) ?? []).length % 2) === 1) return 0;
+  // Le reste se juge sur le dernier paragraphe seulement : un vieux paragraphe mal fermé ne bloque pas la suite.
+  const dernier = complet.split(/\n[ \t]*\n/).pop() ?? complet;
+  return paragrapheFragile(dernier) ? 0 : coupe;
+}
