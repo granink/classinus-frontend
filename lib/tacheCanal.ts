@@ -110,5 +110,5 @@ export function signalerArretTache() {
 // `conversationId` : limite l'arrêt serveur au tour de cette conversation (28/10/2026).
 export function arreterToutLocalEtServeur(conversationId?: string) {
   signalerArretTache();
-  demanderArretServeur(conversationId);
+  return demanderArretServeur(conversationId);
 }

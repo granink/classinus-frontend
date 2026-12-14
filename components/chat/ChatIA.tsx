@@ -323,6 +323,11 @@ export function ChatIA({
   // reprise (résultats d'outils déjà obtenus). Pendant ce temps l'écran montre déjà l'arrêt et
   // ignore tout ce qui arrive ; passé DELAI_ATTENTE_ARRET_MS, la connexion est coupée quand même.
   const arretDemandeeRef = useRef(false);
+  // Modifier ou Réessayer pendant que Classinus travaille (14/12/2026) : ceux qui attendent la fin
+  // du flux en cours, et le fait que l'arrêt vient d'un remplacement (on attend alors « meta »,
+  // qui porte les identifiants de la question et de la réponse arrêtées).
+  const attentesFinFluxRef = useRef<(() => void)[]>([]);
+  const remplacementRef = useRef(false);
   const delaiArretRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [arretEnCours, setArretEnCours] = useState(false);
   // Ajouté 20/09/2026 (bouton "Modifier" du bandeau réponse interrompue,
@@ -1006,7 +1011,38 @@ export function ChatIA({
       }
       arretDemandeeRef.current = false;
       setArretEnCours(false);
+      // setTimeout : laisse d'abord l'envoi arrêté finir son propre rangement.
+      attentesFinFluxRef.current.splice(0).forEach((resoudre) => setTimeout(resoudre, 0));
     }
+  }
+
+  // Modifier ou Réessayer pendant qu'une réponse est en cours : l'ancien travail (outils compris)
+  // est arrêté comme avec le bouton Arrêter, et on attend sa fin avant de repartir, pour qu'il ne
+  // continue pas à côté ni n'écrive dans la nouvelle réponse.
+  // Rend false si un remplacement est déjà en route (double clic) : le second est ignoré.
+  async function arreterTourAvantNouveau(): Promise<boolean> {
+    if (remplacementRef.current) return false;
+    if (!controleurAbandonRef.current) return true;
+    const finFlux = new Promise<void>((resoudre) => attentesFinFluxRef.current.push(resoudre));
+    remplacementRef.current = true;
+    // Réponse déjà reçue en entier (seul l'affichage finit) : rien à arrêter ni à marquer.
+    const dejaRecue = sauvegardeRecue;
+    let demandeArret: Promise<void> | undefined;
+    viderToutImmediatement();
+    if (dejaRecue) controleurAbandonRef.current.abort();
+    else demandeArret = arreterGeneration();
+    // La demande d'arrêt doit être arrivée au serveur avant le nouvel envoi, sinon elle
+    // l'arrêterait lui aussi. Délai maximum pour ne jamais rester bloqué hors ligne.
+    await Promise.all([
+      finFlux,
+      Promise.race([demandeArret, new Promise<void>((resoudre) => setTimeout(resoudre, DELAI_ATTENTE_ARRET_MS))]),
+    ]);
+    remplacementRef.current = false;
+    if (dejaRecue) {
+      majMessages((prec) => prec.map((m, i) => (i === prec.length - 1 && m.interrompue ? { ...m, interrompue: false } : m)));
+      await new Promise<void>((resoudre) => setTimeout(resoudre, 0));
+    }
+    return true;
   }
 
   function traiterEvenement(evenement: any) {
@@ -1024,9 +1060,10 @@ export function ChatIA({
             return copie;
           });
         }
-        controleurAbandonRef.current?.abort();
+        // Pendant un remplacement on laisse le flux finir : les identifiants arrivent après.
+        if (!remplacementRef.current) controleurAbandonRef.current?.abort();
       }
-      return;
+      if (!(remplacementRef.current && evenement.type === "meta")) return;
     }
     // Voix en direct (02/10/2026) : pendant un tour demandé par la voix, on
     // garde le texte écrit de la réponse pour le lui renvoyer, sans rien
@@ -1762,9 +1799,17 @@ export function ChatIA({
   // enrichissement hors sujet ici) au profit d'un appel direct à
   // appelerApiStream, même structure que les 3 sites d'envoyerMessage.tsx.
   async function regenererDepuis(index: number) {
-    const messageUtilisateur = messages[index - 1];
+    if (!(await arreterTourAvantNouveau())) return;
+    // Lu après l'arrêt : la liste connaît alors l'ancienne réponse telle qu'elle a été laissée.
+    const messages = messagesRef.current;
+    let messageUtilisateur = messages[index - 1];
     const ancienneReponse = messages[index];
     if (!messageUtilisateur || !ancienneReponse) return;
+    // Sinon la question serait renvoyée comme un nouvel envoi et apparaîtrait deux fois.
+    if (messageUtilisateur.id == null && conversationId) {
+      const id = await idQuestionEnregistree(messageUtilisateur.contenuEnvoye ?? messageUtilisateur.content);
+      if (id !== null) messageUtilisateur = { ...messageUtilisateur, id };
+    }
     // La question n'a pas d'id quand la tentative d'avant a echoue avant
     // de tout enregistrer : on la renvoie alors comme un envoi normal (le
     // serveur l'enregistre), rattachee au dernier message qui existe vraiment.
@@ -1781,7 +1826,8 @@ export function ChatIA({
     }));
 
     majMessages((prec) => [
-      ...prec.slice(0, index),
+      ...prec.slice(0, index - 1),
+      { ...prec[index - 1], id: messageUtilisateur.id },
       {
         id: null,
         role: "assistant",
@@ -1860,13 +1906,35 @@ export function ChatIA({
     }
   }
 
+  // Identifiant d'une question déjà enregistrée par le serveur mais que l'écran ne connaît pas
+  // encore (réponse arrêtée avant la fin). null si introuvable ou hors ligne.
+  async function idQuestionEnregistree(texte: string): Promise<number | null> {
+    try {
+      const lignes: { id: number; role: string; content: string }[] = await appelerApi(
+        `/api/historique/${agentId}/conversations/${conversationId}`,
+      );
+      return [...lignes].reverse().find((l) => l.role === "user" && l.content.startsWith(texte))?.id ?? null;
+    } catch {
+      return null;
+    }
+  }
+
   // Même principe que regenererDepuis ci-dessus, côté message UTILISATEUR
   // cette fois : la branche point est le message édité lui-même (pas
   // celui d'après), et une nouvelle ligne "user" est bien créée cette
   // fois (pas de `regenerer: true`, voir core/main.py:chat()).
   async function editerMessage(index: number, nouveauTexte: string) {
-    const ancienMessage = messages[index];
+    if (!(await arreterTourAvantNouveau())) return;
+    // Lu après l'arrêt : la liste connaît alors l'ancienne réponse telle qu'elle a été laissée.
+    const messages = messagesRef.current;
+    let ancienMessage = messages[index];
     if (!ancienMessage) return;
+    // Arrêtée avant d'avoir reçu son identifiant : la question est déjà enregistrée, on le relit,
+    // sinon la nouvelle version ne prendrait pas sa place dans la discussion rouverte.
+    if (ancienMessage.id == null && conversationId) {
+      const id = await idQuestionEnregistree(ancienMessage.contenuEnvoye ?? ancienMessage.content);
+      if (id !== null) ancienMessage = { ...ancienMessage, id };
+    }
     const parentIdPourNouvelle = dernierIdEnregistre(messages.slice(0, index));
     // La suite complete (reponse et tout ce qui suit) est rangee avec l'ancienne
     // version de la question : en revenant dessus, sa reponse reapparait.
@@ -2029,7 +2097,7 @@ export function ChatIA({
   // Le serveur reçoit maintenant la demande d'arrêt (outils et boucle d'agent), la voix et la
   // frappe du canal se coupent, et les outils encore « en cours » passent en « annulée » (leur
   // ligne ne doit pas continuer de tourner à l'écran).
-  function arreterGeneration() {
+  function arreterGeneration(): Promise<void> {
     const enAnglais = obtenirLocale() === "en";
     setStatuts((prec) =>
       prec.some((s) => s.etat === "en_cours")
@@ -2048,8 +2116,7 @@ export function ChatIA({
     );
     // Pas de génération en cours : rien à attendre, on arrête seulement ce qui tourne à côté.
     if (!controleurAbandonRef.current || arretDemandeeRef.current) {
-      arreterToutLocalEtServeur(conversationId);
-      return;
+      return arreterToutLocalEtServeur(conversationId);
     }
     // Retour immédiat : le message passe en « interrompue » tout de suite, même si le serveur met
     // un instant à fermer le flux (voir lireFluxChat).
@@ -2061,8 +2128,9 @@ export function ChatIA({
       if (dernier >= 0 && copie[dernier].role === "assistant") copie[dernier] = { ...copie[dernier], interrompue: true };
       return copie;
     });
-    arreterToutLocalEtServeur(conversationId);
+    const demande = arreterToutLocalEtServeur(conversationId);
     delaiArretRef.current = setTimeout(() => controleurAbandonRef.current?.abort(), DELAI_ATTENTE_ARRET_MS);
+    return demande;
   }
 
   // Le travail continue sur le serveur quand on quitte la conversation (28/10/2026, demande de
