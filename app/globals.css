@@ -652,31 +652,31 @@ html[data-superposition] *::-webkit-scrollbar {
   animation: dj-ligne-agent 2.6s ease-out forwards;
 }
 
-/* Apparition par balayage du texte streamé dans le chat (BulleMessage.tsx,
-   plugin rehype pluginMotsFade, actif uniquement pour le message assistant
-   en cours de génération). Les mots révélés au même rendu forment un seul
-   bloc en ligne qui reçoit cette classe une seule fois : un masque dégradé
-   le découvre. Les mots déjà affichés restent du texte brut et ne sont
-   jamais ré-animés. La durée ci-dessous n'est qu'une valeur de secours : chaque
-   bloc reçoit sa propre durée, selon sa longueur (dureeBalayageMs dans
-   lib/paragrapheStream.ts). Avec prefers-reduced-motion, la règle globale du haut
-   de ce fichier ramène la durée à presque zéro. */
-@keyframes dj-balayage {
-  from {
-    -webkit-mask-position: 0 100%;
-    mask-position: 0 100%;
-  }
-  to {
-    -webkit-mask-position: 0 0;
-    mask-position: 0 0;
-  }
+/* Révélation continue de la réponse en cours d'écriture (lib/revelationContinue.ts, branchée par
+   lib/useRevelationContinue.ts sur la zone du texte dans BulleMessage.tsx). Un seul front descend sur
+   tout le texte : au dessus il est visible, en dessous il est coupé (clip-path, léger pour l'écran,
+   contrairement à un masque qui ralentit les longues réponses). Les dernières lignes au dessus du front
+   se fondent dans la couleur du fond, ce qui donne un bord doux. La variable --dj-front (en pixels depuis
+   le haut de la zone) est mise à jour à chaque image par le code, puis la classe et la variable sont
+   retirées quand tout est découvert. Dans la fenêtre en superposition, le fond est transparent : le
+   bord reste net. */
+.dj-revelation {
+  --dj-front: 0px;
+  position: relative;
+  clip-path: inset(0 0 calc(100% - var(--dj-front)) 0);
 }
-.dj-balayage {
-  -webkit-mask-image: linear-gradient(180deg, #000 33%, transparent 66%);
-  mask-image: linear-gradient(180deg, #000 33%, transparent 66%);
-  -webkit-mask-size: 100% 300%;
-  mask-size: 100% 300%;
-  animation: dj-balayage 450ms linear both;
+.dj-revelation::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--dj-front) - 48px);
+  height: 48px;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, var(--dj-fond));
+}
+html[data-superposition] .dj-revelation::after {
+  display: none;
 }
 
 /* Une source entre dans la rangée pendant la recherche : elle glisse depuis la droite, sans fondu

@@ -15,7 +15,7 @@ import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import rehypeKatex from "rehype-katex";
 import { Copy, RotateCw, Pencil, Volume2, ThumbsUp, ThumbsDown, Check, MessageSquareQuote, FileText, AlertTriangle, ChevronLeft, ChevronRight } from "lucide-react";
 import { formaterHeure } from "@/lib/formatageHeure";
-import { dureeBalayageMs } from "@/lib/paragrapheStream";
+import { useRevelationContinue } from "@/lib/useRevelationContinue";
 import { PLUGINS_FORMULES, normaliserDelimiteursLatex } from "@/lib/formulesDollar";
 import { remarkDomainesNus } from "@/lib/remarkDomainesNus";
 import { remarkRangeesMedias } from "@/lib/remarkRangeesMedias";
@@ -83,48 +83,6 @@ export const PLUGINS_REHYPE: PluggableList = [rehypeRaw, [rehypeSanitize, SCHEMA
 // uniquement le format exact citation:<nombre>, tout le reste suit le filtre normal.
 export function transformerAdresse(adresse: string): string {
   return numerosCitation(adresse) ? adresse : defaultUrlTransform(adresse);
-}
-
-// Noeud HAST minimal : on ne type que ce dont pluginBalayageBlocs a besoin,
-// pas la forme complète de hast.Node (évite d'ajouter @types/hast comme
-// dépendance juste pour ce plugin interne).
-type NoeudHastPartiel = {
-  type: string;
-  properties?: Record<string, unknown>;
-  children?: NoeudHastPartiel[];
-  position?: { start?: { offset?: number }; end?: { offset?: number } };
-};
-
-// Durée du balayage quand la position du bloc dans le texte est inconnue.
-const LONGUEUR_BLOC_PAR_DEFAUT = 300;
-
-// Plugin rehype interne, branché sur le message assistant écrit en direct :
-// ajoute la classe dj-balayage (voir app/globals.css) à chaque bloc de premier
-// niveau (paragraphe, liste, titre, code, tableau). Le texte arrive paragraphe
-// par paragraphe (voir tickAffichage dans ChatIA.tsx), donc chaque bloc
-// apparaît d'un coup et se découvre par balayage.
-// La classe n'est JAMAIS retirée d'un bloc déjà affiché : l'animation ne
-// démarre qu'une fois, quand l'élément est créé, et retirer la classe la
-// couperait net en plein balayage.
-function pluginBalayageBlocs() {
-  return function transformer(arbre: NoeudHastPartiel) {
-    for (const enfant of arbre.children ?? []) {
-      if (enfant.type !== "element") continue;
-      const existantes = enfant.properties?.className;
-      const liste = Array.isArray(existantes) ? existantes : typeof existantes === "string" ? [existantes] : [];
-      // La durée dépend de la longueur du bloc : même vitesse partout, et le même calcul que la pause de
-      // tickAffichage (ChatIA.tsx) avant le paragraphe suivant, pour qu'il démarre juste à la fin.
-      const debut = enfant.position?.start?.offset;
-      const fin = enfant.position?.end?.offset;
-      const longueur = typeof debut === "number" && typeof fin === "number" ? fin - debut : LONGUEUR_BLOC_PAR_DEFAUT;
-      const styleExistant = typeof enfant.properties?.style === "string" ? `${enfant.properties.style};` : "";
-      enfant.properties = {
-        ...enfant.properties,
-        className: [...liste, "dj-balayage"],
-        style: `${styleExistant}animation-duration:${dureeBalayageMs(longueur)}ms`,
-      };
-    }
-  };
 }
 
 // texteBrut vit dans ./texteBrut (réexporté ici pour les importeurs existants).
@@ -845,9 +803,8 @@ function BulleMessageInterne({
   // Ajouté (demande Bourama) : vrai uniquement pour le dernier message
   // assistant pendant que son affichage (voir ChatIA.tsx : buffer +
   // ticker mot par mot, affichageEnCours) est encore en train de
-  // rattraper le texte déjà reçu. Sert à activer pluginBalayageBlocs
-  // ci-dessous UNIQUEMENT pour ce message -- jamais pour un message déjà
-  // terminé/historique.
+  // rattraper le texte déjà reçu. Sert à masquer la fin d'un lien encore
+  // incomplet (masquerFinLienIncomplet) UNIQUEMENT pour ce message.
   estEnCoursDeGeneration?: boolean;
   // Vrai tant que la réponse de ce message n'est pas finie, y compris entre deux outils ou
   // pendant une confirmation (26/11/2026). Pilote la ligne des outils, voir OutilResultatBulle.tsx.
@@ -941,18 +898,14 @@ function BulleMessageInterne({
   const [enLecture, setEnLecture] = useState(false);
   const estUtilisateur = message.role === "user";
 
-  // Vrai dès que ce message a été écrit en direct dans cette bulle : les blocs
-  // gardent alors leur classe de balayage jusqu'à la fin, sinon la fin de
-  // l'animation du dernier bloc serait coupée net quand la réponse se termine.
-  // Un message rechargé depuis l'historique n'est jamais animé.
-  const aEteEcritEnDirectRef = useRef(false);
-  if (estEnCoursDeGeneration) aEteEcritEnDirectRef.current = true;
 
 
   // Sélection de texte -> "expliquer ce passage" (2026-07-20). Signal
   // utilisateur non textuel : on capte la sélection native du navigateur
   // dans la bulle assistant, pas un nouveau composant de sélection custom.
   const conteneurRef = useRef<HTMLDivElement>(null);
+  // Vrai tant que la réponse se découvre à l'écran : les boutons du bas attendent la dernière ligne.
+  const revelationEnCours = useRevelationContinue(conteneurRef, !estUtilisateur && !!travailEnCours);
   const [selection, setSelection] = useState<{ texte: string; x: number; y: number } | null>(null);
 
   // Réponses groupées aux questions (18/09/2026, demande Bourama : quand
@@ -1127,9 +1080,7 @@ function BulleMessageInterne({
           <ReactMarkdown
             remarkPlugins={PLUGINS_REMARK}
             urlTransform={transformerAdresse}
-            rehypePlugins={
-              avecFade || aEteEcritEnDirectRef.current ? [...PLUGINS_REHYPE, pluginBalayageBlocs] : PLUGINS_REHYPE
-            }
+            rehypePlugins={PLUGINS_REHYPE}
             components={COMPOSANTS_MARKDOWN}
           >
             {texte}
@@ -1571,11 +1522,11 @@ function BulleMessageInterne({
           étaient cliquables pendant que le texte s'écrivait encore.
           Sous une réponse, ils restent toujours visibles (08/12/2026),
           avec le bouton des sources, mais seulement une fois le texte
-          entièrement affiché (14/12/2026, demande de Bourama : le signal
+          entièrement découvert (14/12/2026, demande de Bourama : le signal
           "meta" arrive avant la fin de l'écriture à l'écran, les boutons
           apparaissaient donc sous un texte encore en train de s'écrire).
           Sous un message envoyé, ils apparaissent au survol. */}
-      {(estUtilisateur || (message.id !== null && !travailEnCours) || message.erreurTour || (!travailEnCours && sourcesAplaties.length > 0)) && (
+      {(estUtilisateur || (message.id !== null && !travailEnCours && !revelationEnCours) || message.erreurTour || (!travailEnCours && sourcesAplaties.length > 0)) && (
         <div
           className={`mt-1 flex max-w-full items-center gap-1 ${
             estUtilisateur

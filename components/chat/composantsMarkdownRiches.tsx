@@ -314,28 +314,13 @@ function ParagrapheMarkdown({ children, className }: { children?: ReactNode; cla
   return <p className={className}>{children}</p>;
 }
 
-// Le balayage (classe dj-balayage posée par pluginBalayageBlocs dans
-// BulleMessage.tsx) arrive en className. Les blocs de code et les tableaux
-// sont rendus par nos propres composants, qui ne transmettent pas cette
-// classe : on la pose sur une enveloppe pour que leur apparition se balaye
-// aussi. Sans classe, aucune enveloppe n'est ajoutée.
-function PreBalayage({ children, className }: { children?: ReactNode; className?: string }) {
-  const contenu = <PreMarkdown>{children}</PreMarkdown>;
-  return className ? <div className={className}>{contenu}</div> : contenu;
-}
-
-function TableBalayage({ children, className }: { children?: ReactNode; className?: string }) {
-  const contenu = <TableMarkdown>{children}</TableMarkdown>;
-  return className ? <div className={className}>{contenu}</div> : contenu;
-}
-
 // Créé une seule fois et jamais recréé : c'est ce qui garde chaque élément
 // riche monté pendant toute la génération du message.
 export const COMPOSANTS_MARKDOWN = {
-  pre: PreBalayage,
+  pre: PreMarkdown,
   code: CodeMarkdown,
   img: ImgMarkdown,
-  table: TableBalayage,
+  table: TableMarkdown,
   a: LienMarkdown,
   p: ParagrapheMarkdown,
   input: InputMarkdown,

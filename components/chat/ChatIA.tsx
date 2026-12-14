@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { activerConversationContexte, avecBlocContexte, versPayloadContexte, type ElementContexte, type ModeleQuestion } from "@/lib/contexteAjoute";
 import { modeleReponseDuModeleReel } from "@/lib/modeleReponse";
 import Image from "next/image";
@@ -45,8 +45,8 @@ import { IconeGenerique } from "@/components/icones/IconeGenerique";
 import { obtenirLectureEditeurPourChat } from "@/lib/pontEditeurAgent";
 import { detecterLangageCode } from "@/lib/texteColle";
 import { estTexteEchecOuAnnulation, obtenirLocale } from "@/lib/i18n/locale";
-import { dureeBalayageMs, finPremierParagraphe } from "@/lib/paragrapheStream";
-import { creerDefilementFluide } from "@/lib/defilementFluide";
+import { finPremierParagraphe } from "@/lib/paragrapheStream";
+import { revelationActive } from "@/lib/revelationContinue";
 import type { ModeleDisponible } from "./barre/reglagesReponse";
 import type { ContexteVideoMontage } from "@/lib/videoMontage";
 
@@ -266,9 +266,6 @@ export function ChatIA({
   const finDesMessagesRef = useRef<HTMLDivElement>(null);
   const carteConfirmationRef = useRef<HTMLDivElement>(null);
   const collePresBasRef = useRef(true);
-  // Durée du glissement vers le bas à lancer au prochain affichage (0 : saut direct, comme avant).
-  const dureeGlisseRef = useRef(0);
-  const defilementFluide = useMemo(() => creerDefilementFluide(() => conteneurMessagesRef.current), []);
   const { activer: activerNotificationsPush } = useNotificationsPush();
   const [genEnCours, setGenEnCours] = useState(false);
   // Copie lisible depuis les minuteries et la file d'attente : sert à ne plus
@@ -477,8 +474,8 @@ export function ChatIA({
       return;
     }
     // Le texte s'affiche paragraphe par paragraphe : chaque paragraphe complet
-    // apparaît d'un coup et se découvre par balayage (classe dj-balayage, voir
-    // pluginBalayageBlocs dans BulleMessage.tsx). Le paragraphe en cours
+    // arrive d'un coup dans le texte, et c'est la révélation continue (lib/revelationContinue.ts)
+    // qui le découvre. Le paragraphe en cours
     // d'écriture attend sa fin. Il est affiché tout de suite quand la réponse
     // est terminée, ou quand un outil attend son tour dans la file : sans cela
     // l'outil resterait bloqué derrière un texte qui n'a pas de fin.
@@ -491,11 +488,6 @@ export function ChatIA({
     const morceau = toutAfficher ? buffer : buffer.slice(0, fin);
     const reste = toutAfficher ? "" : buffer.slice(fin);
     bufferAffichageRef.current = reste;
-    // Le paragraphe suivant attend la fin du balayage de celui-ci (14/12/2026, demande de Bourama), et la
-    // liste glisse vers le bas pendant ce même temps. Après le dernier paragraphe, cette attente laisse
-    // le balayage finir avant que l'affichage soit déclaré fini, ce qui fait apparaître les boutons du bas.
-    const dureeBloc = dureeBalayageMs(morceau.trim().length);
-    dureeGlisseRef.current = dureeBloc;
     majMessages((prec) => {
       const copie = [...prec];
       const dernier = copie[copie.length - 1];
@@ -506,7 +498,7 @@ export function ChatIA({
       };
       return copie;
     });
-    tickerIdRef.current = setTimeout(tickAffichage, dureeBloc);
+    tickerIdRef.current = setTimeout(tickAffichage, DELAI_PARAGRAPHE_MS);
   }
 
   // Ajoute un morceau de texte d'un seul coup au dernier message, sans
@@ -2357,14 +2349,10 @@ export function ChatIA({
 
   useEffect(() => {
     if (!collePresBasRef.current) return;
-    const dureeGlisse = dureeGlisseRef.current;
-    dureeGlisseRef.current = 0;
-    if (dureeGlisse > 0) {
-      defilementFluide.glisser(dureeGlisse);
-      return;
-    }
-    // Un glissement en cours arrive de lui-même au bas : on ne le coupe pas par un saut.
-    if (!defilementFluide.estActif()) finDesMessagesRef.current?.scrollIntoView({ block: "end" });
+    // Pendant qu'une réponse se découvre, la liste descend avec elle (lib/revelationContinue.ts) :
+    // un saut direct en bas ici la ferait sauter avant le texte.
+    if (revelationActive()) return;
+    finDesMessagesRef.current?.scrollIntoView({ block: "end" });
     // Se redéclenche à chaque octet reçu en streaming (content grandit),
     // pas seulement à l'ajout d'un message -- sinon le scroll se fige dès
     // la première ligne d'une réponse longue.
@@ -2592,13 +2580,18 @@ export function ChatIA({
         data-zone-chat
         data-dj-sans-barre-mobile=""
         onScroll={() => {
-          // Pendant le glissement automatique, la position passe par des points loin du bas : ils ne
-          // doivent pas faire croire que la personne a quitté le bas.
-          if (defilementFluide.estActif()) return;
+          // Pendant la révélation, le texte pas encore découvert pousse le bas loin sous l'écran : ce
+          // n'est pas la personne qui a quitté le bas.
+          if (revelationActive()) return;
           collePresBasRef.current = estPresDuBas();
         }}
-        onWheel={() => defilementFluide.arreter()}
-        onTouchStart={() => defilementFluide.arreter()}
+        onWheel={() => {
+          // Une personne qui défile pendant la révélation quitte le bas : on ne la ramène pas de force.
+          if (revelationActive()) collePresBasRef.current = false;
+        }}
+        onTouchMove={() => {
+          if (revelationActive()) collePresBasRef.current = false;
+        }}
         className={
           "relative flex-1 space-y-5 overflow-y-auto [padding-inline:max(1rem,calc((100%_-_48rem)/2_+_1rem))] " +
           // Chat plein écran : la liste va jusqu'au bord haut, le premier message démarre sous la
