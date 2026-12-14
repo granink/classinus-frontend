@@ -16,3 +16,19 @@ export function finPremierParagraphe(texte: string): number {
     depart = position + 2;
   }
 }
+
+// Durée du balayage d'un bloc de réponse, selon la longueur de son texte source
+// (14/12/2026, demande de Bourama : le paragraphe suivant doit attendre la fin
+// du précédent, et la vitesse doit rester la même d'un paragraphe à l'autre).
+// Cette même durée sert à trois endroits, pour qu'ils restent d'accord :
+// l'animation du bloc (pluginBalayageBlocs dans BulleMessage.tsx), la pause avant
+// le paragraphe suivant (tickAffichage dans ChatIA.tsx) et le défilement de la
+// liste vers le bas.
+const DUREE_BALAYAGE_MIN_MS = 160;
+const DUREE_BALAYAGE_MAX_MS = 480;
+const MS_PAR_CARACTERE = 0.8;
+
+export function dureeBalayageMs(longueurSource: number): number {
+  const brute = DUREE_BALAYAGE_MIN_MS + Math.max(0, longueurSource) * MS_PAR_CARACTERE;
+  return Math.round(Math.min(DUREE_BALAYAGE_MAX_MS, brute));
+}

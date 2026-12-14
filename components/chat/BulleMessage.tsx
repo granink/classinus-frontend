@@ -15,6 +15,7 @@ import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import rehypeKatex from "rehype-katex";
 import { Copy, RotateCw, Pencil, Volume2, ThumbsUp, ThumbsDown, Check, MessageSquareQuote, FileText, AlertTriangle, ChevronLeft, ChevronRight } from "lucide-react";
 import { formaterHeure } from "@/lib/formatageHeure";
+import { dureeBalayageMs } from "@/lib/paragrapheStream";
 import { PLUGINS_FORMULES, normaliserDelimiteursLatex } from "@/lib/formulesDollar";
 import { remarkDomainesNus } from "@/lib/remarkDomainesNus";
 import { remarkRangeesMedias } from "@/lib/remarkRangeesMedias";
@@ -91,7 +92,11 @@ type NoeudHastPartiel = {
   type: string;
   properties?: Record<string, unknown>;
   children?: NoeudHastPartiel[];
+  position?: { start?: { offset?: number }; end?: { offset?: number } };
 };
+
+// Durée du balayage quand la position du bloc dans le texte est inconnue.
+const LONGUEUR_BLOC_PAR_DEFAUT = 300;
 
 // Plugin rehype interne, branché sur le message assistant écrit en direct :
 // ajoute la classe dj-balayage (voir app/globals.css) à chaque bloc de premier
@@ -107,7 +112,17 @@ function pluginBalayageBlocs() {
       if (enfant.type !== "element") continue;
       const existantes = enfant.properties?.className;
       const liste = Array.isArray(existantes) ? existantes : typeof existantes === "string" ? [existantes] : [];
-      enfant.properties = { ...enfant.properties, className: [...liste, "dj-balayage"] };
+      // La durée dépend de la longueur du bloc : même vitesse partout, et le même calcul que la pause de
+      // tickAffichage (ChatIA.tsx) avant le paragraphe suivant, pour qu'il démarre juste à la fin.
+      const debut = enfant.position?.start?.offset;
+      const fin = enfant.position?.end?.offset;
+      const longueur = typeof debut === "number" && typeof fin === "number" ? fin - debut : LONGUEUR_BLOC_PAR_DEFAUT;
+      const styleExistant = typeof enfant.properties?.style === "string" ? `${enfant.properties.style};` : "";
+      enfant.properties = {
+        ...enfant.properties,
+        className: [...liste, "dj-balayage"],
+        style: `${styleExistant}animation-duration:${dureeBalayageMs(longueur)}ms`,
+      };
     }
   };
 }

@@ -657,7 +657,9 @@ html[data-superposition] *::-webkit-scrollbar {
    en cours de génération). Les mots révélés au même rendu forment un seul
    bloc en ligne qui reçoit cette classe une seule fois : un masque dégradé
    le découvre. Les mots déjà affichés restent du texte brut et ne sont
-   jamais ré-animés. Avec prefers-reduced-motion, la règle globale du haut
+   jamais ré-animés. La durée ci-dessous n'est qu'une valeur de secours : chaque
+   bloc reçoit sa propre durée, selon sa longueur (dureeBalayageMs dans
+   lib/paragrapheStream.ts). Avec prefers-reduced-motion, la règle globale du haut
    de ce fichier ramène la durée à presque zéro. */
 @keyframes dj-balayage {
   from {

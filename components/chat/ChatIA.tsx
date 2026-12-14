@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { activerConversationContexte, avecBlocContexte, versPayloadContexte, type ElementContexte, type ModeleQuestion } from "@/lib/contexteAjoute";
 import { modeleReponseDuModeleReel } from "@/lib/modeleReponse";
 import Image from "next/image";
@@ -45,7 +45,8 @@ import { IconeGenerique } from "@/components/icones/IconeGenerique";
 import { obtenirLectureEditeurPourChat } from "@/lib/pontEditeurAgent";
 import { detecterLangageCode } from "@/lib/texteColle";
 import { estTexteEchecOuAnnulation, obtenirLocale } from "@/lib/i18n/locale";
-import { finPremierParagraphe } from "@/lib/paragrapheStream";
+import { dureeBalayageMs, finPremierParagraphe } from "@/lib/paragrapheStream";
+import { creerDefilementFluide } from "@/lib/defilementFluide";
 import type { ModeleDisponible } from "./barre/reglagesReponse";
 import type { ContexteVideoMontage } from "@/lib/videoMontage";
 
@@ -61,16 +62,6 @@ const DELAI_ATTENTE_ARRET_MS = 2500;
 // Délai entre deux affichages de paragraphe, et délai de vérification quand le
 // paragraphe en cours n'est pas encore complet.
 const DELAI_PARAGRAPHE_MS = 42;
-
-// Rythme des paragraphes (14/12/2026, demande de Bourama : le paragraphe du dessous apparaissait avant
-// que celui du dessus ait commencé à se découvrir, et le tout était trop lent). Un nouveau paragraphe
-// n'est révélé qu'après une pause, pendant que le précédent se découvre encore : ils se suivent de haut
-// en bas sans se chevaucher. Quand beaucoup de texte attend, la pause se raccourcit pour rattraper.
-// DUREE_BALAYAGE_MS doit rester égale à la durée de l'animation dj-balayage dans app/globals.css.
-const DUREE_BALAYAGE_MS = 450;
-const PAUSE_ENTRE_PARAGRAPHES_MS = 260;
-const PAUSE_RATTRAPAGE_MS = 100;
-const TEXTE_EN_ATTENTE_RATTRAPAGE = 900;
 
 // L'aperçu interne (VisionneurPositionGlobal) n'est plus monté ici depuis
 // le 20/09/2026 : il vit dans le layout racine (VisionneurGlobalRacine.tsx)
@@ -275,6 +266,9 @@ export function ChatIA({
   const finDesMessagesRef = useRef<HTMLDivElement>(null);
   const carteConfirmationRef = useRef<HTMLDivElement>(null);
   const collePresBasRef = useRef(true);
+  // Durée du glissement vers le bas à lancer au prochain affichage (0 : saut direct, comme avant).
+  const dureeGlisseRef = useRef(0);
+  const defilementFluide = useMemo(() => creerDefilementFluide(() => conteneurMessagesRef.current), []);
   const { activer: activerNotificationsPush } = useNotificationsPush();
   const [genEnCours, setGenEnCours] = useState(false);
   // Copie lisible depuis les minuteries et la file d'attente : sert à ne plus
@@ -497,6 +491,11 @@ export function ChatIA({
     const morceau = toutAfficher ? buffer : buffer.slice(0, fin);
     const reste = toutAfficher ? "" : buffer.slice(fin);
     bufferAffichageRef.current = reste;
+    // Le paragraphe suivant attend la fin du balayage de celui-ci (14/12/2026, demande de Bourama), et la
+    // liste glisse vers le bas pendant ce même temps. Après le dernier paragraphe, cette attente laisse
+    // le balayage finir avant que l'affichage soit déclaré fini, ce qui fait apparaître les boutons du bas.
+    const dureeBloc = dureeBalayageMs(morceau.trim().length);
+    dureeGlisseRef.current = dureeBloc;
     majMessages((prec) => {
       const copie = [...prec];
       const dernier = copie[copie.length - 1];
@@ -507,15 +506,7 @@ export function ChatIA({
       };
       return copie;
     });
-    // Après le dernier paragraphe d'une réponse terminée, on attend la fin de son balayage avant de
-    // déclarer l'affichage fini : c'est ce qui fait apparaître les boutons du bas.
-    const pause =
-      reste.length > TEXTE_EN_ATTENTE_RATTRAPAGE
-        ? PAUSE_RATTRAPAGE_MS
-        : reste.length === 0 && !genEnCoursRef.current
-          ? DUREE_BALAYAGE_MS
-          : PAUSE_ENTRE_PARAGRAPHES_MS;
-    tickerIdRef.current = setTimeout(tickAffichage, pause);
+    tickerIdRef.current = setTimeout(tickAffichage, dureeBloc);
   }
 
   // Ajoute un morceau de texte d'un seul coup au dernier message, sans
@@ -2365,9 +2356,15 @@ export function ChatIA({
   }
 
   useEffect(() => {
-    if (collePresBasRef.current) {
-      finDesMessagesRef.current?.scrollIntoView({ block: "end" });
+    if (!collePresBasRef.current) return;
+    const dureeGlisse = dureeGlisseRef.current;
+    dureeGlisseRef.current = 0;
+    if (dureeGlisse > 0) {
+      defilementFluide.glisser(dureeGlisse);
+      return;
     }
+    // Un glissement en cours arrive de lui-même au bas : on ne le coupe pas par un saut.
+    if (!defilementFluide.estActif()) finDesMessagesRef.current?.scrollIntoView({ block: "end" });
     // Se redéclenche à chaque octet reçu en streaming (content grandit),
     // pas seulement à l'ajout d'un message -- sinon le scroll se fige dès
     // la première ligne d'une réponse longue.
@@ -2595,8 +2592,13 @@ export function ChatIA({
         data-zone-chat
         data-dj-sans-barre-mobile=""
         onScroll={() => {
+          // Pendant le glissement automatique, la position passe par des points loin du bas : ils ne
+          // doivent pas faire croire que la personne a quitté le bas.
+          if (defilementFluide.estActif()) return;
           collePresBasRef.current = estPresDuBas();
         }}
+        onWheel={() => defilementFluide.arreter()}
+        onTouchStart={() => defilementFluide.arreter()}
         className={
           "relative flex-1 space-y-5 overflow-y-auto [padding-inline:max(1rem,calc((100%_-_48rem)/2_+_1rem))] " +
           // Chat plein écran : la liste va jusqu'au bord haut, le premier message démarre sous la
