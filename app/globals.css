@@ -652,31 +652,21 @@ html[data-superposition] *::-webkit-scrollbar {
   animation: dj-ligne-agent 2.6s ease-out forwards;
 }
 
-/* Révélation continue de la réponse en cours d'écriture (lib/revelationContinue.ts, branchée par
-   lib/useRevelationContinue.ts sur la zone du texte dans BulleMessage.tsx). Un seul front descend sur
-   tout le texte : au dessus il est visible, en dessous il est coupé (clip-path, léger pour l'écran,
-   contrairement à un masque qui ralentit les longues réponses). Les dernières lignes au dessus du front
-   se fondent dans la couleur du fond, ce qui donne un bord doux. La variable --dj-front (en pixels depuis
-   le haut de la zone) est mise à jour à chaque image par le code, puis la classe et la variable sont
-   retirées quand tout est découvert. Dans la fenêtre en superposition, le fond est transparent : le
-   bord reste net. */
-.dj-revelation {
-  --dj-front: 0px;
-  position: relative;
-  clip-path: inset(0 0 calc(100% - var(--dj-front)) 0);
+/* Révélation continue de la réponse en cours d'écriture, effet "encre qui prend"
+   (lib/revelationContinue.ts, branchée par lib/useRevelationContinue.ts sur la zone du texte dans
+   BulleMessage.tsx). Un mot pas encore atteint est invisible ; le code pose data-vu dans l'ordre du
+   texte, et chaque mot passe alors de flou à net. La classe dj-encre-active est retirée à la fin. */
+.dj-encre-active .dj-texte-encre :is(.dj-mot, li, tr, hr, img, pre, code, .katex, table, blockquote, a):not([data-vu]) {
+  opacity: 0;
 }
-.dj-revelation::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(var(--dj-front) - 48px);
-  height: 48px;
-  pointer-events: none;
-  background: linear-gradient(180deg, transparent, var(--dj-fond));
+.dj-encre-active [data-vu="encre"] {
+  animation: dj-encre 500ms ease-out;
 }
-html[data-superposition] .dj-revelation::after {
-  display: none;
+@keyframes dj-encre {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
 }
 
 /* Une source entre dans la rangée pendant la recherche : elle glisse depuis la droite, sans fondu

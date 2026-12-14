@@ -1,21 +1,27 @@
-// Révélation continue de la réponse en cours d'écriture (14/12/2026, demande de Bourama : le balayage
-// bloc par bloc s'arrêtait et repartait à chaque paragraphe, et la liste sautait au lieu de glisser).
+// Révélation continue de la réponse en cours d'écriture, effet "encre qui prend" (14/12/2026, choix de
+// Bourama) : les mots apparaissent un par un, flous et pâles, puis deviennent nets.
 //
-// Un seul mouvement pour toute la réponse : un front descend sur le texte, un masque dégradé cache ce
-// qui est en dessous (classe dj-revelation, variable --dj-front dans app/globals.css). Le front a une
-// vitesse qui change doucement, jamais d'un coup : lente quand peu de texte attend, plus rapide quand
-// beaucoup de texte attend, pour rattraper sans à-coup. La liste des messages descend avec le front, au
-// même rythme, de sorte que le bas de l'écran suit exactement la ligne qui se découvre.
+// Le texte est découpé en mots par lib/motsEncre.ts. Tant que la zone porte la classe dj-encre-active,
+// un mot sans l'attribut data-vu reste invisible (app/globals.css). Ce moteur pose l'attribut dans
+// l'ordre du texte, à une vitesse qui change doucement : lente quand peu de mots attendent, plus rapide
+// quand beaucoup attendent. La liste des messages descend avec le dernier mot apparu.
 
-// Vitesse du front, en pixels par seconde : la vitesse voulue est le texte qui attend divisé par
-// TEMPS_RATTRAPAGE_S (donc plus de texte en attente veut plus de vitesse), jamais en dessous du minimum.
-const VITESSE_MIN_PX_S = 160;
-const TEMPS_RATTRAPAGE_S = 0.55;
+// Vitesse, en mots par seconde : les mots en attente divisés par TEMPS_RATTRAPAGE_S, jamais en dessous
+// du minimum.
+const VITESSE_MIN_MOTS_S = 14;
+const TEMPS_RATTRAPAGE_S = 0.8;
 // Le changement de vitesse se lisse sur ce temps : pas d'accélération brusque quand du texte arrive.
 const LISSAGE_VITESSE_MS = 180;
+// Durée de l'animation d'un mot, la même que dj-encre dans app/globals.css.
+const DUREE_ENCRE_MS = 500;
+// Ce qui apparaît à son tour : les mots, et les éléments qui ne sont pas découpés en mots ou qui ont un
+// dessin à eux (puce, bordure, fond).
+const UNITES = ".dj-texte-encre :is(.dj-mot, li, tr, hr, img, pre, code, .katex, table, blockquote, a)";
+// Ces blocs contiennent d'autres unités : leur bas n'indique pas où en est la lecture.
+const BLOCS_CONTENANTS = "li, tr, table, blockquote, a";
 // La liste rejoint la position voulue en environ ce temps, avec un ralentissement progressif.
 const LISSAGE_DEFILEMENT_MS = 260;
-// Marge laissée sous le front dans la zone visible.
+// Marge laissée sous le dernier mot dans la zone visible.
 const MARGE_BAS_PX = 28;
 // Durée maximale comptée pour une image : au delà, le retard est ignoré plutôt que rattrapé.
 const DUREE_IMAGE_MAX_MS = 50;
@@ -45,8 +51,14 @@ export function creerRevelationContinue(zone: HTMLElement, auFin: () => void): R
   const reduit =
     typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-  let front = zone.scrollHeight;
-  let vitesse = VITESSE_MIN_PX_S;
+  const unites = () => zone.querySelectorAll<HTMLElement>(UNITES);
+  // Le texte déjà à l'écran (réponse que l'on continue) ne réapparaît pas.
+  let apparus = unites().length;
+  unites().forEach((u) => u.setAttribute("data-vu", "vu"));
+  let part = 0;
+  let front = 0;
+  let dernierMot = 0;
+  let vitesse = VITESSE_MIN_MOTS_S;
   let dernierePosition = 0;
   let texteFini = false;
   let termine = false;
@@ -62,16 +74,14 @@ export function creerRevelationContinue(zone: HTMLElement, auFin: () => void): R
   defilement?.addEventListener("touchmove", personneDefile, { passive: true });
 
   moteursActifs += 1;
-  if (!reduit) {
-    zone.classList.add("dj-revelation");
-    zone.style.setProperty("--dj-front", `${front}px`);
-  }
+  if (!reduit) zone.classList.add("dj-encre-active");
 
   function nettoyer() {
     defilement?.removeEventListener("wheel", personneDefile);
     defilement?.removeEventListener("touchmove", personneDefile);
-    zone.classList.remove("dj-revelation");
-    zone.style.removeProperty("--dj-front");
+    zone.classList.remove("dj-encre-active");
+    // Sans cela, une réponse que l'on continue rejouerait l'animation des mots déjà là.
+    zone.querySelectorAll('[data-vu="encre"]').forEach((u) => u.setAttribute("data-vu", "vu"));
     moteursActifs = Math.max(0, moteursActifs - 1);
   }
 
@@ -91,22 +101,38 @@ export function creerRevelationContinue(zone: HTMLElement, auFin: () => void): R
     if (termine) return;
     const ecoule = dernierePosition === 0 ? 16 : maintenant - dernierePosition;
     dernierePosition = maintenant;
-    const cible = zone.scrollHeight;
+    const liste = unites();
+    const toutMontrer = reduit || ecoule > PAUSE_ONGLET_MS;
+    // Une image très en retard (écran occupé) ne doit pas faire apparaître un paquet de mots d'un coup.
+    const duree = Math.min(ecoule, DUREE_IMAGE_MAX_MS);
 
-    if (reduit || ecoule > PAUSE_ONGLET_MS) {
-      front = cible;
-    } else {
-      // Une image très en retard (écran occupé) ne doit pas faire sauter le front : le mouvement reprend
-      // au même rythme au lieu de rattraper d'un coup le temps perdu.
-      const duree = Math.min(ecoule, DUREE_IMAGE_MAX_MS);
-      const attente = Math.max(0, cible - front);
-      const voulue = Math.max(VITESSE_MIN_PX_S, attente / TEMPS_RATTRAPAGE_S);
-      vitesse += (voulue - vitesse) * Math.min(1, duree / LISSAGE_VITESSE_MS);
-      front = Math.min(cible, front + (vitesse * duree) / 1000);
+    // Un élément recréé par l'affichage (un paragraphe qui devient une liste) reste visible.
+    for (let i = 0; i < Math.min(apparus, liste.length); i++) {
+      if (!liste[i].hasAttribute("data-vu")) liste[i].setAttribute("data-vu", "vu");
     }
-    zone.style.setProperty("--dj-front", `${front}px`);
 
-    if (suivre && defilement) {
+    const attente = Math.max(0, liste.length - apparus);
+    const voulue = Math.max(VITESSE_MIN_MOTS_S, attente / TEMPS_RATTRAPAGE_S);
+    vitesse += (voulue - vitesse) * Math.min(1, duree / LISSAGE_VITESSE_MS);
+    part = attente > 0 ? part + (vitesse * duree) / 1000 : 0;
+    const nombre = toutMontrer ? attente : Math.min(attente, Math.floor(part));
+
+    let dernierLu: HTMLElement | null = null;
+    for (let i = 0; i < nombre; i++) {
+      const unite = liste[apparus + i];
+      unite.setAttribute("data-vu", toutMontrer ? "vu" : "encre");
+      if (!unite.matches(BLOCS_CONTENANTS)) dernierLu = unite;
+    }
+    if (nombre > 0) {
+      part = Math.max(0, part - nombre);
+      apparus += nombre;
+      dernierMot = maintenant;
+    }
+    if (dernierLu) {
+      front = Math.max(front, dernierLu.getBoundingClientRect().bottom - zone.getBoundingClientRect().top);
+    }
+
+    if (suivre && defilement && front > 0) {
       const hautZone =
         zone.getBoundingClientRect().top - defilement.getBoundingClientRect().top + defilement.scrollTop;
       const voulu = hautZone + front - defilement.clientHeight + MARGE_BAS_PX;
@@ -114,12 +140,13 @@ export function creerRevelationContinue(zone: HTMLElement, auFin: () => void): R
       // coup : le texte arrive ligne après ligne, et sans cela la liste avancerait par à-coups.
       const ecart = voulu - defilement.scrollTop;
       if (ecart > 0) {
-        const part = 1 - Math.exp(-Math.min(ecoule, DUREE_IMAGE_MAX_MS) / LISSAGE_DEFILEMENT_MS);
-        defilement.scrollTop += ecart < 1 ? ecart : ecart * part;
+        const fraction = 1 - Math.exp(-Math.min(ecoule, DUREE_IMAGE_MAX_MS) / LISSAGE_DEFILEMENT_MS);
+        defilement.scrollTop += ecart < 1 ? ecart : ecart * fraction;
       }
     }
 
-    if (texteFini && front >= cible - 0.5) {
+    // La fin attend que le dernier mot soit devenu net.
+    if (texteFini && apparus >= liste.length && (toutMontrer || maintenant - dernierMot >= DUREE_ENCRE_MS)) {
       finir();
       return;
     }

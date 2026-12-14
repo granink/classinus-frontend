@@ -281,9 +281,8 @@ export function ChatIA({
   // ticker (tickAffichage) le révèle mot par mot à rythme fixe, avec
   // rattrapage si le backend envoie un gros paquet d'un coup (voir plus
   // bas). affichageEnCours reste vrai tant que ce buffer n'est pas vidé,
-  // même après la fin du flux réseau (genEnCours) -- sert à activer le
-  // fade mot par mot (pluginMotsFade) de BulleMessage.tsx sur le VRAI
-  // rythme d'affichage plutôt que sur celui, brut, du réseau.
+  // même après la fin du flux réseau (genEnCours). L'apparition des mots à
+  // l'écran est gérée à part, par lib/revelationContinue.ts.
   const bufferAffichageRef = useRef("");
   // Début du paragraphe en cours d'arrivée déjà affiché à l'écran (le reste attend dans le buffer).
   const debutParagrapheRef = useRef("");

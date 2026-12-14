@@ -16,6 +16,7 @@ import rehypeKatex from "rehype-katex";
 import { Copy, RotateCw, Pencil, Volume2, ThumbsUp, ThumbsDown, Check, MessageSquareQuote, FileText, AlertTriangle, ChevronLeft, ChevronRight } from "lucide-react";
 import { formaterHeure } from "@/lib/formatageHeure";
 import { useRevelationContinue } from "@/lib/useRevelationContinue";
+import { rehypeMotsEncre } from "@/lib/motsEncre";
 import { PLUGINS_FORMULES, normaliserDelimiteursLatex } from "@/lib/formulesDollar";
 import { remarkDomainesNus } from "@/lib/remarkDomainesNus";
 import { remarkRangeesMedias } from "@/lib/remarkRangeesMedias";
@@ -74,6 +75,7 @@ const SCHEMA_SANITIZE = {
 };
 
 export const PLUGINS_REHYPE: PluggableList = [rehypeRaw, [rehypeSanitize, SCHEMA_SANITIZE], rehypeKatex];
+const PLUGINS_REHYPE_ENCRE: PluggableList = [...PLUGINS_REHYPE, rehypeMotsEncre];
 
 // react-markdown applique, APRES le nettoyage ci-dessus, son propre filtre d'adresses
 // (defaultUrlTransform) : il vide tout lien dont le protocole n'est pas http, https,
@@ -906,6 +908,9 @@ function BulleMessageInterne({
   const conteneurRef = useRef<HTMLDivElement>(null);
   // Vrai tant que la réponse se découvre à l'écran : les boutons du bas attendent la dernière ligne.
   const revelationEnCours = useRevelationContinue(conteneurRef, !estUtilisateur && !!travailEnCours);
+  // Une réponse écrite en direct garde son découpage en mots : le retirer à la fin recréerait le texte.
+  const motsDecoupesRef = useRef(false);
+  if (!estUtilisateur && travailEnCours) motsDecoupesRef.current = true;
   const [selection, setSelection] = useState<{ texte: string; x: number; y: number } | null>(null);
 
   // Réponses groupées aux questions (18/09/2026, demande Bourama : quand
@@ -1077,14 +1082,16 @@ function BulleMessageInterne({
     const texte = avecFade ? masquerFinLienIncomplet(texteBrut) : texteBrut;
     return (
       <ContexteRenduBulle.Provider value={etatRendu}>
+        <div className="dj-texte-encre contents">
           <ReactMarkdown
             remarkPlugins={PLUGINS_REMARK}
             urlTransform={transformerAdresse}
-            rehypePlugins={PLUGINS_REHYPE}
+            rehypePlugins={motsDecoupesRef.current ? PLUGINS_REHYPE_ENCRE : PLUGINS_REHYPE}
             components={COMPOSANTS_MARKDOWN}
           >
             {texte}
           </ReactMarkdown>
+        </div>
       </ContexteRenduBulle.Provider>
     );
   }
