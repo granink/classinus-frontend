@@ -1223,6 +1223,8 @@ export function ChatIA({
           conversation_id: conversationId,
           agent_id: agentId,
           parent_id: parentIdReprise,
+          // La suite rejoint la réponse affichée, même si ce n'est pas la dernière version.
+          ...(message.id != null ? { suite_de: message.id } : {}),
           erreurs_typees: true,
           reprise: {
             etat_reprise: reprise.etatReprise,
@@ -2222,6 +2224,7 @@ export function ChatIA({
     // de la réponse après Confirmer ou Refuser partait sans conversation, ni agent, ni question,
     // le serveur ne pouvait donc pas l'enregistrer et elle disparaissait au rechargement.
     const idQuestionConfirmation = [...messages].reverse().find((m) => m.role === "user")?.id ?? null;
+    const idReponseConfirmation = messages[messages.length - 1]?.role === "assistant" ? messages[messages.length - 1].id : null;
     try {
       const controleur = new AbortController();
       controleurAbandonRef.current = controleur;
@@ -2230,6 +2233,7 @@ export function ChatIA({
           conversation_id: conversationId,
           agent_id: agentId,
           parent_id: idQuestionConfirmation,
+          ...(idReponseConfirmation != null ? { suite_de: idReponseConfirmation } : {}),
           erreurs_typees: true,
           reprise: { etat_reprise: confirmationTraitee.etatReprise, approuve, ...(approuve && toujoursAutoriser ? { toujours_autoriser: true } : {}), ...(approuve && autoriserServeur ? { toujours_autoriser_serveur: true } : {}) },
         },
