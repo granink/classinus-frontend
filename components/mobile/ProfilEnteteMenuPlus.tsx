@@ -26,7 +26,10 @@ export function ProfilEnteteMenuPlus(props: { connecte: boolean; onNaviguer: (hr
   const reinitialiser = useReinitialiserConversation();
   return (
     <div className="flex min-w-0 items-center justify-between gap-2">
-      <Profil {...props} />
+      {/* min-w-0 : le nom se raccourcit au lieu de pousser Créer hors du menu latéral. */}
+      <div className="min-w-0 flex-1">
+        <Profil {...props} />
+      </div>
       <button
         type="button"
         onClick={() => {
