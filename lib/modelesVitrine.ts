@@ -33,6 +33,9 @@ export const MODELES_VITRINE: ModeleVitrine[] = [
   vitrine("amazon_ergo", "Amazon Ergo", "amazon", "Amazon", 3),
   vitrine("minimax_m4", "MiniMax M4", "minimax", "MiniMax", 2),
   vitrine("minimax_m3_1_flash", "MiniMax M3.1 Flash", "minimax", "MiniMax", 4),
+  // 15/12/2026, demande de Bourama : Doubao (ByteDance), verrouillés comme les autres.
+  vitrine("doubao_seed_2_1_pro", "Doubao Seed 2.1 Pro", "bytedance", "ByteDance", 3),
+  vitrine("doubao_seed_2_1_turbo", "Doubao Seed 2.1 Turbo", "bytedance", "ByteDance", 4),
 ];
 
 export function estModeleVitrine(modeleId: string): boolean {

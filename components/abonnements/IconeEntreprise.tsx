@@ -25,6 +25,7 @@ const FICHIER_PAR_DISTRIBUTEUR: Record<string, string> = {
   mistral: "mistral",
   amazon: "amazon",
   minimax: "minimax",
+  bytedance: "bytedance",
   openrouter: "openrouter",
 };
 const FICHIERS_MONOCHROMES = new Set(["anthropic", "openai", "xai", "zai", "moonshot", "amazon", "openrouter"]);
