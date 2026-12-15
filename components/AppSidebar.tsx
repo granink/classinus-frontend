@@ -774,7 +774,7 @@ export function AppSidebar({
         </div>
         </div>
 
-        {/* Bas fixe : trait, Installer, « S'abonner », Plus, puis profil. */}
+        {/* Bas fixe : trait, Installer, Plus avec « S'abonner », puis profil. */}
         <div className="-mx-2 mb-2 h-px flex-shrink-0 bg-dj-bordure" />
 
         {railOuvert && (
@@ -783,35 +783,36 @@ export function AppSidebar({
           </div>
         )}
 
-        {/* « S'abonner » : bouton en couleur d'accent, devant « Plus » et le profil (15/12/2026,
-            demande de Bourama). Visible quand le rail est ouvert, comme avant. */}
-        {railOuvert && (
-          <Link
-            href="/abonnements"
-            aria-current={pathname === "/abonnements" ? "page" : undefined}
-            className="mt-2 flex flex-shrink-0 animate-dj-fade-in-rapide items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-dj-accent-1 px-3 py-2 text-sm font-bold text-[#1A0D02] transition-colors hover:bg-dj-accent-2"
-          >
-            <Crown size={15} strokeWidth={TRAIT_ICONE_RAIL} fill="currentColor" aria-hidden="true" />
-            S'abonner
-          </Link>
-        )}
-
         <div
           ref={actionsRef}
           className="relative mt-2 flex-shrink-0 rounded-xl"
         >
-          <button
-            onClick={basculerActions}
-            title="Plus"
-            className={`group flex w-full items-center gap-2 rounded-xl transition-colors ${
-              actionsDeplie ? "text-dj-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
-            }`}
-          >
-            <span className={CELLULE_ICONE_RAIL}>
-              <MoreHorizontal size={TAILLE_ICONE_RAIL} strokeWidth={TRAIT_ICONE_RAIL} className="transition-transform duration-200 group-hover:-translate-y-0.5" />
-            </span>
-            <LibelleRail ouverte={railOuvert}>Plus</LibelleRail>
-          </button>
+          {/* « S'abonner » : pastille en couleur d'accent sur la ligne de « Plus », à la place où elle
+              était à côté du profil (15/12/2026, demande de Bourama). Visible quand le rail est ouvert. */}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={basculerActions}
+              title="Plus"
+              className={`group flex min-w-0 flex-1 items-center gap-2 rounded-xl transition-colors ${
+                actionsDeplie ? "text-dj-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
+              }`}
+            >
+              <span className={CELLULE_ICONE_RAIL}>
+                <MoreHorizontal size={TAILLE_ICONE_RAIL} strokeWidth={TRAIT_ICONE_RAIL} className="transition-transform duration-200 group-hover:-translate-y-0.5" />
+              </span>
+              <LibelleRail ouverte={railOuvert}>Plus</LibelleRail>
+            </button>
+            {railOuvert && (
+              <Link
+                href="/abonnements"
+                aria-current={pathname === "/abonnements" ? "page" : undefined}
+                className="flex flex-shrink-0 animate-dj-fade-in-rapide items-center gap-1 whitespace-nowrap rounded-full bg-dj-accent-1 px-2.5 py-1 text-xs font-bold text-[#1A0D02] transition-colors hover:bg-dj-accent-2"
+              >
+                <Crown size={12} strokeWidth={TRAIT_ICONE_RAIL} fill="currentColor" aria-hidden="true" />
+                S'abonner
+              </Link>
+            )}
+          </div>
           {actionsDeplie && (
             <div className="absolute bottom-full left-0 z-50 mb-2 w-64 animate-dj-fade-in-rapide rounded-cgpt-carte border border-dj-bordure bg-dj-fond p-2 shadow-[0_8px_30px_rgba(0,0,0,0.35)]">
               <div className="flex flex-col gap-2">
