@@ -21,6 +21,7 @@ Demande du 8 décembre 2026. Sur téléphone (largeur sous 768 px, le même seui
 | « Ajouter du contexte » du menu Plus ou du bouton des calques de la barre (toucher) | Panneau du bas à quatre onglets (`PanneauContexteToucher` dans `contexte/EntreeContexteMenuPlus.tsx`) |
 | Choix de la vidéo jointe | Panneau du bas (`MenuChoixVideoJointe.tsx`) |
 | Menu Plus du chat flottant | Panneau du bas (`mobile/MenuPlusChatFlottant.tsx`) |
+| Menu hamburger hors du chat | Menu latéral qui glisse depuis la gauche, sur environ trois quarts de la largeur, le reste de l'écran assombri (`mobile/TiroirMenuLateral.tsx`, ouvert par `MenuHamburgerWeb.tsx` et `MenuHamburgerNatif.tsx`). Même contenu Plus que le panneau du bas, au style C : quatre raccourcis ronds puis une courte liste (`EspacePlus.tsx`). Se ferme en touchant la zone sombre, en glissant vers la gauche, avec Echap ou le bouton retour du téléphone |
 | Fichiers de code, PDF, Office, texte et notes (la puce repliée) | Plein écran, ouvert directement depuis la puce (`BlocExpansible.tsx`) |
 | Texte collé, fenêtre média, canvas de dessin, éditeur de maths | Plein écran (`pleineMobile`) |
 

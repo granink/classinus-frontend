@@ -2,13 +2,17 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { PanneauFlottant } from "@/components/PanneauFlottant";
+import { TiroirMenuLateral } from "@/components/mobile/TiroirMenuLateral";
 import { BlocsMenuPlus, SECTIONS_BASE } from "@/components/EspacePlus";
 import { ProfilEnteteMenuPlus } from "@/components/mobile/ProfilEnteteMenuPlus";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { useFermerChat } from "@/lib/contexteChat";
 import { estPageChat } from "@/lib/routesApp";
 
+// Depuis le 15/12/2026, le contenu s'ouvre dans un vrai menu latéral (TiroirMenuLateral.tsx)
+// et non plus dans un panneau flottant ; les mécanismes d'ouverture et de retour décrits
+// plus bas restent les mêmes.
+//
 // Créé le 30/08/2026, audit navigation web mobile vs natif, étape 1.
 //
 // Remplace, pour le web mobile, l'ancien onglet "Plus" de
@@ -146,14 +150,13 @@ function MenuHamburgerWebInterne({ connecte }: { connecte: boolean }) {
       </button>
 
       {monte && (
-        <PanneauFlottant
+        <TiroirMenuLateral
           onFerme={fermerMenu}
           entete={<ProfilEnteteMenuPlus connecte={connecte} onNaviguer={naviguerDepuisPlus} />}
           enSortie={enSortie}
-          gererRetour={false}
         >
           <BlocsMenuPlus sectionsNavigation={SECTIONS_BASE} onNaviguer={naviguerDepuisPlus} />
-        </PanneauFlottant>
+        </TiroirMenuLateral>
       )}
     </>
   );

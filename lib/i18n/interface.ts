@@ -491,6 +491,8 @@ const EN: Record<string, string> = {
   "Télécharger pour PC": "Download for PC",
   "Créer": "Create",
   "S'abonner": "Subscribe",
+  "Partager": "Share",
+  "Menu principal": "Main menu",
   "Plus": "More",
   "Mon compte": "My account",
   "Mon espace": "My space",
