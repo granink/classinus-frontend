@@ -220,7 +220,7 @@ export function EntreeContexteMenuPlus({
 
   const classeLigne =
     "flex w-full items-center gap-2 rounded-xl text-left text-dj-texte transition-colors hover:bg-dj-surface-haute " +
-    (mobile ? "px-3 py-2.5 text-sm" : "px-2.5 py-2 text-xs");
+    (mobile ? "gap-3 px-3 py-3 text-sm font-semibold" : "px-2.5 py-2 text-xs");
 
   return (
     <div ref={groupeRef} onMouseEnter={entrerGroupe} onMouseLeave={quitterGroupe}>
@@ -246,7 +246,7 @@ export function EntreeContexteMenuPlus({
           aria-expanded={ouvert}
           onClick={cliquerLigne}
           className={classeLigne + (ouvert && survol ? " bg-dj-surface-haute" : "")}>
-          <Layers size={mobile ? 16 : 14} aria-hidden />
+          <Layers size={mobile ? 20 : 14} strokeWidth={mobile ? TRAIT_ICONE_SECTION : undefined} className={mobile ? "flex-shrink-0 text-dj-texte-muet" : undefined} aria-hidden />
           <span className="min-w-0 flex-1 truncate">{textes.ajouterContexte}</span>
           {survol && <ChevronRight size={14} className="flex-shrink-0 text-dj-texte-muet" aria-hidden />}
         </button>
