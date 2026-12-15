@@ -43,6 +43,10 @@ export interface RevelationContinue {
   arreter: () => void;
 }
 
+// Envoyé sur la zone qui défile par le bouton « aller en bas » (ChatIA.tsx) : la liste se remet à suivre
+// la réponse qui se découvre, même si la personne avait quitté le bas.
+export const EVENEMENT_REPRISE_SUIVI = "dj-reprise-suivi-bas";
+
 export function creerRevelationContinue(zone: HTMLElement, auFin: () => void): RevelationContinue {
   const defilement = zone.closest<HTMLElement>("[data-zone-chat]");
   const reduit =
@@ -72,6 +76,10 @@ export function creerRevelationContinue(zone: HTMLElement, auFin: () => void): R
     suivre = false;
     if (defilement) defilement.dataset.quitteBas = "1";
   }
+  function reprendreSuivi() {
+    suivre = true;
+  }
+  defilement?.addEventListener(EVENEMENT_REPRISE_SUIVI, reprendreSuivi);
   defilement?.addEventListener("wheel", personneDefile, { passive: true });
   defilement?.addEventListener("touchmove", personneDefile, { passive: true });
 
@@ -79,6 +87,7 @@ export function creerRevelationContinue(zone: HTMLElement, auFin: () => void): R
   if (!reduit) zone.classList.add("dj-encre-active");
 
   function nettoyer() {
+    defilement?.removeEventListener(EVENEMENT_REPRISE_SUIVI, reprendreSuivi);
     defilement?.removeEventListener("wheel", personneDefile);
     defilement?.removeEventListener("touchmove", personneDefile);
     zone.classList.remove("dj-encre-active");

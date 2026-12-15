@@ -47,7 +47,8 @@ import { obtenirLectureEditeurPourChat } from "@/lib/pontEditeurAgent";
 import { detecterLangageCode } from "@/lib/texteColle";
 import { estTexteEchecOuAnnulation, obtenirLocale } from "@/lib/i18n/locale";
 import { finPremierParagraphe, finSurDeTexte } from "@/lib/paragrapheStream";
-import { revelationActive } from "@/lib/revelationContinue";
+import { EVENEMENT_REPRISE_SUIVI, revelationActive } from "@/lib/revelationContinue";
+import { BoutonAllerEnBas } from "./BoutonAllerEnBas";
 import type { ModeleDisponible } from "./barre/reglagesReponse";
 import type { ContexteVideoMontage } from "@/lib/videoMontage";
 
@@ -267,6 +268,11 @@ export function ChatIA({
   const finDesMessagesRef = useRef<HTMLDivElement>(null);
   const carteConfirmationRef = useRef<HTMLDivElement>(null);
   const collePresBasRef = useRef(true);
+  // Vrai quand la personne a remonté : le bouton « aller en bas » (BoutonAllerEnBas.tsx) s'affiche alors.
+  const [loinDuBas, setLoinDuBas] = useState(false);
+  // Vrai pendant la descente animée lancée par ce bouton : les positions intermédiaires ne comptent pas
+  // comme un départ du bas.
+  const descenteEnCoursRef = useRef(false);
   const { activer: activerNotificationsPush } = useNotificationsPush();
   const [genEnCours, setGenEnCours] = useState(false);
   // Copie lisible depuis les minuteries et la file d'attente : sert à ne plus
@@ -2358,6 +2364,42 @@ export function ChatIA({
     return el.scrollHeight - el.scrollTop - el.clientHeight < 120;
   }
 
+  // Une personne qui défile elle-même reprend la main : la descente animée du bouton s'arrête et, pendant la
+  // révélation, on ne la ramène pas de force.
+  function personneDefile() {
+    descenteEnCoursRef.current = false;
+    if (revelationActive()) {
+      collePresBasRef.current = false;
+      setLoinDuBas(true);
+    }
+  }
+
+  // Clic sur le bouton « aller en bas ».
+  function allerEnBas() {
+    const liste = conteneurMessagesRef.current;
+    if (!liste) return;
+    collePresBasRef.current = true;
+    delete liste.dataset.quitteBas;
+    setLoinDuBas(false);
+    if (revelationActive()) {
+      // Le texte se découvre encore : un saut tout en bas passerait avant lui. On rend seulement à la
+      // liste le suivi de la réponse.
+      liste.dispatchEvent(new CustomEvent(EVENEMENT_REPRISE_SUIVI));
+      return;
+    }
+    descenteEnCoursRef.current = true;
+    // Filet : si la descente n'arrive jamais au bas (contenu qui s'allonge, geste de la personne), on remesure.
+    window.setTimeout(() => {
+      if (!descenteEnCoursRef.current) return;
+      descenteEnCoursRef.current = false;
+      const presDuBas = estPresDuBas();
+      collePresBasRef.current = presDuBas;
+      setLoinDuBas(!presDuBas);
+    }, 1500);
+    const reduit = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    finDesMessagesRef.current?.scrollIntoView({ block: "end", behavior: reduit ? "auto" : "smooth" });
+  }
+
   // Un nouvel envoi ramène toujours à la réponse, même après avoir remonté la conversation. En
   // useLayoutEffect pour passer avant le moteur d'apparition des mots, qui lit data-quitte-bas.
   useLayoutEffect(() => {
@@ -2375,6 +2417,13 @@ export function ChatIA({
     // Se redéclenche à chaque octet reçu en streaming (content grandit),
     // pas seulement à l'ajout d'un message -- sinon le scroll se fige dès
     // la première ligne d'une réponse longue.
+  }, [messages, statuts, raisonnementEnCours]);
+
+  // Le bouton « aller en bas » suit la distance réelle au bas après chaque changement de la liste : un
+  // contenu qui s'allonge sous une personne qui a remonté n'envoie aucun événement de défilement.
+  useEffect(() => {
+    if (revelationActive() || descenteEnCoursRef.current) return;
+    setLoinDuBas(!estPresDuBas());
   }, [messages, statuts, raisonnementEnCours]);
 
   // 18/10/2026, demande Bourama : sur téléphone, dans le chat plein écran, la
@@ -2602,17 +2651,18 @@ export function ChatIA({
           // Pendant la révélation, le texte pas encore découvert pousse le bas loin sous l'écran : ce
           // n'est pas la personne qui a quitté le bas.
           if (revelationActive()) return;
-          collePresBasRef.current = estPresDuBas();
+          const presDuBas = estPresDuBas();
+          if (descenteEnCoursRef.current) {
+            if (!presDuBas) return;
+            descenteEnCoursRef.current = false;
+          }
+          collePresBasRef.current = presDuBas;
+          setLoinDuBas(!presDuBas);
           const liste = conteneurMessagesRef.current;
-          if (liste) liste.dataset.quitteBas = collePresBasRef.current ? "" : "1";
+          if (liste) liste.dataset.quitteBas = presDuBas ? "" : "1";
         }}
-        onWheel={() => {
-          // Une personne qui défile pendant la révélation quitte le bas : on ne la ramène pas de force.
-          if (revelationActive()) collePresBasRef.current = false;
-        }}
-        onTouchMove={() => {
-          if (revelationActive()) collePresBasRef.current = false;
-        }}
+        onWheel={personneDefile}
+        onTouchMove={personneDefile}
         className={
           "relative flex-1 space-y-5 overflow-y-auto [padding-inline:max(1rem,calc((100%_-_48rem)/2_+_1rem))] " +
           // Chat plein écran : la liste va jusqu'au bord haut, le premier message démarre sous la
@@ -2829,6 +2879,7 @@ export function ChatIA({
           data-fin-messages=""
           className={pleinEcran ? "max-md:h-[calc(var(--hauteur-saisie-chat,7rem)+0.75rem)]" : undefined}
         />
+        <BoutonAllerEnBas visible={loinDuBas} enCours={genEnCours || affichageEnCours} onAller={allerEnBas} />
       </div>
 
       {/* Voile du haut (18/10/2026, demande Bourama) : fondu doux et léger flou derrière la

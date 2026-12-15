@@ -2520,6 +2520,8 @@ const EN: Record<string, string> = {
   "Envoyer ma question": "Send my question",
   "Réponse envoyée :": "Answer sent:",
   "Replier le raisonnement": "Collapse reasoning",
+  "Aller en bas": "Go to bottom",
+  "Aller en bas, réponse en cours": "Go to bottom, response in progress",
   "Voir le passage exact": "View exact passage",
   "Lecture démarrée à": "Playback started at",
   "Modifier (nom, description, contenu)": "Edit (name, description, content)",

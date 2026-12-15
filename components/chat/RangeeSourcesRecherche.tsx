@@ -11,13 +11,19 @@ import type { SourcePanneau } from "./PanneauSources";
 // sous les outils, qui se remplacent en continu tant que la recherche dure, avec le nombre de
 // sources « N sources ». Sans clic. Le bouton des sources sous la réponse (BoutonSourcesTour.tsx)
 // ne prend le relais qu'une fois la réponse terminée.
+// 16/12/2026, demande de Bourama : les sources n'arrivent pas au fil de l'eau (chaque outil les
+// donne d'un coup à la fin), c'est donc cette rangée qui fabrique le défilement continu, et il doit
+// rester. Il est maintenant rapide (un remplacement toutes les 300 ms, animations de 150 ms), et les
+// logos ne sont plus coupés : plus de cadre qui rogne les icônes, plus d'icône sortie qui reste
+// collée au bord gauche.
 const PLACES = 5;
-const DELAI_REMPLACEMENT_MS = 900;
+const DELAI_REMPLACEMENT_MS = 300;
+const DUREE_SORTIE_MS = 160;
 // Les icônes se chevauchent : chacune commence PAS pixels après la précédente.
 const TAILLE = 16;
 const PAS = 11;
 
-// L'identifiant est unique à chaque entrée : une source qui revient entre de nouveau par la droite.
+// L'identifiant est unique à chaque entrée : une source qui revient entre de nouveau.
 type Place = { id: number; cle: string };
 
 function Icone({ cle }: { cle: string }) {
@@ -35,8 +41,9 @@ export function RangeeSourcesRecherche({ sources, visible }: { sources: SourcePa
   const fileRef = useRef<string[]>([]);
   const connuesRef = useRef(new Set<string>());
   const compteurRef = useRef(0);
-  // La dernière icône sortie, gardée le temps qu'elle glisse hors de la rangée.
-  const sortanteRef = useRef<Place | null>(null);
+  // La dernière icône sortie, gardée 160 ms pour s'estomper sur place, puis retirée pour de bon.
+  const [sortante, setSortante] = useState<Place | null>(null);
+  const minuteurSortieRef = useRef<number | null>(null);
   // Rien n'est monté sous les anciennes réponses : la rangée n'existe que si une recherche a eu lieu ici.
   const dejaVueRef = useRef(false);
   if (visible) dejaVueRef.current = true;
@@ -49,7 +56,7 @@ export function RangeeSourcesRecherche({ sources, visible }: { sources: SourcePa
       connuesRef.current.clear();
       fileRef.current = [];
       placesRef.current = [];
-      sortanteRef.current = null;
+      setSortante(null);
     }
     const nouvelles = actuelles.filter((cle) => !connuesRef.current.has(cle));
     nouvelles.forEach((cle) => connuesRef.current.add(cle));
@@ -64,14 +71,20 @@ export function RangeeSourcesRecherche({ sources, visible }: { sources: SourcePa
     const minuteur = setInterval(() => {
       const entrante = fileRef.current.shift();
       if (!entrante) return;
-      // La plus ancienne sort par la gauche, les autres avancent, la nouvelle entre par la droite.
-      const [sortante, ...restantes] = placesRef.current;
-      sortanteRef.current = sortante;
-      fileRef.current.push(sortante.cle);
+      // La plus ancienne s'estompe, les autres avancent, la nouvelle apparaît à la fin.
+      const [partante, ...restantes] = placesRef.current;
+      fileRef.current.push(partante.cle);
       placesRef.current = [...restantes, { id: ++compteurRef.current, cle: entrante }];
       setPlaces(placesRef.current);
+      setSortante(partante);
+      if (minuteurSortieRef.current) window.clearTimeout(minuteurSortieRef.current);
+      minuteurSortieRef.current = window.setTimeout(() => setSortante(null), DUREE_SORTIE_MS);
     }, DELAI_REMPLACEMENT_MS);
-    return () => clearInterval(minuteur);
+    return () => {
+      clearInterval(minuteur);
+      if (minuteurSortieRef.current) window.clearTimeout(minuteurSortieRef.current);
+      setSortante(null);
+    };
   }, [visible]);
 
   if (!dejaVueRef.current || !places.length) return null;
@@ -79,27 +92,30 @@ export function RangeeSourcesRecherche({ sources, visible }: { sources: SourcePa
   return (
     <div
       aria-hidden={!visible}
-      className={`grid transition-all duration-300 ease-out ${visible ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
+      className={`grid transition-all duration-150 ease-out ${visible ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
     >
       <div className="overflow-hidden">
         <div className="flex items-center gap-1.5 p-1.5 text-[13px] leading-none text-dj-texte-muet">
-          <span
-            aria-hidden="true"
-            className="relative h-4 shrink-0 overflow-hidden transition-[width] duration-300 ease-out"
-            style={{ width: TAILLE + (places.length - 1) * PAS }}
-          >
-            {(sortanteRef.current ? [sortanteRef.current, ...places] : places).map((place) => {
-              const position = places.indexOf(place);
-              return (
-                <span
-                  key={place.id}
-                  style={{ left: position * PAS, zIndex: PLACES - position }}
-                  className="absolute top-0 flex h-4 w-4 animate-dj-source-entre items-center justify-center overflow-hidden rounded-full border border-dj-bordure bg-dj-fond transition-[left] duration-300 ease-out"
-                >
-                  <Icone cle={place.cle} />
-                </span>
-              );
-            })}
+          {/* Aucun overflow ici : la largeur suit tout de suite le nombre d'icônes, rien n'est rogné. */}
+          <span aria-hidden="true" className="relative h-4 shrink-0" style={{ width: TAILLE + (places.length - 1) * PAS }}>
+            {sortante && (
+              <span
+                key={`sortie-${sortante.id}`}
+                style={{ left: 0, zIndex: 0 }}
+                className="absolute top-0 flex h-4 w-4 animate-dj-source-sort items-center justify-center overflow-hidden rounded-full border border-dj-bordure bg-dj-fond"
+              >
+                <Icone cle={sortante.cle} />
+              </span>
+            )}
+            {places.map((place, position) => (
+              <span
+                key={place.id}
+                style={{ left: position * PAS, zIndex: PLACES - position }}
+                className="absolute top-0 flex h-4 w-4 animate-dj-source-pop items-center justify-center overflow-hidden rounded-full border border-dj-bordure bg-dj-fond transition-[left] duration-150 ease-out"
+              >
+                <Icone cle={place.cle} />
+              </span>
+            ))}
           </span>
           <span className="whitespace-nowrap">
             {uniques.length} {uniques.length > 1 ? "sources" : "source"}

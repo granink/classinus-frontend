@@ -677,15 +677,32 @@ html[data-superposition] *::-webkit-scrollbar {
   }
 }
 
-/* Une source entre dans la rangée pendant la recherche : elle glisse depuis la droite, sans fondu
-   (RangeeSourcesRecherche.tsx). Le décalage vaut le pas entre deux icônes, plus une bordure. */
-@keyframes dj-source-entre {
+/* Une source entre dans la rangée pendant la recherche : elle apparaît en grossissant (150 ms), et
+   l'icône remplacée s'estompe sur place (RangeeSourcesRecherche.tsx). Rien ne glisse hors du cadre,
+   donc aucun logo n'est coupé. */
+@keyframes dj-source-pop {
   from {
-    transform: translateX(12px);
+    opacity: 0;
+    transform: scale(0.6);
   }
 }
-.animate-dj-source-entre {
-  animation: dj-source-entre 300ms ease-out both;
+@keyframes dj-source-sort {
+  to {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+.animate-dj-source-pop {
+  animation: dj-source-pop 150ms ease-out both;
+}
+.animate-dj-source-sort {
+  animation: dj-source-sort 150ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-dj-source-pop,
+  .animate-dj-source-sort {
+    animation: none;
+  }
 }
 
 .dj-reveal {

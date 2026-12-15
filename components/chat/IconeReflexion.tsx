@@ -22,6 +22,10 @@ const VARIANTES: readonly Variante[] = [
   { Icone: null, animation: "" },
 ];
 
+// Sans les trois points : pour le bouton « aller en bas » (BoutonAllerEnBas.tsx), qui ne doit pas ressembler
+// aux trois points de claude.ai (16/12/2026, demande de Bourama).
+const VARIANTES_SANS_POINTS: readonly Variante[] = VARIANTES.filter((variante) => variante.Icone);
+
 const DELAI_POINT_MS = 150;
 
 function TroisPoints({ taille }: { taille: number }) {
@@ -46,24 +50,33 @@ function PointCommentaire() {
   return <span className="h-1.5 w-1.5 rounded-full bg-dj-texte-muet" aria-hidden />;
 }
 
-export function IconeReflexion({ enCours, taille = 13 }: { enCours: boolean; taille?: number }) {
-  const [courante, setCourante] = useState<Variante>(() => tirerAutre(VARIANTES));
+export function IconeReflexion({
+  enCours,
+  taille = 13,
+  sansPoints = false,
+}: {
+  enCours: boolean;
+  taille?: number;
+  sansPoints?: boolean;
+}) {
+  const liste = sansPoints ? VARIANTES_SANS_POINTS : VARIANTES;
+  const [courante, setCourante] = useState<Variante>(() => tirerAutre(liste));
 
   useEffect(() => {
     if (!enCours) return;
     const minuteur = window.setTimeout(
-      () => setCourante((avant) => tirerAutre(VARIANTES, avant)),
+      () => setCourante((avant) => tirerAutre(liste, avant)),
       tirerAutre<number>(DUREES_ATTENTE_MS)
     );
     return () => window.clearTimeout(minuteur);
-  }, [enCours, courante]);
+  }, [enCours, courante, liste]);
 
   const { Icone, animation } = courante;
 
   return (
     // La clé relance le fondu à chaque changement d'icône.
     <span
-      key={enCours ? VARIANTES.indexOf(courante) : "finie"}
+      key={enCours ? liste.indexOf(courante) : "finie"}
       className="flex animate-dj-fade-in-rapide items-center justify-center text-dj-texte motion-reduce:animate-none"
     >
       {enCours ? (
