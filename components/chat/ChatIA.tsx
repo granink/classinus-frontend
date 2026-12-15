@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { activerConversationContexte, avecBlocContexte, versPayloadContexte, type ElementContexte, type ModeleQuestion } from "@/lib/contexteAjoute";
 import { modeleReponseDuModeleReel } from "@/lib/modeleReponse";
 import Image from "next/image";
@@ -2355,6 +2355,14 @@ export function ChatIA({
     return el.scrollHeight - el.scrollTop - el.clientHeight < 120;
   }
 
+  // Un nouvel envoi ramène toujours à la réponse, même après avoir remonté la conversation. En
+  // useLayoutEffect pour passer avant le moteur d'apparition des mots, qui lit data-quitte-bas.
+  useLayoutEffect(() => {
+    if (!genEnCours) return;
+    collePresBasRef.current = true;
+    delete conteneurMessagesRef.current?.dataset.quitteBas;
+  }, [genEnCours]);
+
   useEffect(() => {
     if (!collePresBasRef.current) return;
     // Pendant qu'une réponse se découvre, la liste descend avec elle (lib/revelationContinue.ts) :
@@ -2592,6 +2600,8 @@ export function ChatIA({
           // n'est pas la personne qui a quitté le bas.
           if (revelationActive()) return;
           collePresBasRef.current = estPresDuBas();
+          const liste = conteneurMessagesRef.current;
+          if (liste) liste.dataset.quitteBas = collePresBasRef.current ? "" : "1";
         }}
         onWheel={() => {
           // Une personne qui défile pendant la révélation quitte le bas : on ne la ramène pas de force.
@@ -2793,6 +2803,7 @@ export function ChatIA({
             donc le défilement vers le bas laisse le dernier message au-dessus de la barre. */}
         <div
           ref={finDesMessagesRef}
+          data-fin-messages=""
           className={pleinEcran ? "max-md:h-[calc(var(--hauteur-saisie-chat,7rem)+0.75rem)]" : undefined}
         />
       </div>

@@ -20,16 +20,13 @@ const UNITES = ".dj-texte-encre :is(.dj-mot, li, tr, hr, img, pre, code, .katex,
 // Ces blocs contiennent d'autres unités : leur bas n'indique pas où en est la lecture.
 const BLOCS_CONTENANTS = "li, tr, table, blockquote, a";
 // La liste rejoint la position voulue en environ ce temps, avec un ralentissement progressif.
-const LISSAGE_DEFILEMENT_MS = 100;
+const LISSAGE_DEFILEMENT_MS = 60;
 // Marge laissée sous le dernier mot dans la zone visible.
 const MARGE_BAS_PX = 28;
 // Durée maximale comptée pour une image : au delà, le retard est ignoré plutôt que rattrapé.
 const DUREE_IMAGE_MAX_MS = 50;
 // Au delà, l'onglet était caché : on affiche tout d'un coup.
 const PAUSE_ONGLET_MS = 1000;
-// Distance du bas en dessous de laquelle la liste suit le front dès le départ.
-const DISTANCE_SUIVI_PX = 200;
-
 let moteursActifs = 0;
 
 /** Vrai tant qu'une réponse se découvre : la liste descend alors toute seule avec le front. */
@@ -63,12 +60,17 @@ export function creerRevelationContinue(zone: HTMLElement, auFin: () => void): R
   let texteFini = false;
   let termine = false;
   let image = 0;
-  let suivre =
-    !!defilement && defilement.scrollHeight - defilement.scrollTop - defilement.clientHeight < DISTANCE_SUIVI_PX;
+  // La liste suit toujours la réponse, sauf si la personne a quitté le bas : ChatIA.tsx le note dans
+  // data-quitte-bas et l'efface à chaque nouvel envoi. La distance au bas ne peut pas servir ici : avec
+  // une question un peu longue, elle est déjà grande avant le premier mot.
+  let suivre = !!defilement && !defilement.dataset.quitteBas;
+  // Sur téléphone, la barre de saisie recouvre le bas de la liste, à la hauteur de ce repère.
+  const repereFin = defilement?.querySelector<HTMLElement>("[data-fin-messages]");
 
   // Une personne qui fait défiler elle-même la liste reprend la main : on ne la ramène plus en bas.
   function personneDefile() {
     suivre = false;
+    if (defilement) defilement.dataset.quitteBas = "1";
   }
   defilement?.addEventListener("wheel", personneDefile, { passive: true });
   defilement?.addEventListener("touchmove", personneDefile, { passive: true });
@@ -132,10 +134,14 @@ export function creerRevelationContinue(zone: HTMLElement, auFin: () => void): R
       front = Math.max(front, dernierLu.getBoundingClientRect().bottom - zone.getBoundingClientRect().top);
     }
 
-    if (suivre && defilement && front > 0) {
+    // Plus rien à dévoiler (réflexion, outil en cours, bloc entier) : on suit le bas de la réponse.
+    if (apparus >= liste.length) front = Math.max(front, zone.getBoundingClientRect().height);
+
+    if (suivre && defilement) {
       const hautZone =
         zone.getBoundingClientRect().top - defilement.getBoundingClientRect().top + defilement.scrollTop;
-      const voulu = hautZone + front - defilement.clientHeight + MARGE_BAS_PX;
+      const marge = (repereFin?.offsetHeight ?? 0) + MARGE_BAS_PX;
+      const voulu = hautZone + front - defilement.clientHeight + marge;
       // La liste glisse vers la position voulue en ralentissant doucement, au lieu de la suivre d'un
       // coup : le texte arrive ligne après ligne, et sans cela la liste avancerait par à-coups.
       const ecart = voulu - defilement.scrollTop;
