@@ -103,7 +103,9 @@ const CONTENU_SECTIONS: Record<CleSection, (amorce?: AmorceCatalogue) => ReactNo
   [ROUTES_CONCENTRATION.tempsEcran]: () => (
     <>
       <DefinirInfoSection id="temps-ecran" />
-      <EspaceTempsEcran sansEnTete />
+      <ReserveAuxComptes>
+        <EspaceTempsEcran sansEnTete />
+      </ReserveAuxComptes>
     </>
   ),
 

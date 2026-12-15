@@ -23,6 +23,7 @@ import {
 import { extensionsAgentEditeur } from "@/lib/operationsEditeurAgent";
 import { usePontEditeurAgent } from "@/lib/usePontEditeurAgent";
 import type { FichierBibliothequePersonnelle } from "@/lib/api";
+import { useCompteRequis } from "@/lib/useCompteRequis";
 import { MenuActionsCarte } from "@/components/MenuActionsCarte";
 import type { ActionSelection } from "@/components/BarreActionsSelection";
 import { DialogueOuvrirEditeur } from "./DialogueOuvrirEditeur";
@@ -101,6 +102,7 @@ export function EditeurCode() {
   const [origineConversationId, setOrigineConversationId] = useState<string | null>(null);
   const [dialogueOuvrirVisible, setDialogueOuvrirVisible] = useState(false);
   const [dialogueEnregistrerVisible, setDialogueEnregistrerVisible] = useState(false);
+  const { exiger, fenetre } = useCompteRequis();
   const [dialogueRetourVisible, setDialogueRetourVisible] = useState(false);
   const [messageEnregistre, setMessageEnregistre] = useState<string | null>(null);
   const [pleinEcran, setPleinEcran] = useState(false);
@@ -211,7 +213,14 @@ export function EditeurCode() {
   // Agrandir restent visibles, en plus petit.
   const actionsMenu: ActionSelection[] = [
     { cle: "ouvrir", label: "Ouvrir", icone: <FolderOpen size={14} />, onClick: () => setDialogueOuvrirVisible(true) },
-    { cle: "enregistrer", label: "Enregistrer", icone: <Save size={14} />, onClick: () => setDialogueEnregistrerVisible(true) },
+    {
+      cle: "enregistrer",
+      label: "Enregistrer",
+      icone: <Save size={14} />,
+      onClick: async () => {
+        if (await exiger()) setDialogueEnregistrerVisible(true);
+      },
+    },
     { cle: "vers-le-chat", label: "Vers Classinus", icone: <MessageCircle size={14} />, onClick: versLeChat },
   ];
 
@@ -296,6 +305,7 @@ export function EditeurCode() {
 
   const dialogues = (
     <>
+      {fenetre}
       {dialogueOuvrirVisible && (
         <DialogueOuvrirEditeur
           onChoisir={ouvrirFichier}

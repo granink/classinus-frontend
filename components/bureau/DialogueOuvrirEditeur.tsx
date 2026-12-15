@@ -8,7 +8,9 @@ import {
   type DossierBibliotheque,
   type FichierBibliothequePersonnelle,
 } from "@/lib/api";
+import { CTACompteRequis } from "@/components/CTACompteRequis";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
+import { useIdentifiantCompte } from "@/lib/useIdentifiantCompte";
 import { messageErreur } from "@/lib/erreurs";
 import { nomSansExtensionDeLien } from "@/lib/langagesCode";
 
@@ -60,6 +62,7 @@ export function DialogueOuvrirEditeur({
   const [erreur, setErreur] = useState<string | null>(null);
   const [dossierCourantId, setDossierCourantId] = useState<string | null>(null);
   const inputLocalRef = useRef<HTMLInputElement>(null);
+  const compte = useIdentifiantCompte();
   const { enSortie, demarrerFermeture } = useFermetureAnimee();
   const fermer = () => demarrerFermeture(onFermer);
 
@@ -76,7 +79,13 @@ export function DialogueOuvrirEditeur({
     }
   }
 
+  // Sans compte, la bibliothèque n'est pas interrogée : l'import depuis l'ordinateur reste possible.
   useEffect(() => {
+    if (compte === undefined) return;
+    if (compte === null) {
+      setChargement(false);
+      return;
+    }
     (async () => {
       try {
         const [f, d] = await Promise.all([listerBibliothequePersonnelle(), listerDossiersBibliotheque()]);
@@ -88,7 +97,7 @@ export function DialogueOuvrirEditeur({
         setChargement(false);
       }
     })();
-  }, []);
+  }, [compte]);
 
   const dossierCourant = dossiers.find((d) => d.id === dossierCourantId) ?? null;
   // 27/09/2026, retour de test Bourama : la liste montrait tous les
@@ -177,6 +186,8 @@ export function DialogueOuvrirEditeur({
           <div className="flex justify-center py-6">
             <Loader2 size={20} className="animate-spin text-dj-texte-muet" />
           </div>
+        ) : compte === null ? (
+          <CTACompteRequis texte="Connecte-toi ou crée un compte pour ouvrir un fichier de ta bibliothèque." />
         ) : sousDossiers.length === 0 && fichiersIci.length === 0 ? (
           <p className="text-sm text-dj-texte-muet">Aucun fichier texte ou code ici pour l&apos;instant.</p>
         ) : (
