@@ -36,10 +36,11 @@ export function ProfilEnteteMenuPlus(props: { connecte: boolean; onNaviguer: (hr
           reinitialiser();
           props.onNaviguer(ROUTES_APP.chat);
         }}
-        className="flex flex-shrink-0 items-center gap-1.5 rounded-full border border-dj-bordure px-3 py-1.5 text-sm font-semibold text-dj-texte transition-colors hover:bg-dj-surface-haute"
+        aria-label="Créer"
+        title="Créer"
+        className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-dj-bordure text-dj-texte transition-colors hover:bg-dj-surface-haute"
       >
-        <SquarePen size={14} aria-hidden="true" />
-        Créer
+        <SquarePen size={16} aria-hidden="true" />
       </button>
     </div>
   );
