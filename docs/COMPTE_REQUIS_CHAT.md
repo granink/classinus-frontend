@@ -12,3 +12,5 @@ A visitor without an account used to see an error after picking a file, because 
 - Texts live in `lib/i18n/interface.ts` with their English version.
 
 Other pages and buttons that need an account are handled one by one, after the chat.
+
+Expired session: when the server refuses the token, the app closes the session on the device after Supabase confirms it (`lib/sessionRefusee.ts`), so the buttons above then ask for an account. Other pages follow the rule "Anything that needs an account must ask for one" in CLAUDE.md.

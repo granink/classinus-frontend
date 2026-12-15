@@ -12,3 +12,5 @@ Un visiteur sans compte voyait une erreur après avoir choisi un fichier, car le
 - Les textes sont dans `lib/i18n/interface.ts` avec leur version anglaise.
 
 Les autres pages et boutons qui demandent un compte seront traités un par un, après le chat.
+
+Session expirée : quand le serveur refuse le jeton, l'application ferme la session sur l'appareil après confirmation de Supabase (`lib/sessionRefusee.ts`), et les boutons ci-dessus demandent alors un compte. Les autres pages suivent la règle « Tout ce qui exige un compte doit le demander » de CLAUDE.md.

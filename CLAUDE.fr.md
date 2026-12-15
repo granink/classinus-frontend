@@ -195,3 +195,13 @@ Décision du propriétaire du projet du 13 décembre 2026, à ne jamais inverser
 - Les petites flèches aux deux bouts sont conservées. Elles viennent de `::-webkit-scrollbar-button` (Chrome, Edge, Safari, Android, Electron). Firefox n'a pas de flèches et garde la même couleur avec une barre fine.
 - Ne pas déclarer `scrollbar-width` ni `scrollbar-color` pour les navigateurs webkit : Chrome ignore le style `::-webkit-scrollbar` (donc les flèches) dès que l'un des deux est posé. Ils ne servent que pour Firefox et pour cacher une barre.
 - Pour cacher une barre : classe `dj-scrollbar-cachee`, ou `scrollbar-width: none`. Pour cacher les barres sur téléphone seulement : attribut `data-dj-sans-barre-mobile` sur la zone.
+
+## Tout ce qui exige un compte doit le demander, jamais planter
+
+Règle du propriétaire du projet du 15 décembre 2026. Elle vaut pour chaque page, bouton et fonctionnalité, présents et futurs.
+
+- Une fonctionnalité qui ne marche qu'avec un compte inscrit ne doit jamais montrer une erreur brute à un visiteur. Elle demande un compte : un bouton ouvre la fenêtre `CompteRequisModal` (« Crée un compte ou connecte-toi pour ... »), et une page enveloppe son contenu dans `ReserveAuxComptes`, qui affiche l'invitation à se connecter (`CTACompteRequis`).
+- Toute nouvelle page, bouton ou fonctionnalité est vérifiée avec cette règle avant d'être terminée : l'ouvrir en visiteur, s'assurer que rien ne casse et que la personne est invitée à se connecter ou créer un compte.
+- Une session expirée est traitée pareil. Quand le serveur refuse un jeton, `fermerSessionSiRefusee` (`lib/sessionRefusee.ts`) fait confirmer par Supabase, puis ferme la session sur l'appareil : toute l'application passe en mode visiteur. Une panne réseau ne déconnecte jamais personne. Le chat reçoit une erreur typée `session` (backend `core/erreur_tour.py`) et affiche le bouton « Se connecter ».
+- Ne pas cacher une fonctionnalité pour éviter le problème : le bouton reste visible et s'explique.
+- Chaque texte visible de ces invitations a sa version anglaise dans la même livraison.

@@ -144,3 +144,13 @@ the project owner's decision from 13 December 2026 must never be reversed. A scr
 - The small arrows at both ends are kept. They come from `::-webkit-scrollbar-button` (Chrome, Edge, Safari, Android, Electron). Firefox has no arrows and keeps the same color with a thin bar.
 - Do not set `scrollbar-width` or `scrollbar-color` for the webkit browsers: Chrome ignores the `::-webkit-scrollbar` styles (and so the arrows) as soon as one of them is set. They are only used for Firefox and to hide a bar.
 - To hide a bar: class `dj-scrollbar-cachee`, or `scrollbar-width: none`. To hide bars on a phone only: attribute `data-dj-sans-barre-mobile` on the zone.
+
+## Anything that needs an account must ask for one, never crash
+
+the project owner's rule from 15 December 2026. It applies to every page, button and feature, present and future.
+
+- A feature that only works with a registered account must not show a raw error to a visitor. It asks for an account instead: a button opens the window `CompteRequisModal` ("Create an account or sign in to ..."), and a page wraps its content in `ReserveAuxComptes`, which shows the sign-in prompt (`CTACompteRequis`).
+- Every new page, button or feature is checked against this rule before it is finished: open it as a visitor and make sure nothing breaks and the person is told to sign in or create an account.
+- An expired session is handled the same way. When the server refuses a token, `fermerSessionSiRefusee` (`lib/sessionRefusee.ts`) asks Supabase to confirm, then closes the session on the device, so the whole app becomes the visitor app. A network failure never signs anyone out. The chat receives a typed error `session` (backend `core/erreur_tour.py`) and shows the "Sign in" button.
+- Do not hide a feature to avoid the problem: the button stays visible and explains itself.
+- Every visible text of these prompts has its English version in the same change.

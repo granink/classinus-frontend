@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { fermerSessionSiRefusee } from "./sessionRefusee";
 import { ErreurApi, messageErreur } from "./erreurs";
 import { obtenirOrigineAppareil } from "./origineAppareil";
 import { obtenirLocale } from "./i18n/locale";
@@ -32,9 +33,10 @@ export async function erreurNonAuthentifie(): Promise<ErreurApi> {
   const {
     data: { session },
   } = await supabase.auth.getSession();
-  return session
-    ? new ErreurApi(401, "Ta session a expiré, reconnecte-toi.", "SESSION_EXPIREE")
-    : new ErreurApi(401, "Connecte-toi ou crée un compte pour continuer.", "CONNEXION_REQUISE");
+  if (!session) return new ErreurApi(401, "Connecte-toi ou crée un compte pour continuer.", "CONNEXION_REQUISE");
+  // Sans attendre : la vérification referme la session si Supabase la refuse aussi.
+  void fermerSessionSiRefusee();
+  return new ErreurApi(401, "Ta session a expiré, reconnecte-toi.", "SESSION_EXPIREE");
 }
 
 /**

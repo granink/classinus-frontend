@@ -28,6 +28,7 @@ import { lireReglagesProchainMessage, consommerReglagesUniquesProchainMessage } 
 import { BandeauReponseInterrompue } from "./BandeauReponseInterrompue";
 import { BandeauErreurReponse } from "./BandeauErreurReponse";
 import { codeDepuisException, codeErreurValide } from "@/lib/erreurTour";
+import { fermerSessionSiRefusee } from "@/lib/sessionRefusee";
 import { BandeauReconnexionFlux } from "./BandeauReconnexionFlux";
 import { RaccourcisChat } from "./RaccourcisChat";
 import { marquerTitreAccueilRevele, titreAccueilDejaRevele } from "@/lib/revelationTitreAccueil";
@@ -1173,6 +1174,8 @@ export function ChatIA({
         serveurNonSensibles: typeof evenement.serveur_non_sensibles === "string" ? evenement.serveur_non_sensibles : null,
       });
     } else if (evenement.type === "erreur_tour") {
+      // Jeton refusé par le serveur : la session locale est refermée si Supabase la refuse aussi.
+      if (evenement.code === "session") void fermerSessionSiRefusee();
       // Le serveur a échoué en plein tour (voir classinus-backend core/erreur_tour.py). Le texte
       // déjà reçu reste affiché ; avec un état de reprise (des outils avaient déjà tourné),
       // « Continuer » reprend avec leurs résultats au lieu de repartir de la question.
