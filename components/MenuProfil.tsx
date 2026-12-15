@@ -102,11 +102,9 @@ export function MenuProfil({
   // descendant de ref, le clic à l'extérieur doit le connaître.
   const popupRef = useRef<HTMLDivElement | null>(null);
   const libelle = nomAffiche || "Mon compte";
-  // Même forme de petite étiquette que le badge Max des modèles (SelecteurModeleHaut.tsx).
+  // 15/12/2026, demande de Bourama : simple mot neutre, sans fond, sans cadre et sans couleur.
   const etiquettePalier = palier ? (
-    <span className="mr-1.5 inline-block flex-shrink-0 rounded-full bg-dj-accent-1 px-1.5 py-0.5 align-middle text-[10px] font-bold leading-none text-[#1A0D02]">
-      {palier}
-    </span>
+    <span className="mr-1.5 flex-shrink-0 text-xs font-medium text-dj-texte-muet">{palier}</span>
   ) : null;
   const fermer = onFermerMenu;
   const enSortie = enSortieMenu;

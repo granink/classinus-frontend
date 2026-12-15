@@ -774,13 +774,26 @@ export function AppSidebar({
         </div>
         </div>
 
-        {/* Bas fixe : trait, Installer, Plus, puis profil avec « S'abonner ». */}
+        {/* Bas fixe : trait, Installer, « S'abonner », Plus, puis profil. */}
         <div className="-mx-2 mb-2 h-px flex-shrink-0 bg-dj-bordure" />
 
         {railOuvert && (
           <div className="flex flex-shrink-0 justify-center pb-2 empty:hidden">
             <BoutonInstaller />
           </div>
+        )}
+
+        {/* « S'abonner » : bouton en couleur d'accent, devant « Plus » et le profil (15/12/2026,
+            demande de Bourama). Visible quand le rail est ouvert, comme avant. */}
+        {railOuvert && (
+          <Link
+            href="/abonnements"
+            aria-current={pathname === "/abonnements" ? "page" : undefined}
+            className="mt-2 flex flex-shrink-0 animate-dj-fade-in-rapide items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-dj-accent-1 px-3 py-2 text-sm font-bold text-[#1A0D02] transition-colors hover:bg-dj-accent-2"
+          >
+            <Crown size={15} strokeWidth={TRAIT_ICONE_RAIL} fill="currentColor" aria-hidden="true" />
+            S'abonner
+          </Link>
         )}
 
         <div
@@ -931,11 +944,7 @@ export function AppSidebar({
             de MenuProfil, pour que la place du profil montre toujours un
             profil, vide ici faute de compte. aria-label/title ajoutés
             pour que le libellé reste lisible même rail replié. */}
-        {/* « S'abonner » : pastille à droite du profil (ou de « Se connecter »),
-            visible quand le rail est ouvert (06/12/2026, demande de Bourama :
-            trop de lignes en bas). */}
-        <div className="flex flex-shrink-0 items-center gap-2">
-        <div className="min-w-0 flex-1">
+        <div className="flex-shrink-0">
         {connecte ? (
           <MenuProfil
             avatarUrl={avatarUrl}
@@ -981,17 +990,6 @@ export function AppSidebar({
             </span>
             <LibelleRail ouverte={railOuvert}>Se connecter</LibelleRail>
           </button>
-        )}
-        </div>
-        {railOuvert && (
-          <Link
-            href="/abonnements"
-            aria-current={pathname === "/abonnements" ? "page" : undefined}
-            className="mt-0.5 flex flex-shrink-0 animate-dj-fade-in-rapide items-center gap-1 whitespace-nowrap rounded-full border border-dj-bordure px-2.5 py-1 text-xs font-semibold text-dj-texte transition-colors hover:bg-dj-surface-haute"
-          >
-            <Crown size={12} strokeWidth={TRAIT_ICONE_RAIL} aria-hidden="true" />
-            S'abonner
-          </Link>
         )}
         </div>
       </div>
