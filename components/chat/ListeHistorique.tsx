@@ -496,7 +496,8 @@ function LigneFil({
         >
           {/* Petite bulle réservée aux conversations épinglées (06/12/2026, demande Bourama). */}
           {fil.epingle && <MessageSquare size={11} strokeWidth={2} className={`flex-shrink-0 ${estActive ? "" : "text-dj-texte-muet"}`} />}
-          <span className="min-w-0 flex-1 truncate">{fil.titre}</span>
+          {/* 15/12/2026, demande de Bourama : le titre était trop mince, il passe en semi gras comme les noms du menu. */}
+          <span className="min-w-0 flex-1 truncate font-medium">{fil.titre}</span>
           <span className="flex-shrink-0 pl-2 text-xs text-dj-texte-muet">{dateCourteFil(fil.derniere_activite, maintenant, locale)}</span>
         </button>
         <button
