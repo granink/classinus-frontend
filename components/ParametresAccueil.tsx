@@ -17,6 +17,7 @@ import { LIGNE_TRAIT_ICONE_18, TRAIT_ICONE_SECTION } from "@/lib/styleLignes";
 import { useSurAppliPc } from "@/lib/useSurAppliPc";
 import { MASQUAGE } from "@/lib/sectionsMasquees";
 import { MiseAJourCarte } from "@/components/MiseAJourCarte";
+import { ReserveAuxComptes } from "@/components/ReserveAuxComptes";
 
 // 19/09/2026, demande Bourama : Paramètres fonctionne maintenant comme
 // Personnaliser Classinus/Bibliothèque/Bureau/Concentration -- cette page
@@ -101,7 +102,7 @@ function LigneAction({
   );
 }
 
-export function ParametresAccueil() {
+function ParametresAccueilContenu() {
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -310,5 +311,16 @@ export function ParametresAccueil() {
       </Liste>
       {erreurSuppression && <p className="text-sm text-[var(--dj-erreur)]">{erreurSuppression}</p>}
     </div>
+  );
+}
+
+// Réservé aux comptes (15/12/2026, demande de Bourama : toute la page masquée pour un visiteur) : sans
+// session, le contenu n'est pas monté, donc aucune requête refusée et aucune action (export, effacement
+// de la mémoire, déconnexion, suppression de compte) n'apparaît.
+export function ParametresAccueil() {
+  return (
+    <ReserveAuxComptes>
+      <ParametresAccueilContenu />
+    </ReserveAuxComptes>
   );
 }
