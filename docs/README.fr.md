@@ -30,6 +30,7 @@ Point d'entrée central de toute la documentation du frontend Classinus. L'angla
 - [Lecteur à côté du chat](./LECTEUR_LATERAL.fr.md)
 - [Lecteurs de Classinus : aperçus Office et lecteurs audio et vidéo](./LECTEURS_PROPRES.fr.md)
 - [Archive zip jointe](./ZIP_JOINT.fr.md)
+- [Mes créations](./MES_CREATIONS.fr.md)
 - [Chat collé à droite des pages](./CHAT_LATERAL.fr.md)
 - [Inscription et connexion en pages, plus un panneau](./CONNEXION_EN_PAGE.fr.md)
 - [Ligne réservée du haut du chat plein écran](./LIGNE_CHAT_PLEIN_ECRAN.fr.md)

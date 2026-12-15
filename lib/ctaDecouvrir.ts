@@ -26,6 +26,8 @@ import { GROUPES_RAIL, trouverSection } from "./groupesRail";
 
 /** Bouton du chat, affiché sous toutes les pages /decouvrir. */
 export const CTA_CHAT_DECOUVRIR = {
+  [ROUTES_DECOUVRIR.perso.mesCreations]: ROUTES_BIBLIOTHEQUE.mesCreations,
+
   href: ROUTES_APP.chat,
   libelle: "Essayer Classinus",
 } as const;

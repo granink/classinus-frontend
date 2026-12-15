@@ -261,6 +261,14 @@ const toutesLesRubriques = (masquage: Masquage): RubriqueAide[] => [
     lienDecouvrir: ROUTES_DECOUVRIR.perso.bibliotheque,
   },
   {
+    id: "bibliotheque-mes-creations",
+    titre: "Mes créations",
+    texteCourt: "Retrouve ici les animations et les fiches que Classinus a créées dans tes conversations, rangées toutes seules.",
+    texteComplet:
+      "Chaque animation et chaque fiche créée par Classinus dans le chat apparaît ici automatiquement, dans l'onglet qui lui correspond, de la plus récente à la plus ancienne. Si tu supprimes une conversation, ses animations et ses fiches disparaissent aussi de cette page.",
+    lienDecouvrir: ROUTES_DECOUVRIR.perso.mesCreations,
+  },
+  {
     id: "mes-skills",
     titre: "Skills",
     texteCourt: masquage.codes

@@ -1,4 +1,4 @@
-import { Library, Package, ScrollText, Brain, Cable, ClipboardList } from "lucide-react";
+import { Library, Package, ScrollText, Brain, Cable, ClipboardList, Shapes } from "lucide-react";
 import { ROUTES_PERSONNALISER } from "./routesPersonnaliser";
 import { ROUTES_PRODUITS } from "./routesProduits";
 import { ROUTES_BIBLIOTHEQUE } from "./routesBibliotheque";
@@ -18,6 +18,12 @@ export const SECTIONS_PERSONNALISER: SectionDeGroupe[] = [
     label: "Bibliothèque",
     description: "Tes documents personnels, que Classinus peut consulter",
     Icone: Library,
+  },
+  {
+    href: ROUTES_BIBLIOTHEQUE.mesCreations,
+    label: "Mes créations",
+    description: "Les animations et les fiches que Classinus a créées pour toi",
+    Icone: Shapes,
   },
   ...(MASQUAGE.telephone ? [] : [SECTION_DOSSIERS_TELEPHONE]),
   {

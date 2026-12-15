@@ -35,6 +35,7 @@ export const ROUTES_DECOUVRIR = {
   perso: {
     accueil: "/decouvrir/perso",
     bibliotheque: "/decouvrir/perso/bibliotheque",
+    mesCreations: "/decouvrir/perso/mes-creations",
     produits: "/decouvrir/perso/produits",
     skills: "/decouvrir/perso/skills",
     memoire: "/decouvrir/perso/memoire",

@@ -1,0 +1,28 @@
+# My creations (Library)
+
+[English version] · [Français](MES_CREATIONS.fr.md)
+
+Added on 22 October 2026 at Bourama's request. One section of the Library, **My creations**, files everything the AI has created in the person's conversations: animations (```animation blocks, the video player) and revision sheets (```fiche blocks).
+
+## Decisions
+
+- **One section, two tabs** (Animations, Sheets), using the same `OngletsSegment` component as the Configuration tabs.
+- **Automatic filing.** Nothing to save. Every creation shows up by itself.
+- **Old creations are found too**, because they are already inside the conversation history.
+- **A creation disappears with its conversation.** There is no second copy: deleting a conversation deletes its creations. This is a deliberate choice.
+- **The address matches the displayed name**: `/bibliotheque/mes-creations`.
+- Every version of a regenerated answer is listed, not only the one the chat shows.
+
+## How it works
+
+- Server: `GET /api/creations?type=animation|fiche&page=N` (`api/creations.py` in classinus-backend). It reads `historique_conversations` (assistant messages containing the block), extracts the complete blocks with a regular expression, and returns them from newest to oldest, 12 messages per page. A block that was never closed (an interrupted answer) is ignored. No new table, so nothing to add to account deletion (`core/purge_compte.py`) or to the data export.
+- Site: `components/creations/` (`EspaceMesCreations.tsx` for the tabs, `ListeCreations.tsx` for loading and the empty/error states, `CarteCreation.tsx` for one creation). Each creation goes through the same renderer as chat answers (`RenduMarkdownAutonome`), so an animation keeps its video download. The player is only mounted when the card is near the screen, and the next page loads when the bottom of the list becomes visible.
+- Texts: `lib/i18n/textesCreations.ts` (French and English). Section name, help bubble and public pages are in `lib/sectionsBibliotheque.tsx`, `lib/aideSections.tsx`, `app/decouvrir/bibliotheque/mes-creations/page.tsx` and the dictionary `lib/i18n/interface.ts`.
+
+## Related change: animations and subtitles
+
+On the same day, the instructions given to the AI (`core/profils_agents.py` in classinus-backend) were rewritten:
+
+- The AI chooses by itself between the animation player and an interactive widget, based on what must be animated and on what the person wants to understand or do. If the person clearly names one of the two, it follows that choice.
+- It always writes a short subtitle per part, unless the person asks for no subtitles, and it never relies on the text under the animation in the chat: the video must be understood on its own.
+- In the downloaded 16:9 video, subtitles are now shown in a band at the bottom (`components/chat/animation/styleRenduVideo.ts`). Without subtitles, the scene fills the whole picture as before. The 2 minute limit per video is unchanged.
