@@ -52,6 +52,7 @@ import { PARAMETRES_OUVERTURE, construirePileDossierPublic } from "@/lib/ouvertu
 import { ROUTES_BIBLIOTHEQUE } from "@/lib/routesBibliotheque";
 import { CTACompteRequis } from "@/components/CTACompteRequis";
 import { CompteRequisModal } from "@/components/CompteRequisModal";
+import { useCompteRequis } from "@/lib/useCompteRequis";
 import { SignalerContenuModal } from "@/components/SignalerContenuModal";
 import { DeplacerVersModal } from "@/components/DeplacerVersModal";
 import { GererDossiersFichierModal } from "@/components/GererDossiersFichierModal";
@@ -585,6 +586,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   const numeroFichierUrlRef = useRef(0);
   const numeroDossierUrlRef = useRef(0);
   const [compteRequisPourCopie, setCompteRequisPourCopie] = useState(false);
+  const { exiger, fenetre } = useCompteRequis();
   // 13/09/2026, demande Bourama : "Copier dans ma bibliothèque" et
   // "Télécharger" avaient la même icône -- remplacés par un bouton
   // unique (TelechargerCopierModal). entreeModalTelechargement porte
@@ -1480,6 +1482,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   // Détacher n'arrête que la synchronisation future, la copie déjà faite
   // reste dans ta bibliothèque perso.
   async function basculerAttache(d: DossierCataloguePublic) {
+    if (!(await exiger())) return;
     setAttacheEnCours(d.id);
     try {
       if (dossiersAttachesIds.has(d.id)) {
@@ -1629,7 +1632,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   }
 
   async function attacherSelection() {
-    if (idsDossiersSelectionnes.length === 0) return;
+    if (idsDossiersSelectionnes.length === 0 || !(await exiger())) return;
     try {
       for (const dossierId of idsDossiersSelectionnes) {
         if (!dossiersAttachesIds.has(dossierId)) {
@@ -2755,6 +2758,8 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
         />
       )}
 
+      {fenetre}
+
       {compteRequisPourCopie && (
         <CompteRequisModal
           texte="Crée un compte pour copier ce document dans ta bibliothèque."
@@ -2911,7 +2916,9 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
       )}
       {!selectionMultiple.actif && (
       <button
-        onClick={() => setMenuAjoutOuvert((v) => !v)}
+        onClick={async () => {
+          if (await exiger()) setMenuAjoutOuvert((v) => !v);
+        }}
         aria-label={menuAjoutOuvert ? "Fermer le menu d'ajout" : "Ajouter"}
         className="fixed bottom-[calc(5rem+var(--dj-barre-onglets-web,0px))] right-[calc(1.25rem+var(--dj-chat-lateral,0px))] dj-decale-chat z-40 flex h-10 w-10 items-center justify-center rounded-cgpt-bouton bg-dj-accent-1 text-[#1A0D02] shadow-[0_4px_20px_rgba(0,0,0,0.35)] transition-transform hover:bg-dj-accent-2"
       >

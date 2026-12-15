@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Star } from "lucide-react";
+import { useCompteRequis } from "@/lib/useCompteRequis";
 import { basculerEtoileCatalogue, type TypeElementCataloguePublic } from "@/lib/api";
 
 // 17/09/2026, demande Bourama : "comme sur GitHub, une étoile par
@@ -29,13 +30,14 @@ export function BoutonEtoile({
 }) {
   const [enCours, setEnCours] = useState(false);
   const [pop, setPop] = useState(false);
+  const { exiger, fenetre } = useCompteRequis();
 
   // 30/11/2026, demande de Bourama : l'étoile change tout de suite au clic, puis l'enregistrement se fait en arrière-plan.
   // Si le serveur refuse, on revient à l'état d'avant. Un second clic pendant l'enregistrement est ignoré, pour que
   // l'état affiché et l'état du serveur ne se désynchronisent pas.
   async function cliquer(e: React.MouseEvent) {
     e.stopPropagation();
-    if (enCours) return;
+    if (enCours || !(await exiger())) return;
     setEnCours(true);
     const etaitActive = active;
     const ancienNombre = count;
@@ -56,6 +58,7 @@ export function BoutonEtoile({
   // Étoile et nombre à nu, sans cadre, sans pastille et sans trait de séparation (demande de Bourama, 30/11/2026).
   // Couleurs du thème seulement.
   return (
+    <>
     <button
       type="button"
       onClick={cliquer}
@@ -70,5 +73,7 @@ export function BoutonEtoile({
       />
       <span className="tabular-nums">{count}</span>
     </button>
+    {fenetre}
+    </>
   );
 }

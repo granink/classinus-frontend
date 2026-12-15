@@ -1946,6 +1946,7 @@ const EN: Record<string, string> = {
   "Garde au moins une ligne, ou supprime le fichier.": "Keep at least one line, or delete the file.",
   "Ce que Classinus retient de toi pour personnaliser vos échanges, rangé en fichiers, par rubrique : Vous (ton profil et tes préférences), Sujets, Domaines et Projets. Chaque fichier a un résumé et une liste de lignes courtes. Ça se construit tout seul au fil de tes conversations. Tu peux ouvrir un fichier pour le lire, corriger ses lignes une par une, ou le supprimer. Les Paramètres te permettent aussi de tout effacer d'un coup.": "What Classinus remembers about you to personalize your conversations, kept in files by section: You (your profile and preferences), Topics, Areas and Projects. Each file has a summary and a list of short lines. It builds itself as you chat. You can open a file to read it, correct its lines one by one, or delete it. Settings also let you erase everything at once.",
   "Crée un compte pour que Classinus se souvienne de toi.": "Create an account so Classinus can remember you.",
+  "Écrire un commentaire": "Write a comment",
   "Connecte-toi ou crée un compte pour utiliser cette fonctionnalité.": "Sign in or create an account to use this feature.",
   "Connecte-toi ou crée un compte pour gérer tes serveurs MCP personnalisés.": "Sign in or create an account to manage your custom MCP servers.",
   "Déplier": "Expand",
