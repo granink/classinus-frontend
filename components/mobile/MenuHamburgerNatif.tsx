@@ -2,7 +2,7 @@
 
 import { Suspense, useContext, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { PanneauFlottant } from "@/components/PanneauFlottant";
+import { TiroirMenuLateral } from "@/components/mobile/TiroirMenuLateral";
 import { BlocsMenuPlus, SECTIONS_BASE } from "@/components/EspacePlus";
 import { ProfilEnteteMenuPlus } from "@/components/mobile/ProfilEnteteMenuPlus";
 import { ContexteRetour } from "@/lib/contexteRetour";
@@ -11,6 +11,10 @@ import { useFermerChat } from "@/lib/contexteChat";
 import { useAvecRetour } from "@/lib/contexteEnTete";
 import { estPageChat } from "@/lib/routesApp";
 
+// Depuis le 15/12/2026, le contenu s'ouvre dans un vrai menu latéral (TiroirMenuLateral.tsx)
+// et non plus dans un panneau flottant ; les mécanismes d'ouverture et de retour décrits
+// plus bas restent les mêmes.
+//
 // Créé le 30/08/2026, tâche 2 (menu hamburger natif), Bourama.
 //
 // Remplace, pour l'appli native, ce que l'onglet Plus de la barre du bas
@@ -167,14 +171,13 @@ function MenuHamburgerNatifInterne({ connecte }: { connecte: boolean }) {
       )}
 
       {monte && (
-        <PanneauFlottant
+        <TiroirMenuLateral
           onFerme={fermerMenu}
           entete={<ProfilEnteteMenuPlus connecte={connecte} onNaviguer={naviguerDepuisPlus} />}
           enSortie={enSortie}
-          gererRetour={false}
         >
           <BlocsMenuPlus sectionsNavigation={SECTIONS_BASE} onNaviguer={naviguerDepuisPlus} />
-        </PanneauFlottant>
+        </TiroirMenuLateral>
       )}
     </>
   );

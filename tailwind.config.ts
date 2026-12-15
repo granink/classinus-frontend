@@ -209,6 +209,17 @@ const config: Config = {
           from: { transform: "translateY(0)" },
           to: { transform: "translateY(100%)" },
         },
+        // Menu latéral hors du chat (15/12/2026, components/mobile/TiroirMenuLateral.tsx) :
+        // glisse depuis le bord gauche, et repart vers la gauche à la fermeture. La durée de
+        // sortie reste alignée sur DUREE_FERMETURE_MS de useFermetureAnimee.ts (180 ms).
+        "dj-tiroir-entree": {
+          from: { transform: "translateX(-100%)" },
+          to: { transform: "translateX(0)" },
+        },
+        "dj-tiroir-sortie": {
+          from: { transform: "translateX(0)" },
+          to: { transform: "translateX(-100%)" },
+        },
         // Points du message d'attente (partie 5) : rythme
         // légèrement irrégulier plutôt que animate-bounce (délais
         // parfaitement réguliers) -- brief 4b.
@@ -316,6 +327,8 @@ const config: Config = {
         "cgpt-sortie-modal": "cgpt-sortie-modal 0.18s cubic-bezier(.4,0,1,1) both",
         "dj-feuille-entree": "dj-feuille-entree 0.28s cubic-bezier(.25,.8,.35,1) both",
         "dj-feuille-sortie": "dj-feuille-sortie 0.18s cubic-bezier(.4,0,1,1) both",
+        "dj-tiroir-entree": "dj-tiroir-entree 0.28s cubic-bezier(.25,.8,.35,1) both",
+        "dj-tiroir-sortie": "dj-tiroir-sortie 0.18s cubic-bezier(.4,0,1,1) both",
         "cgpt-point-reflexion": "cgpt-point-reflexion 1.3s cubic-bezier(.25,.8,.35,1) infinite",
         // ease-in-out (pas cgpt-doux) : le shimmer représente un balayage
         // de lumière continu, pas une transition d'UI ponctuelle -- la

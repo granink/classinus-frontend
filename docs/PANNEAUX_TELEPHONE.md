@@ -21,6 +21,7 @@ Request of 8 December 2026. On a phone (width under 768 px, the same threshold a
 | "Add context" from the Plus menu or from the layers button of the input bar (touch) | Bottom panel with four tabs (`PanneauContexteToucher` in `contexte/EntreeContexteMenuPlus.tsx`) |
 | Attached video choice | Bottom panel (`MenuChoixVideoJointe.tsx`) |
 | Plus menu of the floating chat | Bottom panel (`mobile/MenuPlusChatFlottant.tsx`) |
+| Hamburger menu outside the chat | Side menu sliding from the left, about three quarters of the width, with the rest of the screen dimmed (`mobile/TiroirMenuLateral.tsx`, opened by `MenuHamburgerWeb.tsx` and `MenuHamburgerNatif.tsx`). Same Plus content as the bottom panel, in style C: four round shortcuts, then a short list (`EspacePlus.tsx`). Closes by tapping the dark area, swiping left, Escape or the phone back button |
 | Code files, PDF, Office, text and notes (the folded chip) | Full screen, opened straight from the chip (`BlocExpansible.tsx`) |
 | Pasted text, media window, drawing canvas, rich maths editor | Full screen (`pleineMobile`) |
 
