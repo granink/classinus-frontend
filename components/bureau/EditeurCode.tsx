@@ -29,6 +29,15 @@ import type { ActionSelection } from "@/components/BarreActionsSelection";
 import { DialogueOuvrirEditeur } from "./DialogueOuvrirEditeur";
 import { DialogueEnregistrerEditeur } from "./DialogueEnregistrerEditeur";
 import { DialogueRetourChat } from "./DialogueRetourChat";
+import dynamic from "next/dynamic";
+import { BoutonsFormateBrut } from "@/components/chat/BoutonsFormateBrut";
+
+// 15/12/2026, demande de Bourama : quand le langage est Markdown, l'éditeur propose Formaté et
+// Brut. Le rendu est chargé à la demande, seulement quand quelqu'un clique sur Formaté.
+const RenduMarkdownAutonome = dynamic(
+  () => import("@/components/chat/RenduMarkdownAutonome").then((m) => m.RenduMarkdownAutonome),
+  { ssr: false, loading: () => <div className="h-24 animate-pulse rounded-lg bg-dj-surface-haute" /> }
+);
 
 // 26-27/09/2026, chantier "éditeur de code du Bureau" (demande Bourama :
 // un éditeur type Thonny, dont la bibliothèque privée joue le rôle
@@ -106,6 +115,9 @@ export function EditeurCode() {
   const [dialogueRetourVisible, setDialogueRetourVisible] = useState(false);
   const [messageEnregistre, setMessageEnregistre] = useState<string | null>(null);
   const [pleinEcran, setPleinEcran] = useState(false);
+  // Langage Markdown : Brut (l'éditeur où l'on écrit) ou Formaté (mise en page, lecture seule).
+  const [vueFormatee, setVueFormatee] = useState(false);
+  const formate = vueFormatee && langage === "markdown";
   const { resolu } = useTheme();
   const ouvrirConversationPleinEcran = useOuvrirConversationPleinEcran();
   const nouvelleConversationPleinEcran = useNouvelleConversationPleinEcran();
@@ -144,9 +156,11 @@ export function EditeurCode() {
   function choisirLangage(nouveau: string) {
     setLangage(nouveau);
     setExtensionOuverte(null);
+    setVueFormatee(false);
   }
 
   function ouvrirFichier(fichier: FichierBibliothequePersonnelle, contenu: string) {
+    setVueFormatee(false);
     setCode(contenu);
     setLangage(detecterLangage(fichier.nom_fichier));
     setExtensionOuverte(extensionDuNomFichier(fichier.nom_fichier));
@@ -155,6 +169,7 @@ export function EditeurCode() {
   }
 
   function importerFichierLocal(nomFichier: string, contenu: string) {
+    setVueFormatee(false);
     setCode(contenu);
     setLangage(detecterLangage(nomFichier));
     setExtensionOuverte(extensionDuNomFichier(nomFichier));
@@ -226,6 +241,7 @@ export function EditeurCode() {
 
   const boutonsBarre = (
     <div className="flex items-center gap-1 md:gap-1.5">
+      {langage === "markdown" && <BoutonsFormateBrut vueFormatee={vueFormatee} onChoisir={setVueFormatee} />}
       {executable && (
         <button
           onClick={execution.enCours ? execution.arreter : execution.executer}
@@ -276,8 +292,25 @@ export function EditeurCode() {
         </p>
       )}
 
+      {/* Vue Formaté : le markdown mis en page, lecture seule. L'éditeur reste monté (juste caché)
+          pour que le texte, la position et le pont avec l'IA ne soient jamais perdus. Sur
+          téléphone, largeur bornée et mots longs coupés pour que rien ne dépasse. */}
+      {formate && (
+        <div
+          className={`min-w-0 max-w-full animate-dj-fade-in-rapide overflow-auto rounded-lg border border-dj-bordure px-4 py-3 text-sm text-dj-texte [overflow-wrap:anywhere] [&_img]:max-w-full [&_pre]:max-w-full ${
+            pleinEcran ? "min-h-[12rem] flex-1" : "min-h-[45vh]"
+          }`}
+        >
+          {code.trim() ? (
+            <RenduMarkdownAutonome texte={code} />
+          ) : (
+            <p className="text-dj-texte-muet">Ce fichier est vide. Passe en Brut pour écrire.</p>
+          )}
+        </div>
+      )}
+
       <div
-        className={`overflow-hidden ${pleinEcran ? "min-h-[12rem] flex-1" : ""}`}
+        className={`overflow-hidden ${formate ? "hidden" : ""} ${pleinEcran ? "min-h-[12rem] flex-1" : ""}`}
       >
         <CodeMirror
           value={code}

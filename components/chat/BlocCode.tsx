@@ -10,6 +10,16 @@ import { telechargerContenuLocal } from "@/lib/telecharger";
 import { FormulaireValeursPrealables, SortieExecutionCode } from "./SortieExecutionCode";
 import { useExecutionPython } from "@/lib/useExecutionPython";
 import { ROUTES_BUREAU } from "@/lib/routesBureau";
+import dynamic from "next/dynamic";
+import { BoutonsFormateBrut, estLangageMarkdown } from "./BoutonsFormateBrut";
+
+// 15/12/2026, demande de Bourama : un bloc de code markdown propose Formaté et Brut. Le rendu
+// formaté est chargé à la demande (et seulement quand quelqu'un clique sur Formaté) : il
+// ré-importe ce fichier pour les blocs de code qu'il contient, d'où le chargement différé.
+const RenduMarkdownAutonome = dynamic(
+  () => import("./RenduMarkdownAutonome").then((m) => m.RenduMarkdownAutonome),
+  { ssr: false, loading: () => <div className="h-24 animate-pulse rounded-lg bg-dj-surface-haute" /> }
+);
 
 // Rendu des blocs ```lang ... ``` "code réel" du markdown (les langages
 // spéciaux -- mermaid/chart/carte/html -- sont interceptés un niveau plus
@@ -68,6 +78,10 @@ export function BlocCode({ langage, code, conversationId }: { langage: string; c
   const execution = useExecutionPython(code);
   const [copie, setCopie] = useState(false);
   const [pleinEcran, setPleinEcran] = useState(false);
+  // Bloc markdown : vue Formaté (mise en page) ou Brut (le texte avec ses symboles, comme avant).
+  const estMarkdown = estLangageMarkdown(langage);
+  const [vueFormatee, setVueFormatee] = useState(false);
+  const formate = estMarkdown && vueFormatee;
   const { enSortie, demarrerFermeture } = useFermetureAnimee();
 
   // Rangée du haut (boutons avec texte) visible ou non -- pilote le rail
@@ -194,6 +208,16 @@ export function BlocCode({ langage, code, conversationId }: { langage: string; c
     </pre>
   );
 
+  // Vue Formaté : le markdown mis en page comme une réponse de Classinus. Sur téléphone, rien ne
+  // doit dépasser du bloc : largeur bornée, mots et adresses longs coupés, défilement horizontal
+  // seulement dans le bloc (tableaux larges).
+  const blocFormate = (
+    <div className="min-w-0 max-w-full animate-dj-fade-in-rapide overflow-x-auto px-4 py-3 text-sm text-dj-texte [overflow-wrap:anywhere] [&_img]:max-w-full [&_pre]:max-w-full">
+      <RenduMarkdownAutonome texte={code} conversationId={conversationId} />
+    </div>
+  );
+  const contenuBloc = formate ? blocFormate : <div key="brut" className="animate-dj-fade-in-rapide">{blocPre}</div>;
+
   // Barre d'actions -- réutilisée telle quelle en haut du bloc (avecTexte),
   // dans le rail sticky (icônes seules) et dans l'en-tête plein écran.
   // Même pattern que BoutonsActions dans BlocExpansible.tsx.
@@ -264,11 +288,14 @@ export function BlocCode({ langage, code, conversationId }: { langage: string; c
         onFerme={() => demarrerFermeture(() => setPleinEcran(false))}
         enSortie={enSortie}
         entete={
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[11px] uppercase tracking-wide text-dj-texte-muet">
-              {langage || "texte"}
-            </span>
-            <div className="flex shrink-0 items-center gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="font-mono text-[11px] uppercase tracking-wide text-dj-texte-muet">
+                {langage || "texte"}
+              </span>
+              {estMarkdown && <BoutonsFormateBrut vueFormatee={vueFormatee} onChoisir={setVueFormatee} avecTexte />}
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
               <BoutonsActions avecTexte />
               <button
                 onClick={() => demarrerFermeture(() => setPleinEcran(false))}
@@ -282,7 +309,7 @@ export function BlocCode({ langage, code, conversationId }: { langage: string; c
         }
       >
         <div className="min-h-0 flex-1 overflow-auto">
-          {blocPre}
+          {contenuBloc}
           <div ref={resultatRef}>{sortieExecution}</div>
         </div>
       </PleinEcranApercu>
@@ -303,11 +330,14 @@ export function BlocCode({ langage, code, conversationId }: { langage: string; c
 
   return (
     <div className="dj-bloc-code group/code relative my-3 animate-dj-fade-in rounded-xl border border-dj-bordure bg-dj-surface">
-      <div ref={topRowRef} className="flex items-center justify-between overflow-hidden rounded-t-xl px-3 py-1.5">
-        <span className="font-mono text-[11px] uppercase tracking-wide text-dj-texte-muet">
-          {langage || "texte"}
-        </span>
-        <div className="flex items-center gap-2">
+      <div ref={topRowRef} className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 overflow-hidden rounded-t-xl px-3 py-1.5">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="font-mono text-[11px] uppercase tracking-wide text-dj-texte-muet">
+            {langage || "texte"}
+          </span>
+          {estMarkdown && <BoutonsFormateBrut vueFormatee={vueFormatee} onChoisir={setVueFormatee} avecTexte />}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
           <BoutonsActions avecTexte />
         </div>
       </div>
@@ -329,7 +359,7 @@ export function BlocCode({ langage, code, conversationId }: { langage: string; c
           </div>
         </div>
         <div className="overflow-hidden rounded-b-xl">
-          {blocPre}
+          {contenuBloc}
           <div ref={resultatRef}>{sortieExecution}</div>
         </div>
       </div>
