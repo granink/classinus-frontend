@@ -787,13 +787,13 @@ export function AppSidebar({
           ref={actionsRef}
           className="relative mt-2 flex-shrink-0 rounded-xl"
         >
-          {/* « S'abonner » : pastille en couleur d'accent sur la ligne de « Plus », à la place où elle
-              était à côté du profil (15/12/2026, demande de Bourama). Visible quand le rail est ouvert. */}
-          <div className="flex items-center gap-2">
+          {/* « S'abonner » : juste à côté de « Plus », sur la même ligne, fond gris neutre, sans couleur
+              d'accent et sans forme de pastille (15/12/2026, demande de Bourama). Visible quand le rail est ouvert. */}
+          <div className="flex items-center gap-1">
             <button
               onClick={basculerActions}
               title="Plus"
-              className={`group flex min-w-0 flex-1 items-center gap-2 rounded-xl transition-colors ${
+              className={`group flex min-w-0 flex-initial items-center gap-2 rounded-xl transition-colors ${
                 actionsDeplie ? "text-dj-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
               }`}
             >
@@ -806,7 +806,7 @@ export function AppSidebar({
               <Link
                 href="/abonnements"
                 aria-current={pathname === "/abonnements" ? "page" : undefined}
-                className="flex flex-shrink-0 animate-dj-fade-in-rapide items-center gap-1 whitespace-nowrap rounded-full bg-dj-accent-1 px-2.5 py-1 text-xs font-bold text-[#1A0D02] transition-colors hover:bg-dj-accent-2"
+                className="flex flex-shrink-0 animate-dj-fade-in-rapide items-center gap-1 whitespace-nowrap rounded-md bg-dj-surface-haute px-2 py-1 text-xs font-medium text-dj-texte-muet transition-colors hover:text-dj-texte"
               >
                 <Crown size={12} strokeWidth={TRAIT_ICONE_RAIL} fill="currentColor" aria-hidden="true" />
                 S'abonner
