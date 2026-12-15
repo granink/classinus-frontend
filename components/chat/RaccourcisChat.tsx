@@ -15,13 +15,14 @@ import { RACCOURCIS_CHAT } from "@/lib/raccourcisChat";
 // Le raccourci MCP montre devant son nom quelques logos d'applications
 // connectées, tirés au hasard à chaque ouverture de l'écran.
 // Deux formes, un seul composant :
-// - "bureau" (PC) : petits rectangles arrondis (icône + nom) sous la barre de
+// - "bureau" (PC) : petits boutons arrondis sans cadre (icône + nom) sous la barre de
 //   saisie, sur une seule ligne. Chaque bouton garde la largeur de son contenu
 //   (aucun libellé coupé), puis ils s'allongent tous du même surplus pour que le
 //   premier et le dernier touchent les bords de la barre.
-// - "mobile" : les mêmes petits boutons arrondis que sur PC, empilés l'un sous
-//   l'autre et placés AU-DESSUS de la barre de saisie (qui reste collée en bas,
-//   avec le clavier). 15/12/2026, demande de Bourama : chaque bouton garde la
+// - "mobile" : icône et nom, sans cadre ni fond (15/12/2026, demande de Bourama),
+//   empilés l'un sous l'autre et placés AU-DESSUS de la barre de saisie (qui reste
+//   collée en bas, avec le clavier). Sur PC, aucun cadre non plus, juste un fond
+//   neutre (celui de la page). Sur mobile, chaque bouton garde la
 //   largeur de son contenu, ils sont ordonnes du plus court en haut au plus long
 //   en bas, et tous commencent au même bord gauche (aucun ne dépasse un autre
 //   vers la gauche). L'ordre se calcule à partir de la largeur estimée de chaque
@@ -98,7 +99,7 @@ export function RaccourcisChat({ variante, onChoisir, visible = true }: Props) {
             key={r.id}
             type="button"
             onClick={() => onChoisir(en ? r.promptEn : r.prompt)}
-            className="inline-flex flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-dj-bordure bg-dj-surface px-2.5 py-1.5 text-xs text-dj-texte-muet transition-colors hover:border-dj-bordure-forte hover:text-dj-texte"
+            className="inline-flex flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-dj-fond px-2.5 py-1.5 text-xs text-dj-texte-muet transition-colors hover:text-dj-texte"
           >
             {r.logos ? (
               <LogosFixes logos={r.logos} taille={14} ecart="gap-0.5" />
@@ -142,7 +143,7 @@ function RaccourcisMobile({ en, onChoisir, visible }: { en: boolean; onChoisir: 
                 type="button"
                 tabIndex={visible ? 0 : -1}
                 onClick={() => onChoisir(en ? r.promptEn : r.prompt)}
-                className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl border border-dj-bordure bg-dj-surface px-3 text-sm text-dj-texte-muet transition-colors hover:border-dj-bordure-forte hover:text-dj-texte"
+                className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm text-dj-texte-muet transition-colors hover:text-dj-texte"
               >
                 {r.logos ? (
                   <LogosFixes logos={r.logos} taille={TAILLE_LOGO_BOUTON} ecart="gap-0.5" />
