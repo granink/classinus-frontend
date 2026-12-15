@@ -339,7 +339,9 @@ export function SelecteurModeleHaut({
         aria-expanded={ouvert}
         aria-controls={idListe}
         className={
-          "flex items-center rounded-xl text-sm font-medium text-dj-texte transition-colors hover:bg-dj-surface-haute " +
+          // Téléphone (15/12/2026, demande de Bourama) : même fond translucide et légèrement flouté que le rail
+          // des boutons des blocs de code (BlocCode.tsx), le texte des messages qui passe derrière reste lisible.
+          "flex items-center rounded-xl text-sm font-medium text-dj-texte transition-colors hover:bg-dj-surface-haute max-md:bg-dj-surface/80 max-md:backdrop-blur-sm " +
           (dansEntete ? "max-w-full gap-1.5 whitespace-nowrap px-2 py-1" : "max-w-[70vw] gap-2 px-3 py-1.5")
         }
       >
