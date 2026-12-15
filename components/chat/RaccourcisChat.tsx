@@ -19,10 +19,11 @@ import { RACCOURCIS_CHAT } from "@/lib/raccourcisChat";
 //   saisie, sur une seule ligne. Chaque bouton garde la largeur de son contenu
 //   (aucun libellé coupé), puis ils s'allongent tous du même surplus pour que le
 //   premier et le dernier touchent les bords de la barre.
-// - "mobile" : icône et nom, sans cadre ni fond (15/12/2026, demande de Bourama),
-//   empilés l'un sous l'autre et placés AU-DESSUS de la barre de saisie (qui reste
-//   collée en bas, avec le clavier). Sur PC, aucun cadre non plus, juste un fond
-//   gris neutre (le même que le bouton S'abonner de la barre latérale). Sur mobile, chaque bouton garde la
+// - "mobile" : icône et nom, sans cadre, avec le même fond gris neutre que sur PC
+//   (15/12/2026, demande de Bourama), empilés l'un sous l'autre et placés AU-DESSUS de
+//   la barre de saisie (qui reste collée en bas, avec le clavier). Sur PC, aucun cadre
+//   non plus, juste un fond gris neutre (le même que le bouton S'abonner de la barre
+//   latérale). Sur mobile, chaque bouton garde la
 //   largeur de son contenu, ils sont ordonnes du plus court en haut au plus long
 //   en bas, et tous commencent au même bord gauche (aucun ne dépasse un autre
 //   vers la gauche). L'ordre se calcule à partir de la largeur estimée de chaque
@@ -143,7 +144,7 @@ function RaccourcisMobile({ en, onChoisir, visible }: { en: boolean; onChoisir: 
                 type="button"
                 tabIndex={visible ? 0 : -1}
                 onClick={() => onChoisir(en ? r.promptEn : r.prompt)}
-                className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm text-dj-texte-muet transition-colors hover:text-dj-texte"
+                className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl bg-dj-surface-haute px-3 text-sm text-dj-texte-muet transition-colors hover:text-dj-texte"
               >
                 {r.logos ? (
                   <LogosFixes logos={r.logos} taille={TAILLE_LOGO_BOUTON} ecart="gap-0.5" />
