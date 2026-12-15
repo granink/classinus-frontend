@@ -1,4 +1,5 @@
 "use client";
+import type { ComponentProps } from "react";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -67,6 +68,7 @@ import { nomAffichageFichier } from "@/lib/nomFichierBibliotheque";
 import { SelecteurCodesPartage } from "./SelecteurCodesPartage";
 import { useMasquage } from "@/lib/useMasquage";
 import { useOuvrirChatAvecTexte } from "@/lib/contexteChat";
+import { ReserveAuxComptes } from "@/components/ReserveAuxComptes";
 
 // Onglet "Bibliothèque" de Mon espace, porté de
 // djiguigne-frontend/app/dashboard/espace/page.tsx (même logique,
@@ -163,7 +165,7 @@ function origineDe(f: FichierBiblio): OrigineOnglet {
 // la rangée d'onglets interne n'a plus à s'afficher et le composant reste
 // sur la vue Perso. Absent (fenêtre flottante du chat, Mes codes) : le
 // comportement d'avant est inchangé, onglets internes compris.
-export function EspaceBibliotheque({
+function EspaceBibliothequeContenu({
   dossierInitialId,
   sansOnglets = false,
 }: { dossierInitialId?: string; sansOnglets?: boolean } = {}) {
@@ -2000,5 +2002,15 @@ function CodesDossierCourant({ dossierId }: { dossierId: string }) {
         </div>
       )}
     </div>
+  );
+}
+
+// Réservé aux comptes : sans session, le contenu n'est pas monté, donc aucune requête refusée et
+// aucun bouton d'action n'apparaît.
+export function EspaceBibliotheque(props: ComponentProps<typeof EspaceBibliothequeContenu>) {
+  return (
+    <ReserveAuxComptes>
+      <EspaceBibliothequeContenu {...props} />
+    </ReserveAuxComptes>
   );
 }

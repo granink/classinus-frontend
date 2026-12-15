@@ -1,4 +1,5 @@
 "use client";
+import type { ComponentProps } from "react";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -12,6 +13,7 @@ import { obtenirDossierBibliothequeConsultation, type DossierBibliothequeConsult
 import { ErreurApi, messageErreur } from "@/lib/erreurs";
 import { ROUTES_BIBLIOTHEQUE } from "@/lib/routesBibliotheque";
 import { descriptionUtileFichier } from "@/lib/nomFichierBibliotheque";
+import { ReserveAuxComptes } from "@/components/ReserveAuxComptes";
 
 /**
  * 11/09/2026, demande Bourama : lien de partage direct pour un dossier
@@ -33,7 +35,7 @@ import { descriptionUtileFichier } from "@/lib/nomFichierBibliotheque";
 // mais la page n'offrait rien du tout pour continuer, pas même de quoi
 // repasser le lien à quelqu'un d'autre. Le bouton Partager commun
 // (ButtonPartager) est ajouté, comme sur les pages publiques.
-export function ConsultationDossierBibliothequePerso({ id }: { id: string }) {
+function ConsultationDossierBibliothequePersoContenu({ id }: { id: string }) {
   const [dossier, setDossier] = useState<DossierBibliothequeConsultation | null | undefined>(undefined);
   const [sansCompte, setSansCompte] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -162,5 +164,15 @@ export function ConsultationDossierBibliothequePerso({ id }: { id: string }) {
         </section>
       )}
     </SectionPage>
+  );
+}
+
+// Réservé aux comptes : sans session, le contenu n'est pas monté, donc aucune requête refusée et
+// aucun bouton d'action n'apparaît.
+export function ConsultationDossierBibliothequePerso(props: ComponentProps<typeof ConsultationDossierBibliothequePersoContenu>) {
+  return (
+    <ReserveAuxComptes>
+      <ConsultationDossierBibliothequePersoContenu {...props} />
+    </ReserveAuxComptes>
   );
 }

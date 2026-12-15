@@ -14,13 +14,14 @@ import type { Locale } from "@/lib/i18n/locale";
 import { SelectPersonnalise } from "./SelectPersonnalise";
 import { ecrireOuvertureAuto, useOuvertureAuto } from "@/lib/lecteurLateral";
 import { useMasquage } from "@/lib/useMasquage";
+import { ReserveAuxComptes } from "@/components/ReserveAuxComptes";
 
 // 19/09/2026, demande Bourama : ancien écran "preferences" d'EspaceParametres.tsx.
 const ORDRE_THEME: ChoixTheme[] = ["systeme", "clair", "sombre"];
 const ICONES_THEME = { systeme: Monitor, clair: Sun, sombre: Moon };
 const LIBELLES_THEME = { systeme: "Système", clair: "Clair", sombre: "Sombre" };
 
-export function ParametresPreferences() {
+function ParametresPreferencesContenu() {
   const { choix: choixTheme, changerTheme } = useTheme();
   // 26/09/2026, demande Bourama (2e retour) : ne plus rappeler l'API ici
   // -- lu une seule fois par session d'appli dans AppShell.tsx, partagé
@@ -380,5 +381,15 @@ export function ParametresPreferences() {
       </div>
       {messageAuto && <span className="text-sm text-dj-texte-muet">{messageAuto}</span>}
     </div>
+  );
+}
+
+// Réservé aux comptes : sans session, le contenu n'est pas monté, donc aucune requête refusée et
+// aucun bouton d'action n'apparaît.
+export function ParametresPreferences() {
+  return (
+    <ReserveAuxComptes>
+      <ParametresPreferencesContenu />
+    </ReserveAuxComptes>
   );
 }

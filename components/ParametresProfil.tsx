@@ -7,6 +7,7 @@ import { messageErreur, ErreurApi } from "@/lib/erreurs";
 import { Skeleton } from "./Skeleton";
 import { CTACompteRequis } from "./CTACompteRequis";
 import { PagePubliqueProfil } from "./profils/PagePubliqueProfil";
+import { ReserveAuxComptes } from "@/components/ReserveAuxComptes";
 
 // 19/09/2026, demande Bourama : ancien écran "profil" d'EspaceParametres.tsx
 // (vue interne), devenu sa propre page (/parametres/profil). Contenu et
@@ -24,7 +25,7 @@ type ProfilMoi = {
   email_contact?: string;
 };
 
-export function ParametresProfil() {
+function ParametresProfilContenu() {
   const [chargement, setChargement] = useState(true);
   const [sansCompte, setSansCompte] = useState(false);
   const [erreurChargement, setErreurChargement] = useState<string | null>(null);
@@ -331,5 +332,15 @@ export function ParametresProfil() {
         onGithub={setGithubLogin}
       />
     </div>
+  );
+}
+
+// Réservé aux comptes : sans session, le contenu n'est pas monté, donc aucune requête refusée et
+// aucun bouton d'action n'apparaît.
+export function ParametresProfil() {
+  return (
+    <ReserveAuxComptes>
+      <ParametresProfilContenu />
+    </ReserveAuxComptes>
   );
 }
