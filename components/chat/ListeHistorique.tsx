@@ -484,14 +484,14 @@ function LigneFil({
         {...bulle.gestes}
         // Appui long : ni selection de texte ni menu du telephone sur la ligne.
         className={`group [-webkit-touch-callout:none] [@media(hover:none)]:select-none flex items-center rounded-lg transition-colors hover:bg-dj-surface-haute ${hauteur} ${
-          menu ? "bg-dj-surface-haute" : ""
+          menu ? "bg-dj-surface-haute" : estActive ? "bg-dj-choisi" : ""
         }`}
       >
         <button
           onClick={() => (estActive ? onChoisirActive?.() : onSelectionner(fil))}
           disabled={estActive && !onChoisirActive}
           className={`flex min-w-0 flex-1 items-center gap-1.5 truncate px-2.5 py-2 text-left ${texte} ${
-            estActive ? "text-dj-accent-1-texte" : "text-dj-texte"
+            "text-dj-texte"
           }`}
         >
           {/* Petite bulle réservée aux conversations épinglées (06/12/2026, demande Bourama). */}

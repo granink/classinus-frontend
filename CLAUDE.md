@@ -86,6 +86,14 @@ the project owner's decision from 29 October 2026 must never be reversed. A clas
 - `tests/verifier-couleurs-theme.mjs` runs before every build (`prebuild` and Capacitor builds) and stops the build with the offending file and line. Do not bypass or weaken it.
 - To add a genuinely new color, define it first in `tailwind.config.ts` and `app/globals.css` for both light and dark themes.
 
+## Selected items: neutral background, never gold
+
+the project owner's rule from 15 December 2026. A selected, active or chosen item (list row, filter button, tab, menu choice, radio card, thumbnail) is shown with a neutral look only, never with the gold accent.
+
+- Use `bg-dj-choisi` for the background, `border-dj-choisi-bordure` for the border (or `ring-dj-choisi-bordure` for a ring) and `text-dj-texte` for the text. Both colors are translucent greys drawn from the text color, defined for the light and dark themes in `app/globals.css` and `tailwind.config.ts`, so they work on any background.
+- Gold (`dj-accent-1`) stays for buttons, links, icons, badges, statuses and focus outlines, never for the selected state of an item.
+- When a new selectable element is added, give it this neutral look in the same change.
+
 ## Documentation: always up to date, always organized, always translated
 
 the project owner's decision from 4 November 2026. This rule is mandatory: apply it every time, without asking and without waiting for him to repeat it.

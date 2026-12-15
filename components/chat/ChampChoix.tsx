@@ -58,12 +58,12 @@ export function ChampChoix({
             aria-pressed={estCoche}
             className={`flex items-center justify-between gap-2 rounded-cgpt-carte border px-3 py-2 text-left text-sm text-dj-texte transition-colors ${
               estCoche
-                ? "border-dj-accent-1 bg-dj-accent-1/10"
+                ? "border-dj-choisi-bordure bg-dj-choisi"
                 : "border-dj-bordure bg-dj-surface-haute hover:border-dj-bordure-forte"
             } ${desactive ? "cursor-default opacity-60" : "cursor-pointer"}`}
           >
             <span>{option}</span>
-            {estCoche && <Check size={16} className="shrink-0 text-dj-accent-1" />}
+            {estCoche && <Check size={16} className="shrink-0 text-dj-texte" />}
           </button>
         );
       })}
@@ -77,12 +77,12 @@ export function ChampChoix({
             aria-pressed={valeur.autreActif}
             className={`flex items-center justify-between gap-2 rounded-cgpt-carte border px-3 py-2 text-left text-sm text-dj-texte transition-colors ${
               valeur.autreActif
-                ? "border-dj-accent-1 bg-dj-accent-1/10"
+                ? "border-dj-choisi-bordure bg-dj-choisi"
                 : "border-dj-bordure bg-dj-surface-haute hover:border-dj-bordure-forte"
             } ${desactive ? "cursor-default opacity-60" : "cursor-pointer"}`}
           >
             <span>Autre</span>
-            {valeur.autreActif && <Check size={16} className="shrink-0 text-dj-accent-1" />}
+            {valeur.autreActif && <Check size={16} className="shrink-0 text-dj-texte" />}
           </button>
 
           {valeur.autreActif && (

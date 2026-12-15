@@ -355,7 +355,7 @@ function ChampMultiValeurs({
                 title="Faire descendre cette valeur à tous les sous-dossiers"
                 className={`flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] ${
                   heritageSousDossiers.includes(v)
-                    ? "border-dj-accent-1 bg-dj-accent-1/15 text-dj-accent-1"
+                    ? "border-dj-choisi-bordure bg-dj-choisi text-dj-texte"
                     : "border-dj-bordure text-dj-texte-muet hover:text-dj-texte"
                 }`}
               >
@@ -367,7 +367,7 @@ function ChampMultiValeurs({
                 title="Faire descendre cette valeur à tous les fichiers"
                 className={`flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] ${
                   heritageFichiers.includes(v)
-                    ? "border-dj-accent-1 bg-dj-accent-1/15 text-dj-accent-1"
+                    ? "border-dj-choisi-bordure bg-dj-choisi text-dj-texte"
                     : "border-dj-bordure text-dj-texte-muet hover:text-dj-texte"
                 }`}
               >
@@ -1920,7 +1920,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
           onClick={() => setPanneauFiltreOuvert(true)}
           className={`flex flex-shrink-0 items-center gap-1 rounded-cgpt-bouton border px-3 py-1.5 font-semibold transition-colors ${
             nombreFiltresActifs > 0
-              ? "border-dj-accent-1 bg-dj-accent-1-conteneur text-dj-accent-1-texte"
+              ? "border-dj-choisi-bordure bg-dj-choisi text-dj-texte"
               : "border-dj-bordure text-dj-texte-muet hover:text-dj-texte"
           }`}
         >
@@ -2153,7 +2153,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
                 <div
                   key={d.id}
                   className={`flex items-center justify-between gap-3 px-4 py-4 transition-colors ${LIGNE_TRAIT_ICONE_16} ${
-                    selectionne ? "bg-dj-accent-1-conteneur" : ""
+                    selectionne ? "bg-dj-choisi" : ""
                   }`}
                 >
                   <button
@@ -2433,7 +2433,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
               <div
                 key={entree.id}
                 className={`flex items-center justify-between gap-3 px-4 py-4 transition-colors ${LIGNE_TRAIT_ICONE_16} ${
-                  selectionne ? "bg-dj-accent-1-conteneur" : ""
+                  selectionne ? "bg-dj-choisi" : ""
                 }`}
               >
                 <button

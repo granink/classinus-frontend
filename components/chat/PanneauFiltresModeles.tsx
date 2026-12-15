@@ -118,7 +118,7 @@ export function BoutonFiltresModeles({
       title={nom || undefined}
       className={
         "flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium transition-colors " +
-        (ouvert || actifs > 0 ? "bg-dj-surface-haute text-dj-accent-1-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte")
+        (ouvert || actifs > 0 ? "bg-dj-choisi text-dj-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte")
       }>
       <SlidersHorizontal size={14} aria-hidden="true" className="flex-shrink-0" />
       {avecNom && nom && <span>{nom}</span>}
@@ -359,7 +359,7 @@ function LigneFamille({
       className={
         "flex w-full min-w-0 items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors hover:bg-dj-surface-haute " +
         (ouverte ? "bg-dj-surface-haute " : "") +
-        (active ? "text-dj-accent-1-texte" : "text-dj-texte")
+        (active ? "bg-dj-choisi text-dj-texte" : "text-dj-texte")
       }>
       <span className="min-w-0 flex-1 truncate">{children}</span>
       {active && <span aria-hidden="true" className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-dj-accent-1" />}
@@ -386,7 +386,7 @@ export function LigneFiltre({
       onClick={onClick}
       className={
         "flex w-full min-w-0 items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors hover:bg-dj-surface-haute " +
-        (actif ? "text-dj-accent-1-texte" : "text-dj-texte")
+        (actif ? "bg-dj-choisi text-dj-texte" : "text-dj-texte")
       }>
       {icone}
       <span className="min-w-0 flex-1 truncate">{children}</span>

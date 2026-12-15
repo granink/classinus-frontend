@@ -347,7 +347,7 @@ export function ApercuExcel({ tampon, nomFichier, typeMime, adresse, surErreur }
                 setLignesVisibles(LIGNES_PAR_PAQUET);
               }}
               className={`max-w-[12rem] shrink-0 truncate rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
-                i === active ? "bg-dj-accent-1-conteneur text-dj-accent-1-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
+                i === active ? "bg-dj-choisi text-dj-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
               }`}
             >
               {f.name}

@@ -56,7 +56,7 @@ export function BoutonModeReponse({
       className={
         "flex w-full items-center justify-between gap-2 rounded-lg text-left transition-colors hover:bg-dj-surface-haute " +
         (mobile ? "px-3 py-2.5 text-sm " : "px-2.5 py-2 text-xs ") +
-        (mode === valeur ? "text-dj-accent-1-texte" : "text-dj-texte")
+        (mode === valeur ? "bg-dj-choisi text-dj-texte" : "text-dj-texte")
       }
     >
       <span>{LABELS_LONGUEUR[valeur]}</span>

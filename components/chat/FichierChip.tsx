@@ -278,7 +278,7 @@ function ImageGenereeChip({
       <button
         onClick={ouvrir}
         className={`my-2 block max-h-96 overflow-hidden rounded-xl transition-shadow duration-200 ${
-          dansLeVolet ? "ring-2 ring-dj-accent-1" : ""
+          dansLeVolet ? "ring-2 ring-dj-choisi-bordure" : ""
         }`}
         aria-label={`Agrandir ${nom}`}
       >

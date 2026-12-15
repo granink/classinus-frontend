@@ -294,7 +294,7 @@ export function MenuGroupe({
                     onClick={(e) => cliquerSection(e, s.href)}
                     className={`flex w-full items-center rounded-lg text-left font-medium transition-colors ${
                       mobile ? "gap-2.5 px-2.5 py-2 text-sm" : "gap-2 px-2 py-1.5 text-[13px]"
-                    } ${estActif ? "bg-dj-surface-haute text-dj-accent-1-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"}`}
+                    } ${estActif ? "bg-dj-choisi text-dj-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"}`}
                   >
                     <s.Icone size={TAILLE_ICONE_RAIL} strokeWidth={TRAIT_ICONE_RAIL} className="flex-shrink-0" />
                     <span className="truncate">{s.label}</span>
@@ -356,7 +356,7 @@ export function MenuGroupe({
                     aria-current={estActif ? "page" : undefined}
                     onClick={(e) => cliquerSection(e, s.href)}
                     className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-semibold transition-colors ${
-                      estActif ? "bg-dj-surface-haute text-dj-accent-1-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
+                      estActif ? "bg-dj-choisi text-dj-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
                     }`}
                   >
                     <s.Icone size={16} strokeWidth={TRAIT_ICONE_RAIL} className="flex-shrink-0" />

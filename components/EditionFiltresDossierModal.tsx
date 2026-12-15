@@ -84,7 +84,7 @@ function ChampMultiValeurs({
                 title="Faire descendre cette valeur à tous les sous-dossiers"
                 className={`flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] ${
                   heritageSousDossiers.includes(v)
-                    ? "border-dj-accent-1 bg-dj-accent-1/15 text-dj-accent-1"
+                    ? "border-dj-choisi-bordure bg-dj-choisi text-dj-texte"
                     : "border-dj-bordure text-dj-texte-muet hover:text-dj-texte"
                 }`}
               >
@@ -96,7 +96,7 @@ function ChampMultiValeurs({
                 title="Faire descendre cette valeur à tous les fichiers"
                 className={`flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] ${
                   heritageFichiers.includes(v)
-                    ? "border-dj-accent-1 bg-dj-accent-1/15 text-dj-accent-1"
+                    ? "border-dj-choisi-bordure bg-dj-choisi text-dj-texte"
                     : "border-dj-bordure text-dj-texte-muet hover:text-dj-texte"
                 }`}
               >

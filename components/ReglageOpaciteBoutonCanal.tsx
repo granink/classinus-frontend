@@ -62,7 +62,7 @@ export function ReglageOpaciteBoutonCanal({
         aria-label={LIBELLE}
         title={LIBELLE}
         className={`flex h-7 w-7 items-center justify-center rounded-full border bg-dj-surface shadow-md transition-colors ${
-          ouvert ? "border-dj-accent-1 text-dj-texte" : "border-dj-bordure text-dj-texte-muet hover:text-dj-texte"
+          ouvert ? "border-dj-choisi-bordure text-dj-texte" : "border-dj-bordure text-dj-texte-muet hover:text-dj-texte"
         }`}
       >
         <Contrast size={14} />

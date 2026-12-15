@@ -277,7 +277,7 @@ export function SelecteurModeleHaut({
                           className={
                             "rounded-lg px-2 py-1 text-xs transition-colors " +
                             (effortAffiche === niveau
-                              ? "bg-dj-surface-haute font-medium text-dj-accent-1-texte"
+                              ? "bg-dj-choisi font-medium text-dj-texte"
                               : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte")
                           }>
                           {libelleEffort(modeleActif ?? undefined, niveau)}
@@ -438,7 +438,7 @@ function OptionModele({
       className={
         "flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors " +
         (inerte ? "cursor-default text-dj-texte-muet " : verrouille ? "text-dj-texte-muet hover:bg-dj-surface-haute " : "hover:bg-dj-surface-haute ") +
-        (actif ? "text-dj-accent-1-texte" : verrouille ? "" : "text-dj-texte")
+        (actif ? "bg-dj-choisi text-dj-texte" : verrouille ? "" : "text-dj-texte")
       }>
       {/* Le logo du fournisseur n'est jamais grisé, même sur une ligne verrouillée : plus d'opacité, et les logos
           d'une seule couleur (GPT, Grok, Z.ai), qui suivent la couleur du texte, gardent la couleur normale. */}

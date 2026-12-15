@@ -345,7 +345,7 @@ function ParametresPreferencesContenu() {
               disabled={enregistrementLangue}
               className={`rounded-md border px-2 py-1 text-xs transition-colors disabled:opacity-50 ${
                 langueCibleErreurs === langue
-                  ? "border-dj-accent-1 text-dj-accent-1"
+                  ? "border-dj-choisi-bordure bg-dj-choisi text-dj-texte"
                   : "border-dj-bordure text-dj-texte-muet hover:text-dj-texte"
               }`}
             >

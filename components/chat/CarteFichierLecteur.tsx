@@ -36,7 +36,7 @@ export function CarteFichierLecteur({
         <span className="block truncate text-sm text-dj-texte">{nom}</span>
         <span
           className={`block text-[11px] transition-colors duration-200 ${
-            ouvert ? "text-dj-accent-1-texte" : "uppercase text-dj-texte-muet"
+            ouvert ? "text-dj-texte" : "uppercase text-dj-texte-muet"
           }`}
         >
           {ouvert ? "Ouvert à droite" : sousTitre}

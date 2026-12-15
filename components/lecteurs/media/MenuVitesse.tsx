@@ -99,7 +99,7 @@ export function MenuVitesse({
                 fermer();
               }}
               className={`flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 text-left text-sm transition-colors hover:bg-dj-surface ${
-                v === vitesse ? "text-dj-accent-1-texte" : "text-dj-texte"
+                v === vitesse ? "bg-dj-choisi text-dj-texte" : "text-dj-texte"
               }`}
             >
               <span className="tabular-nums">{v === 1 ? libelleNormale : libelleVitesse(v)}</span>

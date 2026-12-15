@@ -211,7 +211,7 @@ function EspaceBibliothequeContenu({
           />
         </div>
         <div className="relative shrink-0">
-          <button type="button" onClick={() => setFiltreOuvert((v) => !v)} aria-label={filtreOuvert ? "Fermer le filtre" : "Filtrer par type"} aria-expanded={filtreOuvert} className={`flex items-center gap-1 rounded-cgpt-bouton border px-3 py-1.5 text-xs font-semibold transition-colors ${sousOnglet !== "tous" ? "border-dj-accent-1 bg-dj-accent-1-conteneur text-dj-accent-1-texte" : "border-dj-bordure text-dj-texte-muet hover:text-dj-texte"}`}>
+          <button type="button" onClick={() => setFiltreOuvert((v) => !v)} aria-label={filtreOuvert ? "Fermer le filtre" : "Filtrer par type"} aria-expanded={filtreOuvert} className={`flex items-center gap-1 rounded-cgpt-bouton border px-3 py-1.5 text-xs font-semibold transition-colors ${sousOnglet !== "tous" ? "border-dj-choisi-bordure bg-dj-choisi text-dj-texte" : "border-dj-bordure text-dj-texte-muet hover:text-dj-texte"}`}>
             Filtre
             {sousOnglet !== "tous" && <span className="rounded-full bg-dj-accent-1 px-1.5 py-0.5 text-[10px] leading-none text-[#1A0D02]">{SOUS_ONGLETS.find((s) => s.id === sousOnglet)?.label}</span>}
           </button>
@@ -1068,7 +1068,7 @@ async function envoyerFichiersDirect(fichiersChoisis: FileList | File[]) {
             />
           </div>
           <div className="relative shrink-0">
-            <button type="button" onClick={() => setFiltreOuvert((v) => !v)} aria-label={filtreOuvert ? "Fermer le filtre" : "Filtrer par type"} aria-expanded={filtreOuvert} className={`flex items-center gap-1 rounded-cgpt-bouton border px-3 py-1.5 text-xs font-semibold transition-colors ${sousOnglet !== "tous" ? "border-dj-accent-1 bg-dj-accent-1-conteneur text-dj-accent-1-texte" : "border-dj-bordure text-dj-texte-muet hover:text-dj-texte"}`}>
+            <button type="button" onClick={() => setFiltreOuvert((v) => !v)} aria-label={filtreOuvert ? "Fermer le filtre" : "Filtrer par type"} aria-expanded={filtreOuvert} className={`flex items-center gap-1 rounded-cgpt-bouton border px-3 py-1.5 text-xs font-semibold transition-colors ${sousOnglet !== "tous" ? "border-dj-choisi-bordure bg-dj-choisi text-dj-texte" : "border-dj-bordure text-dj-texte-muet hover:text-dj-texte"}`}>
               Filtre
               {sousOnglet !== "tous" && <span className="rounded-full bg-dj-accent-1 px-1.5 py-0.5 text-[10px] leading-none text-[#1A0D02]">{SOUS_ONGLETS.find((s) => s.id === sousOnglet)?.label}</span>}
             </button>
@@ -1506,7 +1506,7 @@ async function envoyerFichiersDirect(fichiersChoisis: FileList | File[]) {
                 onDragStart={(e) => e.dataTransfer.setData("text/fichier-bibliotheque-id", f.id)}
                 className={`flex items-center justify-between gap-3 px-4 py-4 transition-colors ${LIGNE_TRAIT_ICONE_28} ${
                   selectionMultiple.actif ? "" : "cursor-grab active:cursor-grabbing"
-                } ${selectionne ? "bg-dj-accent-1-conteneur" : ""}`}
+                } ${selectionne ? "bg-dj-choisi" : ""}`}
               >
                 <button
                   onClick={(e) =>
@@ -1893,7 +1893,7 @@ function CarteDossier({
       }}
       className={`flex items-center justify-between gap-3 px-4 py-4 transition-colors ${LIGNE_TRAIT_ICONE_28} ${
         selectionne
-          ? "bg-dj-accent-1-conteneur"
+          ? "bg-dj-choisi"
           : dossierSurvole === d.id
           ? "bg-dj-surface-haute ring-1 ring-inset ring-dj-accent-1"
           : ""

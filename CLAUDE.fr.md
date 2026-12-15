@@ -137,6 +137,14 @@ n'a plus de fond, son texte blanc devient invisible (c'est arrivé au bouton
   le contourner ni l'assouplir. Pour une vraie nouvelle couleur, l'ajouter
   d'abord dans `tailwind.config.ts` et `app/globals.css` (clair et sombre).
 
+## Éléments sélectionnés : fond neutre, jamais doré
+
+Règle de Bourama du 15 décembre 2026. Un élément sélectionné, actif ou choisi (ligne de liste, bouton de filtre, onglet, choix de menu, carte à cocher, vignette) s'affiche uniquement avec un aspect neutre, jamais avec l'accent doré.
+
+- Utiliser `bg-dj-choisi` pour le fond, `border-dj-choisi-bordure` pour la bordure (ou `ring-dj-choisi-bordure` pour un anneau) et `text-dj-texte` pour le texte. Les deux couleurs sont des gris translucides tirés de la couleur du texte, définis pour les thèmes clair et sombre dans `app/globals.css` et `tailwind.config.ts`, donc ils fonctionnent sur n'importe quel fond.
+- Le doré (`dj-accent-1`) reste pour les boutons, les liens, les icônes, les badges, les statuts et les contours de focus, jamais pour l'état sélectionné d'un élément.
+- Quand un nouvel élément sélectionnable est ajouté, lui donner cet aspect neutre dans la même livraison.
+
 ## Documentation : toujours à jour, toujours rangée, toujours traduite
 
 Décision du responsable du projet du 4 novembre 2026. Cette règle est obligatoire : l'appliquer à chaque fois, sans demande de rappel.

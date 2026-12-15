@@ -179,7 +179,7 @@ export function ContenuImagesLecteur({
                   aria-label={image.alt || `Image ${i + 1} sur ${liste.length}`}
                   aria-current={active}
                   className={`h-[60px] w-[88px] shrink-0 overflow-hidden rounded-lg border-2 transition-all duration-200 ${
-                    active ? "border-dj-accent-1 opacity-100" : "border-transparent opacity-60 hover:opacity-100"
+                    active ? "border-dj-texte opacity-100" : "border-transparent opacity-60 hover:opacity-100"
                   }`}
                 >
                   {/* Source dynamique, miniature d'une image du chat. */}

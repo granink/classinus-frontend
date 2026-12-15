@@ -90,7 +90,7 @@ export function BoutonUtilitairesCanal({ actions }: { actions: Record<string, Ac
         aria-expanded={ouvert}
         aria-label="Choisir un utilitaire"
         title="Choisir un utilitaire"
-        className={`${CLASSE_ROND} transition-colors ${ouvert ? "text-dj-accent-1-texte" : "hover:text-dj-texte"}`}
+        className={`${CLASSE_ROND} transition-colors ${ouvert ? "border-dj-choisi-bordure text-dj-texte" : "hover:text-dj-texte"}`}
       >
         <SlidersHorizontal size={18} />
       </button>

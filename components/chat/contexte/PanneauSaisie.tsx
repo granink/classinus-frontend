@@ -192,7 +192,7 @@ function LigneEntree({ entree, actif, saisie, index }: { entree: EntreePanneau; 
           aria-selected={actif}
           onClick={() => saisie.choisirEntree(entree)}
           onMouseMove={() => saisie.setIndexActif(index)}
-          className={classeLigne + (entree.verrouille ? "text-dj-texte-muet" : entree.actif ? "text-dj-accent-1-texte" : "text-dj-texte")}>
+          className={classeLigne + (entree.verrouille ? "text-dj-texte-muet" : entree.actif ? "bg-dj-choisi text-dj-texte" : "text-dj-texte")}>
           {/* Le logo du fournisseur n'est jamais grisé, même sur une ligne verrouillée (comme dans le sélecteur du haut). */}
           <span className={entree.verrouille ? "text-dj-texte" : ""}>
             <IconeFournisseur distributeur={entree.distributeur} />

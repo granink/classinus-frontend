@@ -260,7 +260,7 @@ function ParametresProfilContenu() {
             disabled={enregistrementMajeur}
             className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium transition-colors disabled:opacity-60 ${
               estMajeur === true
-                ? "border-dj-accent-1 bg-dj-accent-1/10 text-dj-texte"
+                ? "border-dj-choisi-bordure bg-dj-choisi text-dj-texte"
                 : "border-dj-bordure bg-dj-surface-haute text-dj-texte-muet hover:bg-dj-surface"
             }`}
           >
@@ -272,7 +272,7 @@ function ParametresProfilContenu() {
             disabled={enregistrementMajeur}
             className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium transition-colors disabled:opacity-60 ${
               estMajeur === false
-                ? "border-dj-accent-1 bg-dj-accent-1/10 text-dj-texte"
+                ? "border-dj-choisi-bordure bg-dj-choisi text-dj-texte"
                 : "border-dj-bordure bg-dj-surface-haute text-dj-texte-muet hover:bg-dj-surface"
             }`}
           >

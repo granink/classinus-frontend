@@ -838,7 +838,7 @@ export function AppSidebar({
                           garderLeChatOuvert(o.href);
                         }}
                         className={`group relative flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm transition-colors ${
-                          actif ? "text-dj-accent-1-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
+                          actif ? "bg-dj-choisi text-dj-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
                         }`}
                       >
                         <o.Icone size={16} className="flex-shrink-0" />

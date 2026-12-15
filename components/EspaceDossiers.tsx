@@ -546,7 +546,7 @@ export function EspaceDossiers() {
                 return (
                   <div
                     key={d.uri}
-                    className={`flex flex-col gap-1.5 px-4 py-4 ${LIGNE_TRAIT_ICONE_18} ${selectionne ? "bg-dj-accent-1-conteneur" : ""}`}
+                    className={`flex flex-col gap-1.5 px-4 py-4 ${LIGNE_TRAIT_ICONE_18} ${selectionne ? "bg-dj-choisi" : ""}`}
                   >
                     <div className="flex items-center gap-2">
                       <button
@@ -611,7 +611,7 @@ export function EspaceDossiers() {
               return (
               <div
                 key={el.uri}
-                className={`flex items-center gap-2 px-4 py-4 ${LIGNE_TRAIT_ICONE_18} ${selectionne ? "bg-dj-accent-1-conteneur" : ""}`}
+                className={`flex items-center gap-2 px-4 py-4 ${LIGNE_TRAIT_ICONE_18} ${selectionne ? "bg-dj-choisi" : ""}`}
               >
                 <button
                   onClick={(e) =>

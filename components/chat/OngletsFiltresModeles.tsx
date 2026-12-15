@@ -20,7 +20,7 @@ const RANGEE = "flex items-center gap-4 overflow-x-auto [scrollbar-width:none] [
 
 function classeOnglet(actif: boolean): string {
   return `-mb-px flex flex-shrink-0 items-center gap-1.5 border-b-2 px-0.5 pb-1.5 pt-1 text-xs font-bold transition-colors duration-200 ${
-    actif ? "border-dj-accent-1 text-dj-texte" : "border-transparent text-dj-texte-muet hover:text-dj-texte"
+    actif ? "border-dj-texte text-dj-texte" : "border-transparent text-dj-texte-muet hover:text-dj-texte"
   }`;
 }
 

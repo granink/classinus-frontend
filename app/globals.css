@@ -134,6 +134,10 @@ math-field {
      Même opacité que --dj-bordure-forte (même accent, juste une surface
      au lieu d'un trait) pour rester cohérent avec ce qui existait déjà. */
   --dj-accent-1-conteneur: rgba(184, 134, 11, 0.14);
+  /* Fond et bordure neutres des éléments sélectionnés (15/12/2026, demande de Bourama) : plus de doré
+     sur une sélection, un simple voile gris tiré de la couleur du texte, qui marche sur tous les fonds. */
+  --dj-choisi: rgba(28, 26, 22, 0.09);
+  --dj-choisi-bordure: rgba(28, 26, 22, 0.32);
   /* Surlignage du texte sélectionné (03/11/2026, demande Bourama : l'ancien doré plein était
      trop foncé). Doré transparent : le texte garde sa couleur et reste lisible dessous. */
   --dj-selection: rgba(184, 134, 11, 0.28);
@@ -306,6 +310,8 @@ math-field {
     --dj-accent-1: #e8bf60;
     --dj-accent-1-texte: var(--dj-accent-1);
     --dj-accent-1-conteneur: rgba(232, 191, 96, 0.16);
+    --dj-choisi: rgba(245, 240, 230, 0.11);
+    --dj-choisi-bordure: rgba(245, 240, 230, 0.34);
     --dj-selection: rgba(232, 191, 96, 0.30);
     --dj-accent-2: #da9f0d;
     --dj-texte: #f5f0e6;
@@ -341,6 +347,8 @@ math-field {
   --dj-accent-1: #e8bf60;
   --dj-accent-1-texte: var(--dj-accent-1);
   --dj-accent-1-conteneur: rgba(232, 191, 96, 0.16);
+  --dj-choisi: rgba(245, 240, 230, 0.11);
+  --dj-choisi-bordure: rgba(245, 240, 230, 0.34);
   --dj-selection: rgba(232, 191, 96, 0.30);
   --dj-accent-2: #da9f0d;
   --dj-texte: #f5f0e6;

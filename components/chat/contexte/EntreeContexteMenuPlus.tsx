@@ -213,7 +213,7 @@ export function EntreeContexteMenuPlus({
     "relative flex flex-shrink-0 items-center justify-center rounded-cgpt-bouton transition-colors " +
     (mobile ? "h-11 w-11 " : "p-1 ") +
     (ouvert || feuilleOuverte
-      ? "bg-dj-accent-1/10 text-dj-accent-1-texte"
+      ? "bg-dj-choisi text-dj-texte"
       : mobile
         ? "text-dj-texte-muet hover:bg-dj-surface hover:text-dj-texte"
         : "text-dj-texte-muet hover:text-dj-texte");
