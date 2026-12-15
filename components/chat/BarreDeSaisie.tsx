@@ -28,6 +28,7 @@ import { BoutonModeReponse } from "./barre/BoutonModeReponse";
 import { infosFichierJoint } from "./typeMimePieceJointe";
 import { adresseLocaleDe } from "@/lib/preparerPiecesJointes";
 import { BoutonReglages } from "./barre/BoutonReglages";
+import { useExigerCompte } from "./barre/useExigerCompte";
 import { useReglagesPedagogiques } from "./barre/useReglagesPedagogiques";
 import { MenuPlus, type EntreeMenuPlus } from "./barre/MenuPlus";
 import { BandeauAccesBloque } from "./barre/BandeauAccesBloque";
@@ -350,6 +351,8 @@ export function BarreDeSaisie({
   // dans un panneau du bas (FeuilleBas, 08/12/2026). Il gère lui-même le fond, la touche Echap et le bouton
   // retour : les clics extérieurs ci-dessous ne servent donc que sur PC.
   const estDesktop = useEstDesktop();
+  // Boutons qui ont besoin d'un compte : un visiteur voit la fenêtre « Crée un compte » au clic.
+  const { exigerCompte, fenetreCompte } = useExigerCompte();
   // Mode vocal du menu "+" : conversation vocale Gemini Live liée au chat.
   // Depuis le 02/10/2026, la voix est une pièce partagée montée dans InteractionGlobale
   // (lib/contexteVoixDirecte.tsx) : cette barre ne fait que la piloter.
@@ -387,9 +390,11 @@ export function BarreDeSaisie({
         setEditeurMathsRicheOuvert(true);
         break;
       case "ui_dessin":
+        if (exigerCompte("Crée un compte ou connecte-toi pour envoyer un dessin.")) break;
         setCanvasOuvert(true);
         break;
       case "ui_mode_vocal":
+        if (exigerCompte("Crée un compte ou connecte-toi pour utiliser le mode vocal.")) break;
         if (!conversationId) {
           alert("Envoie d'abord un premier message pour lancer le mode vocal.");
           break;
@@ -398,6 +403,7 @@ export function BarreDeSaisie({
         geminiLive.basculer();
         break;
       case "ui_photo":
+        if (exigerCompte("Crée un compte ou connecte-toi pour joindre une photo.")) break;
         inputPhotoRef.current?.click();
         break;
     }
@@ -651,6 +657,10 @@ export function BarreDeSaisie({
       requestAnimationFrame(ajusterHauteurTexte);
     },
   });
+  function demarrerDicteeSiCompte() {
+    if (exigerCompte("Crée un compte ou connecte-toi pour utiliser la dictée vocale.")) return;
+    void dictee.demarrer();
+  }
   const dicteeActive = dictee.etat !== "repos";
   const transcriptionEnCours = dictee.etat === "transcription";
   const textesDicteeActifs = textesDictee(useLocale());
@@ -1384,7 +1394,10 @@ export function BarreDeSaisie({
   // en direct et les applications n'y figurent plus.
   function entreesMenuPlus(): EntreeMenuPlus[] {
     const entrees: EntreeMenuPlus[] = [
-      { cle: "fichier", Icone: Pin, libelle: "Joindre un fichier", onClick: () => inputFichierRef.current?.click() },
+      { cle: "fichier", Icone: Pin, libelle: "Joindre un fichier", onClick: () => {
+        if (exigerCompte("Crée un compte ou connecte-toi pour joindre un fichier.")) return;
+        inputFichierRef.current?.click();
+      } },
     ];
     for (const nom of OUTILS_DU_MENU_PLUS) {
       const outil = outilsPourAgent.find((o) => o.nom === nom);
@@ -1470,6 +1483,7 @@ export function BarreDeSaisie({
 
   return (
     <div ref={ancrePanneauRef} className="relative w-full">
+      {fenetreCompte}
       {/* Panneau "/" et "@", étroit, ouvert au-dessus de la barre (components/chat/contexte/). */}
       {/* Pas pendant la saisie en plein écran : elle a son propre panneau, un seul à la fois. */}
       {!pleinEcranSaisie && <PanneauSaisie saisie={saisieContexte} ancreRef={ancrePanneauRef} />}
@@ -1795,7 +1809,7 @@ export function BarreDeSaisie({
                     large qu'une simple dictée, laissé de côté pour
                     l'instant. */}
                 <button
-                  onClick={() => void dictee.demarrer()}
+                  onClick={demarrerDicteeSiCompte}
                   disabled={transcriptionEnCours}
                   aria-label="Dictée vocale"
                   className="text-dj-texte-muet transition-colors hover:text-dj-texte disabled:opacity-60"
@@ -1953,7 +1967,7 @@ export function BarreDeSaisie({
         ) : (
           <>
             <button
-              onClick={() => void dictee.demarrer()}
+              onClick={demarrerDicteeSiCompte}
               disabled={transcriptionEnCours}
               aria-label="Dictée vocale"
               className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-cgpt-bouton text-dj-texte-muet transition-colors hover:bg-dj-surface hover:text-dj-texte disabled:opacity-60"
