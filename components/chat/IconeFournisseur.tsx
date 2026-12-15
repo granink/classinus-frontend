@@ -13,6 +13,9 @@ import { Sparkles } from "lucide-react";
 // 11/12/2026, demande de Bourama : OpenRouter (modèle openrouter/free) a son propre logo, d'une seule
 // couleur, pour qu'il ne s'affiche ni comme "Auto" ni avec l'étoile de repli.
 //
+// 15/12/2026, demande de Bourama : les modèles Doubao (ByteDance) ont leur logo en couleur (doubao.svg, même paquet),
+// affichés grisés avec le verrou dans le sélecteur tant qu'ils ne sont pas branchés.
+//
 // 15/11/2026, demande de Bourama : le fournisseur "alibaba" affiche le logo de Qwen (qwen.svg,
 // même paquet), pas celui d'Alibaba. La clé reste "alibaba" côté backend et base de données,
 // seul le fichier d'icône change, voir FICHIER_ICONE.
@@ -26,7 +29,7 @@ import { Sparkles } from "lucide-react";
 // Xiaomi d'une seule couleur. Le backend donne la clé (core/modele_reel_openrouter.py).
 const ICONES_COULEUR = new Set([
   "claude", "gemini", "deepseek", "meta", "alibaba", "nvidia", "perplexity", "mistral", "minimax",
-  "gemma", "microsoft", "cohere", "upstage", "stepfun", "tencent", "baidu", "ai2", "arcee", "deepcogito", "ling", "longcat", "poolside",
+  "gemma", "microsoft", "cohere", "upstage", "stepfun", "tencent", "baidu", "ai2", "arcee", "deepcogito", "ling", "longcat", "poolside", "doubao",
 ]);
 const ICONES_MONOCHROME = new Set(["gpt", "grok", "zai", "kimi", "amazon", "openrouter", "nous", "ibm", "liquid", "xiaomi"]);
 
