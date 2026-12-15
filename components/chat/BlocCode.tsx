@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Copy, Check, Download, ExternalLink, Maximize2, Minimize2, Play, Square, X } from "lucide-react";
+import { Code2, Copy, Check, Download, Eye, ExternalLink, Maximize2, Minimize2, Play, Square, X } from "lucide-react";
 import hljs from "@/lib/coloration";
 import { PleinEcranApercu } from "./PleinEcranApercu";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
@@ -11,7 +11,7 @@ import { FormulaireValeursPrealables, SortieExecutionCode } from "./SortieExecut
 import { useExecutionPython } from "@/lib/useExecutionPython";
 import { ROUTES_BUREAU } from "@/lib/routesBureau";
 import dynamic from "next/dynamic";
-import { BoutonsFormateBrut, estLangageMarkdown } from "./BoutonsFormateBrut";
+import { estLangageMarkdown } from "./BoutonsFormateBrut";
 
 // 15/12/2026, demande de Bourama : un bloc de code markdown propose Formaté et Brut. Le rendu
 // formaté est chargé à la demande (et seulement quand quelqu'un clique sur Formaté) : il
@@ -228,8 +228,37 @@ export function BlocCode({ langage, code, conversationId }: { langage: string; c
     const classeExecuter = avecTexte
       ? "flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-dj-accent-1-texte transition-colors hover:opacity-80"
       : "flex h-8 w-8 items-center justify-center rounded-lg bg-dj-surface/80 text-dj-accent-1-texte backdrop-blur-sm transition-opacity hover:opacity-80";
+    // 15/12/2026, demande de Bourama : Formaté et Brut vivent avec les autres boutons, donc dans la
+    // rangée du haut, dans le rail qui suit le défilement (révélé au survol) et dans l'en-tête du
+    // plein écran. Le bouton de la vue active est mis en évidence.
+    const classeVue = (active: boolean) =>
+      `${classe} ${active ? (avecTexte ? "bg-dj-surface-haute !text-dj-texte" : "!bg-dj-surface-haute !text-dj-texte") : ""}`;
     return (
       <>
+        {estMarkdown && (
+          <>
+            <button
+              onClick={() => setVueFormatee(true)}
+              aria-label="Formaté"
+              aria-pressed={vueFormatee}
+              title="Formaté"
+              className={classeVue(vueFormatee)}
+            >
+              <Eye size={avecTexte ? 12 : 14} />
+              {avecTexte && "Formaté"}
+            </button>
+            <button
+              onClick={() => setVueFormatee(false)}
+              aria-label="Brut"
+              aria-pressed={!vueFormatee}
+              title="Brut"
+              className={classeVue(!vueFormatee)}
+            >
+              <Code2 size={avecTexte ? 12 : 14} />
+              {avecTexte && "Brut"}
+            </button>
+          </>
+        )}
         {executable && (
           <button
             onClick={execution.enCours ? execution.arreter : lancerExecution}
@@ -293,7 +322,6 @@ export function BlocCode({ langage, code, conversationId }: { langage: string; c
               <span className="font-mono text-[11px] uppercase tracking-wide text-dj-texte-muet">
                 {langage || "texte"}
               </span>
-              {estMarkdown && <BoutonsFormateBrut vueFormatee={vueFormatee} onChoisir={setVueFormatee} avecTexte />}
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-2">
               <BoutonsActions avecTexte />
@@ -335,7 +363,6 @@ export function BlocCode({ langage, code, conversationId }: { langage: string; c
           <span className="font-mono text-[11px] uppercase tracking-wide text-dj-texte-muet">
             {langage || "texte"}
           </span>
-          {estMarkdown && <BoutonsFormateBrut vueFormatee={vueFormatee} onChoisir={setVueFormatee} avecTexte />}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <BoutonsActions avecTexte />
