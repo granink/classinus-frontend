@@ -7,6 +7,7 @@ import { trouverSection } from "./groupesRail";
 import type { CleSection } from "./cleSections";
 import type { AmorceCatalogue } from "./amorceCatalogue";
 import { DefinirInfoSection } from "@/components/DefinirInfoSection";
+import { ReserveAuxComptes } from "@/components/ReserveAuxComptes";
 import { MesCodes } from "@/components/MesCodes";
 import { EspaceEntrerCode } from "@/components/EspaceEntrerCode";
 import { AuditComplet } from "@/components/AuditComplet";
@@ -106,7 +107,11 @@ const CONTENU_SECTIONS: Record<CleSection, (amorce?: AmorceCatalogue) => ReactNo
     </>
   ),
 
-  [ROUTES_PERSONNALISER.comportements]: () => <SkillsIndependants />,
+  [ROUTES_PERSONNALISER.comportements]: () => (
+    <ReserveAuxComptes>
+      <SkillsIndependants />
+    </ReserveAuxComptes>
+  ),
   [ROUTES_PERSONNALISER.skillsPublics]: (amorce) => (
     <>
       <DefinirInfoSection id="skills-publics" />
@@ -117,14 +122,18 @@ const CONTENU_SECTIONS: Record<CleSection, (amorce?: AmorceCatalogue) => ReactNo
   [ROUTES_PERSONNALISER.configuration]: () => (
     <>
       <DefinirInfoSection id="configuration-bureau" />
-      <ConfigurationBureau />
+      <ReserveAuxComptes>
+        <ConfigurationBureau />
+      </ReserveAuxComptes>
     </>
   ),
   [ROUTES_PERSONNALISER.connexions]: () => <EspaceConnexions />,
   [ROUTES_PERSONNALISER.mesCreations]: () => (
     <>
       <DefinirInfoSection id="perso-mes-creations" />
-      <EspaceMesCreations />
+      <ReserveAuxComptes>
+        <EspaceMesCreations />
+      </ReserveAuxComptes>
     </>
   ),
 };
