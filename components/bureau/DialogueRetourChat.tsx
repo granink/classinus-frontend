@@ -2,6 +2,7 @@
 
 import { MessageSquare, SquarePen, X } from "lucide-react";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
+import { useGlissementFermeture } from "@/lib/useGlissementFermeture";
 
 // 27/09/2026, chantier "éditeur de code du Bureau", pont retour éditeur
 // -> chat (demande Bourama : si le code vient d'une conversation,
@@ -18,6 +19,7 @@ export function DialogueRetourChat({
 }) {
   const { enSortie, demarrerFermeture } = useFermetureAnimee();
   const fermer = () => demarrerFermeture(onFermer);
+  const refGlissement = useGlissementFermeture<HTMLDivElement>(fermer);
 
   return (
     <div
@@ -27,6 +29,7 @@ export function DialogueRetourChat({
       onClick={fermer}
     >
       <div
+        ref={refGlissement}
         className={`flex w-full flex-col gap-2 rounded-t-2xl border border-dj-bordure bg-dj-surface p-5 shadow-[0_8px_40px_rgba(0,0,0,0.45)] sm:max-w-sm sm:rounded-cgpt-carte ${
           enSortie ? "animate-cgpt-sortie-modal" : "animate-cgpt-entree-modal"
         }`}

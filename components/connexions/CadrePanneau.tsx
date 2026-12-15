@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
+import { useGlissementFermeture } from "@/lib/useGlissementFermeture";
 
 // Cadre commun des panneaux de l'écran Connexions : fond qui s'estompe, feuille qui monte depuis le
 // bas sur téléphone et s'ouvre au centre sur PC, fermeture animée par clic sur le fond, Échap ou la
@@ -20,6 +21,7 @@ export function CadrePanneau({
 }) {
   const { enSortie, demarrerFermeture } = useFermetureAnimee();
   const fermer = () => demarrerFermeture(onFermer);
+  const refGlissement = useGlissementFermeture<HTMLDivElement>(fermer);
   // Le panneau est posé directement sur le corps de la page (portail), pour que le fond couvre toute
   // la fenêtre même quand la carte qui l'ouvre est dans une zone animée (ex. les messages du chat).
   const [monte, setMonte] = useState(false);
@@ -44,6 +46,7 @@ export function CadrePanneau({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titreId}
+        ref={refGlissement}
         className={`flex max-h-[85vh] w-full flex-col gap-4 overflow-y-auto rounded-t-2xl border border-dj-bordure bg-dj-surface p-5 shadow-[0_8px_40px_rgba(0,0,0,0.45)] sm:rounded-cgpt-carte ${largeur} ${
           enSortie ? "animate-cgpt-sortie-modal" : "animate-cgpt-entree-modal"
         }`}

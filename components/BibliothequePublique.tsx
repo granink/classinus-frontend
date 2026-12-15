@@ -78,6 +78,7 @@ import { StatistiquesContenuDossier } from "./StatistiquesContenuDossier";
 import { CaseACocher } from "./CaseACocher";
 import { BarreActionsSelection, type ActionSelection } from "./BarreActionsSelection";
 import { useSelectionMultiple } from "@/lib/useSelectionMultiple";
+import { useGlissementFermeture } from "@/lib/useGlissementFermeture";
 
 // 09/09/2026, demande Bourama ("confirmation contributeurs") : décrit
 // CE qu'on est en train de déplacer, le temps que la modale de choix de
@@ -609,6 +610,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   const [fichierEnEdition, setFichierEnEdition] = useState<EntreeBibliothequePublique | null>(null);
   const [demandesEnAttente, setDemandesEnAttente] = useState<DemandeDossierCataloguePublic[]>([]);
   const [panneauDemandesOuvert, setPanneauDemandesOuvert] = useState(false);
+  const refGlissementDemandes = useGlissementFermeture<HTMLDivElement>(() => setPanneauDemandesOuvert(false));
   const [demandeEnCoursId, setDemandeEnCoursId] = useState<string | null>(null);
   const [messageDemandeEnvoyee, setMessageDemandeEnvoyee] = useState<string | null>(null);
 
@@ -2669,6 +2671,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
           onClick={() => setPanneauDemandesOuvert(false)}
         >
           <div
+            ref={refGlissementDemandes}
             className="flex max-h-[85vh] w-full flex-col gap-3 overflow-y-auto rounded-t-2xl border border-dj-bordure bg-dj-surface p-5 shadow-[0_8px_40px_rgba(0,0,0,0.45)] sm:max-w-md sm:rounded-cgpt-carte"
             onClick={(e) => e.stopPropagation()}
           >

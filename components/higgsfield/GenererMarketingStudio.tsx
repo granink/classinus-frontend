@@ -8,6 +8,7 @@ import { TAILLE_MAX_FICHIER_OCTETS } from "@/lib/higgsfieldGeneration";
 import { CONTRAT_MARKETING, FORMATS_MARKETING } from "@/lib/marketingStudioGeneration";
 import { TYPES_MARKETING, type MarketingPreset } from "@/lib/presetsMarketingStudio";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
+import { useGlissementFermeture } from "@/lib/useGlissementFermeture";
 import { useCompteRequis } from "@/lib/useCompteRequis";
 import { useIdentifiantCompte } from "@/lib/useIdentifiantCompte";
 import { useSuiviGenerationHiggsfield } from "@/lib/useSuiviGenerationHiggsfield";
@@ -103,6 +104,7 @@ export function PanneauGenererMarketingStudio({ preset, onClose }: { preset: Mar
   const { etat, resultatUrl, erreur, progression, delaiDepasse } = suivi;
   const { enSortie, demarrerFermeture } = useFermetureAnimee();
   const fermer = () => demarrerFermeture(onClose);
+  const refGlissement = useGlissementFermeture<HTMLDivElement>(fermer, 768);
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
@@ -204,6 +206,7 @@ export function PanneauGenererMarketingStudio({ preset, onClose }: { preset: Mar
     >
       <div className="absolute inset-0" onClick={fermer} aria-hidden />
       <div
+        ref={refGlissement}
         className={`relative flex max-h-[94dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[20px] border border-dj-bordure bg-dj-fond shadow-2xl md:rounded-[20px] ${
           enSortie ? "animate-cgpt-sortie-modal" : "animate-cgpt-entree-modal"
         }`}

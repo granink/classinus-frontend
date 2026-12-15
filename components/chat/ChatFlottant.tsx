@@ -639,7 +639,7 @@ export function ChatFlottant({
           : "@container fixed z-40 flex flex-col overflow-hidden border border-dj-bordure bg-dj-fond " +
             (estDesktop
               ? "rounded-cgpt-carte shadow-[0_4px_30px_rgba(0,0,0,0.45)]"
-              : "rounded-t-cgpt-carte border-b-0 shadow-[0_-4px_30px_rgba(0,0,0,0.35)]")) +
+              : "rounded-t-[18px] border-b-0 shadow-[0_-4px_30px_rgba(0,0,0,0.35)]")) +
         // Téléphone : panneau du bas, pleine largeur, collé au bord bas de l'écran. Il passe
         // au dessus de la barre d'onglets (z-40 contre z-30 pour BarreOngletsWeb) : rien ne doit
         // rester visible sous lui, pas même les sections (10/12/2026, demande de Bourama).

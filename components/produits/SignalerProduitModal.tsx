@@ -5,6 +5,7 @@ import { Flag, X } from "lucide-react";
 import { creerSignalement } from "@/lib/api";
 import { messageErreur } from "@/lib/erreurs";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
+import { useGlissementFermeture } from "@/lib/useGlissementFermeture";
 import { CaseACocher } from "@/components/CaseACocher";
 import { CLASSE_BOUTON_PRIMAIRE } from "@/components/produits/champsProduit";
 
@@ -29,6 +30,7 @@ export function SignalerProduitModal({ produitId, nomProduit, adressePage, comme
   const [envoye, setEnvoye] = useState(false);
   const { enSortie, demarrerFermeture } = useFermetureAnimee();
   const fermer = () => demarrerFermeture(onFermer);
+  const refGlissement = useGlissementFermeture<HTMLDivElement>(fermer);
   const pret = motif.trim() && nom.trim() && email.trim() && declaration;
 
   async function envoyer() {
@@ -66,6 +68,7 @@ export function SignalerProduitModal({ produitId, nomProduit, adressePage, comme
       <div
         role="dialog"
         aria-modal="true"
+        ref={refGlissement}
         className={`flex max-h-[85vh] w-full flex-col gap-3 overflow-y-auto rounded-t-2xl border border-dj-bordure bg-dj-surface p-5 shadow-[0_8px_40px_rgba(0,0,0,0.45)] sm:max-w-md sm:rounded-cgpt-carte ${
           enSortie ? "animate-cgpt-sortie-modal" : "animate-cgpt-entree-modal"
         }`}

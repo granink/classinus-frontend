@@ -10,6 +10,7 @@ import {
 } from "@/lib/api";
 import { CTACompteRequis } from "@/components/CTACompteRequis";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
+import { useGlissementFermeture } from "@/lib/useGlissementFermeture";
 import { useIdentifiantCompte } from "@/lib/useIdentifiantCompte";
 import { messageErreur } from "@/lib/erreurs";
 import { nomSansExtensionDeLien } from "@/lib/langagesCode";
@@ -65,6 +66,7 @@ export function DialogueOuvrirEditeur({
   const compte = useIdentifiantCompte();
   const { enSortie, demarrerFermeture } = useFermetureAnimee();
   const fermer = () => demarrerFermeture(onFermer);
+  const refGlissement = useGlissementFermeture<HTMLDivElement>(fermer);
 
   async function fichierLocalChoisi(e: React.ChangeEvent<HTMLInputElement>) {
     const fichier = e.target.files?.[0];
@@ -148,6 +150,7 @@ export function DialogueOuvrirEditeur({
       onClick={fermer}
     >
       <div
+        ref={refGlissement}
         className={`flex max-h-[85vh] w-full flex-col gap-3 overflow-y-auto rounded-t-2xl border border-dj-bordure bg-dj-surface p-5 shadow-[0_8px_40px_rgba(0,0,0,0.45)] sm:max-w-md sm:rounded-cgpt-carte ${
           enSortie ? "animate-cgpt-sortie-modal" : "animate-cgpt-entree-modal"
         }`}
