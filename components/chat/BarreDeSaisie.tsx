@@ -1529,10 +1529,8 @@ export function BarreDeSaisie({
 
       {/* Rectangle à coins arrondis (plus une pilule ovale complète), tous
           les éléments alignés en bas -- voir section 3.3.
-          CORRECTIF (27/08) : bg-dj-surface-haute -> bg-dj-surface, la
-          barre de saisie avait été oubliée quand les cartes sont
-          repassées en blanc pur (--dj-surface), demande explicite de
-          Bourama. */}
+          15/12/2026, demande de Bourama : l'intérieur de la barre prend le
+          même gris neutre (--dj-surface-haute) que le bouton S'abonner. */}
       <div
         // 18/09/2026, correctif Bourama (voir @container posé sur la
         // popup dans ChatFlottant.tsx) : bascule désormais sur la largeur
@@ -1544,7 +1542,7 @@ export function BarreDeSaisie({
         // (380px, inchangé), au-dessus de sa taille minimale (320px, voir
         // TAILLE_MIN) -- qui bascule donc vers la version compacte
         // ci-dessous (ligne ~2211), déjà pensée pour un espace étroit.
-        className="relative hidden rounded-cgpt-carte border border-dj-bordure bg-dj-surface px-4 py-3 focus-within:border-dj-bordure-forte md:block"
+        className="relative hidden rounded-cgpt-carte border border-dj-bordure bg-dj-surface-haute px-4 py-3 focus-within:border-dj-bordure-forte md:block"
       >
         {/* Plein écran (01/10/2026) : posé dehors, collé juste au-dessus du coin haut
             droit de la barre, petite flèche sans bulle. Ouvre la même
@@ -1855,7 +1853,7 @@ export function BarreDeSaisie({
       )}
       <div
         className={
-          "relative flex flex-col gap-1 rounded-cgpt-carte border border-dj-bordure bg-dj-surface px-3 py-2.5 focus-within:border-dj-bordure-forte md:hidden" +
+          "relative flex flex-col gap-1 rounded-cgpt-carte border border-dj-bordure bg-dj-surface-haute px-3 py-2.5 focus-within:border-dj-bordure-forte md:hidden" +
           (flotteSurListe ? " shadow-[0_4px_20px_rgba(0,0,0,0.12)]" : "")
         }>
         {/* Plein écran (01/10/2026) : posé dehors, collé juste au-dessus du coin haut
