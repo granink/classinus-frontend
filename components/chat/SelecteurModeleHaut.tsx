@@ -13,6 +13,7 @@ import { effortApplique, effortsDuModele, libelleEffort, libelleParLangue, libel
 import { definirEffortProchainMessage } from "@/lib/reglagesProchainMessage";
 import { useReglagesProchainMessage } from "@/lib/useReglagesProchainMessage";
 import { CommandeFiltresModeles } from "./PanneauFiltresModeles";
+import { CurseurEffort } from "./CurseurEffort";
 import { OngletsFiltresModeles } from "./OngletsFiltresModeles";
 import { useSurvolDisponible } from "@/lib/useSurvolDisponible";
 import {
@@ -296,23 +297,15 @@ export function SelecteurModeleHaut({
               {(effortAffiche || (afficherFiltres && filtresModeles && survol)) && (
                 <div className="flex items-start gap-1 border-b border-dj-bordure p-1.5">
                   {effortAffiche ? (
-                    <div role="radiogroup" aria-label={libelleTitreEffort(modeleActif ?? undefined)} className="flex min-w-0 flex-1 flex-wrap gap-1">
-                      {effortsDuModele(modeleActif ?? undefined).map((niveau) => (
-                        <button
-                          key={niveau}
-                          type="button"
-                          role="radio"
-                          aria-checked={effortAffiche === niveau}
-                          onClick={() => definirEffortProchainMessage(niveau)}
-                          className={
-                            "rounded-lg px-2 py-1 text-xs transition-colors " +
-                            (effortAffiche === niveau
-                              ? "bg-dj-surface-haute font-medium text-dj-accent-1-texte"
-                              : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte")
-                          }>
-                          {libelleEffort(modeleActif ?? undefined, niveau)}
-                        </button>
-                      ))}
+                    <div className="min-w-0 flex-1">
+                      {/* 16/12/2026, demande de Bourama : un curseur à crans remplace la rangée de boutons. */}
+                      <CurseurEffort
+                        efforts={effortsDuModele(modeleActif ?? undefined)}
+                        actif={effortAffiche}
+                        libelle={(niveau) => libelleEffort(modeleActif ?? undefined, niveau)}
+                        titre={libelleTitreEffort(modeleActif ?? undefined)}
+                        onChoisir={definirEffortProchainMessage}
+                      />
                     </div>
                   ) : (
                     <span className="flex-1" />
