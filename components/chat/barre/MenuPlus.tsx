@@ -7,6 +7,7 @@ import { FeuilleBas } from "@/components/FeuilleBas";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { TEXTES_PANNEAUX_CONTEXTE } from "@/lib/textesPanneauxContexte";
 import { TRAIT_ICONE_SECTION } from "@/lib/styleLignes";
+import { LigneSimple, RaccourciRond } from "@/components/mobile/LignesPanneauPlus";
 import { ATTRIBUT_PANNEAU_MENU_PLUS, EntreeContexteMenuPlus, PanneauContexteToucher } from "../contexte/EntreeContexteMenuPlus";
 
 export type EntreeMenuPlus = {
@@ -17,6 +18,10 @@ export type EntreeMenuPlus = {
   // Entrée grisée et non cliquable (ex. chargement en cours).
   desactive?: boolean;
 };
+
+// Téléphone, style C (15/12/2026) : les premières entrées deviennent des raccourcis ronds,
+// les suivantes des lignes simples.
+const NB_RACCOURCIS_ROND = 4;
 
 /**
  * Bouton "+" de la barre de saisie (01/10/2026, refonte de la barre), même
@@ -134,8 +139,34 @@ export function MenuPlus({
 
       {mobile && menuOuvert && (
         <FeuilleBas titre="Ajouter" onFerme={() => setMenuOuvert(false)}>
-          <div role="menu">
-            {lignesEntrees}
+          <div role="menu" className="flex flex-col">
+            <div className="grid grid-cols-4 gap-2 px-2 pb-3 pt-1">
+              {entrees.slice(0, NB_RACCOURCIS_ROND).map(({ cle, Icone, libelle, onClick, desactive }) => (
+                <RaccourciRond
+                  key={cle}
+                  icone={Icone}
+                  libelle={libelle}
+                  desactive={desactive}
+                  onClick={() => {
+                    onClick();
+                    setMenuOuvert(false);
+                  }}
+                />
+              ))}
+            </div>
+            <div className="mx-2 mb-1 h-px bg-dj-bordure" />
+            {entrees.slice(NB_RACCOURCIS_ROND).map(({ cle, Icone, libelle, onClick, desactive }) => (
+              <LigneSimple
+                key={cle}
+                icone={Icone}
+                libelle={libelle}
+                desactive={desactive}
+                onClick={() => {
+                  onClick();
+                  setMenuOuvert(false);
+                }}
+              />
+            ))}
             {avecContexte && (
               <EntreeContexteMenuPlus
                 mobile={mobile}
