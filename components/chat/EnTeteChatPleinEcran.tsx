@@ -10,10 +10,12 @@ import { HAUTEUR_MENU_PX, LARGEUR_MENU_PX, LONGUEUR_MAX_TITRE, MenuFil } from ".
 
 // Ligne réservée du haut du chat plein écran, sur PC (28/11/2026, demande de Bourama).
 //
-// Avant, le bouton du modèle flottait au milieu du haut, par-dessus la liste des
-// messages. Maintenant le chat a sa vraie ligne, comme toutes les autres pages
-// (même hauteur, même trait du bas que EnTeteApp.tsx), et les messages commencent
-// en dessous. Dans cette ligne :
+// Le chat a sa vraie ligne, comme toutes les autres pages (même hauteur, même trait
+// du bas que EnTeteApp.tsx). Depuis le 15/12/2026 (demande de Bourama), son fond est
+// translucide et légèrement flouté, comme le rail des boutons des blocs de code
+// (BlocCode.tsx) : la colonne du chat remonte sous elle (ChatSection.tsx) et les
+// messages défilent derrière, le premier démarrant juste en dessous. Sa hauteur est
+// --dj-entete-chat-pc (globals.css). Dans cette ligne :
 // - à gauche, le titre de la conversation ouverte avec ses trois points (le même
 //   menu que dans l'historique : Épingler, Renommer, Supprimer) ;
 // - au centre, l'emplacement du bouton du modèle (ChatIA.tsx y affiche son bouton
@@ -109,7 +111,7 @@ export function EnTeteChatPleinEcran({
   const titre = fil?.titre ?? "";
 
   return (
-    <header className="relative hidden h-[calc(2.5rem_+_var(--safe-top,0px))] shrink-0 items-center gap-1 border-b border-dj-bordure bg-dj-fond px-4 pb-1 pt-[calc(0.5rem_+_var(--safe-top,0px))] pr-20 md:flex">
+    <header className="relative z-20 hidden h-[var(--dj-entete-chat-pc)] shrink-0 items-center gap-1 border-b border-dj-bordure bg-dj-surface/80 px-4 pb-1 pt-[calc(0.5rem_+_var(--safe-top,0px))] pr-20 backdrop-blur-sm md:flex">
       {fil && titre && mode === "renommer" && (
         <div className="flex min-w-0 max-w-[30%] flex-1 items-center gap-1">
           <input

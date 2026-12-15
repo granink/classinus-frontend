@@ -2345,7 +2345,10 @@ export function ChatIA({
           "relative mx-auto flex h-full w-full max-w-3xl flex-col items-center px-4 [padding-bottom:calc(var(--safe-bottom)+0.75rem)] md:pb-0" +
           // Le chat plein écran va jusqu'au bord haut de l'écran (voir AppShell.tsx) :
           // l'écran d'accueil garde ici la place qu'il avait avant, pour rester centré pareil.
-          (pleinEcran && !enteteReservee ? " pt-[calc(var(--safe-top)+var(--dj-hamburger-espace))]" : "")
+          (pleinEcran && !enteteReservee ? " pt-[calc(var(--safe-top)+var(--dj-hamburger-espace))]" : "") +
+          // PC (15/12/2026) : la colonne du chat remonte sous l'entête translucide, la marge du haut
+          // remet l'écran d'accueil à la place qu'il avait quand l'entête était une ligne à part.
+          (pleinEcran && enteteReservee ? " pt-[var(--dj-entete-chat-pc)]" : "")
         }>
         {/* Sur téléphone, le bouton du modèle reste sous le voile du tiroir (z-30) et le tiroir
             lui même (z-40, AppSidebar.tsx) : à z-40 il restait visible par dessus le tiroir ouvert.
@@ -2511,7 +2514,13 @@ export function ChatIA({
           "relative flex-1 space-y-5 overflow-y-auto [padding-inline:max(1rem,calc((100%_-_48rem)/2_+_1rem))] " +
           // Chat plein écran : la liste va jusqu'au bord haut, le premier message démarre sous la
           // rangée du modèle (même position qu'avant, via --dj-chat-haut).
-          (pleinEcran && !enteteReservee ? "pb-6 pt-[calc(var(--dj-chat-haut)+1.5rem)]" : "py-6") +
+          // PC (15/12/2026) : l'entête est translucide et les messages défilent derrière, le premier
+          // démarre juste sous elle (--dj-entete-chat-pc, voir globals.css).
+          (pleinEcran && enteteReservee
+            ? "pb-6 pt-[calc(var(--dj-entete-chat-pc)+1.5rem)]"
+            : pleinEcran
+              ? "pb-6 pt-[calc(var(--dj-chat-haut)+1.5rem)]"
+              : "py-6") +
           // Téléphone en plein écran : la barre de saisie recouvre le bas de la liste, la flèche des
           // réflexions doit flotter au dessus d'elle (voir BoutonReplierReflexion.tsx).
           (pleinEcran ? " max-md:[--dj-bas-reflexion:calc(var(--hauteur-saisie-chat,7rem)+0.75rem)]" : "")

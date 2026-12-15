@@ -239,6 +239,15 @@ math-field {
   }
 }
 
+/* 15/12/2026, demande Bourama : l'entete du chat plein ecran sur PC (EnTeteChatPleinEcran.tsx) a le meme
+   fond translucide et floute que le rail des blocs de code, et les messages defilent derriere elle.
+   --dj-entete-chat-pc est sa hauteur. Elle est reprise a trois endroits pour rester coherente : l'entete
+   elle-meme, la colonne du chat qui remonte dessous (ChatSection.tsx) et les marges du haut qui gardent
+   le premier message et l'ecran d'accueil a leur place (ChatIA.tsx, ChatSection.tsx). */
+:root {
+  --dj-entete-chat-pc: calc(2.5rem + var(--safe-top, 0px));
+}
+
 .dj-fondu-fin {
   -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
   mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
