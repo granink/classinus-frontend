@@ -13,7 +13,7 @@ import { Sparkles } from "lucide-react";
 // 11/12/2026, demande de Bourama : OpenRouter (modèle openrouter/free) a son propre logo, d'une seule
 // couleur, pour qu'il ne s'affiche ni comme "Auto" ni avec l'étoile de repli.
 //
-// 15/12/2026, demande de Bourama : les modèles Doubao (ByteDance) ont leur logo en couleur (doubao.svg, même paquet),
+// 15/12/2026, demande de Bourama : les modèles Doubao (fournisseur affiché ByteDance) ont le logo de ByteDance en couleur (bytedance.svg, même paquet, voir FICHIER_ICONE),
 // affichés grisés avec le verrou dans le sélecteur tant qu'ils ne sont pas branchés.
 //
 // 15/11/2026, demande de Bourama : le fournisseur "alibaba" affiche le logo de Qwen (qwen.svg,
@@ -34,7 +34,7 @@ const ICONES_COULEUR = new Set([
 const ICONES_MONOCHROME = new Set(["gpt", "grok", "zai", "kimi", "amazon", "openrouter", "nous", "ibm", "liquid", "xiaomi"]);
 
 // Fournisseur dont le fichier d'icône n'a pas le même nom que la clé "distributeur".
-const FICHIER_ICONE: Record<string, string> = { alibaba: "qwen" };
+const FICHIER_ICONE: Record<string, string> = { alibaba: "qwen", doubao: "bytedance" };
 
 // uneCouleur (21/11/2026, demande de Bourama, tableau des abonnements) : même les icônes en couleur
 // s'affichent alors en une seule couleur, celle du texte, comme les icônes d'une seule couleur.
