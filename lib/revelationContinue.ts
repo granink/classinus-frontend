@@ -20,7 +20,7 @@ const UNITES = ".dj-texte-encre :is(.dj-mot, li, tr, hr, img, pre, code, .katex,
 // Ces blocs contiennent d'autres unités : leur bas n'indique pas où en est la lecture.
 const BLOCS_CONTENANTS = "li, tr, table, blockquote, a";
 // La liste rejoint la position voulue en environ ce temps, avec un ralentissement progressif.
-const LISSAGE_DEFILEMENT_MS = 100;
+const LISSAGE_DEFILEMENT_MS = 60;
 // Marge laissée sous le dernier mot dans la zone visible.
 const MARGE_BAS_PX = 28;
 // Durée maximale comptée pour une image : au delà, le retard est ignoré plutôt que rattrapé.
