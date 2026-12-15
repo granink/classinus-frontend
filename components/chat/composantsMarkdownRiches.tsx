@@ -35,6 +35,7 @@ import { SchemaGeometrique } from "./SchemaGeometrique";
 import { QCMInteractif } from "./QCMInteractif";
 import { QuestionInteractive } from "./QuestionInteractive";
 import { FicheRevision } from "./FicheRevision";
+import { GardeBlocRiche, signatureBloc } from "./GardeBlocRiche";
 import { CarteConnecteur } from "./CarteConnecteur";
 import { CarteServeurMcp } from "./CarteServeurMcp";
 import { WidgetSandbox } from "./WidgetSandbox";
@@ -93,7 +94,7 @@ export type EtatRenduBulle = {
 
 export const ContexteRenduBulle = createContext<EtatRenduBulle | null>(null);
 
-function PreMarkdown({ children }: { children?: ReactNode }) {
+function PreMarkdownBrut({ children }: { children?: ReactNode }) {
   const etat = useContext(ContexteRenduBulle);
 
   const enfant = Array.isArray(children) ? children[0] : children;
@@ -145,6 +146,14 @@ function PreMarkdown({ children }: { children?: ReactNode }) {
         <BlocCode langage={langage} code={code} conversationId={etat?.conversationId} />
       );
   }
+}
+
+function PreMarkdown({ children }: { children?: ReactNode }) {
+  return (
+    <GardeBlocRiche signature={signatureBloc(children)}>
+      <PreMarkdownBrut>{children}</PreMarkdownBrut>
+    </GardeBlocRiche>
+  );
 }
 
 function CodeMarkdown({ children }: { children?: ReactNode }) {

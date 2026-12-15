@@ -28,6 +28,7 @@ import { SchemaGeometrique } from "./SchemaGeometrique";
 import { QCMInteractif } from "./QCMInteractif";
 import { QuestionInteractive } from "./QuestionInteractive";
 import { FicheRevision } from "./FicheRevision";
+import { GardeBlocRiche, signatureBloc } from "./GardeBlocRiche";
 import { CarteConnecteur } from "./CarteConnecteur";
 import { CarteServeurMcp } from "./CarteServeurMcp";
 import { WidgetSandbox } from "./WidgetSandbox";
@@ -65,51 +66,55 @@ type OptionsComposants = {
 };
 
 function creerComposants({ conversationId, sources, onRepondreQuestion, questionDejaRepondue }: OptionsComposants) {
+  const rendrePre = (children: ReactNode): ReactNode => {
+    const enfant = Array.isArray(children) ? children[0] : children;
+    if (!isValidElement(enfant)) return <pre>{children}</pre>;
+
+    const props = enfant.props as { className?: string; children?: ReactNode };
+    const langage = (props.className || "").replace("language-", "").trim();
+    const code = texteBrut(props.children).replace(/\n$/, "");
+
+    switch (langage) {
+      case "mermaid":
+        return <Mermaid definition={code} />;
+      case "chart":
+        return <GraphiqueDonnees code={code} />;
+      case "carte":
+        return <CarteMessage code={code} />;
+      case "geometrie":
+        return <SchemaGeometrique code={code} />;
+      case "qcm":
+        return <QCMInteractif code={code} conversationId={conversationId} />;
+      case "question":
+        // La réponse choisie part comme un message de l'étudiant dans la
+        // conversation du canal (voir BulleDialogueAgent.tsx).
+        return <QuestionInteractive code={code} onReponse={onRepondreQuestion} dejaRepondu={questionDejaRepondue} />;
+      case "connecteur":
+        return <CarteConnecteur code={code} onUtiliser={onRepondreQuestion} />;
+      case "serveurmcp":
+        return <CarteServeurMcp code={code} onUtiliser={onRepondreQuestion} />;
+      case "fiche":
+        return <FicheRevision code={code} />;
+      case "suivi":
+        // Pas de suggestions dans la bulle du canal en direct : le bloc reste invisible.
+        return null;
+      case "svg":
+        return <DessinSvg code={code} />;
+      case "animation":
+        return <AnimationLecteur code={code} />;
+      case "widget":
+      case "html":
+        return <WidgetSandbox code={code} />;
+      default:
+        return rendreAffichageRiche(langage, code) ?? (
+          <BlocCode langage={langage} code={code} conversationId={conversationId} />
+        );
+    }
+  };
+
   return {
     pre({ children }: { children?: ReactNode }) {
-      const enfant = Array.isArray(children) ? children[0] : children;
-      if (!isValidElement(enfant)) return <pre>{children}</pre>;
-
-      const props = enfant.props as { className?: string; children?: ReactNode };
-      const langage = (props.className || "").replace("language-", "").trim();
-      const code = texteBrut(props.children).replace(/\n$/, "");
-
-      switch (langage) {
-        case "mermaid":
-          return <Mermaid definition={code} />;
-        case "chart":
-          return <GraphiqueDonnees code={code} />;
-        case "carte":
-          return <CarteMessage code={code} />;
-        case "geometrie":
-          return <SchemaGeometrique code={code} />;
-        case "qcm":
-          return <QCMInteractif code={code} conversationId={conversationId} />;
-        case "question":
-          // La réponse choisie part comme un message de l'étudiant dans la
-          // conversation du canal (voir BulleDialogueAgent.tsx).
-          return <QuestionInteractive code={code} onReponse={onRepondreQuestion} dejaRepondu={questionDejaRepondue} />;
-        case "connecteur":
-          return <CarteConnecteur code={code} onUtiliser={onRepondreQuestion} />;
-        case "serveurmcp":
-          return <CarteServeurMcp code={code} onUtiliser={onRepondreQuestion} />;
-        case "fiche":
-          return <FicheRevision code={code} />;
-        case "suivi":
-          // Pas de suggestions dans la bulle du canal en direct : le bloc reste invisible.
-          return null;
-        case "svg":
-          return <DessinSvg code={code} />;
-        case "animation":
-          return <AnimationLecteur code={code} />;
-        case "widget":
-        case "html":
-          return <WidgetSandbox code={code} />;
-        default:
-          return rendreAffichageRiche(langage, code) ?? (
-            <BlocCode langage={langage} code={code} conversationId={conversationId} />
-          );
-      }
+      return <GardeBlocRiche signature={signatureBloc(children)}>{rendrePre(children)}</GardeBlocRiche>;
     },
     code({ children }: { children?: ReactNode }) {
       return (

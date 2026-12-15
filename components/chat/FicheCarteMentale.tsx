@@ -31,7 +31,20 @@ function texteSecurise(texte: string): string {
   return `"${texte.replace(/\n/g, " ").replace(/"/g, "'").trim()}"`;
 }
 
-function ajouterBranche(branche: BrancheMentale, niveau: number, lignes: string[], compteur: { n: number }) {
+// Un enfant peut arriver comme simple texte ("Macintosh") ou comme objet
+// { texte, enfants? } : les modeles gratuits melangent les deux. Tout le reste
+// (null, nombre, objet sans texte) est ignore au lieu de faire planter le rendu.
+function versBranche(entree: unknown): BrancheMentale | null {
+  if (typeof entree === "string") return entree.trim() ? { texte: entree } : null;
+  if (!entree || typeof entree !== "object") return null;
+  const { texte, enfants } = entree as { texte?: unknown; enfants?: unknown };
+  if (typeof texte !== "string" || !texte.trim()) return null;
+  return { texte, enfants: Array.isArray(enfants) ? (enfants as BrancheMentale[]) : undefined };
+}
+
+function ajouterBranche(entree: unknown, niveau: number, lignes: string[], compteur: { n: number }) {
+  const branche = versBranche(entree);
+  if (!branche) return;
   compteur.n += 1;
   lignes.push(`${"  ".repeat(niveau)}n${compteur.n}[${texteSecurise(branche.texte)}]`);
   (branche.enfants || []).forEach((enfant) => ajouterBranche(enfant, niveau + 1, lignes, compteur));
