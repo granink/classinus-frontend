@@ -33,6 +33,7 @@ export function MenuProfil({
   avatarUrl,
   nomAffiche,
   email,
+  palier,
   ouverte,
   LibelleRail = LibelleMenu,
   mobile = false,
@@ -51,6 +52,8 @@ export function MenuProfil({
   nomAffiche: string | null;
   // Email de la session, montré sous le nom dans le panneau du profil.
   email?: string | null;
+  // Nom de l'abonnement (Free, Pro...), en petite étiquette devant le nom sur le bouton du profil.
+  palier?: string | null;
   ouverte: boolean;
   LibelleRail?: React.ComponentType<{ ouverte: boolean; children: React.ReactNode }>;
   mobile?: boolean;
@@ -99,6 +102,12 @@ export function MenuProfil({
   // descendant de ref, le clic à l'extérieur doit le connaître.
   const popupRef = useRef<HTMLDivElement | null>(null);
   const libelle = nomAffiche || "Mon compte";
+  // Même forme de petite étiquette que le badge Max des modèles (SelecteurModeleHaut.tsx).
+  const etiquettePalier = palier ? (
+    <span className="mr-1.5 inline-block flex-shrink-0 rounded-full bg-dj-accent-1 px-1.5 py-0.5 align-middle text-[10px] font-bold leading-none text-[#1A0D02]">
+      {palier}
+    </span>
+  ) : null;
   const fermer = onFermerMenu;
   const enSortie = enSortieMenu;
 
@@ -208,7 +217,10 @@ export function MenuProfil({
           className="group flex max-w-full items-center gap-2.5 rounded-xl py-1 pr-2 text-dj-texte transition-colors hover:bg-dj-surface-haute"
         >
           {Avatar}
-          <span className="truncate text-sm font-semibold">{libelle}</span>
+          <span className="truncate text-sm font-semibold">
+            {etiquettePalier}
+            {libelle}
+          </span>
         </button>
       ) : (
         <button
@@ -218,7 +230,17 @@ export function MenuProfil({
           }`}
         >
           <span className={mobile ? CELLULE_ICONE_TACTILE : CELLULE_ICONE_RAIL}>{Avatar}</span>
-          {mobile ? <span className="text-sm font-semibold">{libelle}</span> : <LibelleRail ouverte={ouverte}>{libelle}</LibelleRail>}
+          {mobile ? (
+            <span className="text-sm font-semibold">
+              {etiquettePalier}
+              {libelle}
+            </span>
+          ) : (
+            <LibelleRail ouverte={ouverte}>
+              {etiquettePalier}
+              {libelle}
+            </LibelleRail>
+          )}
         </button>
       )}
 

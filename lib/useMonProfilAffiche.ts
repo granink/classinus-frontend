@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import { lireMonProfil } from "@/lib/api";
 import { supabase } from "@/lib/supabase";
+import { libelleParLangue } from "@/lib/effortModele";
 
-// Photo, nom et email affichés pour le profil de la personne connectée. Partagé entre
+// Photo, nom, email et nom de l'abonnement affichés pour le profil de la personne connectée. Partagé entre
 // la barre latérale du chat (AppSidebar.tsx) et l'en-tête du menu Plus du
 // téléphone, pour qu'ils montrent toujours la même chose. Rien n'est chargé
 // pour un visiteur sans compte.
@@ -12,12 +13,15 @@ export function useMonProfilAffiche(connecte: boolean) {
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [nomAffiche, setNomAffiche] = useState<string | null>(null);
   const [email, setEmail] = useState<string | null>(null);
+  // Nom de l'abonnement par langue (Free, Pro, Max...) : il vient du serveur, qui le lit dans Supabase.
+  const [palierLibelles, setPalierLibelles] = useState<Record<string, string> | undefined>(undefined);
 
   useEffect(() => {
     if (!connecte) {
       setAvatarUrl(null);
       setNomAffiche(null);
       setEmail(null);
+      setPalierLibelles(undefined);
       return;
     }
     let annule = false;
@@ -31,10 +35,11 @@ export function useMonProfilAffiche(connecte: boolean) {
         // Sans email, le menu montre simplement le nom seul.
       });
     lireMonProfil()
-      .then((p: { avatar_url: string | null; nom_affiche: string }) => {
+      .then((p: { avatar_url: string | null; nom_affiche: string; palier_libelles?: Record<string, string> }) => {
         if (annule) return;
         setAvatarUrl(p.avatar_url || null);
         setNomAffiche(p.nom_affiche || null);
+        setPalierLibelles(p.palier_libelles);
       })
       .catch(() => {
         // Au pire, l'initiale de repli ("Mon compte") suffit.
@@ -44,5 +49,7 @@ export function useMonProfilAffiche(connecte: boolean) {
     };
   }, [connecte]);
 
-  return { avatarUrl, nomAffiche, email };
+  // Sans nom d'abonnement (texte absent ou serveur en panne), le bouton n'affiche pas d'étiquette.
+  const palier = libelleParLangue(palierLibelles) || null;
+  return { avatarUrl, nomAffiche, email, palier };
 }

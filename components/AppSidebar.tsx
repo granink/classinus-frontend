@@ -405,7 +405,7 @@ export function AppSidebar({
   // afficher pour un visiteur, voir rendu plus bas). Chargé ici (jamais
   // remonté à AppShell, qui ne connaît que le booléen `connecte`) car
   // c'est le seul endroit de l'app qui en a besoin.
-  const { avatarUrl, nomAffiche, email } = useMonProfilAffiche(connecte);
+  const { avatarUrl, nomAffiche, email, palier } = useMonProfilAffiche(connecte);
 
   // Telephone, page du chat (28/11/2026, demande Bourama) : un glissement vers
   // la droite ouvre le menu, et le menu se referme des qu'une conversation est
@@ -941,6 +941,7 @@ export function AppSidebar({
             avatarUrl={avatarUrl}
             nomAffiche={nomAffiche}
             email={email}
+            palier={palier}
             ouverte={railOuvert}
             LibelleRail={LibelleRail}
             menuOuvert={profilDeplie}
@@ -1169,6 +1170,7 @@ export function AppSidebar({
                 avatarUrl={avatarUrl}
                 nomAffiche={nomAffiche}
                 email={email}
+                palier={palier}
                 ouverte
                 LibelleRail={LibelleRail}
                 mobile
