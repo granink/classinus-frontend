@@ -22,7 +22,7 @@ import { RACCOURCIS_CHAT } from "@/lib/raccourcisChat";
 // - "mobile" : icône et nom, sans cadre ni fond (15/12/2026, demande de Bourama),
 //   empilés l'un sous l'autre et placés AU-DESSUS de la barre de saisie (qui reste
 //   collée en bas, avec le clavier). Sur PC, aucun cadre non plus, juste un fond
-//   neutre (celui de la page). Sur mobile, chaque bouton garde la
+//   gris neutre (le même que le bouton S'abonner de la barre latérale). Sur mobile, chaque bouton garde la
 //   largeur de son contenu, ils sont ordonnes du plus court en haut au plus long
 //   en bas, et tous commencent au même bord gauche (aucun ne dépasse un autre
 //   vers la gauche). L'ordre se calcule à partir de la largeur estimée de chaque
@@ -99,7 +99,7 @@ export function RaccourcisChat({ variante, onChoisir, visible = true }: Props) {
             key={r.id}
             type="button"
             onClick={() => onChoisir(en ? r.promptEn : r.prompt)}
-            className="inline-flex flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-dj-fond px-2.5 py-1.5 text-xs text-dj-texte-muet transition-colors hover:text-dj-texte"
+            className="inline-flex flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-dj-surface-haute px-2.5 py-1.5 text-xs text-dj-texte-muet transition-colors hover:text-dj-texte"
           >
             {r.logos ? (
               <LogosFixes logos={r.logos} taille={14} ecart="gap-0.5" />
