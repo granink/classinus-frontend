@@ -21,7 +21,7 @@ import { ConfirmationOutil } from "./ConfirmationOutil";
 import { BoutonRepriseAgent } from "./BoutonRepriseAgent";
 import { arreterToutLocalEtServeur, mettreAJourSourceTache, retirerSourceTache } from "@/lib/tacheCanal";
 import { adresseLocaleDe, traiterFichiersJoints, typeDeFichier } from "@/lib/preparerPiecesJointes";
-import { choisirModele, useModeleActif } from "@/lib/modeleActif";
+import { choisirModele, modeleActifProchainMessage, useModeleActif } from "@/lib/modeleActif";
 import { SelecteurModeleHaut } from "./SelecteurModeleHaut";
 import type { FiltresModeles } from "@/lib/filtresModeles";
 import { lireReglagesProchainMessage, consommerReglagesUniquesProchainMessage } from "@/lib/reglagesProchainMessage";
@@ -1754,7 +1754,7 @@ export function ChatIA({
           // l'agent n'a rien debloque ou que l'utilisateur n'a pas
           // change le defaut, voir modeleSelectionne plus haut. Revalide
           // cote backend avant d'etre honore (api/chat.py:_resoudre_modele_force).
-          modele: modeleEffectif?.modele_id ?? modeleSelectionne,
+          modele: modeleEffectif?.modele_id ?? modeleActifProchainMessage() ?? modeleSelectionne,
           // Reglage Effort (04/10/2026) : effort de reflexion de DeepSeek, lu au
           // moment de l'envoi. Revalide cote backend (none, low, high, max).
           effort_reflexion: lireReglagesProchainMessage().effort,
@@ -1875,7 +1875,7 @@ export function ChatIA({
           ...((messageUtilisateur.contexteAjoute ?? []).length
             ? { contexte_ajoute: versPayloadContexte((messageUtilisateur.contexteAjoute ?? [])) }
             : {}),
-          modele: messageUtilisateur.modeleQuestion?.modele_id ?? modeleSelectionne,
+          modele: messageUtilisateur.modeleQuestion?.modele_id ?? modeleActifProchainMessage() ?? modeleSelectionne,
           // Reglage Effort (04/10/2026) : meme principe que l'envoi principal plus haut.
           effort_reflexion: lireReglagesProchainMessage().effort,
         },
@@ -2001,7 +2001,7 @@ export function ChatIA({
           ...((ancienMessage.contexteAjoute ?? []).length
             ? { contexte_ajoute: versPayloadContexte((ancienMessage.contexteAjoute ?? [])) }
             : {}),
-          modele: ancienMessage.modeleQuestion?.modele_id ?? modeleSelectionne,
+          modele: ancienMessage.modeleQuestion?.modele_id ?? modeleActifProchainMessage() ?? modeleSelectionne,
           // Reglage Effort (04/10/2026) : meme principe que l'envoi principal plus haut.
           effort_reflexion: lireReglagesProchainMessage().effort,
         },
@@ -2625,10 +2625,30 @@ export function ChatIA({
           // Message envoyé par l'appli (fin de minuteur), jamais montré comme
           // une bulle de l'étudiant (20/09/2026).
           if (message.automatique) return null;
+          // 15/12/2026, demande de Bourama : un "Renvoyer" est une version de la QUESTION, le compteur
+          // s'affiche donc sous la question et jamais sous la reponse. Si la question a deja son propre
+          // compteur (elle a ete modifiee), celui de la reponse reste sous la reponse pour rester accessible.
+          const reponseSuivante = message.role === "user" ? messages[index + 1] : undefined;
+          const questionPrecedente = message.role === "assistant" ? messages[index - 1] : undefined;
+          const aVersions = (m?: MessageAffiche) => (m?.versions?.length ?? 0) > 1;
+          const compteurSurQuestion =
+            message.role === "user" && !aVersions(message) && reponseSuivante?.role === "assistant" && aVersions(reponseSuivante);
+          const compteurRemonte =
+            message.role === "assistant" &&
+            questionPrecedente?.role === "user" &&
+            !questionPrecedente.automatique &&
+            !aVersions(questionPrecedente);
           return (
             <div key={index}>
               <BulleMessage
                 message={message}
+                versionsReponseSurQuestion={
+                  compteurSurQuestion && reponseSuivante?.versions
+                    ? { actif: reponseSuivante.versionActive ?? 0, total: reponseSuivante.versions.length }
+                    : undefined
+                }
+                onNaviguerVersionReponse={compteurSurQuestion ? (direction) => naviguerVersion(index + 1, direction) : undefined}
+                masquerCompteurVersions={compteurRemonte && aVersions(message)}
                 modeleReponse={
                   // Routeur gratuit OpenRouter : le modèle qui a vraiment répondu, jamais le routeur.
                   modeleReponseDuModeleReel(message.modeleReel) ??

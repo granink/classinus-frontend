@@ -1057,6 +1057,8 @@ const EN: Record<string, string> = {
   "Extraire la formule": "Extract formula",
   "Agrandir en plein écran": "Expand to full screen",
   "Pose ta question...": "Ask your question...",
+  "Pose ta question, @ pour un modèle précis, / pour ajouter du contexte": "Ask your question, @ for a specific model, / to add context",
+  "Pose ta question, @ modèle, / contexte": "Ask your question, @ model, / context",
   "Pose ta question…": "Ask your question…",
   "Répondre sans utiliser le contenu d'un enseignant": "Answer without using a teacher's content",
   "Choisir un ou plusieurs utilitaires": "Choose one or more tools",

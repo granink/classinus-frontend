@@ -351,6 +351,11 @@ export function BarreDeSaisie({
   // dans un panneau du bas (FeuilleBas, 08/12/2026). Il gère lui-même le fond, la touche Echap et le bouton
   // retour : les clics extérieurs ci-dessous ne servent donc que sur PC.
   const estDesktop = useEstDesktop();
+  // 15/12/2026, demande de Bourama : le texte d'invite explique "@" (viser un modele) et "/" (ajouter du contexte).
+  // Version courte sur petit ecran pour que l'indication ne soit pas coupee. Traductions dans lib/i18n/interface.ts.
+  const placeholderSaisie = estDesktop
+    ? "Pose ta question, @ pour un modèle précis, / pour ajouter du contexte"
+    : "Pose ta question, @ modèle, / contexte";
   // Boutons qui ont besoin d'un compte : un visiteur voit la fenêtre « Crée un compte » au clic.
   const { exigerCompte, fenetreCompte } = useExigerCompte();
   // Mode vocal du menu "+" : conversation vocale Gemini Live liée au chat.
@@ -1631,9 +1636,9 @@ export function BarreDeSaisie({
                 envoyer();
               }
             }}
-            placeholder={transcriptionEnCours ? textesDicteeActifs.transcription : "Pose ta question..."}
+            placeholder={transcriptionEnCours ? textesDicteeActifs.transcription : placeholderSaisie}
             rows={1}
-            className="relative max-h-64 w-full resize-none overflow-y-auto bg-transparent text-[15px] leading-normal text-transparent caret-dj-texte outline-none placeholder:text-dj-texte-muet"
+            className="relative max-h-64 w-full resize-none overflow-y-auto bg-transparent text-[15px] leading-normal text-transparent caret-dj-texte outline-none placeholder:font-display placeholder:text-[17px] placeholder:italic placeholder:text-dj-texte-muet"
           />
         </div>
 
@@ -1896,10 +1901,10 @@ export function BarreDeSaisie({
             const el = e.currentTarget;
             setTimeout(() => el.scrollIntoView({ block: "end", behavior: "smooth" }), 300);
           }}
-          placeholder={transcriptionEnCours ? textesDicteeActifs.transcription : "Pose ta question..."}
+          placeholder={transcriptionEnCours ? textesDicteeActifs.transcription : placeholderSaisie}
           rows={1}
           className={
-            "max-h-32 min-h-8 w-full resize-none overflow-y-auto bg-transparent px-1 py-1 text-base leading-normal outline-none placeholder:text-dj-texte-muet " +
+            "max-h-32 min-h-8 w-full resize-none overflow-y-auto bg-transparent px-1 py-1 text-base leading-normal outline-none placeholder:font-display placeholder:text-[17px] placeholder:italic placeholder:text-dj-texte-muet " +
             (apercuDictee ? "text-dj-texte-muet" : "text-dj-texte")
           }
         />
@@ -2233,8 +2238,8 @@ export function BarreDeSaisie({
                   fermerPleinEcranSaisieAnime(() => setPleinEcranSaisie(false));
                 }
               }}
-              placeholder="Pose ta question..."
-              className="relative h-full w-full resize-none overflow-y-auto bg-transparent text-base leading-relaxed text-transparent caret-dj-texte outline-none placeholder:text-dj-texte-muet"
+              placeholder={placeholderSaisie}
+              className="relative h-full w-full resize-none overflow-y-auto bg-transparent text-base leading-relaxed text-transparent caret-dj-texte outline-none placeholder:font-display placeholder:text-[17px] placeholder:italic placeholder:text-dj-texte-muet"
             />
           </div>
           {/* Éléments ajoutés avec "/", visibles aussi en plein écran (même liste que dans la barre). */}

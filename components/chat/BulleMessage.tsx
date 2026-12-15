@@ -1,6 +1,7 @@
 "use client";
 
 import { completerFinManquante, retirerQuestionsDoublees } from "@/lib/nettoyageHistorique";
+import { CompteurVersions } from "@/components/chat/CompteurVersions";
 import type { RessourceUi } from "@/lib/mcpUi";
 import { IconeFournisseur } from "./IconeFournisseur";
 import { cleElementContexte, separerBlocContexte, type ElementContexte, type ModeleQuestion } from "@/lib/contexteAjoute";
@@ -13,7 +14,7 @@ import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import rehypeKatex from "rehype-katex";
-import { Copy, RotateCw, Pencil, Volume2, ThumbsUp, ThumbsDown, Check, MessageSquareQuote, FileText, AlertTriangle, ChevronLeft, ChevronRight } from "lucide-react";
+import { Copy, RotateCw, Pencil, Volume2, ThumbsUp, ThumbsDown, Check, MessageSquareQuote, FileText, AlertTriangle } from "lucide-react";
 import { formaterHeure } from "@/lib/formatageHeure";
 import { useRevelationContinue } from "@/lib/useRevelationContinue";
 import { rehypeMotsEncre } from "@/lib/motsEncre";
@@ -751,6 +752,9 @@ function BulleMessageInterne({
   declencherEdition,
   onNaviguerVersion,
   navigationVersionsBloquee,
+  versionsReponseSurQuestion,
+  onNaviguerVersionReponse,
+  masquerCompteurVersions,
   peutSuggererSuivi,
   onChoisirSuggestion,
 }: {
@@ -768,6 +772,13 @@ function BulleMessageInterne({
   // recue en entier : les fleches sont alors grisees. Faux des que la reponse
   // est complete, la navigation est immediate (voir ChatIA.tsx:naviguerVersion).
   navigationVersionsBloquee?: boolean;
+  // 15/12/2026, demande de Bourama : un "Renvoyer" ou une modification est une version de la QUESTION,
+  // le compteur ne doit donc jamais apparaitre sous la reponse de l'assistant. Sous une question, ces
+  // deux props portent le compteur des versions de la reponse qui la suit (les fleches agissent sur
+  // cette reponse). `masquerCompteurVersions` retire le compteur sous la reponse, ChatIA.tsx le calcule.
+  versionsReponseSurQuestion?: { actif: number; total: number };
+  onNaviguerVersionReponse?: (direction: -1 | 1) => void;
+  masquerCompteurVersions?: boolean;
   // 05/12/2026 : vrai seulement pour la DERNIERE reponse d'un tour termine (calcule dans ChatIA.tsx).
   // Les questions de suite du bloc ```suivi sont alors affichees sous la reponse ; sinon le bloc reste invisible.
   peutSuggererSuivi?: boolean;
@@ -1493,28 +1504,21 @@ function BulleMessageInterne({
           Toujours visible (pas seulement au survol comme la barre
           d'actions juste en dessous), c'est une info d'état, pas
           juste une action secondaire. */}
-      {message.versions && message.versions.length > 1 && (
-        <div className="mt-1 flex items-center gap-1 text-[11px] text-dj-texte-muet">
-          <button
-            onClick={() => onNaviguerVersion?.(-1)}
-            disabled={navigationVersionsBloquee || (message.versionActive ?? 0) <= 0}
-            aria-label="Version précédente"
-            className="rounded-md p-1 hover:text-dj-texte disabled:opacity-30"
-          >
-            <ChevronLeft size={13} />
-          </button>
-          <span>
-            {(message.versionActive ?? 0) + 1}/{message.versions.length}
-          </span>
-          <button
-            onClick={() => onNaviguerVersion?.(1)}
-            disabled={navigationVersionsBloquee || (message.versionActive ?? 0) >= message.versions.length - 1}
-            aria-label="Version suivante"
-            className="rounded-md p-1 hover:text-dj-texte disabled:opacity-30"
-          >
-            <ChevronRight size={13} />
-          </button>
-        </div>
+      {message.versions && message.versions.length > 1 && !masquerCompteurVersions && (
+        <CompteurVersions
+          actif={message.versionActive ?? 0}
+          total={message.versions.length}
+          bloque={navigationVersionsBloquee}
+          onNaviguer={(direction) => onNaviguerVersion?.(direction)}
+        />
+      )}
+      {estUtilisateur && versionsReponseSurQuestion && !(message.versions && message.versions.length > 1) && (
+        <CompteurVersions
+          actif={versionsReponseSurQuestion.actif}
+          total={versionsReponseSurQuestion.total}
+          bloque={navigationVersionsBloquee}
+          onNaviguer={(direction) => onNaviguerVersionReponse?.(direction)}
+        />
       )}
 
       {!estUtilisateur && <RangeeSourcesRecherche sources={sourcesAplaties} visible={rechercheEnCours} />}
@@ -1669,6 +1673,9 @@ function memeApparence(
     precedent.questionDejaRepondue === suivant.questionDejaRepondue &&
     precedent.declencherEdition === suivant.declencherEdition &&
     precedent.navigationVersionsBloquee === suivant.navigationVersionsBloquee &&
+    precedent.versionsReponseSurQuestion?.actif === suivant.versionsReponseSurQuestion?.actif &&
+    precedent.versionsReponseSurQuestion?.total === suivant.versionsReponseSurQuestion?.total &&
+    precedent.masquerCompteurVersions === suivant.masquerCompteurVersions &&
     precedent.peutSuggererSuivi === suivant.peutSuggererSuivi
   );
 }
