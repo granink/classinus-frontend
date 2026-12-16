@@ -16,7 +16,6 @@ const EXEMPLES: { titre: string; json: object }[] = [
       question: "Quel est ton niveau en algèbre ?",
       type: "choix_unique",
       choix: ["Débutant", "Intermédiaire", "Avancé"],
-      autre: true,
     },
   },
   {
@@ -25,7 +24,6 @@ const EXEMPLES: { titre: string; json: object }[] = [
       question: "Quelles matières veux-tu réviser cette semaine ?",
       type: "choix_multiple",
       choix: ["Algèbre", "Analyse", "Physique", "Chimie"],
-      autre: true,
     },
   },
   {

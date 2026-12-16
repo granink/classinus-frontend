@@ -1,3 +1,5 @@
+import { textesQuestion } from "@/lib/textesQuestionRiche";
+
 // Types, validation et formatage partagés pour le bloc ```question du
 // markdown -- même famille que ```qcm (QCMInteractif.tsx) et ```fiche
 // (FicheRevision.tsx). Ajouté le 15/09/2026 (demande Bourama, chantier
@@ -24,7 +26,6 @@ export type QuestionChoixUnique = {
   question: string;
   type: "choix_unique";
   choix: string[];
-  autre?: boolean;
   gabarit_reponse?: string;
 };
 
@@ -32,7 +33,6 @@ export type QuestionChoixMultiple = {
   question: string;
   type: "choix_multiple";
   choix: string[];
-  autre?: boolean;
   gabarit_reponse?: string;
 };
 
@@ -97,6 +97,16 @@ export type QuestionRiche = ChampSimple | QuestionMultiChampsData;
 // suit l'ordre du JSON tant qu'il n'est pas modifié.
 export type ValeurChoix = { indices: number[]; autreActif: boolean; autreTexte: string };
 export const valeurChoixVide: ValeurChoix = { indices: [], autreActif: false, autreTexte: "" };
+
+// Complément libre ("À ajouter ?") proposé sous chaque champ qui n'est pas un choix : précision,
+// correction ou contexte que la personne veut joindre à sa réponse. Il ne compte que s'il est
+// ouvert et non vide. Les champs à choix ont déjà "Autre".
+export type ComplementChamp = { ouvert: boolean; texte: string };
+export const complementVide: ComplementChamp = { ouvert: false, texte: "" };
+
+export function texteComplement(complement: ComplementChamp | undefined): string {
+  return complement?.ouvert ? complement.texte.trim() : "";
+}
 
 export type ValeurChamp =
   | ({ champType: "choix_unique" | "choix_multiple" } & ValeurChoix)
@@ -244,24 +254,64 @@ function remplirGabarit(gabarit: unknown, brute: string): string | null {
   return resultat.length > 0 ? resultat : null;
 }
 
-// Transforme la valeur d'édition d'un champ en texte final, prêt à être
-// envoyé comme un message normal de l'étudiant (usage standalone -- voir
-// ChampStandalone dans QuestionInteractive.tsx). Priorité au
-// gabarit_reponse écrit par Classinus (Option A) ; filet de sécurité
-// générique sinon (Option B, "Réponse : ...", validé par Bourama).
-export function formaterReponseChamp(champ: ChampSimple, valeur: ValeurChamp): string {
-  const brute = valeurBrute(champ, valeur);
-  if (!brute) return "";
-  return remplirGabarit(champ.gabarit_reponse, brute) ?? `Réponse : ${brute}`;
+// Le complément s'affiche en citation sous la réponse, chaque ligne gardée (saut de ligne dur).
+function citationComplement(complement: string): string {
+  const t = textesQuestion();
+  return `${t.messageAjout} : ${complement}`
+    .split("\n")
+    .map((ligne) => `> ${ligne.trimEnd()}`)
+    .join("  \n");
 }
 
-// Même chose, pour un champ imbriqué dans multi_champs (voir
-// QuestionMultiChamps.tsx). Filet de sécurité différent : la question du
-// champ reste le contexte le plus utile quand Classinus n'a pas fourni de
-// gabarit_reponse pour ce sous-champ précis (plutôt que "Réponse : ..."
-// générique, ambigu une fois plusieurs sous-réponses combinées).
-export function formaterReponseChampImbrique(champ: ChampSimple, valeur: ValeurChamp): string {
+// Transforme la valeur d'édition d'un champ en texte final, prêt à être
+// envoyé comme un message normal de l'étudiant (usage standalone -- voir
+// ChampStandalone.tsx). Priorité au gabarit_reponse écrit par Classinus ;
+// filet de sécurité générique sinon ("Réponse : ..."). Le complément éventuel
+// suit dans un paragraphe à part.
+export function formaterReponseChamp(
+  champ: ChampSimple,
+  valeur: ValeurChamp,
+  complement?: ComplementChamp,
+): string {
   const brute = valeurBrute(champ, valeur);
   if (!brute) return "";
-  return remplirGabarit(champ.gabarit_reponse, brute) ?? `${champ.question} : ${brute}`;
+  const phrase = remplirGabarit(champ.gabarit_reponse, brute) ?? `${textesQuestion().messageReponse} : ${brute}`;
+  const ajout = texteComplement(complement);
+  return ajout ? `${phrase}\n\n${citationComplement(ajout)}` : phrase;
+}
+
+// Même chose, pour une réponse qui vient se ranger dans une liste (champ de
+// multi_champs, ou une question parmi plusieurs envoyées ensemble). Sans
+// gabarit_reponse, la question en gras précède la réponse, ce qui reste
+// lisible une fois plusieurs réponses réunies. Les lignes suivantes (le
+// complément) sont retenues par l'appelant, qui les indente sous la puce.
+export function formaterReponseChampImbrique(
+  champ: ChampSimple,
+  valeur: ValeurChamp,
+  complement?: ComplementChamp,
+): string {
+  const brute = valeurBrute(champ, valeur);
+  if (!brute) return "";
+  const question = champ.question.trim();
+  const separateur = /[?!:.]$/.test(question) ? " " : " : ";
+  const phrase = remplirGabarit(champ.gabarit_reponse, brute) ?? `**${question}**${separateur}${brute}`;
+  const ajout = texteComplement(complement);
+  return ajout ? `${phrase}\n${citationComplement(ajout)}` : phrase;
+}
+
+// Une puce par réponse, les lignes de continuation indentées sous leur puce.
+export function listeMarkdown(elements: string[]): string {
+  return elements
+    .map((element) =>
+      element
+        .split("\n")
+        .map((ligne, i) => (i === 0 ? `- ${ligne}` : `  ${ligne}`))
+        .join("\n"),
+    )
+    .join("\n");
+}
+
+// Bloc d'une question à plusieurs champs : son titre en gras, puis la liste des réponses.
+export function blocMultiChamps(titre: string, elements: string[], separateur: "\n" | "\n\n"): string {
+  return `**${titre.trim()}**${separateur}${listeMarkdown(elements)}`;
 }

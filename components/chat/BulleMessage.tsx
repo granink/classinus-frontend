@@ -29,6 +29,8 @@ import {
   composerReponsesGroupees,
   type EntreeReponseGroupee,
 } from "@/lib/questionsGroupees";
+import { TEXTES_QUESTION } from "@/lib/textesQuestionRiche";
+import { useLocale } from "@/lib/i18n/useLocale";
 import { VisionneuseImage } from "./VisionneuseImage";
 import { LigneApercuPieces, type PieceApercu } from "./LigneApercuPieces";
 import { FenetreTexteColle } from "./FenetreTexteColle";
@@ -935,6 +937,7 @@ function BulleMessageInterne({
   // ou non. Voir lib/questionsGroupees.ts.
   const reponsesGroupeesRef = useRef<Map<string, EntreeReponseGroupee>>(new Map());
   const [reponsesGroupeesEnvoyees, setReponsesGroupeesEnvoyees] = useState(false);
+  const textesQuestionBulle = TEXTES_QUESTION[useLocale()];
   const modeQuestionsGroupees = !estUtilisateur && !!onRepondreQuestion && compterBlocsQuestion(message.content) >= 2;
 
   // useCallback : identité stable, transmise aux questions interactives par
@@ -1448,7 +1451,7 @@ function BulleMessageInterne({
                 onClick={validerReponsesGroupees}
                 className="mt-2 animate-dj-fade-in-rapide rounded-cgpt-bouton bg-dj-accent-1 px-5 py-2.5 text-sm font-medium text-[#1A0D02]"
               >
-                Valider mes réponses
+                {textesQuestionBulle.validerReponses}
               </button>
             )}
           </div>

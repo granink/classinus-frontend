@@ -5,23 +5,15 @@ import { creerMemoireElements } from "@/lib/memoireElementsRiches";
 import {
   type QuestionRiche,
   type ChampSimple,
-  type ValeurChamp,
-  valeurInitiale,
-  valeurComplete,
   erreurStructure,
-  formaterReponseChamp,
-  formaterReponseChampImbrique,
 } from "@/lib/questionRiche";
 import type { EntreeReponseGroupee } from "@/lib/questionsGroupees";
-import { ChampChoix } from "./ChampChoix";
-import { ChampTexte } from "./ChampTexte";
-import { ChampOuiNon } from "./ChampOuiNon";
-import { ChampEchelle } from "./ChampEchelle";
-import { ChampClassement } from "./ChampClassement";
-import { ChampDate } from "./ChampDate";
+import { ChampStandalone } from "./ChampStandalone";
 import { QuestionMultiChamps } from "./QuestionMultiChamps";
 import { MESSAGES } from "@/lib/erreurs";
 import { obtenirLocale } from "@/lib/i18n/locale";
+import { TEXTES_QUESTION } from "@/lib/textesQuestionRiche";
+import { useLocale } from "@/lib/i18n/useLocale";
 
 // Rend un bloc ```question du markdown -- même famille que ```qcm
 // (QCMInteractif.tsx) et ```fiche (FicheRevision.tsx). Ajouté le
@@ -33,11 +25,14 @@ import { obtenirLocale } from "@/lib/i18n/locale";
 // choix_multiple, texte, oui_non, echelle, classement, date, multi_champs.
 //
 // Règle "un clic suffit" (validée par Bourama, spec) : choix_unique et
-// oui_non n'ont pas de bouton Valider -- le clic envoie directement la
-// réponse. Tous les autres types (y compris choix_unique une fois le
-// bouton "Autre" activé, puisqu'il faut confirmer le texte libre saisi)
-// ont un bouton Valider. multi_champs n'a qu'un seul Valider global, voir
-// QuestionMultiChamps.tsx.
+// oui_non envoient la réponse au clic, tant qu'aucun champ de saisie
+// ("Autre", "À ajouter ?") n'est ouvert. Tous les autres types ont un
+// bouton Valider. multi_champs n'a qu'un seul Valider global, voir
+// QuestionMultiChamps.tsx. Le rendu d'une question seule est dans
+// ChampStandalone.tsx.
+//
+// Chaque question à choix a toujours "Autre", chaque autre type a un
+// complément libre "À ajouter ?" (demande Bourama).
 //
 // PORTÉE ICI (Lot 2, frontend uniquement) : affichage + interaction pure.
 // Le composant expose le résultat via la prop onReponse(texteFinal) --
@@ -56,8 +51,7 @@ import { obtenirLocale } from "@/lib/i18n/locale";
 // signale sa réponse courante via onChangementGroupe, et c'est BulleMessage
 // qui envoie tout d'un coup (voir lib/questionsGroupees.ts).
 //
-// Pas de mécanisme i18n branché sur ce projet à ce jour (même constat que
-// QCMInteractif.tsx/FicheRevision.tsx) : textes fixes en français.
+// Textes de la carte en français et en anglais : lib/textesQuestionRiche.ts.
 
 function EtatChargement({ texte }: { texte: string }) {
   return (
@@ -69,212 +63,12 @@ function EtatChargement({ texte }: { texte: string }) {
 }
 
 function EtatErreur({ texte }: { texte: string }) {
+  const t = TEXTES_QUESTION[useLocale()];
   return (
     <div className="my-3 rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4 text-xs text-dj-texte-muet">
-      <span className="text-[var(--dj-erreur)]">Question invalide :</span> {texte}
+      <span className="text-[var(--dj-erreur)]">{t.questionInvalide}</span> {texte}
     </div>
   );
-}
-
-// Rendu des 7 types "simples" (hors multi_champs), utilisé à la fois en
-// standalone (ici) et pour chaque sous-champ de multi_champs
-// (QuestionMultiChamps.tsx gère sa propre logique de valeur/soumission).
-function ChampStandalone({
-  champ,
-  onReponse,
-  desactive,
-  modeGroupe = false,
-  onChangementGroupe,
-}: {
-  champ: ChampSimple;
-  onReponse: (texteFinal: string) => void;
-  desactive: boolean;
-  modeGroupe?: boolean;
-  onChangementGroupe?: (entree: EntreeReponseGroupee | null) => void;
-}) {
-  const [valeur, setValeur] = useState<ValeurChamp>(() => valeurInitiale(champ));
-
-  // Mode groupé : à chaque changement de valeur, on signale la réponse
-  // courante (ou null tant que la question n'est pas répondue).
-  useEffect(() => {
-    if (!modeGroupe) return;
-    onChangementGroupe?.({
-      question: champ.question,
-      texte: valeurComplete(champ, valeur) ? formaterReponseChampImbrique(champ, valeur) : null,
-    });
-  }, [valeur, modeGroupe]);
-
-  function envoyer(v: ValeurChamp) {
-    onReponse(formaterReponseChamp(champ, v));
-  }
-
-  switch (champ.type) {
-    case "choix_unique":
-      if (valeur.champType !== "choix_unique") return null;
-      return (
-        <>
-          <ChampChoix
-            choix={champ.choix}
-            multiple={false}
-            autre={champ.autre}
-            valeur={valeur}
-            onChange={(v) => {
-              const nouvelle: ValeurChamp = { champType: "choix_unique", ...v };
-              setValeur(nouvelle);
-              // "Un clic suffit" seulement pour un choix normal -- si
-              // "Autre" est activé, on attend la confirmation du texte
-              // libre (bouton Valider ci-dessous).
-              if (!modeGroupe && !v.autreActif && v.indices.length === 1) envoyer(nouvelle);
-            }}
-            desactive={desactive}
-          />
-          {valeur.autreActif && !modeGroupe && (
-            <button
-              type="button"
-              disabled={desactive || !valeurComplete(champ, valeur)}
-              onClick={() => envoyer(valeur)}
-              className="mt-2 self-start rounded-cgpt-bouton bg-dj-accent-1 px-5 py-2.5 text-sm font-medium text-[#1A0D02] disabled:opacity-60"
-            >
-              Valider
-            </button>
-          )}
-        </>
-      );
-
-    case "choix_multiple":
-      if (valeur.champType !== "choix_multiple") return null;
-      return (
-        <>
-          <ChampChoix
-            choix={champ.choix}
-            multiple
-            autre={champ.autre}
-            valeur={valeur}
-            onChange={(v) => setValeur({ champType: "choix_multiple", ...v })}
-            desactive={desactive}
-          />
-          {!modeGroupe && (
-            <button
-              type="button"
-              disabled={desactive || !valeurComplete(champ, valeur)}
-              onClick={() => envoyer(valeur)}
-              className="mt-3 self-start rounded-cgpt-bouton bg-dj-accent-1 px-5 py-2.5 text-sm font-medium text-[#1A0D02] disabled:opacity-60"
-            >
-              Valider
-            </button>
-          )}
-        </>
-      );
-
-    case "texte":
-      if (valeur.champType !== "texte") return null;
-      return (
-        <>
-          <ChampTexte
-            format={champ.format}
-            valeur={valeur.texte}
-            onChange={(texte) => setValeur({ champType: "texte", texte })}
-            desactive={desactive}
-          />
-          {!modeGroupe && (
-            <button
-              type="button"
-              disabled={desactive || !valeurComplete(champ, valeur)}
-              onClick={() => envoyer(valeur)}
-              className="mt-3 self-start rounded-cgpt-bouton bg-dj-accent-1 px-5 py-2.5 text-sm font-medium text-[#1A0D02] disabled:opacity-60"
-            >
-              Valider
-            </button>
-          )}
-        </>
-      );
-
-    case "oui_non":
-      if (valeur.champType !== "oui_non") return null;
-      return (
-        <ChampOuiNon
-          valeur={valeur.reponse}
-          onChange={(reponse) => {
-            const nouvelle: ValeurChamp = { champType: "oui_non", reponse };
-            setValeur(nouvelle);
-            if (!modeGroupe) envoyer(nouvelle); // un clic suffit (sauf en mode groupé)
-          }}
-          desactive={desactive}
-        />
-      );
-
-    case "echelle":
-      if (valeur.champType !== "echelle") return null;
-      return (
-        <>
-          <ChampEchelle
-            min={champ.min}
-            max={champ.max}
-            labelMin={champ.labels?.min}
-            labelMax={champ.labels?.max}
-            valeur={valeur.valeur}
-            onChange={(v) => setValeur({ champType: "echelle", valeur: v })}
-            desactive={desactive}
-          />
-          {!modeGroupe && (
-            <button
-              type="button"
-              disabled={desactive || !valeurComplete(champ, valeur)}
-              onClick={() => envoyer(valeur)}
-              className="mt-3 self-start rounded-cgpt-bouton bg-dj-accent-1 px-5 py-2.5 text-sm font-medium text-[#1A0D02] disabled:opacity-60"
-            >
-              Valider
-            </button>
-          )}
-        </>
-      );
-
-    case "classement":
-      if (valeur.champType !== "classement") return null;
-      return (
-        <>
-          <ChampClassement
-            elements={champ.elements}
-            ordre={valeur.ordre}
-            onChange={(ordre) => setValeur({ champType: "classement", ordre })}
-            desactive={desactive}
-          />
-          {!modeGroupe && (
-            <button
-              type="button"
-              disabled={desactive || !valeurComplete(champ, valeur)}
-              onClick={() => envoyer(valeur)}
-              className="mt-3 self-start rounded-cgpt-bouton bg-dj-accent-1 px-5 py-2.5 text-sm font-medium text-[#1A0D02] disabled:opacity-60"
-            >
-              Valider
-            </button>
-          )}
-        </>
-      );
-
-    case "date":
-      if (valeur.champType !== "date") return null;
-      return (
-        <>
-          <ChampDate
-            granularite={champ.granularite ?? "date"}
-            valeur={valeur.valeur}
-            onChange={(v) => setValeur({ champType: "date", valeur: v })}
-            desactive={desactive}
-          />
-          {!modeGroupe && (
-            <button
-              type="button"
-              disabled={desactive || !valeurComplete(champ, valeur)}
-              onClick={() => envoyer(valeur)}
-              className="mt-3 self-start rounded-cgpt-bouton bg-dj-accent-1 px-5 py-2.5 text-sm font-medium text-[#1A0D02] disabled:opacity-60"
-            >
-              Valider
-            </button>
-          )}
-        </>
-      );
-  }
 }
 
 // Mémoire (23/09/2026) : une question qui se remonte retrouve tout de suite
@@ -411,12 +205,6 @@ export function QuestionInteractive({
           modeGroupe={modeGroupe}
           onChangementGroupe={onChangementGroupe}
         />
-      )}
-
-      {reponseEnvoyee !== null && (
-        <div className="mt-3 animate-dj-fade-in-rapide rounded-cgpt-carte bg-dj-surface-haute p-3 text-xs text-dj-texte-muet">
-          Réponse envoyée : {reponseEnvoyee}
-        </div>
       )}
     </div>
   );

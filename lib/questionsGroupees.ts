@@ -12,10 +12,15 @@
 // state : taper une lettre dans un champ texte ne doit pas refaire le rendu
 // de tout le message.
 
+import { listeMarkdown } from "@/lib/questionRiche";
+import { textesQuestion } from "@/lib/textesQuestionRiche";
+
 export type EntreeReponseGroupee = {
   question: string;
-  // Réponse déjà formatée (gabarit_reponse de Classinus, ou "Question :
-  // réponse" en filet de sécurité), ou null tant que rien n'est répondu.
+  // Réponse déjà formatée en markdown (gabarit_reponse de Classinus, ou la
+  // question en gras suivie de la réponse en filet de sécurité), éventuellement
+  // sur plusieurs lignes (complément, liste d'une question à plusieurs champs),
+  // ou null tant que rien n'est répondu.
   texte: string | null;
 };
 
@@ -28,19 +33,21 @@ export function compterBlocsQuestion(contenu: string): number {
 
 // Assemble le message unique à envoyer, dans l'ordre où les questions
 // apparaissent dans le texte (repli sur l'ordre d'enregistrement si un bloc
-// n'est pas retrouvé). Une question sans réponse est signalée à Classinus pour
-// qu'il sache qu'elle a été laissée de côté, plutôt que de l'oublier.
+// n'est pas retrouvé), en une liste à puces : une puce par question. Une
+// question sans réponse est signalée à Classinus pour qu'il sache qu'elle a
+// été laissée de côté, plutôt que de l'oublier.
 export function composerReponsesGroupees(
   contenu: string,
   entrees: Map<string, EntreeReponseGroupee>,
 ): string {
-  return Array.from(entrees.entries())
+  const t = textesQuestion();
+  const elements = Array.from(entrees.entries())
     .map(([code, entree], ordreEnregistrement) => ({
       entree,
       position: contenu.indexOf(code),
       ordreEnregistrement,
     }))
     .sort((a, b) => a.position - b.position || a.ordreEnregistrement - b.ordreEnregistrement)
-    .map(({ entree }) => entree.texte ?? `${entree.question} : sans réponse`)
-    .join("\n");
+    .map(({ entree }) => entree.texte ?? `**${entree.question.trim()}** *${t.messageSansReponse}*`);
+  return listeMarkdown(elements);
 }
