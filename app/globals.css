@@ -1189,12 +1189,12 @@ html[data-ouverture-vue="1"] #clovis-splash {
   display: none;
 }
 
-/* Diagrammes Mermaid : hauteur maximale d'un diagramme dans le chat (60 % de
-   la hauteur de l'ecran, jamais plus de 560px). Un diagramme plus haut
-   rapetisse pour tenir. Seul endroit a changer pour ajuster cette limite, elle
-   s'applique pareil sur mobile et sur PC (voir components/chat/Mermaid.tsx). */
-.dj-mermaid {
-  --dj-diagramme-hauteur-max: min(60vh, 560px);
+/* Diagrammes Mermaid : le texte d'une boite ne se coupe jamais. Mermaid mesure
+   le libelle puis dessine la boite dans un foreignObject qui masque ce qui
+   deborde par defaut ; si la police finale differe un peu de celle mesuree,
+   le texte serait rogne. Ici il reste visible. */
+.dj-mermaid foreignObject {
+  overflow: visible;
 }
 
 /* Diagrammes Mermaid : coins arrondis sur les boites (noeuds, groupes,
@@ -1206,6 +1206,43 @@ html[data-ouverture-vue="1"] #clovis-splash {
 .dj-mermaid .label-container {
   rx: 12px;
   ry: 12px;
+}
+
+/* Cartes mentales : une teinte par branche principale, sans jaune, melangee a
+   la surface pour rester douce en clair comme en sombre. Mermaid numerote ses
+   branches section-N ; la racine (section--1) reste neutre. Le texte garde la
+   couleur du theme. Les regles portent !important car le style integre de
+   mermaid cible les boites par identifiant. */
+.dj-mermaid {
+  --dj-teinte-1: #0f9d8a;
+  --dj-teinte-2: #7c5cd6;
+  --dj-teinte-3: #e0663a;
+  --dj-teinte-4: #3f9a52;
+  --dj-teinte-5: #3b82c4;
+  --dj-teinte-6: #cc4a86;
+}
+.dj-mermaid g.mindmap-node:is(.section-0, .section-6, .section-12) { --dj-teinte: var(--dj-teinte-1); }
+.dj-mermaid g.mindmap-node:is(.section-1, .section-7) { --dj-teinte: var(--dj-teinte-2); }
+.dj-mermaid g.mindmap-node:is(.section-2, .section-8) { --dj-teinte: var(--dj-teinte-3); }
+.dj-mermaid g.mindmap-node:is(.section-3, .section-9) { --dj-teinte: var(--dj-teinte-4); }
+.dj-mermaid g.mindmap-node:is(.section-4, .section-10) { --dj-teinte: var(--dj-teinte-5); }
+.dj-mermaid g.mindmap-node:is(.section-5, .section-11) { --dj-teinte: var(--dj-teinte-6); }
+.dj-mermaid g.mindmap-node.dj-tm1 { --dj-teinte: var(--dj-tm1); }
+.dj-mermaid g.mindmap-node.dj-tm2 { --dj-teinte: var(--dj-tm2); }
+.dj-mermaid g.mindmap-node.dj-tm3 { --dj-teinte: var(--dj-tm3); }
+.dj-mermaid g.mindmap-node.dj-tm4 { --dj-teinte: var(--dj-tm4); }
+.dj-mermaid g.mindmap-node.dj-tm5 { --dj-teinte: var(--dj-tm5); }
+.dj-mermaid g.mindmap-node.dj-tm6 { --dj-teinte: var(--dj-tm6); }
+.dj-mermaid g.mindmap-node.dj-tm7 { --dj-teinte: var(--dj-tm7); }
+.dj-mermaid g.mindmap-node.dj-tm8 { --dj-teinte: var(--dj-tm8); }
+.dj-mermaid g.mindmap-node.dj-tm9 { --dj-teinte: var(--dj-tm9); }
+.dj-mermaid g.mindmap-node.dj-tm10 { --dj-teinte: var(--dj-tm10); }
+.dj-mermaid g.mindmap-node.dj-tm11 { --dj-teinte: var(--dj-tm11); }
+.dj-mermaid g.mindmap-node.dj-tm12 { --dj-teinte: var(--dj-tm12); }
+.dj-mermaid g.mindmap-node:not(.section-root) :is(rect, path, circle).label-container,
+.dj-mermaid g.mindmap-node:not(.section-root) :is(rect, path, circle) {
+  fill: color-mix(in srgb, var(--dj-teinte, var(--dj-surface-haute)) 16%, var(--dj-surface)) !important;
+  stroke: var(--dj-teinte, var(--dj-bordure-forte)) !important;
 }
 
 /* Carte de génération Higgsfield (06/11/2026, components/higgsfield/CarteGenerationHiggsfield.tsx).
