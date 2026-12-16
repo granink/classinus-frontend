@@ -9,7 +9,8 @@ import { usePartageVisuel } from "@/lib/usePartageVisuel";
 import { Skeleton } from "@/components/Skeleton";
 import { useTheme } from "@/lib/useTheme";
 import { useProcheEcran } from "@/lib/useProcheEcran";
-import { ID_STYLE_THEME, PALETTES_VISUELS, TYPE_MESSAGE_THEME_WIDGET, scriptThemeWidget, variablesCss, type ThemeIframe } from "@/lib/paletteIframe";
+import { usePoliceChat } from "@/lib/policeIframe";
+import { ID_STYLE_THEME, PALETTES_VISUELS, PILE_POLICE_CHAT, TYPE_MESSAGE_THEME_WIDGET, scriptThemeWidget, variablesCss, type ThemeIframe } from "@/lib/paletteIframe";
 import { HAUTEUR_INITIALE_WIDGET_PX, useHauteurWidget } from "@/lib/useHauteurWidget";
 import { SCRIPT_HAUTEUR_WIDGET } from "@/lib/scriptHauteurWidget";
 import {
@@ -46,9 +47,12 @@ const STYLE_A_PLAT = `
 
 // aPlat : dans le chat, le widget est posé à plat dans la page, sans carte autour (demande de Bourama, 16/12/2026).
 // Faux pour les sites publiés, qui utilisent ce même document et gardent leur propre mise en page.
-export function construireDocumentWidget(code: string, theme: ThemeIframe, { aPlat = false } = {}): string {
+export function construireDocumentWidget(code: string, theme: ThemeIframe, { aPlat = false, policeCss = "" } = {}): string {
   const p = PALETTES_VISUELS[theme];
+  // Dans le chat, police du chat par défaut (16/12/2026) ; Classinus peut en choisir une autre dans son code.
+  const policeChat = aPlat && policeCss !== "";
   return `<!DOCTYPE html><html><head><meta charset="utf-8">
+    ${policeChat ? `<style>${policeCss}</style>` : ""}
     <style id="${ID_STYLE_THEME}">:root{${variablesCss(p)}}</style>
     <style>
       /* Le thème arrive sous forme de variables (--dj-fond, --dj-surface,
@@ -57,7 +61,7 @@ export function construireDocumentWidget(code: string, theme: ThemeIframe, { aPl
          modèle choisit les couleurs de ses éléments. Un changement de thème met
          les variables à jour sans recharger le widget (voir scriptThemeWidget). */
       html,body{margin:0;padding:0;background:transparent;color:var(--dj-texte);
-        font-family:'Work Sans',system-ui,sans-serif;}
+        font-family:${policeChat ? PILE_POLICE_CHAT : "'Work Sans',system-ui,sans-serif"};}
       *{box-sizing:border-box;}
       /* Jamais de barre de défilement visible sur le document du widget : il
          ne fait qu'un avec le chat, et un dépassement de 1 ou 2 px (arrondi,
@@ -254,8 +258,11 @@ export function WidgetSandbox({ code, partageable = true }: { code: string; part
   // recréée avec le srcDoc d'origine).
   const resoluRef = useRef<ThemeIframe>(resolu);
   resoluRef.current = resolu;
+  const police = usePoliceChat();
+  const policeRef = useRef(police);
+  policeRef.current = police;
   const srcDoc = useMemo(
-    () => (codeStable === null ? undefined : construireDocumentWidget(codeStable, resoluRef.current, { aPlat: true })),
+    () => (codeStable === null ? undefined : construireDocumentWidget(codeStable, resoluRef.current, { aPlat: true, policeCss: policeRef.current ?? "" })),
     [codeStable],
   );
   const envoyerTheme = useCallback((cadre: HTMLIFrameElement | null) => {
@@ -365,10 +372,10 @@ export function WidgetSandbox({ code, partageable = true }: { code: string; part
 
   useEffect(() => {
     setCodeStable(null);
-    if (!procheEcran) return;
+    if (!procheEcran || police === null) return;
     const delai = setTimeout(() => setCodeStable(code), 500);
     return () => clearTimeout(delai);
-  }, [code, procheEcran]);
+  }, [code, procheEcran, police]);
 
   return (
     <BlocExpansible

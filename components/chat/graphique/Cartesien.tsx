@@ -18,6 +18,7 @@ import {
 } from "recharts";
 import { barresCouchees, couleurDe, formaterNombre, type Graphique } from "@/lib/graphiques";
 import { Infobulle } from "./Infobulle";
+import { decouperNom, HAUTEUR_LIGNE_TICK, TickNom } from "./TickNom";
 
 // Courbes, aires et barres : axes nommés, repères chiffrés, légende qui masque ou montre une série.
 export function Cartesien({ g, locale, sombre }: { g: Graphique; locale: string; sombre: boolean }) {
@@ -33,18 +34,32 @@ export function Cartesien({ g, locale, sombre }: { g: Graphique; locale: string;
   const nombre = (v: number) => formaterNombre(v, locale, undefined, true);
   const titreAxe = { fill: "var(--dj-texte-muet)", fontSize: 12 };
 
-  const largeurNoms = Math.min(130, Math.max(...g.lignes.map((l) => String(l[g.cleX]).length)) * 7 + 12);
-  const hauteur = couchees ? Math.max(220, g.lignes.length * (g.empile ? 34 : 18 * visibles.length + 16) + 50) : 300;
+  // Titres des barres : ils passent à la ligne (3 lignes au plus) au lieu d'être coupés.
+  const noms = g.lignes.map((l) => String(l[g.cleX]));
+  const maxCarY = 18;
+  const lignesY = noms.map((n) => decouperNom(n, maxCarY));
+  const largeurNoms = Math.min(150, Math.max(...lignesY.flat().map((l) => l.length)) * 6.8 + 16);
+  const lignesNomsY = Math.max(...lignesY.map((l) => l.length));
+  // Barres verticales : plus il y a de barres, plus les lignes sont courtes. Au-delà de 10, on garde
+  // l'affichage clairsemé (un titre sur deux) car le retour à la ligne ne tiendrait plus.
+  const nbX = g.lignes.length;
+  const maxCarX = nbX <= 4 ? 24 : nbX <= 6 ? 16 : nbX <= 10 ? 11 : 0;
+  const lignesNomsX = maxCarX ? Math.max(...noms.map((n) => decouperNom(n, maxCarX).length)) : 1;
+  const hauteurX = (g.axeX || (couchees && g.axeY) ? 44 : 28) + (lignesNomsX - 1) * HAUTEUR_LIGNE_TICK;
+  const hauteurLigne = Math.max(g.empile ? 34 : 18 * visibles.length + 16, lignesNomsY * HAUTEUR_LIGNE_TICK + 8);
+  const hauteur = couchees ? Math.max(220, g.lignes.length * hauteurLigne + 50) : 300;
 
   const communs = [
     <CartesianGrid key="grille" stroke="var(--dj-bordure)" vertical={couchees} horizontal={!couchees} />,
     <XAxis
       key="x"
       {...axe}
-      height={g.axeX || (couchees && g.axeY) ? 44 : 28}
+      height={hauteurX}
       {...(couchees
         ? { type: "number" as const, tickFormatter: nombre }
-        : { dataKey: g.cleX, minTickGap: 12, interval: "preserveStartEnd" as const })}
+        : maxCarX
+          ? { dataKey: g.cleX, interval: 0, tick: <TickNom axe="x" max={maxCarX} /> }
+          : { dataKey: g.cleX, minTickGap: 12, interval: "preserveStartEnd" as const })}
       label={
         (couchees ? g.axeY : g.axeX)
           ? { value: couchees ? g.axeY : g.axeX, position: "insideBottom", ...titreAxe }
@@ -56,7 +71,7 @@ export function Cartesien({ g, locale, sombre }: { g: Graphique; locale: string;
       {...axe}
       axisLine={couchees}
       {...(couchees
-        ? { type: "category" as const, dataKey: g.cleX, width: largeurNoms, interval: 0 }
+        ? { type: "category" as const, dataKey: g.cleX, width: largeurNoms, interval: 0, tick: <TickNom axe="y" max={maxCarY} /> }
         : { width: g.axeY ? 62 : 46, tickFormatter: nombre })}
       label={
         !couchees && g.axeY

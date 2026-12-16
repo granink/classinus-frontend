@@ -2,7 +2,7 @@ import type { TextesAnimation } from "@/lib/textesAnimation";
 import { RUNTIME_ANIMATION } from "./runtimeAnimation";
 import { RUNTIME_RENDU_VIDEO } from "./runtimeRenduVideo";
 import { construireStyleRenduVideo, type FormatVideo } from "./styleRenduVideo";
-import { PALETTES_VISUELS } from "@/lib/paletteIframe";
+import { PALETTES_VISUELS, PILE_POLICE_CHAT } from "@/lib/paletteIframe";
 
 // Document HTML complet du lecteur d'animation guidée, injecté dans une
 // <iframe srcDoc> (29/09/2026, demande Bourama). Comme pour les widgets
@@ -48,6 +48,9 @@ export function construireDocumentAnimation(
   // Document destiné au rendu vidéo du serveur : mise en page au format de la
   // vidéo, sans contrôles ni animations (voir styleRenduVideo.ts).
   rendu?: { format: FormatVideo } | null,
+  // Règles @font-face de la police du chat (lib/policeIframe.ts) : police par défaut de l'animation,
+  // que le code du modèle peut remplacer par une autre si elle embellit mieux la scène.
+  policeCss = "",
 ): string {
   const p = PALETTES_VISUELS[theme];
   const conf = neutraliserScript(
@@ -62,7 +65,8 @@ export function construireDocumentAnimation(
   return `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-html,body{margin:0;height:100%;background:transparent;color:${p.texte};font-family:'Work Sans',system-ui,sans-serif;}
+${policeCss}
+html,body{margin:0;height:100%;background:transparent;color:${p.texte};font-family:${policeCss ? PILE_POLICE_CHAT : "'Work Sans',system-ui,sans-serif"};}
 *{box-sizing:border-box;}
 html,body{scrollbar-width:none !important;-ms-overflow-style:none !important;}
 html::-webkit-scrollbar,body::-webkit-scrollbar{display:none !important;width:0 !important;height:0 !important;}
