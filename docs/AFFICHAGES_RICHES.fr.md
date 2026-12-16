@@ -60,3 +60,9 @@ Le contenu vient d'un modèle de langage, donc il n'est jamais cru sur parole. L
 - `node tests/verifier-i18n.mjs` : la version anglaise de l'entrée de FAQ sur ces cartes.
 - `npm run test:suggestions-suivi` : lecture du bloc `suivi`, limites, retrait du texte copié et câblage.
 - `npm run test:domaines-nus` : les domaines nus deviennent des liens, ponctuation de fin, noms de fichiers, e-mails et code laissés intacts.
+
+## Police du chat dans les widgets et animations 2D et 3D, titres de graphiques à la ligne (16 décembre 2026)
+
+- **Police par défaut.** Les widgets et les animations affichés dans le chat utilisent la police du chat (Literata, famille `Classinus Chat`) pour se fondre dans les messages. C'est seulement une valeur par défaut : le code écrit par Classinus peut choisir une autre police sur ses propres éléments quand elle convient mieux à la demande. Les widgets des sites publiés gardent leur propre police.
+- **Fonctionnement.** Une animation ou un widget vit dans une iframe isolée qui ne peut pas charger de fichier de l'application : `lib/policeIframe.ts` lit une fois les trois fichiers de police et les injecte en URL `data:` (autorisées par le `font-src 'self' data:` de l'appli PC). L'affichage attend la police ; si les fichiers sont illisibles, le texte passe en Georgia.
+- **Titres de graphiques.** Les titres des barres passent à la ligne sur trois lignes au plus (`components/chat/graphique/TickNom.tsx`) au lieu d'être coupés au bord du graphique. La colonne des titres et la hauteur des lignes suivent le nombre de lignes.

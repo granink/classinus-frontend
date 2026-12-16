@@ -60,3 +60,9 @@ The content comes from a language model, so it is never trusted. Texts are cut t
 - `node tests/verifier-i18n.mjs`: the English version of the FAQ entry about these cards.
 - `npm run test:suggestions-suivi`: reading of the `suivi` block, limits, removal from copied text, and the wiring.
 - `npm run test:domaines-nus`: bare domains become links, final punctuation, file names, e-mails and code left untouched.
+
+## Chat font in widgets and 2D/3D animations, wrapped chart labels (16 December 2026)
+
+- **Default font.** Widgets and animations shown in the chat use the chat font (Literata, family `Classinus Chat`) so they blend into the messages. It is only a default: the code written by Classinus can pick another font on its own elements when that suits the request better. Widgets on published sites keep their own font.
+- **How it works.** An animation or widget lives in an isolated iframe that cannot load files from the app, so `lib/policeIframe.ts` reads the three font files once and injects them as `data:` URLs (allowed by the desktop app's `font-src 'self' data:`). The display waits for the font before it starts; if the files cannot be read, the text falls back to Georgia.
+- **Chart labels.** Bar titles on charts wrap onto up to three lines (`components/chat/graphique/TickNom.tsx`) instead of being cut at the chart edge. The label column and the row height follow the number of lines.

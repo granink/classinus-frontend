@@ -120,3 +120,6 @@ export function scriptThemeWidget(p: Palette): string {
 })();
 `;
 }
+
+// Pile de polices du chat (Literata, voir lib/policeIframe.ts) : police par défaut des widgets et animations.
+export const PILE_POLICE_CHAT = "'Classinus Chat',Georgia,'Times New Roman',serif";

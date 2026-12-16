@@ -9,6 +9,7 @@ import { useLocale } from "@/lib/i18n/useLocale";
 import { useProcheEcran } from "@/lib/useProcheEcran";
 import type { ThemeIframe } from "@/lib/paletteIframe";
 import { textesAnimation } from "@/lib/textesAnimation";
+import { usePoliceChat } from "@/lib/policeIframe";
 import { construireDocumentAnimation } from "./animation/construireDocumentAnimation";
 import type { FormatVideo } from "./animation/styleRenduVideo";
 import { BoutonVideoAnimation } from "./BoutonVideoAnimation";
@@ -81,13 +82,16 @@ export function AnimationLecteur({ code, partageable = true }: { code: string; p
   const [codeStable, setCodeStable] = useState<string | null>(null);
   const [zoneSqueletteEl, setZoneSqueletteEl] = useState<HTMLDivElement | null>(null);
   const procheEcran = useProcheEcran(zoneSqueletteEl);
+  const police = usePoliceChat();
+  const policeRef = useRef(police);
+  policeRef.current = police;
 
   useEffect(() => {
     setCodeStable(null);
-    if (!procheEcran) return;
+    if (!procheEcran || police === null) return;
     const delai = setTimeout(() => setCodeStable(code), 500);
     return () => clearTimeout(delai);
-  }, [code, procheEcran]);
+  }, [code, procheEcran, police]);
 
   // Changement de thème : la scène est construite une fois avec les couleurs du
   // thème (les couleurs C sont lues par le code du modèle à la création), elle
@@ -137,7 +141,7 @@ export function AnimationLecteur({ code, partageable = true }: { code: string; p
   }, [resolu, themeDoc]);
 
   const document_ = useMemo(
-    () => (codeStable === null ? null : construireDocumentAnimation(codeStable, themeDoc, textes, repriseRef.current)),
+    () => (codeStable === null ? null : construireDocumentAnimation(codeStable, themeDoc, textes, repriseRef.current, undefined, policeRef.current ?? "")),
     [codeStable, themeDoc, textes],
   );
 
