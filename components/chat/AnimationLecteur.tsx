@@ -45,12 +45,15 @@ import { useVideoAnimation } from "@/lib/useVideoAnimation";
 // Même attente que WidgetSandbox : changer `srcDoc` recharge tout
 // l'iframe, or `code` grandit à chaque caractère tant que le message est
 // en streaming. On attend donc 500ms sans changement avant d'afficher.
-const HAUTEUR_FIL = "h-[28rem]";
+// La hauteur suit la largeur du texte (scène en 16:9, plus la légende et les commandes), pour qu'aucun grand vide
+// n'entoure la scène, sur téléphone comme sur ordinateur. Le plein écran impose sa propre hauteur.
+const HAUTEUR_FIL = "h-[calc(56.25cqw+8rem)]";
 
 // Même forme que le lecteur final (zone d'image, légende, barre de
 // lecture, titres) pour éviter un saut visuel à l'arrivée.
 function SqueletteAnimation({ surMontage }: { surMontage: (el: HTMLDivElement | null) => void }) {
   return (
+    <div className="w-full [container-type:inline-size]">
     <div ref={surMontage} className={`flex ${HAUTEUR_FIL} w-full flex-col gap-2`}>
       <Skeleton className="min-h-0 flex-1 rounded-xl" />
       <Skeleton className="h-3.5 w-3/4 rounded" />
@@ -64,6 +67,7 @@ function SqueletteAnimation({ surMontage }: { surMontage: (el: HTMLDivElement | 
         <Skeleton className="h-7 w-28 rounded-full" />
         <Skeleton className="h-7 w-20 rounded-full" />
       </div>
+    </div>
     </div>
   );
 }
@@ -172,6 +176,7 @@ export function AnimationLecteur({ code, partageable = true }: { code: string; p
         document_ === null ? (
           <SqueletteAnimation surMontage={setZoneSqueletteEl} />
         ) : (
+          <div className="h-full w-full [container-type:inline-size]">
           <iframe
             ref={iframeRef}
             sandbox="allow-scripts"
@@ -183,6 +188,7 @@ export function AnimationLecteur({ code, partageable = true }: { code: string; p
             // supplémentaire dans le cadre.
             onLoad={(e) => e.currentTarget.focus()}
           />
+          </div>
         )
       }
     />

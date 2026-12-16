@@ -53,6 +53,21 @@ export const PALETTES: Record<"clair" | "sombre", Palette> = {
   },
 };
 
+// Widget et animation (16/12/2026, demande de Bourama) : Classinus choisit lui même ses couleurs, le jaune n'est plus
+// imposé. Celles ci ne sont que les couleurs de départ, lisibles dans les deux thèmes. Les dessins SVG gardent PALETTES.
+function paletteVisuelle(p: Palette): Palette {
+  return { ...p, accent: "#3B82F6", degrade: "#3B82F6", surAccent: "#FFFFFF", a: "#10B981", b: "#8B5CF6", c: "#F97316", d: "#EC4899" };
+}
+
+export const PALETTES_VISUELS: Record<ThemeIframe, Palette> = {
+  clair: paletteVisuelle(PALETTES.clair),
+  sombre: paletteVisuelle(PALETTES.sombre),
+};
+
+// Identifiant de la balise de style qui porte les couleurs du thème dans un widget. Elle est placée avant le code du
+// modèle : une couleur qu'il redéfinit dans :root l'emporte, y compris après un changement de thème.
+export const ID_STYLE_THEME = "dj-theme-vars";
+
 // Type du message que la page envoie au widget quand le thème change.
 export const TYPE_MESSAGE_THEME_WIDGET = "dj-widget-theme";
 
@@ -91,12 +106,15 @@ export function scriptThemeWidget(p: Palette): string {
     if (e.source !== parent) return;
     var d = e.data;
     if (!d || d.type !== TYPE || !d.palette) return;
+    var css = '';
     for (var i = 0; i < CLES.length; i++) {
       var v = d.palette[CLES[i]];
       if (typeof v !== 'string') continue;
       THEME[CLES[i]] = v;
-      document.documentElement.style.setProperty(nom(CLES[i]), v);
+      css += nom(CLES[i]) + ':' + v + ';';
     }
+    var style = document.getElementById('${ID_STYLE_THEME}');
+    if (style) style.textContent = ':root{' + css + '}';
     window.dispatchEvent(new Event('dj-theme'));
   });
 })();

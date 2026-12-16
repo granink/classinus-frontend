@@ -2,7 +2,7 @@ import type { TextesAnimation } from "@/lib/textesAnimation";
 import { RUNTIME_ANIMATION } from "./runtimeAnimation";
 import { RUNTIME_RENDU_VIDEO } from "./runtimeRenduVideo";
 import { construireStyleRenduVideo, type FormatVideo } from "./styleRenduVideo";
-import { PALETTES } from "@/lib/paletteIframe";
+import { PALETTES_VISUELS } from "@/lib/paletteIframe";
 
 // Document HTML complet du lecteur d'animation guidée, injecté dans une
 // <iframe srcDoc> (29/09/2026, demande Bourama). Comme pour les widgets
@@ -49,7 +49,7 @@ export function construireDocumentAnimation(
   // vidéo, sans contrôles ni animations (voir styleRenduVideo.ts).
   rendu?: { format: FormatVideo } | null,
 ): string {
-  const p = PALETTES[theme];
+  const p = PALETTES_VISUELS[theme];
   const conf = neutraliserScript(
     JSON.stringify({
       textes,
@@ -68,39 +68,36 @@ html,body{scrollbar-width:none !important;-ms-overflow-style:none !important;}
 html::-webkit-scrollbar,body::-webkit-scrollbar{display:none !important;width:0 !important;height:0 !important;}
 body{-webkit-tap-highlight-color:transparent;}
 #an-cadre{display:flex;flex-direction:column;height:100%;padding:0;gap:8px;}
-#an-zone{position:relative;flex:1;min-height:0;border:1px solid ${p.bordure};border-radius:12px;overflow:hidden;background:${p.surface};cursor:pointer;}
+#an-zone{position:relative;flex:1;min-height:0;overflow:hidden;cursor:pointer;}
 #an-zone svg{display:block;width:100%;height:100%;font-family:inherit;}
-#an-squelette{position:absolute;inset:0;background-image:linear-gradient(100deg,transparent 30%,${p.bordure} 50%,transparent 70%);background-size:250% 100%;animation:an-balayage 1.4s linear infinite;transition:opacity .3s ease;}
+#an-squelette{position:absolute;inset:0;border-radius:12px;background-image:linear-gradient(100deg,transparent 30%,${p.bordure} 50%,transparent 70%);background-size:250% 100%;animation:an-balayage 1.4s linear infinite;transition:opacity .3s ease;}
 #an-squelette.fini{opacity:0;pointer-events:none;animation:none;}
 @keyframes an-balayage{from{background-position:150% 0}to{background-position:-150% 0}}
 #an-voile{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .25s ease;}
 #an-voile.visible{opacity:1;}
-#an-voile span{display:flex;align-items:center;justify-content:center;width:60px;height:60px;border-radius:50%;background:${p.degrade};color:${p.surAccent};}
+#an-voile span{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:${p.texte};color:${p.fond};}
 #an-erreur{display:none;padding:8px 10px;border-radius:8px;background:rgba(220,60,50,0.15);border:1px solid rgba(220,60,50,0.4);color:${p.texte};font-size:12px;font-family:monospace;white-space:pre-wrap;}
-#an-legende{margin:0;min-height:2.8em;font-size:14px;line-height:1.5;color:${p.texte};}
+#an-legende{margin:0;min-height:2.8em;font-size:14px;line-height:1.4;text-align:center;color:${p.muet};}
 #an-legende.maj{animation:an-apparition .35s ease;}
 @keyframes an-apparition{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-#an-barre{display:flex;align-items:center;gap:8px;}
-#an-barre button{display:flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;padding:0;border-radius:50%;cursor:pointer;font:inherit;transition:filter .15s ease,transform .1s ease;}
+#an-barre{display:flex;align-items:center;gap:6px;}
+#an-barre button{display:flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;padding:0;border:none;border-radius:50%;background:transparent;color:${p.texte};cursor:pointer;font:inherit;transition:opacity .15s ease,transform .1s ease;}
+#an-barre button:hover{opacity:.7;}
 #an-barre button:active{transform:scale(0.96);}
-#an-jouer{background:${p.degrade};color:${p.surAccent};border:none;}
-#an-jouer:hover{filter:brightness(1.08);}
-#an-recom{background:transparent;color:${p.texte};border:1px solid ${p.bordure};}
-#an-recom:hover{border-color:${p.accent};}
 #an-jouer .ic-pause{display:none;}
 body.joue #an-jouer .ic-pause{display:block;}
 body.joue #an-jouer .ic-lecture{display:none;}
-#an-pos{--pos:0%;flex:1;min-width:0;height:6px;margin:0;border-radius:3px;-webkit-appearance:none;appearance:none;background:linear-gradient(to right,${p.accent} var(--pos),${p.bordure} var(--pos));cursor:pointer;}
-#an-pos::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:${p.accent};border:2px solid ${p.fond};}
-#an-pos::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:${p.accent};border:2px solid ${p.fond};}
+#an-pos{--pos:0%;flex:1;min-width:0;height:3px;margin:0 6px;border-radius:2px;-webkit-appearance:none;appearance:none;background:linear-gradient(to right,${p.texte} var(--pos),${p.bordure} var(--pos));cursor:pointer;}
+#an-pos::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:${p.texte};}
+#an-pos::-moz-range-thumb{width:12px;height:12px;border:none;border-radius:50%;background:${p.texte};}
 #an-pos::-moz-range-track{background:transparent;}
-#an-temps{flex:none;min-width:68px;text-align:right;font-size:12.5px;color:${p.muet};font-variant-numeric:tabular-nums;}
-#an-chap{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin;}
-#an-chap button{flex:none;font:inherit;font-size:12.5px;padding:6px 11px;border-radius:999px;border:1px solid ${p.bordure};background:transparent;color:${p.texte};cursor:pointer;transition:background .2s ease,border-color .2s ease;}
-#an-chap button:hover{border-color:${p.accent};}
+#an-temps{flex:none;min-width:68px;text-align:right;font-size:12px;color:${p.muet};font-variant-numeric:tabular-nums;}
+#an-chap{display:flex;justify-content:safe center;gap:14px;overflow-x:auto;scrollbar-width:none;}
+#an-chap button{flex:none;font:inherit;font-size:12.5px;padding:4px 0;border:none;border-bottom:2px solid transparent;background:transparent;color:${p.muet};cursor:pointer;transition:color .2s ease,border-color .2s ease;}
+#an-chap button:hover{color:${p.texte};}
 body.sans-chapitres #an-chap,body.sans-legende #an-legende{display:none;}
 body.echec #an-barre,body.echec #an-chap{opacity:.4;pointer-events:none;}
-#an-chap button.actif{border-color:${p.accent};background:${p.bordure};}
+#an-chap button.actif{color:${p.texte};border-bottom-color:${p.accent};}
 ${rendu ? construireStyleRenduVideo(p, rendu.format) : ""}</style></head><body>
 <div id="an-cadre">
 ${rendu ? '<div id="an-titre-rendu"></div>\n' : ""}<div id="an-zone"><div id="an-squelette"></div><div id="an-voile"><span>${ICONE_LECTURE}</span></div></div>
