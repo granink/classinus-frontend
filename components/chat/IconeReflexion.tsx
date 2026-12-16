@@ -28,6 +28,31 @@ const VARIANTES_SANS_POINTS: readonly Variante[] = VARIANTES.filter((variante) =
 
 const DELAI_POINT_MS = 150;
 
+// Sac d'animations (16/12/2026, demande de Bourama : certaines ne sortaient presque jamais, le tirage
+// au hasard simple les laissait de côté). Chaque animation est montrée une fois, dans un ordre mélangé,
+// avant que l'une d'elles revienne ; la première d'un nouveau tour n'est jamais la dernière montrée.
+// Le sac reste en mémoire d'une réflexion à l'autre (chaque ligne de réflexion est un composant neuf),
+// et chaque liste (avec ou sans les trois points) a le sien.
+const sacs = new Map<readonly Variante[], Variante[]>();
+const dernieres = new Map<readonly Variante[], Variante>();
+
+function varianteSuivante(liste: readonly Variante[]): Variante {
+  let sac = sacs.get(liste) ?? [];
+  if (sac.length === 0) {
+    sac = [...liste];
+    for (let i = sac.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [sac[i], sac[j]] = [sac[j], sac[i]];
+    }
+    const derniere = dernieres.get(liste);
+    if (sac.length > 1 && sac[0] === derniere) [sac[0], sac[sac.length - 1]] = [sac[sac.length - 1], sac[0]];
+  }
+  const choisie = sac.shift() as Variante;
+  sacs.set(liste, sac);
+  dernieres.set(liste, choisie);
+  return choisie;
+}
+
 function TroisPoints({ taille }: { taille: number }) {
   return (
     <svg width={taille} height={taille} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="overflow-visible">
@@ -60,12 +85,12 @@ export function IconeReflexion({
   sansPoints?: boolean;
 }) {
   const liste = sansPoints ? VARIANTES_SANS_POINTS : VARIANTES;
-  const [courante, setCourante] = useState<Variante>(() => tirerAutre(liste));
+  const [courante, setCourante] = useState<Variante>(() => varianteSuivante(liste));
 
   useEffect(() => {
     if (!enCours) return;
     const minuteur = window.setTimeout(
-      () => setCourante((avant) => tirerAutre(liste, avant)),
+      () => setCourante(() => varianteSuivante(liste)),
       tirerAutre<number>(DUREES_ATTENTE_MS)
     );
     return () => window.clearTimeout(minuteur);
