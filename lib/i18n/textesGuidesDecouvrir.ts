@@ -375,8 +375,8 @@ export const EN_GUIDES_DECOUVRIR: Record<string, string> = {
     "Depending on the content produced and the components the interface recognizes, a Classinus answer can be visual, interactive, multimedia, or executable. It can also create files you can download.",
   "Contenus visuels et interactifs":
     "Visual and interactive content",
-  "Diagrammes Mermaid, graphiques de données, schémas géométriques, cartes et fiches de révision. Côté interactif : QCM, questions interactives et widgets personnalisés. L'interactivité dépend du composant utilisé.":
-    "Mermaid diagrams, data charts, geometric figures, maps, and revision cards. On the interactive side: quizzes, interactive questions, and custom widgets. Interactivity depends on the component used.",
+  "Diagrammes Mermaid, graphiques en courbes, aires, barres ou camembert aux couleurs choisies par l'IA, schémas géométriques, cartes et fiches de révision. Côté interactif : QCM, questions interactives et widgets personnalisés. L'interactivité dépend du composant utilisé.":
+    "Mermaid diagrams, line, area, bar or pie charts in colors picked by the AI, geometric figures, maps, and revision cards. On the interactive side: quizzes, interactive questions, and custom widgets. Interactivity depends on the component used.",
   "Médias":
     "Media",
   "Images, galeries, lecteurs audio et vidéo, animations avec commandes de lecture et export vidéo, dessins SVG. Une réponse écrite peut aussi être lue à voix haute avec la synthèse vocale du navigateur, qui ignore les blocs de code.":
