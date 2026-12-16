@@ -18,6 +18,7 @@ Central entry point for all Classinus frontend documentation. English is the def
 - [Technical code map](./CARTOGRAPHIE_TECHNIQUE.md)
 - [Development guide](./DEVELOPPEMENT.md)
 - [Supported platforms](./PLATEFORMES.md)
+- [Security headers and signed updates](./SECURITE_ET_MISES_A_JOUR.md)
 - [Windows app updates and publishing](./appli-pc-mise-a-jour-et-publication.md)
 - [Store submission tracking](./soumission-stores.md)
 - [Waiting list for "Coming soon" models](./LISTE_ATTENTE_MODELES.md)
