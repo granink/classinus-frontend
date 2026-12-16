@@ -205,14 +205,15 @@ export function BlocExpansible({
   // d'état intermédiaire où rétrécir).
   function BoutonsActions({ avecTexte, surAgrandir }: { avecTexte: boolean; surAgrandir?: () => void }) {
     const classe = avecTexte
-      ? "flex items-center gap-1.5 rounded-lg border border-dj-bordure bg-dj-surface-haute px-2.5 py-1.5 text-xs text-dj-texte-muet hover:text-dj-texte"
-      : "flex h-8 w-8 items-center justify-center rounded-lg border border-dj-bordure bg-dj-surface-haute text-dj-texte-muet hover:text-dj-texte";
+      ? "flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-dj-texte-muet transition-colors hover:text-dj-texte"
+      : "flex h-8 w-8 items-center justify-center rounded-lg bg-dj-surface/80 text-dj-texte-muet backdrop-blur-sm transition-colors hover:text-dj-texte";
+    const tailleIcone = avecTexte ? 12 : 14;
     return (
       <>
         {actionsSupplementaires?.(avecTexte)}
         {texteACopier && (
           <button onClick={copier} className={classe} aria-label="Copier">
-            {copie ? <Check size={14} /> : <Copy size={14} />}
+            {copie ? <Check size={tailleIcone} /> : <Copy size={tailleIcone} />}
             {avecTexte && (copie ? "Copié" : "Copier")}
           </button>
         )}
@@ -224,13 +225,13 @@ export function BlocExpansible({
             className={`${classe} ${classeEtatTelechargement(etatTelechargement)}`}
             aria-label="Télécharger"
           >
-            <IconeTelechargement href={hrefTelechargement} size={14} />
+            <IconeTelechargement href={hrefTelechargement} size={tailleIcone} />
             {avecTexte && <LibelleTelechargement href={hrefTelechargement} defaut="Télécharger" />}
           </button>
         )}
         {surAgrandir && (
           <button onClick={surAgrandir} className={classe} aria-label={pleinEcran ? "Rétrécir" : "Agrandir"}>
-            {pleinEcran ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+            {pleinEcran ? <Minimize2 size={tailleIcone} /> : <Maximize2 size={tailleIcone} />}
             {avecTexte && (pleinEcran ? "Rétrécir" : "Agrandir")}
           </button>
         )}

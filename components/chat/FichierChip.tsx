@@ -324,18 +324,20 @@ function ImageGenereeChip({
 function BoutonsFormatBrut({ avecTexte, vueBrute, onChanger }: { avecTexte: boolean; vueBrute: boolean; onChanger: (v: boolean) => void }) {
   function classe(actif: boolean) {
     const base = avecTexte
-      ? "flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs"
-      : "flex h-8 w-8 items-center justify-center rounded-lg border";
-    return `${base} ${actif ? "border-dj-bordure-forte bg-dj-surface-haute text-dj-texte" : "border-dj-bordure bg-dj-surface-haute text-dj-texte-muet hover:text-dj-texte"}`;
+      ? "flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] transition-colors"
+      : "flex h-8 w-8 items-center justify-center rounded-lg backdrop-blur-sm transition-colors";
+    const fondInactif = avecTexte ? "" : "bg-dj-surface/80";
+    return `${base} ${actif ? "bg-dj-surface-haute text-dj-texte" : `${fondInactif} text-dj-texte-muet hover:text-dj-texte`}`;
   }
+  const tailleIcone = avecTexte ? 12 : 14;
   return (
     <>
       <button onClick={() => onChanger(false)} className={classe(!vueBrute)} aria-label="Formaté">
-        <Eye size={14} />
+        <Eye size={tailleIcone} />
         {avecTexte && "Formaté"}
       </button>
       <button onClick={() => onChanger(true)} className={classe(vueBrute)} aria-label="Brut">
-        <Code2 size={14} />
+        <Code2 size={tailleIcone} />
         {avecTexte && "Brut"}
       </button>
     </>

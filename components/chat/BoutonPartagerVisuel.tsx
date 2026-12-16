@@ -27,10 +27,10 @@ export function BoutonPartagerVisuel({
     variante === "discret"
       ? "flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-dj-texte-muet transition-opacity hover:text-dj-texte disabled:opacity-60 focus-visible:!opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/nu:opacity-100"
       : avecTexte
-        ? "flex items-center gap-1.5 rounded-lg border border-dj-bordure bg-dj-surface-haute px-2.5 py-1.5 text-xs text-dj-texte-muet hover:text-dj-texte disabled:opacity-60"
-        : "flex h-8 w-8 items-center justify-center rounded-lg border border-dj-bordure bg-dj-surface-haute text-dj-texte-muet hover:text-dj-texte disabled:opacity-60";
-  const taille = variante === "discret" ? 12 : 14;
+        ? "flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-dj-texte-muet transition-colors hover:text-dj-texte disabled:opacity-60"
+        : "flex h-8 w-8 items-center justify-center rounded-lg bg-dj-surface/80 text-dj-texte-muet backdrop-blur-sm transition-colors hover:text-dj-texte disabled:opacity-60";
   const texteVisible = variante === "discret" || avecTexte;
+  const taille = texteVisible ? 12 : 14;
 
   let icone = <Share2 size={taille} />;
   let texte: string = t.partager;
