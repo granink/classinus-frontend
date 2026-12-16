@@ -14,3 +14,9 @@ Corriger les contenus riches du chat (certains dans leur taille, d'autres en ent
 
 ## Reste
 Liste numérotée des autres contenus riches (1 à 28 dans la conversation avec Bourama), à traiter un par un avec lui.
+
+## Widgets et animations 2D et 3D (16/12/2026, numéros 4, 5 et 6)
+- Posés à plat : plus de cadre autour de la scène, lecteur épuré, conteneur principal des widgets sans carte, hauteur des animations qui suit la largeur.
+- Couleurs choisies par Classinus (`PALETTES_VISUELS` dans `lib/paletteIframe.ts`, consigne dans `core/profils_agents.py`). Les dessins SVG et les sites publiés gardent leur mise en page.
+- Retrait des cadres des boutons d'action repris de main.
+- À vérifier par Bourama sur staging.

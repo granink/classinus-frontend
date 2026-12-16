@@ -9,7 +9,7 @@ import { usePartageVisuel } from "@/lib/usePartageVisuel";
 import { Skeleton } from "@/components/Skeleton";
 import { useTheme } from "@/lib/useTheme";
 import { useProcheEcran } from "@/lib/useProcheEcran";
-import { PALETTES, TYPE_MESSAGE_THEME_WIDGET, scriptThemeWidget, variablesCss, type ThemeIframe } from "@/lib/paletteIframe";
+import { ID_STYLE_THEME, PALETTES_VISUELS, TYPE_MESSAGE_THEME_WIDGET, scriptThemeWidget, variablesCss, type ThemeIframe } from "@/lib/paletteIframe";
 import { HAUTEUR_INITIALE_WIDGET_PX, useHauteurWidget } from "@/lib/useHauteurWidget";
 import { SCRIPT_HAUTEUR_WIDGET } from "@/lib/scriptHauteurWidget";
 import {
@@ -35,16 +35,27 @@ import {
 // variables --dj-* et d'un objet THEME. Le modèle n'écrit jamais de couleur, de
 // fond ni de police : il utilise ces variables, et un changement de thème est
 // poussé dans le widget par message sans le recharger.
-export function construireDocumentWidget(code: string, theme: ThemeIframe): string {
-  const p = PALETTES[theme];
+// Retire le fond, le cadre et l'ombre du conteneur principal qu'un modèle ajoute parfois malgré la consigne.
+const STYLE_A_PLAT = `
+      html,body{background:transparent !important;}
+      .dj-carte{background:transparent;border:0;border-radius:0;padding:0;}
+      body>div:not(#dj-erreur-widget),body>main,body>section,body>article{
+        background:transparent !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;
+        padding-left:0 !important;padding-right:0 !important;
+      }`;
+
+// aPlat : dans le chat, le widget est posé à plat dans la page, sans carte autour (demande de Bourama, 16/12/2026).
+// Faux pour les sites publiés, qui utilisent ce même document et gardent leur propre mise en page.
+export function construireDocumentWidget(code: string, theme: ThemeIframe, { aPlat = false } = {}): string {
+  const p = PALETTES_VISUELS[theme];
   return `<!DOCTYPE html><html><head><meta charset="utf-8">
+    <style id="${ID_STYLE_THEME}">:root{${variablesCss(p)}}</style>
     <style>
       /* Le thème arrive sous forme de variables (--dj-fond, --dj-surface,
          --dj-texte, --dj-muet, --dj-bordure, --dj-accent, --dj-degrade,
-         --dj-sur-accent, --dj-a à --dj-d) : le modèle n'écrit ni couleur ni
-         fond ni police, et un changement de thème les met à jour sans
-         recharger le widget (voir scriptThemeWidget). */
-      :root{${variablesCss(p)}}
+         --dj-sur-accent, --dj-a à --dj-d) : texte et fonds suivent le thème, le
+         modèle choisit les couleurs de ses éléments. Un changement de thème met
+         les variables à jour sans recharger le widget (voir scriptThemeWidget). */
       html,body{margin:0;padding:0;background:transparent;color:var(--dj-texte);
         font-family:'Work Sans',system-ui,sans-serif;}
       *{box-sizing:border-box;}
@@ -64,11 +75,10 @@ export function construireDocumentWidget(code: string, theme: ThemeIframe): stri
       small,.dj-muet{color:var(--dj-muet);}
       hr{border:0;border-top:1px solid var(--dj-bordure);}
       pre,code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.9em;}
-      pre{background:var(--dj-surface);border:1px solid var(--dj-bordure);border-radius:8px;padding:10px 12px;overflow-x:auto;}
-      .dj-carte{background:var(--dj-surface);border:1px solid var(--dj-bordure);border-radius:12px;padding:16px;}
-      input, select, textarea{
-        background:var(--dj-surface);color:var(--dj-texte);border:1px solid var(--dj-bordure);
-        border-radius:8px;padding:6px 10px;font:inherit;font-size:14px;
+      pre{background:var(--dj-surface);border-radius:8px;padding:10px 12px;overflow-x:auto;}
+      input:not([type]), input[type=text], input[type=number], input[type=email], input[type=search], select, textarea{
+        background:var(--dj-surface);color:var(--dj-texte);border:1px solid transparent;
+        border-radius:8px;padding:7px 10px;font:inherit;font-size:14px;
       }
       input:focus, select:focus, textarea:focus{
         outline:none;border-color:var(--dj-accent);
@@ -79,20 +89,20 @@ export function construireDocumentWidget(code: string, theme: ThemeIframe): stri
       input[type=range]{padding:0;border:none;background:transparent;}
       input[type=range],input[type=checkbox],input[type=radio],progress{accent-color:var(--dj-accent);}
       button{
-        background:var(--dj-degrade);
-        color:var(--dj-sur-accent);border:none;border-radius:8px;padding:7px 14px;
-        font:inherit;font-size:14px;font-weight:600;cursor:pointer;
+        background:var(--dj-accent);color:var(--dj-sur-accent);border:none;border-radius:999px;padding:7px 16px;
+        font:inherit;font-size:14px;font-weight:500;cursor:pointer;transition:filter .15s ease,transform .1s ease;
       }
       button:hover{filter:brightness(1.08);}
-      button:active{filter:brightness(0.95);}
+      button:active{transform:scale(0.98);}
       table{border-collapse:collapse;}
-      td,th{border:1px solid var(--dj-bordure);padding:4px 8px;}
+      td,th{border:0;border-bottom:1px solid var(--dj-bordure);padding:6px 10px;text-align:left;}
       a{color:var(--dj-accent);}
       #dj-erreur-widget{
         display:none;margin-bottom:10px;padding:8px 10px;border-radius:8px;
         background:rgba(220,60,50,0.15);border:1px solid rgba(220,60,50,0.4);
         color:var(--dj-texte);font-size:12px;font-family:monospace;white-space:pre-wrap;
       }
+      ${aPlat ? STYLE_A_PLAT : ""}
     </style>
     <script>${scriptThemeWidget(p)}</script>
     </head><body>
@@ -245,12 +255,12 @@ export function WidgetSandbox({ code, partageable = true }: { code: string; part
   const resoluRef = useRef<ThemeIframe>(resolu);
   resoluRef.current = resolu;
   const srcDoc = useMemo(
-    () => (codeStable === null ? undefined : construireDocumentWidget(codeStable, resoluRef.current)),
+    () => (codeStable === null ? undefined : construireDocumentWidget(codeStable, resoluRef.current, { aPlat: true })),
     [codeStable],
   );
   const envoyerTheme = useCallback((cadre: HTMLIFrameElement | null) => {
     // "*" obligatoire (origine opaque de l'iframe isolée) ; le message ne contient que la palette de couleurs.
-    cadre?.contentWindow?.postMessage({ type: TYPE_MESSAGE_THEME_WIDGET, palette: PALETTES[resoluRef.current] }, "*");
+    cadre?.contentWindow?.postMessage({ type: TYPE_MESSAGE_THEME_WIDGET, palette: PALETTES_VISUELS[resoluRef.current] }, "*");
   }, []);
   useEffect(() => {
     envoyerTheme(iframeRef.current);
