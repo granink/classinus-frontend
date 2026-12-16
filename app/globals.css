@@ -680,6 +680,32 @@ html[data-superposition] *::-webkit-scrollbar {
 /* Une source entre dans la rangée pendant la recherche : elle apparaît en grossissant (150 ms), et
    l'icône remplacée s'estompe sur place (RangeeSourcesRecherche.tsx). Rien ne glisse hors du cadre,
    donc aucun logo n'est coupé. */
+/* Globe de la ligne de recherche (IconeGlobeTourne.tsx) : deux méridiens qui se resserrent et s'ouvrent
+   en alternance donnent l'impression d'un globe qui tourne. */
+@keyframes dj-globe-meridien {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0.08);
+  }
+}
+.dj-globe-meridien {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dj-globe-meridien 1.4s ease-in-out infinite;
+}
+.dj-globe-meridien-decale {
+  animation-delay: -0.7s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dj-globe-meridien {
+    animation: none;
+    transform: scaleX(0.5);
+  }
+}
+
 @keyframes dj-source-pop {
   from {
     opacity: 0;

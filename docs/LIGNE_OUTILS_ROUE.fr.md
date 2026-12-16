@@ -41,3 +41,7 @@ Demande du 25 novembre 2026. La partie backend (l'outil `commenter` et l'événe
 ## Sur téléphone (8 décembre 2026)
 
 Sur téléphone, un clic sur la ligne de résumé « N outils utilisés » ne déplie plus la liste dans le fil : il ouvre un panneau du bas « Outils utilisés » avec les lignes. Le détail d'une ligne se déplie toujours sur place dans le panneau. Voir [Panneaux et taille du texte sur téléphone](./PANNEAUX_TELEPHONE.fr.md).
+
+## Globe qui tourne (16 décembre 2026)
+
+Pendant qu'un outil dont l'icône est le globe (recherche web, exploration d'un site) tourne, son icône est un globe qui tourne (`components/chat/IconeGlobeTourne.tsx`, deux méridiens qui se resserrent et s'ouvrent en alternance). Quand l'outil se termine, le globe normal et fixe revient.

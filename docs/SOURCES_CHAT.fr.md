@@ -48,3 +48,7 @@ Le backend numérote les sources sur la conversation entière (voir `docs/chanti
 ## Sur téléphone
 
 Depuis le 8 décembre 2026, sur téléphone les sources ne se déplient plus dans le fil et ne s'ouvrent plus dans un panneau flottant : les cercles d'une ligne d'outil, le bouton « N sources » sous la réponse et la puce de source dans le texte ouvrent tous un panneau du bas « Sources » avec la même liste. Voir [Panneaux et taille du texte sur téléphone](./PANNEAUX_TELEPHONE.fr.md).
+
+## Quand la rangée de recherche tourne (16 décembre 2026)
+
+La rangée d'icônes qui tournent ne s'affiche que pendant qu'un outil de recherche (catégorie « rechercher » : recherche web, extraction, exploration) tourne vraiment. Elle s'arrête au même moment que la ligne de recherche, et ne continue plus de tourner pendant que Classinus réfléchit ou lance un autre outil. Les sources d'une recherche n'arrivent qu'à sa fin : la rangée montre donc les sources des recherches précédentes pendant qu'une suivante tourne. Le bouton « N sources » sous la réponse terminée ne change pas.

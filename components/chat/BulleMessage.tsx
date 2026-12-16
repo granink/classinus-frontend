@@ -24,6 +24,7 @@ import { remarkRangeesMedias } from "@/lib/remarkRangeesMedias";
 import dynamic from "next/dynamic";
 import { MenuSignalementCorrection, type ChoixSignalement } from "./MenuSignalementCorrection";
 import { IndicateurReflexion } from "@/components/IndicateurReflexion";
+import { estOutilDeRecherche } from "@/lib/outils";
 import {
   compterBlocsQuestion,
   composerReponsesGroupees,
@@ -1129,6 +1130,16 @@ function BulleMessageInterne({
     (!!outilsEnCours?.length ||
       (message.segments?.length ? message.segments[message.segments.length - 1].type !== "texte" : !message.content));
 
+  // La rangée d'icônes des sources ne tourne que pendant qu'un outil de recherche tourne vraiment
+  // (16/12/2026, demande de Bourama : elle continuait après la fin de la ligne de recherche, pendant que
+  // Classinus réfléchissait ou lançait un autre outil, et ne s'arrêtait pas). Elle s'arrête donc en même
+  // temps que la recherche. Le bouton des sources sous la réponse garde la condition plus large ci dessus.
+  const rangeeSourcesActive =
+    !estUtilisateur &&
+    !!travailEnCours &&
+    !attenteAutorisation &&
+    !!outilsEnCours?.some((o) => o.etat !== "termine" && estOutilDeRecherche(o.nomOutil));
+
   return (
     <div className={`group flex flex-col ${estUtilisateur ? "items-end" : "items-start"}`}>
       {/* Raisonnement tout en haut, avant le contenu de la réponse (31/07,
@@ -1524,7 +1535,7 @@ function BulleMessageInterne({
         />
       )}
 
-      {!estUtilisateur && <RangeeSourcesRecherche sources={sourcesAplaties} visible={rechercheEnCours} />}
+      {!estUtilisateur && <RangeeSourcesRecherche sources={sourcesAplaties} visible={rangeeSourcesActive} />}
 
       {/* Boutons d'action (31/07, demande Bourama) : pour l'assistant,
           n'apparaissent qu'une fois la génération VRAIMENT terminée --

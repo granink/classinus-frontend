@@ -41,3 +41,7 @@ Request of 25 November 2026. The backend part (the `commenter` tool and the `com
 ## On a phone (8 December 2026)
 
 On a phone, a click on the summary line "N tools used" no longer unfolds the list in the thread: it opens a bottom panel "Tools used" with the lines. The detail of one line still unfolds in place inside the panel. See [Panels and text size on a phone](./PANNEAUX_TELEPHONE.md).
+
+## Spinning globe (16 December 2026)
+
+While a tool whose icon is the globe (web search, site exploration) is running, its icon is a globe that turns (`components/chat/IconeGlobeTourne.tsx`, two meridians that tighten and open in turn). When the tool ends, the normal static globe comes back.

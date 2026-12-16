@@ -320,6 +320,11 @@ export function iconePrincipalePour(
   return { Icone: entree?.Icone ?? Wrench, appli: entree?.appli };
 }
 
+// Vrai pour un outil de la catégorie « rechercher » (recherche web, extraction, exploration...).
+export function estOutilDeRecherche(nom?: string): boolean {
+  return !!nom && OUTILS_DISPONIBLES.some((o) => o.nom === nom && o.onglet === "rechercher");
+}
+
 export const OUTILS_DISPONIBLES: { nom: string; label: string; Icone: typeof Search; onglet: OngletOutil; appli?: string }[] = [
   { nom: "generer_document", label: "Générer un PDF/texte", Icone: FileText, onglet: "generer" },
   { nom: "generer_document_word", label: "Générer un Word", Icone: FileType, onglet: "generer" },

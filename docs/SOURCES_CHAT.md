@@ -48,3 +48,7 @@ The backend numbers sources across the whole conversation (see the backend's `do
 ## On a phone
 
 Since 8 December 2026, on a phone the sources do not unfold in the thread and do not open as a floating panel: the circles of a tool line, the "N sources" button under the answer and the source chip in the text all open a bottom panel "Sources" with the same list. See [Panels and text size on a phone](./PANNEAUX_TELEPHONE.md).
+
+## When the search row runs (16 December 2026)
+
+The row of rotating icons is shown only while a search tool (category "search": web search, extraction, exploration) is really running. It stops at the same moment as the search line, and no longer keeps turning while Classinus thinks or runs another tool. The sources of a search arrive only when it ends, so the row shows the sources of the earlier searches while a later one runs. The button "N sources" under the finished answer is unchanged.

@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ComponentProps } from "react";
-import { CheckCircle2, ChevronDown, ChevronRight, Loader2 } from "lucide-react";
+import { CheckCircle2, ChevronDown, ChevronRight, Globe, Loader2 } from "lucide-react";
 import { BlocRequeteResultat } from "./BlocRequeteResultat";
 import { IconeCrayon } from "./IconeCrayon";
+import { IconeGlobeTourne } from "./IconeGlobeTourne";
 import type { SourcesBulle } from "./SourcesBulle";
 import { BlocSources } from "./BlocSources";
 import { GalerieImagesBulle } from "./GalerieImagesBulle";
@@ -201,6 +202,9 @@ export function LigneOutil({
     <>
       {logoUnique ? (
         <LogoSite domaine={logoUnique} size={13} />
+      ) : Icone === Globe && phase === "en_cours" ? (
+        // Le globe de la recherche tourne tant que l'outil tourne (16/12/2026, demande de Bourama).
+        <IconeGlobeTourne size={13} couleur={couleur} />
       ) : (
         <Icone size={13} className={couleur ? undefined : "text-dj-texte"} style={couleur ? { color: couleur } : undefined} />
       )}
