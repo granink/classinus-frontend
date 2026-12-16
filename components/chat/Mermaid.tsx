@@ -55,16 +55,10 @@ function cleMemoire(definition: string, largeurColonne: number): string {
 const DELAI_MAX_POLICES_MS = 1500;
 const policesPretes = new Map<string, Promise<string>>();
 
-// Police des organigrammes et autres schémas : celle du texte des réponses du
-// modèle (variable --font-chat, voir app/polices.css), pour que le schéma et le
-// texte autour se lisent d'un seul tenant. Les cartes mentales gardent la police
-// d'interface (--font-inter).
-const POLICE_SCHEMA = { variable: "--font-chat", secours: "Georgia, serif" };
-const POLICE_CARTE_MENTALE = { variable: "--font-inter", secours: "system-ui, sans-serif" };
-
-function estCarteMentale(definition: string): boolean {
-  return /^\s*mindmap\b/i.test(definition);
-}
+// Police de tous les diagrammes (organigrammes, cartes mentales...) : celle du
+// texte des réponses du modèle (variable --font-chat, voir app/polices.css),
+// pour que le schéma et le texte autour se lisent d'un seul tenant.
+const POLICE_DIAGRAMME = { variable: "--font-chat", secours: "Georgia, serif" };
 
 function preparerPolice({ variable, secours }: { variable: string; secours: string }): Promise<string> {
   const deja = policesPretes.get(variable);
@@ -127,20 +121,6 @@ function initialiserMermaid(mermaid: MoteurMermaid, famille: string) {
 async function dessiner(mermaid: MoteurMermaid, definition: string): Promise<Rendu> {
   const { svg } = await mermaid.render(`mermaid-${++compteurMermaid}`, definition);
   return { svg, taille: lireTailleSvg(svg), depart: positionDepart(definition) };
-}
-
-// La configuration de mermaid est globale : deux dessins lancés en même temps
-// avec deux polices différentes (schéma et carte mentale) se la disputeraient.
-// Chaque dessin passe donc à la file, avec sa propre initialisation.
-let fileDessin: Promise<unknown> = Promise.resolve();
-
-function dessinerALaFile(mermaid: MoteurMermaid, famille: string, definition: string): Promise<Rendu> {
-  const suite = fileDessin.then(() => {
-    initialiserMermaid(mermaid, famille);
-    return dessiner(mermaid, definition);
-  });
-  fileDessin = suite.catch(() => undefined);
-  return suite;
 }
 
 // Rend un diagramme Mermaid (flowchart, séquence, gantt, état, carte mentale...)
@@ -234,15 +214,16 @@ export function Mermaid({
           return;
         }
         // Le moteur et la police se chargent en même temps.
-        const [mermaid, famille] = await Promise.all([import("mermaid").then((m) => m.default), preparerPolice(estCarteMentale(definition) ? POLICE_CARTE_MENTALE : POLICE_SCHEMA)]);
-        const origine = await dessinerALaFile(mermaid, famille, definition);
+        const [mermaid, famille] = await Promise.all([import("mermaid").then((m) => m.default), preparerPolice(POLICE_DIAGRAMME)]);
+        initialiserMermaid(mermaid, famille);
+        const origine = await dessiner(mermaid, definition);
         let choisi = origine;
         // Un arbre vertical trop large pour être lisible est essayé en
         // horizontal : il s'allonge vers le bas, ce qui défile avec le chat.
         const variante = variantHorizontale(definition);
         if (variante && origine.taille && echelleAjustee(origine.taille, colonne) < ECHELLE_LISIBLE_MIN) {
           try {
-            const alternative = await dessinerALaFile(mermaid, famille, variante);
+            const alternative = await dessiner(mermaid, variante);
             if (preferer(origine.taille, alternative.taille, colonne) === "alternative") choisi = alternative;
           } catch {
             // La variante est une simple tentative : en cas d'échec on garde l'origine.
