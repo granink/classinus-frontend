@@ -509,8 +509,11 @@ export function OutilResultatBulle({
             groupeOuvert ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
           }`}
         >
-          {/* overflow-clip et non hidden : hidden empêcherait la flèche des réflexions de flotter. */}
-          <div className="flex min-h-0 flex-col overflow-clip">
+          {/* overflow-clip et non hidden : hidden empêcherait la flèche des réflexions de flotter.
+              min-w-0 est indispensable avec clip : contrairement à hidden, clip laisse la largeur minimale
+              automatique de l'élément de grille, qui s'élargissait alors jusqu'à la largeur du texte entier.
+              Les libellés d'outils ne débordaient plus, donc leur fondu de fin ne s'affichait plus. */}
+          <div className="flex min-h-0 min-w-0 flex-col overflow-clip">
             {elementsResultats}
           </div>
         </div>
