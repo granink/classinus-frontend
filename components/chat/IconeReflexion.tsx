@@ -22,34 +22,27 @@ const VARIANTES: readonly Variante[] = [
   { Icone: null, animation: "" },
 ];
 
-// Sans les trois points : pour le bouton « aller en bas » (BoutonAllerEnBas.tsx), qui ne doit pas ressembler
-// aux trois points de claude.ai (16/12/2026, demande de Bourama).
-const VARIANTES_SANS_POINTS: readonly Variante[] = VARIANTES.filter((variante) => variante.Icone);
-
 const DELAI_POINT_MS = 150;
 
 // Sac d'animations (16/12/2026, demande de Bourama : certaines ne sortaient presque jamais, le tirage
 // au hasard simple les laissait de côté). Chaque animation est montrée une fois, dans un ordre mélangé,
 // avant que l'une d'elles revienne ; la première d'un nouveau tour n'est jamais la dernière montrée.
 // Le sac reste en mémoire d'une réflexion à l'autre (chaque ligne de réflexion est un composant neuf),
-// et chaque liste (avec ou sans les trois points) a le sien.
-const sacs = new Map<readonly Variante[], Variante[]>();
-const dernieres = new Map<readonly Variante[], Variante>();
+// et il est partagé par les lignes de réflexion et par le bouton « aller en bas ».
+let sac: Variante[] = [];
+let derniere: Variante | undefined;
 
-function varianteSuivante(liste: readonly Variante[]): Variante {
-  let sac = sacs.get(liste) ?? [];
+function varianteSuivante(): Variante {
   if (sac.length === 0) {
-    sac = [...liste];
+    sac = [...VARIANTES];
     for (let i = sac.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [sac[i], sac[j]] = [sac[j], sac[i]];
     }
-    const derniere = dernieres.get(liste);
     if (sac.length > 1 && sac[0] === derniere) [sac[0], sac[sac.length - 1]] = [sac[sac.length - 1], sac[0]];
   }
   const choisie = sac.shift() as Variante;
-  sacs.set(liste, sac);
-  dernieres.set(liste, choisie);
+  derniere = choisie;
   return choisie;
 }
 
@@ -75,33 +68,24 @@ function PointCommentaire() {
   return <span className="h-1.5 w-1.5 rounded-full bg-dj-texte-muet" aria-hidden />;
 }
 
-export function IconeReflexion({
-  enCours,
-  taille = 13,
-  sansPoints = false,
-}: {
-  enCours: boolean;
-  taille?: number;
-  sansPoints?: boolean;
-}) {
-  const liste = sansPoints ? VARIANTES_SANS_POINTS : VARIANTES;
-  const [courante, setCourante] = useState<Variante>(() => varianteSuivante(liste));
+export function IconeReflexion({ enCours, taille = 13 }: { enCours: boolean; taille?: number }) {
+  const [courante, setCourante] = useState<Variante>(() => varianteSuivante());
 
   useEffect(() => {
     if (!enCours) return;
     const minuteur = window.setTimeout(
-      () => setCourante(() => varianteSuivante(liste)),
+      () => setCourante(() => varianteSuivante()),
       tirerAutre<number>(DUREES_ATTENTE_MS)
     );
     return () => window.clearTimeout(minuteur);
-  }, [enCours, courante, liste]);
+  }, [enCours, courante]);
 
   const { Icone, animation } = courante;
 
   return (
     // La clé relance le fondu à chaque changement d'icône.
     <span
-      key={enCours ? liste.indexOf(courante) : "finie"}
+      key={enCours ? VARIANTES.indexOf(courante) : "finie"}
       className="flex animate-dj-fade-in-rapide items-center justify-center text-dj-texte motion-reduce:animate-none"
     >
       {enCours ? (

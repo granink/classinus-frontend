@@ -44,7 +44,7 @@ export function BoutonAllerEnBas({
         <span className="relative flex h-4 w-4 items-center justify-center">
           {enCours && (
             <span className="absolute inset-0 flex items-center justify-center transition-opacity duration-150 group-hover:opacity-0 group-focus-visible:opacity-0">
-              <IconeReflexion enCours taille={16} sansPoints />
+              <IconeReflexion enCours taille={16} />
             </span>
           )}
           <span
