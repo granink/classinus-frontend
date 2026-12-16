@@ -5,8 +5,8 @@ import type { ComplementChamp } from "@/lib/questionRiche";
 import { TEXTES_QUESTION } from "@/lib/textesQuestionRiche";
 import { useLocale } from "@/lib/i18n/useLocale";
 
-// Complément libre "À ajouter ?" sous un champ qui n'est pas un choix (les choix ont déjà
-// "Autre") : la personne peut joindre une précision, une correction ou du contexte à sa réponse.
+// Complément libre "À ajouter ?" sous un champ qui n'est ni un choix (les choix ont déjà
+// "Autre") ni un texte (déjà libre) : la personne peut joindre une précision, une correction ou du contexte à sa réponse.
 // Fermé par défaut pour ne pas alourdir la carte ; un clic ouvre le champ.
 export function ChampAjout({
   valeur,

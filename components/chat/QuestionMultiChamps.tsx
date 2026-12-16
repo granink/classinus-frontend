@@ -31,7 +31,7 @@ import { ChampAjout } from "./ChampAjout";
 // blocMultiChamps, lib/questionRiche.ts) : phrase du gabarit_reponse écrit
 // par Classinus pour ce sous-champ si présent, sinon la question en gras
 // suivie de la réponse. Chaque sous-champ qui n'est pas un choix a aussi
-// son complément libre "À ajouter ?" ; les choix ont "Autre".
+// son complément libre "À ajouter ?", sauf le texte (déjà libre) ; les choix ont "Autre".
 //
 // Mode groupé (18/09/2026, demande Bourama) : quand plusieurs questions sont
 // posées dans le même message, ce formulaire n'a plus son propre bouton
@@ -152,7 +152,7 @@ export function QuestionMultiChamps({
                 />
               )
             )}
-            {champ.type !== "choix_unique" && champ.type !== "choix_multiple" && (
+            {champ.type !== "choix_unique" && champ.type !== "choix_multiple" && champ.type !== "texte" && (
               <ChampAjout valeur={complements[index]} onChange={(c) => majComplement(index, c)} desactive={desactive} />
             )}
           </div>

@@ -31,8 +31,8 @@ import { useLocale } from "@/lib/i18n/useLocale";
 // QuestionMultiChamps.tsx. Le rendu d'une question seule est dans
 // ChampStandalone.tsx.
 //
-// Chaque question à choix a toujours "Autre", chaque autre type a un
-// complément libre "À ajouter ?" (demande Bourama).
+// Chaque question à choix a toujours "Autre", chaque type hors choix et
+// texte a un complément libre "À ajouter ?" (demande Bourama).
 //
 // PORTÉE ICI (Lot 2, frontend uniquement) : affichage + interaction pure.
 // Le composant expose le résultat via la prop onReponse(texteFinal) --
