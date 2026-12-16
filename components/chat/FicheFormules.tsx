@@ -38,6 +38,11 @@ function rendreExpressionKatex(latex: string): string {
   }
 }
 
+// CORRECTIF 2026-12-16 (bug remonté par Bourama : une formule longue en hauteur créait sa propre barre de
+// défilement dans la fiche au lieu d'agrandir la fiche) : le conteneur de la formule avait overflow-x-auto,
+// or en CSS un overflow-x autre que visible force aussi overflow-y à auto, donc toute formule plus haute que
+// sa ligne (fractions, sommes, intégrales avec limites) recevait une barre verticale. Le conteneur n'a plus
+// d'overflow : la formule se replie à la ligne (voir rendreExpressionKatex) et la fiche grandit avec elle.
 export function FicheFormules({ fiche }: { fiche: FicheFormulesData }) {
   return (
     <div className="my-3 animate-dj-fade-in rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4">
@@ -52,7 +57,7 @@ export function FicheFormules({ fiche }: { fiche: FicheFormulesData }) {
           <div key={index} className="rounded-cgpt-carte border border-dj-bordure bg-dj-surface-haute p-3">
             <p className="text-xs font-medium text-dj-texte-muet">{item.nom}</p>
             <div
-              className="mt-1 overflow-x-auto text-center text-sm text-dj-texte"
+              className="mt-1 max-w-full text-center text-sm text-dj-texte"
               dangerouslySetInnerHTML={{ __html: rendreExpressionKatex(item.expression) }}
             />
             {item.description && <p className="mt-1.5 text-xs text-dj-texte-muet">{item.description}</p>}

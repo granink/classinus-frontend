@@ -15,12 +15,12 @@ function Valeur({ valeur }: { valeur: ValeurAttribut | undefined }) {
   if (valeur === undefined) {
     return (
       <span title={t.produitsNonRenseigne}>
-        <Minus size={14} className="mx-auto text-dj-texte-muet" aria-label={t.produitsNonRenseigne} />
+        <Minus size={14} className="mx-auto block text-dj-texte-muet" aria-label={t.produitsNonRenseigne} />
       </span>
     );
   }
-  if (valeur === true) return <Check size={16} className="mx-auto" aria-label={t.produitsOui} />;
-  if (valeur === false) return <X size={16} className="mx-auto text-dj-texte-muet" aria-label={t.produitsNon} />;
+  if (valeur === true) return <Check size={16} className="mx-auto block" aria-label={t.produitsOui} />;
+  if (valeur === false) return <X size={16} className="mx-auto block text-dj-texte-muet" aria-label={t.produitsNon} />;
   return <span className="break-words">{valeur}</span>;
 }
 
@@ -70,7 +70,7 @@ function ContenuProduits({ donnees }: { donnees: ProduitsDonnees }) {
                   {l.label}
                 </th>
                 {l.valeurs.map((v, j) => (
-                  <td key={j} className="p-1.5 text-center">
+                  <td key={j} className="p-1.5 text-center align-middle">
                     <Valeur valeur={v} />
                   </td>
                 ))}
@@ -78,28 +78,31 @@ function ContenuProduits({ donnees }: { donnees: ProduitsDonnees }) {
             ))}
           </tbody>
         )}
+        {avecPoints && (
+          <tbody>
+            <tr className="border-t border-dj-bordure align-top">
+              <th scope="row" className="p-1.5" />
+              {produits.map((p, i) => (
+                <td key={`${p.nom}-${i}`} className="min-w-0 space-y-1 p-1.5 text-left text-[11px] sm:text-xs">
+                  {p.avantages.map((a, k) => (
+                    <p key={`a${k}`} className="flex gap-1">
+                      <Check size={12} className="mt-0.5 shrink-0" aria-label={t.produitsAvantages} />
+                      <span className="min-w-0 break-words">{a}</span>
+                    </p>
+                  ))}
+                  {p.inconvenients.map((a, k) => (
+                    <p key={`i${k}`} className="flex gap-1 text-dj-texte-muet">
+                      <X size={12} className="mt-0.5 shrink-0" aria-label={t.produitsInconvenients} />
+                      <span className="min-w-0 break-words">{a}</span>
+                    </p>
+                  ))}
+                </td>
+              ))}
+            </tr>
+          </tbody>
+        )}
       </table>
 
-      {avecPoints && (
-        <div className="mt-3 grid gap-2 border-t border-dj-bordure pt-3" style={{ gridTemplateColumns: `repeat(${produits.length}, minmax(0, 1fr))` }}>
-          {produits.map((p, i) => (
-            <div key={`${p.nom}-${i}`} className="min-w-0 space-y-1 text-[11px] sm:text-xs">
-              {p.avantages.map((a, k) => (
-                <p key={`a${k}`} className="flex gap-1">
-                  <Check size={12} className="mt-0.5 shrink-0" aria-label={t.produitsAvantages} />
-                  <span className="min-w-0 break-words">{a}</span>
-                </p>
-              ))}
-              {p.inconvenients.map((a, k) => (
-                <p key={`i${k}`} className="flex gap-1 text-dj-texte-muet">
-                  <X size={12} className="mt-0.5 shrink-0" aria-label={t.produitsInconvenients} />
-                  <span className="min-w-0 break-words">{a}</span>
-                </p>
-              ))}
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   );
 }
