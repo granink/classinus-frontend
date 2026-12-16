@@ -18,6 +18,7 @@ Point d'entrée central de toute la documentation du frontend Classinus. L'angla
 - [Cartographie technique](./CARTOGRAPHIE_TECHNIQUE.fr.md)
 - [Guide de développement](./DEVELOPPEMENT.fr.md)
 - [Plateformes prises en charge](./PLATEFORMES.fr.md)
+- [En-têtes de sécurité et mises à jour signées](./SECURITE_ET_MISES_A_JOUR.fr.md)
 - [Mises à jour et publication de l'application Windows](./appli-pc-mise-a-jour-et-publication.fr.md)
 - [Suivi des soumissions aux stores](./soumission-stores.fr.md)
 - [Liste d'attente des modèles « Bientôt »](./LISTE_ATTENTE_MODELES.fr.md)

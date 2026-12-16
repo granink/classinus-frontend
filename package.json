@@ -63,7 +63,8 @@
     "test:markdown-produit": "node tests/verifier-markdown-produit.mjs",
     "test:domaines-nus": "node tests/verifier-domaines-nus.mjs",
     "test:skills-github": "node tests/verifier-skills-github.mjs",
-    "test:graphiques-excel": "node tests/verifier-graphiques-excel.mjs"
+    "test:graphiques-excel": "node tests/verifier-graphiques-excel.mjs",
+    "test:signature-ota": "node tests/verifier-signature-ota.mjs"
   },
   "dependencies": {
     "@anaralabs/lector": "3.7.1",

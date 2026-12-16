@@ -8,12 +8,16 @@
 //   OTA_URL_ZIP      adresse de téléchargement du zip
 //   OTA_HEURE_BUILD  heure de construction en millisecondes, la même valeur que
 //                    NEXT_PUBLIC_BUILD_TIME injectée dans le bundle lui-même
+//   OTA_CLE_PRIVEE   clé privée ECDSA P-256 (PEM) qui signe latest.json, secret du dépôt. L'appli refuse toute
+//                    mise à jour dont la signature ne correspond pas à sa clé publique (lib/signatureOta.mjs).
 // Le numéro d'APK minimum vient de ota.config.json (à relever dès qu'un
 // changement natif rend les anciens APK incompatibles avec le nouveau JS).
 //
 // Usage : node scripts/generer-latest-ota.mjs chemin/vers/latest.json
 
+import { createPrivateKey, sign } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
+import { messageSigneOta } from "../lib/signatureOta.mjs";
 
 function exiger(nom) {
   const valeur = process.env[nom];
@@ -34,6 +38,7 @@ const version = exiger("OTA_VERSION");
 const sha256 = exiger("OTA_SHA256");
 const url = exiger("OTA_URL_ZIP");
 const heureBuild = Number(exiger("OTA_HEURE_BUILD"));
+const clePrivee = exiger("OTA_CLE_PRIVEE").replace(/\\n/g, "\n");
 
 if (!/^[a-f0-9]{64}$/.test(sha256)) {
   console.error("L'empreinte sha256 n'a pas le bon format.");
@@ -55,6 +60,11 @@ if (!Number.isInteger(versionNativeMin) || versionNativeMin < 1) {
   process.exit(1);
 }
 
-const contenu = { version, url, sha256, versionNativeMin, heureBuild };
+const infos = { version, url, sha256, versionNativeMin, heureBuild };
+const signature = sign("sha256", Buffer.from(messageSigneOta(infos)), {
+  key: createPrivateKey(clePrivee),
+  dsaEncoding: "ieee-p1363",
+}).toString("base64");
+const contenu = { ...infos, signature };
 writeFileSync(cheminSortie, JSON.stringify(contenu, null, 2) + "\n");
 console.log(`latest.json écrit : ${version}`);
