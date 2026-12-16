@@ -147,7 +147,7 @@ export function AnimationLecteur({ code, partageable = true }: { code: string; p
 
   const construireDocumentVideo = useCallback(
     (format: FormatVideo) =>
-      codeStable === null ? null : construireDocumentAnimation(codeStable, themeDoc, textes, null, { format }),
+      codeStable === null ? null : construireDocumentAnimation(codeStable, themeDoc, textes, null, { format }, policeRef.current ?? ""),
     [codeStable, themeDoc, textes],
   );
   const video = useVideoAnimation(construireDocumentVideo);
