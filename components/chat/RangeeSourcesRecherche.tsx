@@ -5,6 +5,7 @@ import { FileText } from "lucide-react";
 import { LogoSite } from "./LogoSite";
 import { CLE_DOCUMENT, clesDeSources } from "./CerclesSources";
 import { sourcesUniques } from "./BoutonSourcesTour";
+import { logoPourDomaine, normaliserDomaine, urlLogoSite } from "@/lib/logosSites";
 import type { SourcePanneau } from "./PanneauSources";
 
 // Rangée des sources pendant la recherche (12/12/2026, demande de Bourama) : cinq petites icônes,
@@ -41,6 +42,7 @@ export function RangeeSourcesRecherche({ sources, visible }: { sources: SourcePa
   const fileRef = useRef<string[]>([]);
   const connuesRef = useRef(new Set<string>());
   const compteurRef = useRef(0);
+  const prechauffesRef = useRef(new Set<string>());
   // La dernière icône sortie, gardée 160 ms pour s'estomper sur place, puis retirée pour de bon.
   const [sortante, setSortante] = useState<Place | null>(null);
   const minuteurSortieRef = useRef<number | null>(null);
@@ -64,6 +66,18 @@ export function RangeeSourcesRecherche({ sources, visible }: { sources: SourcePa
     placesRef.current = [...placesRef.current, ...nouvelles.slice(0, libres).map((cle) => ({ id: ++compteurRef.current, cle }))];
     fileRef.current = [...nouvelles.slice(libres), ...fileRef.current];
     setPlaces(placesRef.current);
+  }, [signature]);
+
+  // Chargement anticipé : les logos des sources encore en attente se téléchargent dès que la source est
+  // connue, pour être déjà là quand leur tour arrive dans la rangée (16/12/2026, demande de Bourama : rapide).
+  useEffect(() => {
+    for (const cle of signature ? signature.split("|") : []) {
+      if (cle === CLE_DOCUMENT) continue;
+      const nom = normaliserDomaine(cle);
+      if (!nom || logoPourDomaine(nom) || prechauffesRef.current.has(nom)) continue;
+      prechauffesRef.current.add(nom);
+      new Image().src = urlLogoSite(nom);
+    }
   }, [signature]);
 
   useEffect(() => {
