@@ -50,6 +50,7 @@
     "test:liens-entrants": "node tests/verifier-liens-entrants.mjs",
     "test:gestion-erreurs": "node tests/verifier-gestion-erreurs.mjs",
     "test:reprise-flux-chat": "node tests/verifier-reprise-flux-chat.mjs",
+    "test:controleur-tour-chat": "node tests/verifier-controleur-tour-chat.mjs",
     "test:historique-branches": "node tests/verifier-historique-branches.mjs",
     "postinstall": "node scripts/appliquer-correctif-lector.mjs",
     "test:i18n": "node tests/verifier-i18n.mjs",

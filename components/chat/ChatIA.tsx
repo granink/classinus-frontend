@@ -8,6 +8,7 @@ import { createPortal } from "react-dom";
 import { appelerApi, appelerApiStream, lireEtatTourEnCours, signalerPedagogique, suivreTourEnCours } from "@/lib/api";
 import { useMasquage } from "@/lib/useMasquage";
 import { RAISON_DEMONTAGE, demontageDemande } from "@/lib/repriseFluxChat";
+import { fermerControleurTour, ouvrirControleurTour } from "@/lib/controleurTourChat";
 import { dernierIdEnregistre, versionsAvecActiveMiseAJour, versionsExistantesPour } from "@/lib/versionsConversation";
 import { useNotificationsPush, proposerNotificationsPushUneFois } from "@/lib/useNotificationsPush";
 import { BulleMessage, MessageAffiche, SegmentMessage } from "./BulleMessage";
@@ -1270,8 +1271,7 @@ export function ChatIA({
     textesTermineRef.current.clear();
     setRaisonnementEnCours(false);
 
-    const controleur = new AbortController();
-    controleurAbandonRef.current = controleur;
+    const controleur = ouvrirControleurTour(controleurAbandonRef);
     try {
       await lireFluxChat(
         {
@@ -1324,10 +1324,7 @@ export function ChatIA({
         });
       }
     } finally {
-      // Ne libère la référence que si elle est encore celle de CETTE génération : le finally d'une
-      // ancienne génération ne doit jamais effacer le contrôleur d'une génération plus récente,
-      // sinon le bouton Arrêter ne coupe plus le flux affiché.
-      if (controleurAbandonRef.current === controleur) controleurAbandonRef.current = null;
+      fermerControleurTour(controleurAbandonRef, controleur);
       setGenEnCours(false);
       // Même filet que dans les autres finally de fin de génération (voir
       // envoyerMessage plus bas) : évite que la bulle de raisonnement
@@ -1704,8 +1701,7 @@ export function ChatIA({
       tourEcritSuiviRef.current = true;
     }
 
-    const controleur = new AbortController();
-    controleurAbandonRef.current = controleur;
+    const controleur = ouvrirControleurTour(controleurAbandonRef);
     try {
       await lireFluxChat(
         {
@@ -1794,10 +1790,7 @@ export function ChatIA({
         });
       }
     } finally {
-      // Ne libère la référence que si elle est encore celle de CETTE génération : le finally d'une
-      // ancienne génération ne doit jamais effacer le contrôleur d'une génération plus récente,
-      // sinon le bouton Arrêter ne coupe plus le flux affiché.
-      if (controleurAbandonRef.current === controleur) controleurAbandonRef.current = null;
+      fermerControleurTour(controleurAbandonRef, controleur);
       setGenEnCours(false);
       if (tourEcritSuiviRef.current) {
         tourEcritSuiviRef.current = false;
@@ -1864,8 +1857,7 @@ export function ChatIA({
     reinitialiserAffichageControle();
     setGenEnCours(true);
 
-    const controleur = new AbortController();
-    controleurAbandonRef.current = controleur;
+    const controleur = ouvrirControleurTour(controleurAbandonRef);
     try {
       await lireFluxChat(
         {
@@ -1924,10 +1916,7 @@ export function ChatIA({
         });
       }
     } finally {
-      // Ne libère la référence que si elle est encore celle de CETTE génération : le finally d'une
-      // ancienne génération ne doit jamais effacer le contrôleur d'une génération plus récente,
-      // sinon le bouton Arrêter ne coupe plus le flux affiché.
-      if (controleurAbandonRef.current === controleur) controleurAbandonRef.current = null;
+      fermerControleurTour(controleurAbandonRef, controleur);
       setGenEnCours(false);
       setRaisonnementEnCours(false);
     }
@@ -1997,8 +1986,7 @@ export function ChatIA({
     reinitialiserAffichageControle();
     setGenEnCours(true);
 
-    const controleur = new AbortController();
-    controleurAbandonRef.current = controleur;
+    const controleur = ouvrirControleurTour(controleurAbandonRef);
     try {
       await lireFluxChat(
         {
@@ -2047,10 +2035,7 @@ export function ChatIA({
         });
       }
     } finally {
-      // Ne libère la référence que si elle est encore celle de CETTE génération : le finally d'une
-      // ancienne génération ne doit jamais effacer le contrôleur d'une génération plus récente,
-      // sinon le bouton Arrêter ne coupe plus le flux affiché.
-      if (controleurAbandonRef.current === controleur) controleurAbandonRef.current = null;
+      fermerControleurTour(controleurAbandonRef, controleur);
       setGenEnCours(false);
       setRaisonnementEnCours(false);
     }
@@ -2218,8 +2203,7 @@ export function ChatIA({
       }
       suite.push({ id: null, role: "assistant", content: "", segments: [] });
 
-      const controleur = new AbortController();
-      controleurAbandonRef.current = controleur;
+      const controleur = ouvrirControleurTour(controleurAbandonRef);
       majMessages(() => base.concat(suite));
       reinitialiserAffichageControle();
       setGenEnCours(true);
@@ -2240,7 +2224,7 @@ export function ChatIA({
           });
         }
       } finally {
-        if (controleurAbandonRef.current === controleur) controleurAbandonRef.current = null;
+        fermerControleurTour(controleurAbandonRef, controleur);
         if (!demontageDemande(controleur.signal)) {
           setGenEnCours(false);
           setRaisonnementEnCours(false);
@@ -2323,8 +2307,7 @@ export function ChatIA({
     // le serveur ne pouvait donc pas l'enregistrer et elle disparaissait au rechargement.
     const idQuestionConfirmation = [...messages].reverse().find((m) => m.role === "user")?.id ?? null;
     const idReponseConfirmation = messages[messages.length - 1]?.role === "assistant" ? messages[messages.length - 1].id : null;
-    const controleur = new AbortController();
-    controleurAbandonRef.current = controleur;
+    const controleur = ouvrirControleurTour(controleurAbandonRef);
     try {
       await lireFluxChat(
         {
@@ -2357,10 +2340,7 @@ export function ChatIA({
         });
       }
     } finally {
-      // Ne libère la référence que si elle est encore celle de CETTE génération : le finally d'une
-      // ancienne génération ne doit jamais effacer le contrôleur d'une génération plus récente,
-      // sinon le bouton Arrêter ne coupe plus le flux affiché.
-      if (controleurAbandonRef.current === controleur) controleurAbandonRef.current = null;
+      fermerControleurTour(controleurAbandonRef, controleur);
       setConfirmation((courante) => (courante === confirmationTraitee ? null : courante));
       setConfirmationEnAttente(false);
       setGenEnCours(false);
