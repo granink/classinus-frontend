@@ -34,8 +34,9 @@ export function BoutonVideoAnimation({
   const locale = useLocale();
   const t = textesVideoAnimation(locale);
   const classe = avecTexte
-    ? "flex items-center gap-1.5 rounded-lg border border-dj-bordure bg-dj-surface-haute px-2.5 py-1.5 text-xs text-dj-texte-muet transition-colors hover:text-dj-texte disabled:opacity-60"
-    : "flex h-8 min-w-8 items-center justify-center gap-1 rounded-lg border border-dj-bordure bg-dj-surface-haute px-1.5 text-[11px] text-dj-texte-muet transition-colors hover:text-dj-texte disabled:opacity-60";
+    ? "flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-dj-texte-muet transition-colors hover:text-dj-texte disabled:opacity-60"
+    : "flex h-8 min-w-8 items-center justify-center gap-1 rounded-lg bg-dj-surface/80 px-1.5 text-[11px] text-dj-texte-muet backdrop-blur-sm transition-colors hover:text-dj-texte disabled:opacity-60";
+  const tailleIcone = avecTexte ? 12 : 14;
 
   if (etat === "envoi" || etat === "rendu" || etat === "telechargement") {
     const pourcent = Math.round(progression * 100);
@@ -49,7 +50,7 @@ export function BoutonVideoAnimation({
         title={t.annuler}
         className={classe}
       >
-        <Loader2 size={14} className="animate-spin motion-reduce:animate-none" />
+        <Loader2 size={tailleIcone} className="animate-spin motion-reduce:animate-none" />
         {avecTexte ? texte : etat === "rendu" ? `${pourcent}%` : null}
       </button>
     );
@@ -63,7 +64,7 @@ export function BoutonVideoAnimation({
         title={ok ? t.ok : (message ?? t.echec)}
         className={`${classe} ${ok ? "" : "text-red-400"} ${avecTexte ? "max-w-[18rem]" : ""}`}
       >
-        {ok ? <Check size={14} /> : <AlertCircle size={14} />}
+        {ok ? <Check size={tailleIcone} /> : <AlertCircle size={tailleIcone} />}
         {avecTexte && <span className="truncate">{ok ? t.ok : (message ?? t.echec)}</span>}
       </span>
     );
@@ -76,7 +77,7 @@ export function BoutonVideoAnimation({
       classeDeclencheur={classe}
       declencheur={
         <>
-          <Download size={14} />
+          <Download size={tailleIcone} />
           {avecTexte && t.telecharger}
         </>
       }

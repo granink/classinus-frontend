@@ -29,27 +29,28 @@ export function BoutonFilmerWidget({
   surClic: () => void;
 }) {
   const classe = avecTexte
-    ? "flex items-center gap-1.5 rounded-lg border border-dj-bordure bg-dj-surface-haute px-2.5 py-1.5 text-xs text-dj-texte-muet hover:text-dj-texte disabled:opacity-60"
-    : "flex h-8 w-8 items-center justify-center rounded-lg border border-dj-bordure bg-dj-surface-haute text-dj-texte-muet hover:text-dj-texte disabled:opacity-60";
+    ? "flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-dj-texte-muet transition-colors hover:text-dj-texte disabled:opacity-60"
+    : "flex h-8 w-8 items-center justify-center rounded-lg bg-dj-surface/80 text-dj-texte-muet backdrop-blur-sm transition-colors hover:text-dj-texte disabled:opacity-60";
+  const tailleIcone = avecTexte ? 12 : 14;
 
-  let icone = <Video size={14} />;
+  let icone = <Video size={tailleIcone} />;
   let texte = "Filmer";
   let libelleAria = "Filmer le widget en vidéo";
   if (etat === "preparation") {
-    icone = <Loader2 size={14} className="animate-spin" />;
+    icone = <Loader2 size={tailleIcone} className="animate-spin" />;
     texte = "Préparation";
   } else if (etat === "enregistrement") {
-    icone = <Square size={14} className="text-red-400" />;
+    icone = <Square size={tailleIcone} className="text-red-400" />;
     texte = `Arrêter ${formaterDuree(secondes)}`;
     libelleAria = "Arrêter l'enregistrement";
   } else if (etat === "ok") {
-    icone = <Check size={14} />;
+    icone = <Check size={tailleIcone} />;
     texte = "Vidéo téléchargée";
   } else if (etat === "echec") {
-    icone = <AlertCircle size={14} />;
+    icone = <AlertCircle size={tailleIcone} />;
     texte = "Échec, réessaie";
   } else if (etat === "surface") {
-    icone = <AlertCircle size={14} />;
+    icone = <AlertCircle size={tailleIcone} />;
     texte = "Choisis cet onglet";
   }
 
