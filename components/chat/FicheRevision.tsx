@@ -64,12 +64,14 @@ export type FicheVocabulaireData = {
   termes: { terme: string; definition: string; exemple?: string }[];
 };
 
-export type BrancheMentale = { texte: string; enfants?: BrancheMentale[] };
+// couleur : teinte choisie par Classinus (hex), héritée par les sous-branches.
+export type BrancheMentale = { texte: string; couleur?: string; enfants?: BrancheMentale[] };
 
 export type FicheCarteMentaleData = {
   type: "carte-mentale";
   titre?: string;
   racine: string;
+  couleur?: string;
   branches: BrancheMentale[];
 };
 

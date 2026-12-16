@@ -1,53 +1,178 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Maximize2, Scan, X, ZoomIn, ZoomOut } from "lucide-react";
 import { BoutonTelechargerImage } from "./BoutonTelechargerImage";
+import { PleinEcranApercu } from "./PleinEcranApercu";
+import { VisionneusePanZoom, type CommandesVisionneuse } from "./VisionneusePanZoom";
 import { telechargerImageElement } from "@/lib/telechargerImageElement";
 import { MESSAGES } from "@/lib/erreurs";
 import { obtenirLocale } from "@/lib/i18n/locale";
+import { textesDiagramme } from "@/lib/textesDiagramme";
+import { creerMemoireElements } from "@/lib/memoireElementsRiches";
+import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
+import { usePisteFondu } from "@/lib/usePisteFondu";
+import {
+  ECHELLE_LISIBLE_MIN,
+  calculerAffichage,
+  echelleAjustee,
+  lireTailleSvg,
+  positionDepart,
+  preferer,
+  variantHorizontale,
+  type TailleSvg,
+} from "@/lib/diagrammeLisible";
 
 let compteurMermaid = 0;
 
-// Largeur naturelle du diagramme, lue dans le viewBox du SVG produit par
-// mermaid ("x y largeur hauteur"). 0 si absente, ce qui garde le simple
-// remplissage du cadre.
-function largeurNaturelle(svg: string): number {
-  const m = svg.match(/viewBox="\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+[\d.]+\s*"/);
-  const largeur = m ? parseFloat(m[1]) : 0;
-  return Number.isFinite(largeur) ? Math.round(largeur) : 0;
+type Rendu = {
+  svg: string;
+  // null quand mermaid ne donne pas de viewBox lisible : le dessin remplit alors la colonne.
+  taille: TailleSvg | null;
+  depart: "gauche" | "centre" | "droite";
+};
+
+// Un diagramme déjà dessiné est gardé : s'il se remonte (changement de page, de
+// conversation, retour sur le chat), il réapparaît tout de suite au lieu de
+// repartir de zéro. La clé contient les couleurs du thème et la classe de
+// largeur, car les deux changent le dessin choisi.
+const memoireDiagrammes = creerMemoireElements<Rendu>();
+
+function cleMemoire(definition: string, largeurColonne: number): string {
+  const racine = getComputedStyle(document.documentElement);
+  const theme = ["--dj-surface-haute", "--dj-texte", "--dj-bordure-forte", "--dj-fond"]
+    .map((nom) => racine.getPropertyValue(nom).trim())
+    .join("|");
+  return `${theme}|${largeurColonne < 520 ? "e" : "l"}|${definition}`;
 }
 
-// Rend un diagramme Mermaid (flowchart, sequence, gantt, state...) à
-// partir du texte source d'un bloc ```mermaid détecté dans BlocCode.tsx.
+// Mermaid mesure chaque libellé avec la police qu'on lui donne, au moment du
+// dessin. Si cette police n'est pas encore chargée, ou si on lui passe une
+// référence var(...) qu'il ne sait pas résoudre, la mesure se fait avec une
+// autre police et les boîtes sont trop étroites pour le vrai texte : il déborde
+// ou se coupe. On donne donc la police réelle (jamais var(...)) et on attend
+// qu'elle soit chargée, au plus 1,5 s pour ne jamais bloquer le dessin.
+const DELAI_MAX_POLICES_MS = 1500;
+let policesPretes: Promise<string> | null = null;
+
+function preparerPolice(): Promise<string> {
+  if (policesPretes) return policesPretes;
+  const famille = getComputedStyle(document.documentElement).getPropertyValue("--font-inter").trim() || "system-ui, sans-serif";
+  const premiere = famille.split(",")[0].trim().replace(/^["']|["']$/g, "");
+  const charger = document.fonts
+    ? Promise.all(["400", "500", "600"].map((graisse) => document.fonts.load(`${graisse} 16px "${premiere}"`)))
+        .then(() => undefined)
+        .catch(() => undefined)
+    : Promise.resolve(undefined);
+  const delai = new Promise<undefined>((resolu) => setTimeout(() => resolu(undefined), DELAI_MAX_POLICES_MS));
+  policesPretes = Promise.race([charger, delai]).then(() => famille);
+  return policesPretes;
+}
+
+type MoteurMermaid = (typeof import("mermaid"))["default"];
+
+function initialiserMermaid(mermaid: MoteurMermaid, famille: string) {
+  // Couleurs RÉSOLUES (pas var(--dj-...)) : le thème "base" de mermaid calcule
+  // en interne (via khroma) des couleurs dérivées (survol, bordures de groupe)
+  // à partir de celles fournies ici. khroma attend une vraie couleur (hex/rgb)
+  // et ne sait pas lire une référence var(), donc lui passer les variables CSS
+  // casserait ce calcul. getComputedStyle donne la valeur déjà résolue par le
+  // navigateur pour le thème actif.
+  const racine = getComputedStyle(document.documentElement);
+  const v = (nom: string) => racine.getPropertyValue(nom).trim();
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    // Audit de sécurité du 30/07/2026 : sans ce réglage explicite, le niveau de
+    // sécurité de mermaid dépend de sa valeur par défaut, qui a changé selon
+    // les versions. Le SVG produit est injecté tel quel dans la page : en mode
+    // "strict", mermaid nettoie (DOMPurify) tout HTML ou script qu'un diagramme
+    // pourrait contenir dans le texte d'un nœud, ce qui compte quand ce texte
+    // vient d'un contenu externe lu par l'agent.
+    securityLevel: "strict",
+    // Sans ça, mermaid ne lève jamais d'exception sur une erreur de syntaxe :
+    // render() réussit quand même, avec son propre dessin d'erreur générique.
+    // Avec cette option, render() lève une vraie exception.
+    suppressErrorRendering: true,
+    themeVariables: {
+      background: v("--dj-surface"),
+      primaryColor: v("--dj-surface-haute"),
+      primaryTextColor: v("--dj-texte"),
+      primaryBorderColor: v("--dj-bordure-forte"),
+      lineColor: v("--dj-texte-muet"),
+      secondaryColor: v("--dj-surface"),
+      tertiaryColor: v("--dj-fond"),
+      textColor: v("--dj-texte"),
+    },
+    fontFamily: famille,
+    // Marge intérieure des cartes mentales : à 20 px, plus aucune boîte n'en
+    // recouvre une autre sur une carte chargée (mesuré avec 26 nœuds).
+    mindmap: { padding: 20 },
+  });
+}
+
+async function dessiner(mermaid: MoteurMermaid, definition: string): Promise<Rendu> {
+  const { svg } = await mermaid.render(`mermaid-${++compteurMermaid}`, definition);
+  return { svg, taille: lireTailleSvg(svg), depart: positionDepart(definition) };
+}
+
+// Rend un diagramme Mermaid (flowchart, séquence, gantt, état, carte mentale...)
+// à partir du texte source d'un bloc ```mermaid détecté dans BlocCode.tsx, ou
+// d'une carte mentale de fiche (FicheCarteMentale.tsx).
 //
-// mermaid.js manipule le DOM lui-même et n'est pas conçu pour le SSR --
-// import dynamique + rendu uniquement après montage (useEffect), comme
-// tout composant "client-only" dans ce projet Next.js. Pendant que
-// mermaid.render() tourne (souvent <100ms mais peut prendre plus sur un
-// gros diagramme), on affiche un espace réservé discret de la même
-// famille visuelle que les autres blocs -- jamais le texte source
-// ```mermaid brut à l'écran, jamais de saut de layout quand le SVG
-// apparaît (le conteneur est déjà là, on fait juste un fondu dessus).
+// mermaid.js manipule le DOM lui-même et n'est pas conçu pour le rendu serveur :
+// import dynamique et rendu uniquement après montage, comme tout composant
+// client seul de ce projet. Pendant le dessin, un espace réservé discret
+// s'affiche, jamais le texte source brut, et le dessin apparaît en fondu.
 //
-// definitionsRendues : le texte source arrive progressivement pendant le
-// streaming (voir throttling dans BulleMessage.tsx) -- on ne relance
-// mermaid.render() que quand le texte a fini de changer pendant 400ms,
-// pas à chaque caractère (un diagramme incomplet ne parse de toute façon
-// pas, et re-render en boucle est coûteux).
+// Le texte source arrive progressivement pendant le streaming : on ne relance
+// le dessin que quand il a fini de changer pendant 400 ms.
+//
+// Lisibilité (chantier du 16/12/2026) : un diagramme ne rapetisse plus pour
+// tenir dans la colonne. Il garde une échelle où son texte reste lisible
+// (voir lib/diagrammeLisible.ts) et, s'il est plus large que la colonne, il
+// défile de gauche à droite ou s'ouvre en plein écran avec zoom. Un arbre
+// vertical trop large est aussi essayé en horizontal, et la meilleure version
+// est gardée.
+//
 // sansCadre : quand le diagramme est déjà dans un cadre parent (carte mentale
-// d'une fiche de révision), on ne dessine ni bordure ni marge ici, et c'est le
-// parent qui enveloppe son propre cadre.
-// 02/11/2026, décision de Bourama : cet élément s'affiche sans cadre (ni bordure ni fond de carte), le contenu repose directement sur le fond du chat. Ne jamais remettre de cadre sans que Bourama le demande.
-export function Mermaid({ definition, sansCadre = false }: { definition: string; sansCadre?: boolean }) {
-  const [svg, setSvg] = useState<string | null>(null);
+// d'une fiche de révision), on ne dessine ni bordure ni marge ici.
+// 02/11/2026, décision de Bourama : cet élément s'affiche sans cadre (ni
+// bordure ni fond de carte), le contenu repose directement sur le fond du chat.
+// Ne jamais remettre de cadre sans que Bourama le demande.
+//
+// variablesCss : variables propres au dessin, posées sur l'élément qui le porte
+// (couleurs choisies par le modèle pour les branches d'une carte mentale).
+export function Mermaid({
+  definition,
+  sansCadre = false,
+  variablesCss,
+}: {
+  definition: string;
+  sansCadre?: boolean;
+  variablesCss?: CSSProperties;
+}) {
+  const t = textesDiagramme();
+  const [rendu, setRendu] = useState<Rendu | null>(() => {
+    if (typeof window === "undefined") return null;
+    return memoireDiagrammes.lire(cleMemoire(definition, window.innerWidth < 768 ? 0 : 9999)) ?? null;
+  });
   const [erreur, setErreur] = useState<string | null>(null);
   const [sourceAffichee, setSourceAffichee] = useState(false);
-  // Zone du diagramme seul (sans le bouton Télécharger) pour l'export image.
+  const [largeurColonne, setLargeurColonne] = useState(0);
+  const [pleinEcran, setPleinEcran] = useState(false);
+  const [pourcent, setPourcent] = useState(100);
+  const { enSortie, demarrerFermeture } = useFermetureAnimee();
+  // Colonne de texte qui porte le diagramme, mesurée pour choisir l'échelle.
+  const zoneRef = useRef<HTMLDivElement>(null);
+  // Piste qui défile de gauche à droite quand le dessin est plus large que la colonne.
+  const pisteRef = useRef<HTMLDivElement>(null);
+  // Zone du diagramme seul (sans les boutons) pour l'export image.
   const zoneDiagrammeRef = useRef<HTMLDivElement>(null);
-  // Incrémenté à chaque changement de thème (voir lib/useTheme.ts) pour
-  // forcer un nouveau rendu avec les couleurs résolues du nouveau thème --
-  // simplement changer les variables CSS ne suffit pas ici (voir plus bas
-  // pourquoi mermaid a besoin de vraies valeurs, pas de var(...)).
+  const commandesRef = useRef<CommandesVisionneuse>(null);
+  // Incrémenté à chaque changement de thème (voir lib/useTheme.ts) pour forcer
+  // un nouveau rendu avec les couleurs résolues du nouveau thème : changer les
+  // variables CSS ne suffit pas, mermaid a besoin de vraies valeurs.
   const [signalTheme, setSignalTheme] = useState(0);
 
   useEffect(() => {
@@ -56,64 +181,57 @@ export function Mermaid({ definition, sansCadre = false }: { definition: string;
     return () => window.removeEventListener("clovis-theme-change", surChangementTheme);
   }, []);
 
+  // Largeur de la colonne, suivie quand elle change (rotation, panneau redimensionné).
+  useLayoutEffect(() => {
+    const el = zoneRef.current;
+    if (!el) return;
+    const mesurer = () => setLargeurColonne((ancienne) => (el.clientWidth !== ancienne ? el.clientWidth : ancienne));
+    mesurer();
+    const observateur = new ResizeObserver(mesurer);
+    observateur.observe(el);
+    return () => observateur.disconnect();
+  }, []);
+
   useEffect(() => {
     let annule = false;
     const delai = setTimeout(async () => {
       try {
-        const mermaid = (await import("mermaid")).default;
-        // Couleurs RÉSOLUES (pas var(--dj-...)) : le thème "base" de
-        // mermaid calcule en interne (via khroma) des couleurs dérivées
-        // -- hover, bordures de cluster, etc. -- à partir de celles fournies
-        // ici. khroma attend une vraie couleur (hex/rgb) et ne sait pas
-        // parser une référence var(), donc lui passer directement les
-        // variables CSS casserait ce calcul. getComputedStyle donne la
-        // valeur déjà résolue par le navigateur pour le thème actif.
-        const racine = getComputedStyle(document.documentElement);
-        const v = (nom: string) => racine.getPropertyValue(nom).trim();
-        mermaid.initialize({
-          startOnLoad: false,
-          theme: "base",
-          // CORRECTIF 2026-07-30 (audit sécurité) : sans ce réglage
-          // explicite, le niveau de sécurité de mermaid dépend de sa
-          // valeur par défaut -- qui a changé plusieurs fois selon les
-          // versions de la librairie. Le SVG produit est injecté tel quel
-          // via dangerouslySetInnerHTML juste en dessous ; en mode
-          // "strict", mermaid nettoie (DOMPurify) tout HTML/script qu'un
-          // diagramme pourrait contenir dans le texte d'un nœud -- utile
-          // en particulier si ce texte provient, via le modèle, d'un
-          // contenu externe (page web lue par l'agent, dépôt GitHub...).
-          securityLevel: "strict",
-          // Sans ça, mermaid ne lève JAMAIS d'exception sur une erreur de
-          // syntaxe : render() "réussit" quand même, avec un SVG contenant
-          // son propre dessin d'erreur générique (icône bombe "Syntax
-          // error in text", sans aucun détail exploitable). Repéré par
-          // Bourama en test réel -- le catch plus bas ne se déclenchait
-          // jamais pour cette raison précise. Avec cette option (mermaid
-          // 10.3+), render() lève une vraie exception avec le message
-          // d'erreur réel du parseur.
-          suppressErrorRendering: true,
-          themeVariables: {
-            background: v("--dj-surface"),
-            primaryColor: v("--dj-surface-haute"),
-            primaryTextColor: v("--dj-texte"),
-            primaryBorderColor: v("--dj-bordure-forte"),
-            lineColor: v("--dj-texte-muet"),
-            secondaryColor: v("--dj-surface"),
-            tertiaryColor: v("--dj-fond"),
-            textColor: v("--dj-texte"),
-          },
-          fontFamily: "var(--font-inter), sans-serif",
-        });
-        const { svg: svgRendu } = await mermaid.render(`mermaid-${++compteurMermaid}`, definition);
+        const colonne = zoneRef.current?.clientWidth || Math.max(280, window.innerWidth - 32);
+        const cle = cleMemoire(definition, colonne);
+        const connu = memoireDiagrammes.lire(cle);
+        if (connu) {
+          if (!annule) {
+            setRendu(connu);
+            setErreur(null);
+          }
+          return;
+        }
+        // Le moteur et la police se chargent en même temps.
+        const [mermaid, famille] = await Promise.all([import("mermaid").then((m) => m.default), preparerPolice()]);
+        initialiserMermaid(mermaid, famille);
+        const origine = await dessiner(mermaid, definition);
+        let choisi = origine;
+        // Un arbre vertical trop large pour être lisible est essayé en
+        // horizontal : il s'allonge vers le bas, ce qui défile avec le chat.
+        const variante = variantHorizontale(definition);
+        if (variante && origine.taille && echelleAjustee(origine.taille, colonne) < ECHELLE_LISIBLE_MIN) {
+          try {
+            const alternative = await dessiner(mermaid, variante);
+            if (preferer(origine.taille, alternative.taille, colonne) === "alternative") choisi = alternative;
+          } catch {
+            // La variante est une simple tentative : en cas d'échec on garde l'origine.
+          }
+        }
+        memoireDiagrammes.ecrire(cle, choisi);
         if (!annule) {
-          setSvg(svgRendu);
+          setRendu(choisi);
           setErreur(null);
         }
       } catch (e) {
         // Mermaid peut refuser une syntaxe invalide ou un diagramme trop
         // complexe. Le détail technique reste dans la console pour aider au
-        // diagnostic, mais l'interface explique le problème sans exposer
-        // les messages internes du moteur de rendu.
+        // diagnostic, mais l'interface explique le problème sans exposer les
+        // messages internes du moteur de rendu.
         console.warn("Diagramme Mermaid impossible à afficher dans Classinus :", e);
         if (!annule) {
           setErreur(MESSAGES[obtenirLocale()].AFFICHAGE_DIAGRAMME_INVALIDE);
@@ -127,66 +245,150 @@ export function Mermaid({ definition, sansCadre = false }: { definition: string;
     };
   }, [definition, signalTheme]);
 
+  const affichage = useMemo(
+    () => (rendu?.taille && largeurColonne > 0 ? calculerAffichage(rendu.taille, largeurColonne) : null),
+    [rendu, largeurColonne]
+  );
+
+  usePisteFondu(pisteRef, `${rendu?.svg.length ?? 0}|${affichage?.defile ? 1 : 0}`);
+
+  // Départ du défilement : la racine d'un arbre vertical ou d'une carte mentale
+  // est au milieu, celle d'un schéma de gauche à droite est à gauche. Une seule
+  // fois par dessin : un redimensionnement ne ramène pas le lecteur au début.
+  useLayoutEffect(() => {
+    const piste = pisteRef.current;
+    if (!piste || !rendu || !affichage?.defile) return;
+    const reste = piste.scrollWidth - piste.clientWidth;
+    piste.scrollLeft = rendu.depart === "centre" ? reste / 2 : rendu.depart === "droite" ? reste : 0;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rendu, affichage?.defile]);
+
+  function fermerPleinEcran() {
+    demarrerFermeture(() => setPleinEcran(false));
+  }
+
+  const boutonDiscret =
+    "flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-dj-texte-muet transition-colors hover:text-dj-texte focus-visible:!opacity-100";
+
   return (
-    <Enveloppe sansCadre={sansCadre}>
-      {svg ? (
-        // Taille du diagramme : le SVG prend sa taille naturelle, centree, et ne
-        // grossit jamais au dela. Il rapetisse pour tenir dans la colonne de texte
-        // (largeur) et sous la hauteur maximale --dj-diagramme-hauteur-max, definie
-        // dans globals.css (jamais de defilement ni d'elargissement sur les cotes).
-        // Pas de min-w-full : un petit diagramme etroit etait etire jusqu'a la
-        // largeur de la colonne, texte compris, et devenait geant. mermaid pose un
-        // style inline max-width sur le SVG : un style inline gagne sur une classe
-        // normale, d'ou les variantes avec !.
-        <>
-        {!sansCadre && (
-          <div className="absolute right-0 top-0 z-10 flex justify-end [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/nu:opacity-100 focus-within:!opacity-100 transition-opacity">
-            <BoutonTelechargerImage
-              exporter={() => telechargerImageElement(zoneDiagrammeRef.current, "diagramme.png")}
-              libelleAria="Télécharger le diagramme en image"
-            />
+    <Enveloppe sansCadre={sansCadre} style={variablesCss}>
+      <div ref={zoneRef}>
+        {rendu ? (
+          <>
+            <div className="absolute right-0 top-0 z-10 flex items-center justify-end gap-0.5 transition-opacity focus-within:!opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/nu:opacity-100">
+              {rendu.taille && (
+                <button type="button" onClick={() => setPleinEcran(true)} aria-label={t.agrandir} className={boutonDiscret}>
+                  <Maximize2 size={12} />
+                </button>
+              )}
+              {!sansCadre && (
+                <BoutonTelechargerImage
+                  exporter={() => telechargerImageElement(zoneDiagrammeRef.current, "diagramme.png")}
+                  libelleAria={t.telechargerLibelle}
+                />
+              )}
+            </div>
+            {/* La piste défile seule de gauche à droite quand le dessin garde son
+                échelle lisible et dépasse la colonne : jamais la page. Un diagramme
+                qui tient dans la colonne est affiché comme avant, centré. */}
+            <div ref={pisteRef} className="dj-table-piste animate-dj-fade-in" data-defile={affichage?.defile ? "1" : "0"}>
+              <div
+                ref={zoneDiagrammeRef}
+                onClick={rendu.taille ? () => setPleinEcran(true) : undefined}
+                className={
+                  affichage
+                    ? "mx-auto cursor-zoom-in [&_svg]:block [&_svg]:!h-full [&_svg]:!w-full [&_svg]:!max-w-none"
+                    : "[&_svg]:mx-auto [&_svg]:!h-auto [&_svg]:!max-w-full"
+                }
+                style={affichage ? { width: affichage.largeur, height: affichage.hauteur } : undefined}
+                dangerouslySetInnerHTML={{ __html: rendu.svg }}
+              />
+            </div>
+          </>
+        ) : erreur ? (
+          <div className="space-y-2">
+            <p className="text-xs text-dj-texte-muet">
+              <span className="text-[var(--dj-code-deletion)]">{t.erreurRendu}</span> {erreur}
+            </p>
+            <button
+              onClick={() => setSourceAffichee((v) => !v)}
+              className="text-[11px] text-dj-texte-muet hover:text-dj-texte hover:underline"
+            >
+              {sourceAffichee ? t.masquerCode : t.voirCode}
+            </button>
+            {sourceAffichee && (
+              <pre className="whitespace-pre-wrap rounded-lg bg-[var(--dj-fond)] px-3 py-2 font-mono text-[12px] text-dj-texte-muet [overflow-wrap:anywhere]">
+                {definition}
+              </pre>
+            )}
+          </div>
+        ) : (
+          <div className="flex items-center gap-2 text-xs text-dj-texte-muet">
+            <span className="h-2 w-2 animate-dj-glow rounded-full bg-dj-texte-muet" />
+            {t.rendu}...
           </div>
         )}
-        <div
-          ref={zoneDiagrammeRef}
-          className="animate-dj-fade-in [&_svg]:mx-auto [&_svg]:!w-[var(--largeur-naturelle,100%)] [&_svg]:!max-w-full [&_svg]:!h-auto [&_svg]:!max-h-[var(--dj-diagramme-hauteur-max)] [&_svg]:min-h-[160px]"
-          style={{ "--largeur-naturelle": `${largeurNaturelle(svg)}px` } as CSSProperties}
-          dangerouslySetInnerHTML={{ __html: svg }}
-        />
-        </>
-      ) : erreur ? (
-        <div className="space-y-2">
-          <p className="text-xs text-dj-texte-muet">
-            <span className="text-[var(--dj-code-deletion)]">Erreur de rendu du diagramme :</span> {erreur}
-          </p>
-          <button
-            onClick={() => setSourceAffichee((v) => !v)}
-            className="text-[11px] text-dj-texte-muet hover:text-dj-texte hover:underline"
-          >
-            {sourceAffichee ? "Masquer" : "Voir"} le code source
-          </button>
-          {sourceAffichee && (
-            <pre className="whitespace-pre-wrap rounded-lg bg-[var(--dj-fond)] px-3 py-2 font-mono text-[12px] text-dj-texte-muet [overflow-wrap:anywhere]">
-              {definition}
-            </pre>
-          )}
-        </div>
-      ) : (
-        <div className="flex items-center gap-2 text-xs text-dj-texte-muet">
-          <span className="h-2 w-2 animate-dj-glow rounded-full bg-dj-texte-muet" />
-          Rendu du diagramme...
-        </div>
+      </div>
+
+      {pleinEcran && rendu?.taille && (
+        <PleinEcranApercu
+          titre={t.titrePleinEcran}
+          onFerme={fermerPleinEcran}
+          enSortie={enSortie}
+          entete={
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-baseline gap-2 text-[11px] uppercase tracking-wide text-dj-texte-muet">
+                {t.titrePleinEcran}
+                <span className="normal-case tabular-nums">{pourcent} %</span>
+              </span>
+              <div className="flex items-center gap-0.5">
+                <button type="button" onClick={() => commandesRef.current?.zoomArriere()} aria-label={t.zoomArriere} className={enteteBouton}>
+                  <ZoomOut size={15} />
+                </button>
+                <button type="button" onClick={() => commandesRef.current?.zoomAvant()} aria-label={t.zoomAvant} className={enteteBouton}>
+                  <ZoomIn size={15} />
+                </button>
+                <button type="button" onClick={() => commandesRef.current?.toutVoir()} aria-label={t.toutVoir} title={t.toutVoir} className={enteteBouton}>
+                  <Scan size={15} />
+                </button>
+                <button type="button" onClick={() => commandesRef.current?.tailleReelle()} aria-label={t.tailleReelle} title={t.tailleReelle} className={`${enteteBouton} text-xs tabular-nums`}>
+                  1:1
+                </button>
+                <button type="button" onClick={fermerPleinEcran} aria-label={t.fermer} className={`${enteteBouton} gap-1.5 text-xs`}>
+                  <X size={14} /> {t.fermer}
+                </button>
+              </div>
+            </div>
+          }
+        >
+          <VisionneusePanZoom
+            ref={commandesRef}
+            svg={rendu.svg}
+            taille={rendu.taille}
+            libelleAria={t.aideGestes}
+            style={variablesCss}
+            onEchelle={setPourcent}
+          />
+        </PleinEcranApercu>
       )}
     </Enveloppe>
   );
 }
 
-function Enveloppe({ sansCadre, children }: { sansCadre: boolean; children: ReactNode }) {
-  if (sansCadre) return <div className="dj-mermaid">{children}</div>;
+const enteteBouton =
+  "flex items-center justify-center rounded-lg px-2.5 py-1.5 text-dj-texte-muet transition-colors hover:text-dj-texte";
+
+function Enveloppe({ sansCadre, style, children }: { sansCadre: boolean; style?: CSSProperties; children: ReactNode }) {
+  if (sansCadre) {
+    return (
+      <div className="dj-mermaid group/nu relative" style={style}>
+        {children}
+      </div>
+    );
+  }
   return (
-    <div className="dj-mermaid group/nu relative my-3">
+    <div className="dj-mermaid group/nu relative my-3" style={style}>
       {children}
     </div>
   );
 }
-

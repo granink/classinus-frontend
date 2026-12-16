@@ -1,7 +1,10 @@
 "use client";
 
+import { useMemo, type CSSProperties } from "react";
 import { Network } from "lucide-react";
 import { Mermaid } from "./Mermaid";
+import { couleurHexSure } from "@/lib/diagrammeLisible";
+import { textesDiagramme } from "@/lib/textesDiagramme";
 import type { BrancheMentale, FicheCarteMentaleData } from "./FicheRevision";
 
 // Sous-composant de FicheRevision.tsx (voir ce fichier pour le contexte
@@ -32,41 +35,83 @@ function texteSecurise(texte: string): string {
 }
 
 // Un enfant peut arriver comme simple texte ("Macintosh") ou comme objet
-// { texte, enfants? } : les modeles gratuits melangent les deux. Tout le reste
-// (null, nombre, objet sans texte) est ignore au lieu de faire planter le rendu.
+// { texte, couleur?, enfants? } : les modeles gratuits melangent les deux. Tout le
+// reste (null, nombre, objet sans texte) est ignore au lieu de faire planter le rendu.
 function versBranche(entree: unknown): BrancheMentale | null {
   if (typeof entree === "string") return entree.trim() ? { texte: entree } : null;
   if (!entree || typeof entree !== "object") return null;
-  const { texte, enfants } = entree as { texte?: unknown; enfants?: unknown };
+  const { texte, enfants, couleur } = entree as { texte?: unknown; enfants?: unknown; couleur?: unknown };
   if (typeof texte !== "string" || !texte.trim()) return null;
-  return { texte, enfants: Array.isArray(enfants) ? (enfants as BrancheMentale[]) : undefined };
+  return {
+    texte,
+    couleur: typeof couleur === "string" ? couleur : undefined,
+    enfants: Array.isArray(enfants) ? (enfants as BrancheMentale[]) : undefined,
+  };
 }
 
-function ajouterBranche(entree: unknown, niveau: number, lignes: string[], compteur: { n: number }) {
+// Nombre maximal de teintes distinctes posées par le modele : au-dela, les
+// branches suivantes reprennent la couleur automatique.
+const TEINTES_MAX = 12;
+
+type Contexte = {
+  lignes: string[];
+  compteur: number;
+  // hex -> numero de classe dj-tmN
+  teintes: Map<string, number>;
+};
+
+function classeTeinte(hex: string | null, ctx: Contexte): number | null {
+  if (!hex) return null;
+  const connue = ctx.teintes.get(hex);
+  if (connue) return connue;
+  if (ctx.teintes.size >= TEINTES_MAX) return null;
+  const numero = ctx.teintes.size + 1;
+  ctx.teintes.set(hex, numero);
+  return numero;
+}
+
+function ajouterBranche(entree: unknown, niveau: number, ctx: Contexte, heritee: number | null) {
   const branche = versBranche(entree);
   if (!branche) return;
-  compteur.n += 1;
-  lignes.push(`${"  ".repeat(niveau)}n${compteur.n}[${texteSecurise(branche.texte)}]`);
-  (branche.enfants || []).forEach((enfant) => ajouterBranche(enfant, niveau + 1, lignes, compteur));
+  ctx.compteur += 1;
+  const indent = "  ".repeat(niveau);
+  ctx.lignes.push(`${indent}n${ctx.compteur}[${texteSecurise(branche.texte)}]`);
+  const propre = classeTeinte(couleurHexSure(branche.couleur), ctx) ?? heritee;
+  // Syntaxe mermaid : la classe va sur la ligne SUIVANT le noeud, meme indentation.
+  if (propre) ctx.lignes.push(`${indent}:::dj-tm${propre}`);
+  (branche.enfants || []).forEach((enfant) => ajouterBranche(enfant, niveau + 1, ctx, propre));
 }
 
-function construireDefinition(fiche: FicheCarteMentaleData): string {
-  const lignes = ["mindmap", `  root((${texteSecurise(fiche.racine)}))`];
-  const compteur = { n: 0 };
-  fiche.branches.forEach((branche) => ajouterBranche(branche, 2, lignes, compteur));
-  return lignes.join("\n");
+function construireDefinition(fiche: FicheCarteMentaleData): { definition: string; variables: CSSProperties } {
+  const ctx: Contexte = { lignes: ["mindmap", `  root((${texteSecurise(fiche.racine)}))`], compteur: 0, teintes: new Map() };
+  fiche.branches.forEach((branche) => ajouterBranche(branche, 2, ctx, null));
+  const variables: Record<string, string> = {};
+  ctx.teintes.forEach((numero, hex) => {
+    variables[`--dj-tm${numero}`] = hex;
+  });
+  return { definition: ctx.lignes.join("\n"), variables: variables as CSSProperties };
 }
 
 export function FicheCarteMentale({ fiche }: { fiche: FicheCarteMentaleData }) {
+  const { definition, variables } = useMemo(() => construireDefinition(fiche), [fiche]);
+  const couleurRacine = couleurHexSure(fiche.couleur);
   return (
     <div className="my-3 animate-dj-fade-in rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4">
       <div className="mb-3 flex items-center gap-2">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-dj-accent-1-conteneur text-dj-accent-1-texte">
+        {/* Pastille neutre par defaut, a la teinte choisie par Classinus si elle existe. */}
+        <span
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-dj-surface-haute text-dj-texte-muet"
+          style={
+            couleurRacine
+              ? { backgroundColor: `color-mix(in srgb, ${couleurRacine} 18%, var(--dj-surface))`, color: couleurRacine }
+              : undefined
+          }
+        >
           <Network size={14} />
         </span>
-        <p className="text-sm font-semibold text-dj-texte">{fiche.titre || "Carte mentale"}</p>
+        <p className="text-sm font-semibold text-dj-texte">{fiche.titre || textesDiagramme().carteMentale}</p>
       </div>
-      <Mermaid definition={construireDefinition(fiche)} sansCadre />
+      <Mermaid definition={definition} sansCadre variablesCss={variables} />
     </div>
   );
 }
