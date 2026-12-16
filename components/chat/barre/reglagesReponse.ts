@@ -36,7 +36,6 @@ export type ModeleDisponible = {
   distributeur: string;
   // Nom du fournisseur tel que Supabase le donne (colonne nom_affiche de fournisseurs_llm).
   nom_distributeur?: string | null;
-  palier: string;
   efforts?: string[];
   effort_defaut?: string | null;
   // Nom de chaque niveau d'effort et titre de la ligne d'efforts, par langue (textes effort_<niveau> et

@@ -40,11 +40,11 @@ export type AgentDetail = {
   sous_titre_accueil: string;
   modeles_disponibles?: ModeleDisponible[];
   // Modèles montrés grisés avec la mention Bientôt, jamais choisissables (14/10/2026).
-  modeles_reserve_abonnement?: { modele_id: string; label: string; distributeur: string; palier: string; libelles_reserve_abonnement?: Record<string, string>; libelles_bientot?: Record<string, string>; groupe?: number | null; libelles_badge?: Record<string, string>; specialites?: string[] }[];
+  modeles_reserve_abonnement?: { modele_id: string; label: string; distributeur: string; libelles_reserve_abonnement?: Record<string, string>; libelles_bientot?: Record<string, string>; groupe?: number | null; libelles_badge?: Record<string, string>; specialites?: string[] }[];
   // Catalogue des filtres du panneau des modèles (07/12/2026) : spécialités, puissances et mots des onglets, lus dans Supabase par le backend.
   filtres_modeles?: FiltresModeles;
   // Ancien nom du même champ, encore envoyé par le serveur pour les applications installées avant le 07/12/2026.
-  modeles_bientot?: { modele_id: string; label: string; distributeur: string; palier: string; libelles_bientot?: Record<string, string>; groupe?: number | null; libelles_badge?: Record<string, string> }[];
+  modeles_bientot?: { modele_id: string; label: string; distributeur: string; libelles_bientot?: Record<string, string>; groupe?: number | null; libelles_badge?: Record<string, string> }[];
   bouton_sans_enseignant?: boolean;
   section_mes_comportements?: boolean;
 };

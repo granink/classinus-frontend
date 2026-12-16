@@ -37,7 +37,6 @@ type ModeleDisponible = {
   label: string;
   distributeur: string;
   nom_distributeur?: string | null;
-  palier: string;
   // Efforts de réflexion acceptés par le modèle et celui par défaut, envoyés par le backend (lib/effortModele.ts).
   efforts?: string[];
   effort_defaut?: string | null;

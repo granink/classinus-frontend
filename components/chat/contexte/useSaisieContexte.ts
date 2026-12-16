@@ -85,7 +85,6 @@ export type ModeleDuPanneau = {
   label: string;
   distributeur: string;
   // Seulement pour les modèles verrouillés : mêmes textes que le sélecteur du haut (venus de Supabase via le backend).
-  palier?: string;
   libelles_reserve_abonnement?: Record<string, string>;
   libelles_bientot?: Record<string, string>;
   libelles_badge?: Record<string, string>;
@@ -213,7 +212,7 @@ export function useSaisieContexte({
       const utilisables = filtrerParRequete(modelesDisponibles, requete, (m) => m.label).sort(parFournisseur);
       // Les modèles en vitrine (11/12/2026) sont ajoutés aux verrouillés, comme dans le sélecteur du haut, avec le même texte de verrou.
       const modelesVitrine = fusionnerModelesVitrine([...modelesDisponibles, ...modelesReserveAbonnement]);
-      const libelleVerrouVitrine = modelesReserveAbonnement.length > 0 ? libelleVerrou({ ...modelesReserveAbonnement[0], palier: modelesReserveAbonnement[0].palier ?? "" }) : "";
+      const libelleVerrouVitrine = modelesReserveAbonnement.length > 0 ? libelleVerrou(modelesReserveAbonnement[0]) : "";
       const verrouillesBrut: ModeleDuPanneau[] = [...modelesReserveAbonnement, ...modelesVitrine];
       const verrouilles = filtrerParRequete(verrouillesBrut, requete, (m) => m.label).sort(parFournisseur);
       const actuel = modeleQuestion?.modele_id ?? modeleSelectionne;
@@ -242,7 +241,7 @@ export function useSaisieContexte({
           label: m.label,
           distributeur: m.distributeur,
           verrouille: true,
-          libelleVerrou: estModeleVitrine(m.modele_id) ? libelleVerrouVitrine : libelleVerrou({ ...m, palier: m.palier ?? "" }),
+          libelleVerrou: estModeleVitrine(m.modele_id) ? libelleVerrouVitrine : libelleVerrou(m),
           inerte: estModeleVitrine(m.modele_id),
           badge: libelleBadge(m.libelles_badge),
           separateurAvant: i === 0 && utilisables.length > 0,

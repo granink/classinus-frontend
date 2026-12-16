@@ -12,7 +12,6 @@ export type ModeleVitrine = {
   label: string;
   distributeur: string;
   nom_distributeur: string;
-  palier: string;
   groupe: number | null;
   specialites: string[];
 };
@@ -21,7 +20,7 @@ export type ModeleVitrine = {
 // (textes_modeles_llm, puissance_groupe_N) : 2 = Puissant, 3 = Avancé, 4 = Standard. Sans groupe (null), le modèle disparaît
 // dès qu'une puissance est choisie : Sonar n'en a pas encore, Bourama ne lui en a pas donné.
 function vitrine(id: string, label: string, distributeur: string, nomDistributeur: string, groupe: number | null = null): ModeleVitrine {
-  return { modele_id: `vitrine_${id}`, label, distributeur, nom_distributeur: nomDistributeur, palier: "vitrine", groupe, specialites: [] };
+  return { modele_id: `vitrine_${id}`, label, distributeur, nom_distributeur: nomDistributeur, groupe, specialites: [] };
 }
 
 export const MODELES_VITRINE: ModeleVitrine[] = [
