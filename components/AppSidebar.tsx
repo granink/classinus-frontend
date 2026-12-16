@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ROUTES_BIBLIOTHEQUE } from "@/lib/routesBibliotheque";
 import { ROUTES_BUREAU } from "@/lib/routesBureau";
@@ -38,7 +38,7 @@ import {
 import { supabase } from "@/lib/supabase";
 import { useMonProfilAffiche } from "@/lib/useMonProfilAffiche";
 import { useBulleRail } from "@/components/BulleRail";
-import { useCreerConversation } from "@/lib/contexteChat";
+import { ContexteChat, useCreerConversation } from "@/lib/contexteChat";
 import { MenuProfil } from "@/components/MenuProfil";
 import { NoteAgent } from "@/components/NoteAgent";
 import { CommentairesAgent } from "@/components/CommentairesAgent";
@@ -50,6 +50,7 @@ import { useEstDesktop } from "@/lib/useEstDesktop";
 import { useGlissementOuvreMenu } from "@/lib/useGlissementOuvreMenu";
 import { useProposerTelechargementPc } from "@/lib/useProposerTelechargementPc";
 import { ListeHistorique } from "@/components/chat/ListeHistorique";
+import { HistoriqueHorsChat } from "@/components/chat/HistoriqueHorsChat";
 import { HistoriquePleinEcran } from "@/components/chat/HistoriquePleinEcran";
 import { useMiseAJourDisponible } from "@/lib/useMiseAJourDisponible";
 import { ROUTES_APP } from "@/lib/routesApp";
@@ -324,6 +325,8 @@ export function AppSidebar({
   // (menu des trois points, renommage, suppression) : la barre ne se replie
   // pas pendant ce temps.
   const [listeHistoriqueOccupee, setListeHistoriqueOccupee] = useState(false);
+  // Pages autres que le chat : l'historique vient du contexte partage (voir HistoriqueHorsChat.tsx).
+  const ctxHistorique = useContext(ContexteChat)?.historique ?? [];
   // Historique en plein ecran (01/10/2026), ouvert depuis la fleche du titre Historique.
   const [historiquePleinEcran, setHistoriquePleinEcran] = useState(false);
   // Popup du menu profil (24/08/2026, correctif demande Bourama : voir
@@ -769,6 +772,15 @@ export function AppSidebar({
                 defilementParent={zoneRail}
               />
             </div>
+          </>
+        )}
+
+        {/* Pages autres que le chat (16/12/2026, demande Bourama) : la meme liste d'historique,
+            lue dans le contexte partage ; un clic ouvre la conversation dans le chat. */}
+        {!contexteChat && railOuvert && ctxHistorique.length > 0 && (
+          <>
+            <div className="h-2" />
+            <HistoriqueHorsChat onOccupe={setListeHistoriqueOccupee} defilementParent={zoneRail} />
           </>
         )}
         </div>

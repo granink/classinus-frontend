@@ -1057,3 +1057,20 @@ export function useCreerConversation() {
     else router.push(ROUTES_APP.chat);
   };
 }
+
+// Historique affiché hors de la page du chat (16/12/2026, demande de Bourama :
+// l'historique doit rester dans toutes les barres latérales, pages et téléphone
+// compris). Même logique que useCreerConversation : sur grand écran la
+// conversation s'ouvre dans le chat collé à droite sans quitter la page ; sur
+// téléphone elle s'ouvre en grand, sur la page du chat. La demande est ensuite
+// consommée par ChatFlottant.tsx (mini) ou ChatSection.tsx (page du chat).
+export function useOuvrirConversationDepuisPage() {
+  const ctx = useContext(ContexteChat);
+  const router = useRouter();
+  const grandEcran = useGrandEcranChat();
+  return (conversationId: string | null) => {
+    ctx?.setDemandeOuvrirConversation({ conversationId });
+    if (grandEcran) ctx?.setEtat("mini");
+    else router.push(ROUTES_APP.chat);
+  };
+}
