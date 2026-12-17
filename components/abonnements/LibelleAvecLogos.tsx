@@ -75,7 +75,19 @@ function LogoDeElement({ element, distributeurs }: { element: string; distribute
 
 export function LibelleAvecLogos({ texte, distributeurs }: { texte: string; distributeurs: Map<string, string> }) {
   const m = LISTE_ENTRE_PARENTHESES.exec(texte);
-  if (!m) return <>{texte}</>;
+  if (!m) {
+    // Un libellé qui est le nom d'un seul modèle (17/12/2026, par exemple la ligne de Claude Fable 5.2) reçoit son logo, comme
+    // les modèles des listes.
+    if (distributeurs.has(texte.trim().toLowerCase())) {
+      return (
+        <span className="inline-flex items-center gap-1.5">
+          <LogoDeElement element={texte.trim()} distributeurs={distributeurs} />
+          {texte}
+        </span>
+      );
+    }
+    return <>{texte}</>;
+  }
   const [, debut, liste, fin] = m;
   const elements = liste.split(",").map((e) => e.trim()).filter(Boolean);
   return (

@@ -8,6 +8,9 @@
 // Quand un modèle de cette liste devient réel, le backend l'envoie : le doublon est alors masqué ici (voir
 // fusionnerModelesVitrine), puis on le retire de cette liste.
 
+import type { EntrepriseModeles } from "@/lib/listeAttente";
+import { ORDRE_DISTRIBUTEURS_PANNEAU_MODELES } from "@/components/chat/barre/reglagesReponse";
+
 export type ModeleVitrine = {
   modele_id: string;
   label: string;
@@ -55,4 +58,30 @@ export function fusionnerModelesVitrine(
 ): ModeleVitrine[] {
   const dejaLa = new Set(deLeurServeur.map((m) => cleNom(m.label)));
   return MODELES_VITRINE.filter((m) => !dejaLa.has(cleNom(m.label)));
+}
+
+/**
+ * Les entreprises de la page des abonnements avec les modèles en vitrine en plus (17/12/2026, demande de Bourama) : la page
+ * montre les mêmes fournisseurs que le panneau des modèles du chat. Un modèle que le serveur envoie déjà (même nom) n'est pas
+ * ajouté deux fois. Les entreprises suivent l'ordre du panneau, et leurs modèles vont du plus puissant au moins puissant
+ * (groupe 1 d'abord, sans groupe à la fin).
+ */
+export function fusionnerEntreprisesVitrine(entreprises: EntrepriseModeles[]): EntrepriseModeles[] {
+  const dejaLa = new Set(entreprises.flatMap((e) => e.modeles.map((m) => cleNom(m.label))));
+  const copie: EntrepriseModeles[] = entreprises.map((e) => ({ ...e, modeles: [...e.modeles] }));
+  for (const vitrineModele of MODELES_VITRINE) {
+    if (dejaLa.has(cleNom(vitrineModele.label))) continue;
+    let entreprise = copie.find((e) => e.distributeur === vitrineModele.distributeur);
+    if (!entreprise) {
+      entreprise = { distributeur: vitrineModele.distributeur, nom: vitrineModele.nom_distributeur, modeles: [] };
+      copie.push(entreprise);
+    }
+    entreprise.modeles.push({ label: vitrineModele.label, groupe: vitrineModele.groupe, badge: {} });
+  }
+  const rang = (d: string) => {
+    const i = (ORDRE_DISTRIBUTEURS_PANNEAU_MODELES as readonly string[]).indexOf(d);
+    return i === -1 ? ORDRE_DISTRIBUTEURS_PANNEAU_MODELES.length : i;
+  };
+  for (const e of copie) e.modeles.sort((a, b) => (a.groupe ?? 99) - (b.groupe ?? 99));
+  return copie.sort((a, b) => rang(a.distributeur) - rang(b.distributeur));
 }
