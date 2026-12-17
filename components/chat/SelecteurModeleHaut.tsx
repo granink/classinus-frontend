@@ -21,6 +21,7 @@ import {
   cleAnimationFiltre,
   filtresAffichables,
   modeleCorrespond,
+  classerParSpecialite,
   nombreFiltresActifs,
   texteFiltre,
   type FiltreActif,
@@ -49,6 +50,7 @@ type ModeleDisponible = {
   libelles_badge?: Record<string, string>;
   // Spécialités du modèle (07/12/2026), plusieurs possibles, vides tant que le classement n'est pas fait (Supabase, modeles_llm.specialites).
   specialites?: string[];
+  rangs_specialites?: Record<string, number>;
 };
 
 // Info-bulle du verrou et badge : la langue choisie, sinon le français, sinon rien (jamais de mot écrit ici).
@@ -207,10 +209,44 @@ export function SelecteurModeleHaut({
   // fournisseur : le logo de chaque ligne suffit.
   const sansTitres = nombreFiltresActifs(filtre) > 0;
 
+  // Une ligne du panneau : modèle utilisable, puis modèle verrouillé.
+  function ligneDisponible(m: ModeleDisponible) {
+    return (
+      <OptionModele key={m.modele_id} actif={modeleSelectionne === m.modele_id} distributeur={m.distributeur} onClick={() => choisir(m.modele_id)}>
+        {m.label}
+      </OptionModele>
+    );
+  }
+
+  function ligneReservee(m: ModeleDisponible) {
+    return (
+      <OptionModele
+        key={m.modele_id}
+        actif={false}
+        verrouille
+        libelleVerrou={libelleVerrou(m)}
+        badge={libelleBadge(m.libelles_badge)}
+        distributeur={m.distributeur}
+        onClick={() => ouvrirListeAttente(m)}>
+        {m.label}
+      </OptionModele>
+    );
+  }
+
   // Les modèles groupés par fournisseur, dans l'ordre d'affichage habituel. Sert deux fois : les utilisables en haut (avec
   // les titres de fournisseur), puis les verrouillés en bas, sans titres (le logo de chaque ligne suffit). Sans titres
   // aussi quand un filtre est actif.
   function rendreGroupes(dispos: ModeleDisponible[], reserves: ModeleDisponible[], sansTitreForce = false) {
+    // Filtre de spécialité (17/12/2026, demande de Bourama) : une seule liste, du plus fort au moins fort, tous
+    // fournisseurs mêlés.
+    if (filtre.specialite) {
+      return (
+        <>
+          {classerParSpecialite(dispos, filtre.specialite).map(ligneDisponible)}
+          {classerParSpecialite(reserves, filtre.specialite).map(ligneReservee)}
+        </>
+      );
+    }
     return ORDRE_DISTRIBUTEURS_AFFICHAGE.filter(
       (d) => dispos.some((m) => m.distributeur === d) || reserves.some((m) => m.distributeur === d)
     ).map((distributeur) => (
@@ -218,31 +254,8 @@ export function SelecteurModeleHaut({
         key={distributeur}
         sansTitre={sansTitres || sansTitreForce}
         libelle={nomDistributeur(distributeur, [...modelesDisponibles, ...modelesReserveAbonnement])}>
-        {dispos
-          .filter((m) => m.distributeur === distributeur)
-          .map((m) => (
-            <OptionModele
-              key={m.modele_id}
-              actif={modeleSelectionne === m.modele_id}
-              distributeur={m.distributeur}
-              onClick={() => choisir(m.modele_id)}>
-              {m.label}
-            </OptionModele>
-          ))}
-        {reserves
-          .filter((m) => m.distributeur === distributeur)
-          .map((m) => (
-            <OptionModele
-              key={m.modele_id}
-              actif={false}
-              verrouille
-              libelleVerrou={libelleVerrou(m)}
-              badge={libelleBadge(m.libelles_badge)}
-              distributeur={m.distributeur}
-              onClick={() => ouvrirListeAttente(m)}>
-              {m.label}
-            </OptionModele>
-          ))}
+        {dispos.filter((m) => m.distributeur === distributeur).map(ligneDisponible)}
+        {reserves.filter((m) => m.distributeur === distributeur).map(ligneReservee)}
       </ConteneurFournisseur>
     ));
   }

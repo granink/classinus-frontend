@@ -52,6 +52,14 @@ export function modeleCorrespond(
   return true;
 }
 
+// Sous un filtre de spécialité, la liste va du plus fort au moins fort (rang 1 en premier, réglé dans Supabase,
+// modeles_llm.rangs_specialites). Un modèle sans rang passe à la fin, sans changer l'ordre des autres.
+export function classerParSpecialite<M extends { rangs_specialites?: Record<string, number> }>(modeles: M[], specialite: string | null): M[] {
+  if (!specialite) return modeles;
+  const rang = (m: M) => m.rangs_specialites?.[specialite] ?? Number.MAX_SAFE_INTEGER;
+  return [...modeles].sort((a, b) => rang(a) - rang(b));
+}
+
 // Nombre de filtres actifs, pour la pastille du bouton des filtres (0 : aucune pastille).
 export function nombreFiltresActifs(filtre: FiltreActif): number {
   return (filtre.specialite !== null ? 1 : 0) + (filtre.puissance !== null ? 1 : 0) + (filtre.fournisseur !== null ? 1 : 0);
