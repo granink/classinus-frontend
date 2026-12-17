@@ -93,7 +93,7 @@ const AUTRES_PARCOURS: Parcours[] = [
   {
     titre: "Créer des images et des vidéos avec Higgsfield",
     description:
-      "Parcours le catalogue d'effets Higgsfield et lance une génération d'image ou de vidéo depuis Classinus.",
+      "Parcours le catalogue d'effets Higgsfield, encore en Beta, et lance une génération d'image ou de vidéo depuis Classinus.",
     href: ROUTES_DOCUMENTATION.higgsfield,
     lien: "Découvrir Higgsfield",
     Icone: Clapperboard,

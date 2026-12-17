@@ -32,3 +32,10 @@ export const IconeHiggsfield = forwardRef<SVGSVGElement, LucideProps & { uneCoul
   )
 );
 IconeHiggsfield.displayName = "IconeHiggsfield";
+
+// Version neutre pour le menu (17/12/2026, demande de Bourama) : le symbole seul, sans le carré vert, dans la
+// couleur du texte, comme les autres icônes du menu. Même contrat que les icônes lucide.
+export const IconeHiggsfieldNeutre = forwardRef<SVGSVGElement, LucideProps>((props, ref) => (
+  <IconeHiggsfield ref={ref} uneCouleur {...props} />
+));
+IconeHiggsfieldNeutre.displayName = "IconeHiggsfieldNeutre";
