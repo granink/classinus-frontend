@@ -47,6 +47,10 @@ export interface RevelationContinue {
 // la réponse qui se découvre, même si la personne avait quitté le bas.
 export const EVENEMENT_REPRISE_SUIVI = "dj-reprise-suivi-bas";
 
+// Envoyé sur window quand une réponse a fini de se découvrir (ou est arrêtée) : ChatIA.tsx remesure alors
+// la distance au bas pour le bouton « aller en bas », que rien ne met à jour pendant la révélation.
+export const EVENEMENT_FIN_REVELATION = "dj-fin-revelation";
+
 export function creerRevelationContinue(zone: HTMLElement, auFin: () => void): RevelationContinue {
   const defilement = zone.closest<HTMLElement>("[data-zone-chat]");
   const reduit =
@@ -94,6 +98,7 @@ export function creerRevelationContinue(zone: HTMLElement, auFin: () => void): R
     // Sans cela, une réponse que l'on continue rejouerait l'animation des mots déjà là.
     zone.querySelectorAll('[data-vu="encre"]').forEach((u) => u.setAttribute("data-vu", "vu"));
     moteursActifs = Math.max(0, moteursActifs - 1);
+    if (typeof window !== "undefined") window.dispatchEvent(new Event(EVENEMENT_FIN_REVELATION));
   }
 
   function finir() {

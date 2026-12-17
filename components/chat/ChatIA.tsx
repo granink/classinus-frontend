@@ -49,7 +49,7 @@ import { obtenirLectureEditeurPourChat } from "@/lib/pontEditeurAgent";
 import { detecterLangageCode } from "@/lib/texteColle";
 import { estTexteEchecOuAnnulation, obtenirLocale } from "@/lib/i18n/locale";
 import { finPremierParagraphe, finSurDeTexte } from "@/lib/paragrapheStream";
-import { EVENEMENT_REPRISE_SUIVI, revelationActive } from "@/lib/revelationContinue";
+import { EVENEMENT_FIN_REVELATION, EVENEMENT_REPRISE_SUIVI, revelationActive } from "@/lib/revelationContinue";
 import { BoutonAllerEnBas } from "./BoutonAllerEnBas";
 import type { ModeleDisponible } from "./barre/reglagesReponse";
 import type { ContexteVideoMontage } from "@/lib/videoMontage";
@@ -2371,13 +2371,31 @@ export function ChatIA({
 
   // Une personne qui défile elle-même reprend la main : la descente animée du bouton s'arrête et, pendant la
   // révélation, on ne la ramène pas de force.
-  function personneDefile() {
+  // Seul un geste vers le haut quitte le bas : un glissement vers le bas de la liste ne doit pas afficher le
+  // bouton « aller en bas ».
+  function personneDefile(versLeHaut: boolean) {
     descenteEnCoursRef.current = false;
-    if (revelationActive()) {
+    if (versLeHaut && revelationActive()) {
       collePresBasRef.current = false;
       setLoinDuBas(true);
     }
   }
+
+  // Dernière position verticale du doigt, pour savoir dans quel sens la personne fait défiler.
+  const derniereToucheYRef = useRef(0);
+
+  // Quand une réponse a fini de se découvrir, on remesure la distance au bas : pendant la révélation aucun
+  // défilement ne met le bouton à jour, il pouvait donc rester affiché alors que la personne était déjà en bas.
+  useEffect(() => {
+    function remesurer() {
+      if (descenteEnCoursRef.current) return;
+      const presDuBas = estPresDuBas();
+      collePresBasRef.current = presDuBas;
+      setLoinDuBas(!presDuBas);
+    }
+    window.addEventListener(EVENEMENT_FIN_REVELATION, remesurer);
+    return () => window.removeEventListener(EVENEMENT_FIN_REVELATION, remesurer);
+  }, []);
 
   // Clic sur le bouton « aller en bas ».
   function allerEnBas() {
@@ -2666,8 +2684,16 @@ export function ChatIA({
           const liste = conteneurMessagesRef.current;
           if (liste) liste.dataset.quitteBas = presDuBas ? "" : "1";
         }}
-        onWheel={personneDefile}
-        onTouchMove={personneDefile}
+        onWheel={(e) => personneDefile(e.deltaY < 0)}
+        onTouchStart={(e) => {
+          derniereToucheYRef.current = e.touches[0]?.clientY ?? 0;
+        }}
+        onTouchMove={(e) => {
+          const y = e.touches[0]?.clientY ?? 0;
+          const versLeHaut = y > derniereToucheYRef.current + 2;
+          derniereToucheYRef.current = y;
+          personneDefile(versLeHaut);
+        }}
         className={
           "relative flex-1 space-y-5 overflow-y-auto [padding-inline:max(1rem,calc((100%_-_48rem)/2_+_1rem))] " +
           // Chat plein écran : la liste va jusqu'au bord haut, le premier message démarre sous la

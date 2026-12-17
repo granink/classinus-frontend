@@ -13,7 +13,8 @@ import { IconeReflexion } from "./IconeReflexion";
 //
 // L'ancre sticky de hauteur 0 doit être le DERNIER enfant de la zone qui défile, comme dans
 // BoutonReplierReflexion.tsx : elle se colle au bas de la zone de lecture, au dessus de la barre de
-// saisie grâce à --dj-bas-reflexion (posée par ChatIA.tsx quand la barre recouvre le bas du chat).
+// saisie grâce à --dj-bas-reflexion (posée par ChatIA.tsx quand la barre recouvre le bas du chat), moins
+// 0.25rem pour que ce bouton se tienne plus près de la barre que la flèche des réflexions.
 export function BoutonAllerEnBas({
   visible,
   enCours,
@@ -28,7 +29,7 @@ export function BoutonAllerEnBas({
   const libelle = traduireTexteInterface(enCours ? "Aller en bas, réponse en cours" : "Aller en bas", locale);
 
   return (
-    <div className="pointer-events-none sticky bottom-[var(--dj-bas-reflexion,0.75rem)] z-20 !mt-0 h-0">
+    <div className="pointer-events-none sticky bottom-[calc(var(--dj-bas-reflexion,0.75rem)_-_0.25rem)] z-20 !mt-0 h-0">
       <button
         type="button"
         onClick={onAller}
