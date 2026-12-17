@@ -17,6 +17,7 @@ const {
   filtresAffichables,
   texteFiltre,
   modeleCorrespond,
+  classerParSpecialite,
   cleAnimationFiltre,
   nombreFiltresActifs,
   basculerSpecialite,
@@ -24,6 +25,11 @@ const {
   basculerFournisseur,
 } = await import(
   `data:text/javascript;base64,${Buffer.from(js).toString("base64")}`
+);
+
+assert.deepEqual(
+  classerParSpecialite([{ id: "a" }, { id: "b", rangs_specialites: { code: 2 } }, { id: "c", rangs_specialites: { code: 1 } }], "code").map((m) => m.id),
+  ["c", "b", "a"]
 );
 
 const catalogue = {

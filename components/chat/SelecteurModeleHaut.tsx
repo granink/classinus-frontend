@@ -23,6 +23,7 @@ import {
   cleAnimationFiltre,
   filtresAffichables,
   modeleCorrespond,
+  classerParSpecialite,
   texteFiltre,
   type FiltreActif,
   type FiltresModeles,
@@ -49,6 +50,7 @@ type ModeleDisponible = {
   libelles_badge?: Record<string, string>;
   // Spécialités du modèle (07/12/2026), plusieurs possibles, vides tant que le classement n'est pas fait (Supabase, modeles_llm.specialites).
   specialites?: string[];
+  rangs_specialites?: Record<string, number>;
 };
 
 // Info-bulle du verrou et badge : la langue choisie, sinon le français, sinon rien (jamais de mot écrit ici).
@@ -218,40 +220,51 @@ export function SelecteurModeleHaut({
   const reservesFiltres = reservesAvecVitrine.filter((m) => modeleCorrespond(m, filtre));
   const aucunResultat = disponiblesFiltres.length === 0 && reservesFiltres.length === 0;
 
+  // Une ligne du panneau : modèle utilisable, puis modèle verrouillé.
+  function ligneDisponible(m: ModeleDisponible) {
+    return (
+      <OptionModele key={m.modele_id} actif={modeleSelectionne === m.modele_id} distributeur={m.distributeur} onClick={() => choisir(m.modele_id)}>
+        {m.label}
+      </OptionModele>
+    );
+  }
+
+  function ligneReservee(m: ModeleDisponible) {
+    return (
+      <OptionModele
+        key={m.modele_id}
+        actif={false}
+        verrouille
+        inerte={estModeleVitrine(m.modele_id)}
+        libelleVerrou={estModeleVitrine(m.modele_id) ? libelleVerrouVitrine : libelleVerrou(m)}
+        badge={libelleBadge(m.libelles_badge)}
+        distributeur={m.distributeur}
+        onClick={() => ouvrirListeAttente(m)}>
+        {m.label}
+      </OptionModele>
+    );
+  }
+
   // Les modèles rangés par fournisseur, dans l'ordre d'affichage habituel, sans titres de fournisseur (10/12/2026, demande
   // de Bourama) : le logo de chaque ligne suffit, que la liste soit filtrée ou non. Sert deux fois : les utilisables en
   // haut, puis les verrouillés en bas.
   function rendreGroupes(dispos: ModeleDisponible[], reserves: ModeleDisponible[]) {
+    // Filtre de spécialité (17/12/2026, demande de Bourama) : une seule liste, du plus fort au moins fort, tous
+    // fournisseurs mêlés.
+    if (filtre.specialite) {
+      return (
+        <>
+          {classerParSpecialite(dispos, filtre.specialite).map(ligneDisponible)}
+          {classerParSpecialite(reserves, filtre.specialite).map(ligneReservee)}
+        </>
+      );
+    }
     return ORDRE_DISTRIBUTEURS_PANNEAU_MODELES.filter(
       (d) => dispos.some((m) => m.distributeur === d) || reserves.some((m) => m.distributeur === d)
     ).map((distributeur) => (
       <Fragment key={distributeur}>
-        {dispos
-          .filter((m) => m.distributeur === distributeur)
-          .map((m) => (
-            <OptionModele
-              key={m.modele_id}
-              actif={modeleSelectionne === m.modele_id}
-              distributeur={m.distributeur}
-              onClick={() => choisir(m.modele_id)}>
-              {m.label}
-            </OptionModele>
-          ))}
-        {reserves
-          .filter((m) => m.distributeur === distributeur)
-          .map((m) => (
-            <OptionModele
-              key={m.modele_id}
-              actif={false}
-              verrouille
-              inerte={estModeleVitrine(m.modele_id)}
-              libelleVerrou={estModeleVitrine(m.modele_id) ? libelleVerrouVitrine : libelleVerrou(m)}
-              badge={libelleBadge(m.libelles_badge)}
-              distributeur={m.distributeur}
-              onClick={() => ouvrirListeAttente(m)}>
-              {m.label}
-            </OptionModele>
-          ))}
+        {dispos.filter((m) => m.distributeur === distributeur).map(ligneDisponible)}
+        {reserves.filter((m) => m.distributeur === distributeur).map(ligneReservee)}
       </Fragment>
     ));
   }

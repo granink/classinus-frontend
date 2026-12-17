@@ -46,6 +46,7 @@ export type ModeleDisponible = {
   // (07/12/2026), lus dans Supabase par le backend pour les filtres du panneau des modèles.
   groupe?: number | null;
   specialites?: string[];
+  rangs_specialites?: Record<string, number>;
 };
 
 // Regroupement du sélecteur de modèle premium par distributeur (02/08/2026,
