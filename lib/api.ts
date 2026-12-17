@@ -1,3 +1,4 @@
+import type { EtatParcours } from "@/lib/parcoursDemarrage";
 import { supabase } from "./supabase";
 import { fermerSessionSiRefusee } from "./sessionRefusee";
 import { ErreurApi, messageErreur } from "./erreurs";
@@ -2206,6 +2207,8 @@ export async function enregistrerMonProfil(payload: {
   mode_pedagogique_actif?: boolean;
   // 05/12/2026, voir api/profiles.py:MettreAJourProfilPayload : mode de réponse (Concis, Neutre, Détaillé).
   mode_reponse?: "concis" | "neutre" | "detaille";
+  // 17/12/2026, voir api/profiles.py:MettreAJourProfilPayload : état du parcours de démarrage.
+  parcours_demarrage?: EtatParcours;
   // 30/11/2026, page profil publique : contacts facultatifs, chaîne vide = effacer.
   // Le compte GitHub ne passe jamais ici (voir lib/apiProfilsPublics.ts).
   lien_linkedin?: string;
@@ -2240,6 +2243,8 @@ export async function obtenirMonStatut() {
     mode_pedagogique_actif: boolean;
     // 05/12/2026, voir api/profiles.py:MonStatutReponse : null = jamais choisi.
     mode_reponse: "concis" | "neutre" | "detaille" | null;
+    // 17/12/2026, voir api/profiles.py:MonStatutReponse : null = parcours de démarrage jamais vu.
+    parcours_demarrage: EtatParcours | null;
   }>;
 }
 
