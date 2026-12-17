@@ -10,7 +10,7 @@ import { SqueletteAbonnements } from "@/components/abonnements/SqueletteAbonneme
 import { TableauComparaison } from "@/components/abonnements/TableauComparaison";
 import { LogosEntreprises } from "@/components/abonnements/LogosEntreprises";
 import { BlocModeles, idCarteEntreprise } from "@/components/abonnements/BlocModeles";
-import { fusionnerEntreprisesVitrine } from "@/lib/modelesVitrine";
+import { fusionnerEntreprisesVitrine, remplirReperesVitrine } from "@/lib/modelesVitrine";
 import { effacerBrouillonPaiement, lireBrouillonPaiement } from "@/lib/brouillonPaiement";
 import { messageErreur } from "@/lib/erreurs";
 import { useLocale } from "@/lib/i18n/useLocale";
@@ -103,10 +103,12 @@ export function PageAbonnements({ configInitiale = null }: { configInitiale?: Co
   }, []);
 
   // Texte de la langue choisie, sinon le français, sinon rien (jamais une clé brute à l'écran).
+  // Les repères {vitrine:groupe_<n>} (modèles en vitrine, lib/modelesVitrine.ts) sont remplis ici : le serveur ne les connaît pas.
   const t = useMemo(() => {
+    const duServeur = (config?.modeles ?? []).flatMap((e) => e.modeles);
     return (cle: string, valeurs: Record<string, string | number> = {}) => {
       const texte = config?.textes[locale]?.[cle] ?? config?.textes.fr?.[cle] ?? "";
-      return remplirTexte(texte, valeurs);
+      return remplirReperesVitrine(remplirTexte(texte, valeurs), duServeur);
     };
   }, [config, locale]);
 

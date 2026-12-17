@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { IconeFournisseur } from "@/components/chat/IconeFournisseur";
 import { IconeGithub } from "@/components/icons/IconeGithub";
+import { IconeHiggsfield } from "@/components/icons/IconeHiggsfield";
 import { IconeNotion } from "@/components/icons/IconeNotion";
 import { IconeRailway } from "@/components/icons/IconeRailway";
 import { IconeSupabase } from "@/components/icons/IconeSupabase";
@@ -20,9 +21,42 @@ import type { EntrepriseModeles } from "@/lib/listeAttente";
 // Tous les logos du tableau sont d'une seule couleur, celle du texte (demande de Bourama, 21/11/2026), pas leurs
 // couleurs de marque : on garde ainsi un tableau calme et lisible en thème clair comme sombre.
 // Un élément sans logo connu, comme « et plus », reste du texte seul. Des parenthèses sans virgule, comme
-// « (OCR) », restent dans le texte.
-const LISTE_ENTRE_PARENTHESES = /^(.*?)\s*\(([^()]*,[^()]*)\)\s*(.*)$/;
+// « (OCR) », restent dans le texte. Un nom de modèle qui a lui-même des parenthèses, comme « Qwen 4 petit (35B) »,
+// reste un seul élément : seules les virgules du premier niveau séparent les éléments (17/12/2026).
 const TAILLE_LOGO = 16;
+
+type ListeCoupee = { debut: string; elements: string[]; fin: string };
+
+function couperListe(texte: string): ListeCoupee | null {
+  for (let i = 0; i < texte.length; i++) {
+    if (texte[i] !== "(") continue;
+    let profondeur = 0;
+    let ferme = -1;
+    const virgules: number[] = [];
+    for (let j = i; j < texte.length; j++) {
+      const c = texte[j];
+      if (c === "(") profondeur += 1;
+      else if (c === ")") {
+        profondeur -= 1;
+        if (profondeur === 0) {
+          ferme = j;
+          break;
+        }
+      } else if (c === "," && profondeur === 1) virgules.push(j);
+    }
+    if (ferme === -1) return null;
+    if (virgules.length > 0) {
+      const bornes = [i, ...virgules, ferme];
+      const elements = bornes
+        .slice(0, -1)
+        .map((debutElement, k) => texte.slice(debutElement + 1, bornes[k + 1]).trim())
+        .filter(Boolean);
+      return { debut: texte.slice(0, i).trimEnd(), elements, fin: texte.slice(ferme + 1).trim() };
+    }
+    i = ferme;
+  }
+  return null;
+}
 
 function LogoMasque({ url }: { url: string }) {
   const masque = `url(${url})`;
@@ -55,6 +89,7 @@ const CONNECTEURS: Record<string, () => ReactNode> = {
   supabase: () => <IconeSupabase size={TAILLE_LOGO} uneCouleur aria-hidden className="shrink-0" />,
   railway: () => <IconeRailway size={TAILLE_LOGO} aria-hidden className="shrink-0" />,
   mcp: () => <LogoMasque url="/logos-connecteurs/mcp.svg" />,
+  higgsfield: () => <IconeHiggsfield size={TAILLE_LOGO} uneCouleur aria-hidden className="shrink-0" />,
 };
 
 export function distributeurParNomDeModele(entreprises: EntrepriseModeles[] | undefined): Map<string, string> {
@@ -74,11 +109,12 @@ function LogoDeElement({ element, distributeurs }: { element: string; distribute
 }
 
 export function LibelleAvecLogos({ texte, distributeurs }: { texte: string; distributeurs: Map<string, string> }) {
-  const m = LISTE_ENTRE_PARENTHESES.exec(texte);
-  if (!m) {
-    // Un libellé qui est le nom d'un seul modèle (17/12/2026, par exemple la ligne de Claude Fable 5.2) reçoit son logo, comme
-    // les modèles des listes.
-    if (distributeurs.has(texte.trim().toLowerCase())) {
+  const liste = couperListe(texte);
+  if (!liste) {
+    // Un libellé qui est le nom d'un seul modèle ou d'un seul service (17/12/2026, par exemple la ligne de Claude Fable 5.2
+    // ou celle d'Higgsfield) reçoit son logo, comme les éléments des listes.
+    const cleSeule = texte.trim().toLowerCase();
+    if (distributeurs.has(cleSeule) || CONNECTEURS[cleSeule]) {
       return (
         <span className="inline-flex items-center gap-1.5">
           <LogoDeElement element={texte.trim()} distributeurs={distributeurs} />
@@ -88,8 +124,7 @@ export function LibelleAvecLogos({ texte, distributeurs }: { texte: string; dist
     }
     return <>{texte}</>;
   }
-  const [, debut, liste, fin] = m;
-  const elements = liste.split(",").map((e) => e.trim()).filter(Boolean);
+  const { debut, elements, fin } = liste;
   return (
     <>
       {[debut, fin].filter(Boolean).join(" ")}

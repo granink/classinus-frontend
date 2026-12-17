@@ -60,6 +60,25 @@ export function fusionnerModelesVitrine(
   return MODELES_VITRINE.filter((m) => !dejaLa.has(cleNom(m.label)));
 }
 
+const REPERE_VITRINE = /\{vitrine:groupe_(\d+)\}/g;
+
+/**
+ * Remplace {vitrine:groupe_<n>} par les modèles en vitrine de ce groupe (17/12/2026, demande de Bourama : tous les modèles
+ * apparaissent dans leur ligne du tableau, même ceux qui ne sont qu'en vitrine). Le serveur remplit {modeles:groupe_<n>}
+ * avec les vrais modèles et laisse ce repère-ci intact : on l'écrit juste après, par exemple
+ * « Puissant ({modeles:groupe_2}{vitrine:groupe_2}) ». Un modèle que le serveur envoie déjà n'est pas ajouté deux fois.
+ * Sans modèle du serveur devant, la virgule de tête disparaît ; sans aucun modèle, les parenthèses vides aussi.
+ */
+export function remplirReperesVitrine(texte: string, deLeurServeur: { label: string }[]): string {
+  if (!texte.includes("{vitrine:")) return texte;
+  const dejaLa = new Set(deLeurServeur.map((m) => cleNom(m.label)));
+  const rempli = texte.replace(REPERE_VITRINE, (_, numero: string) => {
+    const noms = MODELES_VITRINE.filter((m) => m.groupe === Number(numero) && !dejaLa.has(cleNom(m.label))).map((m) => m.label);
+    return noms.length > 0 ? `, ${noms.join(", ")}` : "";
+  });
+  return rempli.replace(/\(\s*,\s*/g, "(").replace(/\s*\(\s*\)/g, "");
+}
+
 /**
  * Les entreprises de la page des abonnements avec les modèles en vitrine en plus (17/12/2026, demande de Bourama) : la page
  * montre les mêmes fournisseurs que le panneau des modèles du chat. Un modèle que le serveur envoie déjà (même nom) n'est pas

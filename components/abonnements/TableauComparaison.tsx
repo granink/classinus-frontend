@@ -21,7 +21,9 @@ export type Traduire = (cle: string, valeurs?: Record<string, string | number>) 
 //   une valeur par colonne. Sans ce texte, les colonnes sont les paliers payants comme avant ;
 // - une valeur est « oui » (coche), « non », « bientot » (horloge) ou un texte court. Le montant du crédit
 //   de chaque palier n'est pas affiché (décision de Bourama, 19/11/2026) ;
-// - attente_comp_oui, attente_comp_non et attente_comp_bientot sont les mots affichés ou lus à voix haute.
+// - attente_comp_oui, attente_comp_non et attente_comp_bientot sont les mots affichés ou lus à voix haute ;
+// - une liste de modèles s'écrit « Puissant ({modeles:groupe_2}{vitrine:groupe_2}) » : le serveur remplit le premier
+//   repère, la page remplit le second avec les modèles en vitrine du groupe (lib/modelesVitrine.ts).
 // Une ligne qui n'a pas une valeur par palier est ignorée.
 type Ligne = { libelle: string; valeurs: string[] };
 type Section = { id: string; titre: string; lignes: Ligne[] };
