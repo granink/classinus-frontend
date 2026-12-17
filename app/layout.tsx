@@ -25,7 +25,6 @@ import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistratio
 import { EcouteurLiensEntrants } from "@/components/EcouteurLiensEntrants";
 import { BandeauOuvrirDansAppli } from "@/components/BandeauOuvrirDansAppli";
 import { MiseAJourOta } from "@/components/MiseAJourOta";
-import { ReveilBackend } from "@/components/ReveilBackend";
 import { SplashOuverture } from "@/components/SplashOuverture";
 import { SplashPret } from "@/components/SplashPret";
 import { InternationalisationGlobale } from "@/components/InternationalisationGlobale";
@@ -237,7 +236,6 @@ export default function RacineLayout({
           <BandeauOuvrirDansAppli />
         </Suspense>
         <MiseAJourOta />
-        <ReveilBackend />
         <FournisseurRequetes>
           <InteractionGlobale>
             {children}
