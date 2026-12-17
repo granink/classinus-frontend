@@ -16,6 +16,9 @@ export type Traduire = (cle: string, valeurs?: Record<string, string | number>) 
 // - attente_comp_ordre : les identifiants de section, séparés par « | » ;
 // - attente_comp_<id>_titre et attente_comp_<id>_lignes ;
 // - une ligne = « libellé#valeur palier 1#valeur palier 2#valeur palier 3 », les lignes séparées par « | » ;
+// - attente_comp_colonnes (17/12/2026, demande de Bourama) : les noms des colonnes séparés par « | », par exemple
+//   « Free|Pro|Max|Ultra ». Free n'a pas de carte, seulement sa colonne, pour comparer directement. Une ligne a alors
+//   une valeur par colonne. Sans ce texte, les colonnes sont les paliers payants comme avant ;
 // - une valeur est « oui » (coche), « non », « bientot » (horloge) ou un texte court. Le montant du crédit
 //   de chaque palier n'est pas affiché (décision de Bourama, 19/11/2026) ;
 // - attente_comp_oui, attente_comp_non et attente_comp_bientot sont les mots affichés ou lus à voix haute.
@@ -44,6 +47,16 @@ export function TableauComparaison({
   paliers: PalierListeAttente[];
   entreprises?: EntrepriseModeles[];
 }) {
+  // Noms des colonnes : le texte du serveur, sinon un nom par palier payant.
+  const nomsColonnes = useMemo(() => {
+    const lus = t("attente_comp_colonnes")
+      .split("|")
+      .map((n) => n.trim())
+      .filter(Boolean);
+    return lus.length > 0 ? lus : paliers.map((p) => t(`attente_palier_nom_${p.prix_usd}`));
+  }, [t, paliers]);
+  const nbColonnes = nomsColonnes.length;
+
   const sections: Section[] = useMemo(
     () =>
       t("attente_comp_ordre")
@@ -53,17 +66,17 @@ export function TableauComparaison({
         .map((id) => ({
           id,
           titre: t(`attente_comp_${id}_titre`),
-          lignes: lireLignes(t(`attente_comp_${id}_lignes`), paliers.length),
+          lignes: lireLignes(t(`attente_comp_${id}_lignes`), nbColonnes),
         }))
         .filter((s) => s.titre && s.lignes.length > 0),
-    [t, paliers.length],
+    [t, nbColonnes],
   );
 
   const distributeurs = useMemo(() => distributeurParNomDeModele(entreprises), [entreprises]);
 
   if (sections.length === 0 || paliers.length === 0) return null;
 
-  const colonnes = { gridTemplateColumns: `minmax(0,1.6fr) repeat(${paliers.length}, minmax(0,1fr))` };
+  const colonnes = { gridTemplateColumns: `minmax(0,1.6fr) repeat(${nbColonnes}, minmax(0,1fr))` };
   const oui = t("attente_comp_oui");
   const non = t("attente_comp_non");
   const bientot = t("attente_comp_bientot");
@@ -94,9 +107,9 @@ export function TableauComparaison({
             <span role="columnheader" className="text-lg font-bold text-dj-texte sm:text-xl">
               {section.titre}
             </span>
-            {paliers.map((p) => (
-              <span key={p.prix_usd} role="columnheader" className="font-bold text-dj-texte">
-                {t(`attente_palier_nom_${p.prix_usd}`)}
+            {nomsColonnes.map((nom, j) => (
+              <span key={`${j}-${nom}`} role="columnheader" className="font-bold text-dj-texte">
+                {nom}
               </span>
             ))}
           </div>
@@ -111,8 +124,8 @@ export function TableauComparaison({
               <span role="rowheader" className="min-w-0">
                 <LibelleAvecLogos texte={ligne.libelle} distributeurs={distributeurs} />
               </span>
-              {paliers.map((p, j) => (
-                <span key={p.prix_usd} role="cell" className="min-w-0">
+              {nomsColonnes.map((nom, j) => (
+                <span key={`${j}-${nom}`} role="cell" className="min-w-0">
                   {valeur(ligne.valeurs[j])}
                 </span>
               ))}

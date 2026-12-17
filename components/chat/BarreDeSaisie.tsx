@@ -36,6 +36,7 @@ import { useModeActif } from "./barre/useModeActif";
 import type { LongueurReponse, ModeleDisponible } from "./barre/reglagesReponse";
 import { useReglagesProchainMessage } from "@/lib/useReglagesProchainMessage";
 import { definirEffortProchainMessage, definirSansEnseignantProchainMessage } from "@/lib/reglagesProchainMessage";
+import { lireModeleVitrineChoisi } from "@/lib/modeleVitrineChoisi";
 import { choisirModeReponse } from "@/lib/modeReponse";
 import { ContexteChat } from "@/lib/contexteChat";
 import { detecterLangageCode, type TexteColle } from "@/lib/texteColle";
@@ -1342,6 +1343,8 @@ export function BarreDeSaisie({
     // Fix 31/10/2026 (Demande Bourama — staging uniquement, fix 1) : n'envoyer QUE si utile — texte non vide OU pièce jointe OU localisation. Avant, texte vide + Enter → POST /api/chat vide → 422 → bandeau "Cette demande n'a pas pu être traitée" pour un simple message.
     const aDuContenu = texte.trim() || textesColles.length > 0 || fichiers.length > 0 || !!localisation;
     if (!aDuContenu || desactive || genererEnCours) return;
+    // Modèle en vitrine choisi en haut (17/12/2026) : rien ne part, et le texte reste dans le champ.
+    if (lireModeleVitrineChoisi()) return;
     envoiEnCoursRef.current = true;
     // Libération à la prochaine tick : le champ est vidé juste après onEnvoyer, donc un 2e Enter immédiat retombera sur !aDuContenu.
     onEnvoyer(

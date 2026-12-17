@@ -9,8 +9,8 @@ import { CLASSES_ENVELOPPE_CARTE, CLASSES_GRILLE_PALIERS } from "@/components/ch
 // vraie ligne (text-sm : h-5, text-base : h-6, text-lg : h-7, text-2xl : h-8), pour que rien ne saute au
 // moment où le contenu arrive. Les icônes (coche de 16 px dans les cartes, coche de 18 px et horloge de 14 px
 // dans le tableau) ont leur propre petit bloc à la même taille.
-// Les largeurs et les nombres de lignes ci-dessous imitent le contenu réel actuel (3 cartes de 11, 7 et 5 lignes, 16 lignes de
-// fonctionnalités, 7 lignes de modèles) ; ce sont des formes, jamais des textes. Si le contenu change
+// Les largeurs et les nombres de lignes ci-dessous imitent le contenu réel actuel (3 cartes de 11, 7 et 5 lignes, 24 lignes de
+// fonctionnalités, 8 lignes de modèles, 4 colonnes dont Free) ; ce sont des formes, jamais des textes. Si le contenu change
 // beaucoup, il suffit d'ajuster ces tableaux.
 
 // Une ligne de texte : une barre arrondie, plus fine que la ligne, centrée dans la hauteur réelle de la ligne.
@@ -111,42 +111,52 @@ type LigneTableau = {
   lignes?: string[];
   debut?: string;
   liste?: string[];
-  cellules: [Cellule, Cellule, Cellule];
+  // Une cellule par colonne : Free, Pro, Max, Ultra (17/12/2026, demande de Bourama).
+  cellules: [Cellule, Cellule, Cellule, Cellule];
 };
 
-const TOUS_OUI: [Cellule, Cellule, Cellule] = ["icone", "icone", "icone"];
+const TOUS_OUI: [Cellule, Cellule, Cellule, Cellule] = ["icone", "icone", "icone", "icone"];
 
 const SECTION_FONCTIONS: LigneTableau[] = [
   { lignes: ["w-full", "w-2/5"], cellules: TOUS_OUI },
   { lignes: ["w-5/6"], cellules: TOUS_OUI },
+  { lignes: ["w-full", "w-1/4"], cellules: TOUS_OUI },
+  { lignes: ["w-1/3"], cellules: ["w-3/4", "w-3/4", "w-5/6", "w-5/6"] },
   { lignes: ["w-full", "w-3/5"], cellules: TOUS_OUI },
   { lignes: ["w-full", "w-1/4"], cellules: TOUS_OUI },
   { lignes: ["w-full", "w-1/5"], cellules: TOUS_OUI },
   { lignes: ["w-1/2"], cellules: TOUS_OUI },
-  { lignes: ["w-11/12"], cellules: TOUS_OUI },
+  { lignes: ["w-full", "w-1/2"], cellules: TOUS_OUI },
   { lignes: ["w-5/6"], cellules: TOUS_OUI },
   { lignes: ["w-2/5"], cellules: TOUS_OUI },
-  { lignes: ["w-5/6"], cellules: TOUS_OUI },
-  { lignes: ["w-3/5"], cellules: TOUS_OUI },
-  { debut: "w-1/4", liste: ["w-4/5"], cellules: ["w-3/4", "w-3/4", "w-3/4"] },
-  { lignes: ["w-1/3"], cellules: ["w-3/4", "w-3/4", "w-5/6"] },
-  { lignes: ["w-1/2"], cellules: ["w-1/3", "icone", "icone"] },
-  { lignes: ["w-full", "w-1/3"], cellules: ["w-1/3", "icone", "icone"] },
-  { lignes: ["w-3/5"], cellules: ["horloge", "horloge", "horloge"] },
+  { lignes: ["w-full", "w-1/2"], cellules: TOUS_OUI },
+  { lignes: ["w-full", "w-2/5"], cellules: TOUS_OUI },
+  { lignes: ["w-full", "w-1/3"], cellules: TOUS_OUI },
+  { lignes: ["w-full", "w-1/2"], cellules: TOUS_OUI },
+  { lignes: ["w-full", "w-1/4"], cellules: TOUS_OUI },
+  { lignes: ["w-full", "w-1/5"], cellules: TOUS_OUI },
+  { debut: "w-1/4", liste: ["w-4/5"], cellules: ["w-3/4", "w-3/4", "w-3/4", "w-3/4"] },
+  { lignes: ["w-full", "w-3/5"], cellules: TOUS_OUI },
+  { lignes: ["w-full", "w-1/3"], cellules: ["w-3/4", "w-3/4", "w-5/6", "w-5/6"] },
+  { lignes: ["w-full", "w-1/4"], cellules: TOUS_OUI },
+  { lignes: ["w-1/2"], cellules: ["w-1/3", "w-1/3", "icone", "icone"] },
+  { lignes: ["w-1/2"], cellules: ["w-1/3", "w-1/3", "icone", "icone"] },
+  { lignes: ["w-3/5"], cellules: ["horloge", "horloge", "horloge", "horloge"] },
 ];
 
 const SECTION_MODELES: LigneTableau[] = [
-  { debut: "w-2/5", liste: ["w-full", "w-1/3"], cellules: ["w-1/4", "w-5/6", "w-5/6"] },
-  { debut: "w-1/4", liste: ["w-full", "w-1/2"], cellules: ["w-5/6", "w-5/6", "w-5/6"] },
-  { debut: "w-1/3", liste: ["w-full", "w-2/5"], cellules: ["w-5/6", "w-5/6", "w-5/6"] },
-  { debut: "w-1/6", liste: ["w-full", "w-3/5"], cellules: ["w-5/6", "w-5/6", "w-5/6"] },
+  { debut: "w-2/5", liste: ["w-full", "w-1/3"], cellules: ["w-1/4", "w-1/4", "w-5/6", "w-5/6"] },
+  { debut: "w-1/3", liste: ["w-1/2"], cellules: ["w-1/4", "w-1/4", "w-1/4", "w-5/6"] },
+  { debut: "w-1/4", liste: ["w-full", "w-1/2"], cellules: ["w-1/4", "w-5/6", "w-5/6", "w-5/6"] },
+  { debut: "w-1/3", liste: ["w-full", "w-2/5"], cellules: ["w-1/4", "w-5/6", "w-5/6", "w-5/6"] },
+  { debut: "w-1/6", liste: ["w-full", "w-3/5"], cellules: ["w-1/4", "w-5/6", "w-5/6", "w-5/6"] },
   { debut: "w-2/5", liste: ["w-full", "w-1/2"], cellules: TOUS_OUI },
-  { lignes: ["w-full", "w-1/2"], cellules: TOUS_OUI },
+  { lignes: ["w-full", "w-1/2"], cellules: ["w-1/4", "icone", "icone", "icone"] },
   { lignes: ["w-full", "w-1/6"], cellules: TOUS_OUI },
 ];
 
 // Mêmes colonnes que le vrai tableau : une colonne de libellés plus large, puis une colonne par palier.
-const COLONNES = { gridTemplateColumns: "minmax(0,1.6fr) repeat(3, minmax(0,1fr))" };
+const COLONNES = { gridTemplateColumns: "minmax(0,1.6fr) repeat(4, minmax(0,1fr))" };
 
 function SqueletteCellule({ valeur }: { valeur: Cellule }) {
   if (valeur === "icone") {
@@ -175,7 +185,7 @@ function SqueletteSection({ titre, lignes }: { titre: string; lignes: LigneTable
         <div className="flex h-7 items-center">
           <Skeleton className={`h-5 rounded ${titre}`} />
         </div>
-        {["w-8", "w-8", "w-12"].map((largeur, i) => (
+        {["w-8", "w-8", "w-8", "w-12"].map((largeur, i) => (
           <Ligne key={i} largeur={largeur} hauteur="h-5 sm:h-6" />
         ))}
       </div>

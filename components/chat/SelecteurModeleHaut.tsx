@@ -9,6 +9,7 @@ import { Check, Lock } from "lucide-react";
 import { IconeFournisseur } from "./IconeFournisseur";
 import { ORDRE_DISTRIBUTEURS_PANNEAU_MODELES, nomDistributeur } from "./barre/reglagesReponse";
 import { estModeleVitrine, fusionnerModelesVitrine } from "@/lib/modelesVitrine";
+import { choisirModeleVitrine, effacerModeleVitrine, useModeleVitrineChoisi } from "@/lib/modeleVitrineChoisi";
 import { obtenirLocale } from "@/lib/i18n/locale";
 import { useRouter } from "next/navigation";
 import { noterEtapeListeAttente, urlPageAbonnements } from "@/lib/listeAttente";
@@ -144,6 +145,8 @@ export function SelecteurModeleHaut({
   // dans le corps de la page : le clic extérieur doit le connaître aussi, sinon chaque clic dedans fermait tout le panneau.
   const sousPanneauFiltresRef = useRef<HTMLDivElement | null>(null);
   const { effort } = useReglagesProchainMessage();
+  // Modèle en vitrine choisi (17/12/2026) : affiché en haut comme un vrai modèle, avec un verrou, sans que rien ne parte.
+  const vitrineChoisie = useModeleVitrineChoisi();
 
   useEffect(() => {
     if (!ouvert) return;
@@ -203,6 +206,7 @@ export function SelecteurModeleHaut({
   const effortAffiche = effortApplique(modeleActif ?? undefined, effort);
 
   function choisir(modeleId: string) {
+    effacerModeleVitrine();
     onModeleChange(modeleId);
     setOuvert(false);
   }
@@ -221,9 +225,15 @@ export function SelecteurModeleHaut({
   const aucunResultat = disponiblesFiltres.length === 0 && reservesFiltres.length === 0;
 
   // Une ligne du panneau : modèle utilisable, puis modèle verrouillé.
+  // Un clic sur un modèle en vitrine le choisit : il s'affiche en haut, mais aucune question ne part (lib/modeleVitrineChoisi.ts).
+  function choisirVitrine(m: ModeleDisponible) {
+    choisirModeleVitrine({ modele_id: m.modele_id, label: m.label, distributeur: m.distributeur });
+    setOuvert(false);
+  }
+
   function ligneDisponible(m: ModeleDisponible) {
     return (
-      <OptionModele key={m.modele_id} actif={modeleSelectionne === m.modele_id} distributeur={m.distributeur} onClick={() => choisir(m.modele_id)}>
+      <OptionModele key={m.modele_id} actif={!vitrineChoisie && modeleSelectionne === m.modele_id} distributeur={m.distributeur} onClick={() => choisir(m.modele_id)}>
         {m.label}
       </OptionModele>
     );
@@ -233,13 +243,12 @@ export function SelecteurModeleHaut({
     return (
       <OptionModele
         key={m.modele_id}
-        actif={false}
+        actif={vitrineChoisie?.modele_id === m.modele_id}
         verrouille
-        inerte={estModeleVitrine(m.modele_id)}
         libelleVerrou={estModeleVitrine(m.modele_id) ? libelleVerrouVitrine : libelleVerrou(m)}
         badge={libelleBadge(m.libelles_badge)}
         distributeur={m.distributeur}
-        onClick={() => ouvrirListeAttente(m)}>
+        onClick={() => (estModeleVitrine(m.modele_id) ? choisirVitrine(m) : ouvrirListeAttente(m))}>
         {m.label}
       </OptionModele>
     );
@@ -357,10 +366,11 @@ export function SelecteurModeleHaut({
           (dansEntete ? "max-w-full gap-1.5 whitespace-nowrap px-2 py-1" : "max-w-[70vw] gap-2 px-3 py-1.5")
         }
       >
-        <IconeFournisseur distributeur={modeleActif?.distributeur ?? null} />
+        <IconeFournisseur distributeur={vitrineChoisie?.distributeur ?? modeleActif?.distributeur ?? null} />
         <span className="flex min-w-0 items-baseline gap-1.5">
-          <span data-etiquette-modele="" className="truncate whitespace-nowrap">{modeleActif?.label ?? ""}</span>
-          {effortAffiche && (
+          <span data-etiquette-modele="" className="truncate whitespace-nowrap">{vitrineChoisie?.label ?? modeleActif?.label ?? ""}</span>
+          {vitrineChoisie && <Lock size={12} aria-hidden className="flex-shrink-0 self-center text-dj-texte-muet" />}
+          {effortAffiche && !vitrineChoisie && (
             <motion.span
               key={effortAffiche}
               initial={{ opacity: 0 }}

@@ -23,6 +23,7 @@ import { BoutonRepriseAgent } from "./BoutonRepriseAgent";
 import { arreterToutLocalEtServeur, mettreAJourSourceTache, retirerSourceTache } from "@/lib/tacheCanal";
 import { adresseLocaleDe, traiterFichiersJoints, typeDeFichier } from "@/lib/preparerPiecesJointes";
 import { choisirModele, modeleActifProchainMessage, useModeleActif } from "@/lib/modeleActif";
+import { lireModeleVitrineChoisi } from "@/lib/modeleVitrineChoisi";
 import { SelecteurModeleHaut } from "./SelecteurModeleHaut";
 import type { FiltresModeles } from "@/lib/filtresModeles";
 import { lireReglagesProchainMessage, consommerReglagesUniquesProchainMessage } from "@/lib/reglagesProchainMessage";
@@ -1477,6 +1478,11 @@ export function ChatIA({
     // bloque (limite invité atteinte), on sort avant de toucher à quoi
     // que ce soit -- pas de message ajouté, pas d'appel réseau, pas de
     // proposition de notifications push.
+    // Modèle en vitrine choisi en haut (17/12/2026) : aucune question ne part (lib/modeleVitrineChoisi.ts).
+    if (!automatique && lireModeleVitrineChoisi()) {
+      return;
+    }
+
     if (!automatique && avantEnvoi && !avantEnvoi()) {
       return;
     }

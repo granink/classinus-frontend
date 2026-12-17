@@ -1,6 +1,7 @@
-// Modèles en vitrine du panneau des modèles en haut du chat (11/12/2026, demande de Bourama). Ils sont seulement
-// affichés, verrouillés, avec le logo du modèle et celui de son fournisseur. Ils ne sont branchés nulle part : aucun
-// appel au serveur, aucune base de données, aucun clic qui mène quelque part. Ils sont dans le panneau du haut et dans le menu "@" (11/12/2026, demande de Bourama), mais
+// Modèles en vitrine du panneau des modèles en haut du chat (11/12/2026, demande de Bourama). Ils sont affichés,
+// verrouillés, avec le logo du modèle et celui de son fournisseur. Ils ne sont branchés nulle part : aucun appel au
+// serveur, aucune base de données. Depuis le 17/12/2026, un clic dans le panneau du haut les choisit et ils s'affichent
+// en haut comme les autres, mais aucune question ne part (lib/modeleVitrineChoisi.ts). Ils sont dans le panneau du haut et dans le menu "@" (11/12/2026, demande de Bourama), mais
 // pas dans les réglages de la barre de saisie. Il n'y a pas d'Élite : tous sont verrouillés, sans badge.
 // Les noms ci-dessous sont des noms propres de modèles et d'entreprises, identiques en français et en anglais, donc
 // rien à traduire ici. Le texte du verrou, lui, vient de Supabase par le backend, comme pour les autres modèles verrouillés.
@@ -18,13 +19,13 @@ export type ModeleVitrine = {
 
 // Le groupe est le groupe de puissance du filtre du panneau (11/12/2026, demande de Bourama). Les mots viennent de Supabase
 // (textes_modeles_llm, puissance_groupe_N) : 2 = Puissant, 3 = Avancé, 4 = Standard. Sans groupe (null), le modèle disparaît
-// dès qu'une puissance est choisie : Sonar n'en a pas encore, Bourama ne lui en a pas donné.
+// dès qu'une puissance est choisie. Sonar est en Standard (17/12/2026, demande de Bourama).
 function vitrine(id: string, label: string, distributeur: string, nomDistributeur: string, groupe: number | null = null): ModeleVitrine {
   return { modele_id: `vitrine_${id}`, label, distributeur, nom_distributeur: nomDistributeur, groupe, specialites: [] };
 }
 
 export const MODELES_VITRINE: ModeleVitrine[] = [
-  vitrine("sonar", "Sonar", "perplexity", "Perplexity"),
+  vitrine("sonar", "Sonar", "perplexity", "Perplexity", 4),
   vitrine("kimi_k3_1_pro", "Kimi K3.1 Pro", "kimi", "Moonshot AI", 2),
   vitrine("mistral_large_4", "Mistral Large 4", "mistral", "Mistral AI", 3),
   vitrine("qwen_4_petit_35b", "Qwen 4 petit (35B)", "alibaba", "Alibaba", 4),
