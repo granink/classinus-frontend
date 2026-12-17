@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { OuvrirAvecApercu } from "@/components/lecteurs/OuvrirAvecApercu";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { analyserCsv } from "@/lib/lecteurs/analyserCsv";
 import { lireTexte } from "@/lib/lecteurs/lireTexte";
@@ -11,7 +12,7 @@ import { ErreurFichier, SqueletteFichier, useFichierBinaire } from "./CadreAperc
 const PAQUET = 200;
 const COLONNES_MAX = 100;
 
-export function ApercuCsv({ href, titre }: ProprietesApercu) {
+export function ApercuCsv({ href, titre, extension }: ProprietesApercu) {
   const t = textesLecteurs(useLocale());
   const { tampon, erreur, reessayer } = useFichierBinaire(href, 15);
   const [affichees, setAffichees] = useState(PAQUET);
@@ -27,7 +28,12 @@ export function ApercuCsv({ href, titre }: ProprietesApercu) {
   const cellule = "max-w-[20rem] whitespace-pre-wrap break-words border-b border-r border-dj-bordure px-2.5 py-1.5 align-top";
   return (
     <div className="flex min-h-0 flex-1 flex-col animate-dj-fade-in-rapide">
-      <div className="shrink-0 border-b border-dj-bordure px-3 py-1.5 text-xs text-dj-texte-muet">{t.lignes(corps.length)}</div>
+      <OuvrirAvecApercu
+        nomFichier={titre}
+        typeMime={(extension ?? "").toLowerCase() === "tsv" || /\.tsv$/i.test(titre) ? "text/tab-separated-values" : "text/csv"}
+        adresse={href}
+        info={t.lignes(corps.length)}
+      />
       <div className="min-h-0 flex-1 overflow-auto">
         <table className="border-separate border-spacing-0 text-xs text-dj-texte">
           <thead>

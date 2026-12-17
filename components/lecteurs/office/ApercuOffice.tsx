@@ -8,7 +8,7 @@ import { ContexteEnteteLecteur } from "@/components/lecteurs/ContexteEnteteLecte
 import { useLocale } from "@/lib/i18n/useLocale";
 import { detecterFormatOffice, type FormatOffice } from "@/lib/lecteurs/detecterFormatOffice";
 import { convertirSurServeur } from "@/lib/lecteurs/convertirSurServeur";
-import { editeurPourFichier } from "@/lib/lecteurs/editeursExternes";
+import { editeurPourFichier, idEditeurOffice } from "@/lib/lecteurs/editeursExternes";
 import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
 import { telecharger } from "@/lib/telecharger";
 import { ApercuOfficeAncien } from "./ApercuOfficeAncien";
@@ -61,7 +61,7 @@ export function ApercuOffice({ href, titre, typeMime }: { href: string; titre: s
   useEffect(() => {
     let annule = false;
     setEtat({ phase: "chargement" });
-    const indice = editeurPourFichier(titre, typeMime)?.id ?? null;
+    const indice = idEditeurOffice(editeurPourFichier(titre, typeMime));
 
     // Même règle de nouvelles tentatives que les autres lecteurs de fichiers : un fichier tout juste généré peut
     // ne pas encore être disponible au premier essai.

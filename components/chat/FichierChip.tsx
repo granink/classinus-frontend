@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { FileText, FileSpreadsheet, Presentation, FileArchive, FileJson, FileCode, Container, Hammer, Image as IconeImage, Box, File, ImageOff, Loader2, Eye, Code2, BookOpen, Film, Music } from "lucide-react";
+import { FileText, FileSpreadsheet, Presentation, FileArchive, FileJson, FileCode, Container, Hammer, Image as IconeImage, Box, File, ImageOff, Loader2, Eye, Code2, BookOpen, Film, Music, Table, Table2, Sheet, FileType, Projector, ScrollText, Archive, Boxes, Cuboid, Package, Sigma, ScanText, Aperture, Scan } from "lucide-react";
 import { ouvrirDansLecteur, useImageOuverte, useLecteurDisponible } from "@/lib/lecteurLateral";
 import { BlocExpansible } from "./BlocExpansible";
 import { CarteFichierLecteur } from "./CarteFichierLecteur";
@@ -74,7 +74,7 @@ export const EXTENSIONS_FICHIER: Record<string, { icone: typeof File; libelle: s
   docx: { icone: FileText, libelle: "Word" },
   xls: { icone: FileSpreadsheet, libelle: "Excel" },
   xlsx: { icone: FileSpreadsheet, libelle: "Excel" },
-  csv: { icone: FileSpreadsheet, libelle: "CSV" },
+  csv: { icone: Table, libelle: "CSV" },
   ppt: { icone: Presentation, libelle: "PowerPoint" },
   pptx: { icone: Presentation, libelle: "PowerPoint" },
   // Archives (bundles, code, sites générés en zip -- voir
@@ -101,7 +101,7 @@ export const EXTENSIONS_FICHIER: Record<string, { icone: typeof File; libelle: s
   // retombait dans le cas générique LinkPreview (aperçu de lien web),
   // qui n'a aucune métadonnée à afficher pour un fichier .tex brut, d'où
   // le rendu cassé repéré par Bourama en test réel le 27/07.
-  tex: { icone: FileCode, libelle: "LaTeX" },
+  tex: { icone: Sigma, libelle: "LaTeX" },
   // Fichiers sans extension (voir nomSansExtensionDeLien) : le nom fait office d'extension.
   dockerfile: { icone: Container, libelle: "Dockerfile" },
   makefile: { icone: Hammer, libelle: "Makefile" },
@@ -119,35 +119,35 @@ export const EXTENSIONS_FICHIER: Record<string, { icone: typeof File; libelle: s
   // DjVu est converti en PDF par le serveur (ApercuDjvu.tsx).
   epub: { icone: BookOpen, libelle: "EPUB" },
   mobi: { icone: BookOpen, libelle: "MOBI" },
-  djvu: { icone: BookOpen, libelle: "DjVu" },
+  djvu: { icone: ScanText, libelle: "DjVu" },
   // Documents OpenDocument et RTF : convertis par le serveur puis dessinés par
   // Classinus (17/12/2026, ApercuOffice.tsx).
-  odt: { icone: FileText, libelle: "OpenDocument texte" },
-  ods: { icone: FileSpreadsheet, libelle: "OpenDocument tableur" },
-  odp: { icone: Presentation, libelle: "OpenDocument présentation" },
-  rtf: { icone: FileText, libelle: "RTF" },
+  odt: { icone: FileType, libelle: "OpenDocument texte" },
+  ods: { icone: Sheet, libelle: "OpenDocument tableur" },
+  odp: { icone: Projector, libelle: "OpenDocument présentation" },
+  rtf: { icone: ScrollText, libelle: "RTF" },
   // Archives : leur contenu est parcouru dans Classinus (ApercuArchive.tsx).
-  "7z": { icone: FileArchive, libelle: "Archive 7z" },
-  rar: { icone: FileArchive, libelle: "Archive RAR" },
-  gz: { icone: FileArchive, libelle: "Archive gzip" },
+  "7z": { icone: Archive, libelle: "Archive 7z" },
+  rar: { icone: Archive, libelle: "Archive RAR" },
+  gz: { icone: Archive, libelle: "Archive gzip" },
   // Images que les navigateurs affichent (vignette, voir EXTENSIONS_IMAGE) ou non
   // (TIFF, HEIC : décodées par ApercuImageConvertie.tsx).
   gif: { icone: IconeImage, libelle: "Image" },
   bmp: { icone: IconeImage, libelle: "Image" },
   avif: { icone: IconeImage, libelle: "Image" },
-  tiff: { icone: IconeImage, libelle: "Image TIFF" },
-  heic: { icone: IconeImage, libelle: "Image HEIC" },
-  tar: { icone: FileArchive, libelle: "Archive tar" },
-  tgz: { icone: FileArchive, libelle: "Archive tar.gz" },
-  bz2: { icone: FileArchive, libelle: "Archive bzip2" },
-  xz: { icone: FileArchive, libelle: "Archive xz" },
-  tif: { icone: IconeImage, libelle: "Image TIFF" },
-  heif: { icone: IconeImage, libelle: "Image HEIF" },
-  djv: { icone: BookOpen, libelle: "DjVu" },
-  gltf: { icone: Box, libelle: "glTF" },
-  stl: { icone: Box, libelle: "STL" },
-  obj: { icone: Box, libelle: "OBJ" },
-  tsv: { icone: FileSpreadsheet, libelle: "TSV" },
+  tiff: { icone: Scan, libelle: "Image TIFF" },
+  heic: { icone: Aperture, libelle: "Image HEIC" },
+  tar: { icone: Archive, libelle: "Archive tar" },
+  tgz: { icone: Archive, libelle: "Archive tar.gz" },
+  bz2: { icone: Archive, libelle: "Archive bzip2" },
+  xz: { icone: Archive, libelle: "Archive xz" },
+  tif: { icone: Scan, libelle: "Image TIFF" },
+  heif: { icone: Aperture, libelle: "Image HEIF" },
+  djv: { icone: ScanText, libelle: "DjVu" },
+  gltf: { icone: Boxes, libelle: "glTF" },
+  stl: { icone: Cuboid, libelle: "STL" },
+  obj: { icone: Package, libelle: "OBJ" },
+  tsv: { icone: Table2, libelle: "TSV" },
   // Audio et vidéo que les navigateurs ne lisent pas : LecteurMedia.tsx ne les
   // prend pas (voir typeMedia), ils arrivent donc ici en carte téléchargement.
   avi: { icone: Film, libelle: "Vidéo AVI" },

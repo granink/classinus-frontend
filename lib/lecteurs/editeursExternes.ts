@@ -1,14 +1,21 @@
 // Applications de bureau qui peuvent ouvrir un fichier de Classinus (demande de Bourama, 05/12/2026) :
 // le bouton « Ouvrir avec PowerPoint » de l'aperçu d'une présentation, et ses équivalents pour Word et Excel.
-// Données seulement : ajouter une application (LibreOffice pour les formats OpenDocument, par exemple) se fait
-// en ajoutant une entrée ici, sans toucher au bouton ni aux aperçus.
+// Données seulement : ajouter une application se fait en ajoutant une entrée ici, sans toucher au bouton ni
+// aux aperçus.
 //
 // Le lien d'ouverture suit le schéma officiel des applications Office (learn.microsoft.com, « Office URI
 // Schemes ») : <application>:ofe|u|<adresse du fichier>. « ofe » ouvre le fichier pour le modifier. Le fichier
 // doit être joignable par une adresse http(s) absolue : une adresse locale (blob:) ne peut pas être ouverte
 // depuis l'application installée sur l'appareil.
+//
+// 18/12/2026 : CSV et TSV s'ouvrent avec Excel, RTF avec Word, et les formats OpenDocument (.odt, .ods, .odp)
+// avec LibreOffice. LibreOffice reprend le même schéma sous le nom vnd.libreoffice.command (disponible depuis
+// sa version 5.3). Sur certains systèmes (macOS surtout), le navigateur ne sait pas toujours le transmettre à
+// l'application : la bulle d'aide de BoutonOuvrirAvec prend alors le relais.
 
-export type IdEditeurExterne = "word" | "excel" | "powerpoint";
+/** Applications Microsoft Office : leur identifiant sert aussi d'indice pour reconnaître le format d'un fichier. */
+export type IdEditeurOffice = "word" | "excel" | "powerpoint";
+export type IdEditeurExterne = IdEditeurOffice | "libreoffice";
 
 export type EditeurExterne = {
   id: IdEditeurExterne;
@@ -27,20 +34,24 @@ export const EDITEURS_EXTERNES: readonly EditeurExterne[] = [
     id: "word",
     nom: "Word",
     prefixeLien: "ms-word:ofe|u|",
-    extensions: ["doc", "docx"],
+    extensions: ["doc", "docx", "rtf"],
     typesMime: [
       "application/msword",
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/rtf",
+      "text/rtf",
     ],
   },
   {
     id: "excel",
     nom: "Excel",
     prefixeLien: "ms-excel:ofe|u|",
-    extensions: ["xls", "xlsx"],
+    extensions: ["xls", "xlsx", "csv", "tsv"],
     typesMime: [
       "application/vnd.ms-excel",
       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "text/csv",
+      "text/tab-separated-values",
     ],
   },
   {
@@ -53,7 +64,23 @@ export const EDITEURS_EXTERNES: readonly EditeurExterne[] = [
       "application/vnd.openxmlformats-officedocument.presentationml.presentation",
     ],
   },
+  {
+    id: "libreoffice",
+    nom: "LibreOffice",
+    prefixeLien: "vnd.libreoffice.command:ofe|u|",
+    extensions: ["odt", "ods", "odp"],
+    typesMime: [
+      "application/vnd.oasis.opendocument.text",
+      "application/vnd.oasis.opendocument.spreadsheet",
+      "application/vnd.oasis.opendocument.presentation",
+    ],
+  },
 ];
+
+/** Identifiant d'une application Office, ou null pour LibreOffice et les cas sans application. */
+export function idEditeurOffice(editeur: EditeurExterne | null): IdEditeurOffice | null {
+  return editeur && editeur.id !== "libreoffice" ? editeur.id : null;
+}
 
 function extensionDe(texte: string | null | undefined): string {
   if (!texte) return "";
