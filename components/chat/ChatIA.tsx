@@ -1472,7 +1472,9 @@ export function ChatIA({
     contexteAjoute: readonly ElementContexte[] = [],
     // Modèle choisi avec le "@" pour cette question seulement : il prend la place du modèle du sélecteur du haut,
     // sans le changer (lib/contexteAjoute.ts). Une question renvoyée reprend le sien.
-    modeleQuestion: ModeleQuestion | null = null
+    modeleQuestion: ModeleQuestion | null = null,
+    // Bouton « Recherche approfondie » du menu + (17/12/2026) : le modèle lance tavily_research une fois pour ce message.
+    rechercheApprofondie: boolean = false
   ) {
     // Doit être le tout premier test de la fonction : si le parent
     // bloque (limite invité atteinte), on sort avant de toucher à quoi
@@ -1749,6 +1751,8 @@ export function ChatIA({
           // Forcer une recherche web (07/12/2026) : le serveur lance lui même la recherche avant
           // la réponse. Sans ce champ, le bouton n'avait aucun effet.
           recherche_forcee: rechercheForcee,
+          // Recherche approfondie (17/12/2026) : le serveur vérifie le quota du mois avant de lancer le tour.
+          recherche_approfondie: rechercheApprofondie || undefined,
           // Appli installée (04/09/2026) -- voir prop `natif` ci-dessus.
           natif,
           // Canal en direct (19/09/2026) -- voir ctxCanalEnDirect

@@ -4,6 +4,8 @@ import { useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExtern
 import { Pin, Mic, Square, AudioLines, ArrowUp, X, MapPin, FileText, ArrowUpRight, Minimize2, Code, PenLine, Wrench, FileSearch, Map, FileType, FileSpreadsheet, Presentation, FolderSearch, Package, Archive, Download, Image as IconImage, Bell, FolderTree, FileCode, Edit3, Sigma, Check, Globe } from "lucide-react";
 import { statutConnexion, demarrerConnexion, deconnecterPlateformeMcp, depotsGithub, pagesNotion, lignesBaseNotion, creerPageNotion, extraireFormuleImage, lireOutilsChatAgent } from "@/lib/api";
 import { APPLIS_DISPONIBLES, SERVICES_MCP_OAUTH, useOutilsRegistre } from "@/lib/outils";
+import { useStatutRechercheApprofondie } from "@/lib/useStatutRechercheApprofondie";
+import { TEXTES_PANNEAUX_CONTEXTE } from "@/lib/textesPanneauxContexte";
 import { LecteurMedia } from "./LecteurMedia";
 import { CanvasDessin } from "./CanvasDessin";
 import { VisionneuseImage } from "./VisionneuseImage";
@@ -156,7 +158,9 @@ export function BarreDeSaisie({
     // Éléments ajoutés au message avec le panneau "/" (lib/contexteAjoute.ts).
     contexteAjoute?: readonly ElementContexte[],
     // Modèle choisi avec le "@" pour cette question seulement.
-    modeleQuestion?: ModeleQuestion | null
+    modeleQuestion?: ModeleQuestion | null,
+    // Bouton « Recherche approfondie » du menu + (17/12/2026) : le modèle la lance une fois pour ce message.
+    rechercheApprofondie?: boolean
   ) => void;
   desactive?: boolean;
   // Ajouté 20/09/2026 (demande Bourama : bouton arrêter, jusque-là
@@ -259,6 +263,11 @@ export function BarreDeSaisie({
   // core/registre_outils.py). Un clic garantit la recherche pour LE
   // PROCHAIN message envoyé, puis se désactive (pas un mode permanent).
   const [rechercheForcee, setRechercheForcee] = useState(false);
+  // Recherche approfondie (17/12/2026, demande de Boumi) : pour le PROCHAIN message seulement, comme la recherche web.
+  // Le serveur limite le nombre par mois selon l'abonnement : le bouton est grisé avec un message quand c'est atteint.
+  const [rechercheApprofondie, setRechercheApprofondie] = useState(false);
+  const { statut: statutApprofondie, rafraichir: rafraichirStatutApprofondie } = useStatutRechercheApprofondie();
+  const textesApprofondie = TEXTES_PANNEAUX_CONTEXTE[useLocale()];
   // Bouton "Sans enseignant" (06/08/2026, demande Bourama) -- même
   // pattern que rechercheForcee ci-dessus : un clic force le prompt
   // généraliste pour LE PROCHAIN message uniquement (voir
@@ -388,6 +397,9 @@ export function BarreDeSaisie({
         break;
       case "ui_recherche":
         setRechercheForcee((v) => !v);
+        break;
+      case "ui_recherche_approfondie":
+        setRechercheApprofondie((v) => (v ? false : statutApprofondie.disponible));
         break;
       case "ui_formule":
         setEditeurFormuleOuvert((v) => !v);
@@ -1359,7 +1371,8 @@ export function BarreDeSaisie({
       undefined,
       undefined,
       elementsAjoutes,
-      lireModeleQuestion()
+      lireModeleQuestion(),
+      rechercheApprofondie
     );
     viderContexteAjoute();
     definirModeleQuestion(null);
@@ -1371,6 +1384,11 @@ export function BarreDeSaisie({
     setLocalisation(null);
     setTextesColles([]);
     setRechercheForcee(false);
+    if (rechercheApprofondie) {
+      setRechercheApprofondie(false);
+      // Le serveur vient de compter cette recherche : on relit combien il en reste.
+      setTimeout(rafraichirStatutApprofondie, 1500);
+    }
     setSansEnseignant(false);
     requestAnimationFrame(ajusterHauteurTexte);
     setTimeout(() => { envoiEnCoursRef.current = false; }, 600);
@@ -1411,6 +1429,22 @@ export function BarreDeSaisie({
       const outil = outilsPourAgent.find((o) => o.nom === nom);
       if (outil) entrees.push({ cle: nom, Icone: outil.Icone, libelle: outil.label, onClick: () => executerActionOutil(nom) });
     }
+    // Recherche approfondie (17/12/2026) : grisée avec un message quand la limite du mois est atteinte.
+    const raisonGrisee = statutApprofondie.disponible
+      ? undefined
+      : statutApprofondie.raison === "limite"
+        ? textesApprofondie.rechercheApprofondieLimite
+        : statutApprofondie.raison === "connexion"
+          ? textesApprofondie.rechercheApprofondieConnexion
+          : textesApprofondie.rechercheApprofondieIndisponible;
+    entrees.push({
+      cle: "ui_recherche_approfondie",
+      Icone: FileSearch,
+      libelle: textesApprofondie.rechercheApprofondie,
+      onClick: () => executerActionOutil("ui_recherche_approfondie"),
+      desactive: !statutApprofondie.disponible && !rechercheApprofondie,
+      indice: raisonGrisee ?? (statutApprofondie.restant !== null ? textesApprofondie.rechercheApprofondieRestant(statutApprofondie.restant) : undefined),
+    });
     return entrees;
   }
 
@@ -1425,6 +1459,7 @@ export function BarreDeSaisie({
   // Montrés dans la barre avec les éléments du "/" (components/chat/contexte/ContexteDansBarre.tsx).
   const reglagesJoints: ReglageJoint[] = [
     ...(rechercheForcee ? [{ cle: "recherche" as const, Icone: Globe, onRetirer: () => setRechercheForcee(false) }] : []),
+    ...(rechercheApprofondie ? [{ cle: "approfondie" as const, Icone: FileSearch, onRetirer: () => setRechercheApprofondie(false) }] : []),
     ...(localisation ? [{ cle: "position" as const, Icone: MapPin, onRetirer: () => setLocalisation(null) }] : []),
   ];
 

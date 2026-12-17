@@ -24,6 +24,11 @@ export type TextesPanneauxContexte = {
   panneauModeles: string;
   typesElements: string;
   rechercheForcee: string;
+  rechercheApprofondie: string;
+  rechercheApprofondieLimite: string;
+  rechercheApprofondieIndisponible: string;
+  rechercheApprofondieConnexion: string;
+  rechercheApprofondieRestant: (nombre: number) => string;
   positionJointe: string;
   ajouterContexte: string;
   rechercher: string;
@@ -57,6 +62,11 @@ export const TEXTES_PANNEAUX_CONTEXTE: Record<Locale, TextesPanneauxContexte> = 
     panneauModeles: "Choisir le modèle",
     typesElements: "Types d'éléments",
     rechercheForcee: "Recherche web",
+    rechercheApprofondie: "Recherche approfondie",
+    rechercheApprofondieLimite: "Limite du mois atteinte, retour le 1er",
+    rechercheApprofondieIndisponible: "Indisponible pour le moment",
+    rechercheApprofondieConnexion: "Connecte-toi pour l'utiliser",
+    rechercheApprofondieRestant: (nombre) => `${nombre} restante${nombre > 1 ? "s" : ""} ce mois-ci`,
     positionJointe: "Position jointe",
     ajouterContexte: "Ajouter du contexte",
     rechercher: "Rechercher",
@@ -87,6 +97,11 @@ export const TEXTES_PANNEAUX_CONTEXTE: Record<Locale, TextesPanneauxContexte> = 
     panneauModeles: "Choose the model",
     typesElements: "Item types",
     rechercheForcee: "Web search",
+    rechercheApprofondie: "Deep research",
+    rechercheApprofondieLimite: "Monthly limit reached, back on the 1st",
+    rechercheApprofondieIndisponible: "Unavailable right now",
+    rechercheApprofondieConnexion: "Sign in to use it",
+    rechercheApprofondieRestant: (nombre) => `${nombre} left this month`,
     positionJointe: "Location attached",
     ajouterContexte: "Add context",
     rechercher: "Search",

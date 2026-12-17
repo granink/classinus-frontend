@@ -17,6 +17,8 @@ export type EntreeMenuPlus = {
   onClick: () => void;
   // Entrée grisée et non cliquable (ex. chargement en cours).
   desactive?: boolean;
+  // Petit texte sous le libellé (ex. recherches restantes, ou pourquoi l'entrée est grisée).
+  indice?: string;
 };
 
 // Téléphone, style C (15/12/2026) : les premières entrées deviennent des raccourcis ronds,
@@ -78,7 +80,7 @@ export function MenuPlus({
     };
   }, [menuOuvert, mobile]);
 
-  const lignesEntrees = entrees.map(({ cle, Icone, libelle, onClick, desactive }) => (
+  const lignesEntrees = entrees.map(({ cle, Icone, libelle, onClick, desactive, indice }) => (
     <button
       key={cle}
       type="button"
@@ -93,7 +95,11 @@ export function MenuPlus({
         (mobile ? "px-3 py-2.5 text-sm" : "px-2.5 py-2 text-xs")
       }
     >
-      <Icone size={mobile ? 16 : 14} /> {libelle}
+      <Icone size={mobile ? 16 : 14} className="flex-shrink-0" />
+      <span className="flex min-w-0 flex-col">
+        <span>{libelle}</span>
+        {indice && <span className="text-[11px] leading-tight text-dj-texte-muet">{indice}</span>}
+      </span>
     </button>
   ));
 
@@ -155,11 +161,12 @@ export function MenuPlus({
               ))}
             </div>
             <div className="mx-2 mb-1 h-px bg-dj-bordure" />
-            {entrees.slice(NB_RACCOURCIS_ROND).map(({ cle, Icone, libelle, onClick, desactive }) => (
+            {entrees.slice(NB_RACCOURCIS_ROND).map(({ cle, Icone, libelle, onClick, desactive, indice }) => (
               <LigneSimple
                 key={cle}
                 icone={Icone}
                 libelle={libelle}
+                indice={indice}
                 desactive={desactive}
                 onClick={() => {
                   onClick();

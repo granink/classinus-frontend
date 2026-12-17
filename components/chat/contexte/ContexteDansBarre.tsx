@@ -24,7 +24,7 @@ import { elementContexteOuvrable, ouvrirElementContexte } from "@/lib/ouvertureC
 // recherche web forcée et position (prochain message seulement). La petite croix retire. Rien ne s'affiche
 // tant que rien n'est joint.
 
-export type ReglageJoint = { cle: "recherche" | "position"; Icone: LucideIcon; onRetirer: () => void };
+export type ReglageJoint = { cle: "recherche" | "approfondie" | "position"; Icone: LucideIcon; onRetirer: () => void };
 
 export function ContexteDansBarre({ className = "", reglages = [] }: { className?: string; reglages?: readonly ReglageJoint[] }) {
   const textes = TEXTES_PANNEAUX_CONTEXTE[useLocale()];
@@ -71,7 +71,7 @@ export function ContexteDansBarre({ className = "", reglages = [] }: { className
                 />
               ))}
               {reglages.map(({ cle, Icone, onRetirer }) => {
-                const nom = cle === "recherche" ? textes.rechercheForcee : textes.positionJointe;
+                const nom = cle === "recherche" ? textes.rechercheForcee : cle === "approfondie" ? textes.rechercheApprofondie : textes.positionJointe;
                 return <Joint key={cle} nom={nom} infobulle={nom} icone={<Icone size={14} className="flex-shrink-0" aria-hidden />} onRetirer={onRetirer} />;
               })}
             </AnimatePresence>

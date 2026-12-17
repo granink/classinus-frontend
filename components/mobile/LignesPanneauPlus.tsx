@@ -42,11 +42,14 @@ export function RaccourciRond({
 export function LigneSimple({
   icone: Icone,
   libelle,
+  indice,
   onClick,
   desactive = false,
 }: {
   icone: LucideIcon;
   libelle: string;
+  // Petit texte sous le libellé (facultatif).
+  indice?: string;
   onClick: () => void;
   desactive?: boolean;
 }) {
@@ -59,7 +62,10 @@ export function LigneSimple({
       className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors hover:bg-dj-surface-haute active:bg-dj-surface-haute disabled:cursor-not-allowed disabled:opacity-50"
     >
       <Icone size={20} strokeWidth={TRAIT_ICONE_SECTION} className="flex-shrink-0 text-dj-texte-muet" />
-      <span className="truncate text-sm font-semibold text-dj-texte">{libelle}</span>
+      <span className="flex min-w-0 flex-col">
+        <span className="truncate text-sm font-semibold text-dj-texte">{libelle}</span>
+        {indice && <span className="truncate text-xs text-dj-texte-muet">{indice}</span>}
+      </span>
     </button>
   );
 }
