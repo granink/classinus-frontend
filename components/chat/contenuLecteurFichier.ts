@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import type { ContenuLecteur } from "@/lib/lecteurLateral";
 import { TYPES_MIME_OFFICE, estTypeTexteLisible, estFichierMarkdown } from "../VisionneuseBibliotheque";
 import { langageDeCode } from "@/lib/langagesCode";
+import { genreEtendu } from "@/lib/lecteurs/formatsEtendus";
 
 // Type MIME approximatif déduit de l'extension d'URL : ce fichier n'a jamais le
 // vrai type_mime renvoyé par le backend (contrairement à DetailOuverturePosition,
@@ -20,6 +21,10 @@ export const TYPE_MIME_PAR_EXTENSION: Record<string, string> = {
   json: "application/json",
   xml: "application/xml",
   tex: "text/x-tex",
+  odt: "application/vnd.oasis.opendocument.text",
+  ods: "application/vnd.oasis.opendocument.spreadsheet",
+  odp: "application/vnd.oasis.opendocument.presentation",
+  rtf: "application/rtf",
   md: "text/markdown",
 };
 
@@ -27,7 +32,7 @@ export const TYPE_MIME_PAR_EXTENSION: Record<string, string> = {
 // fois : la carte d'un fichier (FichierChip.tsx) et l'ouverture automatique en fin
 // de réponse (premierContenuReponse.ts) s'en servent toutes les deux, pour qu'elles
 // ne divergent jamais. Renvoie null quand le type n'a pas d'aperçu dans le lecteur
-// (archives, modèles 3D, formats sans lecteur...).
+// (formats sans lecteur).
 export function contenuLecteurFichier({
   href,
   url,
@@ -55,6 +60,8 @@ export function contenuLecteurFichier({
     infos === "pdf" ||
     infos === "epub" ||
     infos === "mobi" ||
+    // CSV, archives, 3D, LaTeX, DjVu, HEIC, TIFF (lib/lecteurs/formatsEtendus.ts).
+    genreEtendu(infos) !== null ||
     // Patchs, configuration et données : lecteur de code coloré (ContenuCode), par l'extension.
     langageDeCode(infos) !== null ||
     (!!typeMime && (estFichierMarkdown(nom, typeMime) || TYPES_MIME_OFFICE.has(typeMime) || estTypeTexteLisible(typeMime)));

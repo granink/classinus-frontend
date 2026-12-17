@@ -47,6 +47,24 @@ const TEXTES_FR = {
   fichierIntrouvable: "Ce fichier n’a pas pu être chargé. Réessaie dans un instant.",
   reessayer: "Réessayer",
   telecharger: "Télécharger",
+  // Aperçus ajoutés le 17/12/2026
+  conversionImpossible: "La préparation de l’aperçu n’a pas abouti. Vérifie que tu es connecté, ou télécharge le fichier.",
+  conversionVideo: "Préparation de la vidéo",
+  lignes: (total: number) => (total > 1 ? `${total} lignes` : "1 ligne"),
+  tableauVide: "Ce tableau est vide.",
+  elements: (total: number) => (total > 1 ? `${total} éléments` : "1 élément"),
+  racineArchive: "Archive",
+  retourArchive: "Revenir à la liste",
+  archiveVide: "Cette archive est vide.",
+  archiveProtegee: "Cette archive est protégée par un mot de passe. Télécharge le fichier pour l’ouvrir.",
+  extractionImpossible: "Ce fichier n’a pas pu être extrait de l’archive.",
+  pasDApercuDansArchive: "Pas d’aperçu pour ce fichier. Tu peux le télécharger.",
+  modele3dAide: "Glisse pour tourner, pince ou utilise la molette pour zoomer.",
+  latexPdf: "PDF",
+  latexSource: "Code",
+  latexNonCompile: "Ce document LaTeX n’a pas pu être compilé ici. Voici son code.",
+  agrandirImage: "Voir en taille réelle",
+  reduireImage: "Ajuster à la largeur",
 } as const;
 
 export type TextesLecteurs = Elargir<typeof TEXTES_FR>;
@@ -92,6 +110,23 @@ const TEXTES_EN: Elargir<typeof TEXTES_FR> = {
   fichierIntrouvable: "This file couldn’t be loaded. Try again in a moment.",
   reessayer: "Try again",
   telecharger: "Download",
+  conversionImpossible: "The preview could not be prepared. Check that you are signed in, or download the file.",
+  conversionVideo: "Preparing the video",
+  lignes: (total: number) => (total > 1 ? `${total} rows` : "1 row"),
+  tableauVide: "This table is empty.",
+  elements: (total: number) => (total > 1 ? `${total} items` : "1 item"),
+  racineArchive: "Archive",
+  retourArchive: "Back to the list",
+  archiveVide: "This archive is empty.",
+  archiveProtegee: "This archive is password protected. Download the file to open it.",
+  extractionImpossible: "This file could not be extracted from the archive.",
+  pasDApercuDansArchive: "No preview for this file. You can download it.",
+  modele3dAide: "Drag to rotate, pinch or use the mouse wheel to zoom.",
+  latexPdf: "PDF",
+  latexSource: "Source",
+  latexNonCompile: "This LaTeX document could not be compiled here. Here is its source.",
+  agrandirImage: "View at full size",
+  reduireImage: "Fit to width",
 };
 
 const TEXTES: Record<Locale, Elargir<typeof TEXTES_FR>> = { fr: TEXTES_FR, en: TEXTES_EN };

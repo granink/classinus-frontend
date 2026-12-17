@@ -27,6 +27,8 @@ import { FichierConnexionRequise } from "./FichierConnexionRequise";
 import { extensionDepuisTexte } from "@/lib/extensionDepuisTexte";
 import { extensionDeLien, langageDeCode, nomSansExtensionDeLien } from "@/lib/langagesCode";
 import { ContenuCode } from "./ContenuCode";
+import { genreEtendu } from "@/lib/lecteurs/formatsEtendus";
+import { ApercuEtendu } from "@/components/lecteurs/etendus/ApercuEtendu";
 import { TelechargerCopierModal } from "@/components/TelechargerCopierModal";
 
 // CORRECTIF 2026-09-10 (demande Bourama : le nouveau lecteur -- PDF
@@ -114,27 +116,38 @@ export const EXTENSIONS_FICHIER: Record<string, { icone: typeof File; libelle: s
   // entrées, ces fichiers ne seraient pas reconnus comme fichiers par le chat.
   //
   // Livres numériques : EPUB et MOBI s'ouvrent dans la liseuse (VisionneurLivre),
-  // DjVu n'a pas de lecteur léger dans un navigateur (carte téléchargement).
+  // DjVu est converti en PDF par le serveur (ApercuDjvu.tsx).
   epub: { icone: BookOpen, libelle: "EPUB" },
   mobi: { icone: BookOpen, libelle: "MOBI" },
   djvu: { icone: BookOpen, libelle: "DjVu" },
-  // Documents OpenDocument et RTF : le lecteur Office intégré (Microsoft) ne
-  // les lit pas de façon fiable, carte téléchargement.
+  // Documents OpenDocument et RTF : convertis par le serveur puis dessinés par
+  // Classinus (17/12/2026, ApercuOffice.tsx).
   odt: { icone: FileText, libelle: "OpenDocument texte" },
   ods: { icone: FileSpreadsheet, libelle: "OpenDocument tableur" },
   odp: { icone: Presentation, libelle: "OpenDocument présentation" },
   rtf: { icone: FileText, libelle: "RTF" },
-  // Archives : carte téléchargement, comme le zip.
+  // Archives : leur contenu est parcouru dans Classinus (ApercuArchive.tsx).
   "7z": { icone: FileArchive, libelle: "Archive 7z" },
   rar: { icone: FileArchive, libelle: "Archive RAR" },
   gz: { icone: FileArchive, libelle: "Archive gzip" },
-  // Images que les navigateurs affichent (aperçu, voir EXTENSIONS_IMAGE) ou non
-  // (TIFF, HEIC : carte téléchargement).
+  // Images que les navigateurs affichent (vignette, voir EXTENSIONS_IMAGE) ou non
+  // (TIFF, HEIC : décodées par ApercuImageConvertie.tsx).
   gif: { icone: IconeImage, libelle: "Image" },
   bmp: { icone: IconeImage, libelle: "Image" },
   avif: { icone: IconeImage, libelle: "Image" },
   tiff: { icone: IconeImage, libelle: "Image TIFF" },
   heic: { icone: IconeImage, libelle: "Image HEIC" },
+  tar: { icone: FileArchive, libelle: "Archive tar" },
+  tgz: { icone: FileArchive, libelle: "Archive tar.gz" },
+  bz2: { icone: FileArchive, libelle: "Archive bzip2" },
+  xz: { icone: FileArchive, libelle: "Archive xz" },
+  tif: { icone: IconeImage, libelle: "Image TIFF" },
+  heif: { icone: IconeImage, libelle: "Image HEIF" },
+  djv: { icone: BookOpen, libelle: "DjVu" },
+  gltf: { icone: Box, libelle: "glTF" },
+  stl: { icone: Box, libelle: "STL" },
+  obj: { icone: Box, libelle: "OBJ" },
+  tsv: { icone: FileSpreadsheet, libelle: "TSV" },
   // Audio et vidéo que les navigateurs ne lisent pas : LecteurMedia.tsx ne les
   // prend pas (voir typeMedia), ils arrivent donc ici en carte téléchargement.
   avi: { icone: Film, libelle: "Vidéo AVI" },
@@ -434,6 +447,14 @@ export function FichierChip({ href, nom, extensionForcee }: { href: string; nom:
     }
   }
 
+  // CSV, archives, 3D, LaTeX, DjVu, HEIC, TIFF : déroulés dans le fil avec leur propre aperçu.
+  const etendu = genreEtendu(infos);
+  if (etendu) {
+    return (
+      <BlocExpansible titre={nom} icone={Icone} sousTitre={sousTitre} hrefTelechargement={relais.href} idBibliothequePublique={idBibliothequePublique} surCopie={surCopieExterne} contenuEnIframe enfant={<ApercuEtendu genre={etendu} href={relais.href} titre={nom} extension={infos} />} />
+    );
+  }
+
   // PDF : déroulé dans le fil comme le code et les widgets (voir
   // BlocExpansible.tsx), inchangé depuis le 20/07 -- seul le contenu
   // change : le nouveau lecteur (VisionneurPdf, @anaralabs/lector, voir
@@ -460,7 +481,7 @@ export function FichierChip({ href, nom, extensionForcee }: { href: string; nom:
     );
   }
 
-  // Word/Excel/PowerPoint/CSV/JSON/XML/LaTeX/Markdown : mêmes rendus que
+  // Word/Excel/PowerPoint/OpenDocument/RTF/JSON/XML/Markdown : mêmes rendus que
   // pour une source citée (ContenuOffice/ContenuTexte/ContenuMarkdown,
   // voir VisionneuseBibliotheque.tsx), affichés dans le même
   // BlocExpansible que le PDF ci-dessus -- avant le 09/10, ces types
@@ -495,8 +516,7 @@ export function FichierChip({ href, nom, extensionForcee }: { href: string; nom:
     }
   }
 
-  // Repli : archive ZIP, modèle 3D (aucun aperçu possible dans un
-  // navigateur), ou extension inconnue -- carte
+  // Repli : format sans aperçu ou extension inconnue -- carte
   // téléchargement, le clic force un vrai téléchargement (blob) au lieu
   // d'ouvrir un nouvel onglet (31/07, demande Bourama : "tous les liens
   // de téléchargement restent dans l'appli"). 13/09/2026 : si connu comme

@@ -133,6 +133,11 @@ export const USAGES_PLATEFORME_DECOUVRIR: UsageDecouvrir[] = [
       "Un rapport, un tableau, une présentation ou un fichier de données : décris ce que tu veux obtenir et Classinus peut produire le document dans le format adapté, selon les outils disponibles. Relis toujours le résultat avant de le partager.",
     points: [
       {
+        titre: "Ouvrir tes fichiers sans quitter Classinus",
+        texte:
+          "Classinus affiche les documents Word, Excel, PowerPoint, OpenDocument et RTF, les tableaux CSV, le contenu des archives (ZIP, 7z, RAR, tar), les modèles 3D (GLB, STL, OBJ), les fichiers LaTeX, les livres DjVu, les images HEIC et TIFF et les vidéos MOV, MKV et 3GP. Certains formats sont d'abord préparés par le serveur : il faut alors être connecté.",
+      },
+      {
         titre: "Choisir le bon format",
         texte:
           "Classinus peut créer et exporter des documents PDF, Word, Excel, PowerPoint et LaTeX, des fichiers de données comme CSV, JSON ou XML, des fichiers de code et des projets complets en archive ZIP, selon ta demande et les outils disponibles. Le fichier est joint à la réponse avec un lien pour le récupérer, et certaines créations peuvent être enregistrées dans la bibliothèque.",

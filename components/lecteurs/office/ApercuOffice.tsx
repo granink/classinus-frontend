@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/Skeleton";
 import { ContexteEnteteLecteur } from "@/components/lecteurs/ContexteEnteteLecteur";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { detecterFormatOffice, type FormatOffice } from "@/lib/lecteurs/detecterFormatOffice";
-import { convertirAncienOffice } from "@/lib/lecteurs/convertirAncienOffice";
+import { convertirSurServeur } from "@/lib/lecteurs/convertirSurServeur";
 import { editeurPourFichier } from "@/lib/lecteurs/editeursExternes";
 import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
 import { telecharger } from "@/lib/telecharger";
@@ -17,6 +17,7 @@ import { ApercuOfficeAncien } from "./ApercuOfficeAncien";
 // chargé une seule fois, son vrai format est reconnu sur ses octets, puis l'aperçu qui lui correspond le dessine.
 // Un ancien fichier (.doc, .xls, .ppt) est d'abord converti par le serveur en fichier moderne ; si la conversion
 // n'est pas possible (pas connecté, serveur occupé, fichier abîmé), il garde l'ancien aperçu (ApercuOfficeAncien).
+// Les fichiers OpenDocument (.odt, .ods, .odp) et RTF passent par la même conversion (17/12/2026).
 // Chaque aperçu est chargé à la demande : ses bibliothèques ne pèsent rien tant qu'aucun fichier Office n'est ouvert.
 
 const ApercuWord = dynamic(() => import("./ApercuWord").then((m) => m.ApercuWord), { ssr: false, loading: () => <SqueletteApercu /> });
@@ -50,7 +51,7 @@ type Etat =
   | { phase: "chargement" }
   | { phase: "conversion" }
   | { phase: "pret"; format: FormatOffice; tampon: ArrayBuffer }
-  | { phase: "erreur"; cause: "introuvable" | "illisible" | "lourd" };
+  | { phase: "erreur"; cause: "introuvable" | "illisible" | "lourd" | "conversion" };
 
 export function ApercuOffice({ href, titre, typeMime }: { href: string; titre: string; typeMime?: string | null }) {
   const t = textesLecteurs(useLocale());
@@ -75,10 +76,10 @@ export function ApercuOffice({ href, titre, typeMime }: { href: string; titre: s
           }
           const format = await detecterFormatOffice(tampon, indice);
           if (annule) return;
-          if (format === "ancien") {
+          if (format === "ancien" || format === "document") {
             setEtat({ phase: "conversion" });
             try {
-              const converti = await convertirAncienOffice(tampon, titre);
+              const converti = await convertirSurServeur("convertir-office", tampon, titre);
               const formatConverti = await detecterFormatOffice(converti, indice);
               if (annule) return;
               if (formatConverti === "word" || formatConverti === "excel" || formatConverti === "powerpoint") {
@@ -88,7 +89,8 @@ export function ApercuOffice({ href, titre, typeMime }: { href: string; titre: s
             } catch {
               if (annule) return;
             }
-            setEtat({ phase: "pret", format: "ancien", tampon });
+            // OpenDocument et RTF : le lecteur de Microsoft ne les lit pas, pas de repli possible.
+            setEtat(format === "ancien" ? { phase: "pret", format, tampon } : { phase: "erreur", cause: "conversion" });
             return;
           }
           setEtat(format === "inconnu" ? { phase: "erreur", cause: "illisible" } : { phase: "pret", format, tampon });
@@ -108,13 +110,13 @@ export function ApercuOffice({ href, titre, typeMime }: { href: string; titre: s
   const surErreurLecture = useCallback(() => setEtat({ phase: "erreur", cause: "illisible" }), []);
 
   return (
-    <div className="h-[75vh] w-full [[data-lecteur-lateral]_&]:h-full">
+    <div data-no-translate className="h-[75vh] w-full [[data-lecteur-lateral]_&]:h-full">
       {(etat.phase === "chargement" || etat.phase === "conversion") && <SqueletteApercu />}
       {etat.phase === "erreur" && (
         <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center animate-dj-fade-in-rapide">
           <FileWarning size={28} className="text-dj-texte-muet" />
           <p className="max-w-xs text-sm text-dj-texte-muet">
-            {etat.cause === "lourd" ? t.fichierTropLourd : etat.cause === "illisible" ? t.fichierIllisible : t.fichierIntrouvable}
+            {etat.cause === "lourd" ? t.fichierTropLourd : etat.cause === "illisible" ? t.fichierIllisible : etat.cause === "conversion" ? t.conversionImpossible : t.fichierIntrouvable}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2">
             {etat.cause === "introuvable" && (

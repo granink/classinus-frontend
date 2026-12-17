@@ -38,6 +38,7 @@ export function LecteurVideoClassinus({
   debutSecondes = 0,
   lectureAuto = false,
   onErreur,
+  onSansImage,
   actions,
   hauteurMax = "max-h-[75vh]",
   className = "",
@@ -47,6 +48,8 @@ export function LecteurVideoClassinus({
   debutSecondes?: number;
   lectureAuto?: boolean;
   onErreur?: () => void;
+  /** Le navigateur lit le fichier mais ne sait pas décoder son image (cas fréquent des .3gp et .mkv). */
+  onSansImage?: () => void;
   actions?: ReactNode;
   /** Classe Tailwind qui borne la hauteur de la vidéo. */
   hauteurMax?: string;
@@ -192,6 +195,7 @@ export function LecteurVideoClassinus({
       } ${className}`}
     >
       <video
+        onLoadedMetadata={(e) => e.currentTarget.videoWidth === 0 && onSansImage?.()}
         ref={lecteur.brancher}
         src={src}
         title={titre}

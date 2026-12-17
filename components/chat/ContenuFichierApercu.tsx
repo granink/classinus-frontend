@@ -19,6 +19,8 @@ import { langageDeCode } from "./FichierCode";
 import { extensionDeLien } from "@/lib/langagesCode";
 import { ContenuCode } from "./ContenuCode";
 import { LecteurAudioClassinus } from "@/components/lecteurs/media/LecteurAudioClassinus";
+import { genreEtendu } from "@/lib/lecteurs/formatsEtendus";
+import { ApercuEtendu } from "@/components/lecteurs/etendus/ApercuEtendu";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
 
@@ -55,6 +57,8 @@ export type ApercuFichier = {
 /** Classe un fichier dans l'un des aperçus disponibles. Un seul à la fois est vrai. */
 export function typeApercu(detail: ApercuFichier) {
   const typeMime = detail.typeMime || "";
+  // CSV, archives, 3D, LaTeX, DjVu, HEIC et TIFF (17/12/2026) : leur aperçu passe avant tous les autres.
+  const etendu = genreEtendu(detail.extension, detail.titre, typeMime);
   const extension = (detail.extension || "").toLowerCase();
   const estLivre = extension === "epub" || extension === "mobi";
   const estImage = typeMime.startsWith("image/");
@@ -62,7 +66,7 @@ export function typeApercu(detail: ApercuFichier) {
   const estPdf = typeMime === "application/pdf" || detail.positionType === "page" || extension === "pdf";
   // Un CSV envoyé depuis Windows porte le type Excel : c'est du texte.
   const estCsv = extension === "csv" || /\.csv$/i.test(detail.titre);
-  const estOffice = !estCsv && TYPES_MIME_OFFICE.has(typeMime);
+  const estOffice = !estCsv && (TYPES_MIME_OFFICE.has(typeMime) || /^(odt|ods|odp|rtf)$/i.test(detail.extension || ""));
   const estLien = typeMime === "text/uri-list";
   // Code source (py, js, ts, html...) : reconnu par l'extension, celle donnée ou
   // celle du nom du fichier (une pièce jointe n'a souvent qu'un type MIME générique).
@@ -76,9 +80,10 @@ export function typeApercu(detail: ApercuFichier) {
   // web (résultat de recherche), affichée en carte de site, jamais en iframe.
   const estSiteWeb = !detail.typeMime && !estPdf && !estAudio && !estLivre && !estCode;
   const estNonPrevisualisable = !(
-    estAudio || estPdf || estLivre || estImage || estOffice || estCode || estMarkdown || estTexte || estSiteWeb || estLien
+    etendu || estAudio || estPdf || estLivre || estImage || estOffice || estCode || estMarkdown || estTexte || estSiteWeb || estLien
   );
   return {
+    etendu,
     extensionCodeFichier,
     estCode,
     estLivre,
@@ -166,6 +171,7 @@ export function ContenuFichierApercu({
 }) {
   const t = typeApercu(detail);
 
+  if (t.etendu) return <ApercuEtendu genre={t.etendu} href={detail.url} titre={detail.titre} extension={detail.extension} />;
   if (t.estAudio) return <LecteurAudioPosition url={detail.url} debutSecondes={detail.positionValeur ?? 0} titre={detail.titre} />;
   if (t.estPdf) {
     return <VisionneurPdf url={detail.url} page={detail.positionType === "page" ? detail.positionValeur ?? 1 : 1} />;

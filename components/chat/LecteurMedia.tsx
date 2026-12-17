@@ -10,7 +10,7 @@ import { IconeTelechargement, MessageEchecTelechargement, classeEtatTelechargeme
 import { useEtatTelechargement } from "@/lib/etatTelechargements";
 import { Skeleton } from "../Skeleton";
 import { LecteurAudioClassinus } from "../lecteurs/media/LecteurAudioClassinus";
-import { LecteurVideoClassinus } from "../lecteurs/media/LecteurVideoClassinus";
+import { LecteurVideoCompatible } from "../lecteurs/media/LecteurVideoCompatible";
 
 // 11/10/2026, demande Bourama : flac et aac côté audio, mkv, ogv et 3gp côté
 // vidéo. Les navigateurs ne les lisent pas tous : si la lecture échoue, le
@@ -37,10 +37,9 @@ export function typeMedia(href: string, texteLien?: string): "audio" | "video" |
 //
 // Note .mov (2026-07-23) : Chrome/Firefox ne lisent pas nativement le
 // codec le plus courant des .mov (QuickTime/H.264 dans un conteneur MOV
-// mal supporté hors Safari) -- le <video> peut donc rester silencieux
-// même avec un lien qui fonctionne. Pas de vrai correctif possible côté
-// lecteur du navigateur (demanderait une conversion serveur) ; le bouton
-// télécharger ci-dessous reste la solution de repli fiable dans ce cas.
+// mal supporté hors Safari). Depuis le 17/12/2026, un .mov, .mkv ou .3gp
+// illisible est converti par le serveur (LecteurVideoCompatible.tsx) ; le
+// bouton télécharger reste le repli si la conversion échoue.
 export function LecteurMedia({ href, type }: { href: string; type: "audio" | "video" }) {
   // 11/10/2026, demande Bourama : un fichier d'un site externe passe par le
   // relais (voir useLienRelaisExterne), comme les autres fichiers du chat. Le
@@ -129,7 +128,7 @@ export function LecteurMedia({ href, type }: { href: string; type: "audio" | "vi
       {type === "audio" ? (
         <LecteurAudioClassinus src={source} titre={nom} onErreur={surErreur} actions={boutonTelecharger(false)} />
       ) : (
-        <LecteurVideoClassinus src={source} titre={nom} onErreur={surErreur} hauteurMax="max-h-80" actions={boutonTelecharger(true)} />
+        <LecteurVideoCompatible src={source} nomFichier={nom} titre={nom} onErreur={surErreur} hauteurMax="max-h-80" actions={boutonTelecharger(true)} />
       )}
       <MessageEchecTelechargement href={source} className="px-2 pb-1 pt-1" />
     </span>

@@ -27,10 +27,28 @@ L'en-tête du lecteur (`components/chat/VoletLecteur.tsx`) porte, de gauche à d
 
 ## Anciens formats : conversion par le serveur
 
-Les `.doc`, `.xls` et `.ppt` (d'avant 2007) ne peuvent être dessinés par aucune bibliothèque dans le navigateur. `ApercuOffice.tsx` envoie donc les octets au serveur (`POST /api/lecteurs/convertir-office`, `lib/lecteurs/convertirAncienOffice.ts`), qui les convertit avec LibreOffice (`core/conversion_office.py` du backend) en `.docx`, `.xlsx` ou `.pptx`. Le résultat est montré par le même aperçu que les fichiers modernes, avec le même en-tête. Le fichier converti est gardé en mémoire pour la session : rouvrir le même fichier ne reconvertit pas.
+Les `.doc`, `.xls` et `.ppt` (d'avant 2007) ne peuvent être dessinés par aucune bibliothèque dans le navigateur. `ApercuOffice.tsx` envoie donc les octets au serveur (`POST /api/lecteurs/convertir-office`, `lib/lecteurs/convertirSurServeur.ts`), qui les convertit avec LibreOffice (`core/conversion_office.py` du backend) en `.docx`, `.xlsx` ou `.pptx`. Le résultat est montré par le même aperçu que les fichiers modernes, avec le même en-tête. Le fichier converti est gardé en mémoire pour la session : rouvrir le même fichier ne reconvertit pas.
 
 Si la conversion n'est pas possible (personne non connectée, serveur occupé, fichier abîmé, fichier de plus de 25 Mo), l'ancien aperçu par le lecteur en ligne de Microsoft (`ApercuOfficeAncien.tsx`) reste en secours. Le bouton « Ouvrir avec » ouvre toujours le fichier d'origine.
 
 ## Textes
 
 Tous les textes sont dans `lib/lecteurs/textesLecteurs.ts`, en français et en anglais.
+
+## Autres formats (17 décembre 2026)
+
+`lib/lecteurs/formatsEtendus.ts` est la seule liste de ces formats ; les cartes du chat, le lecteur à côté du chat et la bibliothèque s'en servent. Les aperçus sont dans `components/lecteurs/etendus/`, chargés à la demande.
+
+| Format | Comment |
+| --- | --- |
+| `.odt`, `.ods`, `.odp`, `.rtf` | Convertis par le serveur, puis montrés par les aperçus Office |
+| `.csv`, `.tsv` | Tableau, par paquets de 200 lignes |
+| `.zip`, `.7z`, `.rar`, `.tar`, `.gz`, `.bz2`, `.xz` | Parcours des dossiers avec libarchive dans le navigateur (`public/libarchive/`, à recopier depuis `node_modules` quand la version change) |
+| `.glb`, `.gltf` (autonome), `.stl`, `.obj` | three.js, à tourner et zoomer |
+| `.tex` | PDF compilé par le serveur, ou le code si la compilation n'aboutit pas |
+| `.djvu` | PDF préparé par le serveur |
+| `.heic`, `.heif`, `.tif`, `.tiff` | Décodés dans le navigateur |
+| `.mov`, `.mkv`, `.3gp` | Lus par le navigateur ; converti en `.mp4` par le serveur seulement s'il n'y arrive pas |
+| `.avif` | Affiché directement par le navigateur |
+
+Sur le serveur, LibreOffice tourne enfermé (`core/bac_a_sable.py` du backend) : un fichier piégé ne peut pas lire les fichiers du serveur.

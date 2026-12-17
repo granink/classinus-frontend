@@ -27,10 +27,28 @@ The reader header (`components/chat/VoletLecteur.tsx`) holds, from left to right
 
 ## Old formats: conversion by the server
 
-Old `.doc`, `.xls` and `.ppt` files (before 2007) cannot be drawn by any library in the browser. `ApercuOffice.tsx` therefore sends the bytes to the server (`POST /api/lecteurs/convertir-office`, `lib/lecteurs/convertirAncienOffice.ts`), which converts them with LibreOffice (`core/conversion_office.py` in the backend) into `.docx`, `.xlsx` or `.pptx`. The result is shown by the same preview as modern files, with the same header. The converted file is kept in memory for the session: reopening the same file does not convert it again.
+Old `.doc`, `.xls` and `.ppt` files (before 2007) cannot be drawn by any library in the browser. `ApercuOffice.tsx` therefore sends the bytes to the server (`POST /api/lecteurs/convertir-office`, `lib/lecteurs/convertirSurServeur.ts`), which converts them with LibreOffice (`core/conversion_office.py` in the backend) into `.docx`, `.xlsx` or `.pptx`. The result is shown by the same preview as modern files, with the same header. The converted file is kept in memory for the session: reopening the same file does not convert it again.
 
 If conversion is not possible (signed-out person, busy server, damaged file, file over 25 MB), the old preview through Microsoft's online reader (`ApercuOfficeAncien.tsx`) stays as a fallback. The "Open with" button always opens the original file.
 
 ## Texts
 
 All texts are in `lib/lecteurs/textesLecteurs.ts`, in French and English.
+
+## Other formats (17 December 2026)
+
+`lib/lecteurs/formatsEtendus.ts` is the single list of these formats; chat cards, the side reader and the library all use it. The previews live in `components/lecteurs/etendus/` and load on demand.
+
+| Format | How |
+| --- | --- |
+| `.odt`, `.ods`, `.odp`, `.rtf` | Converted by the server, then shown by the Office previews |
+| `.csv`, `.tsv` | Table, 200 rows at a time |
+| `.zip`, `.7z`, `.rar`, `.tar`, `.gz`, `.bz2`, `.xz` | Folder browsing with libarchive in the browser (`public/libarchive/`, to be copied again from `node_modules` when the version changes) |
+| `.glb`, `.gltf` (self contained), `.stl`, `.obj` | three.js, rotate and zoom |
+| `.tex` | PDF compiled by the server, or the source if compilation fails |
+| `.djvu` | PDF prepared by the server |
+| `.heic`, `.heif`, `.tif`, `.tiff` | Decoded in the browser |
+| `.mov`, `.mkv`, `.3gp` | Played by the browser; converted to `.mp4` by the server only when it cannot |
+| `.avif` | Displayed directly by the browser |
+
+On the server, LibreOffice runs confined (`core/bac_a_sable.py` in the backend): a crafted file cannot read server files.
