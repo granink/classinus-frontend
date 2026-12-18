@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/lib/useTheme";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { envoyerMessageSite } from "@/lib/apiSites";
@@ -65,14 +65,30 @@ export function SitePublie({
   const resoluRef = useRef(resolu);
   resoluRef.current = resolu;
   const srcDoc = useMemo(() => preparerDocumentSite(code, resoluRef.current), [code]);
+
+  // Le site apparaît en fondu une fois chargé (18/12/2026, demande de Bourama) : jusque-là, on voit le fond du thème et
+  // non le blanc de l'iframe. Repli au bout de 2,5 s si le chargement traîne (une image distante lente, par exemple),
+  // pour qu'un site ne reste jamais invisible.
+  const [affiche, setAffiche] = useState(false);
+  useEffect(() => {
+    setAffiche(false);
+    const repli = window.setTimeout(() => setAffiche(true), 2500);
+    return () => window.clearTimeout(repli);
+  }, [srcDoc]);
+
   return (
     <iframe
       ref={cadre}
       title={titre}
       sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox"
       srcDoc={srcDoc}
-      onLoad={direRetouche}
-      className={`block h-full w-full border-0 ${estDocumentComplet(code) ? "bg-white" : "bg-transparent"}`}
+      onLoad={() => {
+        direRetouche();
+        setAffiche(true);
+      }}
+      className={`block h-full w-full border-0 transition-opacity duration-300 motion-reduce:transition-none ${
+        affiche ? "opacity-100" : "opacity-0"
+      } ${estDocumentComplet(code) ? "bg-white" : "bg-transparent"}`}
     />
   );
 }

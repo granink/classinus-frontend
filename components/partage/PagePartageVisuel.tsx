@@ -5,7 +5,6 @@ import { ErreurApi } from "@/lib/erreurs";
 import { INTERVALLE_VERSION_PAGE_PUBLIQUE_MS, lirePartageVisuel, type PartagePublic } from "@/lib/partagesVisuels";
 import { textesPartageVisuel } from "@/lib/textesPartageVisuel";
 import { useLocale } from "@/lib/i18n/useLocale";
-import { Skeleton } from "@/components/Skeleton";
 import { AnimationLecteur } from "@/components/chat/AnimationLecteur";
 import { DessinSvg } from "@/components/chat/DessinSvg";
 import { SitePublie } from "./SitePublie";
@@ -59,11 +58,17 @@ export function PagePartageVisuel({ id }: { id: string }) {
     if (titreSite) document.title = titreSite;
   }, [titreSite]);
 
+  // Pendant la lecture du lien, on ne sait pas encore si c'est un site : rien de Classinus n'est dessiné (18/12/2026,
+  // demande de Bourama), seulement le fond de la couleur du thème. La page habituelle ou le site apparaît ensuite.
+  if (lecture.etat === "chargement") {
+    return <main role="status" aria-label={t.chargement} className="fixed inset-0 bg-dj-fond" />;
+  }
+
   // Un site (widget) s'ouvre seul, plein écran : ni en-tête ni pied de page de Classinus, seulement une petite
   // mention (06/12/2026, demande de Bourama). Les dessins et animations gardent la page habituelle.
   if (lecture.etat === "ok" && lecture.partage.type === "widget") {
     return (
-      <main className="fixed inset-0 bg-white">
+      <main className="fixed inset-0 bg-dj-fond">
         <SitePublie partageId={lecture.partage.id} code={lecture.partage.code} titre={titreSite || t.titreEnTete} />
         <div
           style={{ bottom: "max(0.5rem, env(safe-area-inset-bottom))", right: "max(0.5rem, env(safe-area-inset-right))" }}
@@ -99,11 +104,6 @@ export function PagePartageVisuel({ id }: { id: string }) {
       </header>
 
       <div className="min-h-0 flex-1">
-        {lecture.etat === "chargement" && (
-          <div role="status" aria-label={t.chargement}>
-            <Skeleton className="h-[320px] w-full rounded-xl" />
-          </div>
-        )}
         {lecture.etat === "ok" && (
           <div className="animate-dj-fade-in">
             {lecture.partage.type === "svg" && <DessinSvg code={lecture.partage.code} partageable={false} />}

@@ -10,7 +10,6 @@ import { BarreRetoucheSite } from "@/components/chat/BarreRetoucheSite";
 import { ContexteChat } from "@/lib/contexteChat";
 import { listerMesSites } from "@/lib/apiSites";
 import { textesLecteurSite } from "@/lib/textesLecteurSite";
-import { Skeleton } from "@/components/Skeleton";
 import { AnimationLecteur } from "@/components/chat/AnimationLecteur";
 import { DessinSvg } from "@/components/chat/DessinSvg";
 
@@ -18,6 +17,8 @@ import { DessinSvg } from "@/components/chat/DessinSvg";
 // composants que la page publique /partage/<id> (PagePartageVisuel.tsx) : le site tourne dans l'iframe isolée
 // des widgets, sans accès au compte de personne. `actualisation` change à chaque clic sur Actualiser : le site
 // est relu et rechargé, il montre donc aussi une mise à jour publiée entre-temps au même lien.
+// Pendant la lecture, rien de Classinus n'est dessiné (18/12/2026, demande de Bourama : plus de squelette avant le
+// site) : seulement le fond de la couleur du thème, puis le site apparaît en fondu.
 type Lecture =
   | { etat: "chargement" }
   | { etat: "ok"; partage: PartagePublic }
@@ -104,9 +105,7 @@ export function ContenuSiteLecteur({ partageId, actualisation }: { partageId: st
 
   if (lecture.etat === "chargement") {
     return (
-      <div role="status" aria-label={t.chargement} className="p-3">
-        <Skeleton className="h-[320px] w-full rounded-xl" />
-      </div>
+      <div role="status" aria-label={t.chargement} className="h-full bg-dj-fond" />
     );
   }
   if (lecture.etat === "ok") {

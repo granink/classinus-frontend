@@ -75,6 +75,8 @@ When Classinus publishes a page with the `publier_page` action of its workspace,
 - Header: "Copy link" and "Share" (native share, otherwise copy) are always visible, on phones too. The "..." menu (`useActionsSiteLecteur.tsx`) holds "Refresh", "Open in browser" and "Stop sharing". Stretching to the left and full screen work as for other contents.
 - "Stop sharing" calls `DELETE /api/partages-visuels/<id>`. The server answers 404 to anyone who is not the owner: the pane explains it with a message and closes nothing.
 - Texts in French and English in `lib/textesLecteurSite.ts`.
+- Loading (18 December 2026): while the link is being read, neither the pane (`ContenuSiteLecteur.tsx`) nor the public page `/partage/<id>` (`PagePartageVisuel.tsx`) draws a skeleton or a Classinus header before the site: only a background in the theme color. Once the site is mounted, its iframe (`SitePublie.tsx`) fades in after it has loaded, with a 2.5 s fallback so a site never stays invisible.
+- Theme: Classinus does not hand its theme to the site. The site follows the visitor's device theme and carries its own light/dark button (design method on the server side, `skills_plateforme/conception-interface`).
 
 ## Web pages no longer open in the reader
 
