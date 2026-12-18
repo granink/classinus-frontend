@@ -192,9 +192,20 @@ function origine(url: string | undefined): string | undefined {
 // Modèle de la question : une section à part, tout à la fin du message enregistré.
 const MARQUEUR_MODELE = "\n\n[Modèle choisi pour cette question]\n";
 
-export function separerBlocContexte(contenu: string): { texte: string; elements: ElementContexte[]; modele: ModeleQuestion | null } {
+// Recherche approfondie demandée avec le bouton du menu + (18/12/2026, demande de Bourama : elle doit rester dans
+// le message de l'utilisateur comme les autres options). Section à part, juste avant celle du modèle ; elle
+// reste dans l'historique, donc le modèle sait que la recherche approfondie a été demandée pour cette question.
+const MARQUEUR_APPROFONDIE = "\n\n[Recherche approfondie demandée]\n";
+
+export function separerBlocContexte(contenu: string): {
+  texte: string;
+  elements: ElementContexte[];
+  modele: ModeleQuestion | null;
+  approfondie: boolean;
+} {
   let reste = contenu;
   let modele: ModeleQuestion | null = null;
+  let approfondie = false;
   const debutModele = reste.lastIndexOf(MARQUEUR_MODELE);
   if (debutModele >= 0) {
     const ligne = reste.slice(debutModele + MARQUEUR_MODELE.length).trim();
@@ -208,8 +219,13 @@ export function separerBlocContexte(contenu: string): { texte: string; elements:
     }
     reste = reste.slice(0, debutModele);
   }
+  const debutApprofondie = reste.lastIndexOf(MARQUEUR_APPROFONDIE);
+  if (debutApprofondie >= 0) {
+    approfondie = true;
+    reste = reste.slice(0, debutApprofondie);
+  }
   const debut = reste.lastIndexOf(MARQUEUR_BLOC);
-  if (debut < 0) return { texte: reste, elements: [], modele };
+  if (debut < 0) return { texte: reste, elements: [], modele, approfondie };
   const elements: ElementContexte[] = [];
   for (const ligne of reste.slice(debut + MARQUEUR_BLOC.length).split("\n")) {
     if (!ligne.startsWith("- {")) continue;
@@ -219,16 +235,22 @@ export function separerBlocContexte(contenu: string): { texte: string; elements:
       // Ligne illisible : ignorée.
     }
   }
-  return { texte: reste.slice(0, debut), elements, modele };
+  return { texte: reste.slice(0, debut), elements, modele, approfondie };
 }
 
-export function avecBlocContexte(contenu: string, elements: readonly ElementContexte[], modele: ModeleQuestion | null = null): string {
+export function avecBlocContexte(
+  contenu: string,
+  elements: readonly ElementContexte[],
+  modele: ModeleQuestion | null = null,
+  approfondie = false,
+): string {
   const { texte } = separerBlocContexte(contenu);
   let resultat = texte;
   if (elements.length > 0) {
     const lignes = elements.map((e) => "- " + JSON.stringify({ ...e, serveurUrl: origine(e.serveurUrl) }));
     resultat += MARQUEUR_BLOC + CONSIGNE_BLOC + "\n" + lignes.join("\n");
   }
+  if (approfondie) resultat += MARQUEUR_APPROFONDIE + "- oui";
   if (modele) resultat += MARQUEUR_MODELE + "- " + JSON.stringify(modele);
   return resultat;
 }

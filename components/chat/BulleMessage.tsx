@@ -31,6 +31,8 @@ import {
   type EntreeReponseGroupee,
 } from "@/lib/questionsGroupees";
 import { TEXTES_QUESTION } from "@/lib/textesQuestionRiche";
+import { TEXTES_PANNEAUX_CONTEXTE } from "@/lib/textesPanneauxContexte";
+import { IconeRechercheApprofondie } from "./IconeRechercheApprofondie";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { VisionneuseImage } from "./VisionneuseImage";
 import { LigneApercuPieces, type PieceApercu } from "./LigneApercuPieces";
@@ -176,6 +178,9 @@ export interface MessageAffiche {
   contexteAjoute?: readonly ElementContexte[];
   // Modèle choisi avec le "@" pour cette question seulement (lib/contexteAjoute.ts).
   modeleQuestion?: ModeleQuestion;
+  // Bouton « Recherche approfondie » du menu + coché pour cette question : reste affiché dans la bulle, enregistré
+  // dans la section « Recherche approfondie demandée » du message (lib/contexteAjoute.ts).
+  rechercheApprofondie?: boolean;
   created_at?: string;
   // Ajouté 20/09/2026 (minuteurs du chat, demande Bourama) : message envoyé
   // par l'appli et non par l'étudiant (fin d'un minuteur). Gardé dans la
@@ -532,7 +537,7 @@ function ligneVersMessage(l: LigneHistorique): MessageAffiche {
       segments: segmentsDeLaLigne(l),
     };
   }
-  const { texte: sansContexte, elements, modele: modeleQuestion } = separerBlocContexte(l.content);
+  const { texte: sansContexte, elements, modele: modeleQuestion, approfondie } = separerBlocContexte(l.content);
   const { texte, piecesJointes } = nettoyerMessageHistorique(sansContexte);
   return {
     id: l.id ?? null,
@@ -544,6 +549,7 @@ function ligneVersMessage(l: LigneHistorique): MessageAffiche {
     piecesJointes: piecesJointes ?? l.meta?.pieces_jointes ?? undefined,
     contexteAjoute: elements.length ? elements : undefined,
     modeleQuestion: modeleQuestion ?? undefined,
+    rechercheApprofondie: approfondie || undefined,
     automatique: l.meta?.automatique === true ? true : undefined,
   };
 }
@@ -939,6 +945,7 @@ function BulleMessageInterne({
   const reponsesGroupeesRef = useRef<Map<string, EntreeReponseGroupee>>(new Map());
   const [reponsesGroupeesEnvoyees, setReponsesGroupeesEnvoyees] = useState(false);
   const textesQuestionBulle = TEXTES_QUESTION[useLocale()];
+  const textesContexteBulle = TEXTES_PANNEAUX_CONTEXTE[useLocale()];
   const modeQuestionsGroupees = !estUtilisateur && !!onRepondreQuestion && compterBlocsQuestion(message.content) >= 2;
 
   // useCallback : identité stable, transmise aux questions interactives par
@@ -1166,8 +1173,16 @@ function BulleMessageInterne({
               "max-w-full break-words px-1 py-1 font-chat text-[16px] leading-relaxed text-dj-texte md:max-w-[80%]"
         }
       >
-        {message.role === "user" && (message.contexteAjoute || message.modeleQuestion) && (
+        {message.role === "user" && (message.contexteAjoute || message.modeleQuestion || message.rechercheApprofondie) && (
           <div className="mb-2 flex flex-wrap gap-1">
+            {message.rechercheApprofondie && (
+              <span
+                title={textesContexteBulle.rechercheApprofondie}
+                className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-dj-surface-haute px-1.5 py-0.5 font-sans text-[13px] font-medium">
+                <IconeRechercheApprofondie size={14} className="flex-shrink-0" />
+                <span className="truncate">{textesContexteBulle.rechercheApprofondie}</span>
+              </span>
+            )}
             {message.modeleQuestion && (
               <span
                 title={message.modeleQuestion.label}

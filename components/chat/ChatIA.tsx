@@ -1515,12 +1515,16 @@ export function ChatIA({
     // Les éléments de ce message ; une question renvoyée reprend les siens.
     const contexteEffectif = contexteAjoute.length > 0 ? contexteAjoute : questionRenvoyee?.contexteAjoute ?? [];
     const modeleEffectif = modeleQuestion ?? questionRenvoyee?.modeleQuestion ?? null;
+    // Recherche approfondie : elle reste sur la question (bulle, historique) comme le modèle du "@", et une
+    // question renvoyée la reprend.
+    const approfondieEffective = rechercheApprofondie || questionRenvoyee?.rechercheApprofondie === true;
     const messageUtilisateur: MessageAffiche = {
       id: null,
       role: "user",
       content: texte,
       contexteAjoute: contexteEffectif.length > 0 ? contexteEffectif : undefined,
       modeleQuestion: modeleEffectif ?? undefined,
+      rechercheApprofondie: approfondieEffective || undefined,
       created_at: new Date().toISOString(),
       automatique: automatique || undefined,
       // Le texte collé reste visible dans le message après l'envoi, comme une
@@ -1688,7 +1692,7 @@ export function ChatIA({
     // sans ça le modèle ne retrouvait plus le document dès le message d'après.
     // Repéré par sa position (le message de la personne est juste avant la réponse
     // vide), car l'objet a pu être remplacé plus haut par une copie.
-    texteEnrichi = avecBlocContexte(texteEnrichi, contexteEffectif, modeleEffectif);
+    texteEnrichi = avecBlocContexte(texteEnrichi, contexteEffectif, modeleEffectif, approfondieEffective);
 
     if (texteEnrichi !== texte) {
       majMessages((prec) => {
@@ -1752,7 +1756,7 @@ export function ChatIA({
           // la réponse. Sans ce champ, le bouton n'avait aucun effet.
           recherche_forcee: rechercheForcee,
           // Recherche approfondie (17/12/2026) : le serveur vérifie le quota du mois avant de lancer le tour.
-          recherche_approfondie: rechercheApprofondie || undefined,
+          recherche_approfondie: approfondieEffective || undefined,
           // Appli installée (04/09/2026) -- voir prop `natif` ci-dessus.
           natif,
           // Canal en direct (19/09/2026) -- voir ctxCanalEnDirect
@@ -1892,6 +1896,7 @@ export function ChatIA({
           ...((messageUtilisateur.contexteAjoute ?? []).length
             ? { contexte_ajoute: versPayloadContexte((messageUtilisateur.contexteAjoute ?? [])) }
             : {}),
+          ...(messageUtilisateur.rechercheApprofondie ? { recherche_approfondie: true } : {}),
           modele: messageUtilisateur.modeleQuestion?.modele_id ?? modeleActifProchainMessage() ?? modeleSelectionne,
           // Reglage Effort (04/10/2026) : meme principe que l'envoi principal plus haut.
           effort_reflexion: lireReglagesProchainMessage().effort,
@@ -1973,15 +1978,16 @@ export function ChatIA({
     }));
     // Seul le texte est modifiable : les pièces jointes de la question restent avec elle.
     const blocs = blocsJoints(ancienMessage);
-    const texteEnvoye = nouveauTexte + blocs;
+    const texteEnvoye = avecBlocContexte(nouveauTexte + blocs, [], null, ancienMessage.rechercheApprofondie === true);
     const questionModifiee: MessageAffiche = {
       id: null,
       role: "user",
       content: nouveauTexte,
-      contenuEnvoye: blocs ? texteEnvoye : undefined,
+      contenuEnvoye: texteEnvoye !== nouveauTexte ? texteEnvoye : undefined,
       piecesJointes: ancienMessage.piecesJointes,
       contexteAjoute: ancienMessage.contexteAjoute,
       modeleQuestion: ancienMessage.modeleQuestion,
+      rechercheApprofondie: ancienMessage.rechercheApprofondie,
     };
 
     majMessages((prec) => [
@@ -2017,6 +2023,7 @@ export function ChatIA({
           ...((ancienMessage.contexteAjoute ?? []).length
             ? { contexte_ajoute: versPayloadContexte((ancienMessage.contexteAjoute ?? [])) }
             : {}),
+          ...(ancienMessage.rechercheApprofondie ? { recherche_approfondie: true } : {}),
           modele: ancienMessage.modeleQuestion?.modele_id ?? modeleActifProchainMessage() ?? modeleSelectionne,
           // Reglage Effort (04/10/2026) : meme principe que l'envoi principal plus haut.
           effort_reflexion: lireReglagesProchainMessage().effort,
