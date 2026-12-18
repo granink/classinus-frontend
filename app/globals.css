@@ -1420,3 +1420,20 @@ html[data-chat-glisse="true"] .dj-decale-chat {
   -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent 100%);
   mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent 100%);
 }
+
+/* 18/12/2026, demande de Bourama : dans les barres latérales, la barre de défilement
+   prenait trop de place (12 px, 16 px au doigt). Ici elle est fine et collée au bord. */
+@supports selector(::-webkit-scrollbar) {
+  .dj-barre-fine::-webkit-scrollbar {
+    width: 6px;
+  }
+  .dj-barre-fine::-webkit-scrollbar-thumb {
+    border-width: 1px;
+    min-height: 24px;
+  }
+}
+@supports not selector(::-webkit-scrollbar) {
+  .dj-barre-fine {
+    scrollbar-width: thin;
+  }
+}

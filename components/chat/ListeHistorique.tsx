@@ -15,7 +15,7 @@ import { ContexteChat, type FilConversation } from "@/lib/contexteChat";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { useLocale } from "@/lib/i18n/useLocale";
 import type { Locale } from "@/lib/i18n/locale";
-import { dateBulleFil, dateCourteFil } from "@/lib/datesHistorique";
+import { dateBulleFil } from "@/lib/datesHistorique";
 import { BulleFil, useBulleSurvolFil } from "@/components/chat/BulleFil";
 
 export const LONGUEUR_MAX_TITRE = 80;
@@ -221,7 +221,7 @@ export function ListeHistorique({
     <div
       ref={racineRef}
       data-dj-sans-barre-mobile=""
-      className={`${defilementParent === undefined ? "dj-scroll-isole overflow-y-auto " : ""}${className}`}
+      className={`${defilementParent === undefined ? "dj-scroll-isole dj-barre-fine overflow-y-auto " : ""}${className}`}
     >
       <div>
         {erreurAction && (
@@ -498,7 +498,6 @@ function LigneFil({
           {fil.epingle && <MessageSquare size={11} strokeWidth={2} className={`flex-shrink-0 ${estActive ? "" : "text-dj-texte-muet"}`} />}
           {/* 15/12/2026, demande de Bourama : le titre était trop mince, il passe en semi gras comme les noms du menu. */}
           <span className="dj-fondu-fin min-w-0 flex-1 font-medium">{fil.titre}</span>
-          <span className="flex-shrink-0 pl-2 text-xs text-dj-texte-muet">{dateCourteFil(fil.derniere_activite, maintenant, locale)}</span>
         </button>
         <button
           ref={boutonMenuRef}

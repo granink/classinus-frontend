@@ -719,7 +719,7 @@ export function AppSidebar({
         {/* 28/11/2026, demande Bourama : tout ce qui est entre les deux traits defile
             ensemble et disparait net au trait, sans fondu. Hauteur plancher : sur un
             ecran tres peu haut, c'est la barre qui defile. */}
-        <div ref={setZoneRail} className="dj-scroll-isole min-h-24 flex-1 overflow-y-auto overflow-x-hidden">
+        <div ref={setZoneRail} className="dj-scroll-isole dj-barre-fine min-h-24 flex-1 overflow-y-auto overflow-x-hidden">
         <div className="flex flex-col py-2">
 
         {contexteChat && !railOuvert && <BoutonCreer onClick={creer} repliee className="mb-2 ml-1" />}
@@ -1069,7 +1069,7 @@ export function AppSidebar({
 
           {/* 28/11/2026, demande Bourama : comme sur ordinateur, tout ce qui est entre
               les deux traits defile ensemble et disparait net au trait. */}
-          <div ref={setZoneTiroir} className="dj-scroll-isole min-h-24 flex-1 overflow-y-auto overflow-x-hidden">
+          <div ref={setZoneTiroir} className="dj-scroll-isole dj-barre-fine min-h-24 flex-1 overflow-y-auto overflow-x-hidden">
           <div className="py-2">
             {/* Tiroir mobile du chat : les mêmes entrées, dans le même ordre, que
                 la barre d'onglets mobile, chacune avec ses sous-sections
