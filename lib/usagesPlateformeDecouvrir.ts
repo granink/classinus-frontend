@@ -32,7 +32,7 @@ export const USAGES_PLATEFORME_DECOUVRIR: UsageDecouvrir[] = [
       {
         titre: "Définir des règles et des styles",
         texte:
-          "Dans la configuration, définis des procédures (des étapes à suivre dans l'ordre), des règles, des comportements pour une situation précise et des styles de rédaction. Tu peux les activer ou les désactiver à tout moment, ou importer ta configuration depuis une autre IA. À l'inscription, un parcours de démarrage te guide pour renseigner ton prénom, tes usages, ton style et tes règles, et chaque étape peut être passée.",
+          "Dans la configuration, définis des procédures (des étapes à suivre dans l'ordre), des règles, des comportements pour une situation précise et des styles de rédaction. Tu peux les activer ou les désactiver à tout moment, ou importer ta configuration depuis une autre IA.",
         lien: { href: ROUTES_DOCUMENTATION.perso.configuration, libelle: "Voir le guide Configuration" },
       },
       {

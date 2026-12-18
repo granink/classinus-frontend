@@ -18,7 +18,6 @@ import { VoletLecteur } from "./VoletLecteur";
 import { fermerLecteur } from "@/lib/lecteurLateral";
 import { useEstDesktop } from "@/lib/useEstDesktop";
 import { EnTeteChatPleinEcran } from "./EnTeteChatPleinEcran";
-import { InvitationParcours } from "@/components/parcours/InvitationParcours";
 
 // Étape 2 (07/09/2026, chantier "chat plein écran = vraie section",
 // demande Bourama : "je veux que le chat plein écran soit une vraie
@@ -251,8 +250,6 @@ export function ChatSection() {
               // rétrécir sous la largeur de son contenu quand le lecteur s'ouvre à côté.
               className="@container relative min-h-0 min-w-0 flex-1"
             >
-              {/* 17/12/2026, demande Bourama : invitation vers le parcours de démarrage (compte neuf, parcours laissé en route, étapes passées). */}
-              <InvitationParcours />
               {chargementFilConversation && (
                 <div className="absolute inset-0 z-10 overflow-hidden bg-dj-fond">
                   <div

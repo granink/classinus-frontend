@@ -25,7 +25,6 @@ import { obtenirMonStatut, enregistrerMonProfil } from "@/lib/api";
 import { hydraterModelePrefere } from "@/lib/modeleActif";
 import { hydraterModeReponse, hydraterModeReponseLocal } from "@/lib/modeReponse";
 import { aChoisiLocale, definirLocale, obtenirLocale, type Locale } from "@/lib/i18n/locale";
-import type { EtatParcours } from "@/lib/parcoursDemarrage";
 
 export type ValeurStatutUtilisateur = {
   /** true tant que la lecture initiale (une seule, au tout premier montage) n'est pas revenue. */
@@ -55,10 +54,6 @@ export type ValeurStatutUtilisateur = {
   modePedagogiqueActif: boolean;
   /** Enregistre le réglage (optimiste, revient en arrière si l'écriture échoue). */
   definirModePedagogiqueActif: (valeur: boolean) => Promise<void>;
-  // 17/12/2026, demande Bourama : où en est le parcours de démarrage. null = jamais vu (ou visiteur sans compte).
-  parcoursDemarrage: EtatParcours | null;
-  /** Enregistre l'état du parcours (optimiste, revient en arrière si l'écriture échoue). */
-  definirParcoursDemarrage: (valeur: EtatParcours) => Promise<void>;
 };
 
 /** Langue des erreurs d'exécution alignée sur la langue de l'interface. */
@@ -76,8 +71,6 @@ export const ContexteStatutUtilisateur = createContext<ValeurStatutUtilisateur>(
   definirLangueInterface: async () => {},
   modePedagogiqueActif: false,
   definirModePedagogiqueActif: async () => {},
-  parcoursDemarrage: null,
-  definirParcoursDemarrage: async () => {},
 });
 
 export function useFournirStatutUtilisateur(): ValeurStatutUtilisateur {
@@ -87,7 +80,6 @@ export function useFournirStatutUtilisateur(): ValeurStatutUtilisateur {
   const [langueCibleErreurs, setLangueCibleErreurs] = useState<string | null>(null);
   const [traductionAutoErreurs, setTraductionAutoErreurs] = useState<boolean | null>(null);
   const [modePedagogiqueActif, setModePedagogiqueActif] = useState(false);
-  const [parcoursDemarrage, setParcoursDemarrage] = useState<EtatParcours | null>(null);
 
   // Bug corrigé le 26/09/2026 (remonté par Bourama : "j'ai l'impression
   // qu'il demande à chaque fois") : la première version dépendait du
@@ -119,7 +111,6 @@ export function useFournirStatutUtilisateur(): ValeurStatutUtilisateur {
         setLangueCibleErreurs(s.langue_cible_erreurs);
         setTraductionAutoErreurs(s.traduction_auto_erreurs);
         setModePedagogiqueActif(Boolean(s.mode_pedagogique_actif));
-        setParcoursDemarrage(s.parcours_demarrage ?? null);
         // 15/10/2026 : le dernier modèle choisi, retrouvé sur n'importe quel appareil.
         hydraterModelePrefere(s.modele_prefere);
         // 05/12/2026 : le dernier mode de réponse choisi (Concis, Neutre, Détaillé), retrouvé sur n'importe quel appareil.
@@ -192,17 +183,6 @@ export function useFournirStatutUtilisateur(): ValeurStatutUtilisateur {
     }
   }, [modePedagogiqueActif]);
 
-  const definirParcoursDemarrage = useCallback(async (valeur: EtatParcours) => {
-    const precedent = parcoursDemarrage;
-    setParcoursDemarrage(valeur); // optimiste : l'invitation change tout de suite
-    try {
-      await enregistrerMonProfil({ parcours_demarrage: valeur });
-    } catch (e) {
-      setParcoursDemarrage(precedent);
-      throw e;
-    }
-  }, [parcoursDemarrage]);
-
   const definirLangueInterface = useCallback(async (valeur: Locale) => {
     definirLocale(valeur); // immédiat sur l'appareil, même sans compte
     if (!connecte) return;
@@ -231,7 +211,5 @@ export function useFournirStatutUtilisateur(): ValeurStatutUtilisateur {
     definirLangueInterface,
     modePedagogiqueActif,
     definirModePedagogiqueActif,
-    parcoursDemarrage,
-    definirParcoursDemarrage,
   };
 }

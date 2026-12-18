@@ -9,8 +9,6 @@
 export const ROUTES_APP = {
   chat: "/",
   tableauDeBord: "/tableau-de-bord",
-  /** Parcours de démarrage (17/12/2026) : prénom, usages, style et règles, chaque étape se saute. */
-  demarrage: "/demarrage",
 } as const;
 
 /** Ancienne adresse du chat, gardée seulement pour la redirection (next.config.mjs). */

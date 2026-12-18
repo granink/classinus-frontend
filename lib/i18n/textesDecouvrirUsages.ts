@@ -11,5 +11,4 @@ export const EN_DECOUVRIR_USAGES: Record<string, string> = {
   "Traduire les erreurs et réutiliser le code": "Translate errors and reuse the code",
   "Voir la bibliothèque personnelle": "See the personal library",
   "Voir le guide Mes skills": "See the My skills guide",
-  "Dans la configuration, définis des procédures (des étapes à suivre dans l'ordre), des règles, des comportements pour une situation précise et des styles de rédaction. Tu peux les activer ou les désactiver à tout moment, ou importer ta configuration depuis une autre IA. À l'inscription, un parcours de démarrage te guide pour renseigner ton prénom, tes usages, ton style et tes règles, et chaque étape peut être passée.": "In the configuration, define procedures (steps to follow in order), rules, behaviors for a specific situation, and writing styles. You can turn them on or off at any time, or import your configuration from another AI. After signing up, a getting-started path guides you through your first name, uses, style and rules, and every step can be skipped.",
 };

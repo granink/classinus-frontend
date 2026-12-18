@@ -6,7 +6,6 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { inscrireOuConnecter } from "@/lib/authFallback";
 import { mettreAJourMonProfil, enregistrerMonProfil } from "@/lib/api";
-import { ROUTES_APP } from "@/lib/routesApp";
 import { definirLocale } from "@/lib/i18n/locale";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { messageErreur, messageErreurAuthentification } from "@/lib/erreurs";
@@ -115,8 +114,7 @@ export default function PageInscription() {
     }
 
     setEnCours(false);
-    // 17/12/2026, demande Bourama : un compte neuf passe par le parcours de démarrage (chaque étape se saute).
-    router.push(ROUTES_APP.demarrage);
+    router.push("/");
   }
 
   if (verificationSession) {
