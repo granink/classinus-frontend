@@ -1,10 +1,11 @@
 "use client";
 
 import { useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Pin, Mic, Square, AudioLines, ArrowUp, X, MapPin, FileText, ArrowUpRight, Minimize2, Code, PenLine, Wrench, FileSearch, Map, FileType, FileSpreadsheet, Presentation, FolderSearch, Package, Archive, Download, Image as IconImage, Bell, FolderTree, FileCode, Edit3, Sigma, Check, Globe } from "lucide-react";
+import { Pin, Mic, Square, AudioLines, ArrowUp, X, MapPin, FileText, ArrowUpRight, Minimize2, Code, PenLine, Wrench, Map, FileType, FileSpreadsheet, Presentation, FolderSearch, Package, Archive, Download, Image as IconImage, Bell, FolderTree, FileCode, Edit3, Sigma, Check, Globe } from "lucide-react";
 import { statutConnexion, demarrerConnexion, deconnecterPlateformeMcp, depotsGithub, pagesNotion, lignesBaseNotion, creerPageNotion, extraireFormuleImage, lireOutilsChatAgent } from "@/lib/api";
 import { APPLIS_DISPONIBLES, SERVICES_MCP_OAUTH, useOutilsRegistre } from "@/lib/outils";
 import { useStatutRechercheApprofondie } from "@/lib/useStatutRechercheApprofondie";
+import { IconeLongueVue } from "@/components/icons/IconeLongueVue";
 import { TEXTES_PANNEAUX_CONTEXTE } from "@/lib/textesPanneauxContexte";
 import { LecteurMedia } from "./LecteurMedia";
 import { CanvasDessin } from "./CanvasDessin";
@@ -1439,7 +1440,7 @@ export function BarreDeSaisie({
           : textesApprofondie.rechercheApprofondieIndisponible;
     entrees.push({
       cle: "ui_recherche_approfondie",
-      Icone: FileSearch,
+      Icone: IconeLongueVue,
       libelle: textesApprofondie.rechercheApprofondie,
       onClick: () => executerActionOutil("ui_recherche_approfondie"),
       desactive: !statutApprofondie.disponible && !rechercheApprofondie,
@@ -1459,7 +1460,7 @@ export function BarreDeSaisie({
   // Montrés dans la barre avec les éléments du "/" (components/chat/contexte/ContexteDansBarre.tsx).
   const reglagesJoints: ReglageJoint[] = [
     ...(rechercheForcee ? [{ cle: "recherche" as const, Icone: Globe, onRetirer: () => setRechercheForcee(false) }] : []),
-    ...(rechercheApprofondie ? [{ cle: "approfondie" as const, Icone: FileSearch, onRetirer: () => setRechercheApprofondie(false) }] : []),
+    ...(rechercheApprofondie ? [{ cle: "approfondie" as const, Icone: IconeLongueVue, onRetirer: () => setRechercheApprofondie(false) }] : []),
     ...(localisation ? [{ cle: "position" as const, Icone: MapPin, onRetirer: () => setLocalisation(null) }] : []),
   ];
 

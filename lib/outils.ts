@@ -7,7 +7,6 @@ import {
   FileSearch,
   Globe,
   Map,
-  BookOpen,
   FileType,
   FileSpreadsheet,
   Presentation,
@@ -44,6 +43,7 @@ import {
   Scissors,
 } from "lucide-react";
 import { IconeNotion } from "@/components/icons/IconeNotion";
+import { IconeLongueVue } from "@/components/icons/IconeLongueVue";
 import { IconeGithub } from "@/components/icons/IconeGithub";
 import { IconeHiggsfield } from "@/components/icons/IconeHiggsfield";
 import { IconeVercel } from "@/components/icons/IconeVercel";
@@ -103,6 +103,8 @@ export type OutilAffichage = { nom: string; label: string; Icone: typeof Search;
 function resoudreIcone(nomIcone: string): typeof Search {
   if (nomIcone === "notion-logo") return IconeNotion;
   if (nomIcone === "github-logo") return IconeGithub;
+  // "recherche-approfondie-logo" : la longue-vue de la recherche approfondie (18/12/2026, voir IconeLongueVue.tsx).
+  if (nomIcone === "recherche-approfondie-logo") return IconeLongueVue;
   const composant = (IconesLucide as unknown as Record<string, typeof Search>)[nomIcone];
   return composant ?? Wrench;
 }
@@ -341,7 +343,7 @@ export const OUTILS_DISPONIBLES: { nom: string; label: string; Icone: typeof Sea
   { nom: "tavily_extract", label: "Extraire une page", Icone: FileSearch, onglet: "rechercher" },
   { nom: "tavily_crawl", label: "Explorer un site", Icone: Globe, onglet: "rechercher" },
   { nom: "tavily_map", label: "Cartographier un site", Icone: Map, onglet: "rechercher" },
-  { nom: "tavily_research", label: "Recherche approfondie", Icone: BookOpen, onglet: "rechercher" },
+  { nom: "tavily_research", label: "Recherche approfondie", Icone: IconeLongueVue, onglet: "rechercher" },
   // "chercher_fichier" retiré le 14/09/2026 (outil backend cassé,
   // remplacé par gerer_fichier_conversation, non cliquable)
   // gerer_document_bibliotheque (2026-08-01, nouvelle section "Mon espace" ->

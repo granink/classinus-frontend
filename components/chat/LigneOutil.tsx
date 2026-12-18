@@ -6,6 +6,7 @@ import { CheckCircle2, ChevronDown, ChevronRight, Globe, Loader2 } from "lucide-
 import { BlocRequeteResultat } from "./BlocRequeteResultat";
 import { IconeCrayon } from "./IconeCrayon";
 import { IconeGlobeTourne } from "./IconeGlobeTourne";
+import { IconeLongueVue } from "@/components/icons/IconeLongueVue";
 import type { SourcesBulle } from "./SourcesBulle";
 import { BlocSources } from "./BlocSources";
 import { GalerieImagesBulle } from "./GalerieImagesBulle";
@@ -205,6 +206,10 @@ export function LigneOutil({
       ) : Icone === Globe && phase === "en_cours" ? (
         // Le globe de la recherche tourne tant que l'outil tourne (16/12/2026, demande de Bourama).
         <IconeGlobeTourne size={13} couleur={couleur} />
+      ) : Icone === IconeLongueVue ? (
+        // La longue-vue de la recherche approfondie regarde dans tous les sens tant que l'outil tourne
+        // (18/12/2026, demande de Bourama), puis revient vers le haut et la droite.
+        <IconeLongueVue size={13} anime={phase === "en_cours"} className={couleur ? undefined : "text-dj-texte"} style={couleur ? { color: couleur } : undefined} />
       ) : (
         <Icone size={13} className={couleur ? undefined : "text-dj-texte"} style={couleur ? { color: couleur } : undefined} />
       )}
