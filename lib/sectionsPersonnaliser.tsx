@@ -25,7 +25,7 @@ export const SECTIONS_PERSONNALISER: SectionDeGroupe[] = [
     // qui range tout ce que l'IA a créé.
     href: ROUTES_PERSONNALISER.mesCreations,
     label: "Mes créations",
-    description: "Les animations et les fiches que Classinus a créées pour toi",
+    description: "Tes animations, fiches et sites créés avec Classinus",
     Icone: Shapes,
   },
   {

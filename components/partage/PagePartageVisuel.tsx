@@ -64,7 +64,7 @@ export function PagePartageVisuel({ id }: { id: string }) {
   if (lecture.etat === "ok" && lecture.partage.type === "widget") {
     return (
       <main className="fixed inset-0 bg-white">
-        <SitePublie code={lecture.partage.code} titre={titreSite || t.titreEnTete} />
+        <SitePublie partageId={lecture.partage.id} code={lecture.partage.code} titre={titreSite || t.titreEnTete} />
         <div
           style={{ bottom: "max(0.5rem, env(safe-area-inset-bottom))", right: "max(0.5rem, env(safe-area-inset-right))" }}
           className="fixed z-10 flex items-center gap-2 rounded-full bg-black/55 px-2.5 py-1 text-[11px] text-white/90 backdrop-blur"

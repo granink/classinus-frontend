@@ -15,10 +15,33 @@ export async function generateStaticParams() {
   return [{ id: "placeholder" }];
 }
 
-export const metadata: Metadata = {
-  title: "Classinus",
-  robots: { index: false, follow: false },
-};
+// Aperçu du lien dans les messageries et réseaux (18/12/2026) : titre, description et image du site. La page reste
+// cachée des moteurs de recherche. Aucun appel à la construction statique (adresse factice).
+export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
+  const base: Metadata = { title: "Classinus", robots: { index: false, follow: false } };
+  const api = process.env.NEXT_PUBLIC_API_URL;
+  if (params.id === "placeholder" || !api) return base;
+  try {
+    const reponse = await fetch(`${api}/api/partages-visuels/${encodeURIComponent(params.id)}/apercu`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!reponse.ok) return base;
+    const a = (await reponse.json()) as { titre: string | null; description: string | null; image: string | null };
+    const title = a.titre || "Classinus";
+    const description = a.description || undefined;
+    const images = a.image ? [a.image] : undefined;
+    return {
+      ...base,
+      title,
+      description,
+      openGraph: { title, description, images, type: "website", url: `/partage/${encodeURIComponent(params.id)}` },
+      twitter: { card: images ? "summary_large_image" : "summary", title, description, images },
+    };
+  } catch {
+    return base;
+  }
+}
 
 export default function PagePartage({ params }: { params: { id: string } }) {
   return <PagePartageVisuel id={params.id} />;

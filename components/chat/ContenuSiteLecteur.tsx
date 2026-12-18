@@ -64,7 +64,7 @@ export function ContenuSiteLecteur({ partageId, actualisation }: { partageId: st
     if (partage.type === "widget") {
       return (
         <div key={`${partage.id}:${actualisation}`} className="h-full animate-dj-fade-in">
-          <SitePublie code={partage.code} titre={partage.titre || t.sousTitre} />
+          <SitePublie partageId={partage.id} code={partage.code} titre={partage.titre || t.sousTitre} />
         </div>
       );
     }

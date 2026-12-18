@@ -7,6 +7,7 @@ import { obtenirLocale } from "./locale";
 const FR = {
   "onglet.animation": "Animations",
   "onglet.fiche": "Fiches",
+  "onglet.sites": "Sites",
   "ariaOnglets": "Type de création",
   "vide.animation": "Aucune animation pour l'instant. Demande à Classinus d'en faire une dans le chat, elle apparaîtra ici toute seule.",
   "vide.fiche": "Aucune fiche pour l'instant. Demande à Classinus d'en faire une dans le chat, elle apparaîtra ici toute seule.",
@@ -18,6 +19,7 @@ const FR = {
 const EN: { [K in keyof typeof FR]: string } = {
   "onglet.animation": "Animations",
   "onglet.fiche": "Sheets",
+  "onglet.sites": "Sites",
   "ariaOnglets": "Creation type",
   "vide.animation": "No animation yet. Ask Classinus to make one in the chat, and it will show up here by itself.",
   "vide.fiche": "No sheet yet. Ask Classinus to make one in the chat, and it will show up here by itself.",

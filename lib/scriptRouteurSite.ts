@@ -108,6 +108,82 @@ const SCRIPT_ROUTEUR = String.raw`(function(){
     if (chemin) aller(chemin, r.hash);
   });
 
+  // Formulaires de contact (18/12/2026) : un formulaire avec un e-mail, un téléphone ou un texte long (ou marqué
+  // data-dj-formulaire) est envoyé au propriétaire du site, par la page qui affiche le site.
+  var ouverture = Date.now();
+  var attente = {};
+  var numero = 0;
+
+  function lire(form){
+    if (!form.querySelector('[type="email"],[type="tel"],textarea') && !form.hasAttribute("data-dj-formulaire")) return null;
+    var champs = {};
+    var n = 0;
+    Array.prototype.forEach.call(form.elements, function(el){
+      var type = (el.type || "").toLowerCase();
+      if (!/^(input|select|textarea)$/i.test(el.tagName) || /^(password|file|hidden|submit|button|reset|image)$/.test(type)) return;
+      if ((type === "checkbox" || type === "radio") && !el.checked) return;
+      if (el.name === "dj_piege" || /^cc-/.test(el.getAttribute("autocomplete") || "")) return;
+      var etiquette = el.labels && el.labels[0] ? el.labels[0].textContent : "";
+      var nom = (el.name || etiquette || el.getAttribute("placeholder") || el.id || type || "champ").trim().slice(0, 60);
+      var valeur = String(el.value || "").trim().slice(0, 4000);
+      if (!valeur || n >= 20) return;
+      champs[nom] = champs[nom] ? champs[nom] + ", " + valeur : valeur;
+      n++;
+    });
+    return n ? champs : null;
+  }
+
+  // Champ piège : invisible pour une personne, souvent rempli par les robots.
+  function poserPieges(){
+    Array.prototype.forEach.call(document.forms, function(form){
+      if (form.querySelector('[name="dj_piege"]')) return;
+      var p = document.createElement("input");
+      p.type = "text"; p.name = "dj_piege"; p.tabIndex = -1; p.autocomplete = "off";
+      p.setAttribute("aria-hidden", "true");
+      p.style.cssText = "position:absolute;left:-9999px;width:1px;height:1px;opacity:0";
+      form.appendChild(p);
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", poserPieges);
+  else poserPieges();
+
+  function bulle(texte, erreur){
+    var b = document.createElement("div");
+    b.setAttribute("role", "status");
+    b.textContent = texte;
+    b.style.cssText = "position:fixed;left:50%;bottom:56px;transform:translate(-50%,12px);z-index:2147483647;max-width:90vw;padding:12px 18px;border-radius:999px;font:500 14px/1.4 system-ui,sans-serif;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;transition:opacity .25s,transform .25s;background:" + (erreur ? "#b42318" : "#111");
+    document.body.appendChild(b);
+    requestAnimationFrame(function(){ b.style.opacity = "1"; b.style.transform = "translate(-50%,0)"; });
+    setTimeout(function(){ b.style.opacity = "0"; setTimeout(function(){ b.remove(); }, 300); }, 4500);
+  }
+
+  // Lecture en phase de capture : avant qu'un script du site vide le formulaire.
+  var lus = null;
+  window.addEventListener("submit", function(e){
+    var form = e.target;
+    if (!form || !form.elements || /^https?:\/\//i.test(form.getAttribute("action") || "")) return;
+    var champs = lire(form);
+    var piege = form.querySelector('[name="dj_piege"]');
+    lus = champs ? { form: form, champs: champs, piege: piege ? piege.value : "" } : null;
+  }, true);
+
+  window.addEventListener("submit", function(e){
+    if (!lus || lus.form !== e.target || window.parent === window) return;
+    e.preventDefault();
+    var id = ++numero;
+    attente[id] = lus.form;
+    window.parent.postMessage({ type: "dj-formulaire", id: id, champs: lus.champs, piege: lus.piege, duree_ms: Date.now() - ouverture }, "*");
+    lus = null;
+  });
+
+  window.addEventListener("message", function(e){
+    var d = e.data;
+    if (e.source !== window.parent || !d || d.type !== "dj-formulaire-reponse" || !attente[d.id]) return;
+    if (d.ok) attente[d.id].reset();
+    delete attente[d.id];
+    bulle(String(d.texte || ""), !d.ok);
+  });
+
   document.addEventListener("submit", function(e){
     if (e.defaultPrevented) return;
     var action = e.target && e.target.getAttribute ? e.target.getAttribute("action") || "" : "";
