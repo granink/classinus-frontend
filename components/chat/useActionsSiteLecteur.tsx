@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ExternalLink, Power, RefreshCw } from "lucide-react";
+import { ExternalLink, Pencil, Power, RefreshCw } from "lucide-react";
 import { ErreurApi, messageErreur } from "@/lib/erreurs";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { fermerLecteur, type ActionLecteur, type ContenuLecteur } from "@/lib/lecteurLateral";
@@ -9,7 +9,7 @@ import { arreterPartageVisuel } from "@/lib/partagesVisuels";
 import { textesLecteurSite } from "@/lib/textesLecteurSite";
 
 // Menu "..." du volet d'un site publié (04/12/2026, demande de Bourama) : actualiser, ouvrir dans le navigateur,
-// arrêter le partage. Copier le lien et Partager sont directement dans l'en-tête (VoletLecteur.tsx), car ce sont
+// changer le nom du site (19/12/2026), arrêter le partage. Copier le lien et Partager sont directement dans l'en-tête (VoletLecteur.tsx), car ce sont
 // les deux gestes qu'on veut toujours sous le doigt sur téléphone. Les trois autres sont dans le menu pour que
 // l'en-tête reste lisible sur un écran étroit.
 //
@@ -17,6 +17,7 @@ import { textesLecteurSite } from "@/lib/textesLecteurSite";
 export function useActionsSiteLecteur(rendu: ContenuLecteur | null, actualiser: () => void) {
   const t = textesLecteurSite(useLocale());
   const [message, setMessage] = useState<string | null>(null);
+  const [renommageOuvert, setRenommageOuvert] = useState(false);
   const minuteurRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const site = rendu && rendu.genre === "site" ? rendu : null;
   const idSite = site?.id;
@@ -26,6 +27,7 @@ export function useActionsSiteLecteur(rendu: ContenuLecteur | null, actualiser: 
   // Un autre site, ou plus de site : le message de l'ancien n'a plus rien à faire là.
   useEffect(() => {
     setMessage(null);
+    setRenommageOuvert(false);
   }, [idSite]);
   useEffect(
     () => () => {
@@ -62,9 +64,11 @@ export function useActionsSiteLecteur(rendu: ContenuLecteur | null, actualiser: 
         icone: <ExternalLink size={15} />,
         onClick: () => window.open(url, "_blank", "noopener,noreferrer"),
       },
+      { cle: "renommer", label: t.renommer, icone: <Pencil size={15} />, onClick: () => setRenommageOuvert(true) },
       { cle: "arreter", label: t.arreterPartage, icone: <Power size={15} />, onClick: () => void arreter(), destructif: true },
     ];
   }, [partageId, url, t, actualiser, arreter]);
 
-  return { actions, message };
+  const fermerRenommage = useCallback(() => setRenommageOuvert(false), []);
+  return { actions, message, renommageOuvert: renommageOuvert && !!partageId, fermerRenommage };
 }

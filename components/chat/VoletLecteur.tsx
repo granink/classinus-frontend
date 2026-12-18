@@ -46,6 +46,7 @@ import { estFichierMarkdown } from "@/components/VisionneuseBibliotheque";
 import { BoutonCopierLien } from "./BoutonCopierLien";
 import { ContenuSiteLecteur } from "./ContenuSiteLecteur";
 import { ContenuSkillLecteur } from "./ContenuSkillLecteur";
+import { RenommerSiteLecteur } from "./RenommerSiteLecteur";
 import { useActionsSiteLecteur } from "./useActionsSiteLecteur";
 import { partagerOuCopierLien } from "@/components/ButtonPartager";
 import { useLocale } from "@/lib/i18n/useLocale";
@@ -420,7 +421,7 @@ export function VoletLecteur({
   useFermetureAuRetour((surcouche || enEcranComplet) && !!contenu, enEcranComplet ? () => setEcranComplet(false) : fermer);
 
   // Menu "..." et message d'un site publié (actualiser, ouvrir dans le navigateur, arrêter le partage).
-  const { actions: actionsSite, message: messageSite } = useActionsSiteLecteur(rendu, () =>
+  const { actions: actionsSite, message: messageSite, renommageOuvert, fermerRenommage } = useActionsSiteLecteur(rendu, () =>
     setActualisationSite((n) => n + 1),
   );
 
@@ -659,6 +660,9 @@ export function VoletLecteur({
     // PowerPoint : 75vh) prennent ici toute la hauteur du volet.
     <ContexteEnteteLecteur.Provider value={enteteLecteur}>
     <div data-lecteur-lateral="" className="relative min-h-0 flex-1">
+      {rendu.genre === "site" && renommageOuvert && (
+        <RenommerSiteLecteur partageId={rendu.partageId} titre={rendu.titre} fermer={fermerRenommage} />
+      )}
       {rendu.genre === "site" && messageSite && (
         <p
           role="status"

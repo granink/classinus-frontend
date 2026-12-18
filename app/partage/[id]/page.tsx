@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { PagePartageVisuel } from "@/components/partage/PagePartageVisuel";
+import { URL_SITE } from "@/lib/routesProfils";
+import { DOMAINE_SITES, nomUtilisableEnSousDomaine } from "@/lib/nomsSitesReserves";
 
 // 04/12/2026, demande de Bourama : page publique d'un visuel partagé par lien (widget, animation ou dessin svg),
 // ouverte par n'importe qui, sans compte. Le contenu est écrit par des personnes : la page n'est jamais indexée
@@ -17,6 +19,8 @@ export async function generateStaticParams() {
 
 // Aperçu du lien dans les messageries et réseaux (18/12/2026) : titre, description et image du site. La page reste
 // cachée des moteurs de recherche. Aucun appel à la construction statique (adresse factice).
+const IMAGE_PAR_DEFAUT = "/image-partage-classinus.png";
+
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
   const base: Metadata = { title: "Classinus", robots: { index: false, follow: false } };
   const api = process.env.NEXT_PUBLIC_API_URL;
@@ -26,19 +30,27 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
       // Pas de "no-store" : il rend la page dynamique à l'exécution, ce que Next.js refuse pour une route statique
       // (generateStaticParams) et provoque une erreur 500 sur chaque lien. Une revalidation courte garde l'aperçu à jour.
       next: { revalidate: 60 },
-      signal: AbortSignal.timeout(3000),
+      signal: AbortSignal.timeout(5000),
     });
     if (!reponse.ok) return base;
     const a = (await reponse.json()) as { titre: string | null; description: string | null; image: string | null };
     const title = a.titre || "Classinus";
     const description = a.description || undefined;
-    const images = a.image ? [a.image] : undefined;
+    // Sans image dans le site, l'image de Classinus sert d'aperçu (un aperçu sans image est peu cliqué). Un
+    // openGraph écrit ici remplace celui de la page d'accueil : l'image doit donc être redonnée.
+    const images = [a.image ? { url: a.image, alt: title } : { url: IMAGE_PAR_DEFAUT, width: 1200, height: 630, alt: "Classinus" }];
+    // L'adresse du site (nom.classinus.com quand elle existe), pas celle de la page /partage/ qui la sert.
+    const url =
+      DOMAINE_SITES && nomUtilisableEnSousDomaine(params.id)
+        ? `https://${params.id}.${DOMAINE_SITES}`
+        : `${URL_SITE}/partage/${encodeURIComponent(params.id)}`;
     return {
       ...base,
       title,
       description,
-      openGraph: { title, description, images, type: "website", url: `/partage/${encodeURIComponent(params.id)}` },
-      twitter: { card: images ? "summary_large_image" : "summary", title, description, images },
+      alternates: { canonical: url },
+      openGraph: { title, description, images, type: "website", url, siteName: "Classinus" },
+      twitter: { card: "summary_large_image", title, description, images: images.map((i) => i.url) },
     };
   } catch {
     return base;
