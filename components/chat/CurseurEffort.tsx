@@ -3,16 +3,16 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { EffortReflexion } from "./barre/reglagesReponse";
 
-// Curseur d'effort de réflexion en forme de tuyau (18/12/2026, demande de Bourama). Un tuyau arrondi se
-// remplit comme un liquide quand on tire la poignée au bout. La poignée se déplace librement sous le doigt,
-// puis se cale d'elle même sur le niveau le plus proche au relâchement. Plus le liquide avance, plus de petits
-// points blancs naissent au bout du liquide. Aucun texte ici : le niveau choisi est déjà écrit devant le nom du
-// modèle dans le bouton du sélecteur. Le nom accessible vient du parent (donc de Supabase), rien n'est écrit ici.
+// Curseur d'effort de réflexion en forme de tuyau (18/12/2026, demande de Bourama). Un tuyau arrondi se remplit
+// d'encre quand on tire le bout de l'encre. Il n'y a rien d'autre que l'encre : pas de poignée blanche, le bout
+// arrondi de l'encre est ce qu'on attrape. Le bout se déplace librement sous le doigt, puis se cale tout seul
+// sur le niveau le plus proche au relâchement. Plus l'encre avance, plus de petits points blancs naissent au bout.
+// Aucun texte ici : le niveau choisi est déjà écrit devant le nom du modèle dans le bouton du sélecteur. Le nom
+// accessible vient du parent (donc de Supabase). Le tuyau a la hauteur exacte du bouton Filtres (24 px) pour ne
+// jamais le dépasser.
 
-// Rayon de la poignée en pixels : le centre de la poignée reste entre RAYON et (largeur moins RAYON), pour
-// qu'elle soit entièrement visible aux deux bouts.
-const RAYON = 14;
-const HAUTEUR = 32;
+const HAUTEUR = 24;
+const RAYON = HAUTEUR / 2;
 
 type Props = {
   efforts: EffortReflexion[];
@@ -24,9 +24,9 @@ type Props = {
 
 export function CurseurEffort({ efforts, actif, libelle, titre, onChoisir }: Props) {
   const pisteRef = useRef<HTMLDivElement>(null);
+  const encreRef = useRef<HTMLSpanElement>(null);
   const calquePointsRef = useRef<HTMLDivElement>(null);
-  const poigneeRef = useRef<HTMLDivElement>(null);
-  // Position libre (0 à 1) pendant qu'on tire. null : on est au repos, la poignée est sur le niveau choisi.
+  // Position libre (0 à 1) pendant qu'on tire. null : au repos, le bout de l'encre est sur le niveau choisi.
   const [libre, setLibre] = useState<number | null>(null);
 
   const nombre = efforts.length;
@@ -34,36 +34,39 @@ export function CurseurEffort({ efforts, actif, libelle, titre, onChoisir }: Pro
   const ratioCran = (index: number) => (nombre > 1 ? index / (nombre - 1) : 0);
   const ratio = libre ?? ratioCran(indexActif);
   const enTirant = libre !== null;
-  const positionCss = (r: number) => `calc(${RAYON}px + (100% - ${RAYON * 2}px) * ${r})`;
+  // Largeur de l'encre : au minimum une petite bille (la hauteur du tuyau), jusqu'au tuyau plein.
+  const largeurEncre = (r: number) => `calc(${HAUTEUR}px + (100% - ${HAUTEUR}px) * ${r})`;
+  // Position du centre du bout de l'encre, pour les repères.
+  const centreBout = (r: number) => `calc(${RAYON}px + (100% - ${HAUTEUR}px) * ${r})`;
 
-  // Petits points blancs au bout du liquide. Leur nombre, leur taille et leur étalement grandissent avec le
+  // Petits points blancs au bout de l'encre. Leur nombre, leur taille et leur étalement grandissent avec le
   // remplissage. Aucun point si l'appareil demande moins de mouvement.
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     const id = window.setInterval(() => {
       const piste = pisteRef.current;
+      const encre = encreRef.current;
       const calque = calquePointsRef.current;
-      const poignee = poigneeRef.current;
-      if (!piste || !calque || !poignee || document.hidden) return;
+      if (!piste || !encre || !calque || document.hidden) return;
       const rp = piste.getBoundingClientRect();
-      const utile = rp.width - RAYON * 2;
+      const utile = rp.width - HAUTEUR;
       if (utile <= 0) return;
-      const centre = poignee.getBoundingClientRect().left - rp.left + RAYON;
+      const centre = encre.getBoundingClientRect().right - rp.left - RAYON;
       const k = Math.min(1, Math.max(0, (centre - RAYON) / utile));
       if (k < 0.03) return;
       const attendu = 0.15 + k * k * 5.5;
       let nb = Math.floor(attendu);
       if (Math.random() < attendu - nb) nb += 1;
       for (let i = 0; i < nb; i++) {
-        const taille = 2 + Math.random() * (1.5 + 2.5 * k);
+        const taille = 2 + Math.random() * (1 + 2 * k);
         const point = document.createElement("span");
         point.setAttribute("aria-hidden", "true");
         point.style.cssText =
           "position:absolute;border-radius:9999px;background:var(--dj-surface);" +
           `width:${taille}px;height:${taille}px;` +
-          `left:${centre - 18 - Math.random() * (20 + 50 * k)}px;` +
-          `top:${4 + Math.random() * (HAUTEUR - 8 - taille)}px`;
+          `left:${centre - 12 - Math.random() * (16 + 50 * k)}px;` +
+          `top:${3 + Math.random() * (HAUTEUR - 6 - taille)}px`;
         calque.appendChild(point);
         if (typeof point.animate !== "function") {
           point.remove();
@@ -91,8 +94,9 @@ export function CurseurEffort({ efforts, actif, libelle, titre, onChoisir }: Pro
     const piste = pisteRef.current;
     if (!piste) return;
     const rect = piste.getBoundingClientRect();
-    const utile = rect.width - RAYON * 2;
+    const utile = rect.width - HAUTEUR;
     if (utile <= 0) return;
+    // On vise le centre du bout de l'encre sous le doigt.
     const r = Math.min(1, Math.max(0, (clientX - rect.left - RAYON) / utile));
     setLibre(r);
     const proche = Math.round(r * (nombre - 1));
@@ -125,62 +129,52 @@ export function CurseurEffort({ efforts, actif, libelle, titre, onChoisir }: Pro
     if (cible !== indexActif) onChoisir(efforts[cible]);
   }
 
-  const transition = enTirant ? "" : " transition-[width,left] duration-200 ease-out motion-reduce:transition-none";
-
   return (
-    <div className="px-1 py-1">
-      <div
-        ref={pisteRef}
-        role="slider"
-        tabIndex={0}
-        aria-label={titre}
-        aria-orientation="horizontal"
-        aria-valuemin={0}
-        aria-valuemax={nombre - 1}
-        aria-valuenow={indexActif}
-        aria-valuetext={libelle(actif)}
-        onPointerDown={auDebut}
-        onPointerMove={enDeplacement}
-        onPointerUp={alaFin}
-        onPointerCancel={alaFin}
-        onKeyDown={auClavier}
-        style={{ height: HAUTEUR }}
-        className="relative w-full cursor-pointer touch-none select-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-dj-bordure-forte"
-      >
-        {/* Le tuyau vide, le liquide qui le remplit, et le calque des points blancs, le tout coupé aux bords arrondis. */}
-        <div aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-full border border-dj-bordure bg-dj-surface-haute">
+    <div
+      ref={pisteRef}
+      role="slider"
+      tabIndex={0}
+      aria-label={titre}
+      aria-orientation="horizontal"
+      aria-valuemin={0}
+      aria-valuemax={nombre - 1}
+      aria-valuenow={indexActif}
+      aria-valuetext={libelle(actif)}
+      onPointerDown={auDebut}
+      onPointerMove={enDeplacement}
+      onPointerUp={alaFin}
+      onPointerCancel={alaFin}
+      onKeyDown={auClavier}
+      style={{ height: HAUTEUR }}
+      className={
+        "relative w-full touch-none select-none overflow-hidden rounded-full border border-dj-bordure bg-dj-surface-haute outline-none focus-visible:ring-2 focus-visible:ring-dj-bordure-forte " +
+        (enTirant ? "cursor-grabbing" : "cursor-grab")
+      }
+    >
+      {/* L'encre : bille au repos, qui avance dans le tuyau. Son bout arrondi est ce qu'on attrape. */}
+      <span
+        ref={encreRef}
+        aria-hidden="true"
+        className={
+          "absolute bottom-0 left-0 top-0 rounded-full bg-dj-accent-1 " +
+          (enTirant ? "" : "transition-[width] duration-200 ease-out motion-reduce:transition-none")
+        }
+        style={{ width: largeurEncre(ratio) }}
+      />
+      <div ref={calquePointsRef} aria-hidden="true" className="pointer-events-none absolute inset-0" />
+
+      {/* Un petit point par niveau, pour voir où le bout de l'encre va se caler. */}
+      {efforts.map((niveau, i) => {
+        const couvert = ratioCran(i) < ratio - 0.001;
+        return (
           <span
-            className={"absolute bottom-0 left-0 top-0 bg-dj-accent-1" + transition}
-            style={{ width: positionCss(ratio) }}
+            key={niveau}
+            aria-hidden="true"
+            className={"pointer-events-none absolute top-1/2 h-1 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full " + (couvert ? "bg-dj-surface" : "bg-dj-bordure-forte")}
+            style={{ left: centreBout(ratioCran(i)), opacity: couvert ? 0.7 : 1 }}
           />
-          <div ref={calquePointsRef} className="pointer-events-none absolute inset-0" />
-        </div>
-
-        {/* Un petit point par niveau, pour voir où la poignée va se caler. */}
-        {efforts.map((niveau, i) => {
-          const couvert = ratioCran(i) <= ratio + 0.001;
-          return (
-            <span
-              key={niveau}
-              aria-hidden="true"
-              className={"pointer-events-none absolute top-1/2 h-1 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full " + (couvert ? "bg-dj-surface" : "bg-dj-bordure-forte")}
-              style={{ left: positionCss(ratioCran(i)), opacity: couvert ? 0.7 : 1 }}
-            />
-          );
-        })}
-
-        {/* La poignée qu'on attrape et qu'on tire. */}
-        <div
-          ref={poigneeRef}
-          aria-hidden="true"
-          className={
-            "absolute rounded-full border-2 border-dj-accent-1 bg-dj-surface shadow-sm " +
-            (enTirant ? "cursor-grabbing" : "cursor-grab") +
-            transition
-          }
-          style={{ top: 2, width: RAYON * 2, height: RAYON * 2, marginLeft: -RAYON, left: positionCss(ratio) }}
-        />
-      </div>
+        );
+      })}
     </div>
   );
 }
