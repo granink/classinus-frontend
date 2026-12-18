@@ -53,8 +53,12 @@ type Etat =
   | { phase: "pret"; format: FormatOffice; tampon: ArrayBuffer }
   | { phase: "erreur"; cause: "introuvable" | "illisible" | "lourd" | "conversion" };
 
-export function ApercuOffice({ href, titre, typeMime }: { href: string; titre: string; typeMime?: string | null }) {
+export function ApercuOffice({ href: hrefInitial, titre, typeMime }: { href: string; titre: string; typeMime?: string | null }) {
   const t = textesLecteurs(useLocale());
+  // Modifier un passage enregistre une nouvelle copie (18/12/2026) : l'aperçu s'ouvre sur son adresse, et le
+  // bouton télécharger et « Ouvrir avec » portent alors sur la copie. Un autre fichier ouvert repart de zéro.
+  const [href, setHref] = useState(hrefInitial);
+  useEffect(() => setHref(hrefInitial), [hrefInitial]);
   const [etat, setEtat] = useState<Etat>({ phase: "chargement" });
   const [essai, setEssai] = useState(0);
 
@@ -140,7 +144,7 @@ export function ApercuOffice({ href, titre, typeMime }: { href: string; titre: s
       )}
       {etat.phase === "pret" && (
         <div className="h-full animate-dj-fade-in-rapide">
-          {etat.format === "word" && <ApercuWord tampon={etat.tampon} nomFichier={titre} typeMime={typeMime} adresse={href} surErreur={surErreurLecture} />}
+          {etat.format === "word" && <ApercuWord tampon={etat.tampon} nomFichier={titre} typeMime={typeMime} adresse={href} surErreur={surErreurLecture} surNouvelleVersion={setHref} />}
           {etat.format === "excel" && <ApercuExcel tampon={etat.tampon} nomFichier={titre} typeMime={typeMime} adresse={href} surErreur={surErreurLecture} />}
           {etat.format === "powerpoint" && <ApercuPowerPoint tampon={etat.tampon} nomFichier={titre} typeMime={typeMime} adresse={href} surErreur={surErreurLecture} />}
           {etat.format === "ancien" && <ApercuOfficeAncien adresse={href} titre={titre} typeMime={typeMime} />}

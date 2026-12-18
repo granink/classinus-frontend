@@ -386,6 +386,18 @@ export const MESSAGES: Record<Locale, Record<string, string>> = {
     ZIP_SKILL_TROP_DE_FICHIERS: "Ce zip contient trop de fichiers ({maximum} au maximum).",
     ZIP_SKILL_FICHIER_NON_TEXTE: "Le fichier principal {fichier} doit être un fichier texte.",
     ZIP_SKILL_ENTETE_INVALIDE: "Le nom ou la description écrits dans l'en-tête de SKILL.md sont trop longs ou contiennent un saut de ligne.",
+    // 18/12/2026, réécriture d'un passage depuis l'aperçu Word. Codes à garder synchronisés avec core/erreurs.py côté backend.
+    REECRITURE_PASSAGE_VIDE: "Sélectionne d'abord un passage à modifier.",
+    REECRITURE_PASSAGE_TROP_LONG: "Ce passage est trop long. Sélectionne un passage plus court.",
+    REECRITURE_ACTION_INCONNUE: "Cette action de réécriture n'existe pas.",
+    REECRITURE_MODELE_INDISPONIBLE: "Le modèle n'a pas pu réécrire ce passage. Réessaie dans un instant ou choisis un autre modèle.",
+    REECRITURE_TEXTE_VIDE: "Le nouveau texte ne peut pas être vide.",
+    REECRITURE_DOCUMENT_ILLISIBLE: "Ce document n'a pas pu être lu pour être modifié.",
+    REECRITURE_PASSAGE_INTROUVABLE: "Ce passage n'a pas été retrouvé dans le fichier. Sélectionne du texte à l'intérieur d'un seul paragraphe.",
+    REECRITURE_PASSAGE_AMBIGU: "Ce passage apparaît plusieurs fois dans le document. Sélectionne un passage un peu plus long pour qu'il soit unique.",
+    REECRITURE_PASSAGE_AVEC_FORMULE: "Ce paragraphe contient une formule, elle serait perdue. Modifie ce passage dans Word.",
+    REECRITURE_DOCUMENT_NON_MODIFIABLE: "Seuls les documents Word créés par Classinus peuvent être modifiés ici.",
+    REECRITURE_ENREGISTREMENT_ECHEC: "La nouvelle version n'a pas pu être enregistrée. Réessaie dans un instant.",
   },
   en: {
     PRECISE_MATIERE_AUTRE: "Specify the subject in \"Other\".",
@@ -881,6 +893,18 @@ export const MESSAGES: Record<Locale, Record<string, string>> = {
     ZIP_SKILL_TROP_DE_FICHIERS: "This zip contains too many files ({maximum} at most).",
     ZIP_SKILL_FICHIER_NON_TEXTE: "The main file {fichier} must be a text file.",
     ZIP_SKILL_ENTETE_INVALIDE: "The name or description in the SKILL.md header is too long or contains a line break.",
+    // 18/12/2026, rewriting a passage from the Word preview. Codes kept in sync with core/erreurs.py on the backend.
+    REECRITURE_PASSAGE_VIDE: "Select a passage to edit first.",
+    REECRITURE_PASSAGE_TROP_LONG: "This passage is too long. Select a shorter passage.",
+    REECRITURE_ACTION_INCONNUE: "This rewrite action does not exist.",
+    REECRITURE_MODELE_INDISPONIBLE: "The model could not rewrite this passage. Try again in a moment or choose another model.",
+    REECRITURE_TEXTE_VIDE: "The new text cannot be empty.",
+    REECRITURE_DOCUMENT_ILLISIBLE: "This document could not be read to be edited.",
+    REECRITURE_PASSAGE_INTROUVABLE: "This passage was not found in the file. Select text inside a single paragraph.",
+    REECRITURE_PASSAGE_AMBIGU: "This passage appears several times in the document. Select a slightly longer passage so it is unique.",
+    REECRITURE_PASSAGE_AVEC_FORMULE: "This paragraph contains a formula that would be lost. Edit this passage in Word.",
+    REECRITURE_DOCUMENT_NON_MODIFIABLE: "Only Word documents created by Classinus can be edited here.",
+    REECRITURE_ENREGISTREMENT_ECHEC: "The new version could not be saved. Try again in a moment.",
   },
 };
 

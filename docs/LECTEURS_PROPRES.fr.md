@@ -53,6 +53,17 @@ Tous les textes sont dans `lib/lecteurs/textesLecteurs.ts`, en français et en a
 
 Sur le serveur, LibreOffice tourne enfermé (`core/bac_a_sable.py` du backend) : un fichier piégé ne peut pas lire les fichiers du serveur.
 
+## Modifier un passage d'un document Word (18 décembre 2026)
+
+Dans l'aperçu d'un document Word créé par Classinus, la personne sélectionne un passage : une petite barre propose **Plus court**, **Plus simple**, **Plus formel** et **Corriger à la main**. Elle voit le texte avant et après, puis accepte ou annule. Accepter enregistre une **nouvelle copie** du document (l'ancienne reste intacte) et l'aperçu s'ouvre sur cette copie.
+
+- **Le modèle qui réécrit est celui que la personne a choisi dans le chat**, avec l'effort qu'elle a réglé (`modeleActifProchainMessage` et `lireReglagesProchainMessage`). Le code n'impose jamais un modèle. Le serveur revalide l'effort pour ce modèle.
+- **Seuls les documents Word créés par Classinus** (adresse en `documents/<id>.docx`) proposent la barre, parce que le serveur doit pouvoir les relire et en enregistrer une copie. La règle est dans `lib/lecteurs/documentModifiable.ts`, testée par `npm run test:reecriture-passage`.
+- **Le passage doit être unique et tenir dans un seul paragraphe.** Sinon le serveur répond par une erreur typée (`REECRITURE_PASSAGE_AMBIGU`, `REECRITURE_PASSAGE_INTROUVABLE`, `REECRITURE_PASSAGE_AVEC_FORMULE`) qui dit à la personne quoi faire. Rien n'est jamais remplacé au hasard.
+- **Placement** : la barre passe par `FlottantAncre`, ancrée sur un repère invisible posé sur la sélection, de préférence sous elle (sur téléphone, le menu natif s'affiche au dessus).
+- Fichiers : `components/lecteurs/office/BarreReecriture.tsx`, `lib/lecteurs/reecriturePassage.ts` (appels), `lib/lecteurs/documentModifiable.ts` (règles pures). `ApercuOffice` garde l'adresse courante : après une modification, le téléchargement et « Ouvrir avec » portent sur la copie.
+- Côté serveur : `docs/EDITION_APERCU_WORD.fr.md` du dépôt backend. Les codes d'erreur `REECRITURE_*` sont dans `lib/erreurs.ts` et `core/erreurs.py`, à garder synchronisés.
+
 ## Icônes des cartes du chat
 
 Chaque format ajouté le 17 décembre 2026 a sa propre icône sur sa carte du chat (`EXTENSIONS_FICHIER` dans `components/chat/FichierChip.tsx`), toujours une icône simple au trait, de la couleur du texte, jamais colorée : tableau pour le CSV, un second tableau pour le TSV, document texte pour `.odt`, feuille pour `.ods`, projecteur pour `.odp`, parchemin pour le RTF, boîte d'archive pour `.7z`, `.rar`, `.tar`, `.gz`, `.tgz`, `.bz2` et `.xz` (le ZIP garde la sienne), cube pour le STL, cubes empilés pour le glTF, colis pour l'OBJ, sigma pour le LaTeX, texte scanné pour le DjVu, diaphragme pour le HEIC et le HEIF, cadre de scanner pour le TIFF.

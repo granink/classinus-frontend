@@ -53,6 +53,17 @@ All texts are in `lib/lecteurs/textesLecteurs.ts`, in French and English.
 
 On the server, LibreOffice runs confined (`core/bac_a_sable.py` in the backend): a crafted file cannot read server files.
 
+## Editing a passage of a Word document (18 December 2026)
+
+In the preview of a Word document created by Classinus, the person selects a passage: a small bar offers **Shorter**, **Simpler**, **More formal** and **Edit by hand**. They see the text before and after, then accept or cancel. Accepting saves a **new copy** of the document (the original stays untouched) and the preview opens on that copy.
+
+- **The model that rewrites is the one the person picked in the chat**, with the effort they set (`modeleActifProchainMessage` and `lireReglagesProchainMessage`). The code never imposes a model. The server revalidates the effort for that model.
+- **Only Word documents created by Classinus** (address ending in `documents/<id>.docx`) offer the bar, because the server must be able to read them again and save a copy. The rule is in `lib/lecteurs/documentModifiable.ts`, tested by `npm run test:reecriture-passage`.
+- **The passage must be unique and fit in a single paragraph.** Otherwise the server answers with a typed error (`REECRITURE_PASSAGE_AMBIGU`, `REECRITURE_PASSAGE_INTROUVABLE`, `REECRITURE_PASSAGE_AVEC_FORMULE`) that tells the person what to do. Nothing is ever replaced at random.
+- **Placement**: the bar goes through `FlottantAncre`, anchored on an invisible marker placed on the selection, preferably below it (on a phone, the native menu appears above).
+- Files: `components/lecteurs/office/BarreReecriture.tsx`, `lib/lecteurs/reecriturePassage.ts` (calls), `lib/lecteurs/documentModifiable.ts` (pure rules). `ApercuOffice` keeps the current address: after an edit, download and "Open with" apply to the copy.
+- Server side: `docs/EDITION_APERCU_WORD.md` in the backend repository. The `REECRITURE_*` error codes are in `lib/erreurs.ts` and `core/erreurs.py`, to be kept in sync.
+
 ## Icons of the chat cards
 
 Each format added on 17 December 2026 has its own icon on its chat card (`EXTENSIONS_FICHIER` in `components/chat/FichierChip.tsx`), always a plain line icon in the text colour, never coloured: table for CSV, a second table for TSV, text document for `.odt`, sheet for `.ods`, projector for `.odp`, scroll for RTF, archive box for `.7z`, `.rar`, `.tar`, `.gz`, `.tgz`, `.bz2` and `.xz` (ZIP keeps its own), cube for STL, stacked cubes for glTF, parcel for OBJ, sigma for LaTeX, scanned text for DjVu, aperture for HEIC and HEIF, scanner frame for TIFF.

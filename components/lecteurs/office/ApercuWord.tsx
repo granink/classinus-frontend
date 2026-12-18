@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLocale } from "@/lib/i18n/useLocale";
+import { documentModifiable } from "@/lib/lecteurs/documentModifiable";
 import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
+import { BarreReecriture } from "./BarreReecriture";
 import { BarreApercuOffice } from "./BarreApercuOffice";
 import { useZoomOffice } from "./useZoomOffice";
 import { ZoneZoom } from "./ZoneZoom";
@@ -12,14 +14,19 @@ import type { PropsApercuOffice } from "./typesApercuOffice";
 // (05/12/2026, demande de Bourama). Le moteur est docx-preview, qui reconstruit les pages (marges, tableaux,
 // images, en-têtes, notes) directement dans la page. Les pages restent blanches à encre noire dans les deux
 // thèmes : c'est du papier.
+// Sur un document créé par Classinus, un passage sélectionné peut être réécrit par le modèle choisi par la personne
+// (components/lecteurs/office/BarreReecriture.tsx).
 
-export function ApercuWord({ tampon, nomFichier, typeMime, adresse, surErreur }: PropsApercuOffice) {
+export function ApercuWord({ tampon, nomFichier, typeMime, adresse, surErreur, surNouvelleVersion }: PropsApercuOffice) {
   const t = textesLecteurs(useLocale());
   const zoneRef = useRef<HTMLDivElement>(null);
   const pagesRef = useRef<HTMLDivElement>(null);
   const stylesRef = useRef<HTMLDivElement>(null);
   const [nombrePages, setNombrePages] = useState(0);
   const zoom = useZoomOffice(zoneRef);
+  // Modifier un passage (18/12/2026) : seulement pour les documents Word créés par Classinus, que le serveur sait
+  // relire et dont il peut enregistrer une copie.
+  const modifiable = documentModifiable(adresse);
 
   useEffect(() => {
     let annule = false;
@@ -73,6 +80,7 @@ export function ApercuWord({ tampon, nomFichier, typeMime, adresse, surErreur }:
           />
         </ZoneZoom>
       </div>
+      {modifiable && surNouvelleVersion && <BarreReecriture conteneurRef={pagesRef} adresse={adresse} surNouvelleVersion={surNouvelleVersion} />}
     </div>
   );
 }

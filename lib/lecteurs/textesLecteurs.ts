@@ -65,6 +65,22 @@ const TEXTES_FR = {
   latexNonCompile: "Ce document LaTeX n’a pas pu être compilé ici. Voici son code.",
   agrandirImage: "Voir en taille réelle",
   reduireImage: "Ajuster à la largeur",
+  // Modifier un passage dans l'aperçu Word (18/12/2026)
+  reecrireGroupe: "Modifier le passage sélectionné",
+  reecrirePlusCourt: "Plus court",
+  reecrirePlusSimple: "Plus simple",
+  reecrirePlusFormel: "Plus formel",
+  reecrireAMain: "Corriger à la main",
+  reecrireEnCours: "Réécriture en cours",
+  reecrireAvant: "Avant",
+  reecrireApres: "Après",
+  reecrireAccepter: "Accepter",
+  reecrireAnnuler: "Annuler",
+  reecrireAutreVersion: "Autre version",
+  reecrireEnregistrer: "Enregistrer",
+  reecrireEnregistrement: "Enregistrement",
+  reecrireNouveauTexte: "Nouveau texte du passage",
+  reecrireNote: "Une nouvelle copie est enregistrée, l’ancienne reste intacte.",
 } as const;
 
 export type TextesLecteurs = Elargir<typeof TEXTES_FR>;
@@ -127,6 +143,22 @@ const TEXTES_EN: Elargir<typeof TEXTES_FR> = {
   latexNonCompile: "This LaTeX document could not be compiled here. Here is its source.",
   agrandirImage: "View at full size",
   reduireImage: "Fit to width",
+  // Editing a passage in the Word preview (18/12/2026)
+  reecrireGroupe: "Edit the selected passage",
+  reecrirePlusCourt: "Shorter",
+  reecrirePlusSimple: "Simpler",
+  reecrirePlusFormel: "More formal",
+  reecrireAMain: "Edit by hand",
+  reecrireEnCours: "Rewriting",
+  reecrireAvant: "Before",
+  reecrireApres: "After",
+  reecrireAccepter: "Accept",
+  reecrireAnnuler: "Cancel",
+  reecrireAutreVersion: "Another version",
+  reecrireEnregistrer: "Save",
+  reecrireEnregistrement: "Saving",
+  reecrireNouveauTexte: "New text for the passage",
+  reecrireNote: "A new copy is saved, the original stays untouched.",
 };
 
 const TEXTES: Record<Locale, Elargir<typeof TEXTES_FR>> = { fr: TEXTES_FR, en: TEXTES_EN };

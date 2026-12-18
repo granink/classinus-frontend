@@ -8,4 +8,6 @@ export type PropsApercuOffice = {
   /** Adresse du fichier, utilisée par le bouton « Ouvrir avec ... ». */
   adresse: string;
   surErreur: () => void;
+  /** Quand la personne modifie un passage, le serveur enregistre une nouvelle copie : l'aperçu s'ouvre dessus. */
+  surNouvelleVersion?: (url: string) => void;
 };
