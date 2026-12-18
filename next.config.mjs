@@ -49,6 +49,28 @@ const redirectionsWeb =
   process.env.CAPACITOR_BUILD === "true"
     ? {}
     : {
+        async rewrites() {
+          // 18/12/2026, demande Bourama : un site publié s'ouvre sur nom.classinus.com.
+          // La page "/" existe (c'est le chat), donc une règle placée dans vercel.json
+          // passait après elle et ouvrait Classinus au lieu du site. En "beforeFiles",
+          // la règle passe avant les pages. Les noms réservés (www, api, staging...)
+          // sont exclus ici et dans le backend (SLUGS_RESERVES).
+          return {
+            beforeFiles: [
+              {
+                source: "/",
+                has: [
+                  {
+                    type: "host",
+                    value:
+                      "(?<nom>(?!(?:www|app|api|admin|staging|test|dev|mail|email|smtp|imap|ftp|cdn|static|assets|blog|docs|documentation|help|aide|support|status|login|signin|signup|auth|account|compte|billing|pay|payment|paiement|secure|security|securite|classinus|clovis|maame|baobab|djiguiya|supabase|vercel|railway|google|anthropic|claude|openai|chatgpt|microsoft|apple|facebook|instagram|whatsapp|paypal|stripe|partage|decouvrir|communaute|produits|perso|root|ns1|ns2|mx|webmail|autodiscover)\\.)[a-z0-9]+(?:-[a-z0-9]+)*)\\.classinus\\.com",
+                  },
+                ],
+                destination: "/partage/:nom",
+              },
+            ],
+          };
+        },
         async redirects() {
           return [
             { source: "/chat", destination: "/", permanent: true },
