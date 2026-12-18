@@ -1,5 +1,6 @@
 import { appelerApi } from "./api";
 import { URL_SITE } from "./routesProfils";
+import { DOMAINE_SITES, nomDepuisSousDomaine, nomUtilisableEnSousDomaine } from "./nomsSitesReserves";
 
 // 04/12/2026, demande de Bourama : client du partage par lien d'un widget, d'une animation ou d'un dessin svg
 // (backend api/partages_visuels.py). Créer et arrêter demandent un compte, ouvrir un lien n'en demande aucun.
@@ -19,6 +20,8 @@ export type PartagePublic = {
 };
 
 export function adressePartageVisuel(id: string): string {
+  // Lot 3 des sites (18/12/2026) : un nom de lien valide donne aussi l'adresse <nom>.classinus.com.
+  if (DOMAINE_SITES && nomUtilisableEnSousDomaine(id)) return `https://${id}.${DOMAINE_SITES}`;
   return `${URL_SITE}/partage/${encodeURIComponent(id)}`;
 }
 
@@ -60,6 +63,8 @@ export function idPartageDepuisLien(href: string): string | null {
     const base = typeof window === "undefined" ? URL_SITE : window.location.href;
     const url = new URL(href, base);
     if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    const nomSousDomaine = nomDepuisSousDomaine(url.hostname);
+    if (nomSousDomaine && (url.pathname === "/" || url.pathname === "")) return nomSousDomaine;
     const origines = new Set<string>();
     const site = origineDe(URL_SITE);
     if (site) origines.add(site);

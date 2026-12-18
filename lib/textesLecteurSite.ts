@@ -20,6 +20,16 @@ const TEXTES_FR = {
   introuvable: "Ce lien n’existe pas ou le partage a été arrêté.",
   indisponible: "Le site n’a pas pu être ouvert pour le moment. Réessaie dans un instant.",
   reessayer: "Réessayer",
+  retoucher: "Retoucher",
+  retoucheAide: "Clique sur l’élément du site à modifier.",
+  retoucheTerminer: "Terminer",
+  elementChoisi: "Élément choisi",
+  retouchePlaceholder: "Que veux-tu changer ici ?",
+  retoucheEnvoyer: "Envoyer à Classinus",
+  retoucheEnvoyee: "Demande envoyée, le site se met à jour tout seul.",
+  retoucheMessage: "Sur mon site publié{page}, modifie cet élément : {balise} (repère : {selecteur}){texte}. Changement demandé : {demande}. Garde tout le reste identique et mets le site à jour au même lien.",
+  retoucheTexteActuel: ", texte actuel « {texte} »",
+  retouchePage: " (page {page})",
 } as const;
 
 export type TextesLecteurSite = Elargir<typeof TEXTES_FR>;
@@ -40,6 +50,16 @@ const TEXTES_EN: Elargir<typeof TEXTES_FR> = {
   introuvable: "This link doesn’t exist or sharing has been stopped.",
   indisponible: "The site couldn’t be opened right now. Try again in a moment.",
   reessayer: "Try again",
+  retoucher: "Edit",
+  retoucheAide: "Click the element of the site you want to change.",
+  retoucheTerminer: "Done",
+  elementChoisi: "Selected element",
+  retouchePlaceholder: "What do you want to change here?",
+  retoucheEnvoyer: "Send to Classinus",
+  retoucheEnvoyee: "Request sent, the site updates by itself.",
+  retoucheMessage: "On my published site{page}, change this element: {balise} (locator: {selecteur}){texte}. Requested change: {demande}. Keep everything else identical and update the site at the same link.",
+  retoucheTexteActuel: ", current text “{texte}”",
+  retouchePage: " (page {page})",
 };
 
 const TEXTES: Record<Locale, Elargir<typeof TEXTES_FR>> = { fr: TEXTES_FR, en: TEXTES_EN };

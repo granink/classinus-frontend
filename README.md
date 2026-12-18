@@ -40,6 +40,7 @@ Copy `.env.local.example` to `.env.local`, then fill in the required values:
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public Supabase anon key |
 | `NEXT_PUBLIC_APP_URL` | Frontend URL |
+| `NEXT_PUBLIC_DOMAINE_SITES` | Optional. Domain of published sites (e.g. `classinus.com`): site links become `<name>.classinus.com` (needs the wildcard domain on Vercel and `DOMAINE_SITES` on the backend) |
 
 Start the development server:
 

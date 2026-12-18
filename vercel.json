@@ -42,5 +42,17 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?<nom>(?!(?:www|app|api|admin|staging|test|dev|mail|email|smtp|imap|ftp|cdn|static|assets|blog|docs|documentation|help|aide|support|status|login|signin|signup|auth|account|compte|billing|pay|payment|paiement|secure|security|securite|classinus|clovis|maame|baobab|djiguiya|supabase|vercel|railway|google|anthropic|claude|openai|chatgpt|microsoft|apple|facebook|instagram|whatsapp|paypal|stripe|partage|decouvrir|communaute|produits|perso|root|ns1|ns2|mx|webmail|autodiscover)\\.)[a-z0-9]+(?:-[a-z0-9]+)*)\\.classinus\\.com"
+        }
+      ],
+      "destination": "/partage/:nom"
+    }
   ]
 }

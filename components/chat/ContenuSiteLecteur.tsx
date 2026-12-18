@@ -1,11 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { ErreurApi } from "@/lib/erreurs";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { INTERVALLE_VERSION_VOLET_MS, lirePartageVisuel, type PartagePublic } from "@/lib/partagesVisuels";
 import { useSurveillanceVersion } from "@/lib/useSurveillanceVersion";
-import { SitePublie } from "@/components/partage/SitePublie";
+import { SitePublie, type SelectionSite } from "@/components/partage/SitePublie";
+import { BarreRetoucheSite } from "@/components/chat/BarreRetoucheSite";
+import { ContexteChat } from "@/lib/contexteChat";
+import { listerMesSites } from "@/lib/apiSites";
 import { textesLecteurSite } from "@/lib/textesLecteurSite";
 import { Skeleton } from "@/components/Skeleton";
 import { AnimationLecteur } from "@/components/chat/AnimationLecteur";
@@ -24,6 +27,54 @@ type Lecture =
 export function ContenuSiteLecteur({ partageId, actualisation }: { partageId: string; actualisation: number }) {
   const t = textesLecteurSite(useLocale());
   const [lecture, setLecture] = useState<Lecture>({ etat: "chargement" });
+  const chat = useContext(ContexteChat);
+  const [proprietaire, setProprietaire] = useState(false);
+  const [retouche, setRetouche] = useState(false);
+  const [selection, setSelection] = useState<SelectionSite | null>(null);
+  const [envoyee, setEnvoyee] = useState(false);
+  const minuterie = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (minuterie.current) clearTimeout(minuterie.current); }, []);
+
+  // La retouche n'est proposée qu'à la personne qui a publié le site (le visiteur d'un lien n'a pas de compte ou
+  // n'en est pas l'auteur) : on regarde si le site est dans sa liste.
+  useEffect(() => {
+    let annule = false;
+    setProprietaire(false);
+    setRetouche(false);
+    setSelection(null);
+    listerMesSites()
+      .then((sites) => {
+        if (!annule) setProprietaire(sites.some((s) => s.id === partageId || s.slug === partageId));
+      })
+      .catch(() => {});
+    return () => {
+      annule = true;
+    };
+  }, [partageId]);
+
+  const basculer = () => {
+    setRetouche((v) => !v);
+    setSelection(null);
+  };
+  const choisir = useCallback((s: SelectionSite) => setSelection(s), []);
+  const envoyerRetouche = (demande: string) => {
+    if (!chat || !selection) return;
+    const page = selection.page && selection.page !== "index.html" ? t.retouchePage.replace("{page}", selection.page) : "";
+    const texte = selection.texte ? t.retoucheTexteActuel.replace("{texte}", selection.texte) : "";
+    chat.deposerMessageEnAttente(
+      t.retoucheMessage
+        .replace("{page}", page)
+        .replace("{balise}", selection.balise)
+        .replace("{selecteur}", selection.selecteur)
+        .replace("{texte}", texte)
+        .replace("{demande}", demande)
+    );
+    setRetouche(false);
+    setSelection(null);
+    setEnvoyee(true);
+    if (minuterie.current) clearTimeout(minuterie.current);
+    minuterie.current = setTimeout(() => setEnvoyee(false), 5000);
+  };
 
   const charger = useCallback(() => {
     setLecture({ etat: "chargement" });
@@ -63,8 +114,24 @@ export function ContenuSiteLecteur({ partageId, actualisation }: { partageId: st
     // La clé change à chaque lecture : un rechargement remonte le site et repart de zéro.
     if (partage.type === "widget") {
       return (
-        <div key={`${partage.id}:${actualisation}`} className="h-full animate-dj-fade-in">
-          <SitePublie partageId={partage.id} code={partage.code} titre={partage.titre || t.sousTitre} />
+        <div key={`${partage.id}:${actualisation}`} className="relative h-full animate-dj-fade-in">
+          <SitePublie
+            partageId={partage.id}
+            code={partage.code}
+            titre={partage.titre || t.sousTitre}
+            retouche={retouche}
+            surSelection={choisir}
+          />
+          {proprietaire && chat && (
+            <BarreRetoucheSite
+              textes={t}
+              actif={retouche}
+              selection={selection}
+              envoyee={envoyee}
+              onBasculer={basculer}
+              onEnvoyer={envoyerRetouche}
+            />
+          )}
         </div>
       );
     }

@@ -25,6 +25,13 @@ const FR = {
   plus: "Voir plus",
   visiteur: "Visiteur",
   echecAction: "L’action a échoué. Réessaie.",
+  recus: "Reçus",
+  nonLus: "Non lus",
+  dernier: "Dernier message",
+  tous: "Tous",
+  nonLusFiltre: "Non lus",
+  aucunNonLu: "Tout est lu. Aucun nouveau message.",
+  appeler: "Appeler",
 };
 
 const EN: typeof FR = {
@@ -51,6 +58,13 @@ const EN: typeof FR = {
   plus: "Show more",
   visiteur: "Visitor",
   echecAction: "That didn’t work. Try again.",
+  recus: "Received",
+  nonLus: "Unread",
+  dernier: "Last message",
+  tous: "All",
+  nonLusFiltre: "Unread",
+  aucunNonLu: "All caught up. No new messages.",
+  appeler: "Call",
 };
 
 export function textesSites(locale: Locale = obtenirLocale()) {
