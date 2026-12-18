@@ -456,7 +456,7 @@ function LigneFil({
     return (
       <div className="animate-dj-fade-in-rapide rounded-lg bg-dj-surface-haute px-2.5 py-2">
         <p className={`${texte} text-dj-texte`}>Supprimer définitivement cette conversation ?</p>
-        <p className="truncate pt-0.5 text-xs text-dj-texte-muet">{fil.titre}</p>
+        <p className="dj-fondu-fin pt-0.5 text-xs text-dj-texte-muet">{fil.titre}</p>
         <div className="flex items-center gap-2 pt-2">
           <button
             onClick={confirmerSuppression}
@@ -490,14 +490,14 @@ function LigneFil({
         <button
           onClick={() => (estActive ? onChoisirActive?.() : onSelectionner(fil))}
           disabled={estActive && !onChoisirActive}
-          className={`flex min-w-0 flex-1 items-center gap-1.5 truncate px-2.5 py-2 text-left ${texte} ${
+          className={`flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden px-2.5 py-2 text-left ${texte} ${
             "text-dj-texte"
           }`}
         >
           {/* Petite bulle réservée aux conversations épinglées (06/12/2026, demande Bourama). */}
           {fil.epingle && <MessageSquare size={11} strokeWidth={2} className={`flex-shrink-0 ${estActive ? "" : "text-dj-texte-muet"}`} />}
           {/* 15/12/2026, demande de Bourama : le titre était trop mince, il passe en semi gras comme les noms du menu. */}
-          <span className="min-w-0 flex-1 truncate font-medium">{fil.titre}</span>
+          <span className="dj-fondu-fin min-w-0 flex-1 font-medium">{fil.titre}</span>
           <span className="flex-shrink-0 pl-2 text-xs text-dj-texte-muet">{dateCourteFil(fil.derniere_activite, maintenant, locale)}</span>
         </button>
         <button
