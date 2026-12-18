@@ -23,7 +23,9 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
   if (params.id === "placeholder" || !api) return base;
   try {
     const reponse = await fetch(`${api}/api/partages-visuels/${encodeURIComponent(params.id)}/apercu`, {
-      cache: "no-store",
+      // Pas de "no-store" : il rend la page dynamique à l'exécution, ce que Next.js refuse pour une route statique
+      // (generateStaticParams) et provoque une erreur 500 sur chaque lien. Une revalidation courte garde l'aperçu à jour.
+      next: { revalidate: 60 },
       signal: AbortSignal.timeout(3000),
     });
     if (!reponse.ok) return base;
