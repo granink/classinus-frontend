@@ -32,7 +32,7 @@ import {
 } from "@/lib/questionsGroupees";
 import { TEXTES_QUESTION } from "@/lib/textesQuestionRiche";
 import { TEXTES_PANNEAUX_CONTEXTE } from "@/lib/textesPanneauxContexte";
-import { IconeRechercheApprofondie } from "./IconeRechercheApprofondie";
+import { IconeLongueVue } from "@/components/icons/IconeLongueVue";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { VisionneuseImage } from "./VisionneuseImage";
 import { LigneApercuPieces, type PieceApercu } from "./LigneApercuPieces";
@@ -1179,7 +1179,7 @@ function BulleMessageInterne({
               <span
                 title={textesContexteBulle.rechercheApprofondie}
                 className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-dj-surface-haute px-1.5 py-0.5 font-sans text-[13px] font-medium">
-                <IconeRechercheApprofondie size={14} className="flex-shrink-0" />
+                <IconeLongueVue size={14} className="flex-shrink-0" />
                 <span className="truncate">{textesContexteBulle.rechercheApprofondie}</span>
               </span>
             )}

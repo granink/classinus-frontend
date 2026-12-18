@@ -706,32 +706,6 @@ html[data-superposition] *::-webkit-scrollbar {
   }
 }
 
-/* Loupe de la recherche approfondie (IconeRechercheApprofondie.tsx) : elle fait le tour du globe, passe
-   sur son centre puis revient à sa place, tant que l'outil tourne. */
-@keyframes dj-loupe-promenade {
-  0%,
-  100% {
-    transform: translate(0, 0);
-  }
-  25% {
-    transform: translate(-8px, -2px);
-  }
-  50% {
-    transform: translate(-6px, -8px);
-  }
-  75% {
-    transform: translate(-1px, -6px);
-  }
-}
-.dj-loupe-promenade {
-  animation: dj-loupe-promenade 2.4s ease-in-out infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .dj-loupe-promenade {
-    animation: none;
-  }
-}
-
 @keyframes dj-source-pop {
   from {
     opacity: 0;

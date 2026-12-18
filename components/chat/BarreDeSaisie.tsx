@@ -5,7 +5,7 @@ import { Pin, Mic, Square, AudioLines, ArrowUp, X, MapPin, FileText, ArrowUpRigh
 import { statutConnexion, demarrerConnexion, deconnecterPlateformeMcp, depotsGithub, pagesNotion, lignesBaseNotion, creerPageNotion, extraireFormuleImage, lireOutilsChatAgent } from "@/lib/api";
 import { APPLIS_DISPONIBLES, SERVICES_MCP_OAUTH, useOutilsRegistre } from "@/lib/outils";
 import { useStatutRechercheApprofondie } from "@/lib/useStatutRechercheApprofondie";
-import { IconeRechercheApprofondie } from "./IconeRechercheApprofondie";
+import { IconeLongueVue } from "@/components/icons/IconeLongueVue";
 import { TEXTES_PANNEAUX_CONTEXTE } from "@/lib/textesPanneauxContexte";
 import { LecteurMedia } from "./LecteurMedia";
 import { CanvasDessin } from "./CanvasDessin";
@@ -1440,7 +1440,7 @@ export function BarreDeSaisie({
           : textesApprofondie.rechercheApprofondieIndisponible;
     entrees.push({
       cle: "ui_recherche_approfondie",
-      Icone: IconeRechercheApprofondie as unknown as typeof Globe,
+      Icone: IconeLongueVue,
       libelle: textesApprofondie.rechercheApprofondie,
       onClick: () => executerActionOutil("ui_recherche_approfondie"),
       desactive: !statutApprofondie.disponible && !rechercheApprofondie,
@@ -1460,7 +1460,7 @@ export function BarreDeSaisie({
   // Montrés dans la barre avec les éléments du "/" (components/chat/contexte/ContexteDansBarre.tsx).
   const reglagesJoints: ReglageJoint[] = [
     ...(rechercheForcee ? [{ cle: "recherche" as const, Icone: Globe, onRetirer: () => setRechercheForcee(false) }] : []),
-    ...(rechercheApprofondie ? [{ cle: "approfondie" as const, Icone: IconeRechercheApprofondie as unknown as typeof Globe, onRetirer: () => setRechercheApprofondie(false) }] : []),
+    ...(rechercheApprofondie ? [{ cle: "approfondie" as const, Icone: IconeLongueVue, onRetirer: () => setRechercheApprofondie(false) }] : []),
     ...(localisation ? [{ cle: "position" as const, Icone: MapPin, onRetirer: () => setLocalisation(null) }] : []),
   ];
 

@@ -91,7 +91,7 @@ export function MenuPlus({
         setMenuOuvert(false);
       }}
       className={
-        "flex w-full items-center gap-2 rounded-xl text-left text-dj-texte transition-colors hover:bg-dj-surface-haute disabled:cursor-not-allowed disabled:opacity-50 " +
+        "flex w-full items-center gap-2 rounded-xl text-left text-dj-texte transition-colors [--fond-longue-vue:var(--dj-surface)] hover:bg-dj-surface-haute hover:[--fond-longue-vue:var(--dj-surface-haute)] disabled:cursor-not-allowed disabled:opacity-50 " +
         (mobile ? "px-3 py-2.5 text-sm" : "px-2.5 py-2 text-xs")
       }
     >
