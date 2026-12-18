@@ -140,6 +140,9 @@ type ContexteChatValeur = {
   // serveur suit en arriere-plan ; si le serveur refuse, la liste revient
   // en arriere et erreurActionHistorique affiche pourquoi.
   epinglerFil: (fil: FilConversation, epingle: boolean) => void;
+  // Range les conversations epinglees dans l'ordre voulu (cles du haut vers le bas),
+  // tout de suite dans la liste, le serveur suit en arriere-plan (18/12/2026).
+  reordonnerEpingles: (cles: string[]) => void;
   renommerFil: (fil: FilConversation, titre: string) => void;
   supprimerFil: (fil: FilConversation) => void;
   erreurActionHistorique: string | null;
@@ -649,6 +652,24 @@ export function useFournirContexteChat(): ContexteChatValeur {
     [curseurHistorique]
   );
 
+  const reordonnerEpingles = useCallback((cles: string[]) => {
+    const avant = historiqueRef.current;
+    const epinglesAvant = avant.filter((f) => f.epingle);
+    const parCle = new Map(epinglesAvant.map((f) => [cleFil(f), f]));
+    const voulus = cles.map((c) => parCle.get(c)).filter((f): f is FilConversation => Boolean(f));
+    // Un epingle absent de la liste recue garde sa place relative sous les autres.
+    const dejaPlaces = new Set(voulus.map(cleFil));
+    const ordonnes = [...voulus, ...epinglesAvant.filter((f) => !dejaPlaces.has(cleFil(f)))];
+    setHistorique([...ordonnes, ...avant.filter((f) => !f.epingle)]);
+    appelerApi(`/api/historique/${AGENT_INVITE_ID}/epingles/ordre`, {
+      method: "PUT",
+      body: JSON.stringify({ cles: ordonnes.map(cleFil) }),
+    }).catch((e) => {
+      setHistorique(avant);
+      signalerErreurAction(e);
+    });
+  }, []);
+
   const renommerFil = useCallback((fil: FilConversation, titre: string) => {
     const ancienTitre = historiqueRef.current.find((f) => cleFil(f) === cleFil(fil))?.titre ?? fil.titre;
     setHistorique((precedent) => precedent.map((f) => (cleFil(f) === cleFil(fil) ? { ...f, titre } : f)));
@@ -733,6 +754,7 @@ export function useFournirContexteChat(): ContexteChatValeur {
       erreurPlusHistorique,
       chargerPlusHistorique,
       epinglerFil,
+      reordonnerEpingles,
       renommerFil,
       supprimerFil,
       erreurActionHistorique,
@@ -771,6 +793,7 @@ export function useFournirContexteChat(): ContexteChatValeur {
       erreurPlusHistorique,
       chargerPlusHistorique,
       epinglerFil,
+      reordonnerEpingles,
       renommerFil,
       supprimerFil,
       erreurActionHistorique,

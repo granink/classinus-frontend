@@ -1421,19 +1421,10 @@ html[data-chat-glisse="true"] .dj-decale-chat {
   mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent 100%);
 }
 
-/* 18/12/2026, demande de Bourama : dans les barres latérales, la barre de défilement
-   prenait trop de place (12 px, 16 px au doigt). Ici elle est fine et collée au bord. */
-@supports selector(::-webkit-scrollbar) {
-  .dj-barre-fine::-webkit-scrollbar {
-    width: 6px;
-  }
-  .dj-barre-fine::-webkit-scrollbar-thumb {
-    border-width: 1px;
-    min-height: 24px;
-  }
-}
-@supports not selector(::-webkit-scrollbar) {
-  .dj-barre-fine {
-    scrollbar-width: thin;
-  }
+/* 18/12/2026, demande de Bourama : la barre de défilement garde sa taille normale, mais elle ne
+   réserve plus de place à côté des titres. Elle se pose par dessus le contenu, qui prend toute
+   la largeur du panneau. La largeur réelle de la barre est mesurée par useBarreSuperposee et
+   vaut 0 quand il n'y a pas de barre. */
+.dj-sous-la-barre {
+  margin-right: calc(-1 * var(--dj-barre-reelle, 0px));
 }

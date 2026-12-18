@@ -32,6 +32,14 @@ The swipe does nothing when another gesture comes first: a code block, a table o
 
 - On phones, the menu is still a drawer drawn over the chat.
 
+## History list behaviour (18 December 2026)
+
+- **No ellipsis, no date on the line.** A long title fades out at its end instead of showing "...". The date and time are only in the hover bubble.
+- **The scrollbar keeps its normal size but reserves no space.** It sits over the content, so titles use the full width of the panel (`lib/useBarreSuperposee.ts` and the `dj-sous-la-barre` class).
+- **Folding never stops the loading.** Folding a group or a line while more conversations exist keeps loading the next ones, so the titles of the following groups are visible as if everything were loaded.
+- **The open conversation is found again.** When the panel opens, the list loads the pages needed (up to 15) and centres the line of the open conversation.
+- **Pinned conversations.** The Pinned section stays open or closed as it was left (saved in the browser). A pinned conversation moves up or down by dragging its handle (mouse or finger) or with Move up and Move down in its menu. The order is saved by the server (`PUT /api/historique/{agent_id}/epingles/ordre`).
+
 ## Where it lives
 
 - `components/AppSidebar.tsx`: the box `data-rail-lateral` reserves the width of the sidebar. It follows the open or closed state of the sidebar, which is what pushes the content.

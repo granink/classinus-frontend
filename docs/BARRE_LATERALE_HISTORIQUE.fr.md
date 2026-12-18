@@ -32,6 +32,14 @@ Le glissement ne fait rien quand un autre geste est prioritaire : un bloc de cod
 
 - Sur téléphone, le menu reste un tiroir dessiné par dessus le chat.
 
+## Comportement de la liste d'historique (18 décembre 2026)
+
+- **Pas de points de suspension, pas de date sur la ligne.** Un titre long s'efface en fondu à sa fin au lieu d'afficher "...". La date et l'heure ne sont que dans la bulle de survol.
+- **La barre de défilement garde sa taille normale mais ne réserve aucune place.** Elle se pose par dessus le contenu, donc les titres prennent toute la largeur du panneau (`lib/useBarreSuperposee.ts` et la classe `dj-sous-la-barre`).
+- **Replier n'arrête jamais le chargement.** Replier un groupe ou une ligne alors qu'il reste des conversations continue de charger la suite, pour voir le titre des groupes suivants comme si tout était chargé.
+- **La conversation ouverte est retrouvée.** À l'ouverture du panneau, la liste charge les pages nécessaires (15 au plus) et centre la ligne de la conversation ouverte.
+- **Conversations épinglées.** La section Épinglés reste ouverte ou fermée comme on l'a laissée (retenu dans le navigateur). Une conversation épinglée monte ou descend en faisant glisser sa poignée (souris ou doigt) ou avec Monter et Descendre dans son menu. L'ordre est enregistré par le serveur (`PUT /api/historique/{agent_id}/epingles/ordre`).
+
 ## Où ça se passe
 
 - `components/AppSidebar.tsx` : la boîte `data-rail-lateral` réserve la largeur de la barre. Elle suit l'état ouvert ou fermé de la barre, ce qui pousse le contenu.
