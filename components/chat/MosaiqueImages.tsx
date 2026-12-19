@@ -10,6 +10,8 @@ import { signalerImageCassee, useImagesCassees } from "@/lib/imagesCassees";
 // moitiés égales ; avec une seule, elle occupe toute la largeur. Un clic sur n'importe laquelle
 // ouvre l'aperçu du centre (plein écran sur téléphone) avec toutes les images, source et titre
 // dessous. Une image au lien cassé n'est pas affichée et ne compte pas dans le "+N".
+// 19/12/2026, Bourama : les images regardées par le modèle (galerie des outils) s'affichent en plus petit
+// (prop `petite`), pour les distinguer de celles que le modèle choisit de montrer dans sa réponse.
 
 export type ImageMosaique = {
   /** Adresse de l'image en grand (aperçu). */
@@ -26,11 +28,13 @@ function Vignette({
   image,
   classe,
   reste,
+  petite,
   onOuvrir,
 }: {
   image: ImageMosaique;
   classe: string;
   reste: number;
+  petite: boolean;
   onOuvrir: () => void;
 }) {
   const [chargee, setChargee] = useState(false);
@@ -53,7 +57,7 @@ function Vignette({
         }`}
       />
       {reste > 0 && (
-        <span className="absolute inset-0 flex items-center justify-center bg-black/55 text-lg font-medium text-white">
+        <span className={`absolute inset-0 flex items-center justify-center bg-black/55 font-medium text-white ${petite ? "text-sm" : "text-lg"}`}>
           +{reste}
         </span>
       )}
@@ -61,7 +65,7 @@ function Vignette({
   );
 }
 
-export function MosaiqueImages({ images }: { images: ImageMosaique[] }) {
+export function MosaiqueImages({ images, petite = false }: { images: ImageMosaique[]; petite?: boolean }) {
   const cassees = useImagesCassees();
   const [ouvert, setOuvert] = useState<number | null>(null);
 
@@ -82,13 +86,18 @@ export function MosaiqueImages({ images }: { images: ImageMosaique[] }) {
 
   return (
     <>
-      <div className={`my-2 grid h-48 w-full gap-1.5 overflow-hidden rounded-xl sm:h-60 ${grille}`}>
+      <div
+        className={`my-2 grid w-full gap-1.5 overflow-hidden rounded-xl ${
+          petite ? "h-24 max-w-[15rem] sm:h-28 sm:max-w-[17rem]" : "h-48 sm:h-60"
+        } ${grille}`}
+      >
         {montrees.map((image, i) => (
           <Vignette
             key={image.src + i}
             image={image}
             classe={montrees.length >= 3 && i === 0 ? "row-span-2" : ""}
             reste={i === montrees.length - 1 ? reste : 0}
+            petite={petite}
             onOuvrir={() => setOuvert(i)}
           />
         ))}

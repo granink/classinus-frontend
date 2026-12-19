@@ -3,7 +3,7 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import { FileText, FileSpreadsheet, Presentation, FileArchive, FileJson, FileCode, Container, Hammer, Image as IconeImage, Box, File, ImageOff, Loader2, Eye, Code2, BookOpen, Film, Music, Table, Table2, Sheet, FileType, Projector, ScrollText, Archive, Boxes, Cuboid, Package, Sigma, ScanText, Aperture, Scan } from "lucide-react";
-import { ouvrirDansLecteur, useImageOuverte, useLecteurDisponible } from "@/lib/lecteurLateral";
+import { useLecteurDisponible } from "@/lib/lecteurLateral";
 import { BlocExpansible } from "./BlocExpansible";
 import { CarteFichierLecteur } from "./CarteFichierLecteur";
 import { TYPE_MIME_PAR_EXTENSION, contenuLecteurFichier } from "./contenuLecteurFichier";
@@ -264,18 +264,8 @@ function ImageGenereeChip({
   const [ouverte, setOuverte] = useState(false);
   const [enErreur, setEnErreur] = useState(false);
   const [modalTelechargementOuverte, setModalTelechargementOuverte] = useState(false);
-  // 27/11/2026 : sur la page du chat, l'image s'ouvre dans le lecteur à côté de la
-  // conversation et sa vignette est entourée de doré tant qu'elle y est affichée.
-  const dansLeVolet = useImageOuverte(href);
-  function ouvrir() {
-    const ouverteAuVolet = ouvrirDansLecteur({
-      genre: "images",
-      id: `images:${href}:1`,
-      liste: [{ src: href, alt: nom, surCopie: copieDisponible }],
-      index: 0,
-    });
-    if (!ouverteAuVolet) setOuverte(true);
-  }
+  // 19/12/2026, Bourama : une image générée s'ouvre toujours dans l'aperçu du centre (plein écran sur
+  // téléphone), jamais dans le lecteur de droite, comme les autres images du chat.
 
   if (enErreur) {
     return (
@@ -294,10 +284,8 @@ function ImageGenereeChip({
   return (
     <>
       <button
-        onClick={ouvrir}
-        className={`my-2 block max-h-96 overflow-hidden rounded-xl transition-shadow duration-200 ${
-          dansLeVolet ? "ring-2 ring-dj-choisi-bordure" : ""
-        }`}
+        onClick={() => setOuverte(true)}
+        className="my-2 block max-h-96 overflow-hidden rounded-xl"
         aria-label={`Agrandir ${nom}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- source dynamique (fichier généré), pas un asset local optimisable */}

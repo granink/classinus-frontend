@@ -14,6 +14,8 @@ import { MosaiqueImages } from "./MosaiqueImages";
 // 11/12/2026, Bourama : même présentation que les images écrites par le modèle, en mosaïque
 // (MosaiqueImages.tsx) : une grande vignette à gauche, deux à droite, "+N" s'il y en a plus. Un clic
 // ouvre l'aperçu du centre (VisionneuseImage.tsx), plein écran sur téléphone, jamais le lecteur de droite.
+// 19/12/2026, Bourama : ces images, celles que le modèle a regardées, sont plus petites que celles qu'il
+// choisit de montrer dans sa réponse.
 type Image = { titre: string; url: string; miniature: string; credit?: string | null };
 
 // 02/11/2026, décision de Bourama : cet élément s'affiche sans cadre (ni bordure ni fond de carte), le contenu repose directement sur le fond du chat. Ne jamais remettre de cadre sans que Bourama le demande.
@@ -21,6 +23,7 @@ export function GalerieImagesBulle({ images }: { images?: Image[] }) {
   if (!images || !images.length) return null;
   return (
     <MosaiqueImages
+      petite
       images={images.map((i) => ({
         src: i.url,
         miniature: i.miniature,

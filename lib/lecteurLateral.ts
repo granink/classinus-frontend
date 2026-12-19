@@ -210,18 +210,6 @@ export function useFichierOuvert(id: string): boolean {
   );
 }
 
-/** Vrai si cette image est celle affichée dans le volet en ce moment. */
-export function useImageOuverte(src: string): boolean {
-  return useSyncExternalStore(
-    abonner,
-    () => {
-      const c = etat.contenu;
-      return c?.genre === "images" && c.liste[c.index]?.src === src;
-    },
-    () => false
-  );
-}
-
 // Largeur choisie par l'utilisateur en tirant la barre : mémorisée d'une
 // session à l'autre. Le stockage peut être indisponible (navigation privée,
 // données bloquées) : toute lecture ou écriture est protégée.

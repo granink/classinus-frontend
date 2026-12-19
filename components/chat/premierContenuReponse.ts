@@ -43,9 +43,8 @@ function contenuPourLien(href: string, texte: string): ContenuLecteur | null {
 
   const infos = extensionFichier(href, nom);
   if (!infos) return null;
-  if (EXTENSIONS_IMAGE.has(infos)) {
-    return { genre: "images", id: `images:${href}:1`, liste: [{ src: href, alt: nom }], index: 0 };
-  }
+  // 19/12/2026, Bourama : une image ne s'ouvre jamais dans le lecteur de droite, même toute seule.
+  if (EXTENSIONS_IMAGE.has(infos)) return null;
   const { icone, libelle } = EXTENSIONS_FICHIER[infos];
   return contenuLecteurFichier({ href, url: href, nom, infos, sousTitre: libelle, icone });
 }
@@ -59,34 +58,13 @@ export function premierContenuReponse(markdown: string): ContenuLecteur | null {
     }));
     if (elements.length === 0) continue;
 
-    // Une rangée d'images (même paragraphe, rien d'autre que des images) s'ouvre
-    // avec ses voisines, comme au clic sur l'une d'elles (ImageMessage.tsx).
-    const rangee =
-      elements.length > 1 &&
-      elements.every((e) => e.image && estOrigineDeConfiance(e.href)) &&
-      paragraphe.replace(MOTIF_LIEN_OU_IMAGE, "").trim() === "";
-    if (rangee) {
-      return {
-        genre: "images",
-        id: `images:${elements.map((e) => e.href).join("|")}`,
-        liste: elements.map((e) => ({ src: e.href, alt: e.texte || undefined })),
-        index: 0,
-      };
-    }
-
     for (const element of elements) {
       // Un site publié par Classinus s'ouvre aussi tout seul dans le volet (04/12/2026, demande de Bourama).
       const idSite = element.image ? null : idPartageDepuisLien(element.href);
       if (idSite) return contenuLecteurSite(idSite, nettoyerTexte(element.texte) || undefined);
       if (!/^https?:\/\//i.test(element.href) || !estOrigineDeConfiance(element.href)) continue;
-      if (element.image) {
-        return {
-          genre: "images",
-          id: `images:${element.href}`,
-          liste: [{ src: element.href, alt: element.texte || undefined }],
-          index: 0,
-        };
-      }
+      // Les images restent dans la réponse : leur aperçu est celui du centre (ImageMessage.tsx, FichierChip.tsx).
+      if (element.image) continue;
       const contenu = contenuPourLien(element.href, element.texte);
       if (contenu) return contenu;
     }
