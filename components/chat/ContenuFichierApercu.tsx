@@ -18,6 +18,7 @@ import { ouvrirSiteExterieur } from "@/lib/liensSortants";
 import { langageDeCode } from "./FichierCode";
 import { extensionDeLien } from "@/lib/langagesCode";
 import { ContenuCode } from "./ContenuCode";
+import { useZoomImage } from "./useZoomImage";
 import { LecteurAudioClassinus } from "@/components/lecteurs/media/LecteurAudioClassinus";
 import { genreEtendu } from "@/lib/lecteurs/formatsEtendus";
 import { ApercuEtendu } from "@/components/lecteurs/etendus/ApercuEtendu";
@@ -116,13 +117,29 @@ function LecteurAudioPosition({ url, debutSecondes, titre }: { url: string; debu
   );
 }
 
-// Image de bibliothèque citée en source (pas de position page ou instant) :
-// même rendu simple qu'un aperçu plein cadre, cohérent avec VisionneuseBibliotheque.tsx.
+// Image de bibliothèque citée en source (pas de position page ou instant) : aperçu plein cadre, cohérent avec
+// VisionneuseBibliotheque.tsx. Elle se zoome comme dans la visionneuse du chat (useZoomImage.ts) : Ctrl + molette,
+// pincement, double clic ou double toucher, puis glisser pour déplacer l'image zoomée.
 function VisionneurImage({ url, titre }: { url: string; titre: string }) {
+  const { zoneRef, fondRef, zoome, gestes } = useZoomImage(url, { dansPage: true });
   return (
-    // Source dynamique (bucket Supabase), pas un asset local optimisable.
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={url} alt={titre} className="mx-auto min-h-[12rem] max-h-[75vh] w-auto object-contain" />
+    <div ref={fondRef} className="relative flex w-full items-center justify-center overflow-hidden">
+      <div
+        ref={zoneRef}
+        {...gestes}
+        style={{ touchAction: zoome ? "none" : "pan-x pan-y" }}
+        className={zoome ? "cursor-grab active:cursor-grabbing" : ""}
+      >
+        {/* Source dynamique (bucket Supabase), pas un asset local optimisable. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={url}
+          alt={titre}
+          draggable={false}
+          className="mx-auto min-h-[12rem] max-h-[75vh] w-auto max-w-full select-none object-contain"
+        />
+      </div>
+    </div>
   );
 }
 

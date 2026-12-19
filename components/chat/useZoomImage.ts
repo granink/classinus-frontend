@@ -33,7 +33,11 @@ function entre(valeur: number, min: number, max: number) {
   return Math.min(max, Math.max(min, valeur));
 }
 
-export function useZoomImage(cle: string) {
+// dansPage : la visionneuse n'est pas plein écran mais posée dans une page ou un volet. Les bords se calculent alors
+// sur la taille du fond (et non de la fenêtre), et seul Ctrl + molette zoome : la molette seule continue de faire
+// défiler la page.
+export function useZoomImage(cle: string, options: { dansPage?: boolean } = {}) {
+  const dansPage = options.dansPage ?? false;
   const zoneRef = useRef<HTMLDivElement>(null);
   const [fond, setFond] = useState<HTMLDivElement | null>(null);
   const [zoome, setZoome] = useState(false);
@@ -43,14 +47,19 @@ export function useZoomImage(cle: string) {
   const dernierToucher = useRef<{ t: number; x: number; y: number } | null>(null);
 
   // Garde l'image dans l'écran : jamais de bord qui s'éloigne du bord de la fenêtre.
-  const borner = useCallback((e: Etat): Etat => {
-    const zone = zoneRef.current;
-    const s = entre(e.s, 1, ECHELLE_MAX);
-    if (!zone || s === 1) return { x: 0, y: 0, s };
-    const maxX = Math.max(0, (zone.offsetWidth * s - window.innerWidth) / 2);
-    const maxY = Math.max(0, (zone.offsetHeight * s - window.innerHeight) / 2);
-    return { s, x: entre(e.x, -maxX, maxX), y: entre(e.y, -maxY, maxY) };
-  }, []);
+  const borner = useCallback(
+    (e: Etat): Etat => {
+      const zone = zoneRef.current;
+      const s = entre(e.s, 1, ECHELLE_MAX);
+      if (!zone || s === 1) return { x: 0, y: 0, s };
+      const largeurVue = dansPage && fond ? fond.clientWidth : window.innerWidth;
+      const hauteurVue = dansPage && fond ? fond.clientHeight : window.innerHeight;
+      const maxX = Math.max(0, (zone.offsetWidth * s - largeurVue) / 2);
+      const maxY = Math.max(0, (zone.offsetHeight * s - hauteurVue) / 2);
+      return { s, x: entre(e.x, -maxX, maxX), y: entre(e.y, -maxY, maxY) };
+    },
+    [dansPage, fond]
+  );
 
   const appliquer = useCallback(
     (e: Etat, anime = false) => {
@@ -106,14 +115,17 @@ export function useZoomImage(cle: string) {
   useEffect(() => {
     if (!fond) return;
     function surMolette(e: WheelEvent) {
+      if (dansPage && !e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
       const unite = e.deltaMode === 1 ? 16 : 1;
-      const facteur = Math.exp(-e.deltaY * unite * (e.ctrlKey ? 0.01 : 0.0015));
+      const brut = Math.exp(-e.deltaY * unite * (e.ctrlKey ? 0.01 : 0.0015));
+      // Dans une page, Ctrl + molette de souris envoie de gros pas : on les limite pour un zoom progressif.
+      const facteur = dansPage ? Math.min(1.25, Math.max(0.8, brut)) : brut;
       zoomerVers(etat.current.s * facteur, { x: e.clientX, y: e.clientY });
     }
     fond.addEventListener("wheel", surMolette, { passive: false });
     return () => fond.removeEventListener("wheel", surMolette);
-  }, [fond, zoomerVers]);
+  }, [fond, zoomerVers, dansPage]);
 
   function commencerGeste() {
     const points = [...pointeurs.current.values()];
