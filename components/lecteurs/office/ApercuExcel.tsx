@@ -178,7 +178,9 @@ function CorpsFeuille({
                     key={colonne}
                     rowSpan={fusion ? fusion.ligneFin - fusion.ligneDebut + 1 : undefined}
                     colSpan={fusion ? Math.min(fusion.colonneFin, nombreColonnes) - fusion.colonneDebut + 1 : undefined}
-                    className="overflow-hidden text-ellipsis whitespace-nowrap border border-neutral-200 px-1.5 py-0.5 align-bottom"
+                    className={`border border-neutral-200 px-1.5 py-0.5 align-bottom ${
+                      cellule.alignment?.wrapText ? "whitespace-pre-wrap break-words" : "overflow-hidden text-ellipsis whitespace-nowrap"
+                    }`}
                     style={{
                       backgroundColor: fond,
                       color: couleurArgb(police?.color?.argb),
