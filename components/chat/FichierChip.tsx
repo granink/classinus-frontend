@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { FileText, FileSpreadsheet, Presentation, FileArchive, FileJson, FileCode, Container, Hammer, Image as IconeImage, Box, File, ImageOff, Loader2, Eye, Code2, BookOpen, Film, Music, Table, Table2, Sheet, FileType, Projector, ScrollText, Archive, Boxes, Cuboid, Package, Sigma, ScanText, Aperture, Scan } from "lucide-react";
+import { FileText, FileArchive, FileJson, FileCode, Container, Hammer, Image as IconeImage, Box, File, ImageOff, Loader2, Eye, Code2, BookOpen, Film, Music, Table, Table2, Sheet, FileType, Projector, ScrollText, Archive, Boxes, Cuboid, Package, Sigma, ScanText, Aperture, Scan } from "lucide-react";
+import { IconeExcel, IconePowerPoint, IconeWord } from "@/components/icons/IconesOffice";
 import { useLecteurDisponible } from "@/lib/lecteurLateral";
 import { BlocExpansible } from "./BlocExpansible";
 import { CarteFichierLecteur } from "./CarteFichierLecteur";
@@ -75,13 +76,13 @@ const VisionneurLivre = dynamic(() => import("../VisionneurLivre").then((m) => m
 
 export const EXTENSIONS_FICHIER: Record<string, { icone: typeof File; libelle: string }> = {
   pdf: { icone: FileText, libelle: "PDF" },
-  doc: { icone: FileText, libelle: "Word" },
-  docx: { icone: FileText, libelle: "Word" },
-  xls: { icone: FileSpreadsheet, libelle: "Excel" },
-  xlsx: { icone: FileSpreadsheet, libelle: "Excel" },
+  doc: { icone: IconeWord, libelle: "Word" },
+  docx: { icone: IconeWord, libelle: "Word" },
+  xls: { icone: IconeExcel, libelle: "Excel" },
+  xlsx: { icone: IconeExcel, libelle: "Excel" },
   csv: { icone: Table, libelle: "CSV" },
-  ppt: { icone: Presentation, libelle: "PowerPoint" },
-  pptx: { icone: Presentation, libelle: "PowerPoint" },
+  ppt: { icone: IconePowerPoint, libelle: "PowerPoint" },
+  pptx: { icone: IconePowerPoint, libelle: "PowerPoint" },
   // Archives (bundles, code, sites générés en zip -- voir
   // core/generation_code.py, generation_archives.py, generation_site.py)
   zip: { icone: FileArchive, libelle: "Archive ZIP" },
