@@ -94,6 +94,7 @@ const TEXTES_FR = {
   // Indication de l'aperçu Word : la modification d'un passage n'est pas visible tant qu'on ne sélectionne rien.
   indiceModifierPassage: "Sélectionnez un passage du texte pour le modifier, le raccourcir ou le corriger.",
   indiceModifierFermer: "Fermer l’indication",
+  plusOutils: "Plus d’outils",
 } as const;
 
 export type TextesLecteurs = Elargir<typeof TEXTES_FR>;
@@ -184,6 +185,7 @@ const TEXTES_EN: Elargir<typeof TEXTES_FR> = {
   reecrireNote: "A new copy is saved, the original stays untouched.",
   indiceModifierPassage: "Select a passage of the text to edit, shorten or correct it.",
   indiceModifierFermer: "Dismiss this tip",
+  plusOutils: "More tools",
 };
 
 const TEXTES: Record<Locale, Elargir<typeof TEXTES_FR>> = { fr: TEXTES_FR, en: TEXTES_EN };

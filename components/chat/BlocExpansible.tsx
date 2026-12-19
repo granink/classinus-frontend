@@ -214,7 +214,7 @@ export function BlocExpansible({
         {texteACopier && (
           <button onClick={copier} className={classe} aria-label="Copier">
             {copie ? <Check size={tailleIcone} /> : <Copy size={tailleIcone} />}
-            {avecTexte && (copie ? "Copié" : "Copier")}
+            {avecTexte && <span className="hidden @[26rem]:inline">{copie ? "Copié" : "Copier"}</span>}
           </button>
         )}
         {hrefTelechargement && (
@@ -226,13 +226,17 @@ export function BlocExpansible({
             aria-label="Télécharger"
           >
             <IconeTelechargement href={hrefTelechargement} size={tailleIcone} />
-            {avecTexte && <LibelleTelechargement href={hrefTelechargement} defaut="Télécharger" />}
+            {avecTexte && (
+              <span className="hidden @[26rem]:inline">
+                <LibelleTelechargement href={hrefTelechargement} defaut="Télécharger" />
+              </span>
+            )}
           </button>
         )}
         {surAgrandir && (
           <button onClick={surAgrandir} className={classe} aria-label={pleinEcran ? "Rétrécir" : "Agrandir"}>
             {pleinEcran ? <Minimize2 size={tailleIcone} /> : <Maximize2 size={tailleIcone} />}
-            {avecTexte && (pleinEcran ? "Rétrécir" : "Agrandir")}
+            {avecTexte && <span className="hidden @[26rem]:inline">{pleinEcran ? "Rétrécir" : "Agrandir"}</span>}
           </button>
         )}
       </>
@@ -264,8 +268,8 @@ export function BlocExpansible({
 
   const contenuPrincipal = (
     <>
-      <div ref={topRowRef} className="flex items-center justify-between gap-2 px-1 pb-2">
-        <span className="truncate text-sm font-medium text-dj-texte">{titre}</span>
+      <div ref={topRowRef} className="@container flex items-center justify-between gap-2 px-1 pb-2">
+        <span className="min-w-0 truncate text-sm font-medium text-dj-texte">{titre}</span>
         <div className="flex shrink-0 gap-1.5">
           <BoutonsActions avecTexte surAgrandir={() => setPleinEcran((v) => !v)} />
         </div>
@@ -347,8 +351,8 @@ export function BlocExpansible({
           onFerme={() => demarrerFermeture(fermer)}
           enSortie={enSortie}
           entete={
-            <div className="flex items-center justify-between gap-2">
-              <span className="truncate text-sm font-medium text-dj-texte">{titre}</span>
+            <div className="@container flex items-center justify-between gap-2">
+              <span className="min-w-0 truncate text-sm font-medium text-dj-texte">{titre}</span>
               <div className="flex shrink-0 gap-1.5">
                 {/* Téléphone : icônes seules (la rangée avec texte déborderait), sans Rétrécir, et un
                     Fermer de 40 px au toucher. */}
@@ -358,8 +362,8 @@ export function BlocExpansible({
                     <X size={18} />
                   </button>
                 ) : (
-                  <button onClick={() => demarrerFermeture(fermer)} className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-dj-texte-muet hover:text-dj-texte">
-                    <X size={14} /> Fermer
+                  <button onClick={() => demarrerFermeture(fermer)} aria-label="Fermer" className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-dj-texte-muet hover:text-dj-texte">
+                    <X size={14} /> <span className="hidden @[26rem]:inline">Fermer</span>
                   </button>
                 )}
               </div>
