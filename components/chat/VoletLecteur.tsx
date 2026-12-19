@@ -40,6 +40,7 @@ import { useFermetureAuRetour } from "@/lib/contexteRetour";
 import { telecharger } from "@/lib/telecharger";
 import { copierVersBibliothequePersonnelle } from "@/lib/api";
 import { IconeTelechargement, classeEtatTelechargement } from "@/components/EtatTelechargement";
+import { IconeExcel, IconeExcelCarte, IconePowerPoint, IconePowerPointCarte, IconeWord, IconeWordCarte } from "@/components/icons/IconesOffice";
 import { useEtatTelechargement } from "@/lib/etatTelechargements";
 import { TelechargerCopierModal } from "@/components/TelechargerCopierModal";
 import { MenuActionsCarte } from "@/components/MenuActionsCarte";
@@ -146,12 +147,20 @@ function sousTitreDe(c: ContenuLecteur): string {
   return c.sousTitre ?? "";
 }
 
+// Dans le panneau du lecteur, l'icône d'en-tête est celle du bouton « Ouvrir avec » (logos à pastille), pas le dessin
+// des cartes du chat : les deux doivent rester cohérents.
+const LOGO_LECTEUR_PAR_ICONE_CARTE = new Map<unknown, typeof IconeWord>([
+  [IconeWordCarte, IconeWord],
+  [IconeExcelCarte, IconeExcel],
+  [IconePowerPointCarte, IconePowerPoint],
+]);
+
 function IconeDe({ contenu }: { contenu: ContenuLecteur }) {
   if (contenu.genre === "images") return <IconeImage size={18} />;
   if (contenu.genre === "media") return contenu.media === "video" ? <Film size={18} /> : <Music size={18} />;
   if (contenu.genre === "site") return <Globe size={18} />;
   if (contenu.genre === "skill") return <ScrollText size={18} />;
-  const Icone = contenu.icone ?? IconeFichier;
+  const Icone = LOGO_LECTEUR_PAR_ICONE_CARTE.get(contenu.icone) ?? contenu.icone ?? IconeFichier;
   return <Icone size={18} />;
 }
 
