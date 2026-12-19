@@ -562,9 +562,9 @@ function FichierGeneriqueChip({
     <>
       <button
         onClick={() => (idBibliothequePublique ? setModalOuverte(true) : void telechargerFichier(href, nom))}
-        className={`my-2 flex w-fit max-w-full animate-dj-fade-in items-center gap-3 rounded-xl border border-dj-bordure bg-dj-surface px-3 py-2.5 text-left transition-colors hover:border-dj-bordure-forte ${classeEtatTelechargement(etat)}`}
+        className={`my-2 flex w-fit max-w-full animate-dj-fade-in items-center gap-3 rounded-xl bg-dj-surface-haute px-3 py-2.5 text-left transition-colors hover:bg-dj-bordure ${classeEtatTelechargement(etat)}`}
       >
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-dj-surface-haute text-dj-texte">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-dj-surface text-dj-texte">
           <Icone size={16} />
         </span>
         <span className="min-w-0">

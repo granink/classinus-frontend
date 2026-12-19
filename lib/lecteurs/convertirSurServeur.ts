@@ -4,7 +4,7 @@ import { API_URL } from "@/lib/api";
 import { obtenirLocale } from "@/lib/i18n/locale";
 import { supabase } from "@/lib/supabase";
 
-export type RouteConversion = "convertir-office" | "convertir-video" | "convertir-djvu" | "compiler-latex";
+export type RouteConversion = "word-en-pdf" | "convertir-office" | "convertir-video" | "convertir-djvu" | "compiler-latex";
 
 // Le même fichier rouvert n'est pas reconverti. Mémoire de la session seulement.
 const MEMOIRE_MAX = 6;
