@@ -304,9 +304,9 @@ export function LigneOutil({
           </div>
         ) : (
           <div className={demarreEnFinal ? "" : "animate-dj-fade-in-rapide"}>
-            {/* Une seule ligne (28/11/2026, demande Bourama) : le texte de l'outil se fond là où
-                commencent les cercles des sources de cet outil, puis la flèche. Les cercles sont le
-                bouton qui déplie les sources de cet outil ; la liste de toutes les sources du tour
+            {/* Une seule ligne (28/11/2026, demande Bourama) : le texte de l'outil, puis la flèche
+                (à la même place que sur les autres lignes, 19/12/2026), puis les cercles des sources
+                de cet outil. Les cercles sont le bouton qui déplie les sources de cet outil ; la liste de toutes les sources du tour
                 est sous la réponse, avec les boutons d'action (BoutonSourcesTour.tsx). */}
             <div className="flex min-w-0 items-center gap-x-2">
               <button
@@ -318,33 +318,22 @@ export function LigneOutil({
                 <TexteFondu texte={nomLisible ?? ""} deplie={ouvert} onDebordement={setNomCoupe} />
                 {plusieursLogos && <LogosSites domaines={domaines!} />}
                 {pastille}
-                {!aDesSources &&
-                  (ouvert ? (
-                    <ChevronDown size={13} className={`shrink-0 ${ouvert && nomCoupe ? "mt-[3px]" : ""}`} />
-                  ) : (
-                    <ChevronRight size={13} className={`shrink-0 ${ouvert && nomCoupe ? "mt-[3px]" : ""}`} />
-                  ))}
+                {ouvert ? (
+                  <ChevronDown size={13} className={`shrink-0 ${ouvert && nomCoupe ? "mt-[3px]" : ""}`} />
+                ) : (
+                  <ChevronRight size={13} className={`shrink-0 ${ouvert && nomCoupe ? "mt-[3px]" : ""}`} />
+                )}
               </button>
               {aDesSources && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setSourcesOuvert((precedent) => !precedent)}
-                    aria-expanded={sourcesOuvert}
-                    aria-label="Sources"
-                    className={`shrink-0 rounded-full transition-opacity hover:opacity-80 ${sourcesOuvert ? "opacity-100" : ""}`}
-                  >
-                    <CerclesSources sources={sources!} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setOuvert((precedent) => !precedent)}
-                    aria-expanded={ouvert}
-                    className="shrink-0 text-dj-texte-muet transition-colors hover:text-dj-texte"
-                  >
-                    {ouvert ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
-                  </button>
-                </>
+                <button
+                  type="button"
+                  onClick={() => setSourcesOuvert((precedent) => !precedent)}
+                  aria-expanded={sourcesOuvert}
+                  aria-label="Sources"
+                  className={`shrink-0 rounded-full transition-opacity hover:opacity-80 ${sourcesOuvert ? "opacity-100" : ""}`}
+                >
+                  <CerclesSources sources={sources!} />
+                </button>
               )}
             </div>
             {/* Galerie d'images (01/09) : TOUJOURS visible, contrairement au
