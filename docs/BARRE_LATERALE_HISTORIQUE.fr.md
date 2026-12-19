@@ -34,7 +34,7 @@ Le glissement ne fait rien quand un autre geste est prioritaire : un bloc de cod
 
 ## Comportement de la liste d'historique (18 décembre 2026)
 
-- **Pas de points de suspension, pas de date sur la ligne.** Un titre long s'efface en fondu à sa fin au lieu d'afficher "...". La date et l'heure ne sont que dans la bulle de survol.
+- **Pas de points de suspension, pas de date sur la ligne.** Dans les barres latérales, une conversation n'affiche que les trois premiers mots de son titre. Le « … » que le serveur ajoute aux titres de plus de 80 caractères n'est jamais montré, ni dans la liste ni dans la bulle de survol, qui montre le titre en entier. L'historique plein écran garde le titre entier. La date et l'heure ne sont que dans la bulle de survol.
 - **Les titres prennent toute la ligne.** Le bouton d'options n'apparaît qu'au survol, posé sur la fin de la ligne (il ne garde plus une colonne vide), et le fondu en fin de titre est court, donc les premiers mots restent lisibles. Le bas de la liste garde une hauteur fixe pendant le chargement de la suite, donc le panneau ne tremble pas.
 - **Replier n'arrête jamais le chargement.** Replier un groupe ou une ligne alors qu'il reste des conversations continue de charger la suite, pour voir le titre des groupes suivants comme si tout était chargé.
 - **La conversation ouverte est retrouvée.** À l'ouverture du panneau, la liste charge les pages nécessaires (15 au plus) et centre la ligne de la conversation ouverte.

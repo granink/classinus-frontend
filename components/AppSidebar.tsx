@@ -217,7 +217,7 @@ function BulleAuSurvol({ texte, actif, children }: { texte: string; actif: boole
 function LibelleRail({ ouverte, children, titre = false }: { ouverte: boolean; children: React.ReactNode; titre?: boolean }) {
   return (
     <span
-      className={`${RAPPROCHE_LIBELLE_RAIL} dj-fondu-fin transition-[max-width,opacity] duration-300 ease-out ${
+      className={`${RAPPROCHE_LIBELLE_RAIL} overflow-hidden text-ellipsis whitespace-nowrap transition-[max-width,opacity] duration-300 ease-out ${
         titre ? "font-display text-lg font-bold text-dj-texte" : "text-sm font-medium"
       } ${
         ouverte ? "max-w-[180px] opacity-100" : "max-w-0 opacity-0"

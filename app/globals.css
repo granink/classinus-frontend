@@ -1411,9 +1411,9 @@ html[data-chat-glisse="true"] .dj-decale-chat {
   }
 }
 
-/* 18/12/2026, demande de Bourama : plus de points de suspension dans les barres latérales.
-   Un titre trop long est coupé net et s'efface en fondu sur sa fin, sans « ... ». */
-.dj-fondu-fin {
+/* Titre d'une conversation dans la liste d'historique : coupé net, avec un fondu court sur sa fin,
+   sans points de suspension. Classe propre à la liste (la classe dj-fondu-fin est utilisée ailleurs). */
+.dj-titre-fondu {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: clip;
