@@ -10,14 +10,20 @@ import { lireReglagesProchainMessage } from "@/lib/reglagesProchainMessage";
 
 export { documentModifiable, LONGUEUR_MIN_PASSAGE } from "@/lib/lecteurs/documentModifiable";
 
-export type ActionReecriture = "plus_court" | "plus_simple" | "plus_formel";
+// "libre" : la personne écrit elle-même ce qu'elle veut changer (consigne), au lieu de choisir une action prédéfinie.
+export type ActionReecriture = "plus_court" | "plus_simple" | "plus_formel" | "libre";
 
-export async function proposerReecriture(texte: string, action: ActionReecriture, signal?: AbortSignal): Promise<string> {
+export async function proposerReecriture(
+  texte: string,
+  action: ActionReecriture,
+  signal?: AbortSignal,
+  consigne?: string
+): Promise<string> {
   const modele = modeleActifProchainMessage();
   const { effort } = lireReglagesProchainMessage();
   const reponse = (await appelerApi("/api/documents/reecrire-passage", {
     method: "POST",
-    body: JSON.stringify({ texte, action, modele, effort }),
+    body: JSON.stringify({ texte, action, modele, effort, ...(action === "libre" ? { consigne } : {}) }),
     signal,
   })) as { texte: string };
   return reponse.texte;

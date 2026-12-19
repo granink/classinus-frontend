@@ -1,17 +1,19 @@
 "use client";
 
 import { RefObject, useCallback, useEffect, useRef, useState } from "react";
-import { Check, Pencil, RefreshCw, X } from "lucide-react";
+import { Check, Pencil, RefreshCw, Sparkles, X } from "lucide-react";
 import { FlottantAncre } from "@/components/FlottantAncre";
 import { messageErreur } from "@/lib/erreurs";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { LONGUEUR_MIN_PASSAGE } from "@/lib/lecteurs/documentModifiable";
 import { proposerReecriture, remplacerPassage, type ActionReecriture } from "@/lib/lecteurs/reecriturePassage";
 import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
+import { entreeDoitEnvoyer } from "@/lib/toucheEntreeEnvoi";
 
 // Modifier un passage de l'aperçu Word (18/12/2026, demande de Bourama, chantier generation-documents, étape 2).
 // La personne sélectionne du texte dans le document : une petite barre propose Plus court, Plus simple, Plus
-// formel ou Corriger à la main. Le modèle qui réécrit est celui qu'elle a choisi dans le chat (voir
+// formel, Demander à Classinus (elle écrit elle-même ce qu'elle veut changer, le modèle l'applique au passage
+// sélectionné) ou Corriger à la main. Le modèle qui réécrit est celui qu'elle a choisi dans le chat (voir
 // lib/lecteurs/reecriturePassage.ts). Elle voit le texte avant et après, accepte ou annule. Accepter enregistre une
 // NOUVELLE copie du document (l'ancienne reste intacte) et l'aperçu s'ouvre sur cette copie.
 //
@@ -21,10 +23,12 @@ import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
 
 type Selection = { texte: string; rect: { top: number; left: number; width: number; height: number } };
 
+// `consigne` : le texte écrit par la personne, seulement pour l'action "libre". Il est gardé pour "Autre version".
 type Phase =
   | { nom: "choix" }
-  | { nom: "attente"; action: ActionReecriture }
-  | { nom: "proposition"; action: ActionReecriture; texte: string }
+  | { nom: "consigne"; texte: string }
+  | { nom: "attente"; action: ActionReecriture; consigne?: string }
+  | { nom: "proposition"; action: ActionReecriture; texte: string; consigne?: string }
   | { nom: "manuel"; texte: string }
   | { nom: "enregistrement" }
   | { nom: "erreur"; message: string };
@@ -138,16 +142,16 @@ export function BarreReecriture({
   useEffect(() => () => abandonRef.current?.abort(), []);
 
   const demander = useCallback(
-    async (action: ActionReecriture) => {
+    async (action: ActionReecriture, consigne?: string) => {
       if (!selection) return;
       abandonRef.current?.abort();
       const abandon = new AbortController();
       abandonRef.current = abandon;
-      setPhase({ nom: "attente", action });
+      setPhase({ nom: "attente", action, consigne });
       try {
-        const texte = await proposerReecriture(selection.texte, action, abandon.signal);
+        const texte = await proposerReecriture(selection.texte, action, abandon.signal, consigne);
         if (abandon.signal.aborted) return;
-        setPhase({ nom: "proposition", action, texte });
+        setPhase({ nom: "proposition", action, texte, consigne });
       } catch (e) {
         if (abandon.signal.aborted) return;
         setPhase({ nom: "erreur", message: messageErreur(e, locale) });
@@ -208,9 +212,46 @@ export function BarreReecriture({
             <button type="button" className={BOUTON_PILULE} onClick={() => void demander("plus_formel")}>
               {t.reecrirePlusFormel}
             </button>
+            <button type="button" className={BOUTON_PILULE} onClick={() => setPhase({ nom: "consigne", texte: "" })}>
+              <Sparkles size={13} /> {t.reecrireDemander}
+            </button>
             <button type="button" className={BOUTON_PILULE} onClick={() => setPhase({ nom: "manuel", texte: selection.texte })}>
               <Pencil size={13} /> {t.reecrireAMain}
             </button>
+          </div>
+        )}
+
+        {phase.nom === "consigne" && (
+          <div className={`${PANNEAU} flex flex-col gap-2 p-3`}>
+            <p className="text-xs font-medium text-dj-texte">{t.reecrireConsigneTitre}</p>
+            <textarea
+              autoFocus
+              rows={3}
+              aria-label={t.reecrireConsigneEtiquette}
+              placeholder={t.reecrireConsigneExemple}
+              value={phase.texte}
+              onChange={(e) => setPhase({ nom: "consigne", texte: e.target.value })}
+              onKeyDown={(e) => {
+                if (entreeDoitEnvoyer(e)) {
+                  e.preventDefault();
+                  if (phase.texte.trim()) void demander("libre", phase.texte.trim());
+                }
+              }}
+              className="w-full resize-y rounded-lg border border-dj-bordure bg-dj-surface-haute p-2 text-sm text-dj-texte outline-none placeholder:text-dj-texte-muet focus-visible:border-dj-texte-muet"
+            />
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <button type="button" className={BOUTON_SECONDAIRE} onClick={fermer}>
+                <X size={13} /> {t.reecrireAnnuler}
+              </button>
+              <button
+                type="button"
+                className={BOUTON_PRINCIPAL}
+                disabled={!phase.texte.trim()}
+                onClick={() => void demander("libre", phase.texte.trim())}
+              >
+                <Sparkles size={13} /> {t.reecrireEnvoyer}
+              </button>
+            </div>
           </div>
         )}
 
@@ -237,7 +278,12 @@ export function BarreReecriture({
             </div>
             <p className="text-[11px] text-dj-texte-muet">{t.reecrireNote}</p>
             <div className="flex flex-wrap items-center justify-end gap-2">
-              <button type="button" className={BOUTON_SECONDAIRE} onClick={() => void demander(phase.action)}>
+              {phase.action === "libre" && (
+                <button type="button" className={BOUTON_SECONDAIRE} onClick={() => setPhase({ nom: "consigne", texte: phase.consigne ?? "" })}>
+                  <Pencil size={13} /> {t.reecrireModifierDemande}
+                </button>
+              )}
+              <button type="button" className={BOUTON_SECONDAIRE} onClick={() => void demander(phase.action, phase.consigne)}>
                 <RefreshCw size={13} /> {t.reecrireAutreVersion}
               </button>
               <button type="button" className={BOUTON_SECONDAIRE} onClick={fermer}>
