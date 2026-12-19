@@ -1417,14 +1417,6 @@ html[data-chat-glisse="true"] .dj-decale-chat {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: clip;
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent 100%);
-  mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent 100%);
-}
-
-/* 18/12/2026, demande de Bourama : la barre de défilement garde sa taille normale, mais elle ne
-   réserve plus de place à côté des titres. Elle se pose par dessus le contenu, qui prend toute
-   la largeur du panneau. La largeur réelle de la barre est mesurée par useBarreSuperposee et
-   vaut 0 quand il n'y a pas de barre. */
-.dj-sous-la-barre {
-  margin-right: calc(-1 * var(--dj-barre-reelle, 0px));
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.25rem), transparent 100%);
+  mask-image: linear-gradient(to right, #000 calc(100% - 1.25rem), transparent 100%);
 }

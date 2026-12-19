@@ -16,7 +16,6 @@ import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { useLocale } from "@/lib/i18n/useLocale";
 import type { Locale } from "@/lib/i18n/locale";
 import { dateBulleFil } from "@/lib/datesHistorique";
-import { useBarreSuperposee } from "@/lib/useBarreSuperposee";
 import { BulleFil, useBulleSurvolFil } from "@/components/chat/BulleFil";
 
 export const LONGUEUR_MAX_TITRE = 80;
@@ -210,8 +209,6 @@ export function ListeHistorique({
 
   // A la reouverture du panneau, la conversation ouverte doit etre visible sans avoir a
   // defiler : on charge les pages necessaires pour la trouver, puis on centre sa ligne.
-  const [racineEl, setRacineEl] = useState<HTMLDivElement | null>(null);
-  useBarreSuperposee(defilementParent === undefined ? racineEl : null);
   const defilementActiveFait = useRef(false);
   const pagesRechercheActive = useRef(0);
   const [essaiDefilement, setEssaiDefilement] = useState(0);
@@ -365,14 +362,11 @@ export function ListeHistorique({
 
   return (
     <div
-      ref={(el) => {
-        racineRef.current = el;
-        setRacineEl(el);
-      }}
+      ref={racineRef}
       data-dj-sans-barre-mobile=""
-      className={`${defilementParent === undefined ? "dj-scroll-isole overflow-y-auto overflow-x-hidden " : ""}${className}`}
+      className={`${defilementParent === undefined ? "dj-scroll-isole overflow-y-auto " : ""}${className}`}
     >
-      <div className={defilementParent === undefined ? "dj-sous-la-barre" : undefined}>
+      <div>
         {erreurAction && (
           <p role="alert" className="animate-dj-fade-in-rapide px-2.5 pb-1.5 pt-1 text-xs text-red-500">
             {erreurAction}
@@ -405,7 +399,7 @@ export function ListeHistorique({
         ))}
 
         {aPlus && (
-          <div ref={sentinelleRef} className="py-1">
+          <div ref={sentinelleRef} className="py-1" style={{ minHeight: grand ? 148 : 124 }}>
             {chargementPlus && <SqueletteLignes grand={grand} />}
             {erreurPlus && (
               <button
@@ -678,7 +672,7 @@ function LigneFil({
         <button
           onClick={() => (estActive ? onChoisirActive?.() : onSelectionner(fil))}
           disabled={estActive && !onChoisirActive}
-          className={`flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden px-2.5 py-2 text-left ${texte} ${
+          className={`flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden py-2 pl-2.5 pr-2 text-left ${texte} ${
             "text-dj-texte"
           }`}
         >
@@ -696,7 +690,7 @@ function LigneFil({
           title="Options"
           // Sur ordinateur le bouton apparait au survol de la ligne ; sur
           // ecran tactile (pas de survol) il reste toujours visible.
-          className={`mr-1 flex-shrink-0 rounded-md p-1 text-dj-texte-muet transition-[opacity,color,background-color] hover:bg-dj-surface hover:text-dj-texte focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 ${
+          className={`mr-1 flex-shrink-0 rounded-md p-1 text-dj-texte-muet transition-[opacity,color,background-color] hover:bg-dj-surface hover:text-dj-texte focus-visible:opacity-100 [@media(hover:hover)]:absolute [@media(hover:hover)]:right-1 [@media(hover:hover)]:top-1/2 [@media(hover:hover)]:-translate-y-1/2 [@media(hover:hover)]:bg-dj-surface-haute [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 ${
             menu ? "!opacity-100 text-dj-texte" : ""
           }`}
         >
