@@ -3020,6 +3020,19 @@ const EN: Record<string, string> = {
   // Lien vers le chat depuis le formulaire Générer et depuis les presets Marketing Studio (07/11/2026).
   "Faire avec Classinus": "Do it with Classinus",
   "La génération à partir des presets Marketing Studio n'est pas encore disponible. Elle arrivera bientôt.": "Generation from Marketing Studio presets is not available yet. It is coming soon.",
+  "à Classinus": "to Classinus",
+  "Retourner à Classinus": "Back to Classinus",
+  "Découvrir Classinus : guide des fonctionnalités": "Discover Classinus: features guide",
+  "Ouvrir tes fichiers sans quitter Classinus": "Open your files without leaving Classinus",
+  "Ce fichier n'est pas du texte. Il est conservé tel quel avec le skill.": "This file is not text. It is kept as is with the skill.",
+  "Communauté Classinus : bibliothèque, skills et produits partagés": "Classinus community: shared library, skills and products",
+  "Explore ce que la communauté Classinus partage : un catalogue de documents, des skills pour personnaliser l'IA, et des sites, applis et plateformes publiés par d'autres utilisateurs.": "Explore what the Classinus community shares: a catalogue of documents, skills to customize AI, and sites, apps and platforms published by other users.",
+  "Classinus est une plateforme qui permet d'accéder aux grands modèles d'IA en Afrique, avec les outils pour s'en servir : agents personnalisables, connecteurs vers des applications et services, recherche web et documentaire, création de fichiers et exécution de code dans un environnement isolé. Accessible sur le web, Android et Windows, en français et en anglais.": "Classinus is a platform that gives access to leading AI models in Africa, with the tools to use them: customizable agents, connectors to apps and services, web and document search, file creation and code execution in an isolated environment. Available on the web, Android and Windows, in French and English.",
+  "Document partagé sur la bibliothèque publique de Classinus. / Document shared on the Classinus public library.": "Document shared on the Classinus public library.",
+  "Dossier de la bibliothèque publique de Classinus": "Public folder on the Classinus library",
+  "Ouvrir dans Classinus / Open in Classinus": "Open in Classinus",
+  "Contenu du skill / Skill content": "Skill content",
+  "Skill partagé sur le catalogue public de Classinus. / Skill shared on the Classinus public catalogue.": "Skill shared on the Classinus public catalogue.",
 };
 
 function normaliserCasse(texte: string): string {
