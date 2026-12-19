@@ -62,9 +62,9 @@ try {
   const posInstall = principal.indexOf('installerRefererYoutube();');
   assert.ok(posInstall > 0, 'installerRefererYoutube non appele dans main.ts');
   assert.ok(posInstall < principal.indexOf('new BrowserWindow('), 'regle installee apres la creation des fenetres');
-  for (const fichier of ['components/chat/LinkPreview.tsx', 'components/chat/CartesVideosBulle.tsx']) {
+  for (const fichier of ['components/chat/LecteurYoutubeCadre.tsx', 'public/lecteur-youtube.html']) {
     const source = await readFile(join(racine, fichier), 'utf8');
-    assert.ok(source.includes('referrerPolicy="strict-origin-when-cross-origin"'), `${fichier} sans referrerPolicy`);
+    assert.ok(/referrerPolicy(="|\s*=\s*")strict-origin-when-cross-origin/.test(source), `${fichier} sans referrerPolicy`);
   }
 
   // 6. Focus de la superposition : apres un clic hors champ de texte, la fenetre du dessous

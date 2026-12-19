@@ -1,5 +1,6 @@
 "use client";
 
+import { relayerYoutubeDansHtml } from "@/lib/lecteurYoutube";
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import { AppWindow } from "lucide-react";
 import { BlocExpansible } from "./BlocExpansible";
@@ -262,7 +263,7 @@ export function WidgetSandbox({ code, partageable = true }: { code: string; part
   const policeRef = useRef(police);
   policeRef.current = police;
   const srcDoc = useMemo(
-    () => (codeStable === null ? undefined : construireDocumentWidget(codeStable, resoluRef.current, { aPlat: true, policeCss: policeRef.current ?? "" })),
+    () => (codeStable === null ? undefined : relayerYoutubeDansHtml(construireDocumentWidget(codeStable, resoluRef.current, { aPlat: true, policeCss: policeRef.current ?? "" }))),
     [codeStable],
   );
   const envoyerTheme = useCallback((cadre: HTMLIFrameElement | null) => {

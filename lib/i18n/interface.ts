@@ -2117,6 +2117,7 @@ const EN: Record<string, string> = {
   "Régénérer": "Regenerate",
   "Dessin, géométrie, graphe, croquis": "Drawing, geometry, graph, sketch",
   "Fermer la vidéo": "Close video",
+  "Ouvrir sur YouTube": "Open on YouTube",
   "Précise ta réponse...": "Specify your answer...",
   "Ta réponse...": "Your answer...",
   "X effectuée": "X completed",

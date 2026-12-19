@@ -2,7 +2,7 @@
 
 [English version] · [Français](LECTEURS_PROPRES.fr.md)
 
-Bourama's request of 5 December 2026: every reader Classinus shows must be drawn by Classinus, not borrowed from the browser or from another company. This document covers phase 1. The YouTube player and the PDF reader are left as they are, on purpose.
+Bourama's request of 5 December 2026: every reader Classinus shows must be drawn by Classinus, not borrowed from the browser or from another company. This document covers phase 1. The YouTube player and the PDF reader are left as they are, on purpose (the YouTube loading was later fixed, see the last section).
 
 ## What changed
 
@@ -71,3 +71,14 @@ Each format added on 17 December 2026 has its own icon on its chat card (`EXTENS
 ## Shared file page
 
 The share page of a personal library file (`components/ConsultationFichierBibliothequePerso.tsx`) used to preview PDF files only. It now shows the same preview as the chat and the library for every type (`components/ApercuFichierPartage.tsx`, loaded on demand and never on the server). A type with no preview keeps its Download button, with no empty frame. The public page of a file (`components/PagePubliqueBibliotheque.tsx`) stays a server rendered page with an "Open in Classinus" button, on purpose.
+
+## YouTube player: loading and the relay page (19 December 2026)
+
+Bourama's report: YouTube videos loaded slowly or not at all, everywhere. The player itself is still YouTube's official one, but how it is started changed.
+
+- **Why it failed.** YouTube requires every embedded player to identify the page with the `Referer` header, and shows error 153 otherwise. Three places did not send one: the sites and widgets of Classinus (an isolated `srcdoc` iframe with no origin), and the Android and iOS app (`https://localhost`). The PC app was fixed earlier in `electron/refererYoutube.ts`.
+- **The relay page.** `public/lecteur-youtube.html` is a tiny page on the real domain (`https://classinus.com`). It embeds the YouTube player with the right `Referer`, shows a spinner, and offers "Open on YouTube" after 8 seconds. It accepts only a valid 11 character video id and a short list of player settings. Its headers (`vercel.json`) allow it to be framed anywhere; every other page keeps `X-Frame-Options: SAMEORIGIN`.
+- **Sites and widgets.** `preparerDocumentSite` (`lib/scriptRouteurSite.ts`) and `WidgetSandbox.tsx` replace each YouTube iframe by the relay page (`relayerYoutubeDansHtml` in `lib/lecteurYoutube.ts`). A small script also rewrites iframes the site creates later. The author of a site does nothing special.
+- **Chat.** `components/chat/LecteurYoutubeCadre.tsx` is the one player frame, used by pasted links (`LinkPreview.tsx`) and found videos (`CartesVideosBulle.tsx`). It shows a loading indicator and the "Open on YouTube" fallback. In the Android and iOS app it uses the relay page; on the web and in the PC app it stays direct.
+- **Speed.** `app/layout.tsx` opens the connections to `youtube.com`, `i.ytimg.com` and `img.youtube.com` as soon as the page arrives (`preconnect`).
+- Tests: `npm run test:relais-youtube` and `npm run test:lecteur-youtube`.

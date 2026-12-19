@@ -49,6 +49,7 @@
     "test:phrase-crayon": "node tests/verifier-phrase-crayon.mjs",
     "test:traits-crayon": "node tests/verifier-traits-crayon.mjs",
     "test:lecteur-youtube": "node tests/verifier-lecteur-youtube.mjs",
+    "test:relais-youtube": "node --experimental-strip-types tests/verifier-relais-youtube.mjs",
     "test:liens-entrants": "node tests/verifier-liens-entrants.mjs",
     "test:gestion-erreurs": "node tests/verifier-gestion-erreurs.mjs",
     "test:reprise-flux-chat": "node tests/verifier-reprise-flux-chat.mjs",

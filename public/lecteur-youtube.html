@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Lecteur YouTube</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: system-ui, sans-serif; }
+  #cadre { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  #attente { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; }
+  #attente[hidden] { display: none; }
+  .rond { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255,255,255,.25); border-top-color: #fff; animation: tour .8s linear infinite; }
+  #secours { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font-size: 13px; }
+  #secours a { color: #fff; background: rgba(0,0,0,.7); padding: 6px 12px; border-radius: 999px; text-decoration: none; }
+  #secours[hidden] { display: none; }
+  @keyframes tour { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .rond { animation-duration: 3s; } }
+</style>
+</head>
+<body>
+<!--
+  Relais du lecteur YouTube (19/12/2026). Les sites et les widgets de Classinus tournent dans une iframe isolée
+  (sandbox, origine opaque, srcdoc) : une vidéo YouTube intégrée directement n'y reçoit aucune adresse d'origine
+  (en-tête Referer) et YouTube répond "Erreur 153" ou charge sans fin. Cette page a une vraie adresse https : elle
+  intègre le lecteur à la place, avec le Referer exigé par YouTube. Les sites la reçoivent à la place de l'iframe
+  YouTube grâce à lib/lecteurYoutube.ts (relayerYoutubeDansHtml).
+-->
+<div id="attente"><div class="rond"></div></div>
+<div id="secours" hidden><a id="lien" target="_blank" rel="noopener noreferrer"></a></div>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var id = params.get("v") || "";
+  if (!/^[\w-]{11}$/.test(id)) { document.getElementById("attente").hidden = true; return; }
+
+  // Seuls ces réglages du lecteur sont repris de la demande d'origine.
+  var permis = ["autoplay", "mute", "start", "end", "loop", "controls", "rel", "playsinline", "cc_load_policy", "cc_lang_pref", "hl", "modestbranding", "fs", "disablekb"];
+  var q = new URLSearchParams();
+  permis.forEach(function (cle) { var v = params.get(cle); if (v !== null && /^[\w-]{0,12}$/.test(v)) q.set(cle, v); });
+  if (!q.has("playsinline")) q.set("playsinline", "1");
+  if (!q.has("rel")) q.set("rel", "0");
+  if (q.get("loop") === "1") q.set("playlist", id);
+
+  var cadre = document.createElement("iframe");
+  cadre.id = "cadre";
+  cadre.title = "YouTube";
+  cadre.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen";
+  cadre.allowFullscreen = true;
+  cadre.referrerPolicy = "strict-origin-when-cross-origin";
+  cadre.src = "https://www.youtube.com/embed/" + id + "?" + q.toString();
+  cadre.addEventListener("load", function () { document.getElementById("attente").hidden = true; });
+  document.body.appendChild(cadre);
+
+  var anglais = !/^fr/i.test(navigator.language || "fr");
+  var lien = document.getElementById("lien");
+  lien.href = "https://www.youtube.com/watch?v=" + id;
+  lien.textContent = anglais ? "Open on YouTube" : "Ouvrir sur YouTube";
+  setTimeout(function () { document.getElementById("secours").hidden = false; }, 8000);
+})();
+</script>
+</body>
+</html>

@@ -155,6 +155,11 @@ export default function RacineLayout({
       suppressHydrationWarning
     >
       <head>
+        {/* 19/12/2026, demande de Bourama : les vidéos YouTube étaient lentes à démarrer. Le navigateur ouvre la
+            connexion à YouTube et à ses miniatures dès l'arrivée sur la page, pas au clic sur la vidéo. */}
+        <link rel="preconnect" href="https://www.youtube.com" />
+        <link rel="preconnect" href="https://i.ytimg.com" />
+        <link rel="preconnect" href="https://img.youtube.com" />
         {/* Fiche d'identité de Classinus pour les moteurs de recherche et les
             IA (11/10/2026, chantier "visibilité auprès des IA") : voir
             lib/donneesApplication.ts. Dans le HTML du serveur, donc lue

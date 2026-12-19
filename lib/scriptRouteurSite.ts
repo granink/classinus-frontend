@@ -1,3 +1,4 @@
+import { SCRIPT_RELAIS_YOUTUBE, relayerYoutubeDansHtml } from "@/lib/lecteurYoutube";
 import { construireDocumentWidget } from "@/components/chat/WidgetSandbox";
 import type { ThemeIframe } from "./paletteIframe";
 
@@ -266,8 +267,9 @@ function insererApres(html: string, motif: RegExp, ajout: string): string | null
 
 /** Document prêt pour l'iframe d'un site : stockage de secours au début, routeur de liens à la fin. */
 export function preparerDocumentSite(code: string, theme: ThemeIframe): string {
-  const base = estDocumentComplet(code) ? code : construireDocumentWidget(code, theme);
-  const debut = `<script>${SCRIPT_STOCKAGE}</script>`;
+  // 19/12/2026 : les iframes YouTube passent par la page relais, sans quoi YouTube refuse de les lire (iframe isolée).
+  const base = relayerYoutubeDansHtml(estDocumentComplet(code) ? code : construireDocumentWidget(code, theme));
+  const debut = `<script>${SCRIPT_STOCKAGE}</script><script>${SCRIPT_RELAIS_YOUTUBE}</script>`;
   const fin = `<script>${SCRIPT_ROUTEUR}</script>`;
 
   const avecDebut =

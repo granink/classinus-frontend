@@ -71,3 +71,14 @@ Chaque format ajouté le 17 décembre 2026 a sa propre icône sur sa carte du ch
 ## Page de partage d'un fichier
 
 La page de partage d'un fichier de la bibliothèque perso (`components/ConsultationFichierBibliothequePerso.tsx`) n'affichait un aperçu que pour les PDF. Elle montre maintenant le même aperçu que le chat et la bibliothèque pour tous les types (`components/ApercuFichierPartage.tsx`, chargé à la demande et jamais côté serveur). Un type sans aperçu garde son bouton Télécharger, sans cadre vide. La page publique d'un fichier (`components/PagePubliqueBibliotheque.tsx`) reste volontairement une page rendue côté serveur avec un bouton « Ouvrir dans Classinus ».
+
+## Lecteur YouTube : chargement et page relais (19 décembre 2026)
+
+Signalement de Bourama : les vidéos YouTube se chargeaient lentement ou pas du tout, partout. Le lecteur reste celui de YouTube, mais la façon de le démarrer a changé.
+
+- **Pourquoi ça échouait.** YouTube exige que tout lecteur intégré identifie la page par l'en-tête `Referer`, et affiche l'erreur 153 sinon. Trois endroits n'en envoyaient pas : les sites et les widgets de Classinus (iframe isolée en `srcdoc`, sans origine), et l'appli Android et iOS (`https://localhost`). L'appli PC avait été corrigée plus tôt dans `electron/refererYoutube.ts`.
+- **La page relais.** `public/lecteur-youtube.html` est une toute petite page sur le vrai domaine (`https://classinus.com`). Elle intègre le lecteur YouTube avec le bon `Referer`, affiche un indicateur de chargement et propose « Ouvrir sur YouTube » au bout de 8 secondes. Elle n'accepte qu'un identifiant de vidéo valide (11 caractères) et une courte liste de réglages du lecteur. Ses en-têtes (`vercel.json`) permettent de l'intégrer partout ; toutes les autres pages gardent `X-Frame-Options: SAMEORIGIN`.
+- **Sites et widgets.** `preparerDocumentSite` (`lib/scriptRouteurSite.ts`) et `WidgetSandbox.tsx` remplacent chaque iframe YouTube par la page relais (`relayerYoutubeDansHtml` dans `lib/lecteurYoutube.ts`). Un petit script réécrit aussi les iframes créées plus tard par le site. L'auteur d'un site n'a rien de spécial à faire.
+- **Chat.** `components/chat/LecteurYoutubeCadre.tsx` est l'unique cadre du lecteur, utilisé par les liens collés (`LinkPreview.tsx`) et les vidéos trouvées (`CartesVideosBulle.tsx`). Il affiche un indicateur de chargement et le lien « Ouvrir sur YouTube ». Dans l'appli Android et iOS, il passe par la page relais ; sur le web et dans l'appli PC, il reste direct.
+- **Rapidité.** `app/layout.tsx` ouvre les connexions vers `youtube.com`, `i.ytimg.com` et `img.youtube.com` dès l'arrivée sur la page (`preconnect`).
+- Tests : `npm run test:relais-youtube` et `npm run test:lecteur-youtube`.

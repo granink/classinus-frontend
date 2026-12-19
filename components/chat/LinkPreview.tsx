@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ExternalLink, Globe, Play, X } from "lucide-react";
+import { ExternalLink, Globe, Play } from "lucide-react";
 import { Skeleton } from "../Skeleton";
 import { creerMemoireElements } from "@/lib/memoireElementsRiches";
 import { API_URL } from "@/lib/api";
 import { FichierChip } from "./FichierChip";
 import { LecteurMedia, typeMedia } from "./LecteurMedia";
 import { BoutonCopierLien } from "./BoutonCopierLien";
+import { LecteurYoutubeCadre } from "./LecteurYoutubeCadre";
 import { estPlateformeVideo, idYoutube } from "@/lib/liensVideo";
 
 // Lien dans le chat. Utilisé par le composant `a` custom de BulleMessage.tsx pour tout lien qui
@@ -66,25 +67,8 @@ type Apercu = { titre: string | null; image: string | null; description: string 
 // général). autoplay=1 : la vignette servait déjà de "aperçu", inutile de
 // forcer un second clic une fois qu'on a choisi de lancer la lecture.
 function LecteurYoutubeInline({ idVideo, onFermer }: { idVideo: string; onFermer: () => void }) {
-  return (
-    <span className="relative block aspect-video w-full overflow-hidden bg-black">
-      <iframe
-        src={`https://www.youtube.com/embed/${idVideo}?autoplay=1`}
-        title="Lecteur YouTube"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowFullScreen
-        referrerPolicy="strict-origin-when-cross-origin"
-        className="h-full w-full"
-      />
-      <button
-        onClick={onFermer}
-        aria-label="Fermer la vidéo"
-        className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white transition-colors hover:bg-black/90"
-      >
-        <X size={15} />
-      </button>
-    </span>
-  );
+  // 19/12/2026 : le cadre (chargement, lien de secours, relais natif) est partagé, voir LecteurYoutubeCadre.tsx.
+  return <LecteurYoutubeCadre idVideo={idVideo} titre="Lecteur YouTube" onFermer={onFermer} />;
 }
 
 // Mémoire (23/09/2026) : un aperçu déjà chargé réapparaît tout de suite s'il
