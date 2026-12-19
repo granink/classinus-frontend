@@ -8,34 +8,17 @@ import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
 
 // Indication de l'aperçu Word (19/12/2026, demande de Bourama) : un document créé par Classinus se modifie en
 // sélectionnant un passage (BarreReecriture.tsx), mais rien ne le laisse deviner. Une petite mention apparaît donc
-// en bas de l'aperçu. Elle disparaît dès que la personne sélectionne un passage, ou qu'elle la ferme, et ne revient
-// plus ensuite : le choix est retenu dans ce navigateur.
-
-const CLE_MEMOIRE = "classinus:indice-modifier-passage-vu";
-
-function dejaVu(): boolean {
-  try {
-    return window.localStorage.getItem(CLE_MEMOIRE) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function retenirVu() {
-  try {
-    window.localStorage.setItem(CLE_MEMOIRE, "1");
-  } catch {
-    // Mémoire du navigateur indisponible (navigation privée) : l'indication reviendra à la prochaine ouverture.
-  }
-}
+// en bas de l'aperçu, à CHAQUE ouverture d'un document modifiable (20/12/2026, demande de Bourama : pas une seule
+// fois). Elle disparaît dès que la personne sélectionne un passage, ou qu'elle la ferme, pour cette ouverture
+// seulement. Rien n'est retenu dans le navigateur.
 
 export function IndiceModification({ conteneurRef }: { conteneurRef: RefObject<HTMLElement | null> }) {
   const t = textesLecteurs(useLocale());
   const [visible, setVisible] = useState(false);
 
-  // Lu après le montage : le navigateur seul sait si l'indication a déjà été vue.
+  // Affichée à chaque ouverture : le composant est monté à chaque ouverture de l'aperçu.
   useEffect(() => {
-    if (!dejaVu()) setVisible(true);
+    setVisible(true);
   }, []);
 
   // Un passage sélectionné dans le document : la personne a trouvé, l'indication n'a plus lieu d'être.
@@ -47,7 +30,6 @@ export function IndiceModification({ conteneurRef }: { conteneurRef: RefObject<H
       if (!selection || selection.isCollapsed || !conteneur) return;
       if (!conteneur.contains(selection.anchorNode)) return;
       if (selection.toString().trim().length < LONGUEUR_MIN_PASSAGE) return;
-      retenirVu();
       setVisible(false);
     }
     document.addEventListener("selectionchange", surSelection);
@@ -65,10 +47,7 @@ export function IndiceModification({ conteneurRef }: { conteneurRef: RefObject<H
           type="button"
           aria-label={t.indiceModifierFermer}
           title={t.indiceModifierFermer}
-          onClick={() => {
-            retenirVu();
-            setVisible(false);
-          }}
+          onClick={() => setVisible(false)}
           className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte outline-none focus-visible:bg-dj-surface-haute"
         >
           <X size={13} />
