@@ -1,4 +1,4 @@
-import { forwardRef, type ReactNode } from "react";
+import { forwardRef } from "react";
 import type { LucideProps } from "lucide-react";
 
 // Logos de Word, Excel et PowerPoint, tirés de la collection Simple Icons (simpleicons.org, domaine public CC0).
@@ -63,54 +63,41 @@ export const IconePdf = forwardRef<SVGSVGElement, LucideProps>((props, ref) => (
 ));
 IconePdf.displayName = "IconePdf";
 
-// Variante dessinée pour les cartes de fichiers du chat (components/chat/FichierChip.tsx) : une feuille à coin plié tracée
-// avec la couleur du texte, sans fond, et une ligne de couleur qui désigne l'application (bleu Word, vert Excel, rouge
-// PowerPoint). Ce ne sont pas les logos officiels. Les logos de pastille ci-dessus restent ceux des lecteurs
-// (« Ouvrir avec », aperçu d'un fichier partagé, raccourci Docs).
-type PropsFeuille = LucideProps & { accent: string; contenu: ReactNode };
+// Variante pour les cartes de fichiers du chat (components/chat/FichierChip.tsx) : la silhouette des logos actuels, remplie
+// de la couleur de l'application et sans pastille derrière. La lettre et les lignes sont découpées dans la forme, le
+// fond de la carte passe donc au travers. Les logos à pastille ci-dessus restent ceux des lecteurs (« Ouvrir avec »,
+// aperçu d'un fichier partagé, raccourci Docs, en-tête du panneau du lecteur).
+type PropsSilhouette = LucideProps & { couleur: string; trace: string };
 
-const FeuilleOffice = forwardRef<SVGSVGElement, PropsFeuille>(
-  ({ size = 24, color: _color, strokeWidth: _strokeWidth, className, accent, contenu, ...reste }, ref) => (
+const SilhouetteOffice = forwardRef<SVGSVGElement, PropsSilhouette>(
+  ({ size = 24, color: _color, strokeWidth: _strokeWidth, className, couleur, trace, ...reste }, ref) => (
     <svg
       ref={ref}
       xmlns="http://www.w3.org/2000/svg"
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.6}
-      strokeLinecap="round"
-      strokeLinejoin="round"
       className={className}
       aria-hidden="true"
       {...reste}
     >
-      <path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
-      <path d="M14 3v5h5" />
-      <path d="M8.5 12h7" stroke={accent} strokeWidth={2.4} />
-      {contenu}
+      <path fill={couleur} d={trace} />
     </svg>
   )
 );
-FeuilleOffice.displayName = "FeuilleOffice";
+SilhouetteOffice.displayName = "SilhouetteOffice";
 
 export const IconeWordCarte = forwardRef<SVGSVGElement, LucideProps>((props, ref) => (
-  <FeuilleOffice ref={ref} accent="#2F6FDE" contenu={<path d="M8.5 15.5h7M8.5 18.5h4" />} {...props} />
+  <SilhouetteOffice ref={ref} couleur="#185ABD" trace={TRACE_WORD} {...props} />
 ));
 IconeWordCarte.displayName = "IconeWordCarte";
 
 export const IconeExcelCarte = forwardRef<SVGSVGElement, LucideProps>((props, ref) => (
-  <FeuilleOffice ref={ref} accent="#1E9E5A" contenu={<path d="M8.5 15.5h7M8.5 18.5h7M12 12.5v6" />} {...props} />
+  <SilhouetteOffice ref={ref} couleur="#107C41" trace={TRACE_EXCEL} {...props} />
 ));
 IconeExcelCarte.displayName = "IconeExcelCarte";
 
 export const IconePowerPointCarte = forwardRef<SVGSVGElement, LucideProps>((props, ref) => (
-  <FeuilleOffice
-    ref={ref}
-    accent="#E0452B"
-    contenu={<rect x="8.5" y="14.5" width="7" height="4" rx="0.8" />}
-    {...props}
-  />
+  <SilhouetteOffice ref={ref} couleur="#C43E1C" trace={TRACE_POWERPOINT} {...props} />
 ));
 IconePowerPointCarte.displayName = "IconePowerPointCarte";
