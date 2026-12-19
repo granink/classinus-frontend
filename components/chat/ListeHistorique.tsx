@@ -53,7 +53,7 @@ export function titreSansPoints(titre: string): string {
 }
 
 // Dans les barres laterales : seulement les premiers mots de la conversation.
-const MOTS_TITRE_BARRE = 3;
+const MOTS_TITRE_BARRE = 4;
 export function titreCourt(titre: string): string {
   return titreSansPoints(titre).split(/\s+/).slice(0, MOTS_TITRE_BARRE).join(" ");
 }
