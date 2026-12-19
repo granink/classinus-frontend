@@ -8,6 +8,7 @@ import { ContexteEnteteLecteur } from "@/components/lecteurs/ContexteEnteteLecte
 import { TYPE_MIME_PAR_EXTENSION } from "@/components/chat/contenuLecteurFichier";
 import { estFichierMarkdown } from "@/components/VisionneuseBibliotheque";
 import { fichierDepuisCode } from "@/lib/partagesVisuels";
+import { URL_SITE } from "@/lib/routesProfils";
 import { telecharger } from "@/lib/telecharger";
 import { textesPartageVisuel } from "@/lib/textesPartageVisuel";
 import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
@@ -116,7 +117,7 @@ export function LecteurFichierPartage({ code, titre }: { code: string; titre: st
             <Download size={16} />
           </button>
           <a
-            href="/"
+            href={URL_SITE}
             className="shrink-0 rounded-lg border border-dj-bordure bg-dj-surface-haute px-3 py-1.5 text-xs text-dj-texte hover:opacity-90"
           >
             {t.ouvrirDansClassinus}

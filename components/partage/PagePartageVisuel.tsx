@@ -11,7 +11,11 @@ import { LecteurFichierPartage } from "./LecteurFichierPartage";
 import { SitePublie } from "./SitePublie";
 import { SignalerSiteModal } from "./SignalerSiteModal";
 import { useSurveillanceVersion } from "@/lib/useSurveillanceVersion";
+import { URL_SITE } from "@/lib/routesProfils";
 
+// Les liens vers Classinus utilisent l'adresse complète du site (URL_SITE) et jamais "/" : sur une adresse
+// <nom>.classinus.com, "/" est la page du site partagé elle même (réécriture dans next.config.mjs), donc un lien "/"
+// rouvrait le même partage au lieu d'ouvrir Classinus (19/12/2026, demande de Bourama).
 // Contenu de /partage/[id] : lit le lien puis affiche le visuel dans le composant du chat qui lui correspond, sans
 // bouton de partage (partageable faux : le visiteur n'a pas forcément de compte, et ce n'est pas son visuel).
 type Lecture =
@@ -81,7 +85,7 @@ export function PagePartageVisuel({ id }: { id: string }) {
           style={{ bottom: "max(0.5rem, env(safe-area-inset-bottom))", right: "max(0.5rem, env(safe-area-inset-right))" }}
           className="fixed z-10 flex items-center gap-2 rounded-full bg-black/55 px-2.5 py-1 text-[11px] text-white/90 backdrop-blur"
         >
-          <a href="/" target="_blank" rel="noopener noreferrer" className="hover:underline">
+          <a href={URL_SITE} target="_blank" rel="noopener noreferrer" className="hover:underline">
             {t.creeAvec}
           </a>
           <span aria-hidden>·</span>
@@ -103,7 +107,7 @@ export function PagePartageVisuel({ id }: { id: string }) {
           {lecture.etat === "ok" && lecture.partage.titre ? lecture.partage.titre : t.titreEnTete}
         </span>
         <a
-          href="/"
+          href={URL_SITE}
           className="shrink-0 rounded-lg border border-dj-bordure bg-dj-surface-haute px-3 py-1.5 text-xs text-dj-texte hover:opacity-90"
         >
           {t.ouvrirDansClassinus}
