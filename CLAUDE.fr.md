@@ -213,3 +213,14 @@ Règle du propriétaire du projet du 15 décembre 2026. Elle vaut pour chaque pa
 - Une session expirée est traitée pareil. Quand le serveur refuse un jeton, `fermerSessionSiRefusee` (`lib/sessionRefusee.ts`) fait confirmer par Supabase, puis ferme la session sur l'appareil : toute l'application passe en mode visiteur. Une panne réseau ne déconnecte jamais personne. Le chat reçoit une erreur typée `session` (backend `core/erreur_tour.py`) et affiche le bouton « Se connecter ».
 - Ne pas cacher une fonctionnalité pour éviter le problème : le bouton reste visible et s'explique.
 - Chaque texte visible de ces invitations a sa version anglaise dans la même livraison.
+
+## Un bug se corrige, une fonctionnalité ne se retire jamais pour s'en débarrasser
+
+Ordre du propriétaire du projet, 19 décembre 2026. Règle permanente, pas une question : ne jamais demander s'il faut retirer une fonctionnalité pour régler un problème.
+
+- Quand une fonctionnalité cause un bug, une lenteur ou une panne, trouver la vraie cause et la corriger. Ne jamais retirer, cacher, désactiver ou appauvrir la fonctionnalité, ni les données qu'elle montre, pour faire disparaître le problème. Un bug veut dire que la fonctionnalité est mal faite : le travail est de la bien faire.
+- « Correctifs » interdits : ne plus enregistrer des données que la personne voyait (images, fichiers, historique, galeries), éteindre une fonctionnalité, réduire ce qu'elle fait, ou la remplacer par une version plus pauvre, sauf ordre exact du propriétaire du projet.
+- Exemple du 19 décembre 2026 : des captures d'écran alourdissaient trop le message enregistré du chat, et le premier correctif a arrêté de les enregistrer, donc toutes les images venant de l'espace de travail disparaissaient à la réouverture d'une conversation. Le bon correctif a été de déposer chaque image dans R2 et de ne garder que son adresse dans le message (`core/images_historique.py` dans le backend).
+- Si un correctif ne peut vraiment pas garder la fonctionnalité, s'arrêter, dire au propriétaire du projet exactement ce qui serait perdu, et attendre sa décision. Ne jamais la prendre seul.
+- Une fonctionnalité retirée ainsi plus tôt est un défaut à réparer, pas une décision à respecter.
+- Dans un compte rendu, ne jamais dire qu'un problème est réglé quand quelque chose que la personne voyait ou faisait a disparu.

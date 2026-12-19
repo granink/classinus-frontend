@@ -162,3 +162,14 @@ the project owner's rule from 15 December 2026. It applies to every page, button
 - An expired session is handled the same way. When the server refuses a token, `fermerSessionSiRefusee` (`lib/sessionRefusee.ts`) asks Supabase to confirm, then closes the session on the device, so the whole app becomes the visitor app. A network failure never signs anyone out. The chat receives a typed error `session` (backend `core/erreur_tour.py`) and shows the "Sign in" button.
 - Do not hide a feature to avoid the problem: the button stays visible and explains itself.
 - Every visible text of these prompts has its English version in the same change.
+
+## A bug is fixed, a feature is never removed to get rid of it
+
+Order of the project owner, 19 December 2026. Standing rule, not a question: never ask whether to remove a feature to fix a problem.
+
+- When a feature causes a bug, a slowdown or a failure, find the real cause and fix it. Never remove, hide, disable or weaken the feature, or the data it shows, to make the problem go away. A bug means the feature was built badly, so the work is to build it well.
+- Forbidden "fixes": no longer saving data a person used to see (images, files, history, galleries), switching a feature off, shrinking what it does, or replacing it with a poorer version, unless the project owner gives that exact order.
+- Example, 19 December 2026: screenshots made the saved chat message too heavy, and the first fix stopped saving them, so every image from the workspace disappeared when a conversation was reopened. The right fix was to store each image in R2 and keep only its address in the message (`core/images_historique.py` in the backend).
+- If a fix truly cannot keep the feature, stop, tell the project owner exactly what would be lost, and wait for his decision. Never decide it alone.
+- A feature removed this way earlier is a defect to repair, not a decision to respect.
+- In a report, never say a problem is solved when something a person used to see or do is gone.
