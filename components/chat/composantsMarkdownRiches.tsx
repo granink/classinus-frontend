@@ -95,6 +95,13 @@ export type EtatRenduBulle = {
 
 export const ContexteRenduBulle = createContext<EtatRenduBulle | null>(null);
 
+// Schémas, graphiques et dessins apparaissent en fondu doux pendant que la réponse se découvre
+// (lib/revelationContinue.ts, classe dj-bloc-fondu dans app/globals.css). Hors de cette révélation, la
+// classe ne change rien.
+function FonduDoux({ children }: { children: ReactNode }) {
+  return <div className="dj-bloc-fondu">{children}</div>;
+}
+
 function PreMarkdownBrut({ children }: { children?: ReactNode }) {
   const etat = useContext(ContexteRenduBulle);
 
@@ -107,13 +114,25 @@ function PreMarkdownBrut({ children }: { children?: ReactNode }) {
 
   switch (langage) {
     case "mermaid":
-      return <Mermaid definition={code} />;
+      return (
+        <FonduDoux>
+          <Mermaid definition={code} />
+        </FonduDoux>
+      );
     case "chart":
-      return <GraphiqueDonnees code={code} />;
+      return (
+        <FonduDoux>
+          <GraphiqueDonnees code={code} />
+        </FonduDoux>
+      );
     case "carte":
       return <CarteMessage code={code} />;
     case "geometrie":
-      return <SchemaGeometrique code={code} />;
+      return (
+        <FonduDoux>
+          <SchemaGeometrique code={code} />
+        </FonduDoux>
+      );
     case "qcm":
       return <QCMInteractif code={code} conversationId={etat?.conversationId} />;
     case "question":
@@ -136,7 +155,11 @@ function PreMarkdownBrut({ children }: { children?: ReactNode }) {
       // Affiche sous la reponse par BulleMessage.tsx (SuggestionsSuivi), jamais dans le texte.
       return null;
     case "svg":
-      return <DessinSvg code={code} />;
+      return (
+        <FonduDoux>
+          <DessinSvg code={code} />
+        </FonduDoux>
+      );
     case "animation":
       return <AnimationLecteur code={code} />;
     case "widget":

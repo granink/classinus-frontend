@@ -663,8 +663,13 @@ html[data-superposition] *::-webkit-scrollbar {
 /* Révélation continue de la réponse en cours d'écriture, effet "encre qui prend"
    (lib/revelationContinue.ts, branchée par lib/useRevelationContinue.ts sur la zone du texte dans
    BulleMessage.tsx). Un mot pas encore atteint est invisible ; le code pose data-vu dans l'ordre du
-   texte, et chaque mot passe alors de flou à net. La classe dj-encre-active est retirée à la fin. */
-.dj-encre-active .dj-texte-encre :is(.dj-mot, li, tr, hr, img, pre, code, .katex, table, blockquote, a):not([data-vu]) {
+   texte, et chaque mot passe alors de flou à net. La classe dj-encre-active est retirée à la fin.
+   Un bloc de code (pre) apparaît avec sa première ligne puis se déroule ligne par ligne : sa hauteur est
+   pilotée par le moteur. Les formules et les schémas, graphiques et dessins (dj-bloc-fondu) apparaissent
+   en fondu doux. */
+.dj-encre-active
+  .dj-texte-encre
+  :is(.dj-mot, li, tr, hr, img, pre, :not(pre) > code, .katex, table, blockquote, a, .dj-bloc-fondu):not([data-vu]) {
   opacity: 0;
 }
 .dj-encre-active [data-vu="encre"] {
@@ -674,6 +679,14 @@ html[data-superposition] *::-webkit-scrollbar {
   from {
     opacity: 0;
     filter: blur(3px);
+  }
+}
+.dj-encre-active :is(.katex, .dj-bloc-fondu)[data-vu="encre"] {
+  animation: dj-fondu-doux 320ms ease-out;
+}
+@keyframes dj-fondu-doux {
+  from {
+    opacity: 0;
   }
 }
 

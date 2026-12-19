@@ -5,6 +5,10 @@
 // un mot sans l'attribut data-vu reste invisible (app/globals.css). Ce moteur pose l'attribut dans
 // l'ordre du texte, à une vitesse qui change doucement : lente quand peu de mots attendent, plus rapide
 // quand beaucoup attendent. La liste des messages descend avec le dernier mot apparu.
+//
+// Cas à part (19/12/2026, choix de Bourama) : un bloc de code se déroule ligne par ligne, comme avant
+// l'effet encre, même quand tout son contenu est déjà arrivé. Les formules, schémas et graphiques
+// apparaissent en fondu doux.
 
 // Vitesse, en mots par seconde : les mots en attente divisés par TEMPS_RATTRAPAGE_S, jamais en dessous
 // du minimum.
@@ -14,9 +18,22 @@ const TEMPS_RATTRAPAGE_S = 0.15;
 const LISSAGE_VITESSE_MS = 50;
 // Durée de l'animation d'un mot, la même que dj-encre dans app/globals.css.
 const DUREE_ENCRE_MS = 150;
+// Durée du fondu doux d'une formule, d'un schéma ou d'un graphique, la même que dj-fondu-doux dans
+// app/globals.css.
+const DUREE_FONDU_MS = 320;
+// Un bloc de code se déroule à ce nombre de lignes par seconde au minimum, et plus vite quand beaucoup de
+// lignes attendent : il rattrape son retard en environ ce temps.
+const VITESSE_MIN_LIGNES_CODE_S = 40;
+const TEMPS_RATTRAPAGE_CODE_S = 1;
+// Hauteur d'une ligne de code si le navigateur ne la donne pas.
+const HAUTEUR_LIGNE_DEFAUT_PX = 21;
 // Ce qui apparaît à son tour : les mots, et les éléments qui ne sont pas découpés en mots ou qui ont un
-// dessin à eux (puce, bordure, fond).
-const UNITES = ".dj-texte-encre :is(.dj-mot, li, tr, hr, img, pre, code, .katex, table, blockquote, a)";
+// dessin à eux (puce, bordure, fond). Le code d'un bloc n'est pas une unité à part : c'est le bloc (pre) qui
+// l'est, et il se déroule ligne par ligne. Seul le code dans une phrase en est une.
+const UNITES =
+  ".dj-texte-encre :is(.dj-mot, li, tr, hr, img, pre, :not(pre) > code, .katex, table, blockquote, a, .dj-bloc-fondu)";
+// Ce qui apparaît en fondu doux, plus long que l'encre d'un mot.
+const UNITES_FONDU = ".katex, .dj-bloc-fondu";
 // Ces blocs contiennent d'autres unités : leur bas n'indique pas où en est la lecture.
 const BLOCS_CONTENANTS = "li, tr, table, blockquote, a";
 // La liste rejoint la position voulue en environ ce temps, avec un ralentissement progressif.
@@ -62,12 +79,17 @@ export function creerRevelationContinue(zone: HTMLElement, auFin: () => void): R
   unites().forEach((u) => u.setAttribute("data-vu", "vu"));
   let part = 0;
   let front = 0;
-  let dernierMot = 0;
   let vitesse = VITESSE_MIN_MOTS_S;
   let dernierePosition = 0;
   let texteFini = false;
   let termine = false;
   let image = 0;
+  // Bloc de code en train de se dérouler : tant qu'il l'est, les unités suivantes attendent.
+  let codeActif: HTMLElement | null = null;
+  let hauteurCode = 0;
+  let hauteurLigne = HAUTEUR_LIGNE_DEFAUT_PX;
+  // Instant où la dernière animation lancée est terminée.
+  let finAnimation = 0;
   // La liste suit toujours la réponse, sauf si la personne a quitté le bas : ChatIA.tsx le note dans
   // data-quitte-bas et l'efface à chaque nouvel envoi. La distance au bas ne peut pas servir ici : avec
   // une question un peu longue, elle est déjà grande avant le premier mot.
@@ -90,7 +112,26 @@ export function creerRevelationContinue(zone: HTMLElement, auFin: () => void): R
   moteursActifs += 1;
   if (!reduit) zone.classList.add("dj-encre-active");
 
+  function ouvrirCode(bloc: HTMLElement) {
+    const style = getComputedStyle(bloc);
+    const ligne = parseFloat(style.lineHeight);
+    hauteurLigne = Number.isFinite(ligne) && ligne > 0 ? ligne : HAUTEUR_LIGNE_DEFAUT_PX;
+    const marges = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
+    hauteurCode = marges + hauteurLigne;
+    bloc.style.overflowY = "hidden";
+    bloc.style.maxHeight = `${hauteurCode}px`;
+    codeActif = bloc;
+  }
+
+  function fermerCode() {
+    if (!codeActif) return;
+    codeActif.style.maxHeight = "";
+    codeActif.style.overflowY = "";
+    codeActif = null;
+  }
+
   function nettoyer() {
+    fermerCode();
     defilement?.removeEventListener(EVENEMENT_REPRISE_SUIVI, reprendreSuivi);
     defilement?.removeEventListener("wheel", personneDefile);
     defilement?.removeEventListener("touchmove", personneDefile);
@@ -127,29 +168,58 @@ export function creerRevelationContinue(zone: HTMLElement, auFin: () => void): R
       if (!liste[i].hasAttribute("data-vu")) liste[i].setAttribute("data-vu", "vu");
     }
 
-    const attente = Math.max(0, liste.length - apparus);
+    // Un bloc de code se déroule : sa hauteur grandit d'une ligne après l'autre, puis il est libéré.
+    if (codeActif) {
+      const total = codeActif.scrollHeight;
+      if (toutMontrer) {
+        fermerCode();
+      } else {
+        const lignesRestantes = Math.max(0, total - hauteurCode) / hauteurLigne;
+        const lignesParSeconde = Math.max(VITESSE_MIN_LIGNES_CODE_S, lignesRestantes / TEMPS_RATTRAPAGE_CODE_S);
+        hauteurCode = Math.min(total, hauteurCode + (lignesParSeconde * hauteurLigne * duree) / 1000);
+        codeActif.style.maxHeight = `${hauteurCode}px`;
+        front = Math.max(front, codeActif.getBoundingClientRect().bottom - zone.getBoundingClientRect().top);
+        if (hauteurCode >= total - 0.5) fermerCode();
+      }
+    }
+
+    const attente = codeActif ? 0 : Math.max(0, liste.length - apparus);
     const voulue = Math.max(VITESSE_MIN_MOTS_S, attente / TEMPS_RATTRAPAGE_S);
     vitesse += (voulue - vitesse) * Math.min(1, duree / LISSAGE_VITESSE_MS);
     part = attente > 0 ? part + (vitesse * duree) / 1000 : 0;
     const nombre = toutMontrer ? attente : Math.min(attente, Math.floor(part));
 
     let dernierLu: HTMLElement | null = null;
+    let montres = 0;
+    let dureeLot = 0;
     for (let i = 0; i < nombre; i++) {
       const unite = liste[apparus + i];
+      montres += 1;
+      if (!toutMontrer && unite.matches("pre")) {
+        // Le bloc apparaît avec sa première ligne : le reste se déroule aux images suivantes.
+        unite.setAttribute("data-vu", "vu");
+        ouvrirCode(unite);
+        dureeLot = Math.max(dureeLot, DUREE_ENCRE_MS);
+        break;
+      }
       unite.setAttribute("data-vu", toutMontrer ? "vu" : "encre");
+      dureeLot = Math.max(dureeLot, unite.matches(UNITES_FONDU) ? DUREE_FONDU_MS : DUREE_ENCRE_MS);
       if (!unite.matches(BLOCS_CONTENANTS)) dernierLu = unite;
     }
-    if (nombre > 0) {
-      part = Math.max(0, part - nombre);
-      apparus += nombre;
-      dernierMot = maintenant;
+    if (montres > 0) {
+      part = Math.max(0, part - montres);
+      apparus += montres;
+      finAnimation = Math.max(finAnimation, maintenant + dureeLot);
     }
     if (dernierLu) {
       front = Math.max(front, dernierLu.getBoundingClientRect().bottom - zone.getBoundingClientRect().top);
     }
+    if (codeActif) {
+      front = Math.max(front, codeActif.getBoundingClientRect().bottom - zone.getBoundingClientRect().top);
+    }
 
     // Plus rien à dévoiler (réflexion, outil en cours, bloc entier) : on suit le bas de la réponse.
-    if (apparus >= liste.length) front = Math.max(front, zone.getBoundingClientRect().height);
+    if (apparus >= liste.length && !codeActif) front = Math.max(front, zone.getBoundingClientRect().height);
 
     if (suivre && defilement) {
       const hautZone =
@@ -166,7 +236,7 @@ export function creerRevelationContinue(zone: HTMLElement, auFin: () => void): R
     }
 
     // La fin attend que le dernier mot soit devenu net.
-    if (texteFini && apparus >= liste.length && (toutMontrer || maintenant - dernierMot >= DUREE_ENCRE_MS)) {
+    if (texteFini && !codeActif && apparus >= liste.length && (toutMontrer || maintenant >= finAnimation)) {
       finir();
       return;
     }

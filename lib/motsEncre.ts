@@ -1,6 +1,7 @@
 // Plugin rehype de l'effet "encre qui prend" (lib/revelationContinue.ts) : enveloppe chaque mot de la
 // réponse dans un <span class="dj-mot">, pour que les mots puissent apparaître un par un. Le code, les
-// formules et les dessins ne sont pas découpés : ils apparaissent d'un seul tenant.
+// formules et les dessins ne sont pas découpés en mots : le code se déroule ligne par ligne, les formules
+// et les dessins apparaissent en fondu doux (lib/revelationContinue.ts).
 
 type NoeudHast = {
   type: string;
