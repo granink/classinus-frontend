@@ -51,6 +51,17 @@ function couleurArgb(argb: string | undefined): string | undefined {
   return `#${argb.slice(-6)}`;
 }
 
+// Sans fond propre, la case suit le thème de l'application (clair ou sombre). Un texte presque noir venu du
+// fichier serait illisible en thème sombre : dans ce cas on laisse la couleur du thème. Les couleurs franches
+// (rouge, bleu...) et tout texte sur une case colorée gardent la couleur du fichier.
+function couleurTexte(argb: string | undefined, avecFond: boolean): string | undefined {
+  const couleur = couleurArgb(argb);
+  if (!couleur || avecFond) return couleur;
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(couleur.slice(i, i + 2), 16));
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance < 0.25 || luminance > 0.85 ? undefined : couleur;
+}
+
 function texteCellule(cellule: Cell, locale: "fr" | "en"): string {
   const valeur = cellule.value;
   if (valeur === null || valeur === undefined) return "";
@@ -138,7 +149,7 @@ function CorpsFeuille({
 
   return (
     <div className="relative" style={{ minWidth: etendue.largeur || undefined, minHeight: etendue.hauteur || undefined }}>
-    <table ref={tableRef} className="border-collapse bg-white text-[13px] text-black" style={{ tableLayout: "fixed" }}>
+    <table ref={tableRef} className="border-collapse bg-dj-surface text-[13px] text-dj-texte" style={{ tableLayout: "fixed" }}>
       <colgroup>
         <col style={{ width: LARGEUR_ENTETE_LIGNE }} />
         {largeurs.map((l, i) => (
@@ -147,9 +158,9 @@ function CorpsFeuille({
       </colgroup>
       <thead>
         <tr>
-          <th className="sticky top-0 z-20 border border-neutral-300 bg-neutral-100" />
+          <th className="sticky top-0 z-20 border border-dj-bordure-forte bg-dj-surface-haute" />
           {largeurs.map((_, i) => (
-            <th key={i} className="sticky top-0 z-10 border border-neutral-300 bg-neutral-100 px-1 py-0.5 text-center text-[11px] font-medium text-neutral-500">
+            <th key={i} className="sticky top-0 z-10 border border-dj-bordure-forte bg-dj-surface-haute px-1 py-0.5 text-center text-[11px] font-medium text-dj-texte-muet">
               {lettresColonne(i + 1)}
             </th>
           ))}
@@ -161,7 +172,7 @@ function CorpsFeuille({
           const hauteur = ligne.height ? Math.round(ligne.height * 1.33) : undefined;
           return (
             <tr key={numero} style={hauteur ? { height: hauteur } : undefined}>
-              <th className="sticky left-0 z-[5] border border-neutral-300 bg-neutral-100 px-1 text-center text-[11px] font-medium text-neutral-500">
+              <th className="sticky left-0 z-[5] border border-dj-bordure-forte bg-dj-surface-haute px-1 text-center text-[11px] font-medium text-dj-texte-muet">
                 {numero}
               </th>
               {largeurs.map((_, indexColonne) => {
@@ -178,12 +189,12 @@ function CorpsFeuille({
                     key={colonne}
                     rowSpan={fusion ? fusion.ligneFin - fusion.ligneDebut + 1 : undefined}
                     colSpan={fusion ? Math.min(fusion.colonneFin, nombreColonnes) - fusion.colonneDebut + 1 : undefined}
-                    className={`border border-neutral-200 px-1.5 py-0.5 align-bottom ${
+                    className={`border border-dj-bordure px-1.5 py-0.5 align-bottom ${
                       cellule.alignment?.wrapText ? "whitespace-pre-wrap break-words" : "overflow-hidden text-ellipsis whitespace-nowrap"
                     }`}
                     style={{
                       backgroundColor: fond,
-                      color: couleurArgb(police?.color?.argb),
+                      color: couleurTexte(police?.color?.argb, Boolean(fond)),
                       fontWeight: police?.bold ? 600 : undefined,
                       fontStyle: police?.italic ? "italic" : undefined,
                       textDecoration: police?.underline ? "underline" : undefined,
