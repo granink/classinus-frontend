@@ -77,6 +77,7 @@ Quand Classinus publie une page avec l'action `publier_page` de son workspace, l
 - « Arrêter le partage » appelle `DELETE /api/partages-visuels/<id>`. Le serveur répond 404 à quelqu'un qui n'est pas le propriétaire : le volet l'explique par un message, sans rien fermer.
 - Textes en français et en anglais dans `lib/textesLecteurSite.ts`.
 - Chargement (18/12/2026) : tant que le lien est lu, ni le volet (`ContenuSiteLecteur.tsx`) ni la page publique `/partage/<id>` (`PagePartageVisuel.tsx`) ne dessinent de squelette ni d'en-tête Classinus avant le site : seulement un fond de la couleur du thème. Une fois le site monté, son iframe (`SitePublie.tsx`) apparaît en fondu après son chargement, avec un repli à 2,5 s pour qu'un site ne reste jamais invisible.
+- Fichiers partagés (19/12/2026) : le lien d'un fichier partagé (document, tableur, présentation, PDF, image) ouvre directement le lecteur en plein écran (`LecteurFichierPartage.tsx`), sans page autour ni pied de page. Il garde les boutons propres au lecteur (zoom et « Ouvrir avec » des aperçus Office, Formaté, Brut, Copier) et reçoit ceux des écrans de partage (Télécharger, Ouvrir Classinus).
 - Thème : Classinus ne donne pas son thème au site. Le site suit le thème de l'appareil du visiteur et porte son propre bouton clair/sombre (méthode de design côté serveur, `skills_plateforme/conception-interface`).
 
 ## Les pages web ne s'ouvrent plus dans le lecteur
