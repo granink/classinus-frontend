@@ -138,7 +138,7 @@ try {
   const routes = await routesPremierNiveau(join(racine, 'app'));
   // Anciennes pages de premier niveau, supprimées de app/ mais gardées dans le manifeste : des liens déjà
   // partagés (https://classinus.com/skills-publics?skill=...) doivent encore ouvrir l'appli, qui les renvoie.
-  const ANCIENNES_ADRESSES_GARDEES = ['/skills-publics'];
+  const ANCIENNES_ADRESSES_GARDEES = ['/skills-publics', '/bambara'];
   const attenduManifeste = [...new Set([...routes, ...ANCIENNES_ADRESSES_GARDEES])]
     .filter((r) => !PREFIXES_NON_OUVERTS_DANS_APPLI.includes(r))
     .sort();
