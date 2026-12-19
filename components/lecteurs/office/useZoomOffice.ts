@@ -22,12 +22,14 @@ const FIN_DE_GESTE_MS = 160;
 type Point = { x: number; y: number };
 type Ancre = { px: number; py: number; cx: number; cy: number };
 
-function entreBornes(zoom: number) {
-  return Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.round(zoom * 100) / 100));
+function entreBornes(zoom: number, zoomMin: number) {
+  return Math.max(zoomMin, Math.min(ZOOM_MAX, Math.round(zoom * 100) / 100));
 }
 
-export function useZoomOffice(zoneRef: RefObject<HTMLElement | null>, marge = 24, options: { doubleToucher?: boolean } = {}) {
+// zoomMin : plus bas que ZOOM_MIN pour une diapositive PowerPoint dans un volet très étroit, qui doit pouvoir tenir en largeur.
+export function useZoomOffice(zoneRef: RefObject<HTMLElement | null>, marge = 24, options: { doubleToucher?: boolean; zoomMin?: number } = {}) {
   const doubleToucher = options.doubleToucher ?? true;
+  const zoomMin = options.zoomMin ?? ZOOM_MIN;
   const [zoom, setZoom] = useState(1);
   const [largeurNaturelle, setLargeurNaturelle] = useState(0);
   const reglageManuelRef = useRef(false);
@@ -42,10 +44,10 @@ export function useZoomOffice(zoneRef: RefObject<HTMLElement | null>, marge = 24
     const disponible = zone.clientWidth - marge;
     if (disponible <= 0) return;
     reglageManuelRef.current = false;
-    const ajuste = Math.max(ZOOM_MIN, Math.min(1, disponible / largeurNaturelle));
+    const ajuste = Math.max(zoomMin, Math.min(1, disponible / largeurNaturelle));
     zoomAjusteRef.current = ajuste;
     setZoom(ajuste);
-  }, [zoneRef, largeurNaturelle, marge]);
+  }, [zoneRef, largeurNaturelle, marge, zoomMin]);
 
   useEffect(() => {
     ajuster();
@@ -60,14 +62,14 @@ export function useZoomOffice(zoneRef: RefObject<HTMLElement | null>, marge = 24
 
   const changer = useCallback((pas: number) => {
     reglageManuelRef.current = true;
-    setZoom((z) => entreBornes(z + pas));
-  }, []);
+    setZoom((z) => entreBornes(z + pas, zoomMin));
+  }, [zoomMin]);
 
   // Zoom vers une valeur précise en gardant en place le point de l'écran donné : on retient quel point du
   // contenu s'y trouve, puis le défilement est recalé juste après le rendu (voir l'effet suivant).
   const zoomerVers = useCallback(
     (cible: number, point?: Point) => {
-      const suivant = entreBornes(cible);
+      const suivant = entreBornes(cible, zoomMin);
       if (suivant === zoomRef.current) return;
       reglageManuelRef.current = true;
       const zone = zoneRef.current;
@@ -84,7 +86,7 @@ export function useZoomOffice(zoneRef: RefObject<HTMLElement | null>, marge = 24
       }
       setZoom(suivant);
     },
-    [zoneRef]
+    [zoneRef, zoomMin]
   );
 
   useLayoutEffect(() => {

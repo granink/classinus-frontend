@@ -1433,3 +1433,19 @@ html[data-chat-glisse="true"] .dj-decale-chat {
   -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.25rem), transparent 100%);
   mask-image: linear-gradient(to right, #000 calc(100% - 1.25rem), transparent 100%);
 }
+
+/* Aperçu PowerPoint (ApercuPowerPoint.tsx) : une seule diapositive est visible à la fois. Les autres restent mises en
+   page, en dehors du flux : les graphiques ont besoin de leur taille réelle pour se dessiner, et les miniatures les copient. */
+.apercu-pptx .pptx-preview-wrapper > div {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  margin: 0 !important;
+  visibility: hidden;
+  pointer-events: none;
+}
+.apercu-pptx .pptx-preview-wrapper > div[data-courante] {
+  position: relative !important;
+  visibility: visible;
+  pointer-events: auto;
+}

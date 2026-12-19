@@ -1,39 +1,90 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { KeyboardEvent as EvenementClavier, PointerEvent as EvenementPointeur, useCallback, useEffect, useRef, useState } from "react";
+import { Skeleton } from "@/components/Skeleton";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { documentModifiable } from "@/lib/lecteurs/documentModifiable";
 import { masquerPucesDeSelection } from "@/lib/lecteurs/pucesDiapositive";
 import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
 import { BarreApercuOffice } from "./BarreApercuOffice";
+import { BarreNavigationDiapositives } from "./BarreNavigationDiapositives";
 import { BarreReecriture } from "./BarreReecriture";
 import { IndiceModification } from "./IndiceModification";
+import { LARGEUR_DIAPOSITIVE, ListeMiniatures } from "./MiniaturesPowerPoint";
+import { useLargeurElement } from "./useLargeurElement";
 import { useZoomOffice } from "./useZoomOffice";
 import { ZoneZoom } from "./ZoneZoom";
 import type { PropsApercuOffice } from "./typesApercuOffice";
 
 // Aperçu d'une présentation PowerPoint (.pptx) dessinée par Classinus, sans le lecteur en ligne de Microsoft
-// (05/12/2026, demande de Bourama). Le moteur est pptx-preview : toutes les diapositives sont reconstruites les
-// unes sous les autres, à la largeur naturelle ci dessous, puis mises à l'échelle par le zoom.
+// (05/12/2026, demande de Bourama). Le moteur est pptx-preview : toutes les diapositives sont dessinées une fois à
+// la largeur naturelle ci dessous, mais une seule est visible à la fois, mise à l'échelle par le zoom.
+//
+// Comme dans PowerPoint (19/12/2026, demande de Bourama), les miniatures sont à côté de la diapositive. La mise en
+// page suit la largeur du lecteur lui même, qui se redimensionne en tirant sa barre :
+//   large (640 px et plus)  : colonne de miniatures à gauche, réglable en tirant son bord, repliable ;
+//   moyen (400 à 640 px)    : colonne étroite à gauche, repliable ;
+//   étroit (moins de 400 px, téléphone) : la diapositive prend toute la largeur, les miniatures passent en bande
+//                             défilante dessous, repliable.
+//
 // Sur une présentation créée par Classinus, un passage de texte sélectionné sur une diapositive peut être réécrit,
-// comme dans l'aperçu Word (19/12/2026, demande de Bourama) : voir components/lecteurs/office/BarreReecriture.tsx.
+// comme dans l'aperçu Word (19/12/2026, demande de Bourama) : voir BarreReecriture.tsx. La réécriture enregistre une
+// nouvelle copie et le lecteur se rouvre dessus : la diapositive qu'on regardait est alors retrouvée, pas la première.
 
-const LARGEUR_DIAPOSITIVE = 960;
+const SEUIL_LARGE_PX = 640;
+const SEUIL_MOYEN_PX = 400;
+const COLONNE_DEFAUT_PX = 156;
+const COLONNE_MIN_PX = 108;
+const COLONNE_MAX_PX = 280;
+const COLONNE_MOYENNE_PX = 96;
+const PART_MAX_COLONNE = 0.45;
+const PAS_CLAVIER_COLONNE_PX = 16;
+const MARGE_LISTE_PX = 16;
+const BORDURES_MINIATURE_PX = 4;
+const MINIATURE_BANDE_PX = 96;
+const BARRE_DEFILEMENT_BANDE_PX = 8;
+const DUREE_FONDU_MS = 160;
+// Plus bas que le zoom minimal des autres aperçus : une diapositive doit tenir en largeur même dans un volet très étroit.
+const ZOOM_MIN_DIAPOSITIVE = 0.2;
+
+type Disposition = "large" | "moyen" | "etroit";
+
+function choisirDisposition(largeur: number): Disposition | null {
+  if (largeur <= 0) return null;
+  if (largeur >= SEUIL_LARGE_PX) return "large";
+  return largeur >= SEUIL_MOYEN_PX ? "moyen" : "etroit";
+}
+
+type Pret = { source: HTMLElement; nombre: number; hauteurDiapositive: number };
+
+// Diapositive à rouvrir après une réécriture : le lecteur se remonte sur la nouvelle copie, son état est donc perdu.
+let diapositiveARetrouver: number | null = null;
 
 export function ApercuPowerPoint({ tampon, nomFichier, typeMime, adresse, surErreur, surNouvelleVersion }: PropsApercuOffice) {
   const t = textesLecteurs(useLocale());
+  const racineRef = useRef<HTMLDivElement>(null);
   const zoneRef = useRef<HTMLDivElement>(null);
   const diapositivesRef = useRef<HTMLDivElement>(null);
-  const [nombre, setNombre] = useState(0);
+  const [pret, setPret] = useState<Pret | null>(null);
+  const [courante, setCourante] = useState(0);
+  const courantRef = useRef(0);
+  courantRef.current = courante;
+  const [miniaturesOuvertes, setMiniaturesOuvertes] = useState(true);
+  const [largeurColonne, setLargeurColonne] = useState(COLONNE_DEFAUT_PX);
+  const [enGlissement, setEnGlissement] = useState(false);
   // Modifier un passage : seulement pour les présentations créées par Classinus, que le serveur sait relire et
   // dont il peut enregistrer une copie. Le double toucher sert alors à sélectionner un mot, il ne zoome pas.
   const modifiable = documentModifiable(adresse);
-  const zoom = useZoomOffice(zoneRef, 24, { doubleToucher: !modifiable });
+  const zoom = useZoomOffice(zoneRef, 24, { doubleToucher: !modifiable, zoomMin: ZOOM_MIN_DIAPOSITIVE });
+  const largeurLecteur = useLargeurElement(racineRef);
+  const disposition = choisirDisposition(largeurLecteur);
+  const nombre = pret?.nombre ?? 0;
 
   useEffect(() => {
     let annule = false;
     const conteneur = diapositivesRef.current;
     if (!conteneur) return;
+    setPret(null);
     let previewer: { destroy: () => void; slideCount: number } | null = null;
     import("pptx-preview")
       .then(async ({ init }) => {
@@ -41,9 +92,17 @@ export function ApercuPowerPoint({ tampon, nomFichier, typeMime, adresse, surErr
         previewer = instance;
         await instance.preview(tampon);
         if (annule) return;
+        if (instance.slideCount < 1) {
+          surErreur();
+          return;
+        }
         // Une puce n'est pas du texte du fichier : elle ne doit pas partir avec un passage sélectionné.
         masquerPucesDeSelection(conteneur);
-        setNombre(instance.slideCount);
+        const premiere = conteneur.querySelector<HTMLElement>(".pptx-preview-slide-wrapper");
+        const aRetrouver = diapositiveARetrouver;
+        diapositiveARetrouver = null;
+        setCourante(aRetrouver === null ? 0 : Math.max(0, Math.min(instance.slideCount - 1, aRetrouver)));
+        setPret({ source: conteneur, nombre: instance.slideCount, hauteurDiapositive: premiere?.offsetHeight || Math.round((LARGEUR_DIAPOSITIVE * 9) / 16) });
       })
       .catch(() => !annule && surErreur());
     return () => {
@@ -57,30 +116,180 @@ export function ApercuPowerPoint({ tampon, nomFichier, typeMime, adresse, surErr
     };
   }, [tampon, surErreur]);
 
+  // Une seule diapositive visible : celle qui porte l'attribut data-courante (règle CSS dans globals.css).
+  const premierAffichageRef = useRef(true);
+  useEffect(() => {
+    const conteneur = diapositivesRef.current;
+    if (!conteneur || nombre === 0) return;
+    conteneur.querySelectorAll<HTMLElement>(".pptx-preview-wrapper > .pptx-preview-slide-wrapper").forEach((diapositive) => diapositive.removeAttribute("data-courante"));
+    const actuelle = conteneur.querySelector<HTMLElement>(`.pptx-preview-slide-wrapper-${courante}`);
+    if (!actuelle) return;
+    actuelle.setAttribute("data-courante", "");
+    const reduit = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!premierAffichageRef.current && !reduit && typeof actuelle.animate === "function") {
+      actuelle.animate([{ opacity: 0 }, { opacity: 1 }], { duration: DUREE_FONDU_MS, easing: "ease-out" });
+    }
+    premierAffichageRef.current = false;
+    zoneRef.current?.scrollTo({ top: 0 });
+  }, [courante, nombre]);
+
+  const nouvelleVersion = useCallback(
+    (url: string) => {
+      diapositiveARetrouver = courantRef.current;
+      surNouvelleVersion?.(url);
+    },
+    [surNouvelleVersion]
+  );
+  const aller = useCallback((index: number) => setCourante(Math.max(0, Math.min(nombre - 1, index))), [nombre]);
+  const basculerMiniatures = useCallback(() => setMiniaturesOuvertes((ouvertes) => !ouvertes), []);
+
+  const surTouche = (e: EvenementClavier<HTMLDivElement>) => {
+    if (e.target instanceof HTMLElement && e.target.closest("input, textarea, select, [contenteditable]")) return;
+    // Diapositive zoomée : les flèches gauche et droite servent à la déplacer, comme le défilement natif.
+    const zone = zoneRef.current;
+    const defileEnLargeur = !!zone && zone.scrollWidth > zone.clientWidth + 1;
+    let cible: number | null = null;
+    if (e.key === "ArrowRight" && !defileEnLargeur) cible = courante + 1;
+    else if (e.key === "ArrowLeft" && !defileEnLargeur) cible = courante - 1;
+    else if (e.key === "PageDown") cible = courante + 1;
+    else if (e.key === "PageUp") cible = courante - 1;
+    else if (e.key === "Home") cible = 0;
+    else if (e.key === "End") cible = nombre - 1;
+    if (cible === null) return;
+    e.preventDefault();
+    aller(cible);
+  };
+
+  const largeurColonneMax = Math.max(COLONNE_MIN_PX, Math.min(COLONNE_MAX_PX, Math.floor(largeurLecteur * PART_MAX_COLONNE)));
+  const colonneOuverte = disposition === "large" ? Math.max(COLONNE_MIN_PX, Math.min(largeurColonneMax, largeurColonne)) : COLONNE_MOYENNE_PX;
+  const largeurMiniatureColonne = colonneOuverte - MARGE_LISTE_PX;
+  const rapport = pret ? pret.hauteurDiapositive / LARGEUR_DIAPOSITIVE : 9 / 16;
+  const hauteurBande = Math.round((MINIATURE_BANDE_PX - BORDURES_MINIATURE_PX) * rapport) + BORDURES_MINIATURE_PX + MARGE_LISTE_PX + BARRE_DEFILEMENT_BANDE_PX;
+
+  const commencerGlissement = (e: EvenementPointeur<HTMLDivElement>) => {
+    e.preventDefault();
+    const depart = { x: e.clientX, largeur: colonneOuverte };
+    const deplacer = (suite: PointerEvent) =>
+      setLargeurColonne(Math.max(COLONNE_MIN_PX, Math.min(largeurColonneMax, depart.largeur + suite.clientX - depart.x)));
+    const terminer = () => {
+      setEnGlissement(false);
+      window.removeEventListener("pointermove", deplacer);
+      window.removeEventListener("pointerup", terminer);
+      window.removeEventListener("pointercancel", terminer);
+    };
+    setEnGlissement(true);
+    window.addEventListener("pointermove", deplacer);
+    window.addEventListener("pointerup", terminer);
+    window.addEventListener("pointercancel", terminer);
+  };
+  const surToucheSeparateur = (e: EvenementClavier<HTMLDivElement>) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    e.stopPropagation();
+    const pas = e.key === "ArrowRight" ? PAS_CLAVIER_COLONNE_PX : -PAS_CLAVIER_COLONNE_PX;
+    setLargeurColonne(Math.max(COLONNE_MIN_PX, Math.min(largeurColonneMax, colonneOuverte + pas)));
+  };
+
+  const miniatures = (orientation: "verticale" | "horizontale", largeurMiniature: number) =>
+    pret && (
+      <ListeMiniatures
+        source={pret.source}
+        nombre={pret.nombre}
+        hauteurDiapositive={pret.hauteurDiapositive}
+        courante={courante}
+        orientation={orientation}
+        largeurMiniature={largeurMiniature}
+        libelleDiapositive={t.diapositiveNumero}
+        onChoisir={aller}
+      />
+    );
+
+  const enColonne = disposition === "large" || disposition === "moyen";
+  const enBande = disposition === "etroit";
+
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div ref={racineRef} tabIndex={0} onKeyDown={surTouche} className="flex h-full min-h-0 flex-col outline-none">
       <BarreApercuOffice
         info={nombre > 0 ? t.diapositives(nombre) : null}
         zoom={zoom.zoom}
         onZoomAvant={zoom.zoomAvant}
         onZoomArriere={zoom.zoomArriere}
         onAjuster={zoom.ajuster}
+        zoomMin={ZOOM_MIN_DIAPOSITIVE}
         nomFichier={nomFichier}
         typeMime={typeMime}
         adresse={adresse}
       />
-      <div className="relative min-h-0 flex-1">
-        <div ref={zoneRef} className="h-full overflow-auto bg-dj-surface-haute px-3 py-4">
-          <ZoneZoom zoom={zoom.zoom} onMesure={zoom.onMesure}>
+      <div className="flex min-h-0 flex-1">
+        {enColonne && (
+          <>
             <div
-              ref={diapositivesRef}
-              className="select-text [&_.pptx-preview-wrapper]:!bg-transparent [&_.pptx-preview-wrapper>div]:mb-4 [&_.pptx-preview-wrapper>div]:overflow-hidden [&_.pptx-preview-wrapper>div]:rounded-md [&_.pptx-preview-wrapper>div]:shadow-md"
+              className={`shrink-0 overflow-hidden bg-dj-surface ${enGlissement ? "" : "transition-[width] duration-200 ease-out"} ${miniaturesOuvertes ? "border-r border-dj-bordure" : ""}`}
+              style={{ width: miniaturesOuvertes ? colonneOuverte : 0 }}
+              aria-hidden={!miniaturesOuvertes}
+            >
+              <div className="h-full" style={{ width: colonneOuverte }}>
+                {miniaturesOuvertes && miniatures("verticale", largeurMiniatureColonne)}
+              </div>
+            </div>
+            {disposition === "large" && miniaturesOuvertes && (
+              <div className="relative z-10 w-0 shrink-0">
+                <div
+                  role="separator"
+                  aria-orientation="vertical"
+                  aria-label={t.redimensionnerMiniatures}
+                  aria-valuenow={colonneOuverte}
+                  aria-valuemin={COLONNE_MIN_PX}
+                  aria-valuemax={largeurColonneMax}
+                  tabIndex={0}
+                  onPointerDown={commencerGlissement}
+                  onKeyDown={surToucheSeparateur}
+                  className="group absolute -left-1.5 top-0 flex h-full w-3 cursor-col-resize touch-none justify-center outline-none"
+                >
+                  <div className={`h-full w-px transition-colors ${enGlissement ? "bg-dj-bordure-forte" : "bg-transparent group-hover:bg-dj-bordure-forte group-focus-visible:bg-dj-bordure-forte"}`} />
+                </div>
+              </div>
+            )}
+          </>
+        )}
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <div className="relative min-h-0 flex-1">
+            <div ref={zoneRef} className="h-full overflow-auto bg-dj-surface-haute px-3 py-4">
+              {nombre === 0 && <Skeleton className="mx-auto aspect-video w-full max-w-[40rem] rounded-md" />}
+              <div className="flex min-h-full items-center [&>*]:shrink-0">
+                <ZoneZoom zoom={zoom.zoom} onMesure={zoom.onMesure}>
+                  <div
+                    ref={diapositivesRef}
+                    className="apercu-pptx select-text [&_.pptx-preview-wrapper]:!bg-transparent [&_.pptx-preview-wrapper>div]:overflow-hidden [&_.pptx-preview-wrapper>div]:rounded-md [&_.pptx-preview-wrapper>div]:shadow-md"
+                  />
+                </ZoneZoom>
+              </div>
+            </div>
+            {modifiable && surNouvelleVersion && nombre > 0 && <IndiceModification conteneurRef={diapositivesRef} />}
+          </div>
+          {enBande && (
+            <div
+              className={`shrink-0 overflow-hidden border-t border-dj-bordure bg-dj-surface transition-[height] duration-200 ease-out ${miniaturesOuvertes ? "" : "border-t-0"}`}
+              style={{ height: miniaturesOuvertes ? hauteurBande : 0 }}
+              aria-hidden={!miniaturesOuvertes}
+            >
+              {miniaturesOuvertes && miniatures("horizontale", MINIATURE_BANDE_PX)}
+            </div>
+          )}
+          {nombre > 0 && (
+            <BarreNavigationDiapositives
+              courante={courante}
+              nombre={nombre}
+              onAller={aller}
+              miniaturesOuvertes={miniaturesOuvertes}
+              onBasculerMiniatures={basculerMiniatures}
+              enBande={enBande}
+              t={t}
             />
-          </ZoneZoom>
+          )}
         </div>
-        {modifiable && surNouvelleVersion && nombre > 0 && <IndiceModification conteneurRef={diapositivesRef} />}
       </div>
-      {modifiable && surNouvelleVersion && <BarreReecriture conteneurRef={diapositivesRef} adresse={adresse} surNouvelleVersion={surNouvelleVersion} />}
+      {modifiable && surNouvelleVersion && <BarreReecriture conteneurRef={diapositivesRef} adresse={adresse} surNouvelleVersion={nouvelleVersion} />}
     </div>
   );
 }

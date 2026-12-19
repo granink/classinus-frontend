@@ -26,6 +26,8 @@ type Props = {
   onZoomAvant: () => void;
   onZoomArriere: () => void;
   onAjuster: () => void;
+  /** Zoom minimal du contenu : le bouton « zoom arrière » se grise en dessous (ZOOM_MIN par défaut). */
+  zoomMin?: number;
   nomFichier: string;
   typeMime?: string | null;
   adresse: string;
@@ -40,13 +42,13 @@ export function BarreApercuOffice(props: Props) {
   return <BarreSeule {...props} />;
 }
 
-function BarreSeule({ info, zoom, onZoomAvant, onZoomArriere, onAjuster, nomFichier, typeMime, adresse }: Props) {
+function BarreSeule({ info, zoom, onZoomAvant, onZoomArriere, onAjuster, zoomMin = ZOOM_MIN, nomFichier, typeMime, adresse }: Props) {
   const t = textesLecteurs(useLocale());
   return (
     <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b border-dj-bordure bg-dj-surface px-3 py-2">
       <div className="min-w-0 truncate text-xs text-dj-texte-muet">{info}</div>
       <div className="flex items-center gap-1">
-        <button type="button" onClick={onZoomArriere} disabled={zoom <= ZOOM_MIN} aria-label={t.zoomArriere} title={t.zoomArriere} className={CLASSE_BOUTON}>
+        <button type="button" onClick={onZoomArriere} disabled={zoom <= zoomMin} aria-label={t.zoomArriere} title={t.zoomArriere} className={CLASSE_BOUTON}>
           <Minus size={15} />
         </button>
         <span className="w-10 text-center text-xs tabular-nums text-dj-texte-muet">{Math.round(zoom * 100)}%</span>
@@ -62,13 +64,13 @@ function BarreSeule({ info, zoom, onZoomAvant, onZoomArriere, onAjuster, nomFich
   );
 }
 
-function OutilsEntete({ info, zoom, onZoomAvant, onZoomArriere, onAjuster, nomFichier, typeMime, adresse }: Props) {
+function OutilsEntete({ info, zoom, onZoomAvant, onZoomArriere, onAjuster, zoomMin = ZOOM_MIN, nomFichier, typeMime, adresse }: Props) {
   const t = textesLecteurs(useLocale());
   const pourcentage = `${Math.round(zoom * 100)} %`;
   return (
     <>
       {info && <span className="mr-1 hidden whitespace-nowrap text-[11px] text-dj-texte-muet sm:inline">{info}</span>}
-      <button type="button" onClick={onZoomArriere} disabled={zoom <= ZOOM_MIN} aria-label={t.zoomArriere} title={`${t.zoomArriere} (${pourcentage})`} className={CLASSE_BOUTON_ENTETE}>
+      <button type="button" onClick={onZoomArriere} disabled={zoom <= zoomMin} aria-label={t.zoomArriere} title={`${t.zoomArriere} (${pourcentage})`} className={CLASSE_BOUTON_ENTETE}>
         <Minus size={16} />
       </button>
       <span className="hidden w-9 text-center text-xs tabular-nums text-dj-texte-muet sm:inline">{pourcentage}</span>
