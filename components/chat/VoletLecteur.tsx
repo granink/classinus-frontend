@@ -524,12 +524,14 @@ export function VoletLecteur({
   // (ChatFlottant.tsx), pour que les trois lignes se prolongent.
   const enteteAligne = surPage && !surcouche;
 
+  // "@container" : la largeur de l'en-tête (donc du lecteur, pas de l'écran) pilote le texte du bouton
+  // « Ouvrir avec » (BoutonOuvrirAvec.tsx), qui ne garde que son icône quand le lecteur est étroit.
   const entete = (
     <div
       className={
         enteteAligne
-          ? "flex h-[calc(2.5rem_+_var(--safe-top,0px))] shrink-0 items-center gap-2 border-b border-dj-bordure px-3 pt-[var(--safe-top,0px)]"
-          : "flex shrink-0 items-center gap-2 border-b border-dj-bordure px-3 py-2.5"
+          ? "@container flex h-[calc(2.5rem_+_var(--safe-top,0px))] shrink-0 items-center gap-2 border-b border-dj-bordure px-3 pt-[var(--safe-top,0px)]"
+          : "@container flex shrink-0 items-center gap-2 border-b border-dj-bordure px-3 py-2.5"
       }
     >
       {((surPage && !surDroite) || (surcouche && !deuxColonnes)) && (

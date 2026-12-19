@@ -11,7 +11,7 @@ import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
 
 // Bouton « Ouvrir avec PowerPoint » (ou Word, Excel, LibreOffice) des aperçus de fichiers (05/12/2026, demande
 // de Bourama). Il porte le vrai logo de l'application (LibreOffice : une icône neutre). Depuis le 18/12/2026,
-// son texte reste visible aussi dans l'en-tête du lecteur. Le navigateur ne dit jamais si l'application s'est ouverte :
+// son texte reste visible aussi dans l'en-tête du lecteur, sauf quand le lecteur est étroit (largeur de l'en-tête sous 34rem) : il ne reste alors que l'icône, pour laisser la place aux autres boutons. Le navigateur ne dit jamais si l'application s'est ouverte :
 // si la page n'a perdu le focus dans la seconde et demie qui suit, on affiche une petite bulle qui explique quoi
 // faire (installer l'application ou télécharger le fichier).
 
@@ -87,12 +87,12 @@ export function BoutonOuvrirAvec({
         aria-label={t.ouvrirAvec(editeur.nom)}
         className={
           enEntete
-            ? "flex h-8 min-w-0 shrink items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-dj-texte transition-[background-color,transform] duration-150 hover:bg-dj-surface-haute active:scale-[0.96]"
+            ? "flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-dj-texte transition-[background-color,transform] duration-150 hover:bg-dj-surface-haute active:scale-[0.96]"
             : "flex h-8 items-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface px-2.5 text-xs font-medium text-dj-texte transition-[background-color,transform] duration-150 hover:bg-dj-surface-haute active:scale-[0.97]"
         }
       >
         <Icone size={18} className="shrink-0" />
-        <span className={enEntete ? "truncate" : "whitespace-nowrap"}>{t.ouvrirAvec(editeur.nom)}</span>
+        <span className={enEntete ? "hidden whitespace-nowrap @[34rem]:inline" : "whitespace-nowrap"}>{t.ouvrirAvec(editeur.nom)}</span>
       </button>
       {indice && (
         <FlottantAncre
