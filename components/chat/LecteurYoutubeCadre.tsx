@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { ExternalLink, X } from "lucide-react";
 import { urlLecteurYoutube } from "@/lib/lecteurYoutube";
+import { useLocale } from "@/lib/i18n/useLocale";
+import { textesLecteurYoutube } from "@/lib/i18n/textesLecteurYoutube";
 
 // Lecteur YouTube du chat, partagé par LinkPreview.tsx (lien collé) et CartesVideosBulle.tsx (vidéos trouvées).
 // 19/12/2026, demande de Bourama : les vidéos YouTube se chargeaient lentement ou pas du tout. Ce cadre :
@@ -16,14 +18,19 @@ const DELAI_SECOURS_MS = 8000;
 export function LecteurYoutubeCadre({
   idVideo,
   titre,
+  reglages,
   onFermer,
   className = "",
 }: {
   idVideo: string;
-  titre: string;
+  /** Titre accessible de l'iframe ; par défaut "Lecteur YouTube" dans la langue choisie. */
+  titre?: string;
+  /** Réglages de la vidéo d'un site (début, sourdine...), filtrés par urlLecteurYoutube. */
+  reglages?: Record<string, string>;
   onFermer: () => void;
   className?: string;
 }) {
+  const t = textesLecteurYoutube(useLocale());
   const [charge, setCharge] = useState(false);
   const [lent, setLent] = useState(false);
 
@@ -37,8 +44,8 @@ export function LecteurYoutubeCadre({
   return (
     <span className={`relative block aspect-video w-full overflow-hidden bg-black ${className}`}>
       <iframe
-        src={urlLecteurYoutube(idVideo)}
-        title={titre}
+        src={urlLecteurYoutube(idVideo, reglages)}
+        title={titre || t.titreLecteur}
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
         allowFullScreen
         referrerPolicy="strict-origin-when-cross-origin"
@@ -58,13 +65,13 @@ export function LecteurYoutubeCadre({
           className="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/75 px-3 py-1.5 text-xs text-white transition-colors hover:bg-black/90"
         >
           <ExternalLink size={13} />
-          Ouvrir sur YouTube
+          {t.ouvrirYoutube}
         </a>
       )}
       <button
         type="button"
         onClick={onFermer}
-        aria-label="Fermer la vidéo"
+        aria-label={t.fermer}
         className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white transition-colors hover:bg-black/90"
       >
         <X size={15} />

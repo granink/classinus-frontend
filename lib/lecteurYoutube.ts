@@ -2,12 +2,15 @@
 // les vidéos YouTube se chargeaient lentement ou pas du tout, partout).
 //
 // YouTube exige que tout lecteur intégré s'identifie par l'en-tête Referer, sinon il affiche l'erreur 153.
-// Trois situations :
+// Quatre situations :
 //   - le site web : adresse https normale, le Referer part tout seul, lecteur direct ;
 //   - l'appli PC (capacitor-electron://) : le Referer est ajouté par electron/refererYoutube.ts, lecteur direct ;
-//   - l'appli Android et iOS (https://localhost ou capacitor://localhost) et les iframes isolées des sites et des
-//     widgets (srcdoc, origine opaque) : aucun Referer valable, on passe par la page relais public/lecteur-youtube.html,
-//     hébergée sur le vrai domaine de Classinus.
+//   - l'appli Android et iOS (https://localhost ou capacitor://localhost) et les iframes isolées des widgets du chat
+//     (srcdoc, origine opaque) : aucun Referer valable, on passe par la page relais public/lecteur-youtube.html,
+//     hébergée sur le vrai domaine de Classinus ;
+//   - les sites publiés : le relais ne suffit pas, car une iframe isolée impose son isolation à tous les cadres qu'elle
+//     contient (le lecteur restait noir). Le site n'affiche qu'une vignette (lib/facadeYoutubeSite.ts) et Classinus ouvre
+//     le vrai lecteur au dessus du site, hors de l'iframe isolée (components/partage/LecteurYoutubeSite.tsx).
 
 export const ORIGINE_RELAIS_YOUTUBE = "https://classinus.com";
 const CHEMIN_RELAIS_YOUTUBE = "/lecteur-youtube.html";
@@ -29,16 +32,40 @@ export function urlRelaisYoutube(idVideo: string, reglages: Record<string, strin
   return `${ORIGINE_RELAIS_YOUTUBE}${CHEMIN_RELAIS_YOUTUBE}?${q.toString()}`;
 }
 
-/** Adresse de l'iframe du lecteur YouTube pour une lecture lancée par un clic. */
-export function urlLecteurYoutube(idVideo: string): string {
-  if (estApplicationNative()) return urlRelaisYoutube(idVideo, { autoplay: "1" });
-  return `https://www.youtube.com/embed/${idVideo}?autoplay=1&playsinline=1&rel=0`;
+// Seuls ces réglages du lecteur sont repris de la demande d'origine (iframe d'un site). Même liste dans
+// public/lecteur-youtube.html et dans le script des sites (lib/facadeYoutubeSite.ts).
+export const REGLAGES_YOUTUBE_PERMIS = [
+  "autoplay", "mute", "start", "end", "loop", "controls", "rel", "playsinline", "cc_load_policy", "cc_lang_pref", "hl", "modestbranding", "fs", "disablekb",
+];
+const MOTIF_VALEUR_REGLAGE = /^[\w-]{0,12}$/;
+
+/** Garde, dans un objet reçu d'un site (donc non fiable), les seuls réglages permis et valides. */
+export function filtrerReglagesYoutube(brut: unknown): Record<string, string> {
+  const sortie: Record<string, string> = {};
+  if (!brut || typeof brut !== "object") return sortie;
+  for (const cle of REGLAGES_YOUTUBE_PERMIS) {
+    const valeur = (brut as Record<string, unknown>)[cle];
+    if (typeof valeur === "string" && MOTIF_VALEUR_REGLAGE.test(valeur)) sortie[cle] = valeur;
+  }
+  return sortie;
+}
+
+/**
+ * Adresse de l'iframe du lecteur YouTube pour une lecture lancée par un clic. `reglages` : ceux de la vidéo d'un
+ * site (début, sourdine...), déjà filtrés ; la lecture automatique et le mode en ligne restent imposés.
+ */
+export function urlLecteurYoutube(idVideo: string, reglages: Record<string, string> = {}): string {
+  const base = filtrerReglagesYoutube(reglages);
+  if (estApplicationNative()) return urlRelaisYoutube(idVideo, { ...base, autoplay: "1" });
+  const q = new URLSearchParams({ autoplay: "1", playsinline: "1", rel: "0" });
+  for (const [cle, valeur] of Object.entries(base)) if (cle !== "autoplay" && cle !== "playsinline") q.set(cle, valeur);
+  return `https://www.youtube.com/embed/${idVideo}?${q.toString()}`;
 }
 
 // Réglages d'une iframe YouTube écrite par un site, repris tels quels par le relais.
-const MOTIF_IFRAME_YOUTUBE = /<iframe\b[^>]*>/gi;
-const MOTIF_SRC = /\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')/i;
-const MOTIF_EMBED = /^(?:https?:)?\/\/(?:www\.)?youtube(?:-nocookie)?\.com\/embed\/([\w-]{11})(?:[/?#]|$)/i;
+export const MOTIF_IFRAME_YOUTUBE = /<iframe\b[^>]*>/gi;
+export const MOTIF_SRC = /\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')/i;
+export const MOTIF_EMBED = /^(?:https?:)?\/\/(?:www\.)?youtube(?:-nocookie)?\.com\/embed\/([\w-]{11})(?:[/?#]|$)/i;
 
 /** Adresse relais équivalente à une adresse d'intégration YouTube, ou null si ce n'en est pas une. */
 export function relaisDepuisAdresseYoutube(adresse: string): string | null {
@@ -70,15 +97,3 @@ export function relayerYoutubeDansHtml(html: string): string {
     return balise.replace(MOTIF_SRC, `src="${relais.replace(/&/g, "&amp;")}"`);
   });
 }
-
-// Script ajouté aux sites : les iframes YouTube créées après coup (par le code de la page) passent aussi par le relais.
-// Il est écrit en texte (il tourne dans l'iframe du site) et reprend exactement relaisDepuisAdresseYoutube.
-export const SCRIPT_RELAIS_YOUTUBE = `(function(){
-var ORIGINE=${JSON.stringify(ORIGINE_RELAIS_YOUTUBE + CHEMIN_RELAIS_YOUTUBE)};
-var EMBED=/^(?:https?:)?\\/\\/(?:www\\.)?youtube(?:-nocookie)?\\.com\\/embed\\/([\\w-]{11})(?:[\\/?#]|$)/i;
-function r(f){try{var s=f.getAttribute("src")||"";var m=EMBED.exec(s.trim());if(!m)return;
-var u=new URL(s.trim().indexOf("//")===0?"https:"+s.trim():s.trim());var q=new URLSearchParams(u.search);q.delete("v");
-var n=new URLSearchParams();n.set("v",m[1]);q.forEach(function(v,k){n.set(k,v)});f.setAttribute("src",ORIGINE+"?"+n.toString());}catch(e){}}
-function t(n){if(n&&n.nodeType===1){if(n.tagName==="IFRAME")r(n);else if(n.querySelectorAll){var l=n.querySelectorAll("iframe");for(var i=0;i<l.length;i++)r(l[i]);}}}
-try{new MutationObserver(function(a){for(var i=0;i<a.length;i++){var x=a[i];if(x.type==="attributes")t(x.target);else for(var j=0;j<x.addedNodes.length;j++)t(x.addedNodes[j]);}}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["src"]});}catch(e){}
-})();`;

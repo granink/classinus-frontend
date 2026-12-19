@@ -68,7 +68,7 @@ type Apercu = { titre: string | null; image: string | null; description: string 
 // forcer un second clic une fois qu'on a choisi de lancer la lecture.
 function LecteurYoutubeInline({ idVideo, onFermer }: { idVideo: string; onFermer: () => void }) {
   // 19/12/2026 : le cadre (chargement, lien de secours, relais natif) est partagé, voir LecteurYoutubeCadre.tsx.
-  return <LecteurYoutubeCadre idVideo={idVideo} titre="Lecteur YouTube" onFermer={onFermer} />;
+  return <LecteurYoutubeCadre idVideo={idVideo} onFermer={onFermer} />;
 }
 
 // Mémoire (23/09/2026) : un aperçu déjà chargé réapparaît tout de suite s'il

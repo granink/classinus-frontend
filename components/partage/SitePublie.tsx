@@ -6,6 +6,8 @@ import { useLocale } from "@/lib/i18n/useLocale";
 import { envoyerMessageSite } from "@/lib/apiSites";
 import { textesSites } from "@/lib/i18n/textesSites";
 import { estDocumentComplet, preparerDocumentSite } from "@/lib/scriptRouteurSite";
+import { estIdYoutubeValide, filtrerReglagesYoutube } from "@/lib/lecteurYoutube";
+import { LecteurYoutubeSite } from "./LecteurYoutubeSite";
 
 // Site publié par Classinus, affiché seul dans une iframe isolée qui remplit son conteneur (06/12/2026, demande de
 // Bourama). Contrairement à WidgetSandbox, aucune carte ni en-tête autour : le site est la page. L'iframe n'a pas
@@ -30,6 +32,8 @@ export function SitePublie({
   const { resolu } = useTheme();
   const locale = useLocale();
   const cadre = useRef<HTMLIFrameElement | null>(null);
+  // Vidéo YouTube du site ouverte au clic sur sa vignette : le lecteur vit ici, hors de l'iframe isolée (lib/facadeYoutubeSite.ts).
+  const [video, setVideo] = useState<{ id: string; reglages: Record<string, string>; titre: string } | null>(null);
 
   // Le site est isolé et sans accès au réseau de Classinus : c'est cette page qui envoie son formulaire.
   useEffect(() => {
@@ -41,6 +45,13 @@ export function SitePublie({
         if (!surSelection) return;
         const c = (v: unknown, max: number) => String(v ?? "").slice(0, max);
         surSelection({ page: c(d.page, 120), selecteur: c(d.selecteur, 400), balise: c(d.balise, 20), texte: c(d.texte, 160), extrait: c(d.extrait, 400) });
+        return;
+      }
+      if (d.type === "dj-youtube") {
+        // Le message vient d'un site, donc d'une source non fiable : identifiant et réglages sont revérifiés.
+        const id = String(d.id ?? "");
+        if (!estIdYoutubeValide(id)) return;
+        setVideo({ id, reglages: filtrerReglagesYoutube(d.reglages), titre: String(d.titre ?? "").slice(0, 120) });
         return;
       }
       if (d.type !== "dj-formulaire") return;
@@ -77,18 +88,21 @@ export function SitePublie({
   }, [srcDoc]);
 
   return (
-    <iframe
-      ref={cadre}
-      title={titre}
-      sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox"
-      srcDoc={srcDoc}
-      onLoad={() => {
-        direRetouche();
-        setAffiche(true);
-      }}
-      className={`block h-full w-full border-0 transition-opacity duration-300 motion-reduce:transition-none ${
-        affiche ? "opacity-100" : "opacity-0"
-      } ${estDocumentComplet(code) ? "bg-white" : "bg-transparent"}`}
-    />
+    <>
+      <iframe
+        ref={cadre}
+        title={titre}
+        sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox"
+        srcDoc={srcDoc}
+        onLoad={() => {
+          direRetouche();
+          setAffiche(true);
+        }}
+        className={`block h-full w-full border-0 transition-opacity duration-300 motion-reduce:transition-none ${
+          affiche ? "opacity-100" : "opacity-0"
+        } ${estDocumentComplet(code) ? "bg-white" : "bg-transparent"}`}
+      />
+      {video && <LecteurYoutubeSite idVideo={video.id} reglages={video.reglages} titre={video.titre} onFermer={() => setVideo(null)} />}
+    </>
   );
 }
