@@ -31,6 +31,10 @@ const TEXTES_FR = {
   envoiSignalement: "Envoi...",
   signalementEnvoye: "Signalement envoyé. Un administrateur va l’examiner.",
   fermer: "Fermer",
+  partagerFichierLibelle: "Partager ce fichier par lien",
+  titreEnTeteFichier: "Fichier partagé",
+  chargementFichier: "Ouverture du fichier",
+  telechargerFichier: "Télécharger",
 } as const;
 
 export type TextesPartageVisuel = Elargir<typeof TEXTES_FR>;
@@ -63,6 +67,10 @@ const TEXTES_EN: Elargir<typeof TEXTES_FR> = {
   envoiSignalement: "Sending...",
   signalementEnvoye: "Report sent. An administrator will review it.",
   fermer: "Close",
+  partagerFichierLibelle: "Share this file with a link",
+  titreEnTeteFichier: "Shared file",
+  chargementFichier: "Opening the file",
+  telechargerFichier: "Download",
 };
 
 const TEXTES: Record<Locale, Elargir<typeof TEXTES_FR>> = { fr: TEXTES_FR, en: TEXTES_EN };

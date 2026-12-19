@@ -30,6 +30,11 @@ import { ContenuCode } from "./ContenuCode";
 import { genreEtendu } from "@/lib/lecteurs/formatsEtendus";
 import { ApercuEtendu } from "@/components/lecteurs/etendus/ApercuEtendu";
 import { TelechargerCopierModal } from "@/components/TelechargerCopierModal";
+import { BoutonPartagerVisuel } from "./BoutonPartagerVisuel";
+import { usePartageVisuel } from "@/lib/usePartageVisuel";
+import { codePartageFichier, fichierPartageable } from "@/lib/partagesVisuels";
+import { textesPartageVisuel } from "@/lib/textesPartageVisuel";
+import { useLocale } from "@/lib/i18n/useLocale";
 
 // CORRECTIF 2026-09-10 (demande Bourama : le nouveau lecteur -- PDF
 // mobile-friendly, Markdown, Office, texte -- n'existait QUE pour les
@@ -412,6 +417,21 @@ export function FichierChip({ href, nom, extensionForcee }: { href: string; nom:
   const [vueBruteMarkdown, setVueBruteMarkdown] = useState(false);
   // 27/11/2026 : vrai sur la page du chat, où le lecteur s'ouvre à côté de la conversation.
   const lecteurAuVolet = useLecteurDisponible();
+  // 19/12/2026, demande de Bourama : un fichier du stockage de Classinus se partage par lien, y compris quand il
+  // s'affiche dans le fil (chat flottant, fenêtre de superposition). Sur la page du chat, le bouton est dans
+  // l'en-tête du lecteur (VoletLecteur.tsx). Hooks appelés sans condition.
+  const textesPartage = textesPartageVisuel(useLocale());
+  const partageable = origineFiable && fichierPartageable(relais.href);
+  const partageFichier = usePartageVisuel(
+    "fichier",
+    partageable ? codePartageFichier({ url: relais.href, nom, extension: infos ?? "" }) : "",
+    nom,
+  );
+  const actionPartage = partageable
+    ? (avecTexte: boolean) => (
+        <BoutonPartagerVisuel partage={partageFichier} variante="bloc" avecTexte={avecTexte} libelle={textesPartage.partagerFichierLibelle} />
+      )
+    : undefined;
 
   if (relais.enAttente) {
     return <Skeleton className="h-14 w-full max-w-xl rounded-xl" />;
@@ -462,14 +482,14 @@ export function FichierChip({ href, nom, extensionForcee }: { href: string; nom:
   // navigateur (illisible sur mobile, cause du correctif du 09/10).
   if (infos === "pdf") {
     return (
-      <BlocExpansible titre={nom} icone={Icone} sousTitre={sousTitre} hrefTelechargement={relais.href} idBibliothequePublique={idBibliothequePublique} surCopie={surCopieExterne} enfant={<VisionneurPdf url={relais.href} page={1} />} />
+      <BlocExpansible titre={nom} icone={Icone} sousTitre={sousTitre} hrefTelechargement={relais.href} idBibliothequePublique={idBibliothequePublique} surCopie={surCopieExterne} actionsSupplementaires={actionPartage} enfant={<VisionneurPdf url={relais.href} page={1} />} />
     );
   }
 
   // Livre numérique (EPUB, MOBI) : liseuse dépliée dans le fil, comme le PDF.
   if (infos === "epub" || infos === "mobi") {
     return (
-      <BlocExpansible titre={nom} icone={Icone} sousTitre={sousTitre} hrefTelechargement={relais.href} idBibliothequePublique={idBibliothequePublique} surCopie={surCopieExterne} enfant={<VisionneurLivre url={relais.href} nom={nom} extension={infos} />} />
+      <BlocExpansible titre={nom} icone={Icone} sousTitre={sousTitre} hrefTelechargement={relais.href} idBibliothequePublique={idBibliothequePublique} surCopie={surCopieExterne} actionsSupplementaires={actionPartage} enfant={<VisionneurLivre url={relais.href} nom={nom} extension={infos} />} />
     );
   }
 
@@ -477,7 +497,7 @@ export function FichierChip({ href, nom, extensionForcee }: { href: string; nom:
   // retirées en rouge pour un patch), déplié dans le fil comme le reste.
   if (infos && langageDeCode(infos)) {
     return (
-      <BlocExpansible titre={nom} icone={Icone} sousTitre={sousTitre} hrefTelechargement={relais.href} idBibliothequePublique={idBibliothequePublique} surCopie={surCopieExterne} enfant={<ContenuCode href={relais.href} extension={infos} />} />
+      <BlocExpansible titre={nom} icone={Icone} sousTitre={sousTitre} hrefTelechargement={relais.href} idBibliothequePublique={idBibliothequePublique} surCopie={surCopieExterne} actionsSupplementaires={actionPartage} enfant={<ContenuCode href={relais.href} extension={infos} />} />
     );
   }
 
@@ -500,7 +520,10 @@ export function FichierChip({ href, nom, extensionForcee }: { href: string; nom:
           surCopie={surCopieExterne}
           texteACopier={texteMarkdown ?? undefined}
           actionsSupplementaires={(avecTexte) => (
-            <BoutonsFormatBrut avecTexte={avecTexte} vueBrute={vueBruteMarkdown} onChanger={setVueBruteMarkdown} />
+            <>
+              <BoutonsFormatBrut avecTexte={avecTexte} vueBrute={vueBruteMarkdown} onChanger={setVueBruteMarkdown} />
+              {actionPartage?.(avecTexte)}
+            </>
           )}
           enfant={
             <ContenuMarkdown href={relais.href} masquerEntete vueBrute={vueBruteMarkdown} onTexteCharge={setTexteMarkdown} />
@@ -509,10 +532,10 @@ export function FichierChip({ href, nom, extensionForcee }: { href: string; nom:
       );
     }
     if (TYPES_MIME_OFFICE.has(typeMime)) {
-      return <BlocExpansible titre={nom} icone={Icone} sousTitre={sousTitre} hrefTelechargement={relais.href} idBibliothequePublique={idBibliothequePublique} surCopie={surCopieExterne} contenuEnIframe enfant={<ContenuOffice href={relais.href} titre={nom} />} />;
+      return <BlocExpansible titre={nom} icone={Icone} sousTitre={sousTitre} hrefTelechargement={relais.href} idBibliothequePublique={idBibliothequePublique} surCopie={surCopieExterne} actionsSupplementaires={actionPartage} contenuEnIframe enfant={<ContenuOffice href={relais.href} titre={nom} />} />;
     }
     if (estTypeTexteLisible(typeMime)) {
-      return <BlocExpansible titre={nom} icone={Icone} sousTitre={sousTitre} hrefTelechargement={relais.href} idBibliothequePublique={idBibliothequePublique} surCopie={surCopieExterne} enfant={<ContenuTexte href={relais.href} />} />;
+      return <BlocExpansible titre={nom} icone={Icone} sousTitre={sousTitre} hrefTelechargement={relais.href} idBibliothequePublique={idBibliothequePublique} surCopie={surCopieExterne} actionsSupplementaires={actionPartage} enfant={<ContenuTexte href={relais.href} />} />;
     }
   }
 
@@ -522,7 +545,14 @@ export function FichierChip({ href, nom, extensionForcee }: { href: string; nom:
   // de téléchargement restent dans l'appli"). 13/09/2026 : si connu comme
   // entrée de la bibliothèque publique, ouvre TelechargerCopierModal au
   // lieu de lancer directement le téléchargement.
-  return <FichierGeneriqueChip href={relais.href} nom={nom} libelle={libelle} Icone={Icone} idBibliothequePublique={idBibliothequePublique} />;
+  return (
+    <div className="flex w-full max-w-sm items-center gap-1">
+      <div className="min-w-0 flex-1">
+        <FichierGeneriqueChip href={relais.href} nom={nom} libelle={libelle} Icone={Icone} idBibliothequePublique={idBibliothequePublique} />
+      </div>
+      {actionPartage?.(false)}
+    </div>
+  );
 }
 
 function FichierGeneriqueChip({

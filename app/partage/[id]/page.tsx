@@ -33,12 +33,21 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
       signal: AbortSignal.timeout(5000),
     });
     if (!reponse.ok) return base;
-    const a = (await reponse.json()) as { titre: string | null; description: string | null; image: string | null };
+    const a = (await reponse.json()) as { titre: string | null; description: string | null; image: string | null; type?: string };
     const title = a.titre || "Classinus";
     const description = a.description || undefined;
     // Sans image dans le site, l'image de Classinus sert d'aperçu (un aperçu sans image est peu cliqué). Un
     // openGraph écrit ici remplace celui de la page d'accueil : l'image doit donc être redonnée.
-    const images = [a.image ? { url: a.image, alt: title } : { url: IMAGE_PAR_DEFAUT, width: 1200, height: 630, alt: "Classinus" }];
+    // Un fichier partagé a sa propre image d'aperçu (première page, type et nom), dessinée par le serveur. Les sites,
+    // animations et dessins gardent l'aperçu qu'ils avaient.
+    const imageFichier = a.type === "fichier" ? `${api}/api/partages-visuels/${encodeURIComponent(params.id)}/image` : null;
+    const images = [
+      imageFichier
+        ? { url: imageFichier, width: 1200, height: 630, alt: title }
+        : a.image
+          ? { url: a.image, alt: title }
+          : { url: IMAGE_PAR_DEFAUT, width: 1200, height: 630, alt: "Classinus" },
+    ];
     // L'adresse du site (nom.classinus.com quand elle existe), pas celle de la page /partage/ qui la sert.
     const url =
       DOMAINE_SITES && nomUtilisableEnSousDomaine(params.id)

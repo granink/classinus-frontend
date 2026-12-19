@@ -14,22 +14,30 @@ export function BoutonPartagerVisuel({
   variante,
   avecTexte = true,
   desactive = false,
+  classeEntete,
+  libelle,
 }: {
   partage: PartageVisuel;
-  variante: "bloc" | "discret";
+  variante: "bloc" | "discret" | "entete";
   avecTexte?: boolean;
   desactive?: boolean;
+  /** Variante "entete" : la classe des boutons de l'en-tête du lecteur, pour que le bouton leur ressemble. */
+  classeEntete?: string;
+  /** Texte d'accessibilité propre au contenu partagé (fichier, visuel). */
+  libelle?: string;
 }) {
   const t = textesPartageVisuel(useLocale());
   const { etat } = partage;
 
   const classe =
-    variante === "discret"
+    variante === "entete"
+      ? classeEntete ?? ""
+      : variante === "discret"
       ? "flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-dj-texte-muet transition-opacity hover:text-dj-texte disabled:opacity-60 focus-visible:!opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/nu:opacity-100"
       : avecTexte
         ? "flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-dj-texte-muet transition-colors hover:text-dj-texte disabled:opacity-60"
         : "flex h-8 w-8 items-center justify-center rounded-lg bg-dj-surface/80 text-dj-texte-muet backdrop-blur-sm transition-colors hover:text-dj-texte disabled:opacity-60";
-  const texteVisible = variante === "discret" || avecTexte;
+  const texteVisible = variante === "entete" ? false : variante === "discret" || avecTexte;
   const taille = texteVisible ? 12 : 14;
 
   let icone = <Share2 size={taille} />;
@@ -56,8 +64,8 @@ export function BoutonPartagerVisuel({
         type="button"
         onClick={() => void partage.partager()}
         disabled={desactive || etat === "envoi" || etat === "arret"}
-        aria-label={t.partagerLibelle}
-        title={etat === "echec" ? (partage.erreur ?? undefined) : undefined}
+        aria-label={libelle ?? t.partagerLibelle}
+        title={etat === "echec" ? (partage.erreur ?? undefined) : variante === "entete" ? (libelle ?? t.partagerLibelle) : undefined}
         className={classe}
       >
         <span key={etat} className="flex animate-dj-fade-in-rapide items-center gap-1.5">

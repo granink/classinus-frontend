@@ -2,14 +2,53 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { ErreurApi } from "@/lib/erreurs";
-import { INTERVALLE_VERSION_PAGE_PUBLIQUE_MS, lirePartageVisuel, type PartagePublic } from "@/lib/partagesVisuels";
+import dynamic from "next/dynamic";
+import { Download } from "lucide-react";
+import { INTERVALLE_VERSION_PAGE_PUBLIQUE_MS, fichierDepuisCode, lirePartageVisuel, type PartagePublic } from "@/lib/partagesVisuels";
+import { telecharger } from "@/lib/telecharger";
+import { TYPE_MIME_PAR_EXTENSION } from "@/components/chat/contenuLecteurFichier";
 import { textesPartageVisuel } from "@/lib/textesPartageVisuel";
 import { useLocale } from "@/lib/i18n/useLocale";
+import { Skeleton } from "@/components/Skeleton";
 import { AnimationLecteur } from "@/components/chat/AnimationLecteur";
 import { DessinSvg } from "@/components/chat/DessinSvg";
 import { SitePublie } from "./SitePublie";
 import { SignalerSiteModal } from "./SignalerSiteModal";
 import { useSurveillanceVersion } from "@/lib/useSurveillanceVersion";
+
+// react-pdf touche des API du navigateur dès son import : l'aperçu d'un fichier n'est chargé que dans le navigateur.
+const ContenuFichierApercu = dynamic(() => import("@/components/chat/ContenuFichierApercu").then((m) => m.ContenuFichierApercu), {
+  ssr: false,
+  loading: () => <Skeleton className="h-[320px] w-full rounded-xl" />,
+});
+
+// Un fichier partagé (document, tableur, image...) : aperçu du fichier avec son nom, son type et un bouton Télécharger.
+function FichierPartage({ code, titre }: { code: string; titre: string | null }) {
+  const t = textesPartageVisuel(useLocale());
+  const fichier = fichierDepuisCode(code);
+  if (!fichier) return <p className="mt-16 text-center text-sm text-dj-texte-muet">{t.introuvable}</p>;
+  const extension = fichier.extension.toLowerCase();
+  const typeMime = extension === "pdf" ? "application/pdf" : (TYPE_MIME_PAR_EXTENSION[extension] ?? null);
+  const nom = titre || fichier.nom;
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-3">
+        <span className="min-w-0 truncate text-sm text-dj-texte">{nom}</span>
+        <button
+          type="button"
+          onClick={() => void telecharger(fichier.url, fichier.nom)}
+          className="flex shrink-0 items-center gap-1.5 rounded-lg border border-dj-bordure bg-dj-surface-haute px-3 py-1.5 text-xs text-dj-texte hover:opacity-90"
+        >
+          <Download size={14} />
+          {t.telechargerFichier}
+        </button>
+      </div>
+      <div data-lecteur-lateral="" className="relative h-[75vh] overflow-y-auto overflow-x-hidden rounded-xl border border-dj-bordure bg-dj-surface">
+        <ContenuFichierApercu detail={{ url: fichier.url, titre: nom, extension, typeMime }} />
+      </div>
+    </div>
+  );
+}
 
 // Contenu de /partage/[id] : lit le lien puis affiche le visuel dans le composant du chat qui lui correspond, sans
 // bouton de partage (partageable faux : le visiteur n'a pas forcément de compte, et ce n'est pas son visuel).
@@ -93,7 +132,11 @@ export function PagePartageVisuel({ id }: { id: string }) {
     <main className="mx-auto flex min-h-[100dvh] w-full max-w-3xl flex-col px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
       <header className="mb-4 flex items-center justify-between gap-3">
         <span className="min-w-0 truncate text-sm text-dj-texte-muet">
-          {lecture.etat === "ok" && lecture.partage.titre ? lecture.partage.titre : t.titreEnTete}
+          {lecture.etat === "ok" && lecture.partage.titre
+            ? lecture.partage.titre
+            : lecture.etat === "ok" && lecture.partage.type === "fichier"
+              ? t.titreEnTeteFichier
+              : t.titreEnTete}
         </span>
         <a
           href="/"
@@ -107,7 +150,8 @@ export function PagePartageVisuel({ id }: { id: string }) {
         {lecture.etat === "ok" && (
           <div className="animate-dj-fade-in">
             {lecture.partage.type === "svg" && <DessinSvg code={lecture.partage.code} partageable={false} />}
-                        {lecture.partage.type === "animation" && (
+            {lecture.partage.type === "fichier" && <FichierPartage code={lecture.partage.code} titre={lecture.partage.titre} />}
+            {lecture.partage.type === "animation" && (
               <AnimationLecteur code={lecture.partage.code} partageable={false} />
             )}
           </div>

@@ -48,6 +48,10 @@ import { ContenuSiteLecteur } from "./ContenuSiteLecteur";
 import { ContenuSkillLecteur } from "./ContenuSkillLecteur";
 import { RenommerSiteLecteur } from "./RenommerSiteLecteur";
 import { useActionsSiteLecteur } from "./useActionsSiteLecteur";
+import { BoutonPartagerVisuel } from "./BoutonPartagerVisuel";
+import { usePartageVisuel } from "@/lib/usePartageVisuel";
+import { codePartageFichier, fichierPartageable } from "@/lib/partagesVisuels";
+import { textesPartageVisuel } from "@/lib/textesPartageVisuel";
 import { partagerOuCopierLien } from "@/components/ButtonPartager";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { textesLecteurSite } from "@/lib/textesLecteurSite";
@@ -425,6 +429,15 @@ export function VoletLecteur({
     setActualisationSite((n) => n + 1),
   );
 
+  // Partage par lien d'un fichier du chat (19/12/2026, demande de Bourama) : seulement pour un fichier du stockage
+  // de Classinus (document, image, tableur générés). Le hook est appelé sans condition (règle des Hooks).
+  const fichierAPartager =
+    rendu && rendu.genre === "fichier" && rendu.telechargeable && fichierPartageable(rendu.url)
+      ? { url: rendu.url, nom: rendu.titre, extension: rendu.extension ?? "" }
+      : null;
+  const partageFichier = usePartageVisuel("fichier", fichierAPartager ? codePartageFichier(fichierAPartager) : "", fichierAPartager?.nom);
+  const textesPartage = textesPartageVisuel(useLocale());
+
   useEffect(() => {
     if (!(surcouche || etirement || enEcranComplet) || !rendu) return;
     function surTouche(e: KeyboardEvent) {
@@ -603,6 +616,14 @@ export function VoletLecteur({
               <Share2 size={16} />
             </button>
           </>
+        )}
+        {fichierAPartager && (
+          <BoutonPartagerVisuel
+            partage={partageFichier}
+            variante="entete"
+            classeEntete={classeBouton}
+            libelle={textesPartage.partagerFichierLibelle}
+          />
         )}
         {cibleTelechargement && (
           <button
