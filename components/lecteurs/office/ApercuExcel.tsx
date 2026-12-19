@@ -4,12 +4,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { Cell, Workbook, Worksheet } from "exceljs";
 import { useLocale } from "@/lib/i18n/useLocale";
+import { documentModifiable } from "@/lib/lecteurs/documentModifiable";
 import { formaterDate, formaterNombre, lettresColonne, numeroColonne } from "@/lib/lecteurs/formatCellulesExcel";
 import { lireGraphiques } from "@/lib/lecteurs/graphiquesExcel/lireGraphiques";
 import { normaliserDessins } from "@/lib/lecteurs/graphiquesExcel/normaliserDessins";
 import type { GraphiqueFeuille } from "@/lib/lecteurs/graphiquesExcel/types";
+import { genreDeValeur, type CelluleLue } from "@/lib/lecteurs/selectionCellules";
 import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
 import { BarreApercuOffice } from "./BarreApercuOffice";
+import { BarreEditionCellules } from "./BarreEditionCellules";
+import { IndiceModification } from "./IndiceModification";
+import { useSelectionCellules, type EditionCellules } from "./useSelectionCellules";
 import { useZoomOffice } from "./useZoomOffice";
 import { ZoneZoom } from "./ZoneZoom";
 import type { PropsApercuOffice } from "./typesApercuOffice";
@@ -20,6 +25,8 @@ import type { PropsApercuOffice } from "./typesApercuOffice";
 // en bas, comme dans Excel. Les lignes s'affichent par paquets pour que les grands classeurs restent fluides.
 // Les graphiques (14/12/2026) sont lus dans le fichier d'origine et dessinés à leur place exacte par-dessus le
 // tableau (lib/lecteurs/graphiquesExcel, CalqueGraphiquesExcel.tsx), chargés seulement si la feuille en a.
+// Sur un classeur créé par Classinus (19/12/2026, demande de Bourama), des cellules se sélectionnent pour être
+// modifiées, comme un passage dans l'aperçu Word : voir useSelectionCellules.ts et BarreEditionCellules.tsx.
 
 const CalqueGraphiquesExcel = dynamic(() => import("./CalqueGraphiquesExcel").then((m) => m.CalqueGraphiquesExcel), { ssr: false });
 
@@ -104,6 +111,7 @@ function CorpsFeuille({
   classeur,
   graphiques,
   surMasques,
+  edition,
 }: {
   feuille: Worksheet;
   lignesVisibles: number;
@@ -112,6 +120,8 @@ function CorpsFeuille({
   classeur: Workbook | null;
   graphiques: GraphiqueFeuille[];
   surMasques: (nombre: number) => void;
+  /** Sélection de cellules, seulement pour un classeur modifiable. */
+  edition?: EditionCellules | null;
 }) {
   const tableRef = useRef<HTMLTableElement>(null);
   const [etendue, setEtendue] = useState({ largeur: 0, hauteur: 0 });
@@ -184,15 +194,21 @@ function CorpsFeuille({
                 const police = cellule.font;
                 const remplissage = cellule.fill;
                 const fond = remplissage && remplissage.type === "pattern" ? couleurArgb(remplissage.fgColor?.argb) : undefined;
+                const choix = edition?.proprietesCase(numero, colonne);
                 return (
                   <td
                     key={colonne}
+                    data-cellule={choix?.["data-cellule"]}
+                    onPointerDown={choix?.onPointerDown}
+                    onPointerEnter={choix?.onPointerEnter}
+                    onClick={choix?.onClick}
                     rowSpan={fusion ? fusion.ligneFin - fusion.ligneDebut + 1 : undefined}
                     colSpan={fusion ? Math.min(fusion.colonneFin, nombreColonnes) - fusion.colonneDebut + 1 : undefined}
                     className={`border border-dj-bordure px-1.5 py-0.5 align-bottom ${
                       cellule.alignment?.wrapText ? "whitespace-pre-wrap break-words" : "overflow-hidden text-ellipsis whitespace-nowrap"
-                    }`}
+                    } ${choix?.className ?? ""}`}
                     style={{
+                      ...choix?.style,
                       backgroundColor: fond,
                       color: couleurTexte(police?.color?.argb, Boolean(fond)),
                       fontWeight: police?.bold ? 600 : undefined,
@@ -228,7 +244,20 @@ function CorpsFeuille({
   );
 }
 
-export function ApercuExcel({ tampon, nomFichier, typeMime, adresse, surErreur }: PropsApercuOffice) {
+export function ApercuExcel({
+  tampon,
+  nomFichier,
+  typeMime,
+  adresse,
+  surErreur,
+  surNouvelleVersion,
+  feuilleInitiale,
+  surFeuille,
+}: PropsApercuOffice & {
+  /** Feuille à rouvrir après une modification (la copie enregistrée recharge le classeur). */
+  feuilleInitiale?: string | null;
+  surFeuille?: (nom: string) => void;
+}) {
   const locale = useLocale();
   const t = textesLecteurs(locale);
   const zoneRef = useRef<HTMLDivElement>(null);
@@ -239,7 +268,11 @@ export function ApercuExcel({ tampon, nomFichier, typeMime, adresse, surErreur }
   const [masques, setMasques] = useState({ rang: -1, nombre: 0 });
   const [active, setActive] = useState(0);
   const [lignesVisibles, setLignesVisibles] = useState(LIGNES_PAR_PAQUET);
-  const zoom = useZoomOffice(zoneRef);
+  // Modifier des cellules : seulement pour les classeurs créés par Classinus, que le serveur sait relire. Le double
+  // toucher sert alors à choisir des cellules, il ne zoome pas.
+  const modifiable = documentModifiable(adresse) && Boolean(surNouvelleVersion);
+  const zoom = useZoomOffice(zoneRef, 24, { doubleToucher: !modifiable });
+  const feuilleInitialeRef = useRef(feuilleInitiale);
 
   useEffect(() => {
     let annule = false;
@@ -276,7 +309,10 @@ export function ApercuExcel({ tampon, nomFichier, typeMime, adresse, surErreur }
         setClasseur(lu);
         setGraphiques(trouves);
         setGraphiquesIllisibles(illisibles);
-        setFeuilles(visibles.length > 0 ? visibles : lu.worksheets);
+        const retenues = visibles.length > 0 ? visibles : lu.worksheets;
+        setFeuilles(retenues);
+        const retrouvee = retenues.findIndex((f) => f.name === feuilleInitialeRef.current);
+        setActive(retrouvee >= 0 ? retrouvee : 0);
       })
       .catch(() => !annule && surErreur());
     return () => {
@@ -285,6 +321,10 @@ export function ApercuExcel({ tampon, nomFichier, typeMime, adresse, surErreur }
   }, [tampon, surErreur]);
 
   const feuille = feuilles[active];
+  const nomFeuille = feuille?.name;
+  useEffect(() => {
+    if (nomFeuille) surFeuille?.(nomFeuille);
+  }, [nomFeuille, surFeuille]);
   const graphiquesFeuille = useMemo(() => (feuille ? graphiques.filter((g) => g.feuille === feuille.name) : []), [feuille, graphiques]);
   const surMasques = useCallback(
     (nombre: number) => setMasques((p) => (p.rang === active && p.nombre === nombre ? p : { rang: active, nombre })),
@@ -294,6 +334,19 @@ export function ApercuExcel({ tampon, nomFichier, typeMime, adresse, surErreur }
   const totalLignes = feuille ? Math.max(feuille.actualRowCount, feuille.rowCount) : 0;
   const affichees = Math.min(lignesVisibles, totalLignes);
   const colonnesTotal = feuille ? feuille.columnCount : 0;
+
+  const lireCellule = useCallback(
+    (ligne: number, colonne: number): CelluleLue | null => {
+      if (!feuille) return null;
+      const cellule = feuille.getRow(ligne).getCell(colonne);
+      // Une case recouverte par une fusion n'est pas affichée : seule la première cellule compte.
+      if (cellule.isMerged && cellule.master.address !== cellule.address) return null;
+      const genre = genreDeValeur(cellule.value);
+      return { coordonnee: `${lettresColonne(colonne)}${ligne}`, genre, texte: genre === "vide" ? "" : texteCellule(cellule, locale) };
+    },
+    [feuille, locale]
+  );
+  const edition = useSelectionCellules({ actif: modifiable, cle: nomFeuille ?? "", zoneRef, lireCellule });
 
   const info = feuille ? (
     <span>
@@ -318,7 +371,8 @@ export function ApercuExcel({ tampon, nomFichier, typeMime, adresse, surErreur }
         typeMime={typeMime}
         adresse={adresse}
       />
-      <div ref={zoneRef} className="min-h-0 flex-1 overflow-auto bg-dj-surface-haute">
+      <div className="relative min-h-0 flex-1">
+      <div ref={zoneRef} className="h-full overflow-auto bg-dj-surface-haute">
         {feuille && totalLignes === 0 && graphiquesFeuille.length === 0 && <p className="p-6 text-sm text-dj-texte-muet">{t.feuilleVide}</p>}
         {feuille && (totalLignes > 0 || graphiquesFeuille.length > 0) && (
           <div key={active} className="animate-dj-fade-in-rapide">
@@ -331,6 +385,7 @@ export function ApercuExcel({ tampon, nomFichier, typeMime, adresse, surErreur }
                 classeur={classeur}
                 graphiques={graphiquesFeuille}
                 surMasques={surMasques}
+                edition={modifiable ? edition : null}
               />
             </ZoneZoom>
             {totalLignes > affichees && (
@@ -347,6 +402,13 @@ export function ApercuExcel({ tampon, nomFichier, typeMime, adresse, surErreur }
           </div>
         )}
       </div>
+      {modifiable && feuille && totalLignes > 0 && (
+        <IndiceModification conteneurRef={zoneRef} message={t.indiceModifierCellules} masquer={Boolean(edition.rectangle)} />
+      )}
+      </div>
+      {modifiable && feuille && surNouvelleVersion && (
+        <BarreEditionCellules adresse={adresse} feuille={feuille.name} edition={edition} surNouvelleVersion={surNouvelleVersion} />
+      )}
       {feuilles.length > 1 && (
         <div role="tablist" aria-label={t.feuilles} className="flex shrink-0 gap-1 overflow-x-auto border-t border-dj-bordure bg-dj-surface px-2 py-1.5">
           {feuilles.map((f, i) => (

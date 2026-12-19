@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Download, FileWarning, RotateCcw } from "lucide-react";
 import { Skeleton } from "@/components/Skeleton";
@@ -55,10 +55,18 @@ type Etat =
 
 export function ApercuOffice({ href: hrefInitial, titre, typeMime }: { href: string; titre: string; typeMime?: string | null }) {
   const t = textesLecteurs(useLocale());
-  // Modifier un passage (Word et PowerPoint) enregistre une nouvelle copie (18/12/2026) : l'aperçu s'ouvre sur son adresse, et le
+  // Modifier un passage (Word, Excel et PowerPoint) enregistre une nouvelle copie (18/12/2026) : l'aperçu s'ouvre sur son adresse, et le
   // bouton télécharger et « Ouvrir avec » portent alors sur la copie. Un autre fichier ouvert repart de zéro.
   const [href, setHref] = useState(hrefInitial);
-  useEffect(() => setHref(hrefInitial), [hrefInitial]);
+  // Feuille Excel ouverte, pour la rouvrir sur la copie enregistrée après une modification de cellules.
+  const feuilleRef = useRef<string | null>(null);
+  const retenirFeuille = useCallback((nom: string) => {
+    feuilleRef.current = nom;
+  }, []);
+  useEffect(() => {
+    setHref(hrefInitial);
+    feuilleRef.current = null;
+  }, [hrefInitial]);
   const [etat, setEtat] = useState<Etat>({ phase: "chargement" });
   const [essai, setEssai] = useState(0);
 
@@ -145,7 +153,18 @@ export function ApercuOffice({ href: hrefInitial, titre, typeMime }: { href: str
       {etat.phase === "pret" && (
         <div className="h-full animate-dj-fade-in-rapide">
           {etat.format === "word" && <ApercuWord tampon={etat.tampon} nomFichier={titre} typeMime={typeMime} adresse={href} surErreur={surErreurLecture} surNouvelleVersion={setHref} />}
-          {etat.format === "excel" && <ApercuExcel tampon={etat.tampon} nomFichier={titre} typeMime={typeMime} adresse={href} surErreur={surErreurLecture} />}
+          {etat.format === "excel" && (
+            <ApercuExcel
+              tampon={etat.tampon}
+              nomFichier={titre}
+              typeMime={typeMime}
+              adresse={href}
+              surErreur={surErreurLecture}
+              surNouvelleVersion={setHref}
+              feuilleInitiale={feuilleRef.current}
+              surFeuille={retenirFeuille}
+            />
+          )}
           {etat.format === "powerpoint" && <ApercuPowerPoint tampon={etat.tampon} nomFichier={titre} typeMime={typeMime} adresse={href} surErreur={surErreurLecture} surNouvelleVersion={setHref} />}
           {etat.format === "ancien" && <ApercuOfficeAncien adresse={href} titre={titre} typeMime={typeMime} />}
         </div>

@@ -101,6 +101,17 @@ const TEXTES_FR = {
   // Indication de l'aperçu Word : la modification d'un passage n'est pas visible tant qu'on ne sélectionne rien.
   indiceModifierPassage: "Sélectionnez un passage du texte pour le modifier, le raccourcir ou le corriger.",
   indiceModifierFermer: "Fermer l’indication",
+  // Modifier des cellules dans l'aperçu Excel (19/12/2026)
+  indiceModifierCellules: "Sélectionnez une cellule pour la modifier, la raccourcir ou la corriger.",
+  cellulesGroupe: "Modifier les cellules sélectionnées",
+  cellulesNombre: (total: number) => (total > 1 ? `${total} cellules` : "1 cellule"),
+  cellulesPlusieurs: "Plusieurs cellules",
+  cellulesDeselectionner: "Désélectionner",
+  cellulesConsigneTitre: "Que veux-tu changer dans ces cellules ?",
+  cellulesConsigneEtiquette: "Ta demande pour ces cellules",
+  cellulesNouveauContenu: "Nouveau contenu de la cellule",
+  cellulesAideNombre: "Cette cellule contient un nombre : écris un nombre, par exemple 12,5.",
+  cellulesSeulementTexte: "Seules les cellules de texte sont réécrites, les nombres ne changent pas.",
   plusOutils: "Plus d’outils",
 } as const;
 
@@ -199,6 +210,17 @@ const TEXTES_EN: Elargir<typeof TEXTES_FR> = {
   reecrireNote: "A new copy is saved, the original stays untouched.",
   indiceModifierPassage: "Select a passage of the text to edit, shorten or correct it.",
   indiceModifierFermer: "Dismiss this tip",
+  // Editing cells in the Excel preview (19/12/2026)
+  indiceModifierCellules: "Select a cell to edit, shorten or correct it.",
+  cellulesGroupe: "Edit the selected cells",
+  cellulesNombre: (total: number) => (total > 1 ? `${total} cells` : "1 cell"),
+  cellulesPlusieurs: "Several cells",
+  cellulesDeselectionner: "Clear selection",
+  cellulesConsigneTitre: "What do you want to change in these cells?",
+  cellulesConsigneEtiquette: "Your request for these cells",
+  cellulesNouveauContenu: "New content of the cell",
+  cellulesAideNombre: "This cell contains a number: write a number, for example 12.5.",
+  cellulesSeulementTexte: "Only text cells are rewritten, numbers do not change.",
   plusOutils: "More tools",
 };
 

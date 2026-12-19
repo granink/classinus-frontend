@@ -33,13 +33,13 @@ type Phase =
   | { nom: "enregistrement" }
   | { nom: "erreur"; message: string };
 
-const BOUTON_PILULE =
+export const BOUTON_PILULE =
   "flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium text-dj-texte transition-colors hover:bg-dj-surface-haute focus-visible:bg-dj-surface-haute outline-none";
-const BOUTON_SECONDAIRE =
+export const BOUTON_SECONDAIRE =
   "flex items-center gap-1.5 rounded-lg border border-dj-bordure bg-dj-surface px-3 py-1.5 text-xs font-medium text-dj-texte transition-colors hover:bg-dj-surface-haute disabled:opacity-40 disabled:hover:bg-dj-surface outline-none focus-visible:bg-dj-surface-haute";
-const BOUTON_PRINCIPAL =
+export const BOUTON_PRINCIPAL =
   "flex items-center gap-1.5 rounded-lg bg-dj-texte px-3 py-1.5 text-xs font-medium text-dj-surface transition-opacity hover:opacity-90 disabled:opacity-40 outline-none focus-visible:opacity-90";
-const PANNEAU = "w-[min(22rem,calc(100vw-1rem))] rounded-xl border border-dj-bordure bg-dj-surface shadow-lg animate-dj-fade-in-rapide";
+export const PANNEAU = "w-[min(22rem,calc(100vw-1rem))] rounded-xl border border-dj-bordure bg-dj-surface shadow-lg animate-dj-fade-in-rapide";
 
 export function BarreReecriture({
   conteneurRef,
