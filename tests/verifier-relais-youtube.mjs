@@ -51,7 +51,10 @@ const vercel = JSON.parse(await readFile(join(racine, 'vercel.json'), 'utf8'));
 const regle = vercel.headers.find((h) => h.source === '/lecteur-youtube.html');
 assert.ok(regle, 'regle de la page relais absente');
 const csp = regle.headers.find((h) => h.key === 'Content-Security-Policy').value;
-assert.ok(csp.includes('frame-ancestors *') && csp.includes('frame-src https://www.youtube.com'));
+assert.ok(csp.includes('frame-src https://www.youtube.com'));
+// frame-ancestors * ne convient pas : l'etoile ne couvre pas l'origine opaque (null) d'une iframe isolee de site,
+// Chrome affichait "classinus.com refuse la connexion". Sans cette directive, la page s'integre partout.
+assert.equal(csp.includes('frame-ancestors'), false, 'frame-ancestors bloque les iframes isolees');
 assert.equal(regle.headers.some((h) => h.key === 'X-Frame-Options'), false);
 const general = vercel.headers.find((h) => h.headers.some((x) => x.key === 'X-Frame-Options'));
 assert.ok(general.source.includes('lecteur-youtube'), 'la regle generale doit exclure la page relais');
