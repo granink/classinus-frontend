@@ -29,7 +29,7 @@ export function CarteFichierLecteur({
       aria-pressed={ouvert}
       className="my-2 flex w-full max-w-sm animate-dj-fade-in items-center gap-3 rounded-xl bg-dj-surface-haute p-3 text-left transition-colors hover:bg-dj-bordure"
     >
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-dj-surface text-dj-texte">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-dj-texte">
         <Icone size={16} />
       </span>
       <span className="min-w-0 flex-1">
