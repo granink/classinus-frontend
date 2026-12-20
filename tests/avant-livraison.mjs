@@ -11,16 +11,22 @@ import { resolve } from 'node:path';
 const racine = resolve(import.meta.dirname, '..');
 const paquet = JSON.parse(readFileSync(resolve(racine, 'package.json'), 'utf8'));
 
+// Tests volontairement désactivés, avec la raison. Ordre du propriétaire du projet du 20/12/2026 :
+// le canal PC est désactivé et aucun réglage du frontend ne permet de l'activer, donc son test
+// de bout en bout n'a rien à vérifier. Le réactiver avec le canal, jamais autrement.
+const DESACTIVES = { 'test:canal-pc': 'canal PC désactivé, impossible à activer côté frontend' };
+
 const etapes = [
   ['Règles strictes', 'node', ['tests/verifier-regles.mjs']],
   ['Types', 'npx', ['tsc', '--noEmit', '-p', '.']],
   ['Couleurs du thème', 'node', ['tests/verifier-couleurs-theme.mjs']],
   ['Composants natifs', 'node', ['tests/verifier-composants-natifs.mjs']],
   ...Object.keys(paquet.scripts)
-    .filter((nom) => nom.startsWith('test:') && nom !== 'test:regles' && !/couleurs-theme|composants-natifs/.test(nom))
+    .filter((nom) => nom.startsWith('test:') && nom !== 'test:regles' && !/couleurs-theme|composants-natifs/.test(nom) && !(nom in DESACTIVES))
     .map((nom) => [nom, 'npm', ['run', '--silent', nom]]),
 ];
 
+for (const [nom, raison] of Object.entries(DESACTIVES)) console.log(`Test désactivé : ${nom} (${raison})`);
 const echecs = [];
 for (const [titre, commande, args] of etapes) {
   console.log(`\n=== ${titre} ===`);
