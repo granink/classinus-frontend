@@ -22,3 +22,9 @@ Rules for the Settings screens (`/parametres`), changed on 20 December 2026.
 - The current password is checked first (a sign-in with the account's own email or phone). An account that only signs in with Google has no current password, so the field is not shown.
 - The minimum length is `LONGUEUR_MINI_MOT_DE_PASSE` in `lib/reinitialisationMotDePasse.ts` (8), shared with the reset page. Sign-up is limited only by the Supabase server setting.
 - Errors go through `messageErreurAuthentification(e, "changement")`. The raw Supabase text is never shown.
+
+## Switch and status feedback
+
+- Every two-state setting uses `components/Interrupteur.tsx` (Preferences and public profile). It has a visible keyboard focus, a label for screen readers (`titre`) and an indicator inside the knob while saving (`enCours`).
+- Setting confirmations and errors go through `components/RetourEtat.tsx` and its `useRetourEtat` hook. A success message fades out by itself after a few seconds. An error stays visible until the next action.
+- In the profile screen, editing a field clears the feedback of the previous save.

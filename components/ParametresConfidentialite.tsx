@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ChampMotDePasse } from "./ChampMotDePasse";
 import { Skeleton } from "./Skeleton";
 import { ReserveAuxComptes } from "@/components/ReserveAuxComptes";
+import { RetourEtat, useRetourEtat } from "@/components/RetourEtat";
 import { connecter } from "@/lib/authFallback";
 import { messageErreurAuthentification } from "@/lib/erreurs";
 import { LONGUEUR_MINI_MOT_DE_PASSE } from "@/lib/reinitialisationMotDePasse";
@@ -27,8 +28,7 @@ function ParametresConfidentialiteContenu() {
   const [motDePasse, setMotDePasse] = useState("");
   const [confirmationMotDePasse, setConfirmationMotDePasse] = useState("");
   const [enregistrementMotDePasse, setEnregistrementMotDePasse] = useState(false);
-  const [messageMotDePasse, setMessageMotDePasse] = useState<string | null>(null);
-  const [erreurMotDePasse, setErreurMotDePasse] = useState<string | null>(null);
+  const retourMotDePasse = useRetourEtat();
 
   useEffect(() => {
     supabase.auth
@@ -57,18 +57,17 @@ function ParametresConfidentialiteContenu() {
 
   async function changerMotDePasse(e: React.FormEvent) {
     e.preventDefault();
-    setErreurMotDePasse(null);
-    setMessageMotDePasse(null);
+    retourMotDePasse.effacer();
     if (motDePasse.length < LONGUEUR_MINI_MOT_DE_PASSE) {
-      setErreurMotDePasse(`Le mot de passe doit faire au moins ${LONGUEUR_MINI_MOT_DE_PASSE} caractères.`);
+      retourMotDePasse.afficherErreur(`Le mot de passe doit faire au moins ${LONGUEUR_MINI_MOT_DE_PASSE} caractères.`);
       return;
     }
     if (motDePasse !== confirmationMotDePasse) {
-      setErreurMotDePasse("Les deux mots de passe ne correspondent pas.");
+      retourMotDePasse.afficherErreur("Les deux mots de passe ne correspondent pas.");
       return;
     }
     if (verifierActuel && motDePasse === motDePasseActuel) {
-      setErreurMotDePasse("Le nouveau mot de passe doit être différent de l'actuel.");
+      retourMotDePasse.afficherErreur("Le nouveau mot de passe doit être différent de l'actuel.");
       return;
     }
     setEnregistrementMotDePasse(true);
@@ -78,7 +77,7 @@ function ParametresConfidentialiteContenu() {
         if (verification.error) {
           const identifiantsRefuses =
             verification.error.code === "invalid_credentials" || /invalid login credentials/i.test(verification.error.message);
-          setErreurMotDePasse(
+          retourMotDePasse.afficherErreur(
             identifiantsRefuses
               ? "Le mot de passe actuel est incorrect."
               : messageErreurAuthentification(verification.error, "changement")
@@ -88,12 +87,12 @@ function ParametresConfidentialiteContenu() {
       }
       const { error } = await supabase.auth.updateUser({ password: motDePasse });
       if (error) throw error;
-      setMessageMotDePasse("Mot de passe mis à jour.");
+      retourMotDePasse.afficher("Mot de passe mis à jour.");
       setMotDePasseActuel("");
       setMotDePasse("");
       setConfirmationMotDePasse("");
     } catch (e) {
-      setErreurMotDePasse(messageErreurAuthentification(e, "changement"));
+      retourMotDePasse.afficherErreur(messageErreurAuthentification(e, "changement"));
     } finally {
       setEnregistrementMotDePasse(false);
     }
@@ -152,13 +151,8 @@ function ParametresConfidentialiteContenu() {
         >
           {enregistrementMotDePasse ? "Mise à jour…" : "Mettre à jour le mot de passe"}
         </button>
-        {messageMotDePasse && <span className="animate-dj-fade-in-rapide text-sm text-dj-texte-muet">{messageMotDePasse}</span>}
+        <RetourEtat retour={retourMotDePasse.retour} onFin={retourMotDePasse.effacer} />
       </div>
-      {erreurMotDePasse && (
-        <p role="alert" className="animate-dj-fade-in-rapide text-sm text-[var(--dj-erreur)]">
-          {erreurMotDePasse}
-        </p>
-      )}
     </form>
   );
 }

@@ -15,6 +15,8 @@ import { SelectPersonnalise } from "./SelectPersonnalise";
 import { ecrireOuvertureAuto, useOuvertureAuto } from "@/lib/lecteurLateral";
 import { useMasquage } from "@/lib/useMasquage";
 import { ReserveAuxComptes } from "@/components/ReserveAuxComptes";
+import { Interrupteur } from "@/components/Interrupteur";
+import { RetourEtat, useRetourEtat } from "@/components/RetourEtat";
 
 // 19/09/2026, demande Bourama : ancien écran "preferences" d'EspaceParametres.tsx.
 const ORDRE_THEME: ChoixTheme[] = ["systeme", "clair", "sombre"];
@@ -23,8 +25,8 @@ const LIBELLES_THEME = { systeme: "Système", clair: "Clair", sombre: "Sombre" }
 
 function ParametresPreferencesContenu() {
   const { choix: choixTheme, changerTheme } = useTheme();
-  // 26/09/2026, demande Bourama (2e retour) : ne plus rappeler l'API ici
-  // -- lu une seule fois par session d'appli dans AppShell.tsx, partagé
+  // 26/09/2026, demande Bourama (2e retour) : ne plus rappeler l'API ici.
+  // Le statut est lu une seule fois par session d'appli dans AppShell.tsx, partagé
   // via ce contexte (voir lib/contexteStatutUtilisateur.tsx). null =
   // jamais répondu, traité comme "prof" pour l'affichage du switch (même
   // valeur par défaut que côté Bureau).
@@ -48,23 +50,23 @@ function ParametresPreferencesContenu() {
   const [sansCompte, setSansCompte] = useState(false);
   const [erreurChargement, setErreurChargement] = useState<string | null>(null);
   const [notifsActives, setNotifsActives] = useState(false);
-  const [messageNotifs, setMessageNotifs] = useState<string | null>(null);
+  const retourNotifs = useRetourEtat();
   const [enregistrementNotifs, setEnregistrementNotifs] = useState(false);
-  const [messageProf, setMessageProf] = useState<string | null>(null);
+  const retourProf = useRetourEtat();
   const [enregistrementProf, setEnregistrementProf] = useState(false);
   // 27/09/2026, chantier "traduction erreurs execution".
-  const [messageLangue, setMessageLangue] = useState<string | null>(null);
+  const retourLangue = useRetourEtat();
   const [enregistrementLangue, setEnregistrementLangue] = useState(false);
-  const [messageLangueInterface, setMessageLangueInterface] = useState<string | null>(null);
-  const [messageAuto, setMessageAuto] = useState<string | null>(null);
+  const retourLangueInterface = useRetourEtat();
+  const retourAuto = useRetourEtat();
   const [enregistrementAuto, setEnregistrementAuto] = useState(false);
   const traductionAuto = traductionAutoErreurs ?? false;
   // 28/11/2026, demande Bourama : ouverture automatique du lecteur en fin de réponse.
   // Réglage de l'appareil (voir lib/lecteurLateral.ts), actif par défaut.
   const ouvertureAuto = useOuvertureAuto();
-  const [messageOuverture, setMessageOuverture] = useState<string | null>(null);
+  const retourOuverture = useRetourEtat();
   // 02/12/2026, demande Bourama : Mode pédagogique, réglage personnel.
-  const [messageMode, setMessageMode] = useState<string | null>(null);
+  const retourMode = useRetourEtat();
   const [enregistrementMode, setEnregistrementMode] = useState(false);
 
   useEffect(() => {
@@ -84,13 +86,13 @@ function ParametresPreferencesContenu() {
     const nouvelleValeur = !notifsActives;
     setNotifsActives(nouvelleValeur);
     setEnregistrementNotifs(true);
-    setMessageNotifs(null);
+    retourNotifs.effacer();
     try {
       await enregistrerMonProfil({ notifications_proactives_actives: nouvelleValeur });
-      setMessageNotifs(nouvelleValeur ? "Relances activées." : "Relances désactivées.");
+      retourNotifs.afficher(nouvelleValeur ? "Relances activées." : "Relances désactivées.");
     } catch (e) {
       setNotifsActives(!nouvelleValeur);
-      setMessageNotifs(messageErreur(e));
+      retourNotifs.afficherErreur(messageErreur(e));
     } finally {
       setEnregistrementNotifs(false);
     }
@@ -99,12 +101,12 @@ function ParametresPreferencesContenu() {
   async function basculerProf() {
     const nouvelleValeur = !estProfesseur;
     setEnregistrementProf(true);
-    setMessageProf(null);
+    retourProf.effacer();
     try {
       await definirEstProfesseur(nouvelleValeur);
-      setMessageProf(nouvelleValeur ? "Sections prof affichées dans Bureau." : "Sections prof masquées dans Bureau.");
+      retourProf.afficher(nouvelleValeur ? "Sections prof affichées dans Bureau." : "Sections prof masquées dans Bureau.");
     } catch (e) {
-      setMessageProf(messageErreur(e));
+      retourProf.afficherErreur(messageErreur(e));
     } finally {
       setEnregistrementProf(false);
     }
@@ -113,12 +115,12 @@ function ParametresPreferencesContenu() {
   async function basculerModePedagogique() {
     const nouvelleValeur = !modePedagogiqueActif;
     setEnregistrementMode(true);
-    setMessageMode(null);
+    retourMode.effacer();
     try {
       await definirModePedagogiqueActif(nouvelleValeur);
-      setMessageMode(nouvelleValeur ? "Mode pédagogique activé." : "Mode pédagogique désactivé.");
+      retourMode.afficher(nouvelleValeur ? "Mode pédagogique activé." : "Mode pédagogique désactivé.");
     } catch (e) {
-      setMessageMode(messageErreur(e));
+      retourMode.afficherErreur(messageErreur(e));
     } finally {
       setEnregistrementMode(false);
     }
@@ -127,17 +129,17 @@ function ParametresPreferencesContenu() {
   function basculerOuvertureAuto() {
     const nouvelleValeur = !ouvertureAuto;
     ecrireOuvertureAuto(nouvelleValeur);
-    setMessageOuverture(nouvelleValeur ? "Ouverture automatique activée." : "Ouverture automatique désactivée.");
+    retourOuverture.afficher(nouvelleValeur ? "Ouverture automatique activée." : "Ouverture automatique désactivée.");
   }
 
   async function choisirLangueCibleErreurs(langue: string) {
     setEnregistrementLangue(true);
-    setMessageLangue(null);
+    retourLangue.effacer();
     try {
       await definirLangueCibleErreurs(langue);
-      setMessageLangue(`Erreurs traduites en ${langue.toLowerCase()}.`);
+      retourLangue.afficher(`Erreurs traduites en ${langue.toLowerCase()}.`);
     } catch (e) {
-      setMessageLangue(messageErreur(e));
+      retourLangue.afficherErreur(messageErreur(e));
     } finally {
       setEnregistrementLangue(false);
     }
@@ -147,23 +149,23 @@ function ParametresPreferencesContenu() {
   // pastille FR/EN flottante est supprimée). Aligne aussi la langue des erreurs.
   async function choisirLangueInterface(id: string) {
     const locale: Locale = id === "en" ? "en" : "fr";
-    setMessageLangueInterface(null);
+    retourLangueInterface.effacer();
     try {
       await definirLangueInterface(locale);
     } catch (e) {
-      setMessageLangueInterface(messageErreur(e));
+      retourLangueInterface.afficherErreur(messageErreur(e));
     }
   }
 
   async function basculerTraductionAuto() {
     const nouvelleValeur = !traductionAuto;
     setEnregistrementAuto(true);
-    setMessageAuto(null);
+    retourAuto.effacer();
     try {
       await definirTraductionAutoErreurs(nouvelleValeur);
-      setMessageAuto(nouvelleValeur ? "Traduction automatique activée." : "Traduction à la demande (bouton Traduire).");
+      retourAuto.afficher(nouvelleValeur ? "Traduction automatique activée." : "Traduction à la demande (bouton Traduire).");
     } catch (e) {
-      setMessageAuto(messageErreur(e));
+      retourAuto.afficherErreur(messageErreur(e));
     } finally {
       setEnregistrementAuto(false);
     }
@@ -222,7 +224,7 @@ function ParametresPreferencesContenu() {
             onChange={choisirLangueInterface}
           />
         </div>
-        {messageLangueInterface && <span className="text-sm text-[var(--dj-erreur)]">{messageLangueInterface}</span>}
+        <RetourEtat retour={retourLangueInterface.retour} onFin={retourLangueInterface.effacer} />
       </div>
 
       <div className="flex items-center justify-between gap-4 border-t border-dj-bordure pt-4">
@@ -232,23 +234,9 @@ function ParametresPreferencesContenu() {
             Autorise Classinus à te relancer si tu es inactif, pour ne pas perdre le fil.
           </span>
         </div>
-        <button
-          role="switch"
-          aria-checked={notifsActives}
-          onClick={basculerNotifs}
-          disabled={enregistrementNotifs}
-          className={`relative h-6 w-11 flex-shrink-0 rounded-full transition-colors disabled:opacity-50 ${
-            notifsActives ? "bg-dj-accent-1" : "bg-dj-inactif"
-          }`}
-        >
-          <span
-            className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
-              notifsActives ? "translate-x-5" : "translate-x-0"
-            }`}
-          />
-        </button>
+        <Interrupteur actif={notifsActives} onChange={basculerNotifs} titre="Relances de Classinus" enCours={enregistrementNotifs} />
       </div>
-      {messageNotifs && <span className="text-sm text-dj-texte-muet">{messageNotifs}</span>}
+      <RetourEtat retour={retourNotifs.retour} onFin={retourNotifs.effacer} />
 
       <div className="flex items-center justify-between gap-4 border-t border-dj-bordure pt-4">
         <div className="flex flex-col gap-0.5">
@@ -257,22 +245,9 @@ function ParametresPreferencesContenu() {
             À la fin d'une réponse, ouvre à droite de Classinus le premier fichier qu'elle contient (document, code, note, image, audio ou vidéo). Ordinateur seulement, réglage propre à cet appareil.
           </span>
         </div>
-        <button
-          role="switch"
-          aria-checked={ouvertureAuto}
-          onClick={basculerOuvertureAuto}
-          className={`relative h-6 w-11 flex-shrink-0 rounded-full transition-colors ${
-            ouvertureAuto ? "bg-dj-accent-1" : "bg-dj-inactif"
-          }`}
-        >
-          <span
-            className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
-              ouvertureAuto ? "translate-x-5" : "translate-x-0"
-            }`}
-          />
-        </button>
+        <Interrupteur actif={ouvertureAuto} onChange={basculerOuvertureAuto} titre="Ouverture automatique du lecteur" />
       </div>
-      {messageOuverture && <span className="text-sm text-dj-texte-muet">{messageOuverture}</span>}
+      <RetourEtat retour={retourOuverture.retour} onFin={retourOuverture.effacer} />
 
       {/* Mode pédagogique (02/12/2026, demande Bourama) : réglage personnel qui réaffiche le Bureau, les codes
           et les modes du chat, masqués par défaut (lib/sectionsMasquees.ts). Visible par tout le monde. */}
@@ -283,24 +258,9 @@ function ParametresPreferencesContenu() {
             Réaffiche Bureau (audit, codes, programme, signalements), les codes et les modes pédagogiques du chat. Ce réglage ne concerne que ton compte.
           </span>
         </div>
-        <button
-          role="switch"
-          aria-checked={modePedagogiqueActif}
-          aria-label="Mode pédagogique"
-          onClick={basculerModePedagogique}
-          disabled={enregistrementMode}
-          className={`relative h-6 w-11 flex-shrink-0 rounded-full transition-colors disabled:opacity-50 ${
-            modePedagogiqueActif ? "bg-dj-accent-1" : "bg-dj-inactif"
-          }`}
-        >
-          <span
-            className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
-              modePedagogiqueActif ? "translate-x-5" : "translate-x-0"
-            }`}
-          />
-        </button>
+        <Interrupteur actif={modePedagogiqueActif} onChange={basculerModePedagogique} titre="Mode pédagogique" enCours={enregistrementMode} />
       </div>
-      {messageMode && <span className="text-sm text-dj-texte-muet">{messageMode}</span>}
+      <RetourEtat retour={retourMode.retour} onFin={retourMode.effacer} />
 
       {/* Ce réglage ne sert qu'aux sections de Bureau : masqué avec elles (lib/sectionsMasquees.ts). */}
       {!masquage.bureau && (
@@ -312,23 +272,9 @@ function ParametresPreferencesContenu() {
                 Désactive pour retirer Audit hebdomadaire, Programme et Signalements de Bureau.
               </span>
             </div>
-            <button
-              role="switch"
-              aria-checked={estProfesseur}
-              onClick={basculerProf}
-              disabled={enregistrementProf}
-              className={`relative h-6 w-11 flex-shrink-0 rounded-full transition-colors disabled:opacity-50 ${
-                estProfesseur ? "bg-dj-accent-1" : "bg-dj-inactif"
-              }`}
-            >
-              <span
-                className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
-                  estProfesseur ? "translate-x-5" : "translate-x-0"
-                }`}
-              />
-            </button>
+            <Interrupteur actif={estProfesseur} onChange={basculerProf} titre="Je suis prof" enCours={enregistrementProf} />
           </div>
-          {messageProf && <span className="text-sm text-dj-texte-muet">{messageProf}</span>}
+          <RetourEtat retour={retourProf.retour} onFin={retourProf.effacer} />
         </>
       )}
 
@@ -353,7 +299,7 @@ function ParametresPreferencesContenu() {
             </button>
           ))}
         </div>
-        {messageLangue && <span className="text-sm text-dj-texte-muet">{messageLangue}</span>}
+        <RetourEtat retour={retourLangue.retour} onFin={retourLangue.effacer} />
       </div>
 
       <div className="flex items-center justify-between gap-4 border-t border-dj-bordure pt-4">
@@ -363,23 +309,15 @@ function ParametresPreferencesContenu() {
             Traduit dès qu'une erreur apparaît, sans avoir à cliquer sur "Traduire".
           </span>
         </div>
-        <button
-          role="switch"
-          aria-checked={traductionAuto}
-          onClick={basculerTraductionAuto}
-          disabled={enregistrementAuto || !langueCibleErreurs}
-          className={`relative h-6 w-11 flex-shrink-0 rounded-full transition-colors disabled:opacity-50 ${
-            traductionAuto ? "bg-dj-accent-1" : "bg-dj-inactif"
-          }`}
-        >
-          <span
-            className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
-              traductionAuto ? "translate-x-5" : "translate-x-0"
-            }`}
-          />
-        </button>
+        <Interrupteur
+          actif={traductionAuto}
+          onChange={basculerTraductionAuto}
+          titre="Traduction automatique des erreurs"
+          desactive={!langueCibleErreurs}
+          enCours={enregistrementAuto}
+        />
       </div>
-      {messageAuto && <span className="text-sm text-dj-texte-muet">{messageAuto}</span>}
+      <RetourEtat retour={retourAuto.retour} onFin={retourAuto.effacer} />
     </div>
   );
 }

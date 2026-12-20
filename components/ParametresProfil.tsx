@@ -9,6 +9,8 @@ import { CTACompteRequis } from "./CTACompteRequis";
 import { PagePubliqueProfil } from "./profils/PagePubliqueProfil";
 import { ReserveAuxComptes } from "@/components/ReserveAuxComptes";
 import { ConfirmationModale } from "@/components/ConfirmationModale";
+import { Interrupteur } from "@/components/Interrupteur";
+import { RetourEtat, useRetourEtat } from "@/components/RetourEtat";
 
 // 19/09/2026, demande Bourama : ancien écran "profil" d'EspaceParametres.tsx
 // (vue interne), devenu sa propre page (/parametres/profil).
@@ -48,10 +50,10 @@ function ParametresProfilContenu() {
   // 30/11/2026 : l'adresse de la page suit le nom, elle est relue à chaque enregistrement.
   const [slug, setSlug] = useState("");
   const [githubLogin, setGithubLogin] = useState<string | null>(null);
-  const [messageProfilPublic, setMessageProfilPublic] = useState<string | null>(null);
+  const retourProfilPublic = useRetourEtat();
   // Partie 7 (06/09/2026, plan confiance pédagogique, Point 3) : null =
   // jamais répondu, ne vient pas de ProfilMoi (public, voir
-  // api/profiles.py::ProfilPublic -- volontairement absent de ce modèle
+  // api/profiles.py::ProfilPublic, volontairement absent de ce modèle
   // pour ne jamais l'exposer sur un profil public), lu séparément via
   // GET /api/profiles/moi/statut.
   const [estMajeur, setEstMajeur] = useState<boolean | null>(null);
@@ -60,8 +62,7 @@ function ParametresProfilContenu() {
   const [confirmerMajeur, setConfirmerMajeur] = useState(false);
 
   const [enregistrementProfil, setEnregistrementProfil] = useState(false);
-  const [messageProfil, setMessageProfil] = useState<string | null>(null);
-  const [erreurProfil, setErreurProfil] = useState<string | null>(null);
+  const retourProfil = useRetourEtat();
 
   const [uploadEnCours, setUploadEnCours] = useState(false);
   const [erreurAvatar, setErreurAvatar] = useState<string | null>(null);
@@ -109,6 +110,11 @@ function ParametresProfilContenu() {
   // Seul le passage de mineur à majeur demande une confirmation : l'inverse ajoute de la protection.
   const passeAMajeur = estMajeurSauve === false && estMajeur === true;
 
+  // Dès qu'on modifie un champ, le retour de la sauvegarde précédente n'a plus de sens.
+  useEffect(() => {
+    if (modifie) retourProfil.effacer();
+  }, [modifie, retourProfil.effacer]);
+
   // Applique chaque réglage modifié, avec les mêmes appels qu'avant (un par réglage). Si l'un échoue, les
   // réglages déjà enregistrés restent marqués comme tels et l'erreur remonte.
   async function appliquerModifications() {
@@ -122,7 +128,7 @@ function ParametresProfilContenu() {
       const maj = (await enregistrerMonProfil({ profil_public: profilPublicActif })) as { slug?: string };
       if (maj?.slug) setSlug(maj.slug);
       setProfilPublicSauve(profilPublicActif);
-      setMessageProfilPublic(
+      retourProfilPublic.afficher(
         profilPublicActif
           ? "Ton profil est désormais visible sur les éléments publics que tu ajoutes."
           : "Ton profil n'est plus visible publiquement.",
@@ -140,13 +146,12 @@ function ParametresProfilContenu() {
       return;
     }
     setEnregistrementProfil(true);
-    setErreurProfil(null);
-    setMessageProfil(null);
+    retourProfil.effacer();
     try {
       await appliquerModifications();
-      setMessageProfil("Profil enregistré.");
+      retourProfil.afficher("Profil enregistré.");
     } catch (e) {
-      setErreurProfil(messageErreur(e));
+      retourProfil.afficherErreur(messageErreur(e));
     } finally {
       setEnregistrementProfil(false);
     }
@@ -200,7 +205,7 @@ function ParametresProfilContenu() {
           className="group relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-full border border-dj-bordure bg-dj-surface-haute disabled:opacity-60"
         >
           {profil?.avatar_url ? (
-            // eslint-disable-next-line @next/next/no-img-element -- avatar_url vient de Supabase Storage
+            // eslint-disable-next-line @next/next/no-img-element
             <img src={profil.avatar_url} alt="" className="h-full w-full object-cover" />
           ) : (
             <span className="flex h-full w-full items-center justify-center text-lg font-bold text-dj-texte-muet">
@@ -303,26 +308,17 @@ function ParametresProfilContenu() {
             Obligatoire pour pouvoir commenter. Sans ça, tu restes anonyme sur la bibliothèque publique.
           </span>
         </div>
-        <button
-          role="switch"
-          aria-checked={profilPublicActif}
-          onClick={() => {
+        <Interrupteur
+          actif={profilPublicActif}
+          onChange={() => {
             setProfilPublicActif(!profilPublicActif);
-            setMessageProfilPublic(null);
+            retourProfilPublic.effacer();
           }}
-          disabled={enregistrementProfil}
-          className={`relative h-6 w-11 flex-shrink-0 rounded-full transition-colors disabled:opacity-50 ${
-            profilPublicActif ? "bg-dj-accent-1" : "bg-dj-inactif"
-          }`}
-        >
-          <span
-            className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
-              profilPublicActif ? "translate-x-5" : "translate-x-0"
-            }`}
-          />
-        </button>
+          titre="Profil public"
+          desactive={enregistrementProfil}
+        />
       </div>
-      {messageProfilPublic && <span className="text-sm text-dj-texte-muet">{messageProfilPublic}</span>}
+      <RetourEtat retour={retourProfilPublic.retour} onFin={retourProfilPublic.effacer} />
 
       <div className="flex flex-wrap items-center gap-3">
         <button
@@ -335,11 +331,8 @@ function ParametresProfilContenu() {
         {modifie && !enregistrementProfil && (
           <span className="animate-dj-fade-in-rapide text-sm text-dj-texte-muet">Modifications non enregistrées</span>
         )}
-        {!modifie && messageProfil && (
-          <span className="animate-dj-fade-in-rapide text-sm text-dj-texte-muet">{messageProfil}</span>
-        )}
+        <RetourEtat retour={retourProfil.retour} onFin={retourProfil.effacer} />
       </div>
-      {erreurProfil && <p className="text-sm text-[var(--dj-erreur)]">{erreurProfil}</p>}
 
       <PagePubliqueProfil
         slug={slug}
@@ -365,10 +358,9 @@ function ParametresProfilContenu() {
           ]}
           libelleEnCours="Enregistrement…"
           onConfirmer={async () => {
-            setErreurProfil(null);
-            setMessageProfil(null);
+            retourProfil.effacer();
             await appliquerModifications();
-            setMessageProfil("Profil enregistré.");
+            retourProfil.afficher("Profil enregistré.");
           }}
           onFerme={() => setConfirmerMajeur(false)}
         />

@@ -22,3 +22,9 @@ Règles des écrans Paramètres (`/parametres`), modifiées le 20 décembre 2026
 - Le mot de passe actuel est vérifié d'abord (une connexion avec l'email ou le téléphone du compte). Un compte qui se connecte seulement avec Google n'a pas de mot de passe actuel : le champ n'est pas affiché.
 - La longueur minimale est `LONGUEUR_MINI_MOT_DE_PASSE` dans `lib/reinitialisationMotDePasse.ts` (8), partagée avec la page de réinitialisation. L'inscription n'est limitée que par le réglage du serveur Supabase.
 - Les erreurs passent par `messageErreurAuthentification(e, "changement")`. Le texte brut de Supabase n'est jamais affiché.
+
+## Interrupteur et retours d'état
+
+- Tous les réglages à deux positions utilisent `components/Interrupteur.tsx` (Préférences et Profil public). Il a un focus clavier visible, un libellé pour les lecteurs d'écran (`titre`) et un indicateur dans la pastille pendant l'enregistrement (`enCours`).
+- Les confirmations et erreurs d'un réglage passent par `components/RetourEtat.tsx` et son hook `useRetourEtat`. Un message de succès s'efface seul après quelques secondes. Une erreur reste affichée jusqu'à la prochaine action.
+- Dans le Profil, modifier un champ efface le retour de la sauvegarde précédente.

@@ -19,16 +19,17 @@ import { MASQUAGE } from "@/lib/sectionsMasquees";
 import { MiseAJourCarte } from "@/components/MiseAJourCarte";
 import { ReserveAuxComptes } from "@/components/ReserveAuxComptes";
 import { ConfirmationModale } from "@/components/ConfirmationModale";
+import { RetourEtat, useRetourEtat } from "@/components/RetourEtat";
 
 // 19/09/2026, demande Bourama : Paramètres fonctionne maintenant comme
-// Personnaliser Classinus/Bibliothèque/Bureau/Concentration -- cette page
+// Personnaliser Classinus/Bibliothèque/Bureau/Concentration. Cette page
 // d'accueil ne garde que ce qui n'est PAS une vraie page fille : la carte
-// de profil (résumé, l'écran complet est /parametres/profil) et les 3
-// actions (Exporter mes données, Se déconnecter, Supprimer mon compte),
-// qui exécutent quelque chose plutôt que d'afficher un contenu. Les 7
-// autres lignes viennent de lib/sectionsParametres.tsx et sont de vraies
-// adresses (Link), plus des boutons qui changeaient juste `vue` en
-// interne (ancien composant EspaceParametres.tsx, supprimé).
+// de profil (résumé, l'écran complet est /parametres/profil) et les
+// actions (Exporter mes données, Se déconnecter, Effacer ma mémoire,
+// Supprimer mon compte), qui exécutent quelque chose plutôt que d'afficher
+// un contenu. Les lignes de navigation sont de vraies adresses (Link), plus
+// des boutons qui changeaient juste `vue` en interne (ancien composant
+// EspaceParametres.tsx, supprimé).
 //
 // Pas de ListeSections.tsx générique ici : cette page mélange des lignes
 // de navigation avec une ligne de profil différente et des lignes
@@ -121,7 +122,7 @@ function ParametresAccueilContenu() {
   const [profil, setProfil] = useState<ProfilMoi | null>(null);
 
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
-  const [messageMemoire, setMessageMemoire] = useState<string | null>(null);
+  const retourMemoire = useRetourEtat();
 
   useEffect(() => {
     lireMonProfil()
@@ -151,10 +152,10 @@ function ParametresAccueilContenu() {
   }
 
   async function effacerMemoire() {
-    setMessageMemoire(null);
+    retourMemoire.effacer();
     await appelerApi("/api/memoire-eleve", { method: "DELETE" });
     queryClient.invalidateQueries({ queryKey: clesRequetes.memoire });
-    setMessageMemoire("Mémoire effacée.");
+    retourMemoire.afficher("Mémoire effacée.");
   }
 
   async function supprimerCompte() {
@@ -261,7 +262,7 @@ function ParametresAccueilContenu() {
           {chargement ? (
             <Skeleton className="h-full w-full rounded-full" />
           ) : profil?.avatar_url ? (
-            // eslint-disable-next-line @next/next/no-img-element -- avatar_url vient de Supabase Storage
+            // eslint-disable-next-line @next/next/no-img-element
             <img src={profil.avatar_url} alt="" className="h-full w-full object-cover" />
           ) : (
             <span className="flex h-full w-full items-center justify-center text-base font-bold text-dj-texte-muet">
@@ -292,7 +293,7 @@ function ParametresAccueilContenu() {
       </Liste>
 
       {/* Groupe "Capacités du téléphone" + Accessibilité (26/08/2026,
-          décision Bourama, voir /areas/clovis.md) -- plugins natifs
+          décision Bourama) : plugins natifs
           Capacitor sans écran jusqu'ici. Chaque carte/écran gère déjà son
           propre état "disponible seulement sur mobile" (usePluginNatif),
           donc rien à faire ici pour le web. Ces deux lignes sont retirées dans l'appli PC
@@ -343,7 +344,9 @@ function ParametresAccueilContenu() {
             danger
           />
         </Liste>
-        {messageMemoire && <p className="animate-dj-fade-in-rapide px-1 text-sm text-dj-texte-muet">{messageMemoire}</p>}
+        <div className="px-1">
+          <RetourEtat retour={retourMemoire.retour} onFin={retourMemoire.effacer} />
+        </div>
       </div>
 
       {fenetreConfirmation()}
