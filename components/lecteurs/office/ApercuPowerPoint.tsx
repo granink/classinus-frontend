@@ -15,6 +15,7 @@ import { IndiceModification } from "./IndiceModification";
 import { SelectionElements } from "./SelectionElements";
 import { SurcoucheLecture } from "./SurcoucheLecture";
 import { LARGEUR_DIAPOSITIVE, ListeMiniatures } from "./MiniaturesPowerPoint";
+import { jouerTransition, useAnimationsLecture } from "./useAnimationsLecture";
 import { useLargeurElement } from "./useLargeurElement";
 import { useModeLecture } from "./useModeLecture";
 import { useZoomOffice } from "./useZoomOffice";
@@ -96,6 +97,13 @@ export function ApercuPowerPoint({ tampon, nomFichier, typeMime, adresse, surErr
   const { lecture } = modeLecture;
   // Sans plein écran du navigateur (iPhone), le mode lecture recouvre la fenêtre : le bouton retour doit le fermer.
   useFermetureAuRetour(modeLecture.mode === "secours", modeLecture.sortir);
+  // Transitions et animations du fichier, jouées seulement en mode lecture (useAnimationsLecture.ts).
+  const animations = useAnimationsLecture({ conteneurRef: diapositivesRef, tampon, courante, lecture, pret: pret !== null });
+  const { avancer, reculer } = animations;
+  const infosRef = useRef(animations.infos);
+  infosRef.current = animations.infos;
+  const lectureRef = useRef(lecture);
+  lectureRef.current = lecture;
 
   useEffect(() => {
     let annule = false;
@@ -143,7 +151,13 @@ export function ApercuPowerPoint({ tampon, nomFichier, typeMime, adresse, surErr
     if (!actuelle) return;
     actuelle.setAttribute("data-courante", "");
     const reduit = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!premierAffichageRef.current && !reduit && typeof actuelle.animate === "function") {
+    const infoLecture = lectureRef.current ? infosRef.current[courante] : undefined;
+    if (premierAffichageRef.current || reduit) {
+      // Rien à jouer à l'ouverture, ni quand la personne demande moins de mouvement.
+    } else if (infoLecture) {
+      // En lecture, la transition est celle du fichier (fondu, poussée, balayage, ou aucune).
+      jouerTransition(actuelle, infoLecture);
+    } else if (typeof actuelle.animate === "function") {
       actuelle.animate([{ opacity: 0 }, { opacity: 1 }], { duration: DUREE_FONDU_MS, easing: "ease-out" });
     }
     premierAffichageRef.current = false;
@@ -160,6 +174,16 @@ export function ApercuPowerPoint({ tampon, nomFichier, typeMime, adresse, surErr
   const aller = useCallback((index: number) => setCourante(Math.max(0, Math.min(nombre - 1, index))), [nombre]);
   // Pas relatif : deux touchers rapprochés avancent bien de deux diapositives, sans attendre un nouvel affichage.
   const decaler = useCallback((pas: number) => setCourante((actuelle) => Math.max(0, Math.min(nombre - 1, actuelle + pas))), [nombre]);
+  // En lecture, un geste fait d'abord apparaître le groupe suivant de la diapositive, comme un clic dans PowerPoint ;
+  // quand il n'y en a plus, il passe à la diapositive suivante. Vers l'arrière, c'est l'inverse.
+  const suivante = useCallback(() => {
+    if (lectureRef.current && avancer()) return;
+    decaler(1);
+  }, [avancer, decaler]);
+  const precedente = useCallback(() => {
+    if (lectureRef.current && reculer(courantRef.current > 0)) return;
+    decaler(-1);
+  }, [reculer, decaler]);
   const basculerMiniatures = useCallback(() => setMiniaturesOuvertes((ouvertes) => !ouvertes), []);
 
   const surTouche = (e: EvenementClavier<HTMLDivElement>) => {
@@ -169,6 +193,18 @@ export function ApercuPowerPoint({ tampon, nomFichier, typeMime, adresse, surErr
       e.preventDefault();
       e.stopPropagation();
       void modeLecture.sortir();
+      return;
+    }
+    // En lecture, les touches de PowerPoint : flèche droite, bas de page et espace avancent d'un clic, flèche gauche et
+    // haut de page reculent d'un clic.
+    if (lecture && ["ArrowRight", "PageDown", " "].includes(e.key)) {
+      e.preventDefault();
+      suivante();
+      return;
+    }
+    if (lecture && ["ArrowLeft", "PageUp"].includes(e.key)) {
+      e.preventDefault();
+      precedente();
       return;
     }
     // Diapositive zoomée : les flèches gauche et droite servent à la déplacer, comme le défilement natif.
@@ -343,8 +379,8 @@ export function ApercuPowerPoint({ tampon, nomFichier, typeMime, adresse, surErr
             racineRef={racineRef}
             rotation={modeLecture.rotation}
             tactile={modeLecture.tactile}
-            onPrecedente={() => decaler(-1)}
-            onSuivante={() => decaler(1)}
+            onPrecedente={precedente}
+            onSuivante={suivante}
             onQuitter={() => void modeLecture.sortir()}
             t={t}
           />

@@ -114,3 +114,14 @@ Signalement de Bourama : les vidéos YouTube se chargeaient lentement ou pas du 
 - **Chat.** `components/chat/LecteurYoutubeCadre.tsx` est l'unique cadre du lecteur, utilisé par les liens collés (`LinkPreview.tsx`) et les vidéos trouvées (`CartesVideosBulle.tsx`). Il affiche un indicateur de chargement et le lien « Ouvrir sur YouTube ». Dans l'appli Android et iOS, il passe par la page relais ; sur le web et dans l'appli PC, il reste direct.
 - **Rapidité.** `app/layout.tsx` ouvre les connexions vers `youtube.com`, `i.ytimg.com` et `img.youtube.com` dès l'arrivée sur la page (`preconnect`).
 - Tests : `npm run test:facade-youtube`, `npm run test:relais-youtube` et `npm run test:lecteur-youtube`.
+
+## Mode lecture PowerPoint : transitions et animations comme dans PowerPoint (20 décembre 2026)
+
+Dans le mode lecture en plein écran d'une présentation (`useModeLecture.ts`, `SurcoucheLecture.tsx`), l'aperçu joue ce que dit le fichier, comme PowerPoint. L'aperçu normal montre toujours chaque diapositive complète : il sert à regarder, pas à présenter.
+
+- **Pourquoi un lecteur à part.** `pptx-preview` dessine les diapositives mais ignore `<p:transition>` et `<p:timing>`. `lib/lecteurs/animationsPptx.ts` les relit dans le fichier, diapositive par diapositive, sans navigateur (testé par `npm run test:animations-pptx`).
+- **Ce qui est lu.** La transition d'entrée (fondu, poussée ou balayage avec leur sens, ou aucune ; toute autre transition est jouée comme un fondu), l'ordre des formes de la diapositive, et les clics. Chaque clic fait apparaître une ou plusieurs cibles : une forme entière, ou certains paragraphes d'une forme (les puces). Seuls les effets d'entrée sont joués. Les effets lancés tout seuls au début de la diapositive apparaissent tout de suite.
+- **Retrouver les formes.** Le dessin ne garde pas les identifiants des formes, mais il respecte l'ordre du fichier. `useAnimationsLecture.ts` retrouve chaque forme par son rang dans la diapositive, et vérifie que le dessin a autant de formes que le fichier. Si les nombres diffèrent, la diapositive reste entière : une forme n'est jamais perdue.
+- **Gestes.** Un clic à droite, la flèche droite, Page suivante ou espace font apparaître le groupe suivant ; quand il n'y en a plus, on passe à la diapositive suivante. Un clic à gauche, la flèche gauche ou Page précédente cachent le dernier groupe, puis reculent d'une diapositive, qui s'ouvre alors complète, comme dans PowerPoint. Les glissements font pareil.
+- **Transition.** Celle du fichier remplace le fondu fixe en mode lecture. Si l'appareil demande moins de mouvement, rien ne bouge : les groupes apparaissent d'un coup.
+- **Fichiers.** `lib/lecteurs/animationsPptx.ts` (lecture), `components/lecteurs/office/useAnimationsLecture.ts` (jeu), `ApercuPowerPoint.tsx` (branchement). Les présentations faites par Classinus portent ces effets quand l'auteur les demande (`animation` et `transition` de l'outil PowerPoint du backend).

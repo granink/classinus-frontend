@@ -114,3 +114,14 @@ Bourama's report: YouTube videos loaded slowly or not at all, everywhere. The pl
 - **Chat.** `components/chat/LecteurYoutubeCadre.tsx` is the one player frame, used by pasted links (`LinkPreview.tsx`) and found videos (`CartesVideosBulle.tsx`). It shows a loading indicator and the "Open on YouTube" fallback. In the Android and iOS app it uses the relay page; on the web and in the PC app it stays direct.
 - **Speed.** `app/layout.tsx` opens the connections to `youtube.com`, `i.ytimg.com` and `img.youtube.com` as soon as the page arrives (`preconnect`).
 - Tests: `npm run test:facade-youtube`, `npm run test:relais-youtube` and `npm run test:lecteur-youtube`.
+
+## PowerPoint reading mode: transitions and animations like PowerPoint (20 December 2026)
+
+In the full screen reading mode of a presentation (`useModeLecture.ts`, `SurcoucheLecture.tsx`), the preview plays what the file says, as PowerPoint does. The normal preview still shows every slide complete: it is for looking, not presenting.
+
+- **Why a reader of its own.** `pptx-preview` draws the slides but ignores `<p:transition>` and `<p:timing>`. `lib/lecteurs/animationsPptx.ts` reads them from the file, slide by slide, with no browser needed (tested by `npm run test:animations-pptx`).
+- **What is read.** The entry transition (fade, push or wipe with their direction, or none; any other transition is played as a fade), the order of the shapes of the slide, and the clicks. Each click makes one or more targets appear: a whole shape, or some paragraphs of a shape (the bullets). Only entrance effects are played. Effects that start by themselves at the beginning of the slide appear at once.
+- **Finding the shapes.** The drawing keeps no shape identifier, but it follows the order of the file. `useAnimationsLecture.ts` finds each shape by its rank in the slide, and checks that the drawing has as many shapes as the file. If the numbers differ, the slide stays complete: a shape is never lost.
+- **Gestures.** A click on the right, right arrow, Page Down or space makes the next group appear; when there is none left, it goes to the next slide. A click on the left, left arrow or Page Up hides the last group, then goes back one slide, which opens complete, as in PowerPoint. Swipes do the same.
+- **Transition.** The one of the file replaces the fixed fade in reading mode. With "reduce motion" set on the device, nothing moves: groups appear at once.
+- **Files.** `lib/lecteurs/animationsPptx.ts` (reading), `components/lecteurs/office/useAnimationsLecture.ts` (playing), `ApercuPowerPoint.tsx` (wiring). Presentations made by Classinus carry these effects when the author asks for them (`animation` and `transition` of the PowerPoint tool in the backend).

@@ -69,6 +69,7 @@
     "test:domaines-nus": "node tests/verifier-domaines-nus.mjs",
     "test:skills-github": "node tests/verifier-skills-github.mjs",
     "test:graphiques-excel": "node tests/verifier-graphiques-excel.mjs",
+    "test:animations-pptx": "node --experimental-strip-types tests/verifier-animations-pptx.mjs",
     "test:signature-ota": "node tests/verifier-signature-ota.mjs"
   },
   "dependencies": {
