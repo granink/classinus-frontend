@@ -2,17 +2,15 @@
 
 [English version] · [Français](CLAUDE.fr.md)
 
-## Never use double hyphens ("--") in user-visible text
+## Never use double hyphens ("--") anywhere
 
-Double hyphens used as a substitute for an em dash are prohibited in any text shown to a user. In practice, never use them in:
-- JSX labels, titles, placeholders, error messages, or button text.
-- Any text inserted dynamically, including text props and generated content.
+Decision of the project owner, 21 December 2026. It replaces the earlier version of this rule, which allowed them in code. A double hyphen (and a long dash used the same way) is a recognizable sign of text written by an AI, so it is forbidden everywhere:
+- In any text shown to a user: JSX labels, titles, placeholders, error messages, button text, and any text inserted dynamically (text props, generated content).
+- In code: comments, JSDoc, documentation, commit messages.
 
-They are acceptable in code itself (comments, JSDoc), which users do not see.
+CSS syntax is not text and stays as it is (for example `var(--dj-fond)` and custom property names).
 
-When an em dash would otherwise appear in visible text, use a comma, period, parentheses, or rewrite the sentence.
-
-This is a standing UI copy rule. Check all user-visible text before delivery.
+When an em dash would otherwise appear, use a comma, period, parentheses, or rewrite the sentence. Every file you touch is cleaned of any "--" left in its comments, in the same change. Check all text before delivery.
 
 ## Keep the Classinus FAQ/AEO knowledge base up to date
 

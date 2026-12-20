@@ -8,15 +8,17 @@ import { useTheme, type ChoixTheme } from "@/lib/useTheme";
 import { ParametresPreferencesSkeleton } from "./ParametresPreferencesSkeleton";
 import { CTACompteRequis } from "./CTACompteRequis";
 import { ContexteStatutUtilisateur } from "@/lib/contexteStatutUtilisateur";
-import { LANGUES_TRADUCTION_ERREURS } from "@/lib/languesTraductionErreurs";
+import { LANGUES_TRADUCTION_ERREURS, libelleLangueErreurs } from "@/lib/languesTraductionErreurs";
 import { useLocale } from "@/lib/i18n/useLocale";
 import type { Locale } from "@/lib/i18n/locale";
 import { SelectPersonnalise } from "./SelectPersonnalise";
 import { ecrireOuvertureAuto, useOuvertureAuto } from "@/lib/lecteurLateral";
 import { useMasquage } from "@/lib/useMasquage";
 import { ReserveAuxComptes } from "@/components/ReserveAuxComptes";
-import { Interrupteur } from "@/components/Interrupteur";
 import { RetourEtat, useRetourEtat } from "@/components/RetourEtat";
+import { GroupeParametres } from "@/components/GroupeParametres";
+import { ReglageInterrupteur } from "@/components/ReglageInterrupteur";
+import { ChoixThemeApercu } from "@/components/ChoixThemeApercu";
 
 // 19/09/2026, demande Bourama : ancien écran "preferences" d'EspaceParametres.tsx.
 const ORDRE_THEME: ChoixTheme[] = ["systeme", "clair", "sombre"];
@@ -133,11 +135,17 @@ function ParametresPreferencesContenu() {
   }
 
   async function choisirLangueCibleErreurs(langue: string) {
+    // Le sélecteur n'a pas d'état bloqué : on ignore un second choix tant que le premier s'enregistre.
+    if (enregistrementLangue) return;
     setEnregistrementLangue(true);
     retourLangue.effacer();
     try {
       await definirLangueCibleErreurs(langue);
-      retourLangue.afficher(`Erreurs traduites en ${langue.toLowerCase()}.`);
+      retourLangue.afficher(
+        localeActive === "en"
+          ? `Errors translated into ${libelleLangueErreurs(langue, "en")}.`
+          : `Erreurs traduites en ${langue.toLowerCase()}.`
+      );
     } catch (e) {
       retourLangue.afficherErreur(messageErreur(e));
     } finally {
@@ -184,140 +192,114 @@ function ParametresPreferencesContenu() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <span className="text-sm font-medium text-dj-texte">Thème</span>
-        <div className="flex gap-2">
-          {ORDRE_THEME.map((t) => {
-            const Icone = ICONES_THEME[t];
-            const actif = choixTheme === t;
-            return (
-              <button
-                key={t}
-                onClick={() => changerTheme(t)}
-                className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-sm transition-colors ${
-                  actif
-                    ? "border-dj-bordure-forte bg-dj-surface-haute text-dj-texte"
-                    : "border-dj-bordure text-dj-texte-muet hover:bg-dj-surface-haute"
-                }`}
-              >
-                <Icone size={16} />
-                {LIBELLES_THEME[t]}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-2 border-t border-dj-bordure pt-4">
-        <span className="text-sm font-medium text-dj-texte">Langue de l'interface</span>
-        <span className="text-xs text-dj-texte-muet">
-          Langue des menus et des textes de Classinus. Tant que tu n'en as pas choisi une, c'est celle de ton navigateur ou de ton téléphone (anglais si c'est l'anglais, sinon français). Les erreurs de code sont traduites dans la même langue.
-        </span>
-        <div data-i18n-skip>
-          <SelectPersonnalise
-            options={[
-              { id: "fr", label: "Français" },
-              { id: "en", label: "English" },
-            ]}
-            valeur={localeActive}
-            onChange={choisirLangueInterface}
+    <div className="flex flex-col gap-8">
+      {/* Regroupement du 21/12/2026 (audit Paramètres, lot B) : trois groupes avec un titre, au lieu d'une
+          longue colonne de huit réglages. Le groupe « Cet ordinateur » est ajouté par la page, dessous. */}
+      <GroupeParametres titre="Apparence">
+        <div className="flex flex-col gap-2 py-4 first:pt-0">
+          <span className="text-sm font-medium text-dj-texte">Thème</span>
+          <ChoixThemeApercu
+            titre="Thème"
+            choix={choixTheme}
+            onChoisir={changerTheme}
+            ordre={ORDRE_THEME}
+            libelles={LIBELLES_THEME}
+            icones={ICONES_THEME}
           />
         </div>
-        <RetourEtat retour={retourLangueInterface.retour} onFin={retourLangueInterface.effacer} />
-      </div>
 
-      <div className="flex items-center justify-between gap-4 border-t border-dj-bordure pt-4">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium text-dj-texte">Relances de Classinus</span>
+        <div className="flex flex-col gap-2 py-4 last:pb-0">
+          <span className="text-sm font-medium text-dj-texte">Langue de l'interface</span>
           <span className="text-xs text-dj-texte-muet">
-            Autorise Classinus à te relancer si tu es inactif, pour ne pas perdre le fil.
+            Langue des menus et des textes de Classinus. Par défaut, celle de ton appareil.
           </span>
-        </div>
-        <Interrupteur actif={notifsActives} onChange={basculerNotifs} titre="Relances de Classinus" enCours={enregistrementNotifs} />
-      </div>
-      <RetourEtat retour={retourNotifs.retour} onFin={retourNotifs.effacer} />
-
-      <div className="flex items-center justify-between gap-4 border-t border-dj-bordure pt-4">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium text-dj-texte">Ouverture automatique du lecteur</span>
-          <span className="text-xs text-dj-texte-muet">
-            À la fin d'une réponse, ouvre à droite de Classinus le premier fichier qu'elle contient (document, code, note, image, audio ou vidéo). Ordinateur seulement, réglage propre à cet appareil.
-          </span>
-        </div>
-        <Interrupteur actif={ouvertureAuto} onChange={basculerOuvertureAuto} titre="Ouverture automatique du lecteur" />
-      </div>
-      <RetourEtat retour={retourOuverture.retour} onFin={retourOuverture.effacer} />
-
-      {/* Mode pédagogique (02/12/2026, demande Bourama) : réglage personnel qui réaffiche le Bureau, les codes
-          et les modes du chat, masqués par défaut (lib/sectionsMasquees.ts). Visible par tout le monde. */}
-      <div className="flex items-center justify-between gap-4 border-t border-dj-bordure pt-4">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium text-dj-texte">Mode pédagogique</span>
-          <span className="text-xs text-dj-texte-muet">
-            Réaffiche Bureau (audit, codes, programme, signalements), les codes et les modes pédagogiques du chat. Ce réglage ne concerne que ton compte.
-          </span>
-        </div>
-        <Interrupteur actif={modePedagogiqueActif} onChange={basculerModePedagogique} titre="Mode pédagogique" enCours={enregistrementMode} />
-      </div>
-      <RetourEtat retour={retourMode.retour} onFin={retourMode.effacer} />
-
-      {/* Ce réglage ne sert qu'aux sections de Bureau : masqué avec elles (lib/sectionsMasquees.ts). */}
-      {!masquage.bureau && (
-        <>
-          <div className="flex items-center justify-between gap-4 border-t border-dj-bordure pt-4">
-            <div className="flex flex-col gap-0.5">
-              <span className="text-sm font-medium text-dj-texte">Je suis prof</span>
-              <span className="text-xs text-dj-texte-muet">
-                Désactive pour retirer Audit hebdomadaire, Programme et Signalements de Bureau.
-              </span>
-            </div>
-            <Interrupteur actif={estProfesseur} onChange={basculerProf} titre="Je suis prof" enCours={enregistrementProf} />
+          <div data-i18n-skip>
+            <SelectPersonnalise
+              options={[
+                { id: "fr", label: "Français" },
+                { id: "en", label: "English" },
+              ]}
+              valeur={localeActive}
+              onChange={choisirLangueInterface}
+            />
           </div>
-          <RetourEtat retour={retourProf.retour} onFin={retourProf.effacer} />
-        </>
-      )}
-
-      <div className="flex flex-col gap-2 border-t border-dj-bordure pt-4">
-        <span className="text-sm font-medium text-dj-texte">Langue de traduction des erreurs</span>
-        <span className="text-xs text-dj-texte-muet">
-          Langue utilisée par le bouton "Traduire" sous une erreur d'exécution de code.
-        </span>
-        <div className="flex flex-wrap items-center gap-1.5">
-          {LANGUES_TRADUCTION_ERREURS.map((langue) => (
-            <button
-              key={langue}
-              onClick={() => choisirLangueCibleErreurs(langue)}
-              disabled={enregistrementLangue}
-              className={`rounded-md border px-2 py-1 text-xs transition-colors disabled:opacity-50 ${
-                langueCibleErreurs === langue
-                  ? "border-dj-choisi-bordure bg-dj-choisi text-dj-texte"
-                  : "border-dj-bordure text-dj-texte-muet hover:text-dj-texte"
-              }`}
-            >
-              {langue}
-            </button>
-          ))}
+          <RetourEtat retour={retourLangueInterface.retour} onFin={retourLangueInterface.effacer} />
         </div>
-        <RetourEtat retour={retourLangue.retour} onFin={retourLangue.effacer} />
-      </div>
+      </GroupeParametres>
 
-      <div className="flex items-center justify-between gap-4 border-t border-dj-bordure pt-4">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium text-dj-texte">Traduction automatique des erreurs</span>
+      <GroupeParametres titre="Classinus">
+        <ReglageInterrupteur
+          titre="Relances de Classinus"
+          description="Classinus peut te relancer si tu es inactif, pour ne pas perdre le fil."
+          actif={notifsActives}
+          onChange={basculerNotifs}
+          enCours={enregistrementNotifs}
+          retour={retourNotifs.retour}
+          onFinRetour={retourNotifs.effacer}
+        />
+        <ReglageInterrupteur
+          titre="Ouverture automatique du lecteur"
+          description="À la fin d'une réponse, ouvre à droite le premier fichier qu'elle contient. Ordinateur seulement, réglage propre à cet appareil."
+          actif={ouvertureAuto}
+          onChange={basculerOuvertureAuto}
+          retour={retourOuverture.retour}
+          onFinRetour={retourOuverture.effacer}
+        />
+        {/* Mode pédagogique (02/12/2026, demande Bourama) : réglage personnel qui réaffiche le Bureau, les codes
+            et les modes du chat, masqués par défaut (lib/sectionsMasquees.ts). Visible par tout le monde. */}
+        <ReglageInterrupteur
+          titre="Mode pédagogique"
+          description="Réaffiche le Bureau, les codes et les modes pédagogiques du chat. Ne concerne que ton compte."
+          actif={modePedagogiqueActif}
+          onChange={basculerModePedagogique}
+          enCours={enregistrementMode}
+          retour={retourMode.retour}
+          onFinRetour={retourMode.effacer}
+        />
+        {/* Ce réglage ne sert qu'aux sections de Bureau : masqué avec elles (lib/sectionsMasquees.ts). */}
+        {!masquage.bureau && (
+          <ReglageInterrupteur
+            titre="Je suis prof"
+            description="Désactive pour retirer Audit hebdomadaire, Programme et Signalements de Bureau."
+            actif={estProfesseur}
+            onChange={basculerProf}
+            enCours={enregistrementProf}
+            retour={retourProf.retour}
+            onFinRetour={retourProf.effacer}
+          />
+        )}
+      </GroupeParametres>
+
+      <GroupeParametres titre="Code">
+        <div className="flex flex-col gap-2 py-4 first:pt-0">
+          <span className="text-sm font-medium text-dj-texte">Langue de traduction des erreurs</span>
           <span className="text-xs text-dj-texte-muet">
-            Traduit dès qu'une erreur apparaît, sans avoir à cliquer sur "Traduire".
+            Langue du bouton « Traduire » sous une erreur d'exécution de code. Elle suit la langue de l'interface quand tu la changes.
           </span>
+          {/* Même sélecteur que la langue de l'interface (les deux réglages de langue avaient deux styles). */}
+          <div data-i18n-skip>
+            <SelectPersonnalise
+              options={LANGUES_TRADUCTION_ERREURS.map((langue) => ({
+                id: langue,
+                label: libelleLangueErreurs(langue, localeActive),
+              }))}
+              valeur={langueCibleErreurs ?? ""}
+              onChange={choisirLangueCibleErreurs}
+            />
+          </div>
+          <RetourEtat retour={retourLangue.retour} onFin={retourLangue.effacer} />
         </div>
-        <Interrupteur
+        <ReglageInterrupteur
+          titre="Traduction automatique des erreurs"
+          description="Traduit dès qu'une erreur apparaît, sans cliquer sur « Traduire »."
           actif={traductionAuto}
           onChange={basculerTraductionAuto}
-          titre="Traduction automatique des erreurs"
           desactive={!langueCibleErreurs}
           enCours={enregistrementAuto}
+          retour={retourAuto.retour}
+          onFinRetour={retourAuto.effacer}
         />
-      </div>
-      <RetourEtat retour={retourAuto.retour} onFin={retourAuto.effacer} />
+      </GroupeParametres>
     </div>
   );
 }

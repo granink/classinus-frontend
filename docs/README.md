@@ -36,6 +36,7 @@ Central entry point for all Classinus frontend documentation. English is the def
 - [Sign up and sign in as pages, not a panel](./CONNEXION_EN_PAGE.md)
 - [Account-only buttons in the chat input bar](./COMPTE_REQUIS_CHAT.md)
 - [Settings: sensitive actions, profile saving and password](./PARAMETRES_SECURITE.md)
+- [Settings: Preferences screen](./PARAMETRES_PREFERENCES.md)
 - [Reserved top line of the full screen chat](./LIGNE_CHAT_PLEIN_ECRAN.md)
 - [Public blog (classinus.com/blog)](./BLOG.md)
 - [Public pages: Discover, Documentation, News](./PAGES_PUBLIQUES.md)

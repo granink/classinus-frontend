@@ -8,11 +8,11 @@ Written on 19 October 2026. This guide describes what has been prepared to publi
 
 - **`MiseAJourPc` plugin** (`packages/capacitor-mise-a-jour-pc-electron)): uses `electron-updater` in Electron's main process. It checks 30 seconds after startup, then every 4 hours. It downloads updates in the background and never installs a prerelease or rolls back to an older version.
 - **Installation:** the update is installed the next time Classinus fully exits (Quit from the tray icon, or Windows shutdown/restart), or immediately with the **Restart to install** button. Closing the window does not stop Classinus (`electron/arrierePlan.ts`), hence the button.
-- **Classinus Update card** (`components/MiseAJourPcCarte.tsx`) in Settings, Preferences. It appears only in the installed PC app and shows the version, status, progress, and action button. The card's text is currently French and is not internationalized, like the other Settings cards.
+- **Classinus Update card** (`components/MiseAJourPcCarte.tsx`) in Settings, Preferences, under the **This computer** group (`components/GroupeCetOrdinateur.tsx`). It appears only in the installed PC app and shows the version, status, progress, and action button. Its text is translated by the interface dictionary (`lib/i18n/interface.ts`).
 - **Windows installer:** NSIS, per-user installation, no administrator rights required (`electron/electron-builder.config.js`). File name: `Classinus-Setup-X.Y.Z.exe`.
 - **Publishing:** `.github/workflows/publier-pc.yml` builds the installer and publishes it in releases of the public `petitboura/classinus-updates-pc` repository. The installed app reads those releases; no token is embedded in the app.
 - **Test:** `npm run test:mise-a-jour-pc` (update core, without Electron).
-- **Bundled phone relay** (28 October 2026, decision D31): the workflow builds `Relais-Class-Tech.exe` from the `class-tech` repository (Python + PyInstaller) and includes it in the installer with default settings (`electron/relais-dist`, then `resources/relais` in the installed app). On startup, `electron/relais.ts` copies the new executable to `userData/relais` and creates `reglages.json` only on first launch, so student settings survive updates. The `RelaisPc` plugin (`packages/capacitor-relais-pc-electron`, `lib/relaisPc.ts`) launches the executable automatically when the app starts (29 October 2026, decision D37: no settings screen required), without a console window. It reads the local health page and stops the relay when the app exits. The **Phone relay** card (`components/RelaisPcCarte.tsx)) in Settings, Preferences, next to the update card, shows its status and the Start, Stop (manual fallback), and Health page actions. Test: `npm run test:relais-pc` (core, without Electron).
+- **Bundled phone relay** (28 October 2026, decision D31): the workflow builds `Relais-Class-Tech.exe` from the `class-tech` repository (Python + PyInstaller) and includes it in the installer with default settings (`electron/relais-dist`, then `resources/relais` in the installed app). On startup, `electron/relais.ts` copies the new executable to `userData/relais` and creates `reglages.json` only on first launch, so student settings survive updates. The `RelaisPc` plugin (`packages/capacitor-relais-pc-electron`, `lib/relaisPc.ts`) launches the executable automatically when the app starts (29 October 2026, decision D37: no settings screen required), without a console window. It reads the local health page and stops the relay when the app exits. The **Phone relay** card (`components/RelaisPcCarte.tsx)) in Settings, Preferences, in the **This computer** group, next to the update card, shows its status and the Start, Stop (manual fallback), and Health page actions. Test: `npm run test:relais-pc` (core, without Electron).
 
 ## One-time setup required
 
@@ -40,7 +40,7 @@ For automatic updates to run, the new version must be **higher** than the instal
 
 1. Publish `pc-v0.1.0`, download `Classinus-Setup-0.1.0.exe` from the release, and install it on a Windows PC.
 2. Publish `pc-v0.1.1`.
-3. Open Classinus, go to Settings, Preferences, and the **Classinus Update** card. Click **Check**. Version 0.1.1 downloads, then the **Restart to install** button appears.
+3. Open Classinus, go to Settings, Preferences, **This computer** group, and the **Classinus Update** card. Click **Check**. Version 0.1.1 downloads, then the **Restart to install** button appears.
 
 Windows displays a SmartScreen warning on the first installation because the installer is not signed (see below).
 

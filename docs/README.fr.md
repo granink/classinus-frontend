@@ -36,6 +36,7 @@ Point d'entrée central de toute la documentation du frontend Classinus. L'angla
 - [Inscription et connexion en pages, plus un panneau](./CONNEXION_EN_PAGE.fr.md)
 - [Boutons de la barre de saisie qui demandent un compte](./COMPTE_REQUIS_CHAT.fr.md)
 - [Paramètres : actions sensibles, sauvegarde du profil et mot de passe](./PARAMETRES_SECURITE.fr.md)
+- [Paramètres : écran Préférences](./PARAMETRES_PREFERENCES.fr.md)
 - [Ligne réservée du haut du chat plein écran](./LIGNE_CHAT_PLEIN_ECRAN.fr.md)
 - [Blog public (classinus.com/blog)](./BLOG.fr.md)
 - [Pages publiques : Découvrir, Documentation, News](./PAGES_PUBLIQUES.fr.md)

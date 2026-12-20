@@ -2,21 +2,23 @@
 
 # Instructions permanentes pour Claude sur ce dépôt
 
-## Jamais de tirets doubles ("--") dans un texte AFFICHÉ
+## Jamais de tirets doubles ("--", nulle part)
 
-Les "--" (substitut d'em-dash) sont interdits dans tout texte
-qu'un utilisateur voit à l'écran. Concrètement, jamais dans :
-- un label, titre, placeholder, message d'erreur ou texte de bouton en JSX
-- tout texte injecté dynamiquement (props texte, contenu généré)
+Décision du propriétaire du projet, 21 décembre 2026. Elle remplace la version
+précédente de cette règle, qui les autorisait dans le code. Un tiret double (et un
+tiret long utilisé de la même façon) est un signe reconnaissable d'un texte écrit
+par une IA : il est donc interdit partout.
+- Dans tout texte vu par un utilisateur : label, titre, placeholder, message
+  d'erreur ou texte de bouton en JSX, et tout texte injecté dynamiquement (props
+  texte, contenu généré).
+- Dans le code : commentaires, JSDoc, documentation, messages de commit.
 
-Ça reste totalement acceptable dans :
-- le code lui-même (commentaires `//`, JSDoc) -- jamais vu par l'utilisateur
+La syntaxe CSS n'est pas du texte et reste telle quelle (par exemple
+`var(--dj-fond)` et les noms de variables CSS).
 
-À la place d'un em-dash dans un texte affiché : une virgule, un point, une
-parenthèse, ou reformuler la phrase.
-
-Cette règle est un standing instruction : la vérifier avant de livrer tout
-texte destiné à être affiché.
+À la place d'un tiret long : une virgule, un point, une parenthèse, ou reformuler
+la phrase. Tout fichier touché est nettoyé des "--" restant dans ses commentaires,
+dans la même modification. Vérifier tous les textes avant de livrer.
 
 ## Toujours tenir à jour la base FAQ/AEO de Classinus
 
