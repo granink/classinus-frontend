@@ -2,17 +2,21 @@
 
 import { KeyboardEvent as EvenementClavier, PointerEvent as EvenementPointeur, useCallback, useEffect, useRef, useState } from "react";
 import { Skeleton } from "@/components/Skeleton";
+import { useFermetureAuRetour } from "@/lib/contexteRetour";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { documentModifiable } from "@/lib/lecteurs/documentModifiable";
 import { masquerPucesDeSelection } from "@/lib/lecteurs/pucesDiapositive";
 import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
+import { estDansFenetreSuperposition } from "@/lib/superpositionElectron";
 import { BarreApercuOffice } from "./BarreApercuOffice";
 import { BarreNavigationDiapositives } from "./BarreNavigationDiapositives";
 import { BarreReecriture } from "./BarreReecriture";
 import { IndiceModification } from "./IndiceModification";
 import { SelectionElements } from "./SelectionElements";
+import { SurcoucheLecture } from "./SurcoucheLecture";
 import { LARGEUR_DIAPOSITIVE, ListeMiniatures } from "./MiniaturesPowerPoint";
 import { useLargeurElement } from "./useLargeurElement";
+import { useModeLecture } from "./useModeLecture";
 import { useZoomOffice } from "./useZoomOffice";
 import { ZoneZoom } from "./ZoneZoom";
 import type { PropsApercuOffice } from "./typesApercuOffice";
@@ -34,6 +38,11 @@ import type { PropsApercuOffice } from "./typesApercuOffice";
 // Une image, un tableau ou une forme se choisit avec le bouton du haut : demander un changement à Classinus, le
 // supprimer, le déplacer ou l'agrandir (SelectionElements.tsx, 19/12/2026). Seule la diapositive visible est
 // désignable, et ces gestes enregistrent aussi une nouvelle copie.
+//
+// Mode lecture (20/12/2026, demande de Bourama) : le bouton de la barre du bas met la diapositive en plein écran, sans
+// aucun bouton. Un clic à droite ou à gauche, un glissement ou les flèches du clavier changent de diapositive. Sur
+// téléphone, l'écran passe en paysage. Voir useModeLecture.ts et SurcoucheLecture.tsx. Ce composant sert au chat, au
+// lecteur à côté du chat, à la bibliothèque et à la page de partage : le mode lecture y est donc partout le même.
 
 const SEUIL_LARGE_PX = 640;
 const SEUIL_MOYEN_PX = 400;
@@ -83,6 +92,10 @@ export function ApercuPowerPoint({ tampon, nomFichier, typeMime, adresse, surErr
   const largeurLecteur = useLargeurElement(racineRef);
   const disposition = choisirDisposition(largeurLecteur);
   const nombre = pret?.nombre ?? 0;
+  const modeLecture = useModeLecture(racineRef);
+  const { lecture } = modeLecture;
+  // Sans plein écran du navigateur (iPhone), le mode lecture recouvre la fenêtre : le bouton retour doit le fermer.
+  useFermetureAuRetour(modeLecture.mode === "secours", modeLecture.sortir);
 
   useEffect(() => {
     let annule = false;
@@ -145,13 +158,23 @@ export function ApercuPowerPoint({ tampon, nomFichier, typeMime, adresse, surErr
     [surNouvelleVersion]
   );
   const aller = useCallback((index: number) => setCourante(Math.max(0, Math.min(nombre - 1, index))), [nombre]);
+  // Pas relatif : deux touchers rapprochés avancent bien de deux diapositives, sans attendre un nouvel affichage.
+  const decaler = useCallback((pas: number) => setCourante((actuelle) => Math.max(0, Math.min(nombre - 1, actuelle + pas))), [nombre]);
   const basculerMiniatures = useCallback(() => setMiniaturesOuvertes((ouvertes) => !ouvertes), []);
 
   const surTouche = (e: EvenementClavier<HTMLDivElement>) => {
     if (e.target instanceof HTMLElement && e.target.closest("input, textarea, select, [contenteditable]")) return;
+    // Plein écran de secours : Échap ne doit fermer que le mode lecture, pas le plein écran de l'application dessous.
+    if (lecture && e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      void modeLecture.sortir();
+      return;
+    }
     // Diapositive zoomée : les flèches gauche et droite servent à la déplacer, comme le défilement natif.
     const zone = zoneRef.current;
-    const defileEnLargeur = !!zone && zone.scrollWidth > zone.clientWidth + 1;
+    // En lecture la diapositive tient en entier à l'écran : les flèches changent toujours de diapositive.
+    const defileEnLargeur = !lecture && !!zone && zone.scrollWidth > zone.clientWidth + 1;
     let cible: number | null = null;
     if (e.key === "ArrowRight" && !defileEnLargeur) cible = courante + 1;
     else if (e.key === "ArrowLeft" && !defileEnLargeur) cible = courante - 1;
@@ -163,6 +186,23 @@ export function ApercuPowerPoint({ tampon, nomFichier, typeMime, adresse, surErr
     e.preventDefault();
     aller(cible);
   };
+
+  // En lecture, la diapositive est ajustée à l'écran en largeur ET en hauteur (le zoom normal ne règle que la largeur).
+  const aire = modeLecture.aire;
+  const zoomLecture = lecture && pret && aire.largeur > 0 && aire.hauteur > 0 ? Math.min(aire.largeur / LARGEUR_DIAPOSITIVE, aire.hauteur / pret.hauteurDiapositive) : zoom.zoom;
+  const classeRacine = !lecture ? "h-full" : modeLecture.mode === "secours" ? "fixed inset-0 z-[180] animate-dj-fade-in-rapide bg-black" : "h-full bg-black";
+  // Cadre de la diapositive en lecture : l'écran entier, ou l'écran tourné d'un quart de tour (téléphone tenu en portrait).
+  const styleCadreLecture = lecture
+    ? {
+        position: "absolute" as const,
+        top: 0,
+        left: 0,
+        width: aire.largeur || "100%",
+        height: aire.hauteur || "100%",
+        transformOrigin: "top left",
+        transform: modeLecture.rotation ? "rotate(90deg) translateY(-100%)" : undefined,
+      }
+    : undefined;
 
   const largeurColonneMax = Math.max(COLONNE_MIN_PX, Math.min(COLONNE_MAX_PX, Math.floor(largeurLecteur * PART_MAX_COLONNE)));
   const colonneOuverte = disposition === "large" ? Math.max(COLONNE_MIN_PX, Math.min(largeurColonneMax, largeurColonne)) : COLONNE_MOYENNE_PX;
@@ -212,20 +252,22 @@ export function ApercuPowerPoint({ tampon, nomFichier, typeMime, adresse, surErr
   const enBande = disposition === "etroit";
 
   return (
-    <div ref={racineRef} tabIndex={0} onKeyDown={surTouche} className="flex h-full min-h-0 flex-col outline-none">
-      <BarreApercuOffice
-        info={nombre > 0 ? t.diapositives(nombre) : null}
-        zoom={zoom.zoom}
-        onZoomAvant={zoom.zoomAvant}
-        onZoomArriere={zoom.zoomArriere}
-        onAjuster={zoom.ajuster}
-        zoomMin={ZOOM_MIN_DIAPOSITIVE}
-        nomFichier={nomFichier}
-        typeMime={typeMime}
-        adresse={adresse}
-      />
-      <div className="flex min-h-0 flex-1">
-        {enColonne && (
+    <div ref={racineRef} tabIndex={0} onKeyDown={surTouche} className={`flex min-h-0 flex-col outline-none ${classeRacine}`}>
+      {!lecture && (
+        <BarreApercuOffice
+          info={nombre > 0 ? t.diapositives(nombre) : null}
+          zoom={zoom.zoom}
+          onZoomAvant={zoom.zoomAvant}
+          onZoomArriere={zoom.zoomArriere}
+          onAjuster={zoom.ajuster}
+          zoomMin={ZOOM_MIN_DIAPOSITIVE}
+          nomFichier={nomFichier}
+          typeMime={typeMime}
+          adresse={adresse}
+        />
+      )}
+      <div className={`flex min-h-0 flex-1 ${lecture && modeLecture.mode === "natif" ? "animate-dj-fade-in-rapide" : ""}`} style={styleCadreLecture}>
+        {enColonne && !lecture && (
           <>
             <div
               className={`shrink-0 overflow-hidden bg-dj-surface ${enGlissement ? "" : "transition-[width] duration-200 ease-out"} ${miniaturesOuvertes ? "border-r border-dj-bordure" : ""}`}
@@ -258,10 +300,10 @@ export function ApercuPowerPoint({ tampon, nomFichier, typeMime, adresse, surErr
         )}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <div className="relative min-h-0 flex-1">
-            <div ref={zoneRef} className="h-full overflow-auto bg-dj-surface-haute px-3 py-4">
+            <div ref={zoneRef} className={lecture ? "h-full overflow-hidden bg-black" : "h-full overflow-auto bg-dj-surface-haute px-3 py-4"}>
               {nombre === 0 && <Skeleton className="mx-auto aspect-video w-full max-w-[40rem] rounded-md" />}
               <div className="flex min-h-full items-center [&>*]:shrink-0">
-                <ZoneZoom zoom={zoom.zoom} onMesure={zoom.onMesure}>
+                <ZoneZoom zoom={zoomLecture} onMesure={zoom.onMesure}>
                   <div
                     ref={diapositivesRef}
                     className="apercu-pptx select-text [&_.pptx-preview-wrapper]:!bg-transparent [&_.pptx-preview-wrapper>div]:overflow-hidden [&_.pptx-preview-wrapper>div]:rounded-md [&_.pptx-preview-wrapper>div]:shadow-md"
@@ -269,12 +311,12 @@ export function ApercuPowerPoint({ tampon, nomFichier, typeMime, adresse, surErr
                 </ZoneZoom>
               </div>
             </div>
-            {modifiable && surNouvelleVersion && nombre > 0 && <IndiceModification conteneurRef={diapositivesRef} message={t.indiceModifierPassageElements} />}
-            {modifiable && surNouvelleVersion && nombre > 0 && (
+            {!lecture && modifiable && surNouvelleVersion && nombre > 0 && <IndiceModification conteneurRef={diapositivesRef} message={t.indiceModifierPassageElements} />}
+            {!lecture && modifiable && surNouvelleVersion && nombre > 0 && (
               <SelectionElements format="powerpoint" conteneurRef={diapositivesRef} adresse={adresse} surNouvelleVersion={nouvelleVersion} zoom={zoom.zoom} />
             )}
           </div>
-          {enBande && (
+          {enBande && !lecture && (
             <div
               className={`shrink-0 overflow-hidden border-t border-dj-bordure bg-dj-surface transition-[height] duration-200 ease-out ${miniaturesOuvertes ? "" : "border-t-0"}`}
               style={{ height: miniaturesOuvertes ? hauteurBande : 0 }}
@@ -283,7 +325,7 @@ export function ApercuPowerPoint({ tampon, nomFichier, typeMime, adresse, surErr
               {miniaturesOuvertes && miniatures("horizontale", MINIATURE_BANDE_PX)}
             </div>
           )}
-          {nombre > 0 && (
+          {nombre > 0 && !lecture && (
             <BarreNavigationDiapositives
               courante={courante}
               nombre={nombre}
@@ -291,12 +333,24 @@ export function ApercuPowerPoint({ tampon, nomFichier, typeMime, adresse, surErr
               miniaturesOuvertes={miniaturesOuvertes}
               onBasculerMiniatures={basculerMiniatures}
               enBande={enBande}
+              onModeLecture={estDansFenetreSuperposition() ? undefined : () => void modeLecture.entrer()}
               t={t}
             />
           )}
         </div>
+        {lecture && (
+          <SurcoucheLecture
+            racineRef={racineRef}
+            rotation={modeLecture.rotation}
+            tactile={modeLecture.tactile}
+            onPrecedente={() => decaler(-1)}
+            onSuivante={() => decaler(1)}
+            onQuitter={() => void modeLecture.sortir()}
+            t={t}
+          />
+        )}
       </div>
-      {modifiable && surNouvelleVersion && <BarreReecriture conteneurRef={diapositivesRef} adresse={adresse} surNouvelleVersion={nouvelleVersion} />}
+      {!lecture && modifiable && surNouvelleVersion && <BarreReecriture conteneurRef={diapositivesRef} adresse={adresse} surNouvelleVersion={nouvelleVersion} />}
     </div>
   );
 }

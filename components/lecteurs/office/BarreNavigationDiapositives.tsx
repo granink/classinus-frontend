@@ -1,9 +1,10 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, PanelBottomClose, PanelBottomOpen, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { ChevronLeft, ChevronRight, PanelBottomClose, PanelBottomOpen, PanelLeftClose, PanelLeftOpen, Presentation } from "lucide-react";
 import type { TextesLecteurs } from "@/lib/lecteurs/textesLecteurs";
 
-// Barre sous la diapositive de l'aperçu PowerPoint : afficher ou masquer les miniatures, précédente, position, suivante.
+// Barre sous la diapositive de l'aperçu PowerPoint : afficher ou masquer les miniatures, mode lecture (plein écran),
+// précédente, position, suivante.
 // Les boutons sont sans fond ni cadre, comme ceux de l'en-tête du lecteur.
 
 const CLASSE_BOUTON =
@@ -17,10 +18,12 @@ type Props = {
   onBasculerMiniatures: () => void;
   /** Miniatures en bande sous la diapositive (volet étroit) plutôt qu'en colonne à gauche. */
   enBande: boolean;
+  /** Ouvre le mode lecture ; absent là où il n'a pas de sens (le bouton n'est alors pas affiché). */
+  onModeLecture?: () => void;
   t: TextesLecteurs;
 };
 
-export function BarreNavigationDiapositives({ courante, nombre, onAller, miniaturesOuvertes, onBasculerMiniatures, enBande, t }: Props) {
+export function BarreNavigationDiapositives({ courante, nombre, onAller, miniaturesOuvertes, onBasculerMiniatures, enBande, onModeLecture, t }: Props) {
   const libelleBascule = miniaturesOuvertes ? t.masquerMiniatures : t.afficherMiniatures;
   const IconeBascule = enBande ? (miniaturesOuvertes ? PanelBottomClose : PanelBottomOpen) : miniaturesOuvertes ? PanelLeftClose : PanelLeftOpen;
   return (
@@ -29,6 +32,11 @@ export function BarreNavigationDiapositives({ courante, nombre, onAller, miniatu
         <IconeBascule size={16} />
       </button>
       <div className="ml-auto flex items-center gap-0.5">
+        {onModeLecture && (
+          <button type="button" onClick={onModeLecture} aria-label={t.modeLecture} title={t.modeLecture} className={`${CLASSE_BOUTON} mr-1`}>
+            <Presentation size={16} />
+          </button>
+        )}
         <button type="button" onClick={() => onAller(courante - 1)} disabled={courante <= 0} aria-label={t.diapositivePrecedente} title={t.diapositivePrecedente} className={CLASSE_BOUTON}>
           <ChevronLeft size={18} />
         </button>
