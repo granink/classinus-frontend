@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { Check, Download } from "lucide-react";
 import { Skeleton } from "@/components/Skeleton";
@@ -9,8 +10,17 @@ import { useLocale } from "@/lib/i18n/useLocale";
 import { nomFichierImage, telechargerImageElement } from "@/lib/telechargerImageElement";
 import { textesGraphique } from "@/lib/textesGraphique";
 import { useTheme } from "@/lib/useTheme";
-import { Cartesien } from "./graphique/Cartesien";
-import { Circulaire } from "./graphique/Circulaire";
+
+// La bibliothèque de graphiques est lourde : elle ne se charge que quand un graphique s'affiche,
+// pas au démarrage de la conversation. Le squelette garde la même hauteur pour éviter tout saut.
+const Cartesien = dynamic(() => import("./graphique/Cartesien").then((m) => m.Cartesien), {
+  ssr: false,
+  loading: () => <Skeleton className="h-[300px] w-full" />,
+});
+const Circulaire = dynamic(() => import("./graphique/Circulaire").then((m) => m.Circulaire), {
+  ssr: false,
+  loading: () => <Skeleton className="h-[300px] w-full" />,
+});
 
 // Rend un bloc ```chart du markdown : JSON écrit par le modèle, dont le format est décrit dans
 // ses consignes (classinus-backend, core/profils_agents.py). Les couleurs sont choisies par le

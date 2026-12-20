@@ -2,6 +2,42 @@
 
 # Instructions permanentes pour Claude sur ce dépôt
 
+## À LIRE EN PREMIER : règles strictes, avant de toucher à quoi que ce soit
+
+Ordre du propriétaire du projet du 20 décembre 2026. Ces règles passent avant tout le reste de ce fichier. Elles ne se négocient pas et ne se rangent pas dans « on le fera plus tard ».
+
+**Avant de modifier quoi que ce soit :**
+1. Lire ce bloc en entier, puis le reste de ce fichier.
+2. Lancer `node tests/verifier-regles.mjs` pour connaître l'état réel du dépôt.
+
+**Les règles automatiques (contrôlées par `tests/verifier-regles.mjs`, avant chaque build et dans le CI) :**
+- **R1, jamais de `console.log`.** `console.debug`, `console.warn` et `console.error` restent permis.
+- **R2, une bibliothèque lourde ne pèse jamais au démarrage.** Graphiques (recharts), éditeur de code (CodeMirror), tableur (exceljs), PDF, 3D, carte, formules (katex, mathlive), éditeur riche (tiptap), archives : le fichier qui les importe est chargé à la demande avec `next/dynamic`, avec un squelette de la même taille. Aucun nouveau fichier ne peut les importer en statique sur le chemin du démarrage.
+- **R3, jamais de `<img>` sans l'attribut `loading`** (`lazy`, ou `eager` pour une image visible dès l'ouverture).
+- **R4, jamais de texte français écrit en dur dans un composant.** Tout mot affiché vient de `lib/i18n` (français et anglais) ou de Supabase.
+- **R5, jamais de tiret double (« -- ») ni de tiret long ou demi cadratin, nulle part : ni dans un texte affiché, ni dans un commentaire.** À la place : une virgule, un point, deux points, une parenthèse, ou reformuler.
+- **R6, jamais de fichier de plus de 1500 lignes.** Un fichier déjà plus long ne grossit plus jamais : tout ce qu'on ajoute va dans un nouveau composant, hook ou module, et tout ce qui peut sortir du gros fichier en sort.
+- **R7, jamais de nouveau `@ts-ignore`, `@ts-nocheck`, `eslint-disable` ni type `any`.** On type correctement.
+
+Pour R3 à R7, les cas déjà présents avant le 20/12/2026 sont listés dans `tests/regles_base.json`. Le chiffre de chaque fichier ne peut jamais monter, il ne fait que baisser. Tout fichier que l'on touche est laissé avec moins de cas, jamais avec plus.
+
+**Interdit de livrer, et interdit de dire « c'est terminé », tant qu'une règle n'est pas respectée.**
+- Avant toute réponse qui dit qu'un travail est fini, lancer `npm run avant-livraison`. Il lance les règles strictes, la vérification des types, les contrôles du thème et des composants natifs, puis tous les tests `test:*`. Seul le message `LIVRAISON AUTORISÉE` permet de dire que c'est terminé, et le verdict est cité dans le compte rendu.
+- Une règle non respectée (de ce bloc ou de n'importe quelle autre section de ce fichier, y compris les trois versions web, mobile web et mobile natif) veut dire : pas de push, pas de fusion, pas de « c'est fait ». On corrige. Si c'est vraiment impossible, on dit exactement ce qui reste et pourquoi, sans le présenter comme terminé.
+- Ce n'est pas une question à poser au propriétaire du projet et ce n'est pas un choix : ne jamais demander s'il est permis de livrer malgré une règle non respectée.
+- Rien n'est fusionné dans `main` si le contrôle « Règles strictes » du CI n'est pas vert. Ce contrôle doit être marqué obligatoire dans la protection de la branche `main` sur GitHub.
+
+**Les règles ne s'assouplissent jamais pour faire passer un travail.**
+- Ne jamais modifier `tests/verifier-regles.mjs`, `tests/avant-livraison.mjs` ni le workflow « Règles strictes » pour les rendre plus permissifs, sauf ordre écrit et précis du propriétaire du projet.
+- Ne jamais augmenter un chiffre de `tests/regles_base.json`. Quand un fichier s'améliore, lancer `node tests/verifier-regles.mjs --ecrire-base` pour verrouiller le gain.
+- Quand un défaut est trouvé quelque part, ajouter dans la même livraison la règle ou le contrôle qui l'empêche de revenir.
+
+## Jamais de tirets doubles ni longs, nulle part
+
+Le détail est dans la règle R5 en tête de ce fichier. Elle s'applique à tout : labels, titres, placeholders, messages d'erreur, textes de boutons, textes injectés dynamiquement, mais aussi commentaires `//` et JSDoc. Le tiret double (« -- ») et le tiret long sont un signe reconnaissable d'un texte écrit par une IA, et le propriétaire du projet n'en veut aucune trace.
+
+À la place d'un tiret long : une virgule, un point, deux points, une parenthèse, ou reformuler la phrase.
+
 ## Jamais de tirets doubles ("--", nulle part)
 
 Décision du propriétaire du projet, 21 décembre 2026. Elle remplace la version
@@ -19,6 +55,7 @@ La syntaxe CSS n'est pas du texte et reste telle quelle (par exemple
 À la place d'un tiret long : une virgule, un point, une parenthèse, ou reformuler
 la phrase. Tout fichier touché est nettoyé des "--" restant dans ses commentaires,
 dans la même modification. Vérifier tous les textes avant de livrer.
+
 
 ## Toujours tenir à jour la base FAQ/AEO de Classinus
 

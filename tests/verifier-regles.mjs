@@ -1,0 +1,148 @@
+// Contrôle automatique des règles strictes du frontend (ordre du propriétaire du projet, 20/12/2026).
+//
+// Rien ne doit être fusionné dans main si ce contrôle échoue, et personne n'a le droit de dire
+// qu'un travail est terminé tant qu'il échoue. Il tourne :
+//   1. avant chaque build (voir "prebuild" dans package.json) ;
+//   2. dans le CI (workflow "Règles strictes"), à chaque push et chaque pull request ;
+//   3. dans `npm run avant-livraison`, à lancer avant de dire qu'un travail est terminé.
+// Les règles complètes sont en tête de CLAUDE.fr.md. Ne pas l'assouplir ni le contourner.
+//
+// R1  Aucun console.log dans le code de l'application (console.debug, warn et error restent permis).
+// R2  Une bibliothèque lourde (graphiques, éditeur de code, tableur, PDF, 3D, carte, formules,
+//     éditeur riche, archives) ne s'importe jamais en statique depuis un fichier qui est lui-même
+//     chargé dès le démarrage : le fichier qui l'importe doit être chargé à la demande
+//     (next/dynamic ou import()). La liste des fichiers pas encore en règle ne peut que baisser.
+// R3  Aucune balise <img> sans l'attribut loading. Le nombre par fichier ne peut que baisser.
+// R4  Aucun texte français écrit en dur dans un composant : tout mot affiché vient de la traduction
+//     (lib/i18n) ou de Supabase. Le nombre par fichier ne peut que baisser.
+// R5  Aucun tiret double ("--" entouré d'espaces) ni tiret long ou demi cadratin, nulle part,
+//     commentaires compris. Le nombre par fichier ne peut que baisser.
+// R6  Aucun fichier de plus de 1500 lignes. Un fichier déjà plus long ne grossit jamais.
+// R7  Aucun nouveau @ts-ignore, @ts-nocheck, eslint-disable ni type any. Le nombre par fichier ne
+//     peut que baisser.
+//
+// Les chiffres tolérés sont dans tests/regles_base.json : ils ne font que baisser.
+//   node tests/verifier-regles.mjs                 contrôle tout
+//   node tests/verifier-regles.mjs --ecrire-base   verrouille les gains (refuse toute hausse)
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
+
+const racine = resolve(import.meta.dirname, '..');
+const DOSSIERS = ['app', 'components', 'lib'];
+const BASE = join(racine, 'tests', 'regles_base.json');
+const LIMITE_LIGNES = 1500;
+const LIBS_LOURDES = [
+  'recharts', '@uiw/react-codemirror', '@codemirror/', 'highlight.js', 'katex', 'three', 'exceljs',
+  'mathlive', 'pdfjs-dist', 'leaflet', 'mermaid', '@tiptap/react', 'jszip', 'docx-preview',
+  'pptx-preview', 'libarchive.js', 'heic-to',
+];
+
+function fichiers(dossier) {
+  const sortie = [];
+  if (!existsSync(dossier)) return sortie;
+  for (const nom of readdirSync(dossier)) {
+    const chemin = join(dossier, nom);
+    if (statSync(chemin).isDirectory()) sortie.push(...fichiers(chemin));
+    else if (/\.(tsx|jsx|ts)$/.test(nom)) sortie.push(chemin);
+  }
+  return sortie;
+}
+
+const sources = DOSSIERS.flatMap((d) => fichiers(join(racine, d))).map((chemin) => ({
+  rel: relative(racine, chemin).split('\\').join('/'),
+  texte: readFileSync(chemin, 'utf8'),
+}));
+
+const compter = (texte, motif) => (texte.match(motif) || []).length;
+
+// Fichiers chargés à la demande quelque part : nom du fichier cité dans un dynamic() ou un import().
+const chargesALaDemande = new Set();
+for (const { texte } of sources) {
+  for (const m of texte.matchAll(/\bimport\(\s*["']([^"']+)["']/g)) {
+    const cible = m[1].split('/').pop();
+    if (cible) chargesALaDemande.add(cible.replace(/\.(tsx|ts)$/, ''));
+  }
+}
+
+function importeEnStatique(texte, lib) {
+  const motif = new RegExp(`^\\s*import\\s+(?!type\\b)[^;]*?from\\s+["']${lib.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'm');
+  return motif.test(texte);
+}
+
+const mesures = { R2: {}, R3: {}, R4: {}, R5: {}, R6: {}, R7: {} };
+const violationsNulles = [];
+
+for (const { rel, texte } of sources) {
+  const lignes = texte.split('\n');
+
+  texte.split('\n').forEach((ligne, i) => {
+    if (/\bconsole\.log\(/.test(ligne) && !/^\s*(\/\/|\*)/.test(ligne)) {
+      violationsNulles.push(`R1 ${rel}:${i + 1} console.log. Utilise console.debug, ou retire la trace.`);
+    }
+  });
+
+  const nom = rel.split('/').pop().replace(/\.(tsx|ts)$/, '');
+  const lourdes = LIBS_LOURDES.filter((lib) => importeEnStatique(texte, lib));
+  if (lourdes.length && !chargesALaDemande.has(nom)) mesures.R2[rel] = lourdes.length;
+
+  const imgs = (texte.match(/<img\b[^>]*>/g) || []).filter((b) => !/\bloading=/.test(b)).length;
+  if (imgs) mesures.R3[rel] = imgs;
+
+  const durs = compter(texte, />[^<>{}\n]*[éèàêçùôîâû][^<>{}\n]{8,}</g);
+  if (durs) mesures.R4[rel] = durs;
+
+  const tirets = compter(texte, /(?<=\s)--(?=\s)|[\u2014\u2013]/g);
+  if (tirets) mesures.R5[rel] = tirets;
+
+  if (lignes.length > LIMITE_LIGNES) mesures.R6[rel] = lignes.length;
+
+  const permissifs = compter(texte, /@ts-ignore|@ts-nocheck|eslint-disable|:\s*any\b|\bas any\b|<any>/g);
+  if (permissifs) mesures.R7[rel] = permissifs;
+}
+
+const CONSEILS = {
+  R2: 'Charge le fichier qui importe cette bibliothèque avec next/dynamic (et un squelette), pour qu\'elle ne pèse pas au démarrage.',
+  R3: 'Ajoute loading="lazy" (ou loading="eager" si l\'image est visible dès l\'ouverture).',
+  R4: 'Le texte doit venir de lib/i18n (français et anglais) ou de Supabase, jamais du composant.',
+  R5: 'Remplace par une virgule, un point, deux points ou une parenthèse.',
+  R6: 'Déplace une partie dans un autre fichier (composant, hook, logique) au lieu de faire grossir celui-ci.',
+  R7: 'Type correctement au lieu de désactiver le contrôle.',
+};
+
+const base = existsSync(BASE) ? JSON.parse(readFileSync(BASE, 'utf8')) : {};
+for (const r of Object.keys(mesures)) base[r] ??= {};
+
+if (process.argv.includes('--ecrire-base')) {
+  const hausses = [];
+  for (const r of Object.keys(mesures)) {
+    for (const [f, n] of Object.entries(mesures[r])) if (f in base[r] && n > base[r][f]) hausses.push(`${r} ${f}`);
+  }
+  if (hausses.length) {
+    console.error('Refus : la base ne peut pas monter, corrige d\'abord :', hausses.join(', '));
+    process.exit(1);
+  }
+  const tri = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)));
+  const nouvelle = Object.fromEntries(Object.keys(mesures).map((r) => [r, tri(mesures[r])]));
+  writeFileSync(BASE, JSON.stringify(nouvelle, null, 1) + '\n');
+  console.log('Base écrite :', Object.entries(nouvelle).map(([r, o]) => `${r}=${Object.keys(o).length} fichier(s)`).join(', '));
+  process.exit(0);
+}
+
+const erreurs = [...violationsNulles];
+for (const r of Object.keys(mesures)) {
+  for (const [f, n] of Object.entries(mesures[r]).sort(([a], [b]) => a.localeCompare(b))) {
+    const permis = base[r][f] ?? (r === 'R6' ? LIMITE_LIGNES : 0);
+    if (n > permis) erreurs.push(`${r} ${f} : ${n}, la base en permet ${permis}. ${CONSEILS[r]}`);
+  }
+}
+
+if (erreurs.length) {
+  console.error('RÈGLES STRICTES NON RESPECTÉES. Rien ne doit être fusionné ni annoncé comme terminé.\n');
+  for (const e of erreurs) console.error('  ' + e);
+  console.error(`\n${erreurs.length} violation(s).`);
+  process.exit(1);
+}
+let gains = 0;
+for (const r of Object.keys(mesures)) for (const [f, n] of Object.entries(base[r])) if ((mesures[r][f] ?? 0) < n) gains += n - (mesures[r][f] ?? 0);
+console.log('Règles strictes respectées.');
+if (gains) console.log(`${gains} cas en moins que la base : lance node tests/verifier-regles.mjs --ecrire-base pour verrouiller ce gain.`);

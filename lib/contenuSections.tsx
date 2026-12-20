@@ -1,3 +1,4 @@
+import dynamic from "next/dynamic";
 import { Suspense, type ReactNode } from "react";
 import { ROUTES_BUREAU } from "./routesBureau";
 import { ROUTES_BIBLIOTHEQUE } from "./routesBibliotheque";
@@ -6,16 +7,15 @@ import { ROUTES_PERSONNALISER } from "./routesPersonnaliser";
 import { trouverSection } from "./groupesRail";
 import type { CleSection } from "./cleSections";
 import type { AmorceCatalogue } from "./amorceCatalogue";
+import { Skeleton } from "@/components/Skeleton";
 import { DefinirInfoSection } from "@/components/DefinirInfoSection";
 import { ReserveAuxComptes } from "@/components/ReserveAuxComptes";
 import { MesCodes } from "@/components/MesCodes";
 import { EspaceEntrerCode } from "@/components/EspaceEntrerCode";
-import { AuditComplet } from "@/components/AuditComplet";
 import { AuditCorrections } from "@/components/AuditCorrections";
 import { ProgrammeAvecCatalogue } from "@/components/ProgrammeAvecCatalogue";
 import { EspaceEtablissements } from "@/components/EspaceEtablissements";
 import { ListeCorrectionsProf } from "@/components/ListeCorrectionsProf";
-import { EditeurCode } from "@/components/bureau/EditeurCode";
 import { ConfigurationBureau } from "@/components/bureau/ConfigurationBureau";
 import { EspaceBibliotheque } from "@/components/EspaceBibliotheque";
 import { EspaceMesCreations } from "@/components/creations/EspaceMesCreations";
@@ -27,6 +27,17 @@ import { SkillsIndependants } from "@/components/SkillsIndependants";
 import { SkillsPublics } from "@/components/SkillsPublics";
 import { MaMemoire } from "@/components/MaMemoire";
 import { EspaceConnexions } from "@/components/connexions/EspaceConnexions";
+
+// Ces deux sections embarquent de grosses bibliothèques (graphiques, éditeur de code) : elles se
+// chargent seulement quand la personne ouvre la section, avec un squelette de la même hauteur.
+const AuditComplet = dynamic(() => import("@/components/AuditComplet").then((m) => m.AuditComplet), {
+  ssr: false,
+  loading: () => <Skeleton className="h-[320px] w-full" />,
+});
+const EditeurCode = dynamic(() => import("@/components/bureau/EditeurCode").then((m) => m.EditeurCode), {
+  ssr: false,
+  loading: () => <Skeleton className="h-[420px] w-full" />,
+});
 
 // Source unique du CONTENU de chaque sous-section (Bureau, Bibliothèque,
 // Concentration, Personnaliser Classinus). La vraie page

@@ -65,6 +65,8 @@ La page publique `/telecharger` ne propose pas d'APK. Sur Android et iPhone, Cla
 | `npm run build:capacitor:test` | build Capacitor ciblant l’environnement de test configuré |
 | `npm run test:composants-natifs` | vérification des composants natifs |
 | `npm run test:couleurs-theme` | vérification des couleurs et du thème |
+| `npm run test:regles` | contrôle des règles strictes (voir `CLAUDE.fr.md`) |
+| `npm run avant-livraison` | règles, types et tous les tests : à lancer avant de dire qu'un travail est terminé |
 
 Le script de build exécute aussi les vérifications définies dans `prebuild`.
 

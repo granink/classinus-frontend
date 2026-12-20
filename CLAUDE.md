@@ -2,6 +2,42 @@
 
 [English version] · [Français](CLAUDE.fr.md)
 
+## READ FIRST: strict rules, before touching anything
+
+Order of the project owner, 20 December 2026. These rules come before everything else in this file. They are not negotiable and never go in a "we will do it later" pile.
+
+**Before changing anything:**
+1. Read this block in full, then the rest of this file.
+2. Run `node tests/verifier-regles.mjs` to learn the real state of the repository.
+
+**Automatic rules (checked by `tests/verifier-regles.mjs`, before every build and in CI):**
+- **R1, never `console.log`.** `console.debug`, `console.warn` and `console.error` stay allowed.
+- **R2, a heavy library never weighs on startup.** Charts (recharts), code editor (CodeMirror), spreadsheet (exceljs), PDF, 3D, maps, formulas (katex, mathlive), rich editor (tiptap), archives: the file that imports them is loaded on demand with `next/dynamic`, with a skeleton of the same size. No new file may import them statically on the startup path.
+- **R3, never an `<img>` without the `loading` attribute** (`lazy`, or `eager` for an image visible as soon as the screen opens).
+- **R4, never French text hard-coded in a component.** Every displayed word comes from `lib/i18n` (French and English) or from Supabase.
+- **R5, never a double hyphen ("--") or an em or en dash anywhere: not in displayed text, not in a comment.** Use a comma, a period, a colon, parentheses, or rewrite the sentence.
+- **R6, never a file longer than 1500 lines.** A file that is already longer never grows again: anything new goes in a new component, hook or module, and anything that can leave the big file does.
+- **R7, never a new `@ts-ignore`, `@ts-nocheck`, `eslint-disable` or `any` type.** Type it properly.
+
+For R3 to R7, the cases that existed before 20 December 2026 are listed in `tests/regles_base.json`. The number for each file can never go up, it only goes down. Any file you touch is left with fewer cases, never more.
+
+**Forbidden to deliver, and forbidden to say "it is done", while a rule is not respected.**
+- Before any reply that says a piece of work is finished, run `npm run avant-livraison`. It runs the strict rules, the type check, the theme and native component checks, then every `test:*` script. Only the message `LIVRAISON AUTORISÉE` allows saying it is done, and the verdict is quoted in the report.
+- A rule that is not respected (in this block or in any other section of this file, including the three versions web, mobile web and native mobile) means: no push, no merge, no "it is done". Fix it. If it is truly impossible, say exactly what remains and why, without presenting it as finished.
+- This is not a question to ask the project owner and not a choice: never ask whether delivering despite a broken rule is allowed.
+- Nothing is merged into `main` while the "Règles strictes" CI check is not green. That check must be marked required in the `main` branch protection on GitHub.
+
+**The rules are never loosened to get a piece of work through.**
+- Never edit `tests/verifier-regles.mjs`, `tests/avant-livraison.mjs` or the "Règles strictes" workflow to make them more permissive, unless the project owner gives a precise written order.
+- Never raise a number in `tests/regles_base.json`. When a file improves, run `node tests/verifier-regles.mjs --ecrire-base` to lock the gain.
+- When a defect is found anywhere, add in the same delivery the rule or check that stops it from coming back.
+
+## Never use double hyphens or long dashes, anywhere
+
+The detail is in rule R5 at the top of this file. It applies to everything: labels, titles, placeholders, error messages, button texts, dynamically injected text, and also `//` comments and JSDoc. A double hyphen and a long dash are a recognizable sign of AI-written text, and the project owner wants none of them.
+
+Instead of a long dash, use a comma, a period, a colon, parentheses, or rewrite the sentence.
+
 ## Never use double hyphens ("--") anywhere
 
 Decision of the project owner, 21 December 2026. It replaces the earlier version of this rule, which allowed them in code. A double hyphen (and a long dash used the same way) is a recognizable sign of text written by an AI, so it is forbidden everywhere:
@@ -11,6 +47,7 @@ Decision of the project owner, 21 December 2026. It replaces the earlier version
 CSS syntax is not text and stays as it is (for example `var(--dj-fond)` and custom property names).
 
 When an em dash would otherwise appear, use a comma, period, parentheses, or rewrite the sentence. Every file you touch is cleaned of any "--" left in its comments, in the same change. Check all text before delivery.
+
 
 ## Keep the Classinus FAQ/AEO knowledge base up to date
 

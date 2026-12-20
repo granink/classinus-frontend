@@ -62,7 +62,7 @@ assert.match(espace, /APPLIS_DISPONIBLES\.filter\(\(app\) => app\.visibleDansEsp
 assert.match(barre, /APPLIS_DISPONIBLES\.filter\(\(a\) => a\.visibleDansBoutonApplications\)/);
 assert.ok(espace.includes('ligne.etat === "erreur" ? void recharger()'), "Réessayer doit actualiser le statut, pas relancer OAuth");
 assert.ok(espace.includes("messageStatut={lignePanneau.message}"), "les erreurs de statut doivent être visibles dans le panneau");
-assert.ok(barre.includes('if (etat === "erreur") return "Statut indisponible";'));
+assert.ok((await lire("../components/connexions/CarteConnexion.tsx")).includes('etat === "erreur" ? "Statut indisponible"'));
 assert.ok(barre.includes('[service]: "erreur"'), "une panne de statut MCP ne doit pas être interprétée comme une déconnexion");
 assert.ok(barre.includes('[service]: "deconnecte"'), "après une déconnexion réussie, l’état doit devenir Non connecté");
 assert.ok(!/catch \(e\) \{\s*\/\/ Échec du démarrage[^\n]*\n\s*setPlatformMcpEtat/.test(barre), "un échec de connexion ou de déconnexion ne doit pas passer l’état en erreur de statut");

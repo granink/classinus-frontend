@@ -65,6 +65,8 @@ The public `/telecharger` page does not offer an APK. Android and iPhone users i
 | `npm run build:capacitor:test` | Build Capacitor for the configured test environment |
 | `npm run test:composants-natifs` | Check native components |
 | `npm run test:couleurs-theme` | Check theme colors |
+| `npm run test:regles` | Check the strict rules (see `CLAUDE.md`) |
+| `npm run avant-livraison` | Rules, types and every test: run before saying a piece of work is finished |
 
 The build script also runs the checks configured in `prebuild`.
 
