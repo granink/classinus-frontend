@@ -45,7 +45,7 @@ export default function PageRetourConnexion() {
 
 function CadreRetour({ children }: { children: React.ReactNode }) {
   return (
-    <EcranAutonome className="flex min-h-screen items-center justify-center px-4">
+    <EcranAutonome className="flex min-h-[100dvh] items-center justify-center px-4">
       <div className="w-full max-w-sm animate-dj-fade-up">
         <div className="mb-8 flex items-center justify-center gap-2.5">
           <Logo taille={32} sansFond />

@@ -40,7 +40,7 @@ export default async function PageTelecharger() {
   const urlPage = `${process.env.NEXT_PUBLIC_APP_URL}/telecharger`;
 
   return (
-    <main className="flex min-h-screen flex-col items-center px-4 py-16">
+    <main className="flex min-h-[100dvh] flex-col items-center px-4 pb-[max(4rem,env(safe-area-inset-bottom))] pt-[max(4rem,env(safe-area-inset-top))]">
       <div className="w-full max-w-lg animate-dj-fade-up">
         <div className="mb-8 flex items-center justify-center gap-2.5">
           <Logo taille={32} sansFond />
