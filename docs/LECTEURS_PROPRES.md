@@ -72,6 +72,29 @@ In the preview of a Word document or a PowerPoint presentation created by Classi
 - Files: `components/lecteurs/office/BarreReecriture.tsx` (Word and PowerPoint), `lib/lecteurs/reecriturePassage.ts` (calls), `lib/lecteurs/documentModifiable.ts` (pure rules). `ApercuOffice` keeps the current address: after an edit, download and "Open with" apply to the copy.
 - Server side: `docs/EDITION_APERCU_WORD.md` in the backend repository. The `REECRITURE_*` error codes are in `lib/erreurs.ts` and `core/erreurs.py`, to be kept in sync.
 
+## Picking an element in the Word or PowerPoint preview (19 December 2026)
+
+Text is no longer the only thing that can be selected. In the preview of a document created by Classinus, the **Pick an element** button (top right of the preview) turns on the same principle as editing a site: a frame outlines the element under the mouse, and a click picks it instead of activating it. A bar at the bottom then offers:
+
+- **Ask Classinus**: the person writes what they want to change, and the request goes to the chat with the document link and a description of the element (slide and type, number of the picture or table, text of the paragraph). The button only shows when a chat is on screen.
+- **Delete**: removes the element and saves a new copy of the document.
+- **PowerPoint only, move and resize**: a frame with handles sits on the picked element. Drag it or pull a handle, then **Save the position** (or **Cancel**). A picture keeps its proportions. Word has no move or resize, because text flows around elements.
+
+What can be picked: in PowerPoint, any shape, picture, table or text box of the displayed slide; in Word, a picture, a whole table or a paragraph.
+
+**Current limit for Word**: the normal renderer (`ApercuWord.tsx`) shows the pages converted by the server, which are images with a text layer, with no elements to designate. The button is therefore not offered there. It is offered in the fallback renderer (`ApercuWordSecours.tsx`, which keeps real elements in the page). Offering it in the normal renderer will require the server to give the position of each picture, table and paragraph on the converted pages. The server side (deleting a Word picture, table or paragraph) is ready. Headers, footers and the slide master decorations cannot be picked. The mode ends with **Done** or Escape, and it is off by default: text selection (Shorter, Simpler bar...) works as before.
+
+How the element is found in the file, without ever guessing:
+
+- **PowerPoint**: the preview sends the slide number, the element rank and its box as fractions of the slide (independent of zoom). The server compares it to the real position of each shape in the file.
+- **Word**: a picture or table is sent with its number and the total seen in the preview; if the file does not count as many, nothing is touched. A paragraph is sent with its text, which must be unique.
+
+If the element is not found or cannot be told apart from another, a typed error (`ELEMENT_INTROUVABLE`, `ELEMENT_AMBIGU`) tells the person, who can then use **Ask Classinus**.
+
+- Files: `components/lecteurs/office/SelectionElements.tsx` (mode, bar, calls), `CadreDeplacement.tsx` (frame with handles), `lib/lecteurs/lireElementApercu.ts` (reads the preview, the only part that touches the DOM), `lib/lecteurs/elementsApercu.ts` (pure rules), `lib/lecteurs/elementsDocument.ts` (calls). The pure rules are tested by `npm run test:elements-document`.
+- Texts are in `lib/lecteurs/textesLecteurs.ts` (`element...` keys, French and English). The `IndiceModification` tip now mentions the button.
+- Server side: `docs/EDITION_APERCU_WORD.md` in the backend repo. The `ELEMENT_*` codes are in `lib/erreurs.ts` and `core/erreurs.py`, to be kept in sync.
+
 ## Icons of the chat cards
 
 Each format added on 17 December 2026 has its own icon on its chat card (`EXTENSIONS_FICHIER` in `components/chat/FichierChip.tsx`), always a plain line icon in the text colour, never coloured: table for CSV, a second table for TSV, text document for `.odt`, sheet for `.ods`, projector for `.odp`, scroll for RTF, archive box for `.7z`, `.rar`, `.tar`, `.gz`, `.tgz`, `.bz2` and `.xz` (ZIP keeps its own), cube for STL, stacked cubes for glTF, parcel for OBJ, sigma for LaTeX, scanned text for DjVu, aperture for HEIC and HEIF, scanner frame for TIFF.

@@ -409,6 +409,11 @@ export const MESSAGES: Record<Locale, Record<string, string>> = {
     REECRITURE_CELLULE_FUSIONNEE: "Cette cellule fait partie d'une zone fusionnée. Sélectionne sa première cellule, en haut à gauche.",
     REECRITURE_CELLULE_NON_MODIFIABLE: "Ce type de cellule (date, case à cocher, erreur) ne peut pas être modifié ici.",
     REECRITURE_CELLULE_NOMBRE_ATTENDU: "Cette cellule contient un nombre : écris un nombre, par exemple 12,5.",
+    ELEMENT_REPERE_INVALIDE: "Cet élément n'a pas pu être désigné. Clique à nouveau dessus.",
+    ELEMENT_INTROUVABLE: "Cet élément n'a pas été retrouvé dans le fichier. Rouvre le document puis réessaie.",
+    ELEMENT_AMBIGU: "Plusieurs éléments occupent la même place, Classinus ne sait pas lequel tu as choisi. Demande ce changement à Classinus.",
+    ELEMENT_ACTION_NON_PRISE_EN_CHARGE: "Déplacer ou agrandir un élément n'est possible que dans une présentation PowerPoint.",
+    ELEMENT_BOITE_INVALIDE: "Cette position ou cette taille n'est pas possible. Garde l'élément visible sur la diapositive.",
   },
   en: {
     PRECISE_MATIERE_AUTRE: "Specify the subject in \"Other\".",
@@ -927,6 +932,11 @@ export const MESSAGES: Record<Locale, Record<string, string>> = {
     REECRITURE_CELLULE_FUSIONNEE: "This cell is part of a merged area. Select its first cell, at the top left.",
     REECRITURE_CELLULE_NON_MODIFIABLE: "This type of cell (date, checkbox, error) cannot be edited here.",
     REECRITURE_CELLULE_NOMBRE_ATTENDU: "This cell contains a number: write a number, for example 12.5.",
+    ELEMENT_REPERE_INVALIDE: "This element could not be selected. Click it again.",
+    ELEMENT_INTROUVABLE: "This element was not found in the file. Reopen the document and try again.",
+    ELEMENT_AMBIGU: "Several elements share the same spot, so Classinus cannot tell which one you picked. Ask Classinus to make this change.",
+    ELEMENT_ACTION_NON_PRISE_EN_CHARGE: "Moving or resizing an element is only possible in a PowerPoint presentation.",
+    ELEMENT_BOITE_INVALIDE: "This position or size is not possible. Keep the element visible on the slide.",
   },
 };
 

@@ -6,6 +6,7 @@ import { documentModifiable } from "@/lib/lecteurs/documentModifiable";
 import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
 import { BarreReecriture } from "./BarreReecriture";
 import { IndiceModification } from "./IndiceModification";
+import { SelectionElements } from "./SelectionElements";
 import { BarreApercuOffice } from "./BarreApercuOffice";
 import { useZoomOffice } from "./useZoomOffice";
 import { ZoneZoom } from "./ZoneZoom";
@@ -19,7 +20,9 @@ import type { PropsApercuOffice } from "./typesApercuOffice";
 // images, en-têtes, notes) directement dans la page. Les pages restent blanches à encre noire dans les deux
 // thèmes : c'est du papier.
 // Sur un document créé par Classinus, un passage sélectionné peut être réécrit par le modèle choisi par la personne
-// (components/lecteurs/office/BarreReecriture.tsx).
+// (components/lecteurs/office/BarreReecriture.tsx). Ce rendu garde chaque image, tableau et paragraphe comme un vrai
+// élément de la page : on peut donc les choisir avec le bouton du haut (SelectionElements.tsx, 19/12/2026). Les pages
+// converties du rendu normal (ApercuWord.tsx) sont des images, sans élément à désigner.
 
 export function ApercuWordSecours({ tampon, nomFichier, typeMime, adresse, surErreur, surNouvelleVersion }: PropsApercuOffice) {
   const t = textesLecteurs(useLocale());
@@ -86,7 +89,10 @@ export function ApercuWordSecours({ tampon, nomFichier, typeMime, adresse, surEr
             />
           </ZoneZoom>
         </div>
-        {modifiable && surNouvelleVersion && nombrePages > 0 && <IndiceModification conteneurRef={pagesRef} />}
+        {modifiable && surNouvelleVersion && nombrePages > 0 && <IndiceModification conteneurRef={pagesRef} elements />}
+        {modifiable && surNouvelleVersion && nombrePages > 0 && (
+          <SelectionElements format="word" conteneurRef={pagesRef} adresse={adresse} surNouvelleVersion={surNouvelleVersion} />
+        )}
       </div>
       {modifiable && surNouvelleVersion && <BarreReecriture conteneurRef={pagesRef} adresse={adresse} surNouvelleVersion={surNouvelleVersion} />}
     </div>

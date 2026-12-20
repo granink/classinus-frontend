@@ -100,6 +100,7 @@ const TEXTES_FR = {
   reecrireNote: "Une nouvelle copie est enregistrée, l’ancienne reste intacte.",
   // Indication de l'aperçu Word : la modification d'un passage n'est pas visible tant qu'on ne sélectionne rien.
   indiceModifierPassage: "Sélectionnez un passage du texte pour le modifier, le raccourcir ou le corriger.",
+  indiceModifierPassageElements: "Sélectionnez un passage du texte pour le modifier, ou choisissez un élément (image, tableau, forme) avec le bouton en haut.",
   indiceModifierFermer: "Fermer l’indication",
   // Modifier des cellules dans l'aperçu Excel (19/12/2026)
   indiceModifierCellules: "Sélectionnez une cellule pour la modifier, la raccourcir ou la corriger.",
@@ -113,6 +114,32 @@ const TEXTES_FR = {
   cellulesAideNombre: "Cette cellule contient un nombre : écris un nombre, par exemple 12,5.",
   cellulesSeulementTexte: "Seules les cellules de texte sont réécrites, les nombres ne changent pas.",
   plusOutils: "Plus d’outils",
+  // Choisir un élément dans l'aperçu (19/12/2026)
+  elementChoisir: "Choisir un élément",
+  elementTerminer: "Terminer",
+  elementAide: "Clique sur l’élément à modifier : image, tableau, forme ou paragraphe.",
+  elementAideDeplacer: "Glisse l’élément ou ses poignées pour le déplacer ou l’agrandir.",
+  elementGenre: (genre: string) =>
+    genre === "image" ? "Image" : genre === "tableau" ? "Tableau" : genre === "forme" ? "Forme" : genre === "paragraphe" ? "Paragraphe" : genre === "texte" ? "Texte" : "Élément",
+  elementDemander: "Demander à Classinus",
+  elementSupprimer: "Supprimer",
+  elementDemandeTitre: "Que veux-tu changer dans cet élément ?",
+  elementDemandeEtiquette: "Ta demande pour cet élément",
+  elementDemandeExemple: "Par exemple : remplace cette image par un graphique",
+  elementEnvoyer: "Envoyer",
+  elementEnvoyee: "Demande envoyée dans le chat. Une nouvelle version du document sera créée.",
+  elementEnregistrerPosition: "Enregistrer la position",
+  elementAnnuler: "Annuler",
+  elementEnregistrement: "Enregistrement",
+  elementNote: "Une nouvelle copie est enregistrée, l’original reste intact.",
+  elementDescription: (d: { type: string; diapositive?: number; numero?: number; texte?: string; genre: string; extrait: string }) => {
+    if (d.type === "diapositive") return `sur la diapositive ${d.diapositive}, ${d.genre === "image" ? "une image" : d.genre === "tableau" ? "un tableau" : d.genre === "forme" ? "une forme" : "un élément"}${d.extrait ? ` contenant « ${d.extrait} »` : ""}`;
+    if (d.type === "image") return `l’image numéro ${d.numero} du document`;
+    if (d.type === "tableau") return `le tableau numéro ${d.numero} du document${d.extrait ? `, qui commence par « ${d.extrait} »` : ""}`;
+    return `le paragraphe « ${d.texte ?? d.extrait} »`;
+  },
+  elementMessage: (p: { adresse: string; description: string; demande: string; presentation: boolean }) =>
+    `Dans ${p.presentation ? "ma présentation" : "mon document"} ${p.adresse}, modifie cet élément : ${p.description}. Changement demandé : ${p.demande}. Garde tout le reste identique et enregistre le résultat comme une nouvelle version, sans toucher à l’ancienne.`,
 } as const;
 
 export type TextesLecteurs = Elargir<typeof TEXTES_FR>;
@@ -209,6 +236,7 @@ const TEXTES_EN: Elargir<typeof TEXTES_FR> = {
   reecrireNouveauTexte: "New text for the passage",
   reecrireNote: "A new copy is saved, the original stays untouched.",
   indiceModifierPassage: "Select a passage of the text to edit, shorten or correct it.",
+  indiceModifierPassageElements: "Select a passage of the text to edit it, or pick an element (picture, table, shape) with the button at the top.",
   indiceModifierFermer: "Dismiss this tip",
   // Editing cells in the Excel preview (19/12/2026)
   indiceModifierCellules: "Select a cell to edit, shorten or correct it.",
@@ -222,6 +250,32 @@ const TEXTES_EN: Elargir<typeof TEXTES_FR> = {
   cellulesAideNombre: "This cell contains a number: write a number, for example 12.5.",
   cellulesSeulementTexte: "Only text cells are rewritten, numbers do not change.",
   plusOutils: "More tools",
+  // Picking an element in the preview (19/12/2026)
+  elementChoisir: "Pick an element",
+  elementTerminer: "Done",
+  elementAide: "Click the element you want to change: picture, table, shape or paragraph.",
+  elementAideDeplacer: "Drag the element or its handles to move or resize it.",
+  elementGenre: (genre: string) =>
+    genre === "image" ? "Picture" : genre === "tableau" ? "Table" : genre === "forme" ? "Shape" : genre === "paragraphe" ? "Paragraph" : genre === "texte" ? "Text" : "Element",
+  elementDemander: "Ask Classinus",
+  elementSupprimer: "Delete",
+  elementDemandeTitre: "What do you want to change in this element?",
+  elementDemandeEtiquette: "Your request for this element",
+  elementDemandeExemple: "For example: replace this picture with a chart",
+  elementEnvoyer: "Send",
+  elementEnvoyee: "Request sent in the chat. A new version of the document will be created.",
+  elementEnregistrerPosition: "Save the position",
+  elementAnnuler: "Cancel",
+  elementEnregistrement: "Saving",
+  elementNote: "A new copy is saved, the original stays untouched.",
+  elementDescription: (d: { type: string; diapositive?: number; numero?: number; texte?: string; genre: string; extrait: string }) => {
+    if (d.type === "diapositive") return `on slide ${d.diapositive}, ${d.genre === "image" ? "a picture" : d.genre === "tableau" ? "a table" : d.genre === "forme" ? "a shape" : "an element"}${d.extrait ? ` containing “${d.extrait}”` : ""}`;
+    if (d.type === "image") return `picture number ${d.numero} of the document`;
+    if (d.type === "tableau") return `table number ${d.numero} of the document${d.extrait ? `, starting with “${d.extrait}”` : ""}`;
+    return `the paragraph “${d.texte ?? d.extrait}”`;
+  },
+  elementMessage: (p: { adresse: string; description: string; demande: string; presentation: boolean }) =>
+    `In ${p.presentation ? "my presentation" : "my document"} ${p.adresse}, change this element: ${p.description}. Requested change: ${p.demande}. Keep everything else identical and save the result as a new version, leaving the old one untouched.`,
 };
 
 const TEXTES: Record<Locale, Elargir<typeof TEXTES_FR>> = { fr: TEXTES_FR, en: TEXTES_EN };

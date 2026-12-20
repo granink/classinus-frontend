@@ -10,6 +10,7 @@ import { BarreApercuOffice } from "./BarreApercuOffice";
 import { BarreNavigationDiapositives } from "./BarreNavigationDiapositives";
 import { BarreReecriture } from "./BarreReecriture";
 import { IndiceModification } from "./IndiceModification";
+import { SelectionElements } from "./SelectionElements";
 import { LARGEUR_DIAPOSITIVE, ListeMiniatures } from "./MiniaturesPowerPoint";
 import { useLargeurElement } from "./useLargeurElement";
 import { useZoomOffice } from "./useZoomOffice";
@@ -30,6 +31,9 @@ import type { PropsApercuOffice } from "./typesApercuOffice";
 // Sur une présentation créée par Classinus, un passage de texte sélectionné sur une diapositive peut être réécrit,
 // comme dans l'aperçu Word (19/12/2026, demande de Bourama) : voir BarreReecriture.tsx. La réécriture enregistre une
 // nouvelle copie et le lecteur se rouvre dessus : la diapositive qu'on regardait est alors retrouvée, pas la première.
+// Une image, un tableau ou une forme se choisit avec le bouton du haut : demander un changement à Classinus, le
+// supprimer, le déplacer ou l'agrandir (SelectionElements.tsx, 19/12/2026). Seule la diapositive visible est
+// désignable, et ces gestes enregistrent aussi une nouvelle copie.
 
 const SEUIL_LARGE_PX = 640;
 const SEUIL_MOYEN_PX = 400;
@@ -265,7 +269,10 @@ export function ApercuPowerPoint({ tampon, nomFichier, typeMime, adresse, surErr
                 </ZoneZoom>
               </div>
             </div>
-            {modifiable && surNouvelleVersion && nombre > 0 && <IndiceModification conteneurRef={diapositivesRef} />}
+            {modifiable && surNouvelleVersion && nombre > 0 && <IndiceModification conteneurRef={diapositivesRef} elements />}
+            {modifiable && surNouvelleVersion && nombre > 0 && (
+              <SelectionElements format="powerpoint" conteneurRef={diapositivesRef} adresse={adresse} surNouvelleVersion={nouvelleVersion} zoom={zoom.zoom} />
+            )}
           </div>
           {enBande && (
             <div

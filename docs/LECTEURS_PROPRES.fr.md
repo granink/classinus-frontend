@@ -72,6 +72,29 @@ Dans l'aperçu d'un document Word, d'un classeur Excel ou d'une présentation Po
 - Fichiers : `components/lecteurs/office/BarreReecriture.tsx` (Word et PowerPoint), `lib/lecteurs/reecriturePassage.ts` (appels), `lib/lecteurs/documentModifiable.ts` (règles pures). `ApercuOffice` garde l'adresse courante : après une modification, le téléchargement et « Ouvrir avec » portent sur la copie.
 - Côté serveur : `docs/EDITION_APERCU_WORD.fr.md` du dépôt backend. Les codes d'erreur `REECRITURE_*` sont dans `lib/erreurs.ts` et `core/erreurs.py`, à garder synchronisés.
 
+## Choisir un élément dans l'aperçu Word ou PowerPoint (19 décembre 2026)
+
+Le texte n'est plus le seul à pouvoir se sélectionner. Dans l'aperçu d'un document créé par Classinus, le bouton **Choisir un élément** (en haut à droite de l'aperçu) active le même principe que la retouche d'un site : un cadre entoure l'élément sous la souris, un clic le choisit au lieu de l'activer. Une barre en bas propose alors :
+
+- **Demander à Classinus** : la personne écrit ce qu'elle veut changer, et la demande part dans le chat avec le lien du document et la description de l'élément (diapositive et type, numéro de l'image ou du tableau, texte du paragraphe). Le bouton n'apparaît que si un chat est à l'écran.
+- **Supprimer** : retire l'élément et enregistre une nouvelle copie du document.
+- **PowerPoint seulement, déplacer et agrandir** : un cadre à poignées se pose sur l'élément choisi. On le glisse ou on tire une poignée, puis **Enregistrer la position** (ou **Annuler**). Une image garde ses proportions. Dans Word, déplacer et agrandir n'existent pas, car le texte coule autour des éléments.
+
+Ce qui se choisit : en PowerPoint, toute forme, image, tableau ou zone de texte de la diapositive affichée ; en Word, une image, un tableau (en entier) ou un paragraphe.
+
+**Limite actuelle pour Word** : le rendu normal (`ApercuWord.tsx`) affiche les pages converties par le serveur, qui sont des images avec une couche de texte, sans éléments à désigner. Le bouton n'y est donc pas proposé. Il l'est dans le rendu de secours (`ApercuWordSecours.tsx`, qui garde de vrais éléments dans la page). Pour l'offrir dans le rendu normal, il faudra que le serveur donne la position de chaque image, tableau et paragraphe sur les pages converties. Le côté serveur (suppression d'une image, d'un tableau ou d'un paragraphe Word) est prêt. Les en-têtes, les pieds de page et les décors du modèle de diapositive ne se choisissent pas. Le mode se quitte avec **Terminer** ou Échap, et il est coupé par défaut : la sélection du texte (barre Plus court, Plus simple...) reste comme avant.
+
+Comment l'élément est retrouvé dans le fichier, sans jamais deviner :
+
+- **PowerPoint** : l'aperçu envoie le numéro de la diapositive, le rang de l'élément et sa boîte en fractions de la diapositive (indépendante du zoom). Le serveur la compare à la position réelle de chaque forme du fichier.
+- **Word** : une image ou un tableau est envoyé avec son numéro et le total vu dans l'aperçu ; si le fichier n'en compte pas autant, rien n'est touché. Un paragraphe est envoyé avec son texte, qui doit être unique.
+
+Si l'élément n'est pas retrouvé ou ne peut pas être distingué d'un autre, une erreur typée (`ELEMENT_INTROUVABLE`, `ELEMENT_AMBIGU`) le dit à la personne, qui peut alors passer par **Demander à Classinus**.
+
+- Fichiers : `components/lecteurs/office/SelectionElements.tsx` (mode, barre, appels), `CadreDeplacement.tsx` (cadre à poignées), `lib/lecteurs/lireElementApercu.ts` (lecture de l'aperçu, seule partie qui touche au DOM), `lib/lecteurs/elementsApercu.ts` (règles pures), `lib/lecteurs/elementsDocument.ts` (appels). Les règles pures sont testées par `npm run test:elements-document`.
+- Les textes sont dans `lib/lecteurs/textesLecteurs.ts` (clés `element...`, français et anglais). L'indication `IndiceModification` mentionne désormais le bouton.
+- Côté serveur : `docs/EDITION_APERCU_WORD.fr.md` du dépôt backend. Les codes `ELEMENT_*` sont dans `lib/erreurs.ts` et `core/erreurs.py`, à garder synchronisés.
+
 ## Icônes des cartes du chat
 
 Chaque format ajouté le 17 décembre 2026 a sa propre icône sur sa carte du chat (`EXTENSIONS_FICHIER` dans `components/chat/FichierChip.tsx`), toujours une icône simple au trait, de la couleur du texte, jamais colorée : tableau pour le CSV, un second tableau pour le TSV, document texte pour `.odt`, feuille pour `.ods`, projecteur pour `.odp`, parchemin pour le RTF, boîte d'archive pour `.7z`, `.rar`, `.tar`, `.gz`, `.tgz`, `.bz2` et `.xz` (le ZIP garde la sienne), cube pour le STL, cubes empilés pour le glTF, colis pour l'OBJ, sigma pour le LaTeX, texte scanné pour le DjVu, diaphragme pour le HEIC et le HEIF, cadre de scanner pour le TIFF.
