@@ -269,7 +269,7 @@ export function ApercuPowerPoint({ tampon, nomFichier, typeMime, adresse, surErr
                 </ZoneZoom>
               </div>
             </div>
-            {modifiable && surNouvelleVersion && nombre > 0 && <IndiceModification conteneurRef={diapositivesRef} elements />}
+            {modifiable && surNouvelleVersion && nombre > 0 && <IndiceModification conteneurRef={diapositivesRef} message={t.indiceModifierPassageElements} />}
             {modifiable && surNouvelleVersion && nombre > 0 && (
               <SelectionElements format="powerpoint" conteneurRef={diapositivesRef} adresse={adresse} surNouvelleVersion={nouvelleVersion} zoom={zoom.zoom} />
             )}

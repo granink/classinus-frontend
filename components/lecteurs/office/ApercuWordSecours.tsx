@@ -89,7 +89,7 @@ export function ApercuWordSecours({ tampon, nomFichier, typeMime, adresse, surEr
             />
           </ZoneZoom>
         </div>
-        {modifiable && surNouvelleVersion && nombrePages > 0 && <IndiceModification conteneurRef={pagesRef} elements />}
+        {modifiable && surNouvelleVersion && nombrePages > 0 && <IndiceModification conteneurRef={pagesRef} message={t.indiceModifierPassageElements} />}
         {modifiable && surNouvelleVersion && nombrePages > 0 && (
           <SelectionElements format="word" conteneurRef={pagesRef} adresse={adresse} surNouvelleVersion={surNouvelleVersion} />
         )}
