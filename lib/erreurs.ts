@@ -1118,7 +1118,7 @@ export function messageErreurVoix(e: unknown, locale: Locale = obtenirLocale()):
 }
 
 
-export type ContexteErreurAuthentification = "connexion" | "inscription" | "autorisation" | "reinitialisation";
+export type ContexteErreurAuthentification = "connexion" | "inscription" | "autorisation" | "reinitialisation" | "changement";
 
 /**
  * Normalise les erreurs renvoyées par Supabase Auth avant affichage.
@@ -1210,6 +1210,11 @@ export function messageErreurAuthentification(
     return fr
       ? "Impossible de terminer la réinitialisation du mot de passe. Vérifie ta connexion puis réessaie."
       : "The password reset could not be completed. Check your connection and try again.";
+  }
+  if (contexte === "changement") {
+    return fr
+      ? "Impossible de mettre à jour le mot de passe. Vérifie ta connexion puis réessaie."
+      : "The password could not be updated. Check your connection and try again.";
   }
   return fr
     ? "Impossible de te connecter avec ces informations. Vérifie-les puis réessaie."

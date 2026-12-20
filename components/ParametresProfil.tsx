@@ -8,10 +8,12 @@ import { Skeleton } from "./Skeleton";
 import { CTACompteRequis } from "./CTACompteRequis";
 import { PagePubliqueProfil } from "./profils/PagePubliqueProfil";
 import { ReserveAuxComptes } from "@/components/ReserveAuxComptes";
+import { ConfirmationModale } from "@/components/ConfirmationModale";
 
 // 19/09/2026, demande Bourama : ancien écran "profil" d'EspaceParametres.tsx
-// (vue interne), devenu sa propre page (/parametres/profil). Contenu et
-// logique inchangés, juste sorti de l'ancien état `vue`.
+// (vue interne), devenu sa propre page (/parametres/profil).
+// 20/12/2026 : une seule sauvegarde pour tout l'écran (nom, bio, âge, profil public), voir
+// appliquerModifications ; le passage de mineur à majeur demande une confirmation.
 type ProfilMoi = {
   user_id: string;
   nom_affiche: string;
@@ -37,11 +39,15 @@ function ParametresProfilContenu() {
   // 18/09/2026, chantier "profil contributeur bibliotheque publique",
   // étape 11 : bio/nom/photo visibles par un visiteur externe (voir
   // GET /api/profiles/{user_id}) seulement si ce réglage est actif.
+  // 20/12/2026, demande de Bourama : une seule sauvegarde pour tout l'écran. Chaque réglage a sa valeur
+  // en cours de modification et sa valeur enregistrée ; le bouton Enregistrer applique la différence.
   const [profilPublicActif, setProfilPublicActif] = useState(false);
+  const [profilPublicSauve, setProfilPublicSauve] = useState(false);
+  const [nomSauve, setNomSauve] = useState("");
+  const [bioSauve, setBioSauve] = useState("");
   // 30/11/2026 : l'adresse de la page suit le nom, elle est relue à chaque enregistrement.
   const [slug, setSlug] = useState("");
   const [githubLogin, setGithubLogin] = useState<string | null>(null);
-  const [enregistrementProfilPublic, setEnregistrementProfilPublic] = useState(false);
   const [messageProfilPublic, setMessageProfilPublic] = useState<string | null>(null);
   // Partie 7 (06/09/2026, plan confiance pédagogique, Point 3) : null =
   // jamais répondu, ne vient pas de ProfilMoi (public, voir
@@ -49,8 +55,9 @@ function ParametresProfilContenu() {
   // pour ne jamais l'exposer sur un profil public), lu séparément via
   // GET /api/profiles/moi/statut.
   const [estMajeur, setEstMajeur] = useState<boolean | null>(null);
-  const [enregistrementMajeur, setEnregistrementMajeur] = useState(false);
-  const [erreurMajeur, setErreurMajeur] = useState<string | null>(null);
+  const [estMajeurSauve, setEstMajeurSauve] = useState<boolean | null>(null);
+  // Fenêtre de confirmation quand on passe de « moins de 18 ans » à « 18 ans ou plus ».
+  const [confirmerMajeur, setConfirmerMajeur] = useState(false);
 
   const [enregistrementProfil, setEnregistrementProfil] = useState(false);
   const [messageProfil, setMessageProfil] = useState<string | null>(null);
@@ -66,7 +73,10 @@ function ParametresProfilContenu() {
         setProfil(p);
         setNomAffiche(p.nom_affiche || "");
         setBio(p.bio || "");
+        setNomSauve((p.nom_affiche || "").trim());
+        setBioSauve((p.bio || "").trim());
         setProfilPublicActif(!!p.profil_public);
+        setProfilPublicSauve(!!p.profil_public);
         setSlug(p.slug || "");
         setGithubLogin(p.github_login ?? null);
       })
@@ -79,20 +89,61 @@ function ParametresProfilContenu() {
       })
       .finally(() => setChargement(false));
     obtenirMonStatut()
-      .then((s) => setEstMajeur(s.est_majeur))
+      .then((s) => {
+        setEstMajeur(s.est_majeur);
+        setEstMajeurSauve(s.est_majeur);
+      })
       .catch(() => {
         // Silencieux : ce champ reste modifiable même si cette lecture
         // échoue (juste sans présélection de la réponse déjà donnée).
       });
   }, []);
 
+  const nomEnCours = nomAffiche.trim();
+  const bioEnCours = bio.trim();
+  const modifie =
+    nomEnCours !== nomSauve ||
+    bioEnCours !== bioSauve ||
+    profilPublicActif !== profilPublicSauve ||
+    estMajeur !== estMajeurSauve;
+  // Seul le passage de mineur à majeur demande une confirmation : l'inverse ajoute de la protection.
+  const passeAMajeur = estMajeurSauve === false && estMajeur === true;
+
+  // Applique chaque réglage modifié, avec les mêmes appels qu'avant (un par réglage). Si l'un échoue, les
+  // réglages déjà enregistrés restent marqués comme tels et l'erreur remonte.
+  async function appliquerModifications() {
+    if (nomEnCours !== nomSauve || bioEnCours !== bioSauve) {
+      const maj = (await enregistrerMonProfil({ nom_affiche: nomEnCours, bio: bioEnCours })) as { slug?: string };
+      if (maj?.slug) setSlug(maj.slug);
+      setNomSauve(nomEnCours);
+      setBioSauve(bioEnCours);
+    }
+    if (profilPublicActif !== profilPublicSauve) {
+      const maj = (await enregistrerMonProfil({ profil_public: profilPublicActif })) as { slug?: string };
+      if (maj?.slug) setSlug(maj.slug);
+      setProfilPublicSauve(profilPublicActif);
+      setMessageProfilPublic(
+        profilPublicActif
+          ? "Ton profil est désormais visible sur les éléments publics que tu ajoutes."
+          : "Ton profil n'est plus visible publiquement.",
+      );
+    }
+    if (estMajeur !== estMajeurSauve && estMajeur !== null) {
+      await enregistrerMonProfil({ est_majeur: estMajeur });
+      setEstMajeurSauve(estMajeur);
+    }
+  }
+
   async function enregistrerProfil() {
+    if (passeAMajeur) {
+      setConfirmerMajeur(true);
+      return;
+    }
     setEnregistrementProfil(true);
     setErreurProfil(null);
     setMessageProfil(null);
     try {
-      const maj = (await enregistrerMonProfil({ nom_affiche: nomAffiche.trim(), bio: bio.trim() })) as { slug?: string };
-      if (maj?.slug) setSlug(maj.slug);
+      await appliquerModifications();
       setMessageProfil("Profil enregistré.");
     } catch (e) {
       setErreurProfil(messageErreur(e));
@@ -112,43 +163,6 @@ function ParametresProfilContenu() {
       setErreurAvatar(messageErreur(e));
     } finally {
       setUploadEnCours(false);
-    }
-  }
-
-  async function basculerProfilPublic(nouvelleValeur: boolean) {
-    if (nouvelleValeur === profilPublicActif) return;
-    setProfilPublicActif(nouvelleValeur); // optimiste
-    setEnregistrementProfilPublic(true);
-    setMessageProfilPublic(null);
-    try {
-      const maj = (await enregistrerMonProfil({ profil_public: nouvelleValeur })) as { slug?: string };
-      if (maj?.slug) setSlug(maj.slug);
-      setMessageProfilPublic(
-        nouvelleValeur
-          ? "Ton profil est désormais visible sur les éléments publics que tu ajoutes."
-          : "Ton profil n'est plus visible publiquement.",
-      );
-    } catch (e) {
-      setProfilPublicActif(!nouvelleValeur);
-      setMessageProfilPublic(messageErreur(e));
-    } finally {
-      setEnregistrementProfilPublic(false);
-    }
-  }
-
-  async function choisirMajeur(valeur: boolean) {
-    if (valeur === estMajeur) return;
-    const precedent = estMajeur;
-    setEstMajeur(valeur); // optimiste
-    setEnregistrementMajeur(true);
-    setErreurMajeur(null);
-    try {
-      await enregistrerMonProfil({ est_majeur: valeur });
-    } catch (e) {
-      setEstMajeur(precedent);
-      setErreurMajeur(messageErreur(e));
-    } finally {
-      setEnregistrementMajeur(false);
     }
   }
 
@@ -256,8 +270,8 @@ function ParametresProfilContenu() {
         <div className="mt-1 flex gap-2">
           <button
             type="button"
-            onClick={() => choisirMajeur(true)}
-            disabled={enregistrementMajeur}
+            onClick={() => setEstMajeur(true)}
+            disabled={enregistrementProfil}
             className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium transition-colors disabled:opacity-60 ${
               estMajeur === true
                 ? "border-dj-choisi-bordure bg-dj-choisi text-dj-texte"
@@ -268,8 +282,8 @@ function ParametresProfilContenu() {
           </button>
           <button
             type="button"
-            onClick={() => choisirMajeur(false)}
-            disabled={enregistrementMajeur}
+            onClick={() => setEstMajeur(false)}
+            disabled={enregistrementProfil}
             className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium transition-colors disabled:opacity-60 ${
               estMajeur === false
                 ? "border-dj-choisi-bordure bg-dj-choisi text-dj-texte"
@@ -279,7 +293,6 @@ function ParametresProfilContenu() {
             J'ai moins de 18 ans
           </button>
         </div>
-        {erreurMajeur && <p className="text-sm text-[var(--dj-erreur)]">{erreurMajeur}</p>}
       </div>
 
       <div className="flex items-center justify-between gap-4 border-t border-dj-bordure pt-4">
@@ -293,8 +306,11 @@ function ParametresProfilContenu() {
         <button
           role="switch"
           aria-checked={profilPublicActif}
-          onClick={() => basculerProfilPublic(!profilPublicActif)}
-          disabled={enregistrementProfilPublic}
+          onClick={() => {
+            setProfilPublicActif(!profilPublicActif);
+            setMessageProfilPublic(null);
+          }}
+          disabled={enregistrementProfil}
           className={`relative h-6 w-11 flex-shrink-0 rounded-full transition-colors disabled:opacity-50 ${
             profilPublicActif ? "bg-dj-accent-1" : "bg-dj-inactif"
           }`}
@@ -311,18 +327,23 @@ function ParametresProfilContenu() {
       <div className="flex flex-wrap items-center gap-3">
         <button
           onClick={enregistrerProfil}
-          disabled={enregistrementProfil}
+          disabled={enregistrementProfil || !modifie}
           className="rounded-cgpt-bouton bg-dj-accent-1 px-5 py-2 text-sm font-bold text-[#1A0D02] transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
         >
           {enregistrementProfil ? "Enregistrement…" : "Enregistrer"}
         </button>
-        {messageProfil && <span className="text-sm text-dj-texte-muet">{messageProfil}</span>}
+        {modifie && !enregistrementProfil && (
+          <span className="animate-dj-fade-in-rapide text-sm text-dj-texte-muet">Modifications non enregistrées</span>
+        )}
+        {!modifie && messageProfil && (
+          <span className="animate-dj-fade-in-rapide text-sm text-dj-texte-muet">{messageProfil}</span>
+        )}
       </div>
       {erreurProfil && <p className="text-sm text-[var(--dj-erreur)]">{erreurProfil}</p>}
 
       <PagePubliqueProfil
         slug={slug}
-        profilPublic={profilPublicActif}
+        profilPublic={profilPublicSauve}
         contacts={{
           lien_linkedin: profil?.lien_linkedin ?? "",
           whatsapp: profil?.whatsapp ?? "",
@@ -331,6 +352,27 @@ function ParametresProfilContenu() {
         githubLogin={githubLogin}
         onGithub={setGithubLogin}
       />
+
+      {confirmerMajeur && (
+        <ConfirmationModale
+          etapes={[
+            {
+              titre: "Confirmer ton âge",
+              texte:
+                "Tu indiques avoir 18 ans ou plus. Cela retire la protection prévue pour les mineurs sur ton compte. Confirmes-tu avoir au moins 18 ans ?",
+              libelleConfirmer: "Oui, j'ai 18 ans ou plus",
+            },
+          ]}
+          libelleEnCours="Enregistrement…"
+          onConfirmer={async () => {
+            setErreurProfil(null);
+            setMessageProfil(null);
+            await appliquerModifications();
+            setMessageProfil("Profil enregistré.");
+          }}
+          onFerme={() => setConfirmerMajeur(false)}
+        />
+      )}
     </div>
   );
 }

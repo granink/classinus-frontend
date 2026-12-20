@@ -8,7 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { lireMonProfil, supprimerMonCompte, exporterMesDonnees, appelerApi } from "@/lib/api";
 import { clesRequetes } from "@/lib/clesRequetes";
-import { demanderDoubleConfirmationOubli } from "@/lib/confirmationOubliMemoire";
+import { MOT_CONFIRMATION_OUBLI } from "@/lib/confirmationOubliMemoire";
 import { messageErreur, ErreurApi } from "@/lib/erreurs";
 import { Skeleton } from "./Skeleton";
 import { CTACompteRequis } from "./CTACompteRequis";
@@ -18,6 +18,7 @@ import { useSurAppliPc } from "@/lib/useSurAppliPc";
 import { MASQUAGE } from "@/lib/sectionsMasquees";
 import { MiseAJourCarte } from "@/components/MiseAJourCarte";
 import { ReserveAuxComptes } from "@/components/ReserveAuxComptes";
+import { ConfirmationModale } from "@/components/ConfirmationModale";
 
 // 19/09/2026, demande Bourama : Paramètres fonctionne maintenant comme
 // Personnaliser Classinus/Bibliothèque/Bureau/Concentration -- cette page
@@ -102,6 +103,13 @@ function LigneAction({
   );
 }
 
+// 20/12/2026, demande de Bourama : les quatre actions sensibles passent par ConfirmationModale
+// (plus de fenêtres du navigateur). L'export et la déconnexion demandent une confirmation ; l'effacement
+// de la mémoire et la suppression du compte en demandent deux (la question, puis la saisie d'un mot).
+type Confirmation = "export" | "deconnexion" | "memoire" | "compte";
+
+const MOT_CONFIRMATION_SUPPRESSION = "SUPPRIMER";
+
 function ParametresAccueilContenu() {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -112,13 +120,7 @@ function ParametresAccueilContenu() {
   const [erreurChargement, setErreurChargement] = useState<string | null>(null);
   const [profil, setProfil] = useState<ProfilMoi | null>(null);
 
-  const [suppressionEnCours, setSuppressionEnCours] = useState(false);
-  const [exportEnCours, setExportEnCours] = useState(false);
-  const [erreurExport, setErreurExport] = useState<string | null>(null);
-  const [erreurSuppression, setErreurSuppression] = useState<string | null>(null);
-  // Effacement de toute la mémoire en cours, ou non.
-  const [memoireEnCours, setMemoireEnCours] = useState<string | null>(null);
-  const [erreurMemoire, setErreurMemoire] = useState<string | null>(null);
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const [messageMemoire, setMessageMemoire] = useState<string | null>(null);
 
   useEffect(() => {
@@ -134,23 +136,12 @@ function ParametresAccueilContenu() {
       .finally(() => setChargement(false));
   }, []);
 
-  async function handleExporterMesDonnees() {
-    if (!window.confirm("Télécharger une copie de toutes tes données Classinus ?")) return;
-
-    setExportEnCours(true);
-    setErreurExport(null);
-    try {
-      await exporterMesDonnees();
-    } catch (e) {
-      setErreurExport(messageErreur(e));
-    } finally {
-      setExportEnCours(false);
-    }
+  // Les actions lèvent l'erreur : ConfirmationModale l'affiche dans la fenêtre, qui reste ouverte.
+  async function lancerExport() {
+    await exporterMesDonnees();
   }
 
   async function seDeconnecter() {
-    if (!window.confirm("Se déconnecter de Classinus ?")) return;
-
     await supabase.auth.signOut();
     // 14/10/2026 : navigation interne au lieu d'un rechargement complet,
     // qui affichait le chat sous l'adresse /connexion dans l'appli PC
@@ -159,53 +150,97 @@ function ParametresAccueilContenu() {
     router.push("/connexion");
   }
 
-  async function confirmerEffacementMemoire() {
-    if (memoireEnCours !== null) return;
-    // Double confirmation (29/09/2026, demande Bourama), même règle que
-    // "Oublier" un fichier sur l'écran Ma mémoire : voir
-    // lib/confirmationOubliMemoire.ts.
-    if (
-      !demanderDoubleConfirmationOubli(
-        "Effacer toute ta mémoire ? Classinus oubliera tout ce qu'il a retenu de toi.",
-        "Tous les fichiers de ta mémoire seront effacés."
-      )
-    )
-      return;
-
-    setMemoireEnCours("tout");
-    setErreurMemoire(null);
+  async function effacerMemoire() {
     setMessageMemoire(null);
-    try {
-      await appelerApi("/api/memoire-eleve", { method: "DELETE" });
-      queryClient.invalidateQueries({ queryKey: clesRequetes.memoire });
-      setMessageMemoire("Mémoire effacée.");
-    } catch (e) {
-      setErreurMemoire(messageErreur(e));
-    } finally {
-      setMemoireEnCours(null);
-    }
+    await appelerApi("/api/memoire-eleve", { method: "DELETE" });
+    queryClient.invalidateQueries({ queryKey: clesRequetes.memoire });
+    setMessageMemoire("Mémoire effacée.");
   }
 
-  async function confirmerSuppressionCompte() {
-    // Double confirmation (05/09/2026, demande Bourama : "la suppression
-    // même doit demander deux fois") -- un premier window.confirm ici,
-    // puis la saisie "SUPPRIMER" ci-dessous, pour cette action seule.
-    if (!window.confirm("Supprimer définitivement ton compte Classinus ?")) return;
+  async function supprimerCompte() {
+    await supprimerMonCompte();
+    await supabase.auth.signOut();
+    router.push("/");
+  }
 
-    const saisie = window.prompt(
-      'Cette action est définitive : ton profil, tes IA, tes commentaires et tout ce qui t\'appartient sur Classinus seront supprimés. Tape "SUPPRIMER" pour confirmer.'
-    );
-    if (saisie !== "SUPPRIMER") return;
-
-    setSuppressionEnCours(true);
-    setErreurSuppression(null);
-    try {
-      await supprimerMonCompte();
-      await supabase.auth.signOut();
-      router.push("/");
-    } catch (e) {
-      setErreurSuppression(messageErreur(e));
-      setSuppressionEnCours(false);
+  function fenetreConfirmation() {
+    const fermer = () => setConfirmation(null);
+    switch (confirmation) {
+      case "export":
+        return (
+          <ConfirmationModale
+            etapes={[
+              {
+                titre: "Exporter mes données",
+                texte: "Télécharger une copie de toutes tes données Classinus ?",
+                libelleConfirmer: "Télécharger",
+              },
+            ]}
+            libelleEnCours="Export en cours…"
+            onConfirmer={lancerExport}
+            onFerme={fermer}
+          />
+        );
+      case "deconnexion":
+        return (
+          <ConfirmationModale
+            etapes={[
+              { titre: "Se déconnecter", texte: "Se déconnecter de Classinus ?", libelleConfirmer: "Se déconnecter" },
+            ]}
+            libelleEnCours="Déconnexion…"
+            onConfirmer={seDeconnecter}
+            onFerme={fermer}
+          />
+        );
+      case "memoire":
+        return (
+          <ConfirmationModale
+            danger
+            etapes={[
+              {
+                titre: "Effacer toute ma mémoire",
+                texte: "Effacer toute ta mémoire ? Classinus oubliera tout ce qu'il a retenu de toi.",
+                libelleConfirmer: "Continuer",
+              },
+              {
+                titre: "Dernière confirmation",
+                texte: "Tous les fichiers de ta mémoire seront effacés. Cette action est définitive.",
+                invite: `Tape ${MOT_CONFIRMATION_OUBLI} pour confirmer.`,
+                motAConfirmer: MOT_CONFIRMATION_OUBLI,
+                libelleConfirmer: "Effacer ma mémoire",
+              },
+            ]}
+            libelleEnCours="Effacement…"
+            onConfirmer={effacerMemoire}
+            onFerme={fermer}
+          />
+        );
+      case "compte":
+        return (
+          <ConfirmationModale
+            danger
+            etapes={[
+              {
+                titre: "Supprimer mon compte",
+                texte: "Supprimer définitivement ton compte Classinus ?",
+                libelleConfirmer: "Continuer",
+              },
+              {
+                titre: "Dernière confirmation",
+                texte:
+                  "Cette action est définitive : ton profil, tes IA, tes commentaires et tout ce qui t'appartient sur Classinus seront supprimés.",
+                invite: `Tape ${MOT_CONFIRMATION_SUPPRESSION} pour confirmer.`,
+                motAConfirmer: MOT_CONFIRMATION_SUPPRESSION,
+                libelleConfirmer: "Supprimer mon compte",
+              },
+            ]}
+            libelleEnCours="Suppression…"
+            onConfirmer={supprimerCompte}
+            onFerme={fermer}
+          />
+        );
+      default:
+        return null;
     }
   }
 
@@ -278,38 +313,40 @@ function ParametresAccueilContenu() {
       <Liste enferme>
         <LigneAction
           icone={Download}
-          titre={exportEnCours ? "Export en cours…" : "Exporter mes données"}
+          titre="Exporter mes données"
           sousTitre="Télécharger une copie de tout ce que Classinus sait sur toi"
-          onClick={handleExporterMesDonnees}
+          onClick={() => setConfirmation("export")}
         />
-      </Liste>
-      {erreurExport && <p className="text-sm text-[var(--dj-erreur)]">{erreurExport}</p>}
-
-      <Liste enferme>
-        <LigneAction
-          icone={Eraser}
-          titre={memoireEnCours === "tout" ? "Effacement…" : "Effacer toute ma mémoire"}
-          sousTitre="Classinus oublie tout ce qu'il a retenu de toi"
-          onClick={confirmerEffacementMemoire}
-          danger
-        />
-      </Liste>
-      {erreurMemoire && <p className="text-sm text-[var(--dj-erreur)]">{erreurMemoire}</p>}
-      {messageMemoire && <p className="text-sm text-dj-texte-muet">{messageMemoire}</p>}
-
-      <Liste enferme>
-        <LigneAction icone={LogOut} titre="Se déconnecter" onClick={seDeconnecter} />
+        <LigneAction icone={LogOut} titre="Se déconnecter" onClick={() => setConfirmation("deconnexion")} />
       </Liste>
 
-      <Liste enferme>
-        <LigneAction
-          icone={Trash2}
-          titre={suppressionEnCours ? "Suppression…" : "Supprimer mon compte"}
-          onClick={confirmerSuppressionCompte}
-          danger
-        />
-      </Liste>
-      {erreurSuppression && <p className="text-sm text-[var(--dj-erreur)]">{erreurSuppression}</p>}
+      {/* Zone sensible (20/12/2026) : les deux actions définitives sont à part, en bas, sous leur propre titre,
+          loin des lignes du quotidien. La déconnexion n'en fait pas partie : elle ne détruit rien. */}
+      <div className="mt-4 flex flex-col gap-2">
+        <div className="px-1">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--dj-erreur)]">Zone sensible</h3>
+          <p className="mt-0.5 text-xs text-dj-texte-muet">Ces actions sont définitives.</p>
+        </div>
+        <Liste enferme>
+          <LigneAction
+            icone={Eraser}
+            titre="Effacer toute ma mémoire"
+            sousTitre="Classinus oublie tout ce qu'il a retenu de toi"
+            onClick={() => setConfirmation("memoire")}
+            danger
+          />
+          <LigneAction
+            icone={Trash2}
+            titre="Supprimer mon compte"
+            sousTitre="Supprime ton profil, tes IA et tout ce qui t'appartient sur Classinus"
+            onClick={() => setConfirmation("compte")}
+            danger
+          />
+        </Liste>
+        {messageMemoire && <p className="animate-dj-fade-in-rapide px-1 text-sm text-dj-texte-muet">{messageMemoire}</p>}
+      </div>
+
+      {fenetreConfirmation()}
     </div>
   );
 }
