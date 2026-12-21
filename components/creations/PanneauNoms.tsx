@@ -31,7 +31,7 @@ function Champ({ valeur, onChange }: { valeur: string; onChange: (v: string) => 
   );
 }
 
-function ListeNoms({ elements, onAller }: { elements: ElementIndexCreation[]; onAller: (id: string) => void }) {
+function ListeNoms({ elements, onAller }: { elements: ElementIndexCreation[]; onAller: (el: ElementIndexCreation) => void }) {
   if (elements.length === 0) return <p className="px-2 py-3 text-sm text-dj-texte-muet">{texteCreations("noms.aucun")}</p>;
   return (
     <ul className="flex flex-col">
@@ -39,7 +39,7 @@ function ListeNoms({ elements, onAller }: { elements: ElementIndexCreation[]; on
         <li key={e.id}>
           <button
             type="button"
-            onClick={() => onAller(e.id)}
+            onClick={() => onAller(e)}
             className="block w-full rounded-lg px-2 py-2 text-left transition-colors hover:bg-dj-surface-haute"
           >
             <span className="block truncate text-sm text-dj-texte">{e.titre || texteCreations("noms.sansTitre")}</span>
@@ -60,6 +60,10 @@ export function filtrerNoms(noms: ElementIndexCreation[], recherche: string): El
   });
 }
 
+// Largeur d'écran à partir de laquelle il y a assez de place de chaque côté de la colonne de contenu
+// (48 rem de large) pour y poser les noms à gauche et la recherche à droite sans rien rétrécir.
+// (1536 px. Les classes sont écrites en entier plus bas : Tailwind ne repère pas une classe assemblée.)
+
 export function PanneauNoms({
   noms,
   recherche,
@@ -69,15 +73,15 @@ export function PanneauNoms({
   noms: ElementIndexCreation[] | null;
   recherche: string;
   onRecherche: (v: string) => void;
-  onAller: (id: string) => void;
+  onAller: (el: ElementIndexCreation) => void;
 }) {
   const [ouvert, setOuvert] = useState(false);
   const visibles = noms ? filtrerNoms(noms, recherche) : [];
 
   return (
     <>
-      {/* Téléphone : barre fixe en haut avec le bouton Noms. */}
-      <div className="sticky top-0 z-20 -mx-1 flex items-center gap-2 bg-dj-fond px-1 py-2 lg:hidden">
+      {/* Écran étroit : barre fixe en haut avec la recherche et le bouton Noms. */}
+      <div className={`sticky top-0 z-20 -mx-1 flex items-center gap-2 bg-dj-fond px-1 py-2 min-[1536px]:hidden`}>
         <Champ valeur={recherche} onChange={onRecherche} />
         {noms && (
           <button
@@ -91,21 +95,26 @@ export function PanneauNoms({
         )}
       </div>
 
-      {/* Ordinateur : colonne de droite, recherche en haut, noms dessous. */}
-      <div className="hidden lg:sticky lg:top-0 lg:z-20 lg:flex lg:max-h-[calc(100dvh-6rem)] lg:flex-col lg:gap-2 lg:self-start lg:bg-dj-fond lg:py-2">
-        <Champ valeur={recherche} onChange={onRecherche} />
-        {noms && (
-          <div className="dj-scroll-isole min-h-0 flex-1 overflow-y-auto">
+      {/* Grand écran : les noms dans la marge de gauche, vide jusque-là, la recherche dans celle de
+          droite. Rien n'est pris à la colonne des fiches et des animations. */}
+      {noms && (
+        <div className={`pointer-events-none absolute right-full top-0 mr-6 hidden h-full w-56 min-[1536px]:block`}>
+          <div className="pointer-events-auto sticky top-0 z-20 max-h-[calc(100dvh-6rem)] overflow-y-auto bg-dj-fond py-2 dj-scroll-isole">
             <ListeNoms elements={visibles} onAller={onAller} />
           </div>
-        )}
+        </div>
+      )}
+      <div className={`pointer-events-none absolute left-full top-0 ml-6 hidden h-full w-56 min-[1536px]:block`}>
+        <div className="pointer-events-auto sticky top-0 z-20 flex bg-dj-fond py-2">
+          <Champ valeur={recherche} onChange={onRecherche} />
+        </div>
       </div>
 
       {ouvert &&
         noms &&
         typeof document !== "undefined" &&
         createPortal(
-          <div className="fixed inset-0 z-[80] flex items-end bg-black/40 lg:hidden" onMouseDown={() => setOuvert(false)}>
+          <div className={`fixed inset-0 z-[80] flex items-end bg-black/40 min-[1536px]:hidden`} onMouseDown={() => setOuvert(false)}>
             <div
               role="dialog"
               aria-label={texteCreations("noms.titre")}
@@ -126,9 +135,9 @@ export function PanneauNoms({
               <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
                 <ListeNoms
                   elements={visibles}
-                  onAller={(id) => {
+                  onAller={(el) => {
                     setOuvert(false);
-                    onAller(id);
+                    onAller(el);
                   }}
                 />
               </div>

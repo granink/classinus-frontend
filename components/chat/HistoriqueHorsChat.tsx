@@ -14,7 +14,6 @@ import { useCallback, useContext, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { ListeHistorique } from "@/components/chat/ListeHistorique";
 import { HistoriquePleinEcran } from "@/components/chat/HistoriquePleinEcran";
-import { RechercheHistorique } from "@/components/chat/RechercheHistorique";
 import {
   ContexteChat,
   useOuvrirConversationDepuisPage,
@@ -38,8 +37,6 @@ type Props = {
   avecSeparateur?: boolean;
   // Marge du titre : la barre d'ordinateur et le menu du téléphone n'ont pas le même retrait.
   classeEntete?: string;
-  // Bouton de recherche sous le bouton Créer (menus du téléphone) ; la barre d'ordinateur a le sien.
-  avecRecherche?: boolean;
 };
 
 export function HistoriqueHorsChat({
@@ -49,7 +46,6 @@ export function HistoriqueHorsChat({
   ouvrir,
   avecSeparateur = false,
   classeEntete = "px-1.5 pb-1 pt-0.5",
-  avecRecherche = false,
 }: Props) {
   const ctx = useContext(ContexteChat);
   const locale = useLocale();
@@ -74,7 +70,6 @@ export function HistoriqueHorsChat({
   return (
     <>
       {avecSeparateur && <div className="my-2 h-px w-full flex-shrink-0 bg-dj-bordure" />}
-      {avecRecherche && <RechercheHistorique onSelectionner={choisir} />}
       <div className="animate-dj-fade-in-rapide">
         <div className={`flex items-center justify-between ${classeEntete}`}>
           <span className="text-xs font-semibold text-dj-texte-muet">{t("Historique")}</span>

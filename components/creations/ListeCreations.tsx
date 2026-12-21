@@ -16,7 +16,7 @@ const MEMOIRE = new Map<TypeCreation, { creations: Creation[]; suivant: number |
 // suivante se charge toute seule quand on arrive en bas (jamais tout d'un
 // coup, une personne peut avoir beaucoup d'animations). Le parent la remonte
 // avec `key` à chaque changement d'onglet, donc elle repart de la mémoire de l'onglet.
-export function ListeCreations({ type, aller }: { type: TypeCreation; aller?: { id: string; n: number } | null }) {
+export function ListeCreations({ type, aller }: { type: TypeCreation; aller?: { id: string; page: number; n: number } | null }) {
   const vu = MEMOIRE.get(type);
   const [creations, setCreations] = useState<Creation[]>(vu?.creations ?? []);
   const [suivant, setSuivant] = useState<number | null>(vu ? vu.suivant : 0);
@@ -81,19 +81,33 @@ export function ListeCreations({ type, aller }: { type: TypeCreation; aller?: { 
     if (premierChargementFait) MEMOIRE.set(type, { creations, suivant });
   }, [type, creations, suivant, premierChargementFait]);
 
-  // Aller à une création choisie dans la colonne des noms : si elle n'est pas encore chargée, on
-  // lit les pages suivantes jusqu'à la trouver (l'effet se relance après chaque page reçue).
+  // Aller à une création choisie dans la colonne des noms (21/12/2026) : si elle est déjà affichée,
+  // on y défile ; sinon on lit DIRECTEMENT la page où elle se trouve (la liste repart de là, sans
+  // charger tout ce qui est avant) et le bouton « Revenir au début » permet de remonter.
+  const dernierAller = useRef(0);
+  const [debutCoupe, setDebutCoupe] = useState(false);
   useEffect(() => {
     if (!aller || !premierChargementFait) return;
     const cible = document.getElementById(`creation-${aller.id}`);
     if (cible) {
+      dernierAller.current = aller.n;
       cible.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
-    if (suivant !== null && !enCours.current && !erreur) void charger();
-    // aller change à chaque clic (n) ; creations et suivant relancent la recherche après chaque page.
+    // Un seul essai par clic ; si une lecture est en cours, l'effet est relancé quand elle se termine.
+    if (dernierAller.current === aller.n || enCours.current) return;
+    dernierAller.current = aller.n;
+    setDebutCoupe(aller.page > 0);
+    void charger(aller.page, true);
+    // creations relance l'effet quand la page demandée est arrivée.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [aller, creations, suivant, premierChargementFait]);
+  }, [aller, creations, premierChargementFait]);
+
+  function revenirAuDebut() {
+    setDebutCoupe(false);
+    void charger(0, true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   // Page suivante quand le bas de la liste devient visible.
   useEffect(() => {
@@ -143,6 +157,15 @@ export function ListeCreations({ type, aller }: { type: TypeCreation; aller?: { 
 
   return (
     <div className="flex flex-col gap-8">
+      {debutCoupe && (
+        <button
+          type="button"
+          onClick={revenirAuDebut}
+          className="self-start rounded-full border border-dj-bordure px-3 py-1 text-xs text-dj-texte transition-colors hover:bg-dj-surface-haute"
+        >
+          {texteCreations("retourDebut")}
+        </button>
+      )}
       {creations.map((c) => (
         <CarteCreation key={c.id} creation={c} />
       ))}

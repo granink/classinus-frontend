@@ -17,13 +17,13 @@ import { PanneauNoms } from "./PanneauNoms";
 // conversation.
 //
 // 21/12/2026, demande de Bourama : barre de recherche à droite et toujours en haut, pour les trois
-// onglets ; colonne des noms à droite sur ordinateur et bouton Noms sur téléphone pour les
+// onglets ; colonne des noms dans la marge de gauche sur grand écran (recherche dans celle de droite) et bouton Noms sur téléphone pour les
 // animations et les fiches (voir PanneauNoms.tsx).
 export function EspaceMesCreations() {
   const [onglet, setOnglet] = useState<TypeCreation | "sites">("animation");
   const [recherche, setRecherche] = useState("");
   const [index, setIndex] = useState<Partial<Record<TypeCreation, ElementIndexCreation[]>>>({});
-  const [aller, setAller] = useState<{ id: string; n: number } | null>(null);
+  const [aller, setAller] = useState<{ id: string; page: number; n: number } | null>(null);
 
   // La notification d'un nouveau message ouvre directement l'onglet Sites.
   useEffect(() => {
@@ -67,18 +67,14 @@ export function EspaceMesCreations() {
           { valeur: "sites", libelle: texteCreations("onglet.sites"), icone: Globe },
         ]}
       />
-      <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-8">
-        <div className="order-2 min-w-0 lg:order-1">
-          {onglet === "sites" ? <MesSites recherche={recherche} /> : <ListeCreations key={onglet} type={onglet} aller={aller} />}
-        </div>
-        <div className="order-1 lg:order-2">
-          <PanneauNoms
-            noms={onglet === "sites" ? null : (index[onglet] ?? [])}
-            recherche={recherche}
-            onRecherche={setRecherche}
-            onAller={(id) => setAller((avant) => ({ id, n: (avant?.n ?? 0) + 1 }))}
-          />
-        </div>
+      <div className="relative min-w-0">
+        <PanneauNoms
+          noms={onglet === "sites" ? null : (index[onglet] ?? [])}
+          recherche={recherche}
+          onRecherche={setRecherche}
+          onAller={(el) => setAller((avant) => ({ id: el.id, page: el.page, n: (avant?.n ?? 0) + 1 }))}
+        />
+        {onglet === "sites" ? <MesSites recherche={recherche} /> : <ListeCreations key={onglet} type={onglet} aller={aller} />}
       </div>
     </div>
   );

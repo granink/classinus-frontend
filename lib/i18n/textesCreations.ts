@@ -20,6 +20,7 @@ const FR = {
   "noms.aucun": "Aucun résultat.",
   "noms.sansTitre": "Sans titre",
   "noms.fermer": "Fermer",
+  "retourDebut": "Revenir au début de la liste",
 } as const;
 
 const EN: { [K in keyof typeof FR]: string } = {
@@ -38,6 +39,7 @@ const EN: { [K in keyof typeof FR]: string } = {
   "noms.aucun": "No result.",
   "noms.sansTitre": "Untitled",
   "noms.fermer": "Close",
+  "retourDebut": "Back to the start of the list",
 } as const;
 
 export type IdTexteCreations = keyof typeof FR;

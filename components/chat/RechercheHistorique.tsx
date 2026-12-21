@@ -7,9 +7,8 @@ import { appelerApi } from "@/lib/api";
 import { AGENT_INVITE_ID, useOuvrirConversationDepuisPage, type FilConversation } from "@/lib/contexteChat";
 import { useLocale } from "@/lib/i18n/useLocale";
 
-// Recherche dans l'historique des conversations (21/12/2026, demande de Bourama) : un bouton placé
-// juste sous le bouton Créer, volontairement différent des autres boutons (en pastille avec
-// contour), qui ouvre une fenêtre de recherche. La recherche est faite par le serveur sur
+// Recherche dans l'historique des conversations (21/12/2026, demande de Bourama) : un bouton comme
+// les autres, dans l'historique en plein écran (HistoriquePleinEcran.tsx), qui ouvre une fenêtre de recherche. La recherche est faite par le serveur sur
 // les titres de TOUT l'historique, pas seulement sur ce qui est déjà chargé dans la liste.
 // onSelectionner : ce qu'il faut faire quand une conversation est choisie ; sans lui, la
 // conversation s'ouvre dans le chat (comme depuis les pages autres que le chat).
@@ -107,16 +106,16 @@ export function RechercheHistorique({ onSelectionner, onFermee }: { onSelectionn
       <button
         type="button"
         onClick={() => setOuvert(true)}
+        title={t.bouton}
         aria-label={t.titre}
-        className="mb-2 flex h-9 w-full items-center gap-2 rounded-full border border-dj-bordure px-3 text-sm text-dj-texte-muet transition-colors hover:border-dj-bordure-forte hover:text-dj-texte"
+        className="flex h-10 w-10 items-center justify-center rounded-xl text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
       >
-        <Search size={15} strokeWidth={1.75} aria-hidden />
-        {t.bouton}
+        <Search size={20} aria-hidden />
       </button>
       {ouvert &&
         typeof document !== "undefined" &&
         createPortal(
-          <div className="fixed inset-0 z-[80] flex items-start justify-center bg-black/40 px-4 pt-[12vh]" onMouseDown={fermer}>
+          <div className="fixed inset-0 z-[200] flex items-start justify-center bg-black/40 px-4 pt-[12vh]" onMouseDown={fermer}>
             <div
               role="dialog"
               aria-label={t.titre}

@@ -29,7 +29,7 @@ export function listerCreations(type: TypeCreation, page: number): Promise<PageC
 
 // Nom (titre porté par la création, s'il y en a un) de chaque création d'un type : sert à la
 // colonne des noms et à la recherche de Mes créations (api/creations.py, route /index).
-export type ElementIndexCreation = { id: string; titre: string | null; created_at: string };
+export type ElementIndexCreation = { id: string; titre: string | null; created_at: string; page: number };
 
 export function listerIndexCreations(type: TypeCreation): Promise<{ elements: ElementIndexCreation[]; complet: boolean }> {
   return appelerApi(`/api/creations/index?type=${type}`);
