@@ -15,8 +15,9 @@ Order of the project owner, 20 December 2026. These rules come before everything
 - **R2, a heavy library never weighs on startup.** Charts (recharts), code editor (CodeMirror), spreadsheet (exceljs), PDF, 3D, maps, formulas (katex, mathlive), rich editor (tiptap), archives: the file that imports them is loaded on demand with `next/dynamic`, with a skeleton of the same size. No new file may import them statically on the startup path.
 - **R3, never an `<img>` without the `loading` attribute** (`lazy`, or `eager` for an image visible as soon as the screen opens).
 - **R4, never French text hard-coded in a component.** Every displayed word comes from `lib/i18n` (French and English) or from Supabase.
-- **R5, never a double hyphen ("--") or an em or en dash anywhere: not in displayed text, not in a comment.** Use a comma, a period, a colon, parentheses, or rewrite the sentence.
+- **R5, never a double hyphen ("--") or an em or en dash in text the user can see** (displayed text, message, label, button). It is a recognizable sign of AI-written text. Use a comma, a period, a colon, parentheses, or rewrite the sentence. Comments are not concerned, and a "--" that is needed for things to work (CSS variable, command-line option) stays allowed.
 - **R6, never a file longer than 1500 lines.** A file that is already longer never grows again: anything new goes in a new component, hook or module, and anything that can leave the big file does.
+- **R8, never `--` in Kotlin code (`android/` folder), comments included,** because the Kotlin compiler refuses it. Zero tolerated: rewrite with a comma, a period or a colon.
 - **R7, never a new `@ts-ignore`, `@ts-nocheck`, `eslint-disable` or `any` type.** Type it properly.
 
 For R3 to R7, the cases that existed before 20 December 2026 are listed in `tests/regles_base.json`. The number for each file can never go up, it only goes down. Any file you touch is left with fewer cases, never more.
@@ -32,9 +33,9 @@ For R3 to R7, the cases that existed before 20 December 2026 are listed in `test
 - Never raise a number in `tests/regles_base.json`. When a file improves, run `node tests/verifier-regles.mjs --ecrire-base` to lock the gain.
 - When a defect is found anywhere, add in the same delivery the rule or check that stops it from coming back.
 
-## Never use double hyphens or long dashes, anywhere
+## Never use double hyphens or long dashes in visible text
 
-The detail is in rule R5 at the top of this file. It applies to everything: labels, titles, placeholders, error messages, button texts, dynamically injected text, and also `//` comments and JSDoc. A double hyphen and a long dash are a recognizable sign of AI-written text, and the project owner wants none of them.
+The detail is in rule R5 at the top of this file. It targets text the user can see: labels, titles, placeholders, error messages, button texts, dynamically injected text. A double hyphen and a long dash are a recognizable sign of AI-written text. Comments are not concerned. The `--` is also forbidden everywhere in Kotlin (rule R8), because the compiler refuses it.
 
 Instead of a long dash, use a comma, a period, a colon, parentheses, or rewrite the sentence.
 

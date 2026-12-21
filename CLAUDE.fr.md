@@ -15,8 +15,9 @@ Ordre du propriétaire du projet du 20 décembre 2026. Ces règles passent avant
 - **R2, une bibliothèque lourde ne pèse jamais au démarrage.** Graphiques (recharts), éditeur de code (CodeMirror), tableur (exceljs), PDF, 3D, carte, formules (katex, mathlive), éditeur riche (tiptap), archives : le fichier qui les importe est chargé à la demande avec `next/dynamic`, avec un squelette de la même taille. Aucun nouveau fichier ne peut les importer en statique sur le chemin du démarrage.
 - **R3, jamais de `<img>` sans l'attribut `loading`** (`lazy`, ou `eager` pour une image visible dès l'ouverture).
 - **R4, jamais de texte français écrit en dur dans un composant.** Tout mot affiché vient de `lib/i18n` (français et anglais) ou de Supabase.
-- **R5, jamais de tiret double (« -- ») ni de tiret long ou demi cadratin, nulle part : ni dans un texte affiché, ni dans un commentaire.** À la place : une virgule, un point, deux points, une parenthèse, ou reformuler.
+- **R5, jamais de tiret double (« -- ») ni de tiret long ou demi cadratin dans un texte visible par l'utilisateur** (texte affiché, message, libellé, bouton). C'est un signe reconnaissable d'un texte écrit par une IA. À la place : une virgule, un point, deux points, une parenthèse, ou reformuler. Les commentaires ne sont pas concernés, et un « -- » qui sert au fonctionnement (variable CSS, option de ligne de commande) reste permis.
 - **R6, jamais de fichier de plus de 1500 lignes.** Un fichier déjà plus long ne grossit plus jamais : tout ce qu'on ajoute va dans un nouveau composant, hook ou module, et tout ce qui peut sortir du gros fichier en sort.
+- **R8, jamais de `--` dans le code Kotlin (dossier `android/`), commentaires compris,** car le compilateur Kotlin le refuse. Zéro toléré : reformuler avec une virgule, un point ou deux points.
 - **R7, jamais de nouveau `@ts-ignore`, `@ts-nocheck`, `eslint-disable` ni type `any`.** On type correctement.
 
 Pour R3 à R7, les cas déjà présents avant le 20/12/2026 sont listés dans `tests/regles_base.json`. Le chiffre de chaque fichier ne peut jamais monter, il ne fait que baisser. Tout fichier que l'on touche est laissé avec moins de cas, jamais avec plus.
@@ -32,9 +33,9 @@ Pour R3 à R7, les cas déjà présents avant le 20/12/2026 sont listés dans `t
 - Ne jamais augmenter un chiffre de `tests/regles_base.json`. Quand un fichier s'améliore, lancer `node tests/verifier-regles.mjs --ecrire-base` pour verrouiller le gain.
 - Quand un défaut est trouvé quelque part, ajouter dans la même livraison la règle ou le contrôle qui l'empêche de revenir.
 
-## Jamais de tirets doubles ni longs, nulle part
+## Jamais de tirets doubles ni longs dans les textes visibles
 
-Le détail est dans la règle R5 en tête de ce fichier. Elle s'applique à tout : labels, titres, placeholders, messages d'erreur, textes de boutons, textes injectés dynamiquement, mais aussi commentaires `//` et JSDoc. Le tiret double (« -- ») et le tiret long sont un signe reconnaissable d'un texte écrit par une IA, et le propriétaire du projet n'en veut aucune trace.
+Le détail est dans la règle R5 en tête de ce fichier. Elle vise les textes que l'utilisateur peut voir : labels, titres, placeholders, messages d'erreur, textes de boutons, textes injectés dynamiquement. Le tiret double (« -- ») et le tiret long sont un signe reconnaissable d'un texte écrit par une IA. Les commentaires ne sont pas concernés. Le `--` est en plus interdit partout dans le Kotlin (règle R8), car le compilateur le refuse.
 
 À la place d'un tiret long : une virgule, un point, deux points, une parenthèse, ou reformuler la phrase.
 

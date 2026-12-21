@@ -1,7 +1,7 @@
 // Ajoute le 09/09/2026, Bourama : remplace l'ancien stub (Play Store gerait
 // la mise a jour lui-meme). La publication sur le vrai Play Store est
 // abandonnee, ce flavor est desormais distribue hors Play Store comme
-// "externe" -- meme logique de verification/telechargement, dupliquee ici
+// "externe", meme logique de verification/telechargement, dupliquee ici
 // plutot que partagee pour ne rien toucher au flavor "externe" (voir ce
 // dossier-la pour l'original).
 //

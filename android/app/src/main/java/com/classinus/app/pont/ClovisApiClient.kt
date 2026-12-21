@@ -38,7 +38,7 @@ data class ActionAppareil(
     val parametres: JsonObject = JsonObject(emptyMap()),
     // Ajoute cote serveur le 04/09/2026 (voir lire_actions_en_attente,
     // clovis-backend) pour ne renvoyer une action ciblee qu'au bon
-    // appareil -- jamais reporte ici, ce qui faisait planter le decodage
+    // appareil, jamais reporte ici, ce qui faisait planter le decodage
     // de CHAQUE reponse de /actions/en-attente depuis cette date (le
     // decodeur JSON par defaut rejette tout champ inconnu). Corrige le
     // 12/09/2026.
@@ -59,7 +59,7 @@ data class CorpsTokenPush(val plateforme: String, val token: String, val apparei
 // NOMS, jamais l'URI (propre a l'appareil, sans sens cote serveur).
 //
 // Modifie le 04/09/2026, Bourama : ajoute appareil_id + appareil_nom
-// (voir IdentifiantAppareil.kt) -- avant cette date, deux telephones
+// (voir IdentifiantAppareil.kt), avant cette date, deux telephones
 // Android du meme compte partageaient le meme "seau" cote backend
 // (indexe seulement par plateforme) et s'ecrasaient mutuellement.
 @Serializable
@@ -113,7 +113,7 @@ class ClovisApiClient(private val context: Context) {
     }
 
     // Ajoute le 04/09/2026, Bourama : vectorisation en masse des dossiers
-    // designes -- transfert brut de chaque fichier (multipart), voir
+    // designes, transfert brut de chaque fichier (multipart), voir
     // clovis-backend/api/dossiers_designes.py. `chemin` (sous-dossiers
     // traverses, jamais le nom du fichier) est envoye en JSON, tel
     // qu'attendu cote serveur (Form(...), decode avec json.loads).

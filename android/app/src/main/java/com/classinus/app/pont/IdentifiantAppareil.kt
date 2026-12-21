@@ -1,6 +1,6 @@
 // Cree le 04/09/2026, Bourama : correction du bug "deux telephones Android
 // du meme compte se melangent" (dossiers designes, canal temps reel,
-// actions fire-and-forget -- voir clovis-backend/migrations/
+// actions fire-and-forget, voir clovis-backend/migrations/
 // 2026_09_04_appareil_id_ciblage.sql pour le detail cote serveur).
 //
 // Jusqu'ici, rien ne distinguait deux telephones Android du meme
@@ -9,14 +9,14 @@
 // s'ecrasaient mutuellement. Ce fichier genere un identifiant UNIQUE et
 // PERSISTANT par installation de l'app (SharedPreferences, jamais
 // resynchronise entre appareils : desinstaller puis reinstaller en
-// genere un nouveau, ce qui est le comportement voulu -- un appareil
+// genere un nouveau, ce qui est le comportement voulu, un appareil
 // physique different a chaque installation reelle).
 //
 // Le libelle (nom affiche pour distinguer les appareils, ex. "Cours"
 // designe sur mon Pixel ET mon Galaxy) est SOIT choisi par l'etudiant
 // (definirNomPersonnalise), SOIT genere par defaut a partir du modele
 // du telephone (Build.MODEL, ex. "Pixel 8") si l'etudiant n'a rien
-// choisi -- decide avec Bourama le 04/09/2026 : le nom d'appareil ne
+// choisi, decide avec Bourama le 04/09/2026 : le nom d'appareil ne
 // doit jamais etre obligatoire a saisir, l'app doit toujours avoir un
 // libelle raisonnable a proposer sans rien demander.
 package com.classinus.app.pont

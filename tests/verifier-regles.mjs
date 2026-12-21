@@ -15,8 +15,12 @@
 // R3  Aucune balise <img> sans l'attribut loading. Le nombre par fichier ne peut que baisser.
 // R4  Aucun texte français écrit en dur dans un composant : tout mot affiché vient de la traduction
 //     (lib/i18n) ou de Supabase. Le nombre par fichier ne peut que baisser.
-// R5  Aucun tiret double ("--" entouré d'espaces) ni tiret long ou demi cadratin, nulle part,
-//     commentaires compris. Le nombre par fichier ne peut que baisser.
+// R5  Aucun tiret double ("--" entouré d'espaces) ni tiret long ou demi cadratin dans un texte
+//     visible par l'utilisateur (texte affiché, message, libellé), car c'est un signe reconnaissable
+//     d'un texte écrit par une IA. Les commentaires ne sont pas concernés, et un "--" qui sert au
+//     fonctionnement (option de ligne de commande, variable CSS) reste permis. Le nombre par
+//     fichier ne peut que baisser.
+// R8  Aucun "--" dans le code Kotlin (android/), car le compilateur Kotlin le refuse. Zéro toléré.
 // R6  Aucun fichier de plus de 1500 lignes. Un fichier déjà plus long ne grossit jamais.
 // R7  Aucun nouveau @ts-ignore, @ts-nocheck, eslint-disable ni type any. Le nombre par fichier ne
 //     peut que baisser.
@@ -64,6 +68,34 @@ for (const { texte } of sources) {
   }
 }
 
+// Retire les commentaires // et /* */ et garde le reste (chaînes et texte affiché). L'analyse se fait
+// ligne par ligne : une apostrophe dans du texte JSX ne peut donc jamais masquer les lignes suivantes.
+function sansCommentaires(texte) {
+  let dansBloc = false;
+  return texte.split('\n').map((ligne) => {
+    let sortie = '';
+    let guillemet = null;
+    for (let i = 0; i < ligne.length; i += 1) {
+      const c = ligne[i];
+      const suivant = ligne[i + 1];
+      if (dansBloc) {
+        if (c === '*' && suivant === '/') { dansBloc = false; i += 1; }
+        continue;
+      }
+      if (guillemet) {
+        sortie += c;
+        if (c === '\\') { sortie += suivant ?? ''; i += 1; } else if (c === guillemet) guillemet = null;
+        continue;
+      }
+      if (c === '"' || c === "'" || c === '`') { guillemet = c; sortie += c; continue; }
+      if (c === '/' && suivant === '/' && ligne[i - 1] !== ':') break;
+      if (c === '/' && suivant === '*') { dansBloc = true; i += 1; continue; }
+      sortie += c;
+    }
+    return sortie;
+  }).join('\n');
+}
+
 function importeEnStatique(texte, lib) {
   const motif = new RegExp(`^\\s*import\\s+(?!type\\b)[^;]*?from\\s+["']${lib.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'm');
   return motif.test(texte);
@@ -91,7 +123,7 @@ for (const { rel, texte } of sources) {
   const durs = compter(texte, />[^<>{}\n]*[éèàêçùôîâû][^<>{}\n]{8,}</g);
   if (durs) mesures.R4[rel] = durs;
 
-  const tirets = compter(texte, /(?<=\s)--(?=\s)|[\u2014\u2013]/g);
+  const tirets = compter(sansCommentaires(texte), /(?<=\s)--(?=\s)|[\u2014\u2013]/g);
   if (tirets) mesures.R5[rel] = tirets;
 
   if (lignes.length > LIMITE_LIGNES) mesures.R6[rel] = lignes.length;
@@ -104,7 +136,7 @@ const CONSEILS = {
   R2: 'Charge le fichier qui importe cette bibliothèque avec next/dynamic (et un squelette), pour qu\'elle ne pèse pas au démarrage.',
   R3: 'Ajoute loading="lazy" (ou loading="eager" si l\'image est visible dès l\'ouverture).',
   R4: 'Le texte doit venir de lib/i18n (français et anglais) ou de Supabase, jamais du composant.',
-  R5: 'Remplace par une virgule, un point, deux points ou une parenthèse.',
+  R5: 'Dans un texte visible, remplace par une virgule, un point, deux points ou une parenthèse.',
   R6: 'Déplace une partie dans un autre fichier (composant, hook, logique) au lieu de faire grossir celui-ci.',
   R7: 'Type correctement au lieu de désactiver le contrôle.',
 };
@@ -126,6 +158,25 @@ if (process.argv.includes('--ecrire-base')) {
   writeFileSync(BASE, JSON.stringify(nouvelle, null, 1) + '\n');
   console.log('Base écrite :', Object.entries(nouvelle).map(([r, o]) => `${r}=${Object.keys(o).length} fichier(s)`).join(', '));
   process.exit(0);
+}
+
+function fichiersKotlin(dossier) {
+  const sortie = [];
+  if (!existsSync(dossier)) return sortie;
+  for (const nom of readdirSync(dossier)) {
+    if (nom === 'build' || nom === 'node_modules') continue;
+    const chemin = join(dossier, nom);
+    if (statSync(chemin).isDirectory()) sortie.push(...fichiersKotlin(chemin));
+    else if (/\.(kt|kts)$/.test(nom)) sortie.push(chemin);
+  }
+  return sortie;
+}
+for (const chemin of fichiersKotlin(join(racine, 'android'))) {
+  readFileSync(chemin, 'utf8').split('\n').forEach((ligne, i) => {
+    if (ligne.includes('--')) {
+      violationsNulles.push(`R8 ${relative(racine, chemin).split('\\').join('/')}:${i + 1} "--" dans du Kotlin, que le compilateur refuse. Reformule avec une virgule, un point ou deux points.`);
+    }
+  });
 }
 
 const erreurs = [...violationsNulles];

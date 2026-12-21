@@ -1,6 +1,6 @@
 // Ajoute le 09/09/2026, Bourama : la publication sur le vrai Play Store est
 // abandonnee (frais non payes), le flavor "play" est desormais distribue
-// hors Play Store lui aussi -- il a donc besoin de se gerer lui-meme,
+// hors Play Store lui aussi, il a donc besoin de se gerer lui-meme,
 // exactement comme le flavor "externe" (voir ce dossier-la pour l'original,
 // volontairement laisse inchange). Meme logique, dupliquee ici plutot que
 // partagee, pour ne rien toucher au flavor "externe".
