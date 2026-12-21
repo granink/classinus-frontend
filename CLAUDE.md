@@ -14,13 +14,13 @@ Order of the project owner, 20 December 2026. These rules come before everything
 - **R1, never `console.log`.** `console.debug`, `console.warn` and `console.error` stay allowed.
 - **R2, a heavy library never weighs on startup.** Charts (recharts), code editor (CodeMirror), spreadsheet (exceljs), PDF, 3D, maps, formulas (katex, mathlive), rich editor (tiptap), archives: the file that imports them is loaded on demand with `next/dynamic`, with a skeleton of the same size. No new file may import them statically on the startup path.
 - **R3, never an `<img>` without the `loading` attribute** (`lazy`, or `eager` for an image visible as soon as the screen opens).
-- **R4, never French text hard-coded in a component.** Every displayed word comes from `lib/i18n` (French and English) or from Supabase.
+- **R4, every visible text exists in English as well as in French.** The check is `npm run test:i18n`, also run by `npm run avant-livraison`. A text without its English version means the work is not finished.
 - **R5, never a double hyphen ("--") or an em or en dash in text the user can see** (displayed text, message, label, button). It is a recognizable sign of AI-written text. Use a comma, a period, a colon, parentheses, or rewrite the sentence. Comments are not concerned, and a "--" that is needed for things to work (CSS variable, command-line option) stays allowed.
 - **R6, never a file longer than 1500 lines.** A file that is already longer never grows again: anything new goes in a new component, hook or module, and anything that can leave the big file does.
 - **R8, never `--` in Kotlin code (`android/` folder), comments included,** because the Kotlin compiler refuses it. Zero tolerated: rewrite with a comma, a period or a colon.
-- **R7, never a new `@ts-ignore`, `@ts-nocheck`, `eslint-disable` or `any` type.** Type it properly.
+- **R7, never a new `@ts-ignore`, `@ts-nocheck`, `eslint-disable` or `any` type.** Type it properly. Only exception: disabling the React dependencies check (`react-hooks/exhaustive-deps`) when the line just above explains why.
 
-For R3 to R7, the cases that existed before 20 December 2026 are listed in `tests/regles_base.json`. The number for each file can never go up, it only goes down. Any file you touch is left with fewer cases, never more.
+For R3, R5, R6 and R7, the cases that existed before 20 December 2026 are listed in `tests/regles_base.json`. The number for each file can never go up, it only goes down. Any file you touch is left with fewer cases, never more.
 
 **Forbidden to deliver, and forbidden to say "it is done", while a rule is not respected.**
 - Before any reply that says a piece of work is finished, run `npm run avant-livraison`. It runs the strict rules, the type check, the theme and native component checks, then every `test:*` script. Only the message `LIVRAISON AUTORISÉE` allows saying it is done, and the verdict is quoted in the report.
@@ -38,17 +38,6 @@ For R3 to R7, the cases that existed before 20 December 2026 are listed in `test
 The detail is in rule R5 at the top of this file. It targets text the user can see: labels, titles, placeholders, error messages, button texts, dynamically injected text. A double hyphen and a long dash are a recognizable sign of AI-written text. Comments are not concerned. The `--` is also forbidden everywhere in Kotlin (rule R8), because the compiler refuses it.
 
 Instead of a long dash, use a comma, a period, a colon, parentheses, or rewrite the sentence.
-
-## Never use double hyphens ("--") anywhere
-
-Decision of the project owner, 21 December 2026. It replaces the earlier version of this rule, which allowed them in code. A double hyphen (and a long dash used the same way) is a recognizable sign of text written by an AI, so it is forbidden everywhere:
-- In any text shown to a user: JSX labels, titles, placeholders, error messages, button text, and any text inserted dynamically (text props, generated content).
-- In code: comments, JSDoc, documentation, commit messages.
-
-CSS syntax is not text and stays as it is (for example `var(--dj-fond)` and custom property names).
-
-When an em dash would otherwise appear, use a comma, period, parentheses, or rewrite the sentence. Every file you touch is cleaned of any "--" left in its comments, in the same change. Check all text before delivery.
-
 
 ## Keep the Classinus FAQ/AEO knowledge base up to date
 

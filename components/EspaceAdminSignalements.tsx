@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, X as IconRejeter } from "lucide-react";
-import { listerSignalements, traiterSignalement, type Signalement } from "@/lib/api";
+import { listerSignalements, traiterSignalement, type Signalement } from "@/lib/apiSignalements";
 import { ErreurApi, messageErreur } from "@/lib/erreurs";
 import { Skeleton } from "./Skeleton";
 import { clesRequetes } from "@/lib/clesRequetes";

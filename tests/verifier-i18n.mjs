@@ -26,6 +26,7 @@ const profils = charger("lib/i18n/textesProfils.ts");
 const blog = charger("lib/i18n/textesBlog.ts");
 const editeurBlog = charger("lib/i18n/textesEditeurBlog.ts");
 const affichagesRiches = charger("lib/i18n/textesAffichagesRiches.ts");
+const teteInterface = charger("lib/i18n/textesTeteInterface.ts");
 const module = charger("lib/i18n/interface.ts", {
   "@/lib/i18n/positionnementDecouvrir": positionnement.exports,
   "@/lib/i18n/textesDecouvrirUsages": usagesDecouvrir.exports,
@@ -34,6 +35,7 @@ const module = charger("lib/i18n/interface.ts", {
   "@/lib/i18n/textesBlog": blog.exports,
   "@/lib/i18n/textesEditeurBlog": editeurBlog.exports,
   "@/lib/i18n/textesAffichagesRiches": affichagesRiches.exports,
+  "@/lib/i18n/textesTeteInterface": teteInterface.exports,
 });
 
 const { traduireTexteInterface } = module.exports;

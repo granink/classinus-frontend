@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, X } from "lucide-react";
 import { Bouton } from "@/components/Bouton";
-import { LONGUEUR_MAX_PROBLEME, signalerProbleme } from "@/lib/api";
+import { LONGUEUR_MAX_PROBLEME, signalerProbleme } from "@/lib/apiSignalements";
 import { messageErreur } from "@/lib/erreurs";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 

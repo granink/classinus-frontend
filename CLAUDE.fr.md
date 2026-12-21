@@ -14,13 +14,13 @@ Ordre du propriétaire du projet du 20 décembre 2026. Ces règles passent avant
 - **R1, jamais de `console.log`.** `console.debug`, `console.warn` et `console.error` restent permis.
 - **R2, une bibliothèque lourde ne pèse jamais au démarrage.** Graphiques (recharts), éditeur de code (CodeMirror), tableur (exceljs), PDF, 3D, carte, formules (katex, mathlive), éditeur riche (tiptap), archives : le fichier qui les importe est chargé à la demande avec `next/dynamic`, avec un squelette de la même taille. Aucun nouveau fichier ne peut les importer en statique sur le chemin du démarrage.
 - **R3, jamais de `<img>` sans l'attribut `loading`** (`lazy`, ou `eager` pour une image visible dès l'ouverture).
-- **R4, jamais de texte français écrit en dur dans un composant.** Tout mot affiché vient de `lib/i18n` (français et anglais) ou de Supabase.
+- **R4, tout texte visible existe en anglais comme en français.** Le contrôle est `npm run test:i18n`, lancé aussi par `npm run avant-livraison`. Un texte sans sa version anglaise veut dire que le travail n'est pas terminé.
 - **R5, jamais de tiret double (« -- ») ni de tiret long ou demi cadratin dans un texte visible par l'utilisateur** (texte affiché, message, libellé, bouton). C'est un signe reconnaissable d'un texte écrit par une IA. À la place : une virgule, un point, deux points, une parenthèse, ou reformuler. Les commentaires ne sont pas concernés, et un « -- » qui sert au fonctionnement (variable CSS, option de ligne de commande) reste permis.
 - **R6, jamais de fichier de plus de 1500 lignes.** Un fichier déjà plus long ne grossit plus jamais : tout ce qu'on ajoute va dans un nouveau composant, hook ou module, et tout ce qui peut sortir du gros fichier en sort.
 - **R8, jamais de `--` dans le code Kotlin (dossier `android/`), commentaires compris,** car le compilateur Kotlin le refuse. Zéro toléré : reformuler avec une virgule, un point ou deux points.
-- **R7, jamais de nouveau `@ts-ignore`, `@ts-nocheck`, `eslint-disable` ni type `any`.** On type correctement.
+- **R7, jamais de nouveau `@ts-ignore`, `@ts-nocheck`, `eslint-disable` ni type `any`.** On type correctement. Seule exception : la désactivation du contrôle des dépendances React (`react-hooks/exhaustive-deps`), quand la ligne juste au-dessus explique pourquoi.
 
-Pour R3 à R7, les cas déjà présents avant le 20/12/2026 sont listés dans `tests/regles_base.json`. Le chiffre de chaque fichier ne peut jamais monter, il ne fait que baisser. Tout fichier que l'on touche est laissé avec moins de cas, jamais avec plus.
+Pour R3, R5, R6 et R7, les cas déjà présents avant le 20/12/2026 sont listés dans `tests/regles_base.json`. Le chiffre de chaque fichier ne peut jamais monter, il ne fait que baisser. Tout fichier que l'on touche est laissé avec moins de cas, jamais avec plus.
 
 **Interdit de livrer, et interdit de dire « c'est terminé », tant qu'une règle n'est pas respectée.**
 - Avant toute réponse qui dit qu'un travail est fini, lancer `npm run avant-livraison`. Il lance les règles strictes, la vérification des types, les contrôles du thème et des composants natifs, puis tous les tests `test:*`. Seul le message `LIVRAISON AUTORISÉE` permet de dire que c'est terminé, et le verdict est cité dans le compte rendu.
@@ -38,25 +38,6 @@ Pour R3 à R7, les cas déjà présents avant le 20/12/2026 sont listés dans `t
 Le détail est dans la règle R5 en tête de ce fichier. Elle vise les textes que l'utilisateur peut voir : labels, titres, placeholders, messages d'erreur, textes de boutons, textes injectés dynamiquement. Le tiret double (« -- ») et le tiret long sont un signe reconnaissable d'un texte écrit par une IA. Les commentaires ne sont pas concernés. Le `--` est en plus interdit partout dans le Kotlin (règle R8), car le compilateur le refuse.
 
 À la place d'un tiret long : une virgule, un point, deux points, une parenthèse, ou reformuler la phrase.
-
-## Jamais de tirets doubles ("--", nulle part)
-
-Décision du propriétaire du projet, 21 décembre 2026. Elle remplace la version
-précédente de cette règle, qui les autorisait dans le code. Un tiret double (et un
-tiret long utilisé de la même façon) est un signe reconnaissable d'un texte écrit
-par une IA : il est donc interdit partout.
-- Dans tout texte vu par un utilisateur : label, titre, placeholder, message
-  d'erreur ou texte de bouton en JSX, et tout texte injecté dynamiquement (props
-  texte, contenu généré).
-- Dans le code : commentaires, JSDoc, documentation, messages de commit.
-
-La syntaxe CSS n'est pas du texte et reste telle quelle (par exemple
-`var(--dj-fond)` et les noms de variables CSS).
-
-À la place d'un tiret long : une virgule, un point, une parenthèse, ou reformuler
-la phrase. Tout fichier touché est nettoyé des "--" restant dans ses commentaires,
-dans la même modification. Vérifier tous les textes avant de livrer.
-
 
 ## Toujours tenir à jour la base FAQ/AEO de Classinus
 

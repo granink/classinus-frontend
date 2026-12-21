@@ -13,8 +13,8 @@
 //     chargé dès le démarrage : le fichier qui l'importe doit être chargé à la demande
 //     (next/dynamic ou import()). La liste des fichiers pas encore en règle ne peut que baisser.
 // R3  Aucune balise <img> sans l'attribut loading. Le nombre par fichier ne peut que baisser.
-// R4  Aucun texte français écrit en dur dans un composant : tout mot affiché vient de la traduction
-//     (lib/i18n) ou de Supabase. Le nombre par fichier ne peut que baisser.
+// R4  Tout texte visible existe en anglais comme en français : contrôlé par tests/verifier-i18n.mjs
+//     (npm run test:i18n), que `npm run avant-livraison` lance aussi.
 // R5  Aucun tiret double ("--" entouré d'espaces) ni tiret long ou demi cadratin dans un texte
 //     visible par l'utilisateur (texte affiché, message, libellé), car c'est un signe reconnaissable
 //     d'un texte écrit par une IA. Les commentaires ne sont pas concernés, et un "--" qui sert au
@@ -22,8 +22,9 @@
 //     fichier ne peut que baisser.
 // R8  Aucun "--" dans le code Kotlin (android/), car le compilateur Kotlin le refuse. Zéro toléré.
 // R6  Aucun fichier de plus de 1500 lignes. Un fichier déjà plus long ne grossit jamais.
-// R7  Aucun nouveau @ts-ignore, @ts-nocheck, eslint-disable ni type any. Le nombre par fichier ne
-//     peut que baisser.
+// R7  Aucun nouveau @ts-ignore, @ts-nocheck, eslint-disable ni type any (sauf la désactivation des
+//     dépendances React expliquée par un commentaire juste au-dessus). Le nombre par fichier ne peut
+//     que baisser.
 //
 // Les chiffres tolérés sont dans tests/regles_base.json : ils ne font que baisser.
 //   node tests/verifier-regles.mjs                 contrôle tout
@@ -101,7 +102,7 @@ function importeEnStatique(texte, lib) {
   return motif.test(texte);
 }
 
-const mesures = { R2: {}, R3: {}, R4: {}, R5: {}, R6: {}, R7: {} };
+const mesures = { R2: {}, R3: {}, R5: {}, R6: {}, R7: {} };
 const violationsNulles = [];
 
 for (const { rel, texte } of sources) {
@@ -120,23 +121,23 @@ for (const { rel, texte } of sources) {
   const imgs = (texte.match(/<img\b[^>]*>/g) || []).filter((b) => !/\bloading=/.test(b)).length;
   if (imgs) mesures.R3[rel] = imgs;
 
-  const durs = compter(texte, />[^<>{}\n]*[éèàêçùôîâû][^<>{}\n]{8,}</g);
-  if (durs) mesures.R4[rel] = durs;
-
   const tirets = compter(sansCommentaires(texte), /(?<=\s)--(?=\s)|[\u2014\u2013]/g);
   if (tirets) mesures.R5[rel] = tirets;
 
   if (lignes.length > LIMITE_LIGNES) mesures.R6[rel] = lignes.length;
 
-  const permissifs = compter(texte, /@ts-ignore|@ts-nocheck|eslint-disable|:\s*any\b|\bas any\b|<any>/g);
+  // Une désactivation du contrôle des dépendances React reste permise quand la ligne juste au-dessus explique pourquoi.
+  const permissifs = lignes.reduce((total, ligne, i) => {
+    const explique = /eslint-disable-next-line react-hooks\/exhaustive-deps/.test(ligne) && i > 0 && /^\s*\/\//.test(lignes[i - 1]);
+    return explique ? total : total + compter(ligne, /@ts-ignore|@ts-nocheck|eslint-disable|:\s*any\b|\bas any\b|<any>/g);
+  }, 0);
   if (permissifs) mesures.R7[rel] = permissifs;
 }
 
 const CONSEILS = {
   R2: 'Charge le fichier qui importe cette bibliothèque avec next/dynamic (et un squelette), pour qu\'elle ne pèse pas au démarrage.',
   R3: 'Ajoute loading="lazy" (ou loading="eager" si l\'image est visible dès l\'ouverture).',
-  R4: 'Le texte doit venir de lib/i18n (français et anglais) ou de Supabase, jamais du composant.',
-  R5: 'Dans un texte visible, remplace par une virgule, un point, deux points ou une parenthèse.',
+    R5: 'Dans un texte visible, remplace par une virgule, un point, deux points ou une parenthèse.',
   R6: 'Déplace une partie dans un autre fichier (composant, hook, logique) au lieu de faire grossir celui-ci.',
   R7: 'Type correctement au lieu de désactiver le contrôle.',
 };

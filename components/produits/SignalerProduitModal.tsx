@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Flag, X } from "lucide-react";
-import { creerSignalement } from "@/lib/api";
+import { creerSignalement } from "@/lib/apiSignalements";
 import { messageErreur } from "@/lib/erreurs";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { useGlissementFermeture } from "@/lib/useGlissementFermeture";
