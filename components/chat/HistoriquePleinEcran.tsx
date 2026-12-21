@@ -69,13 +69,6 @@ export function HistoriquePleinEcran({
         style={{ paddingTop: "max(1rem, var(--safe-top, 0px))" }}
       >
         <h2 className="font-display text-xl font-bold text-dj-texte">Historique</h2>
-        <div className="flex items-center gap-1">
-        <RechercheHistorique
-          onSelectionner={(fil) => {
-            demarrerFermeture(onFermer);
-            onSelectionner(fil);
-          }}
-        />
         <button
           onClick={fermer}
           title="Fermer"
@@ -84,9 +77,14 @@ export function HistoriquePleinEcran({
         >
           <X size={20} className="transition-transform duration-200 group-hover:rotate-90" />
         </button>
-        </div>
       </div>
       <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col px-3 pb-6">
+        <RechercheHistorique
+          onSelectionner={(fil) => {
+            demarrerFermeture(onFermer);
+            onSelectionner(fil);
+          }}
+        />
         <ListeHistorique
           variante="pleinEcran"
           conversationActiveId={conversationActiveId}

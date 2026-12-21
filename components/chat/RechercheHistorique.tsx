@@ -6,9 +6,10 @@ import { Search, X } from "lucide-react";
 import { appelerApi } from "@/lib/api";
 import { AGENT_INVITE_ID, useOuvrirConversationDepuisPage, type FilConversation } from "@/lib/contexteChat";
 import { useLocale } from "@/lib/i18n/useLocale";
+import { CELLULE_ICONE_TACTILE, ECART_LIBELLE_TIROIR, TAILLE_ICONE_RAIL, TRAIT_ICONE_RAIL } from "@/lib/styleBarreLaterale";
 
 // Recherche dans l'historique des conversations (21/12/2026, demande de Bourama) : un bouton comme
-// les autres, dans l'historique en plein écran (HistoriquePleinEcran.tsx), qui ouvre une fenêtre de recherche. La recherche est faite par le serveur sur
+// Tableau de bord ou Éditeur (même style de ligne que la barre latérale), dans l'historique en plein écran (HistoriquePleinEcran.tsx), qui ouvre une fenêtre de recherche. La recherche est faite par le serveur sur
 // les titres de TOUT l'historique, pas seulement sur ce qui est déjà chargé dans la liste.
 // onSelectionner : ce qu'il faut faire quand une conversation est choisie ; sans lui, la
 // conversation s'ouvre dans le chat (comme depuis les pages autres que le chat).
@@ -106,11 +107,13 @@ export function RechercheHistorique({ onSelectionner, onFermee }: { onSelectionn
       <button
         type="button"
         onClick={() => setOuvert(true)}
-        title={t.bouton}
         aria-label={t.titre}
-        className="flex h-10 w-10 items-center justify-center rounded-xl text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
+        className={`group flex w-full items-center ${ECART_LIBELLE_TIROIR} rounded-xl px-2 text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte`}
       >
-        <Search size={20} aria-hidden />
+        <span className={CELLULE_ICONE_TACTILE}>
+          <Search size={TAILLE_ICONE_RAIL} strokeWidth={TRAIT_ICONE_RAIL} aria-hidden />
+        </span>
+        <span className="text-sm font-medium">{t.bouton}</span>
       </button>
       {ouvert &&
         typeof document !== "undefined" &&
