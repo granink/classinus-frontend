@@ -1521,32 +1521,13 @@ function BulleMessageInterne({
       )}
 
 
-      {/* Heure : uniquement sous le message utilisateur (correction du
-          2026-07-15 -- pas sous l'assistant, voir section 3.1). */}
-      {estUtilisateur && message.created_at && (
-        <span className="mt-1 text-[11px] text-dj-inactif">{formaterHeure(message.created_at)}</span>
-      )}
-
-      {/* Ajouté 20/09/2026 (chantier "versions navigables", demande
-          Bourama) : flèches + compteur, uniquement quand ce message
-          précis a plusieurs versions (voir MessageAffiche.versions).
-          Toujours visible (pas seulement au survol comme la barre
-          d'actions juste en dessous), c'est une info d'état, pas
-          juste une action secondaire. */}
-      {message.versions && message.versions.length > 1 && !masquerCompteurVersions && (
+      {/* Sous une réponse : compteur des versions (sous une question, il est dans sa rangée d'actions). */}
+      {!estUtilisateur && message.versions && message.versions.length > 1 && !masquerCompteurVersions && (
         <CompteurVersions
           actif={message.versionActive ?? 0}
           total={message.versions.length}
           bloque={navigationVersionsBloquee}
           onNaviguer={(direction) => onNaviguerVersion?.(direction)}
-        />
-      )}
-      {estUtilisateur && versionsReponseSurQuestion && !(message.versions && message.versions.length > 1) && (
-        <CompteurVersions
-          actif={versionsReponseSurQuestion.actif}
-          total={versionsReponseSurQuestion.total}
-          bloque={navigationVersionsBloquee}
-          onNaviguer={(direction) => onNaviguerVersionReponse?.(direction)}
         />
       )}
 
@@ -1568,12 +1549,18 @@ function BulleMessageInterne({
           Sous un message envoyé, ils apparaissent au survol. */}
       {(estUtilisateur || (message.id !== null && !travailEnCours && !revelationEnCours) || message.erreurTour || (!travailEnCours && sourcesAplaties.length > 0)) && (
         <div
-          className={`mt-1 flex max-w-full items-center gap-1 ${
-            estUtilisateur
-              ? "opacity-0 transition-opacity group-hover:opacity-100"
-              : "animate-dj-fade-in-rapide flex-wrap @[34rem]:flex-nowrap"
+          className={`flex max-w-full items-center gap-1 ${
+            estUtilisateur ? "whitespace-nowrap" : "mt-1 animate-dj-fade-in-rapide flex-wrap @[34rem]:flex-nowrap"
           }`}
         >
+          {/* Sous une question, tout tient sur une seule ligne (22/12/2026, demande de Bourama). */}
+          {estUtilisateur && message.created_at && <span className="text-[11px] text-dj-inactif">{formaterHeure(message.created_at)}</span>}
+          {estUtilisateur && message.versions && message.versions.length > 1 && !masquerCompteurVersions && (
+            <CompteurVersions actif={message.versionActive ?? 0} total={message.versions.length} bloque={navigationVersionsBloquee} onNaviguer={(d) => onNaviguerVersion?.(d)} />
+          )}
+          {estUtilisateur && versionsReponseSurQuestion && !(message.versions && message.versions.length > 1) && (
+            <CompteurVersions actif={versionsReponseSurQuestion.actif} total={versionsReponseSurQuestion.total} bloque={navigationVersionsBloquee} onNaviguer={(d) => onNaviguerVersionReponse?.(d)} />
+          )}
           {/* Chat étroit (09/12/2026, demande de Bourama) : la rangée passe sur deux lignes, les
               boutons d'action en haut, puis le logo et le nom du modèle avec le bouton des sources
               dessous. Dès que le chat est assez large (34rem), tout reste sur une seule ligne. */}
@@ -1584,7 +1571,7 @@ function BulleMessageInterne({
           <div
             className={
               estUtilisateur
-                ? "contents"
+                ? "flex items-center opacity-0 transition-opacity group-hover:opacity-100"
                 : "order-first flex basis-full items-center gap-1 @[34rem]:order-none @[34rem]:basis-auto"
             }
           >

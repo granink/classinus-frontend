@@ -13,6 +13,8 @@ export function useQuestionEnHaut(
 ) {
   const questionEnHautRef = useRef(false);
   const conversationVueRef = useRef(conversationId);
+  // La question déjà montée en haut : un seul saut par envoi.
+  const monteeRef = useRef("");
   useLayoutEffect(() => {
     if (conversationVueRef.current !== conversationId) {
       if (conversationVueRef.current && !genEnCours) questionEnHautRef.current = false;
@@ -20,6 +22,7 @@ export function useQuestionEnHaut(
     }
     if (messages.length === 0) questionEnHautRef.current = false;
     if (genEnCours) questionEnHautRef.current = true;
+    else monteeRef.current = "";
     const liste = conteneurMessagesRef.current;
     if (!liste) return;
     const ajuster = () => {
@@ -33,11 +36,17 @@ export function useQuestionEnHaut(
       if (!reserver) return;
       const style = getComputedStyle(liste);
       const repere = liste.querySelector<HTMLElement>("[data-fin-messages]");
-      // 40 : les deux espaces de 20 entre question, réponse et repère de fin.
+      const espaces = parseFloat(getComputedStyle(reponse).marginTop) + (repere ? parseFloat(getComputedStyle(repere).marginTop) : 0);
       const reste =
         liste.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) -
-        question.offsetHeight - (repere?.offsetHeight ?? 0) - 40;
+        question.offsetHeight - (repere?.offsetHeight ?? 0) - espaces;
       reponse.style.minHeight = `${Math.max(0, Math.floor(reste))}px`;
+      // Il faut défiler ici : dès que la réponse commence à se découvrir, le suivi habituel du bas
+      // ne défile plus. Saut direct, un glissement serait interrompu par ce suivi.
+      const cle = `${blocs.length}:${question.textContent}`;
+      if (!genEnCours || monteeRef.current === cle) return;
+      monteeRef.current = cle;
+      liste.scrollTop += question.getBoundingClientRect().top - liste.getBoundingClientRect().top - parseFloat(style.paddingTop);
     };
     ajuster();
     const observateur = new ResizeObserver(ajuster);

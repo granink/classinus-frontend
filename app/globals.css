@@ -1457,3 +1457,11 @@ html[data-chat-glisse="true"] .dj-decale-chat {
     max-width: 41.5rem;
   }
 }
+
+/* La réponse commence juste sous sa question (22/12/2026, demande de Bourama). */
+[data-zone-chat] > [data-role="user"] + [data-role="assistant"] {
+  margin-top: 0.25rem !important;
+}
+.dj-reponse > :first-child {
+  margin-top: 0;
+}
