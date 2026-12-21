@@ -6,6 +6,7 @@
     "dev": "next dev",
     "prebuild": "node tests/verifier-regles.mjs && node tests/verifier-composants-natifs.mjs && node tests/verifier-couleurs-theme.mjs",
     "test:regles": "node tests/verifier-regles.mjs",
+    "test:routes-statiques": "node tests/verifier-routes-statiques.mjs",
     "avant-livraison": "node tests/avant-livraison.mjs",
     "build": "next build",
     "test:composants-natifs": "node tests/verifier-composants-natifs.mjs",
