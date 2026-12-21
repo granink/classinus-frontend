@@ -3047,6 +3047,9 @@ const EN: Record<string, string> = {
   "Ouvrir dans Classinus / Open in Classinus": "Open in Classinus",
   "Contenu du skill / Skill content": "Skill content",
   "Skill partagé sur le catalogue public de Classinus. / Skill shared on the Classinus public catalogue.": "Skill shared on the Classinus public catalogue.",
+  // Paramètres : carte compte de l'accueil (20/12/2026).
+  "Abonnement": "Subscription",
+  "Voir les abonnements et changer le tien": "See the plans and change yours",
   // Paramètres : fenêtres de confirmation, zone sensible, Profil et mot de passe (20/12/2026).
   "Zone sensible": "Sensitive area",
   "Ces actions sont définitives.": "These actions are permanent.",

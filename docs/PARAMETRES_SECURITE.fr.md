@@ -28,3 +28,9 @@ Règles des écrans Paramètres (`/parametres`), modifiées le 20 décembre 2026
 - Tous les réglages à deux positions utilisent `components/Interrupteur.tsx` (Préférences et Profil public). Il a un focus clavier visible, un libellé pour les lecteurs d'écran (`titre`) et un indicateur dans la pastille pendant l'enregistrement (`enCours`).
 - Les confirmations et erreurs d'un réglage passent par `components/RetourEtat.tsx` et son hook `useRetourEtat`. Un message de succès s'efface seul après quelques secondes. Une erreur reste affichée jusqu'à la prochaine action.
 - Dans le Profil, modifier un champ efface le retour de la sauvegarde précédente.
+
+## Disposition de l'accueil
+
+- La carte compte vient en premier : photo, nom suivi du nom de l'abonnement, email, puis la ligne Abonnement (vers `/abonnements`) et Se déconnecter. L'email vient de la session de connexion, le nom de l'abonnement du profil.
+- Ensuite, en groupes encadrés : Préférences, Mémoire, Appli MCP et Confidentialité et sécurité ; Aide et À propos ; Exporter mes données (une seule ligne à nu) ; la zone sensible en dernier. Le groupe téléphone et accessibilité reste à sa place, masqué dans l'appli PC installée.
+- Mémoire et Appli MCP reprennent leur nom et leur icône de `lib/sectionsPersonnaliser.tsx` : ils suivent tout changement fait là bas.

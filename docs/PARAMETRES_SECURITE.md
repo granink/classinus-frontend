@@ -28,3 +28,9 @@ Rules for the Settings screens (`/parametres`), changed on 20 December 2026.
 - Every two-state setting uses `components/Interrupteur.tsx` (Preferences and public profile). It has a visible keyboard focus, a label for screen readers (`titre`) and an indicator inside the knob while saving (`enCours`).
 - Setting confirmations and errors go through `components/RetourEtat.tsx` and its `useRetourEtat` hook. A success message fades out by itself after a few seconds. An error stays visible until the next action.
 - In the profile screen, editing a field clears the feedback of the previous save.
+
+## Home screen layout
+
+- The account card comes first: photo, name with the plan name, email, then the Subscription row (links to `/abonnements`) and Sign out. The email comes from the sign-in session, the plan name from the profile.
+- Then, in framed groups: Preferences, Memory, MCP apps and Privacy and security; Help and About; Export my data (a single bare row); the Sensitive area last. The phone and accessibility group stays where it was, hidden on the installed PC app.
+- Memory and MCP apps take their name and icon from `lib/sectionsPersonnaliser.tsx`, so they follow any change made there.
