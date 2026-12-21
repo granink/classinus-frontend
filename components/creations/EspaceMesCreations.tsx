@@ -16,9 +16,8 @@ import { PanneauNoms } from "./PanneauNoms";
 // api/creations.py dans classinus-backend). Une création disparaît avec sa
 // conversation.
 //
-// 21/12/2026, demande de Bourama : barre de recherche à droite et toujours en haut, pour les trois
-// onglets ; colonne des noms dans la marge de gauche sur grand écran (recherche dans celle de droite) et bouton Noms sur téléphone pour les
-// animations et les fiches (voir PanneauNoms.tsx).
+// 21/12/2026, demande de Bourama : recherche (et bouton Noms) toujours au-dessus des noms,
+// pour les animations et les fiches (voir PanneauNoms.tsx).
 export function EspaceMesCreations() {
   const [onglet, setOnglet] = useState<TypeCreation | "sites">("animation");
   const [recherche, setRecherche] = useState("");

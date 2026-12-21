@@ -5,6 +5,7 @@ import { listerCreations, type Creation, type TypeCreation } from "@/lib/apiCrea
 import { texteCreations } from "@/lib/i18n/textesCreations";
 import { Skeleton } from "@/components/Skeleton";
 import { CarteCreation } from "./CarteCreation";
+import { allerA } from "./allerA";
 
 // Mémoire des listes déjà vues, par onglet : revenir sur un onglet (ou sur la page) affiche tout de
 // suite ce qu'on avait, pendant que la première page est relue en arrière-plan. Quand elle arrive,
@@ -85,13 +86,20 @@ export function ListeCreations({ type, aller }: { type: TypeCreation; aller?: { 
   // on y défile ; sinon on lit DIRECTEMENT la page où elle se trouve (la liste repart de là, sans
   // charger tout ce qui est avant) et le bouton « Revenir au début » permet de remonter.
   const dernierAller = useRef(0);
+  const arrive = useRef(0);
+  const listeRef = useRef<HTMLDivElement | null>(null);
+  const arretSaut = useRef<(() => void) | null>(null);
+  useEffect(() => () => arretSaut.current?.(), []);
   const [debutCoupe, setDebutCoupe] = useState(false);
   useEffect(() => {
-    if (!aller || !premierChargementFait) return;
+    // Un clic n'amène qu'une fois : les pages chargées ensuite ne doivent pas ramener en arrière.
+    if (!aller || !premierChargementFait || arrive.current === aller.n) return;
     const cible = document.getElementById(`creation-${aller.id}`);
-    if (cible) {
+    if (cible && listeRef.current) {
+      arrive.current = aller.n;
       dernierAller.current = aller.n;
-      cible.scrollIntoView({ behavior: "smooth", block: "start" });
+      arretSaut.current?.();
+      arretSaut.current = allerA(cible, listeRef.current);
       return;
     }
     // Un seul essai par clic ; si une lecture est en cours, l'effet est relancé quand elle se termine.
@@ -156,7 +164,7 @@ export function ListeCreations({ type, aller }: { type: TypeCreation; aller?: { 
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div ref={listeRef} className={`flex flex-col gap-8 ${aller ? "pb-[60dvh]" : ""}`}>
       {debutCoupe && (
         <button
           type="button"

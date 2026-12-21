@@ -1,29 +1,25 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { ListTree, Search, X } from "lucide-react";
 import type { ElementIndexCreation } from "@/lib/apiCreations";
 import { dateCreation, texteCreations } from "@/lib/i18n/textesCreations";
 import { sansAccents } from "./sansAccents";
 
-// Barre de recherche et colonne des noms de Mes créations (21/12/2026, demande de Bourama).
-// Ordinateur : la barre de recherche est à droite, tout en haut, et reste visible pendant le
-// défilement, avec les noms dessous ; un clic sur un nom amène à la création.
-// Téléphone : la barre reste en haut, et un bouton « Noms » ouvre la liste des noms dans un
-// panneau, sans réduire les fiches ni les animations.
+// Barre de recherche et noms de Mes créations (21/12/2026, demande de Bourama).
+// La recherche (ou le bouton Noms) est toujours AU-DESSUS des noms, jamais séparée d'eux à
+// droite et à gauche. Assez de marge : une seule colonne à gauche. Sinon (téléphone, page
+// ouverte à côté du chat) : en haut de la page, et la liste s'ouvre dessous.
 // noms : null pour l'onglet Sites, qui n'a que la recherche.
 
 function Champ({
   valeur,
   onChange,
   onFocus,
-  onBlur,
 }: {
   valeur: string;
   onChange: (v: string) => void;
   onFocus?: () => void;
-  onBlur?: () => void;
 }) {
   return (
     <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-dj-bordure bg-dj-surface px-3 py-1.5">
@@ -33,7 +29,6 @@ function Champ({
         value={valeur}
         onChange={(e) => onChange(e.target.value)}
         onFocus={onFocus}
-        onBlur={onBlur}
         maxLength={100}
         placeholder={texteCreations("recherche")}
         aria-label={texteCreations("recherche")}
@@ -119,112 +114,63 @@ export function PanneauNoms({
   const marque = useRef<HTMLDivElement>(null);
   const { place, telephone } = useMarges(marque);
   const large = !telephone && place >= MARGE_MINI;
-  const [listeOuverte, setListeOuverte] = useState(false);
   const largeur = Math.min(LARGEUR_MAX, place - 24);
   const visibles = noms ? filtrerNoms(noms, recherche) : [];
 
   return (
     <>
       <div ref={marque} aria-hidden className="pointer-events-none absolute inset-0" />
-      {/* Téléphone : barre fixe en haut avec la recherche et le bouton Noms. */}
-      {telephone && (
-        <div className="sticky top-0 z-20 -mx-1 flex items-center gap-2 bg-dj-fond px-1 py-2">
-          <Champ valeur={recherche} onChange={onRecherche} />
+      {/* Pas assez de marge (téléphone, ou page ouverte à côté du chat) : la recherche en haut,
+          le bouton Noms dessous, et la liste sous eux. Elle reste ouverte jusqu'au choix d'un nom. */}
+      {!large && (
+        <div
+          className="sticky top-0 z-20 -mx-1 flex flex-col gap-2 bg-dj-fond px-1 py-2"
+          onKeyDown={(e) => e.key === "Escape" && setOuvert(false)}
+        >
+          <div className="flex">
+            <Champ valeur={recherche} onChange={onRecherche} onFocus={() => noms && setOuvert(true)} />
+          </div>
           {noms && (
             <button
               type="button"
-              onClick={() => setOuvert(true)}
-              className="flex shrink-0 items-center gap-1.5 rounded-full border border-dj-bordure px-3 py-1.5 text-sm text-dj-texte transition-colors hover:bg-dj-surface-haute"
+              onClick={() => setOuvert((v) => !v)}
+              aria-expanded={ouvert}
+              className="flex items-center gap-1.5 self-start rounded-full border border-dj-bordure px-3 py-1 text-sm text-dj-texte transition-colors hover:bg-dj-surface-haute"
             >
-              <ListTree size={14} aria-hidden />
-              {texteCreations("noms.bouton")}
+              {ouvert ? <X size={14} aria-hidden /> : <ListTree size={14} aria-hidden />}
+              {texteCreations(ouvert ? "noms.fermer" : "noms.bouton")}
             </button>
+          )}
+          {noms && ouvert && (
+            <div className="dj-scroll-isole max-h-[40dvh] animate-dj-fade-in overflow-y-auto rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-1">
+              <ListeNoms
+                elements={visibles}
+                onAller={(el) => {
+                  setOuvert(false);
+                  (document.activeElement as HTMLElement | null)?.blur();
+                  onAller(el);
+                }}
+              />
+            </div>
           )}
         </div>
       )}
 
-      {/* Ordinateur sans assez de marge (le chat est ouvert à côté de la page, par exemple) : pas de
-          bouton Noms, la liste des noms s'ouvre sous la barre de recherche dès qu'on la touche. */}
-      {!telephone && !large && (
-        <div className="sticky top-0 z-20 -mx-1 bg-dj-fond px-1 py-2">
-          <div className="relative flex">
-            <Champ
-              valeur={recherche}
-              onChange={onRecherche}
-              onFocus={() => setListeOuverte(true)}
-              onBlur={() => setListeOuverte(false)}
-            />
-            {noms && listeOuverte && (
-              <div
-                onMouseDown={(e) => e.preventDefault()}
-                className="dj-scroll-isole absolute left-0 right-0 top-full mt-1 max-h-[60dvh] overflow-y-auto rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-1 shadow-lg"
-              >
-                <ListeNoms
-                  elements={visibles}
-                  onAller={(el) => {
-                    onAller(el);
-                    (document.activeElement as HTMLElement | null)?.blur();
-                  }}
-                />
+      {/* Assez de marge : la recherche en haut et les noms dessous, dans la même colonne à gauche. */}
+      {large && (
+        <div className="pointer-events-none absolute right-full top-0 mr-6 h-full" style={{ width: largeur }}>
+          <div className="pointer-events-auto sticky top-0 z-20 flex max-h-[calc(100dvh-6rem)] flex-col gap-2 bg-dj-fond py-2">
+            <div className="flex">
+              <Champ valeur={recherche} onChange={onRecherche} />
+            </div>
+            {noms && (
+              <div className="dj-scroll-isole min-h-0 overflow-y-auto">
+                <ListeNoms elements={visibles} onAller={onAller} />
               </div>
             )}
           </div>
         </div>
       )}
-
-      {/* Ordinateur : les noms dans la marge de gauche, la recherche dans celle de droite. Rien
-          n'est pris à la colonne des fiches et des animations. */}
-      {large && noms && (
-        <div className="pointer-events-none absolute right-full top-0 mr-6 h-full" style={{ width: largeur }}>
-          <div className="dj-scroll-isole pointer-events-auto sticky top-0 z-20 max-h-[calc(100dvh-6rem)] overflow-y-auto bg-dj-fond py-2">
-            <ListeNoms elements={visibles} onAller={onAller} />
-          </div>
-        </div>
-      )}
-      {large && (
-        <div className="pointer-events-none absolute left-full top-0 ml-6 h-full" style={{ width: largeur }}>
-          <div className="pointer-events-auto sticky top-0 z-20 flex bg-dj-fond py-2">
-            <Champ valeur={recherche} onChange={onRecherche} />
-          </div>
-        </div>
-      )}
-
-      {ouvert &&
-        telephone &&
-        noms &&
-        typeof document !== "undefined" &&
-        createPortal(
-          <div className="fixed inset-0 z-[80] flex items-end bg-black/40" onMouseDown={() => setOuvert(false)}>
-            <div
-              role="dialog"
-              aria-label={texteCreations("noms.titre")}
-              onMouseDown={(e) => e.stopPropagation()}
-              className="flex max-h-[75dvh] w-full flex-col rounded-t-2xl border-t border-dj-bordure bg-dj-surface pb-[env(safe-area-inset-bottom)]"
-            >
-              <div className="flex items-center justify-between px-4 py-3">
-                <span className="text-sm font-semibold text-dj-texte">{texteCreations("noms.titre")}</span>
-                <button
-                  type="button"
-                  onClick={() => setOuvert(false)}
-                  aria-label={texteCreations("noms.fermer")}
-                  className="rounded-md p-1 text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-              <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
-                <ListeNoms
-                  elements={visibles}
-                  onAller={(el) => {
-                    setOuvert(false);
-                    onAller(el);
-                  }}
-                />
-              </div>
-            </div>
-          </div>,
-          document.body,
-        )}
     </>
   );
 }
