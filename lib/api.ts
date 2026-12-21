@@ -658,16 +658,6 @@ export type FiltresPublicationBibliothequePublique = {
 // 29/11/2026 : "produit" ajouté pour les produits publics (étoile, commentaires, partages), voir components/produits/.
 export type TypeElementCataloguePublic = "fichier" | "dossier" | "skill" | "clovis" | "programme" | "produit"; // 22/09/2026, catalogue public du Programme
 
-// L'unique ligne de clovis_infos (voir api/clovis_infos.py côté
-// backend) -- doit rester synchronisée avec ID_CLOVIS là-bas.
-export const ID_ELEMENT_CLOVIS = "00000000-0000-0000-0000-000000000001";
-
-export type ClovisInfos = { etoiles_count: number; mon_etoile: boolean };
-
-export async function obtenirInfosClovis() {
-  return appelerApi("/api/clovis-infos") as Promise<ClovisInfos>;
-}
-
 export async function basculerEtoileCatalogue(typeElement: TypeElementCataloguePublic, elementId: string) {
   const resultat = await appelerApi("/api/etoiles-catalogue-public/basculer", {
     method: "POST",
@@ -2732,7 +2722,11 @@ export async function retirerFichierDuDossier(dossierId: string, fichierId: stri
 // (guide Notion "Guide pour droit d'auteur").
 
 // "produit_public" ajouté le 28/11/2026 (section Produits). "commentaire_produit" le 29/11/2026 (signaler un commentaire).
-export type TypeSignalement = "bibliotheque_publique" | "produit_public" | "commentaire_produit" | "site_publie";
+// "probleme_application" le 21/12/2026 (Paramètres, Aide : « Signaler un problème », lu dans l'admin).
+export type TypeSignalement = "bibliotheque_publique" | "produit_public" | "commentaire_produit" | "site_publie" | "probleme_application";
+
+/** Longueur maximale du message d'un problème signalé, la même que côté serveur (api/signalements.py). */
+export const LONGUEUR_MAX_PROBLEME = 4000;
 
 export type Signalement = {
   id: string;
@@ -2746,7 +2740,8 @@ export type Signalement = {
   plaignant_organisation: string | null;
   declaration_honneur: boolean;
   statut: "en_attente" | "traite";
-  action: "retire" | "rejete" | null;
+  // "traite" : problème de l'application réglé (il n'y a rien à retirer).
+  action: "retire" | "rejete" | "traite" | null;
   notes_admin: string | null;
   created_at: string;
   traite_le: string | null;
@@ -2776,13 +2771,25 @@ export async function creerSignalement(payload: NouveauSignalement) {
   return resultat as Signalement;
 }
 
+/** Problème de l'application signalé depuis Paramètres. Le nom et l'e-mail viennent du compte, côté serveur. */
+export async function signalerProbleme(message: string) {
+  return creerSignalement({
+    type_signalement: "probleme_application",
+    lien_document: typeof window === "undefined" ? "" : window.location.href,
+    motif: message.trim(),
+    plaignant_nom: "",
+    plaignant_email: "",
+    declaration_honneur: false,
+  });
+}
+
 export async function listerSignalements(statut?: "en_attente" | "traite") {
   const suffixe = statut ? `?statut=${statut}` : "";
   const resultat = await appelerApi(`/api/signalements${suffixe}`);
   return resultat as Signalement[];
 }
 
-export async function traiterSignalement(id: string, action: "retire" | "rejete", notesAdmin?: string) {
+export async function traiterSignalement(id: string, action: "retire" | "rejete" | "traite", notesAdmin?: string) {
   const resultat = await appelerApi(`/api/signalements/${id}/traiter`, {
     method: "POST",
     body: JSON.stringify({ action, notes_admin: notesAdmin }),

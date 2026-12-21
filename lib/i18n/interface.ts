@@ -14,6 +14,21 @@ import { EN_AFFICHAGES_RICHES } from "@/lib/i18n/textesAffichagesRiches";
  * l'IA ne sont pas traduits par cette couche.
  */
 const EN: Record<string, string> = {
+  // Aide, À propos et Signaler un problème, Paramètres (21/12/2026).
+  "Documentation": "Documentation",
+  "Le guide de chaque fonction de Classinus": "The guide to every Classinus feature",
+  "Quoi de neuf": "What's new",
+  "Les nouveautés de Classinus": "The latest from Classinus",
+  "Ouvre le chat et écris ta question": "Open the chat and write your question",
+  "Dis ce qui ne marche pas, l'équipe le lit": "Tell us what is not working, the team reads it",
+  "Décris ce qui ne marche pas. Ton message arrive directement à l'équipe, avec l'adresse e-mail de ton compte pour te répondre.": "Describe what is not working. Your message goes straight to the team, with your account email so we can reply.",
+  "Ton message": "Your message",
+  "Par exemple : le bouton Envoyer ne répond pas dans le chat.": "For example: the Send button does not respond in the chat.",
+  "Merci, ton message est bien arrivé. On le lit dès que possible.": "Thank you, your message has arrived. We will read it as soon as possible.",
+  "Droit d'auteur": "Copyright",
+  "Problème": "Problem",
+  "Problème signalé": "Problem reported",
+  "Marquer comme traité": "Mark as handled",
   // Mes créations, section de Perso (10/12/2026).
   "Mes créations": "My creations",
   "Tes animations, fiches et sites créés avec Classinus": "Your animations, sheets and sites made with Classinus",
@@ -3108,6 +3123,7 @@ export function traduireTexteInterface(texte: string, locale: Locale): string {
   if (traduction) return traduction;
   const dynamique = [
     [/^image (\d+) sur (\d+)$/i, "Image $1 of $2"],
+    [/^version de l'appli\s*:\s*(.+)$/i, "App version: $1"],
     // Skills publics (25/11/2026) : compteurs des cartes et texte envoyé à l'IA.
     [/^([01]) fichier$/i, "$1 file"],
     [/^(\d+) fichiers$/i, "$1 files"],
