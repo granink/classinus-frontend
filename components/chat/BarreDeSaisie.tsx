@@ -1629,7 +1629,7 @@ export function BarreDeSaisie({
           <div
             ref={calqueRef}
             aria-hidden
-            className="pointer-events-none absolute inset-0 max-h-64 overflow-hidden whitespace-pre-wrap break-words text-[15px] leading-normal text-dj-texte"
+            className="pointer-events-none absolute inset-0 max-h-[11.25rem] overflow-hidden whitespace-pre-wrap break-words text-[15px] leading-normal text-dj-texte"
           >
             {texte
               ? segmenterTexteAvecLiens(texte).map((s, i) =>
@@ -1675,7 +1675,7 @@ export function BarreDeSaisie({
             }}
             placeholder={transcriptionEnCours ? textesDicteeActifs.transcription : placeholderSaisie}
             rows={1}
-            className="relative max-h-64 w-full resize-none overflow-y-auto bg-transparent text-[15px] leading-normal text-transparent caret-dj-texte outline-none placeholder:font-display placeholder:text-[17px] placeholder:italic placeholder:text-dj-texte-muet"
+            className="relative max-h-[11.25rem] w-full resize-none overflow-y-auto bg-transparent text-[15px] leading-normal text-transparent caret-dj-texte outline-none placeholder:font-display placeholder:text-[17px] placeholder:italic placeholder:text-dj-texte-muet"
           />
         </div>
 

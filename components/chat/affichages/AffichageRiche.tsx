@@ -63,21 +63,21 @@ export function AffichageRiche<T>({ code, analyser, memoire, codeErreur, nomFich
   if (!donnees) {
     if (erreur) {
       return (
-        <div className="my-3 flex min-h-[5rem] w-full max-w-2xl items-center rounded-cgpt-carte border border-dj-bordure bg-dj-surface px-4 py-3 text-xs text-dj-texte-muet">
+        <div className="my-3 flex min-h-[5rem] w-full max-w-full items-center rounded-cgpt-carte border border-dj-bordure bg-dj-surface px-4 py-3 text-xs text-dj-texte-muet">
           <span className="text-[var(--dj-erreur)]">{erreur}</span>
         </div>
       );
     }
     return (
       <div role="status" aria-label={t.chargement} className="my-3">
-        <Skeleton className="h-36 w-full max-w-2xl rounded-cgpt-carte border border-dj-bordure" />
+        <Skeleton className="h-36 w-full max-w-full rounded-cgpt-carte border border-dj-bordure" />
       </div>
     );
   }
 
   // Le bouton est au-dessus de la carte, hors de la zone capturée : on capture la carte elle-même.
   return (
-    <div className="my-3 w-full max-w-2xl animate-dj-fade-in">
+    <div className="my-3 w-full max-w-full animate-dj-fade-in">
       <div className="mb-1 flex justify-end">
         <BoutonTelechargerImage
           exporter={() =>

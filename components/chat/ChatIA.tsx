@@ -51,6 +51,7 @@ import { estTexteEchecOuAnnulation, obtenirLocale } from "@/lib/i18n/locale";
 import { finPremierParagraphe, finSurDeTexte } from "@/lib/paragrapheStream";
 import { EVENEMENT_FIN_REVELATION, EVENEMENT_REPRISE_SUIVI, revelationActive } from "@/lib/revelationContinue";
 import { BoutonAllerEnBas } from "./BoutonAllerEnBas";
+import { useQuestionEnHaut } from "./useQuestionEnHaut";
 import type { ModeleDisponible } from "./barre/reglagesReponse";
 import type { ContexteVideoMontage } from "@/lib/videoMontage";
 
@@ -2430,6 +2431,7 @@ export function ChatIA({
     finDesMessagesRef.current?.scrollIntoView({ block: "end", behavior: reduit ? "auto" : "smooth" });
   }
 
+  useQuestionEnHaut(conteneurMessagesRef, messages, genEnCours, conversationId);
   // Un nouvel envoi ramène toujours à la réponse, même après avoir remonté la conversation. En
   // useLayoutEffect pour passer avant le moteur d'apparition des mots, qui lit data-quitte-bas.
   useLayoutEffect(() => {
@@ -2444,9 +2446,7 @@ export function ChatIA({
     // un saut direct en bas ici la ferait sauter avant le texte.
     if (revelationActive()) return;
     finDesMessagesRef.current?.scrollIntoView({ block: "end" });
-    // Se redéclenche à chaque octet reçu en streaming (content grandit),
-    // pas seulement à l'ajout d'un message -- sinon le scroll se fige dès
-    // la première ligne d'une réponse longue.
+    // Relancé à chaque octet reçu, pas seulement à chaque nouveau message.
   }, [messages, statuts, raisonnementEnCours]);
 
   // Le bouton « aller en bas » suit la distance réelle au bas après chaque changement de la liste : un
@@ -2705,7 +2705,7 @@ export function ChatIA({
           "relative flex-1 space-y-5 overflow-y-auto [padding-inline:max(1rem,calc((100%_-_48rem)/2_+_1rem))] " +
           // Chat plein écran : la liste va jusqu'au bord haut, le premier message démarre sous la
           // rangée du modèle (même position qu'avant, via --dj-chat-haut).
-          (pleinEcran && !enteteReservee ? "pb-6 pt-[calc(var(--dj-chat-haut)+1.5rem)]" : "py-6") +
+          (pleinEcran && !enteteReservee ? "pb-1 pt-[calc(var(--dj-chat-haut)+1.5rem)]" : "pb-1 pt-6") +
           // Téléphone en plein écran : la barre de saisie recouvre le bas de la liste, la flèche des
           // réflexions doit flotter au dessus d'elle (voir BoutonReplierReflexion.tsx).
           (pleinEcran ? " max-md:[--dj-bas-reflexion:calc(var(--hauteur-saisie-chat,7rem)+0.75rem)]" : "")
@@ -2730,7 +2730,7 @@ export function ChatIA({
             !questionPrecedente.automatique &&
             !aVersions(questionPrecedente);
           return (
-            <div key={index}>
+            <div key={index} data-role={message.role}>
               <BulleMessage
                 message={message}
                 versionsReponseSurQuestion={
@@ -2915,7 +2915,7 @@ export function ChatIA({
         <div
           ref={finDesMessagesRef}
           data-fin-messages=""
-          className={pleinEcran ? "max-md:h-[calc(var(--hauteur-saisie-chat,7rem)+0.75rem)]" : undefined}
+          className={pleinEcran ? "max-md:h-[var(--hauteur-saisie-chat,7rem)]" : undefined}
         />
         <BoutonAllerEnBas visible={loinDuBas} enCours={genEnCours || affichageEnCours} onAller={allerEnBas} />
       </div>
@@ -2955,7 +2955,7 @@ export function ChatIA({
       <div
         ref={saisieSuperposeeRef}
         className={
-          "mx-auto w-full max-w-3xl px-4 [padding-bottom:calc(var(--safe-bottom)+1.5rem)]" +
+          "mx-auto w-full max-w-3xl px-4 [padding-bottom:calc(var(--safe-bottom)+0.75rem)]" +
           (pleinEcran ? " max-md:pointer-events-none max-md:absolute max-md:inset-x-0 max-md:bottom-0 max-md:z-10" : "")
         }>
         <div className={pleinEcran ? "max-md:pointer-events-auto" : undefined}>

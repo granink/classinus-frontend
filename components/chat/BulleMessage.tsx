@@ -1169,8 +1169,8 @@ function BulleMessageInterne({
               // projet), le texte assistant n'a pas de bulle visuelle et
               // n'a donc pas besoin d'etre plafonne a 80% en plus du
               // conteneur de chat (max-w-3xl) : max-w-full jusqu'a md,
-              // 80% conserve a partir du desktop (md:) comme avant.
-              "max-w-full break-words px-1 py-1 font-chat text-[16px] leading-relaxed text-dj-texte md:max-w-[80%]"
+              // Sur ordinateur, depuis le 21/12/2026 : largeurs dans .dj-reponse (globals.css).
+              "max-w-full break-words px-1 py-1 font-chat text-[16px] leading-relaxed text-dj-texte md:w-full dj-reponse"
         }
       >
         {message.role === "user" && (message.contexteAjoute || message.modeleQuestion || message.rechercheApprofondie) && (

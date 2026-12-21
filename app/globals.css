@@ -1449,3 +1449,11 @@ html[data-chat-glisse="true"] .dj-decale-chat {
   visibility: visible;
   pointer-events: auto;
 }
+
+/* Réponse sur ordinateur (21/12/2026, demande de Bourama) : le texte s'arrête un peu avant le bord
+   (environ 90 %), tout le reste (tableaux, code, schémas...) va jusqu'au bord droit de la question. */
+@media (min-width: 768px) {
+  .dj-reponse :is(p, ul, ol, h1, h2, h3, h4, h5, h6, blockquote) {
+    max-width: 41.5rem;
+  }
+}
