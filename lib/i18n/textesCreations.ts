@@ -14,6 +14,12 @@ const FR = {
   "erreur": "Impossible de charger tes créations.",
   "reessayer": "Réessayer",
   "chargement": "Chargement…",
+  "recherche": "Rechercher",
+  "noms.bouton": "Noms",
+  "noms.titre": "Aller à",
+  "noms.aucun": "Aucun résultat.",
+  "noms.sansTitre": "Sans titre",
+  "noms.fermer": "Fermer",
 } as const;
 
 const EN: { [K in keyof typeof FR]: string } = {
@@ -26,6 +32,12 @@ const EN: { [K in keyof typeof FR]: string } = {
   "erreur": "Could not load your creations.",
   "reessayer": "Try again",
   "chargement": "Loading…",
+  "recherche": "Search",
+  "noms.bouton": "Names",
+  "noms.titre": "Go to",
+  "noms.aucun": "No result.",
+  "noms.sansTitre": "Untitled",
+  "noms.fermer": "Close",
 } as const;
 
 export type IdTexteCreations = keyof typeof FR;

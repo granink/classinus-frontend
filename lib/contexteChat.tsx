@@ -23,7 +23,7 @@ import { useConversationEnCoursMemorisee } from "@/lib/conversationEnCoursMemori
 // que la bulle fermée et le popup mini.
 export type EtatChat = "fermee" | "mini";
 
-const AGENT_INVITE_ID = "clovis";
+export const AGENT_INVITE_ID = "clovis";
 
 // Étape 1 (07/09/2026, chantier "chat plein écran = vraie section") :
 // types + état de la conversation (agent, messages, historique...)

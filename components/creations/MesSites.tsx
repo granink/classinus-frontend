@@ -8,11 +8,13 @@ import { Attente, BOUTON, CARTE, Echec, Vide, useCopie } from "./partiesSites";
 import { adressePartageVisuel } from "@/lib/partagesVisuels";
 import { textesSites } from "@/lib/i18n/textesSites";
 import { useLocale } from "@/lib/i18n/useLocale";
+import { texteCreations } from "@/lib/i18n/textesCreations";
+import { sansAccents } from "./sansAccents";
 
 // Onglet Sites de Mes créations (18/12/2026, demande de Bourama) : les sites publiés et, pour chacun, les messages
 // envoyés par les visiteurs.
 
-export function MesSites() {
+export function MesSites({ recherche = "" }: { recherche?: string }) {
   const locale = useLocale();
   const t = textesSites(locale);
   const [sites, setSites] = useState<MonSite[] | null>(null);
@@ -41,9 +43,18 @@ export function MesSites() {
   if (!sites) return <Attente libelle={t.chargement} />;
   if (sites.length === 0) return <Vide texte={t.vide} />;
 
+  const mots = sansAccents(recherche).split(" ").filter(Boolean);
+  const affiches = mots.length
+    ? sites.filter((site) => {
+        const nom = sansAccents(site.titre || site.slug || site.id);
+        return mots.every((m) => nom.includes(m));
+      })
+    : sites;
+  if (affiches.length === 0) return <Vide texte={texteCreations("noms.aucun")} />;
+
   return (
     <ul className="grid animate-dj-fade-in gap-3 sm:grid-cols-2">
-      {sites.map((site) => {
+      {affiches.map((site) => {
         const lien = adressePartageVisuel(site.slug ?? site.id);
         return (
           <li key={site.id} className={`${CARTE} flex min-w-0 flex-col overflow-hidden transition-transform hover:-translate-y-0.5`}>

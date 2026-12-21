@@ -16,7 +16,7 @@ const MEMOIRE = new Map<TypeCreation, { creations: Creation[]; suivant: number |
 // suivante se charge toute seule quand on arrive en bas (jamais tout d'un
 // coup, une personne peut avoir beaucoup d'animations). Le parent la remonte
 // avec `key` à chaque changement d'onglet, donc elle repart de la mémoire de l'onglet.
-export function ListeCreations({ type }: { type: TypeCreation }) {
+export function ListeCreations({ type, aller }: { type: TypeCreation; aller?: { id: string; n: number } | null }) {
   const vu = MEMOIRE.get(type);
   const [creations, setCreations] = useState<Creation[]>(vu?.creations ?? []);
   const [suivant, setSuivant] = useState<number | null>(vu ? vu.suivant : 0);
@@ -80,6 +80,20 @@ export function ListeCreations({ type }: { type: TypeCreation }) {
   useEffect(() => {
     if (premierChargementFait) MEMOIRE.set(type, { creations, suivant });
   }, [type, creations, suivant, premierChargementFait]);
+
+  // Aller à une création choisie dans la colonne des noms : si elle n'est pas encore chargée, on
+  // lit les pages suivantes jusqu'à la trouver (l'effet se relance après chaque page reçue).
+  useEffect(() => {
+    if (!aller || !premierChargementFait) return;
+    const cible = document.getElementById(`creation-${aller.id}`);
+    if (cible) {
+      cible.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    if (suivant !== null && !enCours.current && !erreur) void charger();
+    // aller change à chaque clic (n) ; creations et suivant relancent la recherche après chaque page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aller, creations, suivant, premierChargementFait]);
 
   // Page suivante quand le bas de la liste devient visible.
   useEffect(() => {
