@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ListTree, Search, X } from "lucide-react";
 import type { ElementIndexCreation } from "@/lib/apiCreations";
@@ -60,9 +60,35 @@ export function filtrerNoms(noms: ElementIndexCreation[], recherche: string): El
   });
 }
 
-// Largeur d'écran à partir de laquelle il y a assez de place de chaque côté de la colonne de contenu
-// (48 rem de large) pour y poser les noms à gauche et la recherche à droite sans rien rétrécir.
-// (1536 px. Les classes sont écrites en entier plus bas : Tailwind ne repère pas une classe assemblée.)
+// Place libre de chaque côté de la colonne de contenu (48 rem), mesurée pour de vrai : sur
+// ordinateur la marge de gauche est vide, les noms y tiennent sans rien rétrécir. Quand la marge
+// est trop étroite (téléphone), on garde la barre du haut avec le bouton Noms.
+const MARGE_MINI = 168;
+const LARGEUR_MAX = 224;
+
+function useMarges(marque: React.RefObject<HTMLDivElement | null>) {
+  const [place, setPlace] = useState(0);
+  useEffect(() => {
+    const el = marque.current?.parentElement;
+    if (!el) return;
+    const zone = (el.closest('[class*="max-w-3xl"]') as HTMLElement | null)?.parentElement ?? document.body;
+    const mesurer = () => {
+      const a = el.getBoundingClientRect();
+      const z = zone.getBoundingClientRect();
+      setPlace(Math.max(0, Math.floor(Math.min(a.left - z.left, z.right - a.right))));
+    };
+    mesurer();
+    const observateur = new ResizeObserver(mesurer);
+    observateur.observe(zone);
+    observateur.observe(el);
+    window.addEventListener("resize", mesurer);
+    return () => {
+      observateur.disconnect();
+      window.removeEventListener("resize", mesurer);
+    };
+  }, [marque]);
+  return place;
+}
 
 export function PanneauNoms({
   noms,
@@ -76,45 +102,55 @@ export function PanneauNoms({
   onAller: (el: ElementIndexCreation) => void;
 }) {
   const [ouvert, setOuvert] = useState(false);
+  const marque = useRef<HTMLDivElement>(null);
+  const place = useMarges(marque);
+  const large = place >= MARGE_MINI;
+  const largeur = Math.min(LARGEUR_MAX, place - 24);
   const visibles = noms ? filtrerNoms(noms, recherche) : [];
 
   return (
     <>
+      <div ref={marque} aria-hidden className="pointer-events-none absolute inset-0" />
       {/* Écran étroit : barre fixe en haut avec la recherche et le bouton Noms. */}
-      <div className={`sticky top-0 z-20 -mx-1 flex items-center gap-2 bg-dj-fond px-1 py-2 min-[1536px]:hidden`}>
-        <Champ valeur={recherche} onChange={onRecherche} />
-        {noms && (
-          <button
-            type="button"
-            onClick={() => setOuvert(true)}
-            className="flex shrink-0 items-center gap-1.5 rounded-full border border-dj-bordure px-3 py-1.5 text-sm text-dj-texte transition-colors hover:bg-dj-surface-haute"
-          >
-            <ListTree size={14} aria-hidden />
-            {texteCreations("noms.bouton")}
-          </button>
-        )}
-      </div>
+      {!large && (
+        <div className="sticky top-0 z-20 -mx-1 flex items-center gap-2 bg-dj-fond px-1 py-2">
+          <Champ valeur={recherche} onChange={onRecherche} />
+          {noms && (
+            <button
+              type="button"
+              onClick={() => setOuvert(true)}
+              className="flex shrink-0 items-center gap-1.5 rounded-full border border-dj-bordure px-3 py-1.5 text-sm text-dj-texte transition-colors hover:bg-dj-surface-haute"
+            >
+              <ListTree size={14} aria-hidden />
+              {texteCreations("noms.bouton")}
+            </button>
+          )}
+        </div>
+      )}
 
-      {/* Grand écran : les noms dans la marge de gauche, vide jusque-là, la recherche dans celle de
-          droite. Rien n'est pris à la colonne des fiches et des animations. */}
-      {noms && (
-        <div className={`pointer-events-none absolute right-full top-0 mr-6 hidden h-full w-56 min-[1536px]:block`}>
-          <div className="pointer-events-auto sticky top-0 z-20 max-h-[calc(100dvh-6rem)] overflow-y-auto bg-dj-fond py-2 dj-scroll-isole">
+      {/* Ordinateur : les noms dans la marge de gauche, la recherche dans celle de droite. Rien
+          n'est pris à la colonne des fiches et des animations. */}
+      {large && noms && (
+        <div className="pointer-events-none absolute right-full top-0 mr-6 h-full" style={{ width: largeur }}>
+          <div className="dj-scroll-isole pointer-events-auto sticky top-0 z-20 max-h-[calc(100dvh-6rem)] overflow-y-auto bg-dj-fond py-2">
             <ListeNoms elements={visibles} onAller={onAller} />
           </div>
         </div>
       )}
-      <div className={`pointer-events-none absolute left-full top-0 ml-6 hidden h-full w-56 min-[1536px]:block`}>
-        <div className="pointer-events-auto sticky top-0 z-20 flex bg-dj-fond py-2">
-          <Champ valeur={recherche} onChange={onRecherche} />
+      {large && (
+        <div className="pointer-events-none absolute left-full top-0 ml-6 h-full" style={{ width: largeur }}>
+          <div className="pointer-events-auto sticky top-0 z-20 flex bg-dj-fond py-2">
+            <Champ valeur={recherche} onChange={onRecherche} />
+          </div>
         </div>
-      </div>
+      )}
 
       {ouvert &&
+        !large &&
         noms &&
         typeof document !== "undefined" &&
         createPortal(
-          <div className={`fixed inset-0 z-[80] flex items-end bg-black/40 min-[1536px]:hidden`} onMouseDown={() => setOuvert(false)}>
+          <div className="fixed inset-0 z-[80] flex items-end bg-black/40" onMouseDown={() => setOuvert(false)}>
             <div
               role="dialog"
               aria-label={texteCreations("noms.titre")}
