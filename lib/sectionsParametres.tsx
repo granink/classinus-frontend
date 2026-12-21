@@ -1,12 +1,12 @@
-import { UserRound, SlidersHorizontal, Lock, HelpCircle, Info, Smartphone, Accessibility } from "lucide-react";
+import { UserRound, SlidersHorizontal, Bell, Lock, HelpCircle, Info, Smartphone, Accessibility } from "lucide-react";
 import { ROUTES_PARAMETRES } from "./routesParametres";
 import { construireGroupe, type SectionDeGroupe } from "./groupeSections";
 import { MASQUAGE } from "./sectionsMasquees";
 
 // 19/09/2026, demande Bourama : Paramètres fonctionne comme Personnaliser
 // Clovis/Bibliothèque/Bureau/Concentration (voir lib/routesParametres.ts et
-// lib/groupeSections.tsx). Ne couvre que les 7 écrans de contenu -- Exporter
-// mes données / Se déconnecter / Supprimer mon compte restent des actions
+// lib/groupeSections.tsx). Ne couvre que les écrans de contenu : Exporter
+// mes données, Se déconnecter et Supprimer mon compte restent des actions
 // sur la page d'accueil (components/ParametresAccueil.tsx), pas des pages.
 export const SECTIONS_PARAMETRES: SectionDeGroupe[] = [
   {
@@ -19,13 +19,19 @@ export const SECTIONS_PARAMETRES: SectionDeGroupe[] = [
     href: ROUTES_PARAMETRES.preferences,
     label: "Préférences",
     // 02/12/2026 : le Mode pédagogique est toujours là, le réglage prof/pas prof revient avec lui.
-    description: "Thème, relances proactives, mode pédagogique et démarrage avec Windows",
+    description: "Thème, langue, mode pédagogique et démarrage avec Windows",
     Icone: SlidersHorizontal,
+  },
+  {
+    href: ROUTES_PARAMETRES.notifications,
+    label: "Notifications",
+    description: "Choisir ce pour quoi Classinus te prévient",
+    Icone: Bell,
   },
   {
     href: ROUTES_PARAMETRES.confidentialite,
     label: "Confidentialité et sécurité",
-    description: "Changer le mot de passe de ton compte",
+    description: "Mot de passe, adresse email et appareils connectés",
     Icone: Lock,
   },
   {

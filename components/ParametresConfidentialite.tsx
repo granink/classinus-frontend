@@ -1,106 +1,59 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChampMotDePasse } from "./ChampMotDePasse";
 import { Skeleton } from "./Skeleton";
+import { ParametresMotDePasse } from "./ParametresMotDePasse";
+import { ParametresEmail } from "./ParametresEmail";
+import { ParametresAppareils } from "./ParametresAppareils";
+import { GroupeParametres } from "@/components/GroupeParametres";
 import { ReserveAuxComptes } from "@/components/ReserveAuxComptes";
-import { RetourEtat, useRetourEtat } from "@/components/RetourEtat";
-import { connecter } from "@/lib/authFallback";
-import { messageErreurAuthentification } from "@/lib/erreurs";
-import { LONGUEUR_MINI_MOT_DE_PASSE } from "@/lib/reinitialisationMotDePasse";
+import type { CompteSecurite } from "@/lib/compteSecurite";
 import { supabase } from "@/lib/supabase";
 
 // 19/09/2026, demande Bourama : ancien écran "confidentialite" d'EspaceParametres.tsx.
 //
-// 20/12/2026, demande de Bourama : le changement de mot de passe demande maintenant le mot de passe actuel
-// (vérifié par une connexion avec les identifiants du compte), applique la longueur minimale partagée avec la
-// réinitialisation (lib/reinitialisationMotDePasse.ts) et n'affiche plus jamais le texte brut de Supabase.
-// Un compte qui se connecte seulement avec Google n'a pas de mot de passe actuel : le champ n'est pas demandé.
-
-type Identifiant = { email: string } | { phone: string };
+// 21/12/2026, demande de Bourama (audit Paramètres, lot E) : l'écran porte trois groupes : le mot de passe
+// (ParametresMotDePasse), l'adresse email (ParametresEmail) et les appareils connectés (ParametresAppareils).
+// L'identité du compte est lue une seule fois ici et passée aux deux premiers.
 
 function ParametresConfidentialiteContenu() {
-  const [chargement, setChargement] = useState(true);
-  const [identifiant, setIdentifiant] = useState<Identifiant | null>(null);
-  const [aMotDePasse, setAMotDePasse] = useState(true);
-
-  const [motDePasseActuel, setMotDePasseActuel] = useState("");
-  const [motDePasse, setMotDePasse] = useState("");
-  const [confirmationMotDePasse, setConfirmationMotDePasse] = useState("");
-  const [enregistrementMotDePasse, setEnregistrementMotDePasse] = useState(false);
-  const retourMotDePasse = useRetourEtat();
+  const [compte, setCompte] = useState<CompteSecurite | null>(null);
 
   useEffect(() => {
+    let actif = true;
     supabase.auth
       .getUser()
       .then(({ data }) => {
         const utilisateur = data.user;
-        if (!utilisateur) return;
-        const meta = (utilisateur.app_metadata ?? {}) as { providers?: unknown; provider?: unknown };
+        const meta = (utilisateur?.app_metadata ?? {}) as { providers?: unknown; provider?: unknown };
         const fournisseurs: string[] = Array.isArray(meta.providers)
           ? meta.providers.filter((f): f is string => typeof f === "string")
           : typeof meta.provider === "string"
             ? [meta.provider]
             : [];
         // Liste vide : on ne sait pas, on demande le mot de passe actuel par prudence.
-        setAMotDePasse(fournisseurs.length === 0 || fournisseurs.some((f) => f === "email" || f === "phone"));
-        if (utilisateur.email) setIdentifiant({ email: utilisateur.email });
-        else if (utilisateur.phone) setIdentifiant({ phone: utilisateur.phone });
+        const aMotDePasse = fournisseurs.length === 0 || fournisseurs.some((f) => f === "email" || f === "phone");
+        const identifiant = utilisateur?.email
+          ? { email: utilisateur.email }
+          : utilisateur?.phone
+            ? { phone: utilisateur.phone }
+            : null;
+        const emailModifiable = !!utilisateur?.email && (fournisseurs.length === 0 || fournisseurs.includes("email"));
+        if (actif) setCompte({ identifiant, aMotDePasse, emailModifiable });
       })
       .catch(() => {
-        // Silencieux : sans l'identité du compte, le mot de passe actuel ne peut pas être vérifié ici.
-      })
-      .finally(() => setChargement(false));
+        // Sans l'identité du compte, le mot de passe actuel ne peut pas être vérifié : on affiche quand même
+        // l'écran, qui redemande le mot de passe par prudence.
+        if (actif) setCompte({ identifiant: null, aMotDePasse: true, emailModifiable: false });
+      });
+    return () => {
+      actif = false;
+    };
   }, []);
 
-  const verifierActuel = aMotDePasse && identifiant !== null;
-
-  async function changerMotDePasse(e: React.FormEvent) {
-    e.preventDefault();
-    retourMotDePasse.effacer();
-    if (motDePasse.length < LONGUEUR_MINI_MOT_DE_PASSE) {
-      retourMotDePasse.afficherErreur(`Le mot de passe doit faire au moins ${LONGUEUR_MINI_MOT_DE_PASSE} caractères.`);
-      return;
-    }
-    if (motDePasse !== confirmationMotDePasse) {
-      retourMotDePasse.afficherErreur("Les deux mots de passe ne correspondent pas.");
-      return;
-    }
-    if (verifierActuel && motDePasse === motDePasseActuel) {
-      retourMotDePasse.afficherErreur("Le nouveau mot de passe doit être différent de l'actuel.");
-      return;
-    }
-    setEnregistrementMotDePasse(true);
-    try {
-      if (verifierActuel && identifiant) {
-        const verification = await connecter({ ...identifiant, password: motDePasseActuel });
-        if (verification.error) {
-          const identifiantsRefuses =
-            verification.error.code === "invalid_credentials" || /invalid login credentials/i.test(verification.error.message);
-          retourMotDePasse.afficherErreur(
-            identifiantsRefuses
-              ? "Le mot de passe actuel est incorrect."
-              : messageErreurAuthentification(verification.error, "changement")
-          );
-          return;
-        }
-      }
-      const { error } = await supabase.auth.updateUser({ password: motDePasse });
-      if (error) throw error;
-      retourMotDePasse.afficher("Mot de passe mis à jour.");
-      setMotDePasseActuel("");
-      setMotDePasse("");
-      setConfirmationMotDePasse("");
-    } catch (e) {
-      retourMotDePasse.afficherErreur(messageErreurAuthentification(e, "changement"));
-    } finally {
-      setEnregistrementMotDePasse(false);
-    }
-  }
-
-  if (chargement) {
+  if (compte === null) {
     return (
-      <div className="flex flex-col gap-3 rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4" aria-hidden>
+      <div className="flex flex-col gap-3" aria-hidden>
         <Skeleton className="h-4 w-56 rounded" />
         {[0, 1, 2].map((i) => (
           <div key={i} className="flex flex-col gap-1.5">
@@ -114,46 +67,19 @@ function ParametresConfidentialiteContenu() {
   }
 
   return (
-    <form onSubmit={changerMotDePasse} className="flex flex-col gap-3 rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4">
-      <p className="text-sm text-dj-texte-muet">Change le mot de passe de ton compte.</p>
-      {verifierActuel ? (
-        <ChampMotDePasse
-          id="mdp-actuel"
-          label="Mot de passe actuel"
-          value={motDePasseActuel}
-          onChange={setMotDePasseActuel}
-          autoComplete="current-password"
-        />
-      ) : (
-        !aMotDePasse && (
-          <p className="text-xs text-dj-texte-muet">Ton compte se connecte avec Google : aucun mot de passe actuel n&apos;est demandé.</p>
-        )
+    <div className="flex flex-col gap-8">
+      <GroupeParametres titre="Mot de passe" lignes={false}>
+        <ParametresMotDePasse compte={compte} />
+      </GroupeParametres>
+      {compte.identifiant && "email" in compte.identifiant && (
+        <GroupeParametres titre="Adresse email" lignes={false}>
+          <ParametresEmail compte={compte} />
+        </GroupeParametres>
       )}
-      <ChampMotDePasse
-        id="nouveau-mdp"
-        label="Nouveau mot de passe"
-        value={motDePasse}
-        onChange={setMotDePasse}
-        autoComplete="new-password"
-      />
-      <ChampMotDePasse
-        id="confirmation-mdp"
-        label="Confirme le mot de passe"
-        value={confirmationMotDePasse}
-        onChange={setConfirmationMotDePasse}
-        autoComplete="new-password"
-      />
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="submit"
-          disabled={enregistrementMotDePasse || !motDePasse}
-          className="self-start rounded-cgpt-bouton bg-dj-accent-1 px-5 py-2 text-sm font-bold text-[#1A0D02] transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
-        >
-          {enregistrementMotDePasse ? "Mise à jour…" : "Mettre à jour le mot de passe"}
-        </button>
-        <RetourEtat retour={retourMotDePasse.retour} onFin={retourMotDePasse.effacer} />
-      </div>
-    </form>
+      <GroupeParametres titre="Appareils connectés" lignes={false}>
+        <ParametresAppareils />
+      </GroupeParametres>
+    </div>
   );
 }
 

@@ -4,6 +4,8 @@
 
 Organisation de l'écran Préférences (`/parametres/preferences`), modifiée le 21 décembre 2026 (audit des Paramètres, lot B).
 
+Les relances sont passées dans l'écran Notifications le 21 décembre 2026 (voir `PARAMETRES_SECURITE.fr.md`).
+
 ## Groupes
 
 Les réglages sont rangés en groupes avec un titre, au lieu d'une longue colonne. `components/GroupeParametres.tsx` dessine un groupe : un petit titre en capitales au dessus de lignes séparées par un trait fin.
@@ -11,7 +13,7 @@ Les réglages sont rangés en groupes avec un titre, au lieu d'une longue colonn
 | Groupe | Contenu |
 | --- | --- |
 | Apparence | Thème (trois aperçus), langue de l'interface |
-| Classinus | Relances, ouverture automatique du lecteur, mode pédagogique, « Je suis prof » (seulement si le Bureau est visible) |
+| Classinus | Ouverture automatique du lecteur, mode pédagogique, « Je suis prof » (seulement si le Bureau est visible) |
 | Code | Langue de traduction des erreurs, traduction automatique des erreurs |
 | Cet ordinateur | Lancement avec Windows, mise à jour, relais téléphone (appli PC installée seulement) |
 

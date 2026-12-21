@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { SlidersHorizontal, Lock, HelpCircle, Info, Trash2, Download, Smartphone, Accessibility, LogOut, Eraser, Crown, type LucideIcon } from "lucide-react";
+import { SlidersHorizontal, Bell, Lock, HelpCircle, Info, Trash2, Download, Smartphone, Accessibility, LogOut, Eraser, Crown, type LucideIcon } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { lireMonProfil, supprimerMonCompte, exporterMesDonnees, appelerApi } from "@/lib/api";
@@ -325,6 +325,7 @@ function ParametresAccueilContenu() {
 
       <Liste enferme>
         <LigneLien icone={SlidersHorizontal} titre="Préférences" href={ROUTES_PARAMETRES.preferences} />
+        <LigneLien icone={Bell} titre="Notifications" href={ROUTES_PARAMETRES.notifications} />
         {lignesPerso.map((section) => (
           <LigneLien key={section.href} icone={section.Icone} titre={section.label} href={section.href} />
         ))}

@@ -2,7 +2,7 @@
 
 import { useEffect, useContext, useState } from "react";
 import { Monitor, Sun, Moon } from "lucide-react";
-import { lireMonProfil, enregistrerMonProfil } from "@/lib/api";
+import { lireMonProfil } from "@/lib/api";
 import { messageErreur, ErreurApi } from "@/lib/erreurs";
 import { useTheme, type ChoixTheme } from "@/lib/useTheme";
 import { ParametresPreferencesSkeleton } from "./ParametresPreferencesSkeleton";
@@ -51,9 +51,6 @@ function ParametresPreferencesContenu() {
   const [chargement, setChargement] = useState(true);
   const [sansCompte, setSansCompte] = useState(false);
   const [erreurChargement, setErreurChargement] = useState<string | null>(null);
-  const [notifsActives, setNotifsActives] = useState(false);
-  const retourNotifs = useRetourEtat();
-  const [enregistrementNotifs, setEnregistrementNotifs] = useState(false);
   const retourProf = useRetourEtat();
   const [enregistrementProf, setEnregistrementProf] = useState(false);
   // 27/09/2026, chantier "traduction erreurs execution".
@@ -72,8 +69,9 @@ function ParametresPreferencesContenu() {
   const [enregistrementMode, setEnregistrementMode] = useState(false);
 
   useEffect(() => {
+    // 21/12/2026 : le profil ne sert plus qu'à savoir si la personne a un compte (les relances sont passées
+    // dans l'écran Notifications, lot E). L'écran garde donc son chargement et son squelette d'avant.
     lireMonProfil()
-      .then((p: { notifications_proactives_actives: boolean }) => setNotifsActives(!!p.notifications_proactives_actives))
       .catch((e) => {
         if (e instanceof ErreurApi && e.statusCode === 401) {
           setSansCompte(true);
@@ -83,22 +81,6 @@ function ParametresPreferencesContenu() {
       })
       .finally(() => setChargement(false));
   }, []);
-
-  async function basculerNotifs() {
-    const nouvelleValeur = !notifsActives;
-    setNotifsActives(nouvelleValeur);
-    setEnregistrementNotifs(true);
-    retourNotifs.effacer();
-    try {
-      await enregistrerMonProfil({ notifications_proactives_actives: nouvelleValeur });
-      retourNotifs.afficher(nouvelleValeur ? "Relances activées." : "Relances désactivées.");
-    } catch (e) {
-      setNotifsActives(!nouvelleValeur);
-      retourNotifs.afficherErreur(messageErreur(e));
-    } finally {
-      setEnregistrementNotifs(false);
-    }
-  }
 
   async function basculerProf() {
     const nouvelleValeur = !estProfesseur;
@@ -228,15 +210,6 @@ function ParametresPreferencesContenu() {
       </GroupeParametres>
 
       <GroupeParametres titre="Classinus">
-        <ReglageInterrupteur
-          titre="Relances de Classinus"
-          description="Classinus peut te relancer si tu es inactif, pour ne pas perdre le fil."
-          actif={notifsActives}
-          onChange={basculerNotifs}
-          enCours={enregistrementNotifs}
-          retour={retourNotifs.retour}
-          onFinRetour={retourNotifs.effacer}
-        />
         <ReglageInterrupteur
           titre="Ouverture automatique du lecteur"
           description="À la fin d'une réponse, ouvre à droite le premier fichier qu'elle contient. Ordinateur seulement, réglage propre à cet appareil."

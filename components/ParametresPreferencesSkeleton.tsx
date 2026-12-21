@@ -2,13 +2,14 @@ import { Skeleton } from "./Skeleton";
 
 // Skeleton de la page Préférences (ParametresPreferences.tsx). Il suit la forme réelle de l'écran, bloc après
 // bloc et dans le même ordre : groupe Apparence (thème sur trois vignettes, langue de l'interface), groupe
-// Classinus (relances, ouverture automatique du lecteur, mode pédagogique, et « je suis prof » seulement si
+// Classinus (ouverture automatique du lecteur, mode pédagogique, et « je suis prof » seulement si
 // Bureau est visible), groupe Code (langue de traduction des erreurs en liste, traduction automatique).
 // Le groupe « Cet ordinateur » n'est pas ici : il vient de la page, il est propre à l'appli PC et se charge seul.
 //
 // RÈGLE PERMANENTE (demande de Bourama, 28/11/2026) : dès qu'un réglage est ajouté, retiré ou déplacé dans
 // ParametresPreferences.tsx, ce skeleton est mis à jour dans la même modification, pour qu'il ne saute jamais
-// à l'arrivée du vrai contenu. Mis à jour le 21/12/2026 pour les trois groupes (audit Paramètres, lot B).
+// à l'arrivée du vrai contenu. Mis à jour le 21/12/2026 pour les trois groupes (audit Paramètres, lot B), puis pour le retrait des relances,
+// passées dans l'écran Notifications (lot E).
 const LIGNE = "flex flex-col gap-2 py-4 first:pt-0 last:pb-0";
 
 function TitreGroupe() {
@@ -69,7 +70,6 @@ export function ParametresPreferencesSkeleton({ avecProf = false }: { avecProf?:
       </Groupe>
 
       <Groupe>
-        <LigneInterrupteur />
         <LigneInterrupteur lignesDeTexte={2} />
         {/* Mode pédagogique : toujours là. « Je suis prof » : seulement quand le Bureau est visible. */}
         <LigneInterrupteur />

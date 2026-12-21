@@ -2,7 +2,7 @@
 
 [English version] · [Français](PARAMETRES_SECURITE.fr.md)
 
-Rules for the Settings screens (`/parametres`), changed on 20 December 2026.
+Rules for the Settings screens (`/parametres`), changed on 20 December 2026 and 21 December 2026 (Settings audit, batch E).
 
 ## Confirmation windows
 
@@ -22,6 +22,23 @@ Rules for the Settings screens (`/parametres`), changed on 20 December 2026.
 - The current password is checked first (a sign-in with the account's own email or phone). An account that only signs in with Google has no current password, so the field is not shown.
 - The minimum length is `LONGUEUR_MINI_MOT_DE_PASSE` in `lib/reinitialisationMotDePasse.ts` (8), shared with the reset page. Sign-up is limited only by the Supabase server setting.
 - Errors go through `messageErreurAuthentification(e, "changement")`. The raw Supabase text is never shown.
+- The check lives in `lib/verifierMotDePasseActuel.ts`, shared with the email change. It signs in on a throwaway client that keeps nothing in the browser and signs out at once. With the app's own client, every check would open one more session in the account: it would show up as a fake device in "Connected devices" and replace the current session.
+
+## Email address
+
+- `components/ParametresEmail.tsx`. Supabase sends a confirmation link and only changes the address once it is opened (and, depending on the project setting, from the old address too). The current password is asked first.
+- A Google-only account has no address of its own to change here: the screen says it is changed in the Google account.
+
+## Connected devices
+
+- `components/ParametresAppareils.tsx` lists the sessions of the account (`GET /api/mes-sessions`) and signs one out (`DELETE /api/mes-sessions/{id}`). The browser cannot read Supabase sessions, so two server-only SQL functions do it (`migrations/2026_12_21_securite_sessions_notifications.sql` in the backend). The IP address is never returned or shown.
+- The current device cannot be signed out from the list (the server refuses it): use "Sign out" on the home page.
+- "Sign out everywhere" calls Supabase directly with the `global` scope, then goes back to the sign-in page. Access tokens already issued can stay valid for a short time, the server refuses a session that no longer exists.
+
+## Notifications
+
+- `components/ParametresNotifications.tsx` (`/parametres/notifications`). The categories and their state come from `GET /api/mes-notifications`; the screen only keeps their texts, and ignores a category it does not know yet. Reminders keep their profile setting (`notifications_proactives_actives`).
+- To add a category: add it to `CATEGORIES_PAR_DEFAUT` in the backend `core/preferences_notifications.py`, pass `categorie="..."` to `envoyer_notification_push` where it is sent, then add its texts here and in `lib/i18n/interface.ts`.
 
 ## Switch and status feedback
 
@@ -32,5 +49,5 @@ Rules for the Settings screens (`/parametres`), changed on 20 December 2026.
 ## Home screen layout
 
 - The account card comes first: photo, name with the plan name, email, then the Subscription row (links to `/abonnements`) and Sign out. The email comes from the sign-in session, the plan name from the profile.
-- Then, in framed groups: Preferences, Memory, MCP apps and Privacy and security; Help and About; Export my data (a single bare row); the Sensitive area last. The phone and accessibility group stays where it was, hidden on the installed PC app.
+- Then, in framed groups: Preferences, Notifications, Memory, MCP apps and Privacy and security; Help and About; Export my data (a single bare row); the Sensitive area last. The phone and accessibility group stays where it was, hidden on the installed PC app.
 - Memory and MCP apps take their name and icon from `lib/sectionsPersonnaliser.tsx`, so they follow any change made there.
