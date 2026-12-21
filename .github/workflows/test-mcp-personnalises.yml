@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - "components/connexions/McpPersonnalises.tsx"
+      - "components/connexions/PanneauFormulaireMcp.tsx"
+      - "components/connexions/CarteMcpPersonnalise.tsx"
       - "components/connexions/EspaceConnexions.tsx"
       - "lib/api.ts"
       - "lib/outils.ts"

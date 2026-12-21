@@ -2,14 +2,18 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
-const [panel, connections, api, tools, oauth, labels] = await Promise.all([
+const [ecran, formulaire, carte, connections, api, tools, oauth, labels] = await Promise.all([
   read("../components/connexions/McpPersonnalises.tsx"),
+  read("../components/connexions/PanneauFormulaireMcp.tsx"),
+  read("../components/connexions/CarteMcpPersonnalise.tsx"),
   read("../components/connexions/EspaceConnexions.tsx"),
   read("../lib/api.ts"),
   read("../lib/outils.ts"),
   read("../app/oauth/retour/page.tsx"),
   read("../lib/i18n/interface.ts"),
 ]);
+// Le panneau est réparti sur trois fichiers : liste, formulaire et carte d'un serveur.
+const panel = [ecran, formulaire, carte].join("\n");
 
 assert.ok(connections.includes("<McpPersonnalises />"), "le panneau doit être visible dans Applications connectées");
 assert.ok(connections.includes('import { McpPersonnalises }'), "le panneau doit être importé");
