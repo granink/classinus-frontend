@@ -40,7 +40,7 @@ const non = [
 for (const a of oui) assert.equal(documentModifiable(a), true, a);
 for (const a of non) assert.equal(documentModifiable(a), false, a);
 assert.ok(LONGUEUR_MIN_PASSAGE >= 2);
-for (const m of ["•", "◦", "▪", "-", "–", "1.", "12)", "a.", "(2)", " • "]) assert.equal(estUneMarquePuce(m), true, m);
+for (const m of ["•", "◦", "▪", "-", "–", "»", "›", "▸", "◆", "·", "1.", "12)", "a.", "(2)", " • "]) assert.equal(estUneMarquePuce(m), true, m);
 for (const m of ["", "Bilan", "Point 1", "2026", "Oui.", "• texte"]) assert.equal(estUneMarquePuce(m), false, m);
 // Sélection de cellules dans l'aperçu Excel.
 const r = rectangleEntre({ ligne: 5, colonne: 4 }, { ligne: 2, colonne: 7 });
