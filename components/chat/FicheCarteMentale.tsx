@@ -92,11 +92,13 @@ function construireDefinition(fiche: FicheCarteMentaleData): { definition: strin
   return { definition: ctx.lignes.join("\n"), variables: variables as CSSProperties };
 }
 
+// Decision de Bourama : la carte mentale (organigramme) de la fiche s'affiche sans carte, sur le fond du chat.
+// Les 5 autres fiches gardent leur cadre. Ne pas remettre de cadre ici sans qu'il le demande.
 export function FicheCarteMentale({ fiche }: { fiche: FicheCarteMentaleData }) {
   const { definition, variables } = useMemo(() => construireDefinition(fiche), [fiche]);
   const couleurRacine = couleurHexSure(fiche.couleur);
   return (
-    <div className="my-3 animate-dj-fade-in rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4">
+    <div className="my-3 animate-dj-fade-in">
       <div className="mb-3 flex items-center gap-2">
         {/* Pastille neutre par defaut, a la teinte choisie par Classinus si elle existe. */}
         <span
