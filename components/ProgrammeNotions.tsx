@@ -174,7 +174,7 @@ function optionsPourFusion(racines: NoeudNotion[], idExclu: string): OptionMenu[
   const parcourir = (liste: NoeudNotion[], profondeur: number) => {
     for (const n of liste) {
       if (!idsExclus.has(n.id)) {
-        resultat.push({ id: n.id, label: `${"— ".repeat(profondeur)}${n.nom}` });
+        resultat.push({ id: n.id, label: `${"· ".repeat(profondeur)}${n.nom}` });
       }
       parcourir(n.enfants, profondeur + 1);
     }
@@ -724,7 +724,7 @@ export function ProgrammeNotions() {
               {structureProposee ? (
                 <div className="flex flex-col gap-2">
                   <p className="text-xs text-dj-texte-muet">
-                    Structure proposée -- vérifie avant d&apos;appliquer (les notions existantes ne sont pas touchées) :
+                    Structure proposée, vérifie avant d&apos;appliquer (les notions existantes ne sont pas touchées) :
                   </p>
                   <div className="max-h-56 overflow-y-auto rounded-lg border border-dj-bordure bg-dj-surface p-2">
                     <ArbrePropose noeuds={structureProposee} profondeur={0} />
@@ -755,7 +755,7 @@ export function ProgrammeNotions() {
               ) : (
                 <div className="flex flex-col gap-2">
                   <p className="text-xs text-dj-texte-muet">
-                    Dépose un document (PDF, Word ou Excel) -- un sommaire, un plan de cours, une table des matières. Une structure
+                    Dépose un document (PDF, Word ou Excel) : un sommaire, un plan de cours, une table des matières. Une structure
                     de notions te sera proposée pour validation.
                   </p>
                   <input

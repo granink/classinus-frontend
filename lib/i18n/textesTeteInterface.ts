@@ -3,6 +3,10 @@
 // Même principe que la table EN de lib/i18n/interface.ts : la clé est le texte français exact affiché à l'écran,
 // la valeur sa version anglaise. Fusionnée en premier dans INDEX_EN, avant EN (voir interface.ts).
 export const EN_TETE_INTERFACE: Record<string, string> = {
+  // Signalements (espace admin) et À propos (21/12/2026).
+  "Envoyé par": "Sent by",
+  ", depuis": ", from",
+  "Version de l'appli :": "App version:",
   // Paramètres, lot E : notifications par catégorie, adresse email, appareils connectés (21/12/2026).
   "Notifications": "Notifications",
   "Choisir ce pour quoi Classinus te prévient": "Choose what Classinus notifies you about",

@@ -21,6 +21,7 @@ const etapes = [
   ['Types', 'npx', ['tsc', '--noEmit', '-p', '.']],
   ['Couleurs du thème', 'node', ['tests/verifier-couleurs-theme.mjs']],
   ['Composants natifs', 'node', ['tests/verifier-composants-natifs.mjs']],
+  ['Textes sans anglais', 'npm', ['run', '--silent', 'audit:i18n']],
   ...Object.keys(paquet.scripts)
     .filter((nom) => nom.startsWith('test:') && nom !== 'test:regles' && !/couleurs-theme|composants-natifs/.test(nom) && !(nom in DESACTIVES))
     .map((nom) => [nom, 'npm', ['run', '--silent', nom]]),

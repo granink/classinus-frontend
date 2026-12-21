@@ -50,18 +50,11 @@
   "components/VisionneuseBibliotheque.tsx": 1
  },
  "R5": {
-  "app/dev-demo-question/page.tsx": 1,
-  "components/BibliothequePublique.tsx": 2,
   "components/chat/BulleMessage.tsx": 1,
   "components/chat/citations.ts": 3,
-  "components/chat/graphique/Infobulle.tsx": 1,
-  "components/EditeurComportement.tsx": 4,
-  "components/EspaceBibliotheque.tsx": 1,
-  "components/ListeCorrectionsProf.tsx": 3,
-  "components/ProgrammeNotions.tsx": 3,
   "lib/erreurs.ts": 3,
   "lib/geminiLive.ts": 2,
-  "lib/i18n/interface.ts": 17,
+  "lib/i18n/interface.ts": 2,
   "lib/lecteurs/pucesDiapositive.ts": 2,
   "lib/titreReflexion.ts": 2
  },

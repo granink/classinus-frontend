@@ -1557,7 +1557,7 @@ async function envoyerFichiersDirect(fichiersChoisis: FileList | File[]) {
                           {f.statut_vectorisation === "echec" ? (
                             <>
                               <p>
-                                Échec du traitement -- l'IA ne peut pas retrouver ce fichier par son
+                                Échec du traitement : l'IA ne peut pas retrouver ce fichier par son
                                 contenu. Un nouveau réessai automatique aura lieu sous peu.
                               </p>
                               <button

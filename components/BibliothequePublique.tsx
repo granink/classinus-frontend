@@ -2498,7 +2498,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
                           {entree.statut_vectorisation === "echec" ? (
                             <>
                               <p>
-                                Échec du traitement -- l'IA ne peut pas retrouver ce fichier par son
+                                Échec du traitement : l'IA ne peut pas retrouver ce fichier par son
                                 contenu. Un nouveau réessai automatique aura lieu sous peu.
                               </p>
                               <button
@@ -2970,7 +2970,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
               </>
             ) : (
               <div className="flex flex-col gap-1">
-                <p className="text-sm text-dj-texte-muet">{fichiers.length} fichiers -- chacun garde son nom, pas de description.</p>
+                <p className="text-sm text-dj-texte-muet">{fichiers.length} fichiers : chacun garde son nom, pas de description.</p>
                 <div className="flex max-h-40 flex-col gap-1 overflow-y-auto">
                   {fichiers.map((f, i) => (
                     <div key={i} className="flex items-center justify-between gap-2 rounded-cgpt-bouton border border-dj-bordure px-3 py-1.5 text-xs text-dj-texte">

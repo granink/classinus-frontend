@@ -104,7 +104,7 @@ export default function PageDemoQuestion() {
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-6 bg-dj-fond p-6">
       <h1 className="text-lg font-semibold text-dj-texte">
-        Démo temporaire — bloc ```question (Lot 2)
+        Démo temporaire : bloc ```question (Lot 2)
       </h1>
       {EXEMPLES.map((exemple, i) => (
         <div key={i}>
