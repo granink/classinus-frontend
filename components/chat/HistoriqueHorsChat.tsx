@@ -12,9 +12,9 @@
 
 import { useCallback, useContext, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { ListeHistorique } from "@/components/chat/ListeHistorique";
+import { ListeHistorique } from "@/components/chat/ListeHistoriqueRecherchable";
 import { HistoriquePleinEcran } from "@/components/chat/HistoriquePleinEcran";
-import { RechercheHistorique } from "@/components/chat/RechercheHistorique";
+import { ChampRechercheHistorique } from "@/components/chat/RechercheHistorique";
 import {
   ContexteChat,
   useOuvrirConversationDepuisPage,
@@ -74,7 +74,7 @@ export function HistoriqueHorsChat({
   return (
     <>
       {avecSeparateur && <div className="my-2 h-px w-full flex-shrink-0 bg-dj-bordure" />}
-      {avecRecherche && <RechercheHistorique onSelectionner={choisir} />}
+      {avecRecherche && <ChampRechercheHistorique zone="tiroir" />}
       <div className="animate-dj-fade-in-rapide">
         <div className={`flex items-center justify-between ${classeEntete}`}>
           <span className="text-xs font-semibold text-dj-texte-muet">{t("Historique")}</span>
@@ -89,6 +89,7 @@ export function HistoriqueHorsChat({
           </button>
         </div>
         <ListeHistorique
+          zone={avecRecherche ? "tiroir" : "rail"}
           conversationActiveId={ctx?.cle}
           onSelectionner={choisir}
           onChoisirActive={apresChoix}

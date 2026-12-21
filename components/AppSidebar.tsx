@@ -49,8 +49,9 @@ import { useFermetureAuRetour } from "@/lib/contexteRetour";
 import { useEstDesktop } from "@/lib/useEstDesktop";
 import { useGlissementOuvreMenu } from "@/lib/useGlissementOuvreMenu";
 import { useProposerTelechargementPc } from "@/lib/useProposerTelechargementPc";
-import { ListeHistorique } from "@/components/chat/ListeHistorique";
-import { RechercheHistorique } from "@/components/chat/RechercheHistorique";
+import { ListeHistorique } from "@/components/chat/ListeHistoriqueRecherchable";
+import { ChampRechercheHistorique } from "@/components/chat/RechercheHistorique";
+import { useRechercheHistorique } from "@/lib/rechercheHistorique";
 import { HistoriqueHorsChat } from "@/components/chat/HistoriqueHorsChat";
 import { HistoriquePleinEcran } from "@/components/chat/HistoriquePleinEcran";
 import { useMiseAJourDisponible } from "@/lib/useMiseAJourDisponible";
@@ -326,6 +327,8 @@ export function AppSidebar({
   // (menu des trois points, renommage, suppression) : la barre ne se replie
   // pas pendant ce temps.
   const [listeHistoriqueOccupee, setListeHistoriqueOccupee] = useState(false);
+  // La barre reste ouverte tant que le champ de recherche de l'historique est ouvert.
+  const rechercheRailOuverte = useRechercheHistorique("rail").ouvert;
   // Pages autres que le chat : l'historique vient du contexte partage (voir HistoriqueHorsChat.tsx).
   const ctxHistorique = useContext(ContexteChat)?.historique ?? [];
   // Historique en plein ecran (01/10/2026), ouvert depuis la fleche du titre Historique.
@@ -347,7 +350,7 @@ export function AppSidebar({
   // Vrai tant que la souris est sur le rail : permet de replier le rail une
   // fois les menus ouverts fermes, si la souris est deja partie.
   const sourisSurRail = useRef(false);
-  const aUnMenuOuvert = actionsDeplie || Boolean(groupeOuvertId) || profilDeplie || listeHistoriqueOccupee;
+  const aUnMenuOuvert = actionsDeplie || Boolean(groupeOuvertId) || profilDeplie || listeHistoriqueOccupee || rechercheRailOuverte;
   useEffect(() => {
     if (survolRail && !aUnMenuOuvert && !sourisSurRail.current) setSurvolRail(false);
   }, [survolRail, aUnMenuOuvert]);
@@ -674,7 +677,7 @@ export function AppSidebar({
         }}
         onMouseLeave={() => {
           sourisSurRail.current = false;
-          if (!(actionsDeplie || groupeOuvertId || profilDeplie || listeHistoriqueOccupee)) setSurvolRail(false);
+          if (!(actionsDeplie || groupeOuvertId || profilDeplie || listeHistoriqueOccupee || rechercheRailOuverte)) setSurvolRail(false);
         }}
         className={`absolute inset-y-0 left-0 z-[46] hidden flex-shrink-0 flex-col border-r border-dj-bordure bg-dj-rail px-2 pb-3 pt-[calc(0.125rem_+_var(--safe-top,0px))] transition-[width] duration-300 ease-out [--dj-surface-haute:var(--dj-rail-survol)] [--dj-texte-muet:var(--dj-rail-texte)] md:flex ${
           actionsDeplie || profilDeplie ? "overflow-visible" : "overflow-y-auto overflow-x-hidden"
@@ -725,7 +728,7 @@ export function AppSidebar({
 
         {contexteChat && !railOuvert && <BoutonCreer onClick={creer} repliee className="mb-2 ml-1" />}
 
-        {railOuvert && <RechercheHistorique variante="rail" onSelectionner={contexteChat ? (fil) => onSelectionnerConversation?.(fil) : undefined} />}
+        {railOuvert && <ChampRechercheHistorique zone="rail" variante="rail" />}
 
         {navComplete.map((o) => (
           <BulleAuSurvol key={o.href} texte={o.label} actif={!railOuvert}>
@@ -768,6 +771,7 @@ export function AppSidebar({
                 </button>
               </div>
               <ListeHistorique
+                zone="rail"
                 conversationActiveId={conversationActiveId}
                 onSelectionner={(fil) => onSelectionnerConversation?.(fil)}
                 onSupprimee={onConversationSupprimee}
@@ -1074,7 +1078,7 @@ export function AppSidebar({
               les deux traits defile ensemble et disparait net au trait. */}
           <div ref={setZoneTiroir} className="dj-scroll-isole min-h-24 flex-1 overflow-y-auto overflow-x-hidden">
           <div className="py-2">
-            {contexteChat && <RechercheHistorique onSelectionner={choisirConversationMobile} />}
+            {contexteChat && <ChampRechercheHistorique zone="tiroir" />}
             {/* Tiroir mobile du chat : les mêmes entrées, dans le même ordre, que
                 la barre d'onglets mobile, chacune avec ses sous-sections
                 (MenuGroupe, variante mobile). Sans Accueil (rejoint le "Plus"
@@ -1129,6 +1133,7 @@ export function AppSidebar({
                   </button>
                 </div>
                 <ListeHistorique
+                  zone="tiroir"
                   conversationActiveId={conversationActiveId}
                   onSelectionner={choisirConversationMobile}
                   onChoisirActive={fermerMenuApresChoix}
