@@ -14,7 +14,17 @@ import { sansAccents } from "./sansAccents";
 // panneau, sans réduire les fiches ni les animations.
 // noms : null pour l'onglet Sites, qui n'a que la recherche.
 
-function Champ({ valeur, onChange }: { valeur: string; onChange: (v: string) => void }) {
+function Champ({
+  valeur,
+  onChange,
+  onFocus,
+  onBlur,
+}: {
+  valeur: string;
+  onChange: (v: string) => void;
+  onFocus?: () => void;
+  onBlur?: () => void;
+}) {
   return (
     <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-dj-bordure bg-dj-surface px-3 py-1.5">
       <Search size={14} className="shrink-0 text-dj-texte-muet" aria-hidden />
@@ -22,6 +32,8 @@ function Champ({ valeur, onChange }: { valeur: string; onChange: (v: string) => 
         type="search"
         value={valeur}
         onChange={(e) => onChange(e.target.value)}
+        onFocus={onFocus}
+        onBlur={onBlur}
         maxLength={100}
         placeholder={texteCreations("recherche")}
         aria-label={texteCreations("recherche")}
@@ -68,11 +80,13 @@ const LARGEUR_MAX = 224;
 
 function useMarges(marque: React.RefObject<HTMLDivElement | null>) {
   const [place, setPlace] = useState(0);
+  const [telephone, setTelephone] = useState(false);
   useEffect(() => {
     const el = marque.current?.parentElement;
     if (!el) return;
     const zone = (el.closest('[class*="max-w-3xl"]') as HTMLElement | null)?.parentElement ?? document.body;
     const mesurer = () => {
+      setTelephone(window.innerWidth < 768);
       const a = el.getBoundingClientRect();
       const z = zone.getBoundingClientRect();
       setPlace(Math.max(0, Math.floor(Math.min(a.left - z.left, z.right - a.right))));
@@ -87,7 +101,7 @@ function useMarges(marque: React.RefObject<HTMLDivElement | null>) {
       window.removeEventListener("resize", mesurer);
     };
   }, [marque]);
-  return place;
+  return { place, telephone };
 }
 
 export function PanneauNoms({
@@ -103,16 +117,17 @@ export function PanneauNoms({
 }) {
   const [ouvert, setOuvert] = useState(false);
   const marque = useRef<HTMLDivElement>(null);
-  const place = useMarges(marque);
-  const large = place >= MARGE_MINI;
+  const { place, telephone } = useMarges(marque);
+  const large = !telephone && place >= MARGE_MINI;
+  const [listeOuverte, setListeOuverte] = useState(false);
   const largeur = Math.min(LARGEUR_MAX, place - 24);
   const visibles = noms ? filtrerNoms(noms, recherche) : [];
 
   return (
     <>
       <div ref={marque} aria-hidden className="pointer-events-none absolute inset-0" />
-      {/* Écran étroit : barre fixe en haut avec la recherche et le bouton Noms. */}
-      {!large && (
+      {/* Téléphone : barre fixe en haut avec la recherche et le bouton Noms. */}
+      {telephone && (
         <div className="sticky top-0 z-20 -mx-1 flex items-center gap-2 bg-dj-fond px-1 py-2">
           <Champ valeur={recherche} onChange={onRecherche} />
           {noms && (
@@ -125,6 +140,35 @@ export function PanneauNoms({
               {texteCreations("noms.bouton")}
             </button>
           )}
+        </div>
+      )}
+
+      {/* Ordinateur sans assez de marge (le chat est ouvert à côté de la page, par exemple) : pas de
+          bouton Noms, la liste des noms s'ouvre sous la barre de recherche dès qu'on la touche. */}
+      {!telephone && !large && (
+        <div className="sticky top-0 z-20 -mx-1 bg-dj-fond px-1 py-2">
+          <div className="relative flex">
+            <Champ
+              valeur={recherche}
+              onChange={onRecherche}
+              onFocus={() => setListeOuverte(true)}
+              onBlur={() => setListeOuverte(false)}
+            />
+            {noms && listeOuverte && (
+              <div
+                onMouseDown={(e) => e.preventDefault()}
+                className="dj-scroll-isole absolute left-0 right-0 top-full mt-1 max-h-[60dvh] overflow-y-auto rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-1 shadow-lg"
+              >
+                <ListeNoms
+                  elements={visibles}
+                  onAller={(el) => {
+                    onAller(el);
+                    (document.activeElement as HTMLElement | null)?.blur();
+                  }}
+                />
+              </div>
+            )}
+          </div>
         </div>
       )}
 
@@ -146,7 +190,7 @@ export function PanneauNoms({
       )}
 
       {ouvert &&
-        !large &&
+        telephone &&
         noms &&
         typeof document !== "undefined" &&
         createPortal(

@@ -192,6 +192,7 @@ function MenuHamburgerNatifInterne({ connecte }: { connecte: boolean }) {
           <BlocsMenuPlus sectionsNavigation={SECTIONS_BASE} onNaviguer={naviguerDepuisPlus} />
           <HistoriqueHorsChat
             avecSeparateur
+            avecRecherche
             classeEntete="pb-1 pl-2 pt-0.5"
             defilementParent={zoneMenu}
             ouvrir={ouvrirConversationDepuisMenu}

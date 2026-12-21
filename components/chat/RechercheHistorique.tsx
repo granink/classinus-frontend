@@ -6,7 +6,16 @@ import { Search, X } from "lucide-react";
 import { appelerApi } from "@/lib/api";
 import { AGENT_INVITE_ID, useOuvrirConversationDepuisPage, type FilConversation } from "@/lib/contexteChat";
 import { useLocale } from "@/lib/i18n/useLocale";
-import { CELLULE_ICONE_TACTILE, ECART_LIBELLE_TIROIR, TAILLE_ICONE_RAIL, TRAIT_ICONE_RAIL } from "@/lib/styleBarreLaterale";
+import {
+  CELLULE_ICONE_RAIL,
+  CELLULE_ICONE_TACTILE,
+  ECART_ELEMENTS_RAIL,
+  ECART_ELEMENTS_TIROIR,
+  ECART_LIBELLE_TIROIR,
+  RAPPROCHE_LIBELLE_RAIL,
+  TAILLE_ICONE_RAIL,
+  TRAIT_ICONE_RAIL,
+} from "@/lib/styleBarreLaterale";
 
 // Recherche dans l'historique des conversations (21/12/2026, demande de Bourama) : un bouton comme
 // Tableau de bord ou Éditeur (même style de ligne que la barre latérale), dans l'historique en plein écran (HistoriquePleinEcran.tsx), qui ouvre une fenêtre de recherche. La recherche est faite par le serveur sur
@@ -39,7 +48,16 @@ const TEXTES = {
 
 type Resultat = FilConversation & { cle: string };
 
-export function RechercheHistorique({ onSelectionner, onFermee }: { onSelectionner?: (fil: FilConversation) => void; onFermee?: () => void }) {
+export function RechercheHistorique({
+  onSelectionner,
+  onFermee,
+  variante = "tiroir",
+}: {
+  onSelectionner?: (fil: FilConversation) => void;
+  onFermee?: () => void;
+  // rail : barre latérale d'ordinateur ; tiroir : menus du téléphone et historique en plein écran.
+  variante?: "rail" | "tiroir";
+}) {
   const t = TEXTES[useLocale() === "en" ? "en" : "fr"];
   const ouvrirParDefaut = useOuvrirConversationDepuisPage();
   const [ouvert, setOuvert] = useState(false);
@@ -104,17 +122,21 @@ export function RechercheHistorique({ onSelectionner, onFermee }: { onSelectionn
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOuvert(true)}
-        aria-label={t.titre}
-        className={`group flex w-full items-center ${ECART_LIBELLE_TIROIR} rounded-xl px-2 text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte`}
-      >
-        <span className={CELLULE_ICONE_TACTILE}>
-          <Search size={TAILLE_ICONE_RAIL} strokeWidth={TRAIT_ICONE_RAIL} aria-hidden />
-        </span>
-        <span className="text-sm font-medium">{t.bouton}</span>
-      </button>
+      <div className={variante === "rail" ? ECART_ELEMENTS_RAIL : ECART_ELEMENTS_TIROIR}>
+        <button
+          type="button"
+          onClick={() => setOuvert(true)}
+          aria-label={t.titre}
+          className={`group flex w-full items-center rounded-xl text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte ${
+            variante === "rail" ? "gap-2" : `${ECART_LIBELLE_TIROIR} px-2`
+          }`}
+        >
+          <span className={variante === "rail" ? CELLULE_ICONE_RAIL : CELLULE_ICONE_TACTILE}>
+            <Search size={TAILLE_ICONE_RAIL} strokeWidth={TRAIT_ICONE_RAIL} aria-hidden />
+          </span>
+          <span className={`text-sm font-medium ${variante === "rail" ? RAPPROCHE_LIBELLE_RAIL : ""}`}>{t.bouton}</span>
+        </button>
+      </div>
       {ouvert &&
         typeof document !== "undefined" &&
         createPortal(

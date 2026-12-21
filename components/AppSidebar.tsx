@@ -50,6 +50,7 @@ import { useEstDesktop } from "@/lib/useEstDesktop";
 import { useGlissementOuvreMenu } from "@/lib/useGlissementOuvreMenu";
 import { useProposerTelechargementPc } from "@/lib/useProposerTelechargementPc";
 import { ListeHistorique } from "@/components/chat/ListeHistorique";
+import { RechercheHistorique } from "@/components/chat/RechercheHistorique";
 import { HistoriqueHorsChat } from "@/components/chat/HistoriqueHorsChat";
 import { HistoriquePleinEcran } from "@/components/chat/HistoriquePleinEcran";
 import { useMiseAJourDisponible } from "@/lib/useMiseAJourDisponible";
@@ -724,6 +725,8 @@ export function AppSidebar({
 
         {contexteChat && !railOuvert && <BoutonCreer onClick={creer} repliee className="mb-2 ml-1" />}
 
+        {railOuvert && <RechercheHistorique variante="rail" onSelectionner={contexteChat ? (fil) => onSelectionnerConversation?.(fil) : undefined} />}
+
         {navComplete.map((o) => (
           <BulleAuSurvol key={o.href} texte={o.label} actif={!railOuvert}>
             {rendreLienOnglet({ onglet: o, mouvement: MOUVEMENT_NAV })}
@@ -1071,6 +1074,7 @@ export function AppSidebar({
               les deux traits defile ensemble et disparait net au trait. */}
           <div ref={setZoneTiroir} className="dj-scroll-isole min-h-24 flex-1 overflow-y-auto overflow-x-hidden">
           <div className="py-2">
+            {contexteChat && <RechercheHistorique onSelectionner={choisirConversationMobile} />}
             {/* Tiroir mobile du chat : les mêmes entrées, dans le même ordre, que
                 la barre d'onglets mobile, chacune avec ses sous-sections
                 (MenuGroupe, variante mobile). Sans Accueil (rejoint le "Plus"
