@@ -2,6 +2,7 @@
 
 import { useContext, useState } from "react";
 import { VisionneuseImage } from "./VisionneuseImage";
+import { MentionImageGeneree } from "./MentionImageGeneree";
 import { ContexteRangeeImages, sourceDeImage } from "./RangeeImagesContexte";
 import { signalerImageCassee, useImagesCassees } from "@/lib/imagesCassees";
 import { telecharger as telechargerFichier } from "@/lib/telecharger";
@@ -61,6 +62,7 @@ export function ImageMessage({ src, alt, titre }: { src?: string; alt?: string; 
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- source dynamique fournie par le modèle, pas un asset local optimisable */}
         <img
+          loading="lazy"
           src={src}
           alt={alt || ""}
           onLoad={() => setChargee(true)}
@@ -71,6 +73,7 @@ export function ImageMessage({ src, alt, titre }: { src?: string; alt?: string; 
           className={`max-h-96 w-auto transition-opacity duration-500 ${chargee ? "opacity-100" : "opacity-0"}`}
         />
       </button>
+      {chargee && <MentionImageGeneree sources={[src]} />}
 
       {ouverte && (
         // Consolidé (audit 25/08/2026) dans VisionneuseImage.tsx -- ce

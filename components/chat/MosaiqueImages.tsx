@@ -1,5 +1,6 @@
 "use client";
 
+import { MentionImageGeneree } from "./MentionImageGeneree";
 import { useState } from "react";
 import { VisionneuseImage } from "./VisionneuseImage";
 import { signalerImageCassee, useImagesCassees } from "@/lib/imagesCassees";
@@ -102,6 +103,7 @@ export function MosaiqueImages({ images, petite = false }: { images: ImageMosaiq
           />
         ))}
       </div>
+      <MentionImageGeneree sources={montrees.map((i) => i.src)} />
       {ouverte && (
         <VisionneuseImage
           src={ouverte.src}
