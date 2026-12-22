@@ -73,7 +73,8 @@
     "test:skills-github": "node tests/verifier-skills-github.mjs",
     "test:graphiques-excel": "node tests/verifier-graphiques-excel.mjs",
     "test:animations-pptx": "node --experimental-strip-types tests/verifier-animations-pptx.mjs",
-    "test:signature-ota": "node tests/verifier-signature-ota.mjs"
+    "test:signature-ota": "node tests/verifier-signature-ota.mjs",
+    "test:requete-outil": "node --experimental-strip-types tests/verifier-requete-outil.mjs"
   },
   "dependencies": {
     "@anaralabs/lector": "3.7.1",

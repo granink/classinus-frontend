@@ -65,7 +65,7 @@ export interface RevelationContinue {
 export const EVENEMENT_REPRISE_SUIVI = "dj-reprise-suivi-bas";
 
 // Envoyé sur window quand une réponse a fini de se découvrir (ou est arrêtée) : ChatIA.tsx remesure alors
-// la distance au bas pour le bouton « aller en bas », que rien ne met à jour pendant la révélation.
+// la distance au bas pour le suivi de la liste, que rien ne met à jour pendant la révélation.
 export const EVENEMENT_FIN_REVELATION = "dj-fin-revelation";
 
 export function creerRevelationContinue(zone: HTMLElement, auFin: () => void): RevelationContinue {
