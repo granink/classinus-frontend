@@ -66,7 +66,7 @@ export function ApercuWord(props: PropsApercuOffice) {
     async function afficher() {
       let octets: ArrayBuffer;
       try {
-        octets = await convertirSurServeur("word-en-pdf", tampon, nomFichier);
+        octets = await convertirSurServeur("word-en-pdf", tampon, nomFichier, adresse);
       } catch {
         if (!annule) setPhase({ nom: "secours" });
         return;

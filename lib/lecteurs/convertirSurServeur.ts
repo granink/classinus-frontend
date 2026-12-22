@@ -19,7 +19,9 @@ function cle(route: string, nom: string, tampon: ArrayBuffer): string {
   return `${route}|${nom}|${octets.length}|${empreinte}`;
 }
 
-export async function convertirSurServeur(route: RouteConversion, tampon: ArrayBuffer, nom: string): Promise<ArrayBuffer> {
+// `lien` : adresse du fichier dans le stockage de Classinus. Pour un Word, le serveur le lit alors lui-même au lieu
+// de le recevoir une seconde fois depuis le navigateur ; en cas d'échec, l'envoi du fichier reste le repli.
+export async function convertirSurServeur(route: RouteConversion, tampon: ArrayBuffer, nom: string, lien?: string): Promise<ArrayBuffer> {
   const memoire = cle(route, nom, tampon);
   const deja = converties.get(memoire);
   if (deja) return deja;
@@ -29,10 +31,19 @@ export async function convertirSurServeur(route: RouteConversion, tampon: ArrayB
   } = await supabase.auth.getSession();
   if (!session?.access_token) throw new Error("non connecté");
 
+  let parLien: Response | null = null;
+  if (route === "word-en-pdf" && lien?.includes("/fichiers/r2/")) {
+    parLien = await fetch(`${API_URL}/api/lecteurs/word-en-pdf-lien`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${session.access_token}`, "Accept-Language": obtenirLocale(), "Content-Type": "application/json" },
+      body: JSON.stringify({ url: lien }),
+    }).catch(() => null);
+  }
+
   const corps = new FormData();
   corps.append("fichier", new Blob([tampon]), nom || "fichier");
   corps.append("nom", nom);
-  const reponse = await fetch(`${API_URL}/api/lecteurs/${route}`, {
+  const reponse = parLien?.ok ? parLien : await fetch(`${API_URL}/api/lecteurs/${route}`, {
     method: "POST",
     headers: { Authorization: `Bearer ${session.access_token}`, "Accept-Language": obtenirLocale() },
     body: corps,

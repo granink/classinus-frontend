@@ -17,7 +17,6 @@ import {
   Film,
   Globe,
   Image as IconeImage,
-  Loader2,
   MoreHorizontal,
   Music,
   ScrollText,
@@ -60,6 +59,7 @@ import { textesLecteurSite } from "@/lib/textesLecteurSite";
 import { ContexteEnteteLecteur } from "@/components/lecteurs/ContexteEnteteLecteur";
 import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
 import { LecteurMedia } from "./LecteurMedia";
+import { SqueletteDocument } from "@/components/partage/SqueletteDocument";
 import { ContenuImagesLecteur } from "./ContenuImagesLecteur";
 
 // Lecteur à côté du chat (27/11/2026, demande de Bourama : comme Claude,
@@ -109,11 +109,7 @@ import { ContenuImagesLecteur } from "./ContenuImagesLecteur";
 // d'un fichier, jamais au rendu serveur ni au chargement de la page du chat.
 const ContenuFichierApercu = dynamic(() => import("./ContenuFichierApercu").then((m) => m.ContenuFichierApercu), {
   ssr: false,
-  loading: () => (
-    <div className="flex h-full items-center justify-center">
-      <Loader2 size={20} className="animate-spin text-dj-texte-muet" />
-    </div>
-  ),
+  loading: () => <SqueletteDocument />,
 });
 
 // Doit rester synchronisée avec la durée de la transition de largeur et de fondu.
