@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/Skeleton";
 import { AnimationLecteur } from "@/components/chat/AnimationLecteur";
 import { DessinSvg } from "@/components/chat/DessinSvg";
 import { SitePublie } from "./SitePublie";
+import { useLogoSite } from "./useLogoSite";
 import { useSurveillanceVersion } from "@/lib/useSurveillanceVersion";
 
 // Contenu de /partage/[id] : lit le lien puis affiche le visuel dans le composant du chat qui lui correspond, sans
@@ -56,6 +57,8 @@ export function PagePartageVisuel({ id }: { id: string }) {
   useEffect(() => {
     if (titreSite) document.title = titreSite;
   }, [titreSite]);
+
+  useLogoSite(lecture.etat === "ok" && lecture.partage.type === "widget" ? lecture.partage.code : null, titreSite);
 
   // Un site (widget) s'ouvre seul, plein écran : ni en-tête ni pied de page de Classinus, seulement une petite
   // mention (06/12/2026, demande de Bourama). Les dessins et animations gardent la page habituelle.
