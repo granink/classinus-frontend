@@ -5,17 +5,33 @@ import { ErreurApi } from "@/lib/erreurs";
 import { INTERVALLE_VERSION_PAGE_PUBLIQUE_MS, lirePartageVisuel, type PartagePublic } from "@/lib/partagesVisuels";
 import { textesPartageVisuel } from "@/lib/textesPartageVisuel";
 import { useLocale } from "@/lib/i18n/useLocale";
-import { AnimationLecteur } from "@/components/chat/AnimationLecteur";
-import { DessinSvg } from "@/components/chat/DessinSvg";
-import { LecteurFichierPartage } from "./LecteurFichierPartage";
-import { SitePublie } from "./SitePublie";
-import { SignalerSiteModal } from "./SignalerSiteModal";
+import dynamic from "next/dynamic";
+import { Skeleton } from "@/components/Skeleton";
+import { SqueletteDocument } from "./SqueletteDocument";
 import { useSurveillanceVersion } from "@/lib/useSurveillanceVersion";
 import { URL_SITE } from "@/lib/routesProfils";
 
 // Les liens vers Classinus utilisent l'adresse complète du site (URL_SITE) et jamais "/" : sur une adresse
 // <nom>.classinus.com, "/" est la page du site partagé elle même (réécriture dans next.config.mjs), donc un lien "/"
 // rouvrait le même partage au lieu d'ouvrir Classinus (19/12/2026, demande de Bourama).
+// Chaque type de partage ne télécharge que son propre code (22/12/2026, demande de Bourama : pages trop lentes).
+const squeletteBloc = () => <Skeleton className="h-[220px] w-full rounded-xl" />;
+const AnimationLecteur = dynamic(() => import("@/components/chat/AnimationLecteur").then((m) => m.AnimationLecteur), {
+  ssr: false,
+  loading: squeletteBloc,
+});
+const DessinSvg = dynamic(() => import("@/components/chat/DessinSvg").then((m) => m.DessinSvg), { ssr: false, loading: squeletteBloc });
+const LecteurFichierPartage = dynamic(() => import("./LecteurFichierPartage").then((m) => m.LecteurFichierPartage), {
+  ssr: false,
+  loading: () => (
+    <main className="fixed inset-0 bg-dj-fond">
+      <SqueletteDocument />
+    </main>
+  ),
+});
+const SitePublie = dynamic(() => import("./SitePublie").then((m) => m.SitePublie), { ssr: false });
+const SignalerSiteModal = dynamic(() => import("./SignalerSiteModal").then((m) => m.SignalerSiteModal), { ssr: false });
+
 // Contenu de /partage/[id] : lit le lien puis affiche le visuel dans le composant du chat qui lui correspond, sans
 // bouton de partage (partageable faux : le visiteur n'a pas forcément de compte, et ce n'est pas son visuel).
 type Lecture =
@@ -24,12 +40,22 @@ type Lecture =
   | { etat: "introuvable" }
   | { etat: "erreur" };
 
+// La demande du lien part dès la lecture du HTML (app/partage/[id]/page.tsx), sans attendre le code de la page.
+// Utilisée une seule fois ; au moindre souci, la lecture habituelle prend le relais.
+function lireDejaDemande(id: string): Promise<PartagePublic> {
+  const fenetre = window as Window & { __partage?: { id: string; reponse: Promise<PartagePublic | null> } };
+  const avance = fenetre.__partage;
+  delete fenetre.__partage;
+  if (!avance || avance.id !== id) return lirePartageVisuel(id);
+  return avance.reponse.then((partage) => partage ?? lirePartageVisuel(id));
+}
+
 function titreDuCode(code: string): string {
   const m = /<title[^>]*>([^<]{1,120})<\/title>/i.exec(code);
   return m ? m[1].trim() : "";
 }
 
-export function PagePartageVisuel({ id }: { id: string }) {
+export function PagePartageVisuel({ id, typeConnu }: { id: string; typeConnu?: string }) {
   const t = textesPartageVisuel(useLocale());
   const [signalement, setSignalement] = useState(false);
   const [lecture, setLecture] = useState<Lecture>({ etat: "chargement" });
@@ -41,7 +67,7 @@ export function PagePartageVisuel({ id }: { id: string }) {
       return;
     }
     setLecture({ etat: "chargement" });
-    lirePartageVisuel(id)
+    lireDejaDemande(id)
       .then((partage) => setLecture({ etat: "ok", partage }))
       .catch((e) => setLecture(e instanceof ErreurApi && e.statusCode === 404 ? { etat: "introuvable" } : { etat: "erreur" }));
   }, [id]);
@@ -66,7 +92,12 @@ export function PagePartageVisuel({ id }: { id: string }) {
   // Pendant la lecture du lien, on ne sait pas encore si c'est un site : rien de Classinus n'est dessiné (18/12/2026,
   // demande de Bourama), seulement le fond de la couleur du thème. La page habituelle ou le site apparaît ensuite.
   if (lecture.etat === "chargement") {
-    return <main role="status" aria-label={t.chargement} className="fixed inset-0 bg-dj-fond" />;
+    // Fichier (type connu dès le serveur) : la forme du document apparaît tout de suite. Un site garde le fond nu.
+    return (
+      <main role="status" aria-label={t.chargement} className="fixed inset-0 bg-dj-fond">
+        {typeConnu === "fichier" && <SqueletteDocument />}
+      </main>
+    );
   }
 
   // Un fichier s'ouvre seul dans le lecteur plein écran (19/12/2026, demande de Bourama) : ni en-tête de page ni pied de

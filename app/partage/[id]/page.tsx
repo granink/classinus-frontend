@@ -21,19 +21,31 @@ export async function generateStaticParams() {
 // cachée des moteurs de recherche. Aucun appel à la construction statique (adresse factice).
 const IMAGE_PAR_DEFAUT = "/image-partage-classinus.png";
 
-export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
-  const base: Metadata = { title: "Classinus", robots: { index: false, follow: false } };
+type Apercu = { titre: string | null; description: string | null; image: string | null; type?: string };
+
+// Même appel pour l'aperçu et pour le type du partage : Next.js ne l'envoie qu'une fois.
+async function lireApercu(id: string): Promise<Apercu | null> {
   const api = process.env.NEXT_PUBLIC_API_URL;
-  if (params.id === "placeholder" || !api) return base;
+  if (id === "placeholder" || !api) return null;
   try {
-    const reponse = await fetch(`${api}/api/partages-visuels/${encodeURIComponent(params.id)}/apercu`, {
+    const reponse = await fetch(`${api}/api/partages-visuels/${encodeURIComponent(id)}/apercu`, {
       // Pas de "no-store" : il rend la page dynamique à l'exécution, ce que Next.js refuse pour une route statique
       // (generateStaticParams) et provoque une erreur 500 sur chaque lien. Une revalidation courte garde l'aperçu à jour.
       next: { revalidate: 60 },
       signal: AbortSignal.timeout(5000),
     });
-    if (!reponse.ok) return base;
-    const a = (await reponse.json()) as { titre: string | null; description: string | null; image: string | null; type?: string };
+    return reponse.ok ? ((await reponse.json()) as Apercu) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
+  const base: Metadata = { title: "Classinus", robots: { index: false, follow: false } };
+  const api = process.env.NEXT_PUBLIC_API_URL;
+  const a = await lireApercu(params.id);
+  if (!a) return base;
+  try {
     const title = a.titre || "Classinus";
     const description = a.description || undefined;
     // Sans image dans le site, l'image de Classinus sert d'aperçu (un aperçu sans image est peu cliqué). Un
@@ -66,6 +78,21 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
   }
 }
 
-export default function PagePartage({ params }: { params: { id: string } }) {
-  return <PagePartageVisuel id={params.id} />;
+export default async function PagePartage({ params }: { params: { id: string } }) {
+  const api = process.env.NEXT_PUBLIC_API_URL;
+  const apercu = await lireApercu(params.id);
+  // "<" échappé : l'identifiant vient de l'adresse et ne doit jamais pouvoir fermer la balise script.
+  const texte = (v: string) => JSON.stringify(v).replace(/</g, "\\u003c");
+  return (
+    <>
+      {params.id !== "placeholder" && api && (
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.__partage={id:${texte(params.id)},reponse:fetch(${texte(`${api}/api/partages-visuels/${encodeURIComponent(params.id)}`)}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})};`,
+          }}
+        />
+      )}
+      <PagePartageVisuel id={params.id} typeConnu={apercu?.type} />
+    </>
+  );
 }

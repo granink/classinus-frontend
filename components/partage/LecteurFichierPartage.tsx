@@ -2,11 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import { Check, Code2, Copy, Download, Eye, File as IconeFichier, Image as IconeImage, Loader2, MoreHorizontal } from "lucide-react";
+import { Check, Code2, Copy, Download, Eye, File as IconeFichier, Image as IconeImage, MoreHorizontal } from "lucide-react";
 import { IconeExcel, IconePdf, IconePowerPoint, IconeWord } from "@/components/icons/IconesOffice";
 import { ContexteEnteteLecteur } from "@/components/lecteurs/ContexteEnteteLecteur";
-import { TYPE_MIME_PAR_EXTENSION } from "@/components/chat/contenuLecteurFichier";
-import { estFichierMarkdown } from "@/components/VisionneuseBibliotheque";
+import { TYPE_MIME_PAR_EXTENSION, estFichierMarkdown } from "@/lib/typesFichiers";
+import { SqueletteDocument } from "./SqueletteDocument";
 import { fichierDepuisCode } from "@/lib/partagesVisuels";
 import { URL_SITE } from "@/lib/routesProfils";
 import { telecharger } from "@/lib/telecharger";
@@ -18,11 +18,7 @@ import { useDeuxColonnes } from "@/lib/lecteurLateral";
 // react-pdf touche des API du navigateur dès son import : l'aperçu d'un fichier n'est chargé que dans le navigateur.
 const ContenuFichierApercu = dynamic(() => import("@/components/chat/ContenuFichierApercu").then((m) => m.ContenuFichierApercu), {
   ssr: false,
-  loading: () => (
-    <div className="flex h-full items-center justify-center">
-      <Loader2 size={20} className="animate-spin text-dj-texte-muet" />
-    </div>
-  ),
+  loading: () => <SqueletteDocument />,
 });
 
 // Page publique d'un fichier partagé par lien (19/12/2026, demande de Bourama) : le lien ouvre directement le lecteur

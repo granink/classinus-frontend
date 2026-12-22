@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { estFichierMarkdown } from "@/lib/typesFichiers";
 import dynamic from "next/dynamic";
 import { X, ExternalLink, Loader2, File as IconFichier, Copy, Check, FolderOpen, Maximize2, Minimize2 } from "lucide-react";
 import { MenuActionsCarte } from "./MenuActionsCarte";
@@ -105,9 +106,7 @@ export function estFichierTexteParExtension(nomFichier: string) {
 // OS qui a fait l'upload, un ".md" arrive parfois avec type_mime vide ou
 // "application/octet-stream" (le type "text/markdown" n'est pas garanti
 // comme il l'est pour "image/png" par exemple).
-export function estFichierMarkdown(nomFichier: string, typeMime: string) {
-  return /\.mdx?$/i.test(nomFichier) || typeMime === "text/markdown" || typeMime === "text/x-markdown";
-}
+export { estFichierMarkdown };
 
 // Fenêtre par-dessus la page (modal) qui remplace le "lien qui ouvre un
 // nouvel onglet" de EspaceBibliotheque.tsx (Bourama 17/08 : "rien pour
