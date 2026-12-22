@@ -73,8 +73,8 @@ function ecrireStockage(conversation: string, elements: readonly ElementContexte
   try {
     if (elements.length === 0) sessionStorage.removeItem(PREFIXE_STOCKAGE + conversation);
     else sessionStorage.setItem(PREFIXE_STOCKAGE + conversation, JSON.stringify(elements));
-  } catch {
-    // Stockage indisponible : la liste reste en mémoire pour cette page.
+  } catch (erreurIgnoree) {
+    console.debug("contexteAjoute : erreur ignorée", erreurIgnoree); // Stockage indisponible : la liste reste en mémoire pour cette page.
   }
 }
 
@@ -214,8 +214,8 @@ export function separerBlocContexte(contenu: string): {
       if (lu && typeof lu.modele_id === "string" && typeof lu.label === "string") {
         modele = { modele_id: lu.modele_id, label: lu.label, distributeur: typeof lu.distributeur === "string" ? lu.distributeur : "" };
       }
-    } catch {
-      // Ligne illisible : ignorée.
+    } catch (erreurIgnoree) {
+      console.debug("contexteAjoute : erreur ignorée", erreurIgnoree); // Ligne illisible : ignorée.
     }
     reste = reste.slice(0, debutModele);
   }
@@ -231,8 +231,8 @@ export function separerBlocContexte(contenu: string): {
     if (!ligne.startsWith("- {")) continue;
     try {
       elements.push(JSON.parse(ligne.slice(2)) as ElementContexte);
-    } catch {
-      // Ligne illisible : ignorée.
+    } catch (erreurIgnoree) {
+      console.debug("contexteAjoute : erreur ignorée", erreurIgnoree); // Ligne illisible : ignorée.
     }
   }
   return { texte: reste.slice(0, debut), elements, modele, approfondie };

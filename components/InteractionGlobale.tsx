@@ -96,7 +96,7 @@ function InteractionGlobaleSession({ children }: { children: ReactNode }) {
     supabase.auth
       .getSession()
       .then(({ data }) => surSession(data.session?.user.id ?? null))
-      .catch(() => {});
+      .catch((erreurIgnoree) => { console.debug("InteractionGlobale : erreur ignorée", erreurIgnoree); });
     const { data: abonnement } = supabase.auth.onAuthStateChange((_evenement, session) => {
       surSession(session?.user.id ?? null);
     });

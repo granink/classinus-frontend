@@ -48,8 +48,8 @@ export function BandeauOuvrirDansAppli() {
     setFerme(true);
     try {
       sessionStorage.setItem(CLE_BANDEAU_FERME, "1");
-    } catch {
-      // Stockage indisponible : le bandeau reviendra au prochain lien, sans gravité.
+    } catch (erreurIgnoree) {
+      console.debug("BandeauOuvrirDansAppli : erreur ignorée", erreurIgnoree); // Stockage indisponible : le bandeau reviendra au prochain lien, sans gravité.
     }
   }
 

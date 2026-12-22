@@ -61,7 +61,7 @@
  "R6": {
   "components/BibliothequePublique.tsx": 3275,
   "components/chat/BarreDeSaisie.tsx": 2304,
-  "components/chat/BulleMessage.tsx": 1713,
+  "components/chat/BulleMessage.tsx": 1700,
   "components/chat/ChatIA.tsx": 2994,
   "components/EspaceBibliotheque.tsx": 2017,
   "lib/api.ts": 3404,

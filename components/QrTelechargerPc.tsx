@@ -22,8 +22,8 @@ export function QrTelechargerPc({ url }: { url: string }) {
       await navigator.clipboard.writeText(url);
       setCopie(true);
       setTimeout(() => setCopie(false), 2000);
-    } catch {
-      // Presse-papier indisponible (permission refusée, contexte non
+    } catch (erreurIgnoree) {
+      console.debug("QrTelechargerPc : erreur ignorée", erreurIgnoree); // Presse-papier indisponible (permission refusée, contexte non
       // sécurisé) : le lien reste affiché et cliquable juste en dessous,
       // rien de bloquant pour l'utilisateur.
     }

@@ -301,8 +301,8 @@ function lirePreference<T extends string>(cle: string, valides: readonly T[]): T
 function ecrirePreference(cle: string, valeur: string) {
   try {
     window.localStorage.setItem(cle, valeur);
-  } catch {
-    // Stockage indisponible (navigation privée, quota) : la préférence
+  } catch (erreurIgnoree) {
+    console.debug("contexteCanalEnDirect : erreur ignorée", erreurIgnoree); // Stockage indisponible (navigation privée, quota) : la préférence
     // reste valable pour la session en cours, sans mémorisation.
   }
 }

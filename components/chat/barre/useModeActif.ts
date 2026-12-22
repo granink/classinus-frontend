@@ -86,8 +86,8 @@ export function useModeActif(
           setVerrouille(true);
           try {
             await definirModeActif(conversationId, rat[0].rattachement_id);
-          } catch {
-            // Échec silencieux (même convention que choisir() plus bas) : le
+          } catch (erreurIgnoree) {
+            console.debug("useModeActif : erreur ignorée", erreurIgnoree); // Échec silencieux (même convention que choisir() plus bas) : le
             // blocage serveur (api/chat.py) reste le filet de sécurité réel.
           }
         } else {
@@ -100,8 +100,8 @@ export function useModeActif(
         // règle, voir core/restriction_mineur.py).
         onAccesBloqueChange?.(false);
       })
-      .catch(() => {
-        // Silencieux : l'absence de ce réglage ne doit jamais bloquer la
+      .catch((erreurIgnoree) => {
+        console.debug("useModeActif : erreur ignorée", erreurIgnoree); // Silencieux : l'absence de ce réglage ne doit jamais bloquer la
         // conversation elle-même. Le blocage réel pour un mineur sans code
         // reste appliqué côté serveur (api/chat.py) même si ce chargement
         // échoue.

@@ -75,7 +75,7 @@ export async function ouvrirVoixBambara(options: OptionsVoixBambara): Promise<Se
         ferme = true;
         lecteur.interrompre();
         micro.fermer();
-        void contexte.close().catch(() => {});
+        void contexte.close().catch((erreurIgnoree) => { console.debug("voixBambara : erreur ignorée", erreurIgnoree); });
         options.surEtat("ferme");
       },
       // Bouton Arrêter : la parole en cours est coupée, l'écoute reprend ensuite.
@@ -84,7 +84,7 @@ export async function ouvrirVoixBambara(options: OptionsVoixBambara): Promise<Se
       direMessageBulle: () => {},
     };
   } catch (e) {
-    void contexte.close().catch(() => {});
+    void contexte.close().catch((erreurIgnoree) => { console.debug("voixBambara : erreur ignorée", erreurIgnoree); });
     throw e;
   }
 }

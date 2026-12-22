@@ -109,8 +109,8 @@ export default function PageInscription() {
         langue_interface: langue,
         langue_cible_erreurs: langue === "en" ? "Anglais" : "Français",
       });
-    } catch {
-      // volontairement ignoré
+    } catch (erreurIgnoree) {
+      console.debug("page : erreur ignorée", erreurIgnoree); // volontairement ignoré
     }
 
     setEnCours(false);

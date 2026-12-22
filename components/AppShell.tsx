@@ -119,8 +119,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         const profil = await lireMonProfil();
         if (profil?.nom_affiche) return;
         await mettreAJourMonProfil(nomGoogle);
-      } catch {
-        // Pas grave : au pire l'utilisateur complete son nom lui-meme
+      } catch (erreurIgnoree) {
+        console.debug("AppShell : erreur ignorée", erreurIgnoree); // Pas grave : au pire l'utilisateur complete son nom lui-meme
         // dans Parametres > Profil, comme n'importe quel compte incomplet.
       }
     })();

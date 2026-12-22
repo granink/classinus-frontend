@@ -112,7 +112,7 @@ export function useLecteurMedia<T extends MediaElement>(debutSecondes = 0) {
     if (!media) return;
     if (media.ended) media.currentTime = 0;
     // Le navigateur peut refuser une lecture automatique : ce n'est pas une erreur du fichier.
-    void media.play().catch(() => undefined);
+    void media.play().catch((erreurIgnoree) => { console.debug("useLecteurMedia : erreur ignorée", erreurIgnoree); return undefined; });
   }, []);
 
   const mettreEnPause = useCallback(() => ref.current?.pause(), []);

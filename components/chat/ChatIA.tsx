@@ -2101,7 +2101,7 @@ export function ChatIA({
       appelerApi(`/api/historique/${agentId}/conversations/${conversationId}/version-active`, {
         method: "POST",
         body: JSON.stringify({ message_id: idChoisi }),
-      }).catch(() => {});
+      }).catch((erreurIgnoree) => { console.debug("ChatIA : erreur ignorée", erreurIgnoree); });
     }
   }
 

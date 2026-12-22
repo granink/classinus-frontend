@@ -94,8 +94,8 @@ function ParametresProfilContenu() {
         setEstMajeur(s.est_majeur);
         setEstMajeurSauve(s.est_majeur);
       })
-      .catch(() => {
-        // Silencieux : ce champ reste modifiable même si cette lecture
+      .catch((erreurIgnoree) => {
+        console.debug("ParametresProfil : erreur ignorée", erreurIgnoree); // Silencieux : ce champ reste modifiable même si cette lecture
         // échoue (juste sans présélection de la réponse déjà donnée).
       });
   }, []);

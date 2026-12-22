@@ -170,8 +170,8 @@ export function BlocCode({ langage, code, conversationId }: { langage: string; c
         "classinus:editeur:payload",
         JSON.stringify({ code, langage, origineConversationId: conversationId, horodatage: Date.now() })
       );
-    } catch {
-      // sessionStorage indisponible (navigation privée stricte, quota) :
+    } catch (erreurIgnoree) {
+      console.debug("BlocCode : erreur ignorée", erreurIgnoree); // sessionStorage indisponible (navigation privée stricte, quota) :
       // l'éditeur s'ouvrira simplement vide plutôt que préempli, pas
       // bloquant pour autant.
     }

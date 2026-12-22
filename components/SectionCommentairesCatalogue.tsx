@@ -79,8 +79,8 @@ export function SectionCommentairesCatalogue({
       .then((res) => {
         if (!annule) setTotal(res.total);
       })
-      .catch(() => {
-        // Silencieux : le compteur reste juste absent, pas bloquant.
+      .catch((erreurIgnoree) => {
+        console.debug("SectionCommentairesCatalogue : erreur ignorée", erreurIgnoree); // Silencieux : le compteur reste juste absent, pas bloquant.
       });
     return () => {
       annule = true;

@@ -74,8 +74,8 @@ export function MiseAJourPcCarte() {
           if (annule) arreter();
           else arreterEcoute = arreter;
         })
-        .catch(() => {
-          // Sans écoute, la carte garde le dernier état lu et le bouton Vérifier le rafraîchit.
+        .catch((erreurIgnoree) => {
+          console.debug("MiseAJourPcCarte : erreur ignorée", erreurIgnoree); // Sans écoute, la carte garde le dernier état lu et le bouton Vérifier le rafraîchit.
         });
     });
     return () => {

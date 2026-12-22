@@ -17,6 +17,7 @@ Order of the project owner, 20 December 2026. These rules come before everything
 - **R4, every visible text exists in English as well as in French.** The check is `npm run test:i18n`, also run by `npm run avant-livraison`. A text without its English version means the work is not finished.
 - **R5, never a double hyphen ("--") or an em or en dash in text the user can see** (displayed text, message, label, button). It is a recognizable sign of AI-written text. Use a comma, a period, a colon, parentheses, or rewrite the sentence. Comments are not concerned, and a "--" that is needed for things to work (CSS variable, command-line option) stays allowed.
 - **R6, never a file longer than 1500 lines.** A file that is already longer never grows again: anything new goes in a new component, hook or module, and anything that can leave the big file does.
+- **R9, never swallow an error silently.** A `catch` block is never empty (a comment alone does not count), and `.catch(() => null)`, `.catch(() => [])` and `.catch(() => {})` are refused. Log with `console.debug` (or `console.warn`, `console.error`), re-throw, or use the error. Zero tolerated. Small scripts written as text (`__html`) are not covered.
 - **R8, never `--` in Kotlin code (`android/` folder), comments included,** because the Kotlin compiler refuses it. Zero tolerated: rewrite with a comma, a period or a colon.
 - **R7, never a new `@ts-ignore`, `@ts-nocheck`, `eslint-disable` or `any` type.** Type it properly. Only exception: disabling the React dependencies check (`react-hooks/exhaustive-deps`) when the line just above explains why.
 
@@ -26,7 +27,8 @@ For R3, R5, R6 and R7, the cases that existed before 20 December 2026 are listed
 - Before any reply that says a piece of work is finished, run `npm run avant-livraison`. It runs the strict rules, the type check, the theme and native component checks, then every `test:*` script. Only the message `LIVRAISON AUTORISÉE` allows saying it is done, and the verdict is quoted in the report.
 - A rule that is not respected (in this block or in any other section of this file, including the three versions web, mobile web and native mobile) means: no push, no merge, no "it is done". Fix it. If it is truly impossible, say exactly what remains and why, without presenting it as finished.
 - This is not a question to ask the project owner and not a choice: never ask whether delivering despite a broken rule is allowed.
-- Nothing is merged into `main` while the "Règles strictes" CI check is not green. That check must be marked required in the `main` branch protection on GitHub.
+- Nothing is merged into `main` while the "Règles strictes" CI check is not green. That check is required in the `main` branch protection, and the protection also applies to the owner and to administrators. It is never switched off, not even for a moment.
+- **How to deliver into `main`, without a pull request:** first push the work to a branch named `livraison/<subject>`, wait until "Règles strictes" is green on that exact commit (say so, with the link to the check), then push exactly the same commit to `main`. GitHub refuses a direct push to `main` of a commit that has not passed the check. If the check is red, fix it on the branch, never by forcing.
 
 **The rules are never loosened to get a piece of work through.**
 - Never edit `tests/verifier-regles.mjs`, `tests/avant-livraison.mjs` or the "Règles strictes" workflow to make them more permissive, unless the project owner gives a precise written order.

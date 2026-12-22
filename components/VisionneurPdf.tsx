@@ -104,8 +104,8 @@ function PageALaDemande({ pageNumber = 1 }: { pageNumber?: number }) {
         }
         if (!annule) setPret(true);
       })
-      .catch(() => {
-        // Page illisible : le squelette reste, sans interrompre les autres pages.
+      .catch((erreurIgnoree) => {
+        console.debug("VisionneurPdf : erreur ignorée", erreurIgnoree); // Page illisible : le squelette reste, sans interrompre les autres pages.
       });
     return () => {
       annule = true;

@@ -281,8 +281,8 @@ export function VisionneurLivre({ url, nom, extension }: { url: string; nom: str
       ecouteSysteme.removeEventListener("change", appliquerStyle);
       try {
         vue?.close();
-      } catch {
-        // Fermeture déjà faite ou livre jamais ouvert : rien à nettoyer.
+      } catch (erreurIgnoree) {
+        console.debug("VisionneurLivre : erreur ignorée", erreurIgnoree); // Fermeture déjà faite ou livre jamais ouvert : rien à nettoyer.
       }
       vue?.remove();
       vueRef.current = null;

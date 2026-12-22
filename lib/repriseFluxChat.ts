@@ -106,7 +106,7 @@ export async function lireFluxSse(
       // Un arrêt peut arriver entre deux morceaux reçus : annuler aussi
       // explicitement le lecteur libère la connexion sans attendre un chunk.
       if (signal?.aborted) {
-        await lecteur.cancel().catch(() => {});
+        await lecteur.cancel().catch((erreurIgnoree) => { console.debug("repriseFluxChat : erreur ignorée", erreurIgnoree); });
         return "fini";
       }
 
@@ -119,7 +119,7 @@ export async function lireFluxSse(
           });
           const resultat = await Promise.race([lecteur.read(), silence]);
           if (resultat === "silence") {
-            await lecteur.cancel().catch(() => {});
+            await lecteur.cancel().catch((erreurIgnoree) => { console.debug("repriseFluxChat : erreur ignorée", erreurIgnoree); });
             return "coupe";
           }
           lecture = resultat;
@@ -146,15 +146,15 @@ export async function lireFluxSse(
         if (!ligne.startsWith("data:")) continue;
         const contenu = ligne.slice("data:".length).trim();
         if (contenu === "[DONE]") {
-          await lecteur.cancel().catch(() => {});
+          await lecteur.cancel().catch((erreurIgnoree) => { console.debug("repriseFluxChat : erreur ignorée", erreurIgnoree); });
           return "fini";
         }
         // Compté avant la remise : le serveur numérote chaque ligne "data:", même mal formée.
         compteur.recus += 1;
         try {
           surEvenement(JSON.parse(contenu));
-        } catch {
-          // Ligne mal formée : on l'ignore plutôt que de casser tout le flux.
+        } catch (erreurIgnoree) {
+          console.debug("repriseFluxChat : erreur ignorée", erreurIgnoree); // Ligne mal formée : on l'ignore plutôt que de casser tout le flux.
         }
       }
     }
@@ -163,8 +163,8 @@ export async function lireFluxSse(
     // après [DONE], annulation, fin du flux ou erreur de lecture.
     try {
       lecteur.releaseLock();
-    } catch {
-      // Un reader déjà libéré/annulé ne doit pas masquer l'erreur initiale.
+    } catch (erreurIgnoree) {
+      console.debug("repriseFluxChat : erreur ignorée", erreurIgnoree); // Un reader déjà libéré/annulé ne doit pas masquer l'erreur initiale.
     }
   }
 }
@@ -256,11 +256,11 @@ export async function reprendreFluxApresCoupure(options: OptionsReprise): Promis
       if (reponse.status === 401 || reponse.status === 403 || reponse.status === 404) {
         // Plus de tour à rejoindre (serveur redémarré, tour oublié) ou plus le droit de le lire :
         // réessayer ne changera rien.
-        await reponse.body?.cancel().catch(() => {});
+        await reponse.body?.cancel().catch((erreurIgnoree) => { console.debug("repriseFluxChat : erreur ignorée", erreurIgnoree); });
         throw erreurInitiale ?? new Error("Tour introuvable");
       }
       if (!reponse.ok || !reponse.body) {
-        await reponse.body?.cancel().catch(() => {});
+        await reponse.body?.cancel().catch((erreurIgnoree) => { console.debug("repriseFluxChat : erreur ignorée", erreurIgnoree); });
         continue;
       }
 

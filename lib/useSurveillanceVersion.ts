@@ -25,8 +25,8 @@ export function useSurveillanceVersion(
       try {
         const actuelle = await lireVersionPartage(id);
         if (!annule && actuelle !== version) rappelRef.current();
-      } catch {
-        // Réessai au prochain passage.
+      } catch (erreurIgnoree) {
+        console.debug("useSurveillanceVersion : erreur ignorée", erreurIgnoree); // Réessai au prochain passage.
       } finally {
         enCours = false;
       }

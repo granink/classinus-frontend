@@ -69,8 +69,8 @@ export function RelaisPcCarte() {
           if (annule) arreter();
           else arreterEcoute = arreter;
         })
-        .catch(() => {
-          // Sans écoute, la carte garde le dernier état lu.
+        .catch((erreurIgnoree) => {
+          console.debug("RelaisPcCarte : erreur ignorée", erreurIgnoree); // Sans écoute, la carte garde le dernier état lu.
         });
     });
     return () => {

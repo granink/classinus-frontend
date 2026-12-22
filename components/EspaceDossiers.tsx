@@ -235,8 +235,8 @@ export function EspaceDossiers() {
             }
             return { ...etat, [d.nom]: p };
           });
-        } catch {
-          // Silencieux : simple affichage de progression, pas la peine de
+        } catch (erreurIgnoree) {
+          console.debug("EspaceDossiers : erreur ignorée", erreurIgnoree); // Silencieux : simple affichage de progression, pas la peine de
           // bloquer l'écran pour un échec d'une requête de polling.
         }
       }
@@ -257,7 +257,7 @@ export function EspaceDossiers() {
       await plugin.choisirDossier();
       rafraichir();
     } catch (e) {
-      // L'utilisateur peut simplement avoir annulé le sélecteur système :
+      console.debug("EspaceDossiers : erreur ignorée", e); // L'utilisateur peut simplement avoir annulé le sélecteur système :
       // pas la peine d'afficher ça comme une vraie erreur bloquante.
     }
   }

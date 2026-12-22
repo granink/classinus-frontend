@@ -77,8 +77,8 @@ function obtenirWorker(): Worker {
 export function prechargerPython() {
   try {
     obtenirWorker().postMessage({ type: "precharger" });
-  } catch {
-    // Worker indisponible sur cet appareil : signalé à l'exécution.
+  } catch (erreurIgnoree) {
+    console.debug("executionPython : erreur ignorée", erreurIgnoree); // Worker indisponible sur cet appareil : signalé à l'exécution.
   }
 }
 

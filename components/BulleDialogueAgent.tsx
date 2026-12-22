@@ -146,8 +146,8 @@ export function BulleDialogueAgent() {
   useEffect(() => {
     try {
       window.localStorage.removeItem("canalEnDirect.tailleBulleReponse");
-    } catch {
-      // Stockage indisponible : rien à nettoyer.
+    } catch (erreurIgnoree) {
+      console.debug("BulleDialogueAgent : erreur ignorée", erreurIgnoree); // Stockage indisponible : rien à nettoyer.
     }
   }, []);
 

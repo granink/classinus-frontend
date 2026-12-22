@@ -189,7 +189,7 @@ export function EditeurFormule({
       { duration: 180, easing: "cubic-bezier(0.4, 0, 1, 1)" }
     );
     anim.finished
-      .catch(() => {})
+      .catch((erreurIgnoree) => { console.debug("EditeurFormule : erreur ignorée", erreurIgnoree); })
       .finally(() => window.mathVirtualKeyboard?.hide());
   }
 

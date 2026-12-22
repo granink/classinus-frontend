@@ -87,8 +87,8 @@ function retenirEchec(version: string): void {
       CLE_VERSIONS_ECHOUEES,
       JSON.stringify(liste.slice(-NOMBRE_MAX_ECHECS_RETENUS))
     );
-  } catch {
-    // Stockage indisponible : au pire une version échouée sera retentée.
+  } catch (erreurIgnoree) {
+    console.debug("miseAJourOta : erreur ignorée", erreurIgnoree); // Stockage indisponible : au pire une version échouée sera retentée.
   }
 }
 
@@ -158,13 +158,13 @@ export async function lancerMiseAJourOta(): Promise<void> {
   try {
     const echec = await CapacitorUpdater.getFailedUpdate();
     if (echec?.bundle?.version) retenirEchec(echec.bundle.version);
-  } catch {
-    // Information facultative.
+  } catch (erreurIgnoree) {
+    console.debug("miseAJourOta : erreur ignorée", erreurIgnoree); // Information facultative.
   }
 
   try {
     await preparerMiseAJour(CapacitorUpdater);
-  } catch {
-    // Pas de connexion ou service indisponible : on retentera à la prochaine ouverture.
+  } catch (erreurIgnoree) {
+    console.debug("miseAJourOta : erreur ignorée", erreurIgnoree); // Pas de connexion ou service indisponible : on retentera à la prochaine ouverture.
   }
 }

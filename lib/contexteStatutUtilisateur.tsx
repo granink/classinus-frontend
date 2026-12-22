@@ -121,12 +121,12 @@ export function useFournirStatutUtilisateur(): ValeurStatutUtilisateur {
         if (s.langue_interface) {
           if (s.langue_interface !== obtenirLocale()) definirLocale(s.langue_interface);
         } else if (aChoisiLocale()) {
-          enregistrerMonProfil({ langue_interface: obtenirLocale() }).catch(() => {});
+          enregistrerMonProfil({ langue_interface: obtenirLocale() }).catch((erreurIgnoree) => { console.debug("contexteStatutUtilisateur : erreur ignorée", erreurIgnoree); });
         }
         setConnecte(true);
       })
-      .catch(() => {
-        // Visiteur sans compte (401) ou lecture en échec : reste sur
+      .catch((erreurIgnoree) => {
+        console.debug("contexteStatutUtilisateur : erreur ignorée", erreurIgnoree); // Visiteur sans compte (401) ou lecture en échec : reste sur
         // connecte=false, estProfesseur=null (traité comme "tout
         // afficher", jamais bloquant -- voir BureauAccueil.tsx et
         // SectionPageBureau.tsx).

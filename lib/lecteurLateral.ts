@@ -230,8 +230,8 @@ export function lireLargeurLecteur(): number {
 export function ecrireLargeurLecteur(largeur: number) {
   try {
     window.localStorage.setItem(CLE_LARGEUR, String(Math.round(largeur)));
-  } catch {
-    // Sans stockage, la largeur n'est simplement pas mémorisée.
+  } catch (erreurIgnoree) {
+    console.debug("lecteurLateral : erreur ignorée", erreurIgnoree); // Sans stockage, la largeur n'est simplement pas mémorisée.
   }
 }
 
@@ -268,8 +268,8 @@ export function lireOuvertureAuto(): boolean {
   try {
     const brut = window.localStorage.getItem(CLE_OUVERTURE_AUTO);
     if (brut !== null) return brut !== "0";
-  } catch {
-    // Sans stockage, on retombe sur la valeur gardée en mémoire.
+  } catch (erreurIgnoree) {
+    console.debug("lecteurLateral : erreur ignorée", erreurIgnoree); // Sans stockage, on retombe sur la valeur gardée en mémoire.
   }
   return ouvertureAutoEnMemoire ?? true;
 }
@@ -278,8 +278,8 @@ export function ecrireOuvertureAuto(actif: boolean) {
   ouvertureAutoEnMemoire = actif;
   try {
     window.localStorage.setItem(CLE_OUVERTURE_AUTO, actif ? "1" : "0");
-  } catch {
-    // Valeur déjà gardée en mémoire plus haut.
+  } catch (erreurIgnoree) {
+    console.debug("lecteurLateral : erreur ignorée", erreurIgnoree); // Valeur déjà gardée en mémoire plus haut.
   }
   window.dispatchEvent(new Event(EVENEMENT_OUVERTURE_AUTO));
 }

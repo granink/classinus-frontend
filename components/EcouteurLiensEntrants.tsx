@@ -40,8 +40,8 @@ function lienDeLancementDejaTraite(url: string): boolean {
 function retenirLienDeLancement(url: string) {
   try {
     sessionStorage.setItem(CLE_LIEN_DE_LANCEMENT_TRAITE, url);
-  } catch {
-    // Stockage indisponible : au pire le lien est refait après un rechargement.
+  } catch (erreurIgnoree) {
+    console.debug("EcouteurLiensEntrants : erreur ignorée", erreurIgnoree); // Stockage indisponible : au pire le lien est refait après un rechargement.
   }
 }
 
@@ -69,8 +69,8 @@ export function EcouteurLiensEntrants() {
         if (accessToken && refreshToken) {
           try {
             await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
-          } catch {
-            // Session refusée : la page de réinitialisation affichera "lien invalide".
+          } catch (erreurIgnoree) {
+            console.debug("EcouteurLiensEntrants : erreur ignorée", erreurIgnoree); // Session refusée : la page de réinitialisation affichera "lien invalide".
           }
           if (actif) router.push(lien.chemin);
           return;
@@ -105,13 +105,13 @@ export function EcouteurLiensEntrants() {
       }
     }
 
-    ecouter().catch(() => {
-      // Pas de pont natif disponible : l'appli reste utilisable, sans ouverture par lien.
+    ecouter().catch((erreurIgnoree) => {
+      console.debug("EcouteurLiensEntrants : erreur ignorée", erreurIgnoree); // Pas de pont natif disponible : l'appli reste utilisable, sans ouverture par lien.
     });
 
     return () => {
       actif = false;
-      ecouteurs.forEach((e) => void e.remove().catch(() => {}));
+      ecouteurs.forEach((e) => void e.remove().catch((erreurIgnoree) => { console.debug("EcouteurLiensEntrants : erreur ignorée", erreurIgnoree); }));
     };
   }, [router]);
 

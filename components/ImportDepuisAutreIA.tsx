@@ -56,8 +56,8 @@ function memoriserImport(id: string | null) {
   try {
     if (id) sessionStorage.setItem(CLE_STOCKAGE, id);
     else sessionStorage.removeItem(CLE_STOCKAGE);
-  } catch {
-    // Stockage indisponible : le suivi reprendra simplement à zéro au prochain chargement.
+  } catch (erreurIgnoree) {
+    console.debug("ImportDepuisAutreIA : erreur ignorée", erreurIgnoree); // Stockage indisponible : le suivi reprendra simplement à zéro au prochain chargement.
   }
 }
 

@@ -143,8 +143,8 @@ export function LecteurVideoClassinus({
     try {
       if (document.pictureInPictureElement) await document.exitPictureInPicture();
       else await video.requestPictureInPicture();
-    } catch {
-      // Refus du navigateur : le bouton ne fait rien, la lecture continue normalement.
+    } catch (erreurIgnoree) {
+      console.debug("LecteurVideoClassinus : erreur ignorée", erreurIgnoree); // Refus du navigateur : le bouton ne fait rien, la lecture continue normalement.
     }
   }
 

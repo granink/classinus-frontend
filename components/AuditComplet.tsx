@@ -41,8 +41,8 @@ function ecrireDernierCode(codeId: string) {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(CLE_DERNIER_CODE, codeId);
-  } catch {
-    // silencieux : juste un confort de mémorisation, pas critique
+  } catch (erreurIgnoree) {
+    console.debug("AuditComplet : erreur ignorée", erreurIgnoree); // silencieux : juste un confort de mémorisation, pas critique
   }
 }
 

@@ -96,7 +96,7 @@ if (typeof window !== "undefined") {
             .catch((e) => console.warn("PontNatif (JS): echec rattraperActionsEnAttente", e));
         }
       } else if (event === "SIGNED_OUT") {
-        PontNatif.deconnexion().catch(() => {});
+        PontNatif.deconnexion().catch((erreurIgnoree) => { console.debug("supabase : erreur ignorée", erreurIgnoree); });
         dejaRattrape = false;
       }
     });

@@ -47,7 +47,7 @@ export function ContenuSiteLecteur({ partageId, actualisation }: { partageId: st
       .then((sites) => {
         if (!annule) setProprietaire(sites.some((s) => s.id === partageId || s.slug === partageId));
       })
-      .catch(() => {});
+      .catch((erreurIgnoree) => { console.debug("ContenuSiteLecteur : erreur ignorée", erreurIgnoree); });
     return () => {
       annule = true;
     };
@@ -100,7 +100,7 @@ export function ContenuSiteLecteur({ partageId, actualisation }: { partageId: st
   useSurveillanceVersion(partageId, versionVue, INTERVALLE_VERSION_VOLET_MS, () => {
     lirePartageVisuel(partageId)
       .then((partage) => setLecture({ etat: "ok", partage }))
-      .catch(() => {});
+      .catch((erreurIgnoree) => { console.debug("ContenuSiteLecteur : erreur ignorée", erreurIgnoree); });
   });
 
   if (lecture.etat === "chargement") {

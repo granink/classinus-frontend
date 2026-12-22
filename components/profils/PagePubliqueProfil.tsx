@@ -149,8 +149,8 @@ export function PagePubliqueProfil({ slug, profilPublic, contacts, githubLogin, 
       await navigator.clipboard.writeText(`${URL_SITE}${adresseProfil(slug)}`);
       setCopie(true);
       setTimeout(() => setCopie(false), 1800);
-    } catch {
-      // Copie refusée par le navigateur : l'adresse reste affichée, on peut la copier à la main.
+    } catch (erreurIgnoree) {
+      console.debug("PagePubliqueProfil : erreur ignorée", erreurIgnoree); // Copie refusée par le navigateur : l'adresse reste affichée, on peut la copier à la main.
     }
   }
 

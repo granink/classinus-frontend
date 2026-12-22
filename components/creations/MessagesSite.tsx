@@ -59,7 +59,7 @@ export function MessagesSite({ site, onRetour }: { site: MonSite; onRetour: () =
           });
           setSuivant(r.suivant);
           // Les messages affichés gardent leur repère « Nouveau » jusqu'à la prochaine ouverture.
-          if (page === 0 && r.messages.some((m) => !m.lu_a)) marquerMessagesLus(site.id).catch(() => {});
+          if (page === 0 && r.messages.some((m) => !m.lu_a)) marquerMessagesLus(site.id).catch((erreurIgnoree) => { console.debug("MessagesSite : erreur ignorée", erreurIgnoree); });
         })
         .catch(() => setErreur(true));
     },

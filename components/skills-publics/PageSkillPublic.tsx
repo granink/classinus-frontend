@@ -99,7 +99,7 @@ export function PageSkillPublic({
         setContenus({ [CHEMIN_PRINCIPAL]: { chemin: CHEMIN_PRINCIPAL, contenu: detail.skill_md, binaire: false } });
         analytiqueCatalogueEnLot([{ typeElement: "skill", id: detail.id }])
           .then((res) => { if (!annule) setCompteurs(res[`skill:${detail.id}`]); })
-          .catch(() => {});
+          .catch((erreurIgnoree) => { console.debug("PageSkillPublic : erreur ignorée", erreurIgnoree); });
       })
       .catch((e) => {
         if (annule) return;

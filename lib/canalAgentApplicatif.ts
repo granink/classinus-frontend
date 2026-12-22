@@ -1027,8 +1027,8 @@ async function ouvrirCanal() {
     ws.onmessage = (evenement) => {
       try {
         traiterMessage(JSON.parse(evenement.data));
-      } catch {
-        // Message mal forme : ignore, meme principe que canalTempsReel.ts.
+      } catch (erreurIgnoree) {
+        console.debug("canalAgentApplicatif : erreur ignorée", erreurIgnoree); // Message mal forme : ignore, meme principe que canalTempsReel.ts.
       }
     };
 

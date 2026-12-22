@@ -82,7 +82,7 @@ export function PagePartageVisuel({ id, typeConnu }: { id: string; typeConnu?: s
   useSurveillanceVersion(id, versionVue, INTERVALLE_VERSION_PAGE_PUBLIQUE_MS, () => {
     lirePartageVisuel(id)
       .then((partage) => setLecture({ etat: "ok", partage }))
-      .catch(() => {});
+      .catch((erreurIgnoree) => { console.debug("PagePartageVisuel : erreur ignorée", erreurIgnoree); });
   });
 
   const titreSite = lecture.etat === "ok" ? lecture.partage.titre || titreDuCode(lecture.partage.code) : "";

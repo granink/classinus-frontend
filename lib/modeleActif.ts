@@ -54,7 +54,7 @@ export function useModeleActif(liste: ModeleListe[]): string | null {
 export function choisirModele(modeleId: string) {
   definirModeleProchainMessage(modeleId);
   // Sans compte (visiteur) ou hors ligne, l'écriture échoue : le choix reste valable pour la session.
-  enregistrerMonProfil({ modele_prefere: modeleId }).catch(() => {});
+  enregistrerMonProfil({ modele_prefere: modeleId }).catch((erreurIgnoree) => { console.debug("modeleActif : erreur ignorée", erreurIgnoree); });
 }
 
 /** Reprend le choix gardé sur le compte, sauf si l'élève a déjà choisi pendant cette session. */

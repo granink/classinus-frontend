@@ -168,8 +168,8 @@ export function ListeHistorique({
       const apres = !v;
       try {
         window.localStorage.setItem(CLE_EPINGLES_OUVERTS, apres ? "1" : "0");
-      } catch {
-        // Stockage indisponible : l'etat reste valable pour cette ouverture.
+      } catch (erreurIgnoree) {
+        console.debug("ListeHistorique : erreur ignorée", erreurIgnoree); // Stockage indisponible : l'etat reste valable pour cette ouverture.
       }
       return apres;
     });

@@ -134,8 +134,8 @@ export function ApercuPowerPoint({ tampon, nomFichier, typeMime, adresse, surErr
       annule = true;
       try {
         previewer?.destroy();
-      } catch {
-        // Déjà démonté par la bibliothèque : rien à faire.
+      } catch (erreurIgnoree) {
+        console.debug("ApercuPowerPoint : erreur ignorée", erreurIgnoree); // Déjà démonté par la bibliothèque : rien à faire.
       }
       conteneur.replaceChildren();
     };

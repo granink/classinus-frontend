@@ -93,7 +93,7 @@ export function FormulaireProduit({
     let actif = true;
     lireFiltresProduits()
       .then((f) => actif && setFiltres(f))
-      .catch(() => {});
+      .catch((erreurIgnoree) => { console.debug("FormulaireProduit : erreur ignorée", erreurIgnoree); });
     return () => {
       actif = false;
     };

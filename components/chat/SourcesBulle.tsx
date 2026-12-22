@@ -36,8 +36,8 @@ function detailSource(source: Source): string | undefined {
   const lignes: string[] = [];
   try {
     lignes.push(new URL(source.url).hostname.replace(/^www\./, ""));
-  } catch {
-    // URL invalide : pas de nom de site à afficher
+  } catch (erreurIgnoree) {
+    console.debug("SourcesBulle : erreur ignorée", erreurIgnoree); // URL invalide : pas de nom de site à afficher
   }
   if (source.reperage) lignes.push(source.reperage);
   if (source.extrait) {

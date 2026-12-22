@@ -354,8 +354,8 @@ export function useSaisieContexte({
         zone.focus();
         try {
           zone.setSelectionRange(c, c);
-        } catch {
-          // Champ déjà démonté : rien à replacer.
+        } catch (erreurIgnoree) {
+          console.debug("useSaisieContexte : erreur ignorée", erreurIgnoree); // Champ déjà démonté : rien à replacer.
         }
       });
     }
@@ -418,8 +418,8 @@ export function useSaisieContexte({
       const position = declencheur ? Math.min(declencheur.debut + 1 + requete.length, fin) : fin;
       try {
         zone.setSelectionRange(position, position);
-      } catch {
-        // Champ déjà démonté : rien à replacer.
+      } catch (erreurIgnoree) {
+        console.debug("useSaisieContexte : erreur ignorée", erreurIgnoree); // Champ déjà démonté : rien à replacer.
       }
     });
   }, [declencheur, requete.length]);

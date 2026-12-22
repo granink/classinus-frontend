@@ -59,8 +59,8 @@ function lireDecalageStocke(cleStockage?: string): Decalage {
     if (!brut) return { x: 0, y: 0 };
     const valeur = JSON.parse(brut);
     if (typeof valeur?.x === "number" && typeof valeur?.y === "number") return valeur;
-  } catch {
-    // localStorage indisponible ou valeur corrompue : position d'origine.
+  } catch (erreurIgnoree) {
+    console.debug("useDeplacable : erreur ignorée", erreurIgnoree); // localStorage indisponible ou valeur corrompue : position d'origine.
   }
   return { x: 0, y: 0 };
 }
@@ -90,8 +90,8 @@ export function useDeplacable<T extends HTMLElement>(cleStockage?: string) {
       if (cleStockage && persister) {
         try {
           window.localStorage.setItem(cleStockage, JSON.stringify(valeur));
-        } catch {
-          // localStorage indisponible : la position ne survivra pas au
+        } catch (erreurIgnoree) {
+          console.debug("useDeplacable : erreur ignorée", erreurIgnoree); // localStorage indisponible : la position ne survivra pas au
           // rechargement, tant pis, le glissement en cours reste fonctionnel.
         }
       }

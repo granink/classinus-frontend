@@ -152,7 +152,7 @@ export function ChatFlottant({
       // Échec silencieux volontaire (comme sauvegarderPopup) : la largeur reste
       // gardée sur cet appareil, une préférence de confort ne doit pas
       // interrompre le chat.
-      enregistrerMonProfil({ volet_chat_largeur: largeur }).catch(() => {});
+      enregistrerMonProfil({ volet_chat_largeur: largeur }).catch((erreurIgnoree) => { console.debug("ChatFlottant : erreur ignorée", erreurIgnoree); });
     },
   });
 
@@ -216,8 +216,8 @@ export function ChatFlottant({
         const y = Math.max(0, Math.min(popup_chat_y, window.innerHeight - 40));
         setPopup({ x, y, largeur, hauteur });
       })
-      .catch(() => {
-        // Invité (401) ou échec réseau : on garde la valeur par défaut
+      .catch((erreurIgnoree) => {
+        console.debug("ChatFlottant : erreur ignorée", erreurIgnoree); // Invité (401) ou échec réseau : on garde la valeur par défaut
         // déjà affichée, rien de grave à signaler ici.
       });
     return () => {
@@ -237,7 +237,7 @@ export function ChatFlottant({
       popup_chat_y: Math.round(rect.y),
       popup_chat_largeur: Math.round(rect.width),
       popup_chat_hauteur: Math.round(rect.height),
-    }).catch(() => {});
+    }).catch((erreurIgnoree) => { console.debug("ChatFlottant : erreur ignorée", erreurIgnoree); });
   }
 
   const { demarrerGlissement: demarrerGlissementPopup, demarrerRedimensionnement: demarrerRedimensionnementPopup } =
@@ -541,8 +541,8 @@ export function ChatFlottant({
       setMessagesInitiaux(construireMessagesDepuisHistorique(lignes));
       setNbMessages(lignes.length);
       setHistoriqueOuvert(false);
-    } catch {
-      // Échec de rechargement : on garde le fil courant plutôt que de
+    } catch (erreurIgnoree) {
+      console.debug("ChatFlottant : erreur ignorée", erreurIgnoree); // Échec de rechargement : on garde le fil courant plutôt que de
       // casser tout le widget.
     } finally {
       setChargementFilConversation(false);

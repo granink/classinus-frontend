@@ -21,7 +21,7 @@ export async function verifierMotDePasseActuel(identifiant: Identifiant, motDePa
   });
   const { data, error } = await jetable.auth.signInWithPassword({ ...identifiant, password: motDePasse });
   if (!error) {
-    if (data.session) await jetable.auth.signOut().catch(() => undefined);
+    if (data.session) await jetable.auth.signOut().catch((erreurIgnoree) => { console.debug("verifierMotDePasseActuel : erreur ignorée", erreurIgnoree); return undefined; });
     return null;
   }
   const identifiantsRefuses = error.code === "invalid_credentials" || /invalid login credentials/i.test(error.message);

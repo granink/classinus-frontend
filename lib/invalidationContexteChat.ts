@@ -9,8 +9,8 @@ export function signalerChangementContexteChat() {
   ecouteurs.forEach((ecouteur) => {
     try {
       ecouteur();
-    } catch {
-      // Un écouteur en échec ne doit jamais bloquer l'opération qui a déclenché le signal.
+    } catch (erreurIgnoree) {
+      console.debug("invalidationContexteChat : erreur ignorée", erreurIgnoree); // Un écouteur en échec ne doit jamais bloquer l'opération qui a déclenché le signal.
     }
   });
 }

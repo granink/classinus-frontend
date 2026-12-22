@@ -149,8 +149,8 @@ function ParametresAccueilContenu() {
       .then(({ data }) => {
         if (!annule) setEmail(data.session?.user.email ?? null);
       })
-      .catch(() => {
-        // Pas d'email affiché, rien d'autre à faire.
+      .catch((erreurIgnoree) => {
+        console.debug("ParametresAccueil : erreur ignorée", erreurIgnoree); // Pas d'email affiché, rien d'autre à faire.
       });
     return () => {
       annule = true;

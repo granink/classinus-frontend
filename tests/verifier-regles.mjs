@@ -20,6 +20,10 @@
 //     d'un texte écrit par une IA. Les commentaires ne sont pas concernés, et un "--" qui sert au
 //     fonctionnement (option de ligne de commande, variable CSS) reste permis. Le nombre par
 //     fichier ne peut que baisser.
+// R9  Une erreur n'est jamais avalée en silence : un bloc catch ne reste jamais vide (un commentaire
+//     seul ne compte pas), et .catch(() => null), .catch(() => []), .catch(() => {}) sont refusés.
+//     On journalise (console.debug, console.warn, console.error), on relance, ou on s'en sert. Les
+//     petits scripts écrits sous forme de texte (__html) ne sont pas concernés. Zéro toléré.
 // R8  Aucun "--" dans le code Kotlin (android/), car le compilateur Kotlin le refuse. Zéro toléré.
 // R6  Aucun fichier de plus de 1500 lignes. Un fichier déjà plus long ne grossit jamais.
 // R7  Aucun nouveau @ts-ignore, @ts-nocheck, eslint-disable ni type any (sauf la désactivation des
@@ -120,6 +124,11 @@ for (const { rel, texte } of sources) {
 
   const imgs = (texte.match(/<img\b[^>]*>/g) || []).filter((b) => !/\bloading=/.test(b)).length;
   if (imgs) mesures.R3[rel] = imgs;
+
+  const sansCom = sansCommentaires(texte).split('\n').filter((l) => !l.includes('__html')).join('\n');
+  const avalees = compter(sansCom, /catch\s*(?:\([^)]*\))?\s*\{\s*\}/g)
+    + compter(sansCom, /\.catch\(\s*\(?\s*\w*\s*\)?\s*=>\s*(?:\{\s*\}|null|undefined|\[\]|void 0)\s*\)/g);
+  if (avalees) violationsNulles.push(`R9 ${rel} : ${avalees} erreur(s) avalée(s) en silence. Journalise avec console.debug, relance l'erreur ou sers-toi d'elle.`);
 
   const tirets = compter(sansCommentaires(texte), /(?<=\s)--(?=\s)|[\u2014\u2013]/g);
   if (tirets) mesures.R5[rel] = tirets;

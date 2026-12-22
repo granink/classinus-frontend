@@ -223,8 +223,8 @@ function AncreInterne({ href, children, reste }: { href: string; children?: Reac
     let id = href.slice(1);
     try {
       id = decodeURIComponent(id);
-    } catch {
-      // identifiant laissé tel quel s'il n'est pas décodable
+    } catch (erreurIgnoree) {
+      console.debug("composantsMarkdownRiches : erreur ignorée", erreurIgnoree); // identifiant laissé tel quel s'il n'est pas décodable
     }
     const candidats = [`user-content-${id}`, id];
     const cible = Array.from(conteneur.querySelectorAll("[id]")).find((el) => candidats.includes(el.id));

@@ -166,7 +166,7 @@ export function construireDocumentWidget(code: string, theme: ThemeIframe, { aPl
               if (d > max) max = d;
             }
             if (max > 0) cycle = max;
-          } catch (e) {}
+          } catch (e) { console.debug("WidgetSandbox : erreur ignorée", e); }
           return { interactif: interactif, cycleMs: cycle };
         }
         window.addEventListener('message', function (e) {

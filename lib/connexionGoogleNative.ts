@@ -85,8 +85,8 @@ export async function connexionGoogleNative(): Promise<ResultatConnexionNative> 
         if (termine) return;
         termine = true;
         if (minuteurAnnulation) clearTimeout(minuteurAnnulation);
-        ecouteurs.forEach((e) => e.remove().catch(() => {}));
-        Browser.close().catch(() => {});
+        ecouteurs.forEach((e) => e.remove().catch((erreurIgnoree) => { console.debug("connexionGoogleNative : erreur ignorée", erreurIgnoree); }));
+        Browser.close().catch((erreurIgnoree) => { console.debug("connexionGoogleNative : erreur ignorée", erreurIgnoree); });
         resoudre(resultat);
       };
 

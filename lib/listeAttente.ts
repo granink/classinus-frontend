@@ -104,7 +104,7 @@ export function noterEtapeListeAttente(etape: Etape, modeleId: string | null, la
   void appelerApi("/api/liste-attente/evenement", {
     method: "POST",
     body: JSON.stringify({ etape, modele_id: modeleId, langue, source: sourceListeAttente() }),
-  }).catch(() => {});
+  }).catch((erreurIgnoree) => { console.debug("listeAttente : erreur ignorée", erreurIgnoree); });
 }
 
 /** Remplace {modele}, {nom} ou {prix} dans un texte du serveur. */

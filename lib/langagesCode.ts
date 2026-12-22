@@ -50,8 +50,8 @@ export function nomSansExtensionDeLien(cheminOuUrl: string | null | undefined): 
   let nom = dernier;
   try {
     nom = decodeURIComponent(dernier);
-  } catch {
-    // Adresse mal encodée : on garde le texte tel quel.
+  } catch (erreurIgnoree) {
+    console.debug("langagesCode : erreur ignorée", erreurIgnoree); // Adresse mal encodée : on garde le texte tel quel.
   }
   const trouve = nom.trim().toLowerCase().match(MOTIF_SANS_EXTENSION);
   if (!trouve) return null;

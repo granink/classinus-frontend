@@ -470,8 +470,8 @@ export function AppSidebar({
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({ title: "Télécharger Classinus", url });
-      } catch {
-        // Annulé par la personne.
+      } catch (erreurIgnoree) {
+        console.debug("AppSidebar : erreur ignorée", erreurIgnoree); // Annulé par la personne.
       }
       return;
     }

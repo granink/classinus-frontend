@@ -56,8 +56,8 @@ export function detecterLangageCode(texte: string): string | null {
       if (resultat.language && resultat.relevance >= SEUIL_RELEVANCE_CODE) {
         return resultat.language;
       }
-    } catch {
-      // Détection auto peut échouer sur du texte inhabituel, traité
+    } catch (erreurIgnoree) {
+      console.debug("texteColle : erreur ignorée", erreurIgnoree); // Détection auto peut échouer sur du texte inhabituel, traité
       // comme "pas du code" plutôt que de faire planter le collage.
     }
   }

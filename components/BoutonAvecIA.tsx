@@ -46,7 +46,7 @@ export function BoutonAvecIA({
     e.stopPropagation();
     e.preventDefault();
     if (compterCta) {
-      incrementerCtaCatalogue(compterCta.typeElement, compterCta.elementId).catch(() => {});
+      incrementerCtaCatalogue(compterCta.typeElement, compterCta.elementId).catch((erreurIgnoree) => { console.debug("BoutonAvecIA : erreur ignorée", erreurIgnoree); });
     }
     ouvrirChatAvecTexte(texte);
   }

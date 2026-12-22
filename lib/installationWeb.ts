@@ -80,8 +80,8 @@ async function verifierDejaInstalle() {
     const applis = (await nav.getInstalledRelatedApps?.()) ?? [];
     // Seule la version web compte : une ancienne appli APK encore présente ne doit pas cacher le bouton.
     if (applis.some((appli) => appli.platform === "webapp")) changer({ dejaInstalle: true });
-  } catch {
-    // Navigateur qui ne sait pas répondre : on continue de proposer l'installation.
+  } catch (erreurIgnoree) {
+    console.debug("installationWeb : erreur ignorée", erreurIgnoree); // Navigateur qui ne sait pas répondre : on continue de proposer l'installation.
   }
 }
 
@@ -141,8 +141,8 @@ export function fermerAideInstallation() {
 export function masquerBoutonFlottant() {
   try {
     window.localStorage.setItem(CLE_BOUTON_MASQUE, "1");
-  } catch {
-    // Stockage bloqué : le bouton reste masqué jusqu'au prochain chargement.
+  } catch (erreurIgnoree) {
+    console.debug("installationWeb : erreur ignorée", erreurIgnoree); // Stockage bloqué : le bouton reste masqué jusqu'au prochain chargement.
   }
   changer({ boutonMasque: true, aideOuverte: false });
 }

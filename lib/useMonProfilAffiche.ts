@@ -31,8 +31,8 @@ export function useMonProfilAffiche(connecte: boolean) {
       .then(({ data }) => {
         if (!annule) setEmail(data.session?.user.email ?? null);
       })
-      .catch(() => {
-        // Sans email, le menu montre simplement le nom seul.
+      .catch((erreurIgnoree) => {
+        console.debug("useMonProfilAffiche : erreur ignorée", erreurIgnoree); // Sans email, le menu montre simplement le nom seul.
       });
     lireMonProfil()
       .then((p: { avatar_url: string | null; nom_affiche: string; palier_libelles?: Record<string, string> }) => {
@@ -41,8 +41,8 @@ export function useMonProfilAffiche(connecte: boolean) {
         setNomAffiche(p.nom_affiche || null);
         setPalierLibelles(p.palier_libelles);
       })
-      .catch(() => {
-        // Au pire, l'initiale de repli ("Mon compte") suffit.
+      .catch((erreurIgnoree) => {
+        console.debug("useMonProfilAffiche : erreur ignorée", erreurIgnoree); // Au pire, l'initiale de repli ("Mon compte") suffit.
       });
     return () => {
       annule = true;

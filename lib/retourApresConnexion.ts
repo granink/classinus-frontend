@@ -3,10 +3,10 @@ const DUREE_VALIDITE_MS = 10 * 60 * 1000;
 export type RetourApresConnexion = { href: string; libelle: string };
 export const RETOUR_PAR_DEFAUT: RetourApresConnexion = { href: "/", libelle: "à Classinus" };
 export function memoriserRetourConnexion(retour: RetourApresConnexion) {
-  try { window.sessionStorage.setItem(CLE, JSON.stringify({ ...retour, a: Date.now() })); } catch {}
+  try { window.sessionStorage.setItem(CLE, JSON.stringify({ ...retour, a: Date.now() })); } catch (erreurIgnoree) { console.debug("retourApresConnexion : erreur ignorée", erreurIgnoree); }
 }
 export function oublierRetourConnexion() {
-  try { window.sessionStorage.removeItem(CLE); } catch {}
+  try { window.sessionStorage.removeItem(CLE); } catch (erreurIgnoree) { console.debug("retourApresConnexion : erreur ignorée", erreurIgnoree); }
 }
 export function lireRetourConnexion(): RetourApresConnexion {
   try {

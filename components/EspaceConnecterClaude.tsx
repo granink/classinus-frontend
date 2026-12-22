@@ -130,8 +130,8 @@ function UrlACopier() {
       await navigator.clipboard.writeText(URL_MCP_CLASSINUS_CLAUDE);
       setCopie(true);
       setTimeout(() => setCopie(false), 2000);
-    } catch {
-      // Pas grave si le presse-papier échoue -- l'URL reste affichée à
+    } catch (erreurIgnoree) {
+      console.debug("EspaceConnecterClaude : erreur ignorée", erreurIgnoree); // Pas grave si le presse-papier échoue -- l'URL reste affichée à
       // l'écran, copiable à la main.
     }
   }

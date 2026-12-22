@@ -27,8 +27,8 @@ export function useVersionInstallee(): string | null {
         const { App } = await import("@capacitor/app");
         const info = await App.getInfo();
         if (!annule && info.version) setVersion(info.version);
-      } catch {
-        // Lecture impossible : on reste à null, rien n'est masqué.
+      } catch (erreurIgnoree) {
+        console.debug("versionInstallee : erreur ignorée", erreurIgnoree); // Lecture impossible : on reste à null, rien n'est masqué.
       }
     })();
     return () => {

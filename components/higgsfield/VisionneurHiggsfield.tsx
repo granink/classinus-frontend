@@ -47,7 +47,7 @@ function DiapoEffet({
     const v = videoRef.current;
     if (!v) return;
     v.muted = !sonActif;
-    if (courant) v.play().catch(() => {});
+    if (courant) v.play().catch((erreurIgnoree) => { console.debug("VisionneurHiggsfield : erreur ignorée", erreurIgnoree); });
     else v.pause();
   }, [courant, sonActif, vraieVideo, mediaError]);
 

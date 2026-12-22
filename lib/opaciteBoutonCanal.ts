@@ -33,7 +33,7 @@ export function lireOpaciteRepos(): number {
 export function ecrireOpaciteRepos(valeur: number): void {
   try {
     window.localStorage.setItem(CLE_STOCKAGE, String(limiterOpacite(valeur)));
-  } catch {
-    // Stockage indisponible : le réglage vaut pour la session en cours seulement.
+  } catch (erreurIgnoree) {
+    console.debug("opaciteBoutonCanal : erreur ignorée", erreurIgnoree); // Stockage indisponible : le réglage vaut pour la session en cours seulement.
   }
 }

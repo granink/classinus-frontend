@@ -160,8 +160,8 @@ function BoutonCopier({ texte, formate = false, libelle = "Copier" }: { texte: s
       else await navigator.clipboard.writeText(texte);
       setCopie(true);
       setTimeout(() => setCopie(false), 1500);
-    } catch {
-      // Silencieux -- action secondaire, une erreur de presse-papier ne
+    } catch (erreurIgnoree) {
+      console.debug("VisionneuseBibliotheque : erreur ignorée", erreurIgnoree); // Silencieux -- action secondaire, une erreur de presse-papier ne
       // doit rien casser dans la visionneuse.
     }
   }

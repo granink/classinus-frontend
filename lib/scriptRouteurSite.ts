@@ -16,7 +16,7 @@ import type { ThemeIframe } from "./paletteIframe";
 // Les deux textes ne doivent contenir ni fermeture de balise script ni début de commentaire HTML : ils sont placés dans des balises script.
 const SCRIPT_STOCKAGE = String.raw`(function(){
   function secours(nom){
-    try { window[nom].getItem("x"); return; } catch (e) {}
+    try { window[nom].getItem("x"); return; } catch (e) { console.debug("scriptRouteurSite : erreur ignorée", e); }
     var d = {};
     var s = {
       getItem: function(k){ return Object.prototype.hasOwnProperty.call(d, k) ? d[k] : null; },
@@ -26,15 +26,15 @@ const SCRIPT_STOCKAGE = String.raw`(function(){
       key: function(i){ return Object.keys(d)[i] || null; }
     };
     Object.defineProperty(s, "length", { get: function(){ return Object.keys(d).length; } });
-    try { Object.defineProperty(window, nom, { value: s, configurable: true }); } catch (e) {}
+    try { Object.defineProperty(window, nom, { value: s, configurable: true }); } catch (e) { console.debug("scriptRouteurSite : erreur ignorée", e); }
   }
   secours("localStorage");
   secours("sessionStorage");
   ["pushState", "replaceState"].forEach(function(m){
     try {
       var o = history[m];
-      history[m] = function(){ try { return o.apply(history, arguments); } catch (e) {} };
-    } catch (e) {}
+      history[m] = function(){ try { return o.apply(history, arguments); } catch (e) { console.debug("scriptRouteurSite : erreur ignorée", e); } };
+    } catch (e) { console.debug("scriptRouteurSite : erreur ignorée", e); }
   });
 })();`;
 
@@ -43,14 +43,14 @@ const SCRIPT_ROUTEUR = String.raw`(function(){
   var balise = document.getElementById("dj-pages");
   var brut = balise ? balise.textContent : "";
   var donnees = null;
-  try { donnees = brut ? JSON.parse(brut) : null; } catch (e) {}
+  try { donnees = brut ? JSON.parse(brut) : null; } catch (e) { console.debug("scriptRouteurSite : erreur ignorée", e); }
 
   function ancre(hash){
     var id = "";
-    try { id = decodeURIComponent(String(hash || "").replace("#", "")); } catch (e) {}
+    try { id = decodeURIComponent(String(hash || "").replace("#", "")); } catch (e) { console.debug("scriptRouteurSite : erreur ignorée", e); }
     if (!id) { window.scrollTo(0, 0); return; }
     var cible = document.getElementById(id) || document.getElementsByName(id)[0];
-    try { location.hash = "#" + id; } catch (e) {}
+    try { location.hash = "#" + id; } catch (e) { console.debug("scriptRouteurSite : erreur ignorée", e); }
     if (cible && cible.scrollIntoView) cible.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -59,7 +59,7 @@ const SCRIPT_ROUTEUR = String.raw`(function(){
     try { u = new URL(href, "http://dj.invalid/" + (depuis || "")); } catch (e) { return null; }
     if (u.origin !== "http://dj.invalid") return null;
     var chemin = u.pathname.charAt(0) === "/" ? u.pathname.slice(1) : u.pathname;
-    try { chemin = decodeURIComponent(chemin); } catch (e) {}
+    try { chemin = decodeURIComponent(chemin); } catch (e) { console.debug("scriptRouteurSite : erreur ignorée", e); }
     if (chemin.slice(-1) === "/") chemin += "index.html";
     return { chemin: chemin, hash: u.hash };
   }
@@ -77,7 +77,7 @@ const SCRIPT_ROUTEUR = String.raw`(function(){
     var courant = window.__djPage || donnees.principal;
     if (chemin === courant) { ancre(hash); return; }
     if (chemin === donnees.principal) {
-      try { location.hash = hash || ""; } catch (e) {}
+      try { location.hash = hash || ""; } catch (e) { console.debug("scriptRouteurSite : erreur ignorée", e); }
       location.reload();
       return;
     }

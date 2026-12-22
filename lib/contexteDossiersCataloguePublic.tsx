@@ -53,7 +53,7 @@ export function useFournirDossiersCataloguePublic() {
   const rafraichirDossiersAttaches = useCallback(() => {
     listerDossiersPublicsAttaches()
       .then((liste) => setDossiersAttachesIds(new Set(liste.map((d) => d.id))))
-      .catch(() => {});
+      .catch((erreurIgnoree) => { console.debug("contexteDossiersCataloguePublic : erreur ignorée", erreurIgnoree); });
   }, []);
 
   return { dossiers, setDossiers, dossiersAttachesIds, setDossiersAttachesIds, rafraichirDossiers, rafraichirDossiersAttaches };

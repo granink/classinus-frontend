@@ -57,7 +57,7 @@ export const CarteEffet = memo(function CarteEffet({
     if (!v) return;
     const obs = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) v.play().catch(() => {});
+        if (entry.isIntersecting) v.play().catch((erreurIgnoree) => { console.debug("CarteEffetHiggsfield : erreur ignorée", erreurIgnoree); });
         else v.pause();
       },
       { threshold: 0.25 }
@@ -70,7 +70,7 @@ export const CarteEffet = memo(function CarteEffet({
     const v = videoRef.current;
     if (!v || !isVideo || mediaError || !proche) return;
     v.muted = !survolActif;
-    if (survolActif) v.play().catch(() => {});
+    if (survolActif) v.play().catch((erreurIgnoree) => { console.debug("CarteEffetHiggsfield : erreur ignorée", erreurIgnoree); });
   }, [survolActif, isVideo, mediaError, proche]);
 
   function activerSon() {

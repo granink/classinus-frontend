@@ -693,7 +693,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   function chargerListesFiltres() {
     listerListesFiltresBibliothequePublique()
       .then(setListesFiltres)
-      .catch(() => {}); // simple suggestions/menus -- un échec ici ne doit jamais bloquer la publication ou la recherche
+      .catch((erreurIgnoree) => { console.debug("BibliothequePublique : erreur ignorée", erreurIgnoree); }); // simple suggestions/menus -- un échec ici ne doit jamais bloquer la publication ou la recherche
   }
 
   function reinitialiserChampsFiltragePublication() {
@@ -817,8 +817,8 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   async function rafraichirDemandes() {
     try {
       setDemandesEnAttente(await listerDemandesEnAttenteCataloguePublic());
-    } catch {
-      // Silencieux : ce panneau est secondaire, pas de skeleton ni
+    } catch (erreurIgnoree) {
+      console.debug("BibliothequePublique : erreur ignorée", erreurIgnoree); // Silencieux : ce panneau est secondaire, pas de skeleton ni
       // d'alerte bloquante pour un simple compteur.
     }
   }
@@ -1027,7 +1027,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
       .then((resultat) => {
         if (requeteListeRef.current === idAppel) setListe(resultat);
       })
-      .catch(() => {});
+      .catch((erreurIgnoree) => { console.debug("BibliothequePublique : erreur ignorée", erreurIgnoree); });
   }
 
   // 09/09/2026 : ces deux fonctions ne font plus leur propre fetch --
@@ -1799,7 +1799,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
     });
     analytiqueCatalogueEnLot(elements)
       .then((res) => setAnalytiqueCatalogue((prev) => ({ ...prev, ...res })))
-      .catch(() => {});
+      .catch((erreurIgnoree) => { console.debug("BibliothequePublique : erreur ignorée", erreurIgnoree); });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idsAnalytiqueCatalogue]);
 

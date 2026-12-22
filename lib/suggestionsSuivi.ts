@@ -63,8 +63,8 @@ export function extraireSuggestionsSuivi(texte: string): string[] | null {
     try {
       const lu = analyserSuggestionsSuivi(JSON.parse(bloc[1]));
       if (lu) resultat = lu;
-    } catch {
-      // JSON invalide : ce bloc ne donne rien.
+    } catch (erreurIgnoree) {
+      console.debug("suggestionsSuivi : erreur ignorée", erreurIgnoree); // JSON invalide : ce bloc ne donne rien.
     }
   }
   return resultat;

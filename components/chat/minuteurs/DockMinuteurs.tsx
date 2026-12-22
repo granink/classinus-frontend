@@ -29,8 +29,8 @@ function lireModes(): Record<string, ModeAffichage> {
 function ecrireModes(modes: Record<string, ModeAffichage>) {
   try {
     window.localStorage.setItem(CLE_STOCKAGE, JSON.stringify(modes));
-  } catch {
-    // Stockage indisponible : le choix vaut pour la session seulement.
+  } catch (erreurIgnoree) {
+    console.debug("DockMinuteurs : erreur ignorée", erreurIgnoree); // Stockage indisponible : le choix vaut pour la session seulement.
   }
 }
 

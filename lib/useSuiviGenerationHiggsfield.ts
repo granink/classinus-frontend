@@ -117,8 +117,8 @@ export function useSuiviGenerationHiggsfield() {
     if (!requestId) return;
     try {
       await annulerHiggsfield(requestId);
-    } catch {
-      // L'annulation côté Higgsfield se fait au mieux : le suivi s'arrête de toute façon ici.
+    } catch (erreurIgnoree) {
+      console.debug("useSuiviGenerationHiggsfield : erreur ignorée", erreurIgnoree); // L'annulation côté Higgsfield se fait au mieux : le suivi s'arrête de toute façon ici.
     }
     arreterSuivi();
     setDelaiDepasse(false);

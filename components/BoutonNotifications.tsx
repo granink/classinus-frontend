@@ -71,8 +71,8 @@ export function BoutonNotifications({ connecte }: { connecte: boolean }) {
       .then((n) => {
         if (!annule) setNotifications(n);
       })
-      .catch(() => {
-        // Silencieux : un échec de chargement des notifications ne doit
+      .catch((erreurIgnoree) => {
+        console.debug("BoutonNotifications : erreur ignorée", erreurIgnoree); // Silencieux : un échec de chargement des notifications ne doit
         // jamais bloquer le reste de l'app, même principe que le badge
         // "Plus" ailleurs dans AppSidebar.tsx.
       });
@@ -103,8 +103,8 @@ export function BoutonNotifications({ connecte }: { connecte: boolean }) {
     setOuvert(false);
     if (!n.lu) {
       setNotifications((liste) => liste.map((x) => (x.id === n.id ? { ...x, lu: true } : x)));
-      marquerNotificationLue(n.id).catch(() => {
-        // Best effort : au pire, réapparaît non-lue au prochain
+      marquerNotificationLue(n.id).catch((erreurIgnoree) => {
+        console.debug("BoutonNotifications : erreur ignorée", erreurIgnoree); // Best effort : au pire, réapparaît non-lue au prochain
         // chargement, jamais bloquant pour la navigation.
       });
     }
@@ -124,8 +124,8 @@ export function BoutonNotifications({ connecte }: { connecte: boolean }) {
     setChargement(true);
     try {
       await marquerToutesNotificationsLues();
-    } catch {
-      // Best effort, voir onClicNotification.
+    } catch (erreurIgnoree) {
+      console.debug("BoutonNotifications : erreur ignorée", erreurIgnoree); // Best effort, voir onClicNotification.
     } finally {
       setChargement(false);
     }

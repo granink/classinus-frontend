@@ -27,8 +27,8 @@ export function obtenirLocale(): Locale {
   try {
     const choix = window.localStorage.getItem(CLE_LOCALE_CLASSINUS);
     if (choix === "fr" || choix === "en") return choix;
-  } catch {
-    // Stockage bloqué : on retombe sur la langue de l'appareil.
+  } catch (erreurIgnoree) {
+    console.debug("locale : erreur ignorée", erreurIgnoree); // Stockage bloqué : on retombe sur la langue de l'appareil.
   }
   return localeDeLAppareil();
 }
@@ -49,8 +49,8 @@ export function definirLocale(locale: Locale): void {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(CLE_LOCALE_CLASSINUS, locale);
-  } catch {
-    // Le sélecteur reste fonctionnel pendant la session si le stockage est bloqué.
+  } catch (erreurIgnoree) {
+    console.debug("locale : erreur ignorée", erreurIgnoree); // Le sélecteur reste fonctionnel pendant la session si le stockage est bloqué.
   }
   document.documentElement.lang = locale;
   window.dispatchEvent(new CustomEvent(EVENEMENT_LOCALE_CLASSINUS, { detail: locale }));

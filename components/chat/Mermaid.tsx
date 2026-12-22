@@ -68,7 +68,7 @@ function preparerPolice({ variable, secours }: { variable: string; secours: stri
   const charger = document.fonts
     ? Promise.all(["400", "500", "600"].map((graisse) => document.fonts.load(`${graisse} 16px "${premiere}"`)))
         .then(() => undefined)
-        .catch(() => undefined)
+        .catch((erreurIgnoree) => { console.debug("Mermaid : erreur ignorée", erreurIgnoree); return undefined; })
     : Promise.resolve(undefined);
   const delai = new Promise<undefined>((resolu) => setTimeout(() => resolu(undefined), DELAI_MAX_POLICES_MS));
   const prete = Promise.race([charger, delai]).then(() => famille);
@@ -225,8 +225,8 @@ export function Mermaid({
           try {
             const alternative = await dessiner(mermaid, variante);
             if (preferer(origine.taille, alternative.taille, colonne) === "alternative") choisi = alternative;
-          } catch {
-            // La variante est une simple tentative : en cas d'échec on garde l'origine.
+          } catch (erreurIgnoree) {
+            console.debug("Mermaid : erreur ignorée", erreurIgnoree); // La variante est une simple tentative : en cas d'échec on garde l'origine.
           }
         }
         memoireDiagrammes.ecrire(cle, choisi);

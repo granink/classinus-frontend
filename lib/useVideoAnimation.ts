@@ -72,7 +72,7 @@ export function useVideoAnimation(construireDocument: (format: FormatVideo) => s
         const travail = await demanderRenduVideo(document_, formatDemande);
         idRef.current = travail.id;
         if (annuleRef.current) {
-          annulerRenduVideo(travail.id).catch(() => {});
+          annulerRenduVideo(travail.id).catch((erreurIgnoree) => { console.debug("useVideoAnimation : erreur ignorée", erreurIgnoree); });
           return;
         }
         setEtat("rendu");
@@ -105,7 +105,7 @@ export function useVideoAnimation(construireDocument: (format: FormatVideo) => s
         if (annuleRef.current) return;
         await telechargerContenuLocal(textesVideoAnimation().nomFichier(formatDemande), blob, "video/mp4");
         // Le fichier est chez l'utilisateur : le serveur peut l'oublier.
-        annulerRenduVideo(travail.id).catch(() => {});
+        annulerRenduVideo(travail.id).catch((erreurIgnoree) => { console.debug("useVideoAnimation : erreur ignorée", erreurIgnoree); });
         if (!monteRef.current) return;
         setEtat("ok");
         programmerRetour(RETOUR_OK_MS);
@@ -125,7 +125,7 @@ export function useVideoAnimation(construireDocument: (format: FormatVideo) => s
   const annuler = useCallback(() => {
     if (!actifRef.current) return;
     annuleRef.current = true;
-    if (idRef.current) annulerRenduVideo(idRef.current).catch(() => {});
+    if (idRef.current) annulerRenduVideo(idRef.current).catch((erreurIgnoree) => { console.debug("useVideoAnimation : erreur ignorée", erreurIgnoree); });
     setEtat("repos");
     setFormat(null);
     setProgression(0);
@@ -139,7 +139,7 @@ export function useVideoAnimation(construireDocument: (format: FormatVideo) => s
       monteRef.current = false;
       annuleRef.current = true;
       if (retourRef.current) clearTimeout(retourRef.current);
-      if (actifRef.current && idRef.current) annulerRenduVideo(idRef.current).catch(() => {});
+      if (actifRef.current && idRef.current) annulerRenduVideo(idRef.current).catch((erreurIgnoree) => { console.debug("useVideoAnimation : erreur ignorée", erreurIgnoree); });
     };
   }, []);
 

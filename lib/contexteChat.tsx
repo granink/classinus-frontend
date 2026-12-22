@@ -93,8 +93,8 @@ function lireCacheHistorique(uid: string): CacheHistorique | null {
 function ecrireCacheHistorique(cache: CacheHistorique) {
   try {
     window.localStorage.setItem(CLE_CACHE_HISTORIQUE, JSON.stringify(cache));
-  } catch {
-    // Stockage plein ou indisponible : le cache est facultatif.
+  } catch (erreurIgnoree) {
+    console.debug("contexteChat : erreur ignorée", erreurIgnoree); // Stockage plein ou indisponible : le cache est facultatif.
   }
 }
 
@@ -570,7 +570,7 @@ export function useFournirContexteChat(): ContexteChatValeur {
     supabase.auth
       .getSession()
       .then(({ data }) => surChangementSession(data.session?.user.id ?? null))
-      .catch(() => {});
+      .catch((erreurIgnoree) => { console.debug("contexteChat : erreur ignorée", erreurIgnoree); });
     const { data: abonnement } = supabase.auth.onAuthStateChange((_evenement, session) => {
       void surChangementSession(session?.user.id ?? null);
     });

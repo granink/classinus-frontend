@@ -28,8 +28,8 @@ const LARGEUR_TELEPHONE_MAX_PX = 600;
 function deverrouillerOrientation() {
   try {
     (screen.orientation as OrientationVerrouillable | undefined)?.unlock?.();
-  } catch {
-    // Rien n'était verrouillé : rien à défaire.
+  } catch (erreurIgnoree) {
+    console.debug("useModeLecture : erreur ignorée", erreurIgnoree); // Rien n'était verrouillé : rien à défaire.
   }
 }
 
@@ -52,8 +52,8 @@ export function useModeLecture(racineRef: RefObject<HTMLElement | null>) {
     if (avant === "natif" && document.fullscreenElement) {
       try {
         await document.exitFullscreen();
-      } catch {
-        // Déjà sorti du plein écran par le navigateur.
+      } catch (erreurIgnoree) {
+        console.debug("useModeLecture : erreur ignorée", erreurIgnoree); // Déjà sorti du plein écran par le navigateur.
       }
     }
   }, []);
@@ -81,8 +81,8 @@ export function useModeLecture(racineRef: RefObject<HTMLElement | null>) {
         await orientation.lock("landscape");
         if (modeRef.current === "natif") setPaysageVerrouille(true);
         else deverrouillerOrientation();
-      } catch {
-        // iPad, iPhone ou verrouillage refusé : la diapositive pivote par CSS si le téléphone reste en portrait.
+      } catch (erreurIgnoree) {
+        console.debug("useModeLecture : erreur ignorée", erreurIgnoree); // iPad, iPhone ou verrouillage refusé : la diapositive pivote par CSS si le téléphone reste en portrait.
       }
     }
   }, [racineRef]);
@@ -105,7 +105,7 @@ export function useModeLecture(racineRef: RefObject<HTMLElement | null>) {
     () => () => {
       if (modeRef.current === "aucun") return;
       deverrouillerOrientation();
-      if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+      if (document.fullscreenElement) void document.exitFullscreen().catch((erreurIgnoree) => { console.debug("useModeLecture : erreur ignorée", erreurIgnoree); return undefined; });
     },
     []
   );

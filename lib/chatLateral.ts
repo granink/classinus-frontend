@@ -105,7 +105,7 @@ export function lireLargeurChatLocale(): number | null {
 export function ecrireLargeurChatLocale(largeur: number) {
   try {
     window.localStorage.setItem(CLE_LARGEUR, String(Math.round(largeur)));
-  } catch {
-    // Sans stockage, la largeur reste mémorisée par le compte seulement.
+  } catch (erreurIgnoree) {
+    console.debug("chatLateral : erreur ignorée", erreurIgnoree); // Sans stockage, la largeur reste mémorisée par le compte seulement.
   }
 }

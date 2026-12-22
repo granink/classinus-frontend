@@ -285,8 +285,8 @@ export function ApercuExcel({
         try {
           zip = await JSZip.loadAsync(tampon);
           corrige = await normaliserDessins(zip);
-        } catch {
-          // Pas une archive lisible : exceljs donne l'erreur, comme avant.
+        } catch (erreurIgnoree) {
+          console.debug("ApercuExcel : erreur ignorée", erreurIgnoree); // Pas une archive lisible : exceljs donne l'erreur, comme avant.
         }
         const lectureGraphiques = zip
           ? lireGraphiques(zip).then(
