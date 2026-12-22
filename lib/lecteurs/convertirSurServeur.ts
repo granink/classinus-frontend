@@ -37,7 +37,7 @@ export async function convertirSurServeur(route: RouteConversion, tampon: ArrayB
       method: "POST",
       headers: { Authorization: `Bearer ${session.access_token}`, "Accept-Language": obtenirLocale(), "Content-Type": "application/json" },
       body: JSON.stringify({ url: lien }),
-    }).catch(() => null);
+    }).catch((erreurIgnoree) => { console.debug("convertirSurServeur : erreur ignorée", erreurIgnoree); return null; });
   }
 
   const corps = new FormData();
