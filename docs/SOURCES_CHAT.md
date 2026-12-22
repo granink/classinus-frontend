@@ -52,3 +52,7 @@ Since 8 December 2026, on a phone the sources do not unfold in the thread and do
 ## When the search row runs (16 December 2026)
 
 The row of rotating icons is shown only while a search tool (category "search": web search, extraction, exploration) is really running. It stops at the same moment as the search line, and no longer keeps turning while Classinus thinks or runs another tool. The sources of a search arrive only when it ends, so the row shows the sources of the earlier searches while a later one runs. The button "N sources" under the finished answer is unchanged.
+
+## Source images and Documentation pages
+
+Every source shows an image (`components/chat/VignetteSource.tsx`): a Documentation page uses its light or dark cover depending on the theme, a web page its announced preview image, requested only once the source is visible, a video its thumbnail. The knowledge base tool returns the Documentation link of each article found (`core/pages_documentation.py` in the backend), shown as a source.

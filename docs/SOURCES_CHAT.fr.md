@@ -52,3 +52,7 @@ Depuis le 8 décembre 2026, sur téléphone les sources ne se déplient plus dan
 ## Quand la rangée de recherche tourne (16 décembre 2026)
 
 La rangée d'icônes qui tournent ne s'affiche que pendant qu'un outil de recherche (catégorie « rechercher » : recherche web, extraction, exploration) tourne vraiment. Elle s'arrête au même moment que la ligne de recherche, et ne continue plus de tourner pendant que Classinus réfléchit ou lance un autre outil. Les sources d'une recherche n'arrivent qu'à sa fin : la rangée montre donc les sources des recherches précédentes pendant qu'une suivante tourne. Le bouton « N sources » sous la réponse terminée ne change pas.
+
+## Image des sources et pages de Documentation
+
+Chaque source affiche une image (`components/chat/VignetteSource.tsx`) : une page de Documentation son image claire ou sombre selon le thème, une page web son image d'aperçu, demandée seulement quand la source est visible, une vidéo sa vignette. L'outil de la base de connaissance renvoie le lien de Documentation de chaque fiche trouvée (`core/pages_documentation.py` dans le backend), affiché comme source.

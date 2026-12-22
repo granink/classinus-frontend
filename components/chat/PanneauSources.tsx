@@ -4,6 +4,8 @@ import { PointerEvent, RefObject, useCallback, useEffect, useRef, useState } fro
 import { ExternalLink, FileText } from "lucide-react";
 import { FlottantAncre } from "@/components/FlottantAncre";
 import { FondSombre } from "@/components/FondSombre";
+import { useTextesAffichages } from "./affichages/AffichageRiche";
+import { VignetteSource } from "./VignetteSource";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { ouvrirPosition } from "./visionneurPositionEvenement";
 
@@ -26,6 +28,10 @@ export type SourcePanneau = {
   position_type?: "page" | "timestamp";
   position_valeur?: number;
   type_mime?: string | null;
+  // Pages de la Documentation : titre anglais et images claire et sombre.
+  titre_en?: string;
+  image?: string | null;
+  image_sombre?: string | null;
 };
 
 function hoteDe(url: string): string | null {
@@ -44,8 +50,8 @@ function estDocument(source: SourcePanneau): boolean {
 
 // Ce qui s'écrit pour une source : le titre de la page ou du fichier. Quand l'outil n'a pas
 // de vrai titre (il renvoie l'adresse à la place), on se rabat sur le nom du site.
-export function libelleSource(source: SourcePanneau): string {
-  const titre = source.titre?.trim();
+export function libelleSource(source: SourcePanneau, locale: "fr" | "en" = "fr"): string {
+  const titre = ((locale === "en" && source.titre_en) || source.titre)?.trim();
   if (titre && titre !== source.url && !/^https?:\/\//i.test(titre)) return titre;
   if (estDocument(source)) return titre || source.url;
   return hoteDe(source.url) ?? titre ?? source.url;
@@ -53,10 +59,10 @@ export function libelleSource(source: SourcePanneau): string {
 
 // Deuxième ligne d'une source dans le panneau : le site (pour une page web) et le repère
 // (page ou minute). Rien quand le titre affiché est déjà le nom du site.
-function sousLigneSource(source: SourcePanneau): string {
+function sousLigneSource(source: SourcePanneau, locale: "fr" | "en"): string {
   const hote = hoteDe(source.url);
   const morceaux: string[] = [];
-  if (hote && !estDocument(source) && hote !== libelleSource(source)) morceaux.push(hote);
+  if (hote && !estDocument(source) && hote !== libelleSource(source, locale)) morceaux.push(hote);
   if (source.reperage) morceaux.push(source.reperage);
   return morceaux.join(" · ");
 }
@@ -99,10 +105,11 @@ export function ListeSources({
   /** Faux quand la liste est repliée : ses lignes ne reçoivent plus le focus du clavier. */
   tabulable?: boolean;
 }) {
+  const { locale } = useTextesAffichages();
   return (
     <>
       {sources.map((cible, i) => {
-        const sousLigne = sousLigneSource(cible);
+        const sousLigne = sousLigneSource(cible, locale);
         const passage = passageSource(cible);
         return (
           <button
@@ -112,12 +119,10 @@ export function ListeSources({
             onClick={() => onChoisir(cible)}
             className="flex w-full items-start gap-2 rounded-cgpt-bouton px-2 py-1.5 text-left transition-colors hover:bg-dj-surface-haute"
           >
-            <span className="mt-0.5 shrink-0">
-              <LogoSource source={cible} />
-            </span>
+            <VignetteSource source={cible} />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[12px] font-medium text-dj-texte">
-                {libelleSource(cible)}
+                {libelleSource(cible, locale)}
               </span>
               {sousLigne && <span className="block truncate text-[11px] text-dj-texte-muet">{sousLigne}</span>}
               {passage && <span className="mt-0.5 block truncate text-[11px] text-dj-texte-muet">{passage}</span>}

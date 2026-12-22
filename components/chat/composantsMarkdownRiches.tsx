@@ -41,6 +41,7 @@ import { CarteServeurMcp } from "./CarteServeurMcp";
 import { WidgetSandbox } from "./WidgetSandbox";
 import { AnimationLecteur } from "./AnimationLecteur";
 import { DessinSvg } from "./DessinSvg";
+import { useImageSelonTheme } from "./VignetteSource";
 import { ImageMessage } from "./ImageMessage";
 import { ContexteRangeeImages, sourceDeImage, type ImageDeRangee } from "./RangeeImagesContexte";
 import { MosaiqueImages } from "./MosaiqueImages";
@@ -78,6 +79,9 @@ export type SourceAplatie = {
   position_type?: "page" | "timestamp";
   position_valeur?: number;
   type_mime?: string | null;
+  titre_en?: string;
+  image?: string | null;
+  image_sombre?: string | null;
 };
 
 // Tout ce qui varie d'un rendu à l'autre et dont les éléments riches ont
@@ -189,7 +193,8 @@ function CodeMarkdown({ children }: { children?: ReactNode }) {
 }
 
 function ImgMarkdown({ src, alt, title }: { src?: string | Blob; alt?: string; title?: string }) {
-  return <ImageMessage src={typeof src === "string" ? src : undefined} alt={alt} titre={title} />;
+  const affichee = useImageSelonTheme(typeof src === "string" ? src : undefined);
+  return <ImageMessage src={affichee} alt={alt} titre={title} />;
 }
 
 function TableMarkdown({ children }: { children?: ReactNode }) {
