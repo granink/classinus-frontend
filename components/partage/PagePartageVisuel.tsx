@@ -8,6 +8,7 @@ import { useLocale } from "@/lib/i18n/useLocale";
 import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/Skeleton";
 import { SqueletteDocument } from "./SqueletteDocument";
+import { useLogoSite } from "./useLogoSite";
 import { useSurveillanceVersion } from "@/lib/useSurveillanceVersion";
 import { URL_SITE } from "@/lib/routesProfils";
 
@@ -88,6 +89,8 @@ export function PagePartageVisuel({ id, typeConnu }: { id: string; typeConnu?: s
   useEffect(() => {
     if (titreSite) document.title = titreSite;
   }, [titreSite]);
+
+  useLogoSite(lecture.etat === "ok" && lecture.partage.type === "widget" ? lecture.partage.code : null, titreSite);
 
   // Pendant la lecture du lien, on ne sait pas encore si c'est un site : rien de Classinus n'est dessiné (18/12/2026,
   // demande de Bourama), seulement le fond de la couleur du thème. La page habituelle ou le site apparaît ensuite.
