@@ -39,7 +39,7 @@ const BLOCS_CONTENANTS = "li, tr, table, blockquote, a";
 // La liste rejoint la position voulue en environ ce temps, avec un ralentissement progressif.
 const LISSAGE_DEFILEMENT_MS = 60;
 // Marge laissée sous le dernier mot dans la zone visible.
-const MARGE_BAS_PX = 116;
+const MARGE_BAS_PX = 148;
 // Durée maximale comptée pour une image : au delà, le retard est ignoré plutôt que rattrapé.
 const DUREE_IMAGE_MAX_MS = 50;
 // Au delà, l'onglet était caché : on affiche tout d'un coup.
