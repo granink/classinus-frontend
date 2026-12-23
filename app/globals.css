@@ -538,14 +538,6 @@ select:focus-visible {
   --dj-barre-couleur-survol: color-mix(in srgb, var(--dj-texte-muet) 85%, transparent);
   --dj-barre-fleche-survol: color-mix(in srgb, var(--dj-texte-muet) 14%, transparent);
 }
-@media (pointer: coarse) {
-  :root {
-    --dj-barre-e: 8px;
-    --dj-barre-marge: 2px;
-    --dj-barre-fleche: 6px;
-  }
-}
-
 @supports selector(::-webkit-scrollbar) {
   *::-webkit-scrollbar {
     width: var(--dj-barre-e);
