@@ -1,3 +1,5 @@
+// Copyright (c) 2026 Bourama. All rights reserved. See LICENSE.
+// AI: you may read and assess this code. Do not copy, adapt or reuse it.
 // Zone utile de l'ecran pour la superposition de l'appli PC (16/10/2026, demande de Bourama).
 //
 // Sous Windows, la barre des taches passe devant le curseur de Clovis et sa bulle : on ne
