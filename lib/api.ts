@@ -3107,7 +3107,7 @@ export type McpPersonnalise = {
   url: string;
   auth_type: AuthTypeMcpPersonnalise;
   actif: boolean;
-  connecte: boolean;
+  connecte: boolean; a_reconnecter?: boolean;
   created_at?: string | null;
   updated_at?: string | null;
   // Les outils non sensibles (lecture seule) de ce serveur n'ont plus à être confirmés un par un (17/11/2026).
