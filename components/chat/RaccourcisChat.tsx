@@ -3,10 +3,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Plug } from "lucide-react";
+import Link from "next/link";
+import { Plug, Scale } from "lucide-react";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { APPLIS_DISPONIBLES, type AppliDisponible } from "@/lib/outils";
 import { RACCOURCIS_CHAT } from "@/lib/raccourcisChat";
+import { NOM_COMPARAISON, ROUTE_COMPARAISON } from "@/lib/comparaison";
 
 // 01/10/2026, demande Bourama : raccourcis sur l'écran vide du chat (liste dans
 // lib/raccourcisChat.ts). 05/12/2026, demande Bourama : ils ne mènent plus vers
@@ -96,6 +98,7 @@ export function RaccourcisChat({ variante, onChoisir, visible = true }: Props) {
 
   if (variante === "bureau") {
     return (
+      <>
       <nav aria-label={en ? "Shortcuts" : "Raccourcis"} className="mt-3 hidden w-full flex-nowrap gap-1.5 md:flex">
         {RACCOURCIS_CHAT.map((r) => (
           <button
@@ -115,6 +118,14 @@ export function RaccourcisChat({ variante, onChoisir, visible = true }: Props) {
           </button>
         ))}
       </nav>
+      <Link
+        href={ROUTE_COMPARAISON}
+        className="mt-1.5 hidden items-center gap-1.5 self-center rounded-xl bg-dj-surface-haute px-2.5 py-1.5 text-xs text-dj-texte-muet transition-colors hover:text-dj-texte md:inline-flex"
+      >
+        <Scale size={14} aria-hidden className="flex-shrink-0 text-dj-accent-1" />
+        {en ? NOM_COMPARAISON.en : NOM_COMPARAISON.fr}
+      </Link>
+      </>
     );
   }
 
@@ -159,6 +170,16 @@ function RaccourcisMobile({ en, onChoisir, visible }: { en: boolean; onChoisir: 
               </button>
             </li>
           ))}
+          <li>
+            <Link
+              href={ROUTE_COMPARAISON}
+              tabIndex={visible ? 0 : -1}
+              className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl bg-dj-surface-haute px-3 text-sm text-dj-texte-muet transition-colors hover:text-dj-texte"
+            >
+              <Scale size={TAILLE_LOGO_BOUTON} aria-hidden className="flex-shrink-0 text-dj-accent-1" />
+              {en ? NOM_COMPARAISON.en : NOM_COMPARAISON.fr}
+            </Link>
+          </li>
         </ul>
       </nav>
     </div>

@@ -8,6 +8,7 @@ import {
   listerDossiersCataloguePublic,
 } from "@/lib/api";
 import { ROUTES_DECOUVRIR } from "@/lib/routesDecouvrir";
+import { ROUTE_COMPARAISON } from "@/lib/comparaison";
 import { ROUTES_BIBLIOTHEQUE } from "@/lib/routesBibliotheque";
 import { ROUTES_PERSONNALISER } from "@/lib/routesPersonnaliser";
 import { ROUTES_PRODUITS, adresseProduit } from "@/lib/routesProduits";
@@ -163,6 +164,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${URL_BASE}${ROUTES_PERSONNALISER.skillsPublics}` },
     ...(MASQUAGE.bureau ? [] : [{ url: `${URL_BASE}/etablissements` }]),
     { url: `${URL_BASE}/abonnements` },
+    { url: `${URL_BASE}${ROUTE_COMPARAISON}` },
     { url: `${URL_BASE}${ROUTES_PRODUITS.accueil}` },
     ...Object.values(ROUTES_PUBLICATIONS).map((route) => ({ url: `${URL_BASE}${route}` })),
     { url: `${URL_BASE}${ROUTES_DECOUVRIR.versionTexteIA}` },
