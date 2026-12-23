@@ -5,7 +5,6 @@ import { ExternalLink, FileText } from "lucide-react";
 import { FlottantAncre } from "@/components/FlottantAncre";
 import { FondSombre } from "@/components/FondSombre";
 import { useTextesAffichages } from "./affichages/AffichageRiche";
-import { VignetteSource } from "./VignetteSource";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { ouvrirPosition } from "./visionneurPositionEvenement";
 
@@ -119,7 +118,9 @@ export function ListeSources({
             onClick={() => onChoisir(cible)}
             className="flex w-full items-start gap-2 rounded-cgpt-bouton px-2 py-1.5 text-left transition-colors hover:bg-dj-surface-haute"
           >
-            <VignetteSource source={cible} />
+            <span className="mt-0.5 shrink-0">
+              <LogoSource source={cible} />
+            </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[12px] font-medium text-dj-texte">
                 {libelleSource(cible, locale)}

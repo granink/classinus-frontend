@@ -41,7 +41,7 @@ import { CarteServeurMcp } from "./CarteServeurMcp";
 import { WidgetSandbox } from "./WidgetSandbox";
 import { AnimationLecteur } from "./AnimationLecteur";
 import { DessinSvg } from "./DessinSvg";
-import { useImageSelonTheme } from "./VignetteSource";
+import { useImagesSelonTheme } from "./useImagesSelonTheme";
 import { ImageMessage } from "./ImageMessage";
 import { ContexteRangeeImages, sourceDeImage, type ImageDeRangee } from "./RangeeImagesContexte";
 import { MosaiqueImages } from "./MosaiqueImages";
@@ -193,8 +193,8 @@ function CodeMarkdown({ children }: { children?: ReactNode }) {
 }
 
 function ImgMarkdown({ src, alt, title }: { src?: string | Blob; alt?: string; title?: string }) {
-  const affichee = useImageSelonTheme(typeof src === "string" ? src : undefined);
-  return <ImageMessage src={affichee} alt={alt} titre={title} />;
+  const selonTheme = useImagesSelonTheme();
+  return <ImageMessage src={typeof src === "string" ? selonTheme(src) : undefined} alt={alt} titre={title} />;
 }
 
 function TableMarkdown({ children }: { children?: ReactNode }) {
@@ -314,6 +314,7 @@ function estMediaPlace(enfant: ReactNode): boolean {
 }
 
 function ParagrapheMarkdown({ children, className }: { children?: ReactNode; className?: string }) {
+  const selonTheme = useImagesSelonTheme();
   const enfants = Children.toArray(children).filter(
     (e) => !(typeof e === "string" && e.trim() === "") && !(isValidElement(e) && e.type === "br"),
   );
@@ -322,7 +323,7 @@ function ParagrapheMarkdown({ children, className }: { children?: ReactNode; cla
       if (!isValidElement(e) || e.type !== ImgMarkdown) return [];
       const props = e.props as { src?: unknown; alt?: string; title?: string };
       return typeof props.src === "string"
-        ? [{ src: props.src, alt: props.alt, source: sourceDeImage(props.src, props.title) }]
+        ? [{ src: selonTheme(props.src), alt: props.alt, source: sourceDeImage(props.src, props.title) }]
         : [];
     });
     // Que des images (11/12/2026, Bourama) : mosaïque (une grande à gauche, deux à droite) avec "+N" s'il y en a plus.

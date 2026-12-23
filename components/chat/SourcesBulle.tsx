@@ -4,7 +4,6 @@ import { useState } from "react";
 import { ExternalLink, Quote } from "lucide-react";
 import { ouvrirPosition } from "./visionneurPositionEvenement";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
-import { VignetteSource } from "./VignetteSource";
 import { BulleSurvol } from "@/components/BulleSurvol";
 
 // Rendu "bête" d'une liste de puces de sources cliquables -- PLUS de
@@ -15,6 +14,33 @@ import { BulleSurvol } from "@/components/BulleSurvol";
 // global à la fin du message). Ce composant n'est donc plus utilisé de
 // façon autonome, il est embarqué par OutilResultatBulle.
 //
+// Favicon par domaine (service public Google, pas d'appel supplémentaire
+// côté notre backend) + indice numéroté en exposant à la fin du titre.
+function Favicon({ url }: { url: string }) {
+  const [enErreur, setEnErreur] = useState(false);
+
+  if (enErreur) return <ExternalLink size={12} className="shrink-0 text-dj-texte-muet" />;
+
+  let domaine: string;
+  try {
+    domaine = new URL(url).hostname;
+  } catch {
+    return <ExternalLink size={12} className="shrink-0 text-dj-texte-muet" />;
+  }
+
+  return (
+    <img
+      src={`https://www.google.com/s2/favicons?sz=32&domain=${domaine}`}
+      alt=""
+      width={12}
+      height={12}
+      loading="lazy"
+      className="shrink-0 rounded-[2px]"
+      onError={() => setEnErreur(true)}
+    />
+  );
+}
+
 type Source = {
   numero: number;
   titre: string;
@@ -25,8 +51,6 @@ type Source = {
   position_type?: "page" | "timestamp";
   position_valeur?: number;
   type_mime?: string | null;
-  image?: string | null;
-  image_sombre?: string | null;
 };
 
 // Petit texte de la bulle de survol (15/10/2026, retour Bourama : la bulle
@@ -144,7 +168,7 @@ export function SourcesBulle({ sources }: { sources?: Source[] }) {
               }
               className="flex max-w-[220px] items-center gap-1 rounded-cgpt-bouton border border-dj-bordure px-2.5 py-1 text-[12px] text-dj-texte-muet transition-colors hover:text-dj-texte"
             >
-              <VignetteSource source={source} />
+              <Favicon url={source.url} />
               <BulleSurvol texte={source.titre} detail={detailSource(source)} className="block truncate" revelerAuClic={false} flottante>
                 {source.titre}
               </BulleSurvol>
