@@ -9,6 +9,7 @@ import { groupeContient, sectionsVisiblesDuGroupe, type GroupeRail } from "@/lib
 import { MentionBientot, MessageBientot, useMessageBientot } from "@/components/SectionBientot";
 import { useBulleRail } from "@/components/BulleRail";
 import { FlottantAncre } from "@/components/FlottantAncre";
+import { BadgeBeta } from "@/components/BadgeBeta";
 import type { CoteFlottant } from "@/lib/placementFlottant";
 import {
   CELLULE_ICONE_RAIL,
@@ -235,6 +236,7 @@ export function MenuGroupe({
           <groupe.Icone size={TAILLE_ICONE_RAIL} strokeWidth={TRAIT_ICONE_RAIL} className="transition-transform duration-200 group-hover:translate-x-0.5" />
         </span>
         {mobile ? <span className="text-sm font-medium">{groupe.label}</span> : <LibelleRail ouverte={ouverte}>{groupe.label}</LibelleRail>}
+        {groupe.beta && ouverte && <BadgeBeta />}
         {/* Petit triangle juste après le nom (03/12/2026, demande de Bourama : plus de
             bouton collé au bord de la barre). Il tourne vers le bas quand la liste est
             ouverte. C'est un simple repère : toute la ligne plie et déplie la liste. */}
@@ -296,7 +298,7 @@ export function MenuGroupe({
                     onClick={(e) => cliquerSection(e, s.href)}
                     className={`flex w-full items-center rounded-lg text-left font-medium transition-colors ${
                       mobile ? "gap-2.5 px-2.5 py-2 text-sm" : "gap-2 px-2 py-1.5 text-[13px]"
-                    } ${estActif ? "bg-dj-surface-haute text-dj-accent-1-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"}`}
+                    } ${estActif ? "bg-dj-choisi text-dj-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"}`}
                   >
                     <s.Icone size={TAILLE_ICONE_RAIL} strokeWidth={TRAIT_ICONE_RAIL} className="flex-shrink-0" />
                     <span className="truncate">{s.label}</span>
@@ -329,7 +331,10 @@ export function MenuGroupe({
         >
           <div data-flyout-groupe onMouseEnter={annulerFermeture} onMouseLeave={planifierFermeture} className="py-8 pl-3 pr-8">
             <div className="min-w-[12rem] max-w-[17rem] rounded-xl border border-dj-bordure bg-dj-panneau p-1.5 shadow-[4px_8px_24px_-8px_rgba(0,0,0,0.3)] [--dj-surface-haute:var(--dj-panneau-survol)]">
-              <p className="truncate px-2.5 pb-1 pt-1 text-xs font-semibold text-dj-texte-muet">{groupe.label}</p>
+              <p className="flex items-center gap-1.5 px-2.5 pb-1 pt-1 text-xs font-semibold text-dj-texte-muet">
+                <span className="truncate">{groupe.label}</span>
+                {groupe.beta && <BadgeBeta />}
+              </p>
               <div className="mx-1 mb-1 h-px bg-dj-bordure" />
               {sections.map((s) => {
                 const estActif = pathname === s.href;
@@ -358,7 +363,7 @@ export function MenuGroupe({
                     aria-current={estActif ? "page" : undefined}
                     onClick={(e) => cliquerSection(e, s.href)}
                     className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-semibold transition-colors ${
-                      estActif ? "bg-dj-surface-haute text-dj-accent-1-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
+                      estActif ? "bg-dj-choisi text-dj-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
                     }`}
                   >
                     <s.Icone size={16} strokeWidth={TRAIT_ICONE_RAIL} className="flex-shrink-0" />

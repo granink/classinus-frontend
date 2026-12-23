@@ -73,8 +73,8 @@ export function BoutonNotifications({ connecte }: { connecte: boolean }) {
       .then((n) => {
         if (!annule) setNotifications(n);
       })
-      .catch(() => {
-        // Silencieux : un échec de chargement des notifications ne doit
+      .catch((erreurIgnoree) => {
+        console.debug("BoutonNotifications : erreur ignorée", erreurIgnoree); // Silencieux : un échec de chargement des notifications ne doit
         // jamais bloquer le reste de l'app, même principe que le badge
         // "Plus" ailleurs dans AppSidebar.tsx.
       });
@@ -105,8 +105,8 @@ export function BoutonNotifications({ connecte }: { connecte: boolean }) {
     setOuvert(false);
     if (!n.lu) {
       setNotifications((liste) => liste.map((x) => (x.id === n.id ? { ...x, lu: true } : x)));
-      marquerNotificationLue(n.id).catch(() => {
-        // Best effort : au pire, réapparaît non-lue au prochain
+      marquerNotificationLue(n.id).catch((erreurIgnoree) => {
+        console.debug("BoutonNotifications : erreur ignorée", erreurIgnoree); // Best effort : au pire, réapparaît non-lue au prochain
         // chargement, jamais bloquant pour la navigation.
       });
     }
@@ -126,15 +126,15 @@ export function BoutonNotifications({ connecte }: { connecte: boolean }) {
     setChargement(true);
     try {
       await marquerToutesNotificationsLues();
-    } catch {
-      // Best effort, voir onClicNotification.
+    } catch (erreurIgnoree) {
+      console.debug("BoutonNotifications : erreur ignorée", erreurIgnoree); // Best effort, voir onClicNotification.
     } finally {
       setChargement(false);
     }
   }
 
   return (
-    <div ref={ref} className="dj-decale-chat fixed right-[calc(0.5rem+var(--dj-chat-lateral,0px))] top-[calc(0.5rem+var(--safe-top,0px))] z-40">
+    <div ref={ref} className="dj-decale-chat fixed right-[calc(0.5rem+var(--dj-chat-lateral,0px))] top-[calc(0.75rem+var(--safe-top,0px))] z-40 md:top-[calc(0.5rem+var(--safe-top,0px))]">
       <button
         onClick={() => setOuvert((v) => !v)}
         aria-label="Notifications"

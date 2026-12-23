@@ -28,7 +28,7 @@ export function OngletsTriProduits({ tri, onChange }: { tri: TriProduit; onChang
           aria-selected={tri === t}
           onClick={() => onChange(t)}
           className={`-mb-px flex-shrink-0 border-b-2 px-0.5 pb-2 pt-1 text-xs font-bold transition-colors duration-200 ${
-            tri === t ? "border-dj-accent-1 text-dj-texte" : "border-transparent text-dj-texte-muet hover:text-dj-texte"
+            tri === t ? "border-dj-texte text-dj-texte" : "border-transparent text-dj-texte-muet hover:text-dj-texte"
           }`}
         >
           {LIBELLES[t]}

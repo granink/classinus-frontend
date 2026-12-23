@@ -6,12 +6,12 @@ import { ChevronRight } from "lucide-react";
 import { AccordeonQuestionsDecouvrir } from "@/components/AccordeonQuestionsDecouvrir";
 import { BlocsPage } from "@/components/publications/BlocsPage";
 import { ImageEmplacement } from "@/components/publications/ImageEmplacement";
-import { NavigationPublique } from "@/components/publications/NavigationPublique";
 import { Texte } from "@/components/publications/Textes";
 import { metadonneesDecouvrir } from "@/lib/metadonneesDecouvrir";
 import { QUESTIONS_DECOUVRIR_GENERAL } from "@/lib/questionsDecouvrir";
 import { ROUTES_DECOUVRIR } from "@/lib/routesDecouvrir";
 import { SECTIONS_DECOUVRIR, type CarteDecouvrir } from "@/lib/sectionsDecouvrir";
+import { USAGES_DECOUVRIR } from "@/lib/usagesDecouvrir";
 import { lirePageSite } from "@/lib/serveurPages";
 
 // 08/12/2026, demande de Bourama : Découvrir est la vitrine de Classinus. Grande image, blocs image et texte, puis
@@ -24,7 +24,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return title && description ? metadonneesDecouvrir({ title, description }) : {};
 }
 
-const SECTIONS_PRINCIPALES = SECTIONS_DECOUVRIR.filter((section) => !section.facultatif);
+// 10/12/2026, demande de Bourama : la vitrine présente ce qu'on peut faire avec Classinus (les usages). Le détail de chaque
+// fonction est dans la Documentation.
+const SECTIONS_PRINCIPALES: CarteDecouvrir[] = USAGES_DECOUVRIR.filter((usage) => !usage.facultatif).map((usage) => ({
+  slug: usage.slug,
+  href: usage.href,
+  titre: usage.titreCarte,
+  description: usage.resumeCarte,
+}));
 const SECTIONS_FACULTATIVES = SECTIONS_DECOUVRIR.filter((section) => section.facultatif);
 
 function GrilleSections({ sections }: { sections: CarteDecouvrir[] }) {
@@ -56,11 +63,7 @@ export default async function PageDecouvrir() {
 
   return (
     <main>
-      <div className="flex justify-center">
-        <NavigationPublique />
-      </div>
-
-      <header className="mx-auto mt-12 max-w-3xl text-center">
+      <header className="mx-auto mt-4 max-w-3xl text-center">
         <p className="text-xs font-semibold uppercase tracking-wider text-dj-texte-muet">
           <Texte element={entete} champ="surtitre" />
         </p>

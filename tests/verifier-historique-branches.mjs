@@ -13,11 +13,15 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const ts = require("typescript");
 const source = await readFile(new URL("../components/chat/BulleMessage.tsx", import.meta.url), "utf8");
-const debut = source.indexOf("function ligneVersMessage");
+const debut = source.indexOf("function segmentsAvecRequetes");
 const fin = source.indexOf("// - heure affichée");
 assert.ok(debut > 0 && fin > debut, "fonctions introuvables dans BulleMessage.tsx");
+// Les fonctions de réparation sont les vraies, lues dans lib/nettoyageHistorique.ts : jamais recopiées.
+const reparations = (await readFile(new URL("../lib/nettoyageHistorique.ts", import.meta.url), "utf8")).replace(/^export /gm, "");
 const prelude = `
 function nettoyerMessageHistorique(content) { return { texte: content, piecesJointes: null }; }
+function separerBlocContexte(contenu) { return { texte: contenu, elements: [], modele: undefined, approfondie: undefined }; }
+${reparations}
 ${source.slice(debut, fin)}
 `;
 const compile = ts.transpileModule(prelude, {

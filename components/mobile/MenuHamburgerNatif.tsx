@@ -9,8 +9,10 @@ import { BlocsMenuPlus, SECTIONS_BASE } from "@/components/EspacePlus";
 import { ProfilEnteteMenuPlus } from "@/components/mobile/ProfilEnteteMenuPlus";
 import { ContexteRetour } from "@/lib/contexteRetour";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
-import { useFermerChat } from "@/lib/contexteChat";
-import { estPageChat } from "@/lib/routesApp";
+import { ContexteChat, useFermerChat } from "@/lib/contexteChat";
+import { HistoriqueHorsChat } from "@/components/chat/HistoriqueHorsChat";
+import { useAvecRetour } from "@/lib/contexteEnTete";
+import { ROUTES_APP, estPageChat } from "@/lib/routesApp";
 
 // Depuis le 15/12/2026, le contenu s'ouvre dans un vrai menu latéral (TiroirMenuLateral.tsx)
 // et non plus dans un panneau flottant ; les mécanismes d'ouverture et de retour décrits
@@ -66,9 +68,9 @@ import { estPageChat } from "@/lib/routesApp";
 function IconeEscalier() {
   return (
     <svg viewBox="0 0 24 24" width={24} height={24} aria-hidden="true" className="transition-transform duration-200 group-hover:scale-95">
-      <rect x="3" y="6" width="18" height="3" rx="1.5" fill="currentColor" />
-      <rect x="3" y="11" width="12" height="3" rx="1.5" fill="currentColor" />
-      <rect x="3" y="16" width="6" height="3" rx="1.5" fill="currentColor" />
+      <rect x="2" y="4" width="20" height="3" rx="1.5" fill="currentColor" />
+      <rect x="2" y="10.5" width="14" height="3" rx="1.5" fill="currentColor" />
+      <rect x="2" y="17" width="8" height="3" rx="1.5" fill="currentColor" />
     </svg>
   );
 }
@@ -90,9 +92,13 @@ export function MenuHamburgerNatif({ connecte }: { connecte: boolean }) {
 
 function MenuHamburgerNatifInterne({ connecte }: { connecte: boolean }) {
   const pathname = usePathname();
+  const avecRetour = useAvecRetour();
   const router = useRouter();
   const searchParams = useSearchParams();
   const fermerChat = useFermerChat();
+  const ctxChat = useContext(ContexteChat);
+  // Zone qui defile du menu : l'historique y charge la suite quand on arrive en bas.
+  const [zoneMenu, setZoneMenu] = useState<HTMLDivElement | null>(null);
   const ctx = useContext(ContexteRetour);
   const id = useRef(`hamburger-natif-${Math.random().toString(36).slice(2)}`).current;
 
@@ -145,6 +151,14 @@ function MenuHamburgerNatifInterne({ connecte }: { connecte: boolean }) {
     router.replace(href);
   }
 
+  // 16/12/2026, demande Bourama : l'historique reste dans le menu. Choisir une conversation
+  // l'ouvre dans le chat en grand, en remplacant l'entree ?panneau=plus (comme naviguerDepuisPlus).
+  function ouvrirConversationDepuisMenu(conversationId: string | null) {
+    fermerChat();
+    ctxChat?.setDemandeOuvrirConversation({ conversationId });
+    router.replace(ROUTES_APP.chat);
+  }
+
   // 07/09/2026, décision Bourama : masqué sur /chat, même logique que
   // l'ancienne barre d'onglets native, supprimée depuis (return null placé après tous les hooks, pas
   // avant, pour ne jamais les appeler de façon conditionnelle). Sans
@@ -155,26 +169,36 @@ function MenuHamburgerNatifInterne({ connecte }: { connecte: boolean }) {
 
   return (
     <>
-      <button
-        onClick={ouvrirMenu}
-        aria-label="Ouvrir le menu"
-        // Correctif 05/09/2026 (Bourama : "l'appli deborde en haut et en
-        // bas") : n'utilise plus --cap-native-navigation-top, verifie
-        // toujours a 0px dans ce projet (voir explication complete dans
-        // app/globals.css) -- --safe-top seul, comme MenuHamburgerWeb.tsx
-        // et le bouton equivalent de AppSidebar.tsx (chat plein ecran).
-        className="group fixed left-2 top-[calc(0.5rem+var(--safe-top))] z-40 flex h-8 w-8 items-center justify-center text-dj-texte"
-      >
-        <IconeEscalier />
-      </button>
+      {!avecRetour && (
+        <button
+          onClick={ouvrirMenu}
+          aria-label="Ouvrir le menu"
+          // Correctif 05/09/2026 (Bourama : "l'appli deborde en haut et en
+          // bas") : n'utilise plus --cap-native-navigation-top, verifie
+          // toujours a 0px dans ce projet (voir explication complete dans
+          // app/globals.css) -- --safe-top seul, comme MenuHamburgerWeb.tsx
+          // et le bouton equivalent de AppSidebar.tsx (chat plein ecran).
+          className="group fixed left-1 top-[calc(0.375rem+var(--safe-top))] z-40 flex h-11 w-11 items-center justify-center text-dj-texte"
+        >
+          <IconeEscalier />
+        </button>
+      )}
 
       {monte && (
         <TiroirMenuLateral
           onFerme={fermerMenu}
           entete={<ProfilEnteteMenuPlus connecte={connecte} onNaviguer={naviguerDepuisPlus} />}
           enSortie={enSortie}
+          refDefilement={setZoneMenu}
         >
           <BlocsMenuPlus sectionsNavigation={SECTIONS_BASE} onNaviguer={naviguerDepuisPlus} />
+          <HistoriqueHorsChat
+            avecSeparateur
+            avecRecherche
+            classeEntete="pb-1 pl-2 pt-0.5"
+            defilementParent={zoneMenu}
+            ouvrir={ouvrirConversationDepuisMenu}
+          />
         </TiroirMenuLateral>
       )}
     </>

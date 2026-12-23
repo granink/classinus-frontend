@@ -32,6 +32,14 @@ The swipe does nothing when another gesture comes first: a code block, a table o
 
 - On phones, the menu is still a drawer drawn over the chat.
 
+## History list behaviour (18 December 2026)
+
+- **No ellipsis, no date on the line.** In the sidebars a conversation shows only the first three words of its title. The "…" that the server adds to titles longer than 80 characters is never shown, neither in the list nor in the hover bubble, which shows the whole title. The full screen history keeps the whole title. The date and time are only in the hover bubble.
+- **Titles use the whole line.** The options button only appears over the end of the line on hover (it no longer keeps an empty column), and the fade at the end of a title is short, so the first words stay readable. The bottom of the list keeps a fixed height while more conversations load, so the panel does not shake.
+- **Folding never stops the loading.** Folding a group or a line while more conversations exist keeps loading the next ones, so the titles of the following groups are visible as if everything were loaded.
+- **The open conversation is found again.** When the panel opens, the list loads the pages needed (up to 15) and centres the line of the open conversation.
+- **Pinned conversations.** The Pinned section stays open or closed as it was left (saved in the browser). A pinned conversation moves up or down by dragging its handle (mouse or finger) or with Move up and Move down in its menu. The order is saved by the server (`PUT /api/historique/{agent_id}/epingles/ordre`).
+
 ## Where it lives
 
 - `components/AppSidebar.tsx`: the box `data-rail-lateral` reserves the width of the sidebar. It follows the open or closed state of the sidebar, which is what pushes the content.

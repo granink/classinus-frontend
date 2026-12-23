@@ -49,6 +49,7 @@ export const MESSAGES: Record<Locale, Record<string, string>> = {
     PARTAGE_VISUEL_TROP_DE_PARTAGES: "Tu as atteint le nombre maximal de liens actifs. Arrête un partage pour en créer un autre.",
     PARTAGE_VISUEL_NOM_INVALIDE: "Le nom du lien doit contenir au moins 3 lettres ou chiffres.",
     PARTAGE_VISUEL_NOM_PRIS: "Ce nom de lien est déjà pris.",
+    PARTAGE_VISUEL_FICHIER_INVALIDE: "Ce fichier ne peut pas être partagé par lien.",
     PARTAGE_VISUEL_INDISPONIBLE: "Le partage n'est pas disponible pour le moment, réessaie dans un instant.",
     // 20/09/2026, minuteurs du chat : codes à garder synchronisés avec
     // core/erreurs.py côté backend (voir core/minuteurs.py).
@@ -194,6 +195,7 @@ export const MESSAGES: Record<Locale, Record<string, string>> = {
     IMPOSSIBLE_DE_MODIFIER_LE_FIL: "Impossible de modifier cette conversation pour le moment.",
     IMPOSSIBLE_DE_SUPPRIMER_LE_FIL: "Impossible de supprimer cette conversation pour le moment.",
     FIL_INTROUVABLE: "Cette conversation est introuvable.",
+  FICHIERS_NON_EFFACES: "Certains fichiers n'ont pas pu être effacés. La conversation est conservée, réessaie dans un instant.",
     TITRE_FIL_INVALIDE: "Le titre de la conversation est invalide (vide ou trop long).",
     IMPOSSIBLE_DE_CHARGER_CET_AGENT_POUR: "Impossible de charger cette conversation pour le moment.",
     IMPOSSIBLE_DE_CHARGER_CE_PROFIL_POUR: "Impossible de charger ce profil pour le moment.",
@@ -381,12 +383,40 @@ export const MESSAGES: Record<Locale, Record<string, string>> = {
     SKILLS_GITHUB_LIMITE: "GitHub limite le nombre de recherches. Réessaie dans une minute.",
     SKILL_GITHUB_INTROUVABLE: "Ce skill est introuvable sur GitHub. Il a peut-être été déplacé ou supprimé.",
     SKILL_GITHUB_REFERENCE_INVALIDE: "Cette adresse de skill GitHub n'est pas valide.",
+    SKILL_GITHUB_INCOMPLET: "Ce dépôt GitHub est trop grand pour que tous les fichiers du skill soient listés. Il n'a pas été ajouté.",
     SKILL_GITHUB_ILLISIBLE: "Le fichier SKILL.md de ce skill n'est pas un texte lisible ou il est trop volumineux.",
     ZIP_SKILL_SANS_SKILL_MD: "Ce zip ne contient aucun fichier SKILL.md. Fichiers trouvés dans le zip : {trouves}.",
     ZIP_SKILL_PLUSIEURS_SKILL_MD: "Ce zip contient plusieurs fichiers SKILL.md au même niveau ({trouves}). Garde un seul skill par zip.",
     ZIP_SKILL_TROP_DE_FICHIERS: "Ce zip contient trop de fichiers ({maximum} au maximum).",
-    ZIP_SKILL_FICHIER_NON_TEXTE: "Le fichier {fichier} n'est pas un fichier texte. Les skills n'acceptent que des fichiers texte.",
+    ZIP_SKILL_FICHIER_NON_TEXTE: "Le fichier principal {fichier} doit être un fichier texte.",
     ZIP_SKILL_ENTETE_INVALIDE: "Le nom ou la description écrits dans l'en-tête de SKILL.md sont trop longs ou contiennent un saut de ligne.",
+    // 18/12/2026, réécriture d'un passage depuis l'aperçu Word. Codes à garder synchronisés avec core/erreurs.py côté backend.
+    REECRITURE_PASSAGE_VIDE: "Sélectionne d'abord un passage à modifier.",
+    REECRITURE_PASSAGE_TROP_LONG: "Ce passage est trop long. Sélectionne un passage plus court.",
+    REECRITURE_ACTION_INCONNUE: "Cette action de réécriture n'existe pas.",
+    REECRITURE_CONSIGNE_VIDE: "Écris ce que tu veux changer dans ce passage.",
+    REECRITURE_CONSIGNE_TROP_LONGUE: "Ta demande est trop longue. Résume-la un peu.",
+    REECRITURE_MODELE_INDISPONIBLE: "Le modèle n'a pas pu réécrire ce passage. Réessaie dans un instant ou choisis un autre modèle.",
+    REECRITURE_TEXTE_VIDE: "Le nouveau texte ne peut pas être vide.",
+    REECRITURE_DOCUMENT_ILLISIBLE: "Ce document n'a pas pu être lu pour être modifié.",
+    REECRITURE_PASSAGE_INTROUVABLE: "Ce passage n'a pas été retrouvé dans le fichier. Sélectionne du texte à l'intérieur d'un seul paragraphe.",
+    REECRITURE_PASSAGE_AMBIGU: "Ce passage apparaît plusieurs fois dans le document. Sélectionne un passage un peu plus long pour qu'il soit unique.",
+    REECRITURE_PASSAGE_AVEC_FORMULE: "Ce paragraphe contient une formule, elle serait perdue. Modifie ce passage dans Word.",
+    REECRITURE_DOCUMENT_NON_MODIFIABLE: "Seuls les documents Word, Excel et PowerPoint créés par Classinus peuvent être modifiés ici.",
+    REECRITURE_ENREGISTREMENT_ECHEC: "La nouvelle version n'a pas pu être enregistrée. Réessaie dans un instant.",
+    REECRITURE_CELLULES_TROP_NOMBREUSES: "Tu as sélectionné trop de cellules à la fois. Sélectionne-en moins.",
+    REECRITURE_FEUILLE_INTROUVABLE: "Cette feuille n'a pas été retrouvée dans le classeur.",
+    REECRITURE_CELLULE_INVALIDE: "Cette cellule n'existe pas dans la feuille.",
+    REECRITURE_CELLULE_VIDE: "Cette cellule est vide, il n'y a rien à modifier ici.",
+    REECRITURE_CELLULE_AVEC_FORMULE: "Cette cellule contient une formule, elle serait perdue. Modifie-la dans Excel.",
+    REECRITURE_CELLULE_FUSIONNEE: "Cette cellule fait partie d'une zone fusionnée. Sélectionne sa première cellule, en haut à gauche.",
+    REECRITURE_CELLULE_NON_MODIFIABLE: "Ce type de cellule (date, case à cocher, erreur) ne peut pas être modifié ici.",
+    REECRITURE_CELLULE_NOMBRE_ATTENDU: "Cette cellule contient un nombre : écris un nombre, par exemple 12,5.",
+    ELEMENT_REPERE_INVALIDE: "Cet élément n'a pas pu être désigné. Clique à nouveau dessus.",
+    ELEMENT_INTROUVABLE: "Cet élément n'a pas été retrouvé dans le fichier. Rouvre le document puis réessaie.",
+    ELEMENT_AMBIGU: "Plusieurs éléments occupent la même place, Classinus ne sait pas lequel tu as choisi. Demande ce changement à Classinus.",
+    ELEMENT_ACTION_NON_PRISE_EN_CHARGE: "Déplacer ou agrandir un élément n'est possible que dans une présentation PowerPoint.",
+    ELEMENT_BOITE_INVALIDE: "Cette position ou cette taille n'est pas possible. Garde l'élément visible sur la diapositive.",
   },
   en: {
     PRECISE_MATIERE_AUTRE: "Specify the subject in \"Other\".",
@@ -419,6 +449,7 @@ export const MESSAGES: Record<Locale, Record<string, string>> = {
     PARTAGE_VISUEL_TROP_DE_PARTAGES: "You've reached the maximum number of active links. Stop one to create another.",
     PARTAGE_VISUEL_NOM_INVALIDE: "The link name needs at least 3 letters or digits.",
     PARTAGE_VISUEL_NOM_PRIS: "This link name is already taken.",
+    PARTAGE_VISUEL_FICHIER_INVALIDE: "This file can't be shared by link.",
     PARTAGE_VISUEL_INDISPONIBLE: "Sharing isn't available right now, try again in a moment.",
     PRECISE_LA_VALEUR_POUR: "Specify a value for {libelle}.",
     EST_DEJA_PRISE_PAR_UNE: "{libelle} is already taken.",
@@ -494,6 +525,7 @@ export const MESSAGES: Record<Locale, Record<string, string>> = {
     IMPOSSIBLE_DE_MODIFIER_LE_FIL: "Could not update this conversation right now.",
     IMPOSSIBLE_DE_SUPPRIMER_LE_FIL: "Could not delete this conversation right now.",
     FIL_INTROUVABLE: "This conversation could not be found.",
+  FICHIERS_NON_EFFACES: "Some files could not be deleted. The conversation was kept, try again in a moment.",
     TITRE_FIL_INVALIDE: "The conversation title is invalid (empty or too long).",
     IMPOSSIBLE_DE_CHARGER_CET_AGENT_POUR: "Could not load this conversation right now.",
     IMPOSSIBLE_DE_CHARGER_CE_PROFIL_POUR: "Could not load this profile right now.",
@@ -875,12 +907,40 @@ export const MESSAGES: Record<Locale, Record<string, string>> = {
     SKILLS_GITHUB_LIMITE: "GitHub limits the number of searches. Try again in a minute.",
     SKILL_GITHUB_INTROUVABLE: "This skill could not be found on GitHub. It may have been moved or deleted.",
     SKILL_GITHUB_REFERENCE_INVALIDE: "This GitHub skill address is not valid.",
+    SKILL_GITHUB_INCOMPLET: "This GitHub repository is too large to list every file of the skill. It was not added.",
     SKILL_GITHUB_ILLISIBLE: "The SKILL.md file of this skill is not readable text, or it is too large.",
     ZIP_SKILL_SANS_SKILL_MD: "This zip does not contain any SKILL.md file. Files found in the zip: {trouves}.",
     ZIP_SKILL_PLUSIEURS_SKILL_MD: "This zip contains several SKILL.md files at the same level ({trouves}). Keep a single skill per zip.",
     ZIP_SKILL_TROP_DE_FICHIERS: "This zip contains too many files ({maximum} at most).",
-    ZIP_SKILL_FICHIER_NON_TEXTE: "The file {fichier} is not a text file. Skills only accept text files.",
+    ZIP_SKILL_FICHIER_NON_TEXTE: "The main file {fichier} must be a text file.",
     ZIP_SKILL_ENTETE_INVALIDE: "The name or description in the SKILL.md header is too long or contains a line break.",
+    // 18/12/2026, rewriting a passage from the Word preview. Codes kept in sync with core/erreurs.py on the backend.
+    REECRITURE_PASSAGE_VIDE: "Select a passage to edit first.",
+    REECRITURE_PASSAGE_TROP_LONG: "This passage is too long. Select a shorter passage.",
+    REECRITURE_ACTION_INCONNUE: "This rewrite action does not exist.",
+    REECRITURE_CONSIGNE_VIDE: "Write what you want to change in this passage.",
+    REECRITURE_CONSIGNE_TROP_LONGUE: "Your request is too long. Shorten it a little.",
+    REECRITURE_MODELE_INDISPONIBLE: "The model could not rewrite this passage. Try again in a moment or choose another model.",
+    REECRITURE_TEXTE_VIDE: "The new text cannot be empty.",
+    REECRITURE_DOCUMENT_ILLISIBLE: "This document could not be read to be edited.",
+    REECRITURE_PASSAGE_INTROUVABLE: "This passage was not found in the file. Select text inside a single paragraph.",
+    REECRITURE_PASSAGE_AMBIGU: "This passage appears several times in the document. Select a slightly longer passage so it is unique.",
+    REECRITURE_PASSAGE_AVEC_FORMULE: "This paragraph contains a formula that would be lost. Edit this passage in Word.",
+    REECRITURE_DOCUMENT_NON_MODIFIABLE: "Only Word, Excel and PowerPoint documents created by Classinus can be edited here.",
+    REECRITURE_ENREGISTREMENT_ECHEC: "The new version could not be saved. Try again in a moment.",
+    REECRITURE_CELLULES_TROP_NOMBREUSES: "You selected too many cells at once. Select fewer.",
+    REECRITURE_FEUILLE_INTROUVABLE: "This sheet was not found in the workbook.",
+    REECRITURE_CELLULE_INVALIDE: "This cell does not exist in the sheet.",
+    REECRITURE_CELLULE_VIDE: "This cell is empty, there is nothing to edit here.",
+    REECRITURE_CELLULE_AVEC_FORMULE: "This cell contains a formula that would be lost. Edit it in Excel.",
+    REECRITURE_CELLULE_FUSIONNEE: "This cell is part of a merged area. Select its first cell, at the top left.",
+    REECRITURE_CELLULE_NON_MODIFIABLE: "This type of cell (date, checkbox, error) cannot be edited here.",
+    REECRITURE_CELLULE_NOMBRE_ATTENDU: "This cell contains a number: write a number, for example 12.5.",
+    ELEMENT_REPERE_INVALIDE: "This element could not be selected. Click it again.",
+    ELEMENT_INTROUVABLE: "This element was not found in the file. Reopen the document and try again.",
+    ELEMENT_AMBIGU: "Several elements share the same spot, so Classinus cannot tell which one you picked. Ask Classinus to make this change.",
+    ELEMENT_ACTION_NON_PRISE_EN_CHARGE: "Moving or resizing an element is only possible in a PowerPoint presentation.",
+    ELEMENT_BOITE_INVALIDE: "This position or size is not possible. Keep the element visible on the slide.",
   },
 };
 
@@ -1062,7 +1122,7 @@ export function messageErreurVoix(e: unknown, locale: Locale = obtenirLocale()):
 }
 
 
-export type ContexteErreurAuthentification = "connexion" | "inscription" | "autorisation" | "reinitialisation";
+export type ContexteErreurAuthentification = "connexion" | "inscription" | "autorisation" | "reinitialisation" | "changement";
 
 /**
  * Normalise les erreurs renvoyées par Supabase Auth avant affichage.
@@ -1154,6 +1214,11 @@ export function messageErreurAuthentification(
     return fr
       ? "Impossible de terminer la réinitialisation du mot de passe. Vérifie ta connexion puis réessaie."
       : "The password reset could not be completed. Check your connection and try again.";
+  }
+  if (contexte === "changement") {
+    return fr
+      ? "Impossible de mettre à jour le mot de passe. Vérifie ta connexion puis réessaie."
+      : "The password could not be updated. Check your connection and try again.";
   }
   return fr
     ? "Impossible de te connecter avec ces informations. Vérifie-les puis réessaie."

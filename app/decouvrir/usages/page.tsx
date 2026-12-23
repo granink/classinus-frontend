@@ -10,7 +10,6 @@ import {
   Bot,
   Brain,
   Clapperboard,
-  ChevronLeft,
   ChevronRight,
   Code,
   FileText,
@@ -28,12 +27,13 @@ import type { LucideIcon } from "lucide-react";
 import { DonneesStructurees } from "@/components/DonneesStructurees";
 import { ListeQuestionsReponses, donneesFaq } from "@/components/PageUsageDecouvrir";
 import { ROUTES_DECOUVRIR } from "@/lib/routesDecouvrir";
+import { ROUTES_DOCUMENTATION } from "@/lib/routesDocumentation";
 import { MASQUAGE } from "@/lib/sectionsMasquees";
 import { QUESTIONS_GENERALES_CLASSINUS, RESUME_CLASSINUS, USAGES_DECOUVRIR } from "@/lib/usagesDecouvrir";
 
 export const metadata: Metadata = metadonneesDecouvrir({
   title: "Classinus : modèles d'IA, connecteurs, création et développement",
-  description: RESUME_CLASSINUS.description,
+  description: RESUME_CLASSINUS.descriptionCourte,
 });
 
 const ICONES_USAGE: Record<(typeof USAGES_DECOUVRIR)[number]["slug"], LucideIcon> = {
@@ -63,7 +63,7 @@ const AUTRES_PARCOURS: Parcours[] = [
     titre: "Retrouver et organiser tes documents",
     description:
       "Range tes documents dans ta bibliothèque personnelle, explore les ressources partagées par la communauté.",
-    href: ROUTES_DECOUVRIR.perso.bibliotheque,
+    href: ROUTES_DOCUMENTATION.perso.bibliotheque,
     lien: "Explorer la bibliothèque",
     Icone: Library,
   },
@@ -71,7 +71,7 @@ const AUTRES_PARCOURS: Parcours[] = [
     titre: "Adapter l'assistant à ta façon de travailler",
     description:
       "Choisis un modèle d'IA parmi ceux activés, prépare tes consignes avec les skills et consulte les informations enregistrées dans ta mémoire.",
-    href: ROUTES_DECOUVRIR.perso.accueil,
+    href: ROUTES_DOCUMENTATION.perso.accueil,
     lien: "Découvrir la personnalisation",
     Icone: SlidersHorizontal,
   },
@@ -95,8 +95,8 @@ const AUTRES_PARCOURS: Parcours[] = [
   {
     titre: "Créer des images et des vidéos avec Higgsfield",
     description:
-      "Parcours le catalogue d'effets Higgsfield et lance une génération d'image ou de vidéo depuis Classinus.",
-    href: ROUTES_DECOUVRIR.higgsfield,
+      "Parcours le catalogue d'effets Higgsfield, encore en Beta, et lance une génération d'image ou de vidéo depuis Classinus.",
+    href: ROUTES_DOCUMENTATION.higgsfield,
     lien: "Découvrir Higgsfield",
     Icone: Clapperboard,
   },
@@ -179,15 +179,7 @@ export default function PageDecouvrirUsages() {
     <main className="mx-auto max-w-3xl">
       <DonneesStructurees donnees={donneesFaq(QUESTIONS_GENERALES_CLASSINUS)} />
 
-      <Link
-        href={ROUTES_DECOUVRIR.accueil}
-        className="flex items-center gap-1 text-xs font-medium text-dj-texte-muet hover:text-dj-texte hover:underline"
-      >
-        <ChevronLeft size={14} />
-        Découvrir Classinus
-      </Link>
-
-      <header className="mt-5">
+      <header>
         <p className="text-xs font-semibold uppercase tracking-wider text-dj-texte-muet">
           Du besoin au résultat
         </p>

@@ -15,7 +15,7 @@ Demande du 8 décembre 2026. Sur téléphone (largeur sous 768 px, le même seui
 | Élément | Sur téléphone |
 | --- | --- |
 | Liste des outils d'un tour | Panneau du bas « Outils utilisés » (`OutilResultatBulle.tsx`) |
-| Sources d'un outil, bouton « Sources (N) » sous la réponse, puce de source dans le texte | Panneau du bas « Sources » (`BlocSources.tsx`, `BoutonSourcesTour.tsx`, `PuceSource.tsx`) |
+| Sources d'un outil, bouton « N sources » sous la réponse, puce de source dans le texte | Panneau du bas « Sources » (`BlocSources.tsx`, `BoutonSourcesTour.tsx`, `PuceSource.tsx`) |
 | Dépôts GitHub, pages Notion | Panneau du bas (`BarreDeSaisie.tsx`) |
 | Menu Plus, Mode de réponse, Réglages (barre de saisie) | Panneau du bas (`barre/MenuPlus.tsx`, `BoutonModeReponse.tsx`, `BoutonReglages.tsx`). Le menu Plus est au style C : quatre raccourcis ronds, puis des lignes simples |
 | « Ajouter du contexte » du menu Plus ou du bouton des calques de la barre (toucher) | Panneau du bas à quatre onglets (`PanneauContexteToucher` dans `contexte/EntreeContexteMenuPlus.tsx`) |
@@ -39,8 +39,14 @@ Sur ordinateur, rien ne change.
 
 ## Limites connues
 
-- Les panneaux « / » et « @ » restent un petit panneau au dessus de la barre de saisie : ils se filtrent pendant la frappe, donc un panneau du bas qui couvre la barre et le clavier les casserait.
 - Les widgets et les animations affichés directement dans le fil (mode `direct` de `BlocExpansible.tsx`) restent dans le fil : ils doivent démarrer dans la page et y être filmés.
 - Les blocs de code écrits dans le texte de la réponse (`BlocCode.tsx`) restent dans le fil avec leur bouton Agrandir.
 - Une ligne d'outil seule (non groupée) se déplie dans le fil.
 - Choisir un élément dans un panneau du bas le ferme sans l'animation de descente. Le fermer par son bouton, le fond, un glissement ou Echap joue l'animation.
+
+## Fond sombre derrière les panneaux (12 décembre 2026)
+
+Le flou ajouté le 9 décembre a été retiré le 12 décembre à la demande de Bourama : la page est seulement assombrie (noir à 50 %), comme derrière les panneaux du bas. Le composant partagé est `components/FondSombre.tsx`, posé dans le corps de la page, juste sous les panneaux ancrés (`COUCHE_MAX_APPLICATION - 3`), donc toujours sous la couche de l'agent. Il ne gère aucun clic.
+
+- **Ordinateur** : seul le panneau du bouton « N sources » sous une réponse l'utilise (`PanneauSources.tsx`, `avecFond`). La puce de source dans le texte n'en a pas, car le fond gênerait la souris.
+- **Téléphone** : la liste des modèles en haut (`SelecteurModeleHaut.tsx`) et les panneaux « / » et « @ » (`contexte/PanneauSaisie.tsx`). Pour « / » et « @ », l'assombrissement s'arrête au bord haut de la barre de saisie.

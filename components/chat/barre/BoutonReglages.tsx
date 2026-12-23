@@ -52,7 +52,7 @@ function Choix({
       className={
         "flex w-full items-center justify-between gap-2 rounded-xl text-left transition-colors hover:bg-dj-surface-haute disabled:cursor-not-allowed disabled:opacity-60 " +
         (grand ? "px-2.5 py-2 text-[13px] " : "px-2 py-1.5 text-xs ") +
-        (actif ? "text-dj-accent-1-texte" : "text-dj-texte")
+        (actif ? "bg-dj-choisi text-dj-texte" : "text-dj-texte")
       }
     >
       <span className="min-w-0">

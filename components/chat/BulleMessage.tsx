@@ -1,9 +1,10 @@
 "use client";
 
+import { completerFinManquante, retirerQuestionsDoublees } from "@/lib/nettoyageHistorique";
+import { CompteurVersions } from "@/components/chat/CompteurVersions";
 import type { RessourceUi } from "@/lib/mcpUi";
-import { usePlume } from "@/lib/usePlume";
 import { IconeFournisseur } from "./IconeFournisseur";
-import { separerBlocContexte, type ElementContexte, type ModeleQuestion } from "@/lib/contexteAjoute";
+import { cleElementContexte, separerBlocContexte, type ElementContexte, type ModeleQuestion } from "@/lib/contexteAjoute";
 import { IconeElement } from "./contexte/IconeElement";
 import { elementContexteOuvrable, ouvrirElementContexte } from "@/lib/ouvertureContexte";
 import { useEffect, useRef, useState, useMemo, useCallback, isValidElement, ReactNode, memo, useContext } from "react";
@@ -13,17 +14,26 @@ import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import rehypeKatex from "rehype-katex";
-import { Copy, RotateCw, Pencil, Volume2, ThumbsUp, ThumbsDown, Check, MessageSquareQuote, FileText, AlertTriangle, ChevronLeft, ChevronRight } from "lucide-react";
+import { Copy, RotateCw, Pencil, Volume2, ThumbsUp, ThumbsDown, Check, MessageSquareQuote, FileText, AlertTriangle } from "lucide-react";
 import { formaterHeure } from "@/lib/formatageHeure";
+import { useRevelationContinue } from "@/lib/useRevelationContinue";
+import { rehypeMotsEncre } from "@/lib/motsEncre";
 import { PLUGINS_FORMULES, normaliserDelimiteursLatex } from "@/lib/formulesDollar";
+import { remarkDomainesNus } from "@/lib/remarkDomainesNus";
+import { remarkRangeesMedias } from "@/lib/remarkRangeesMedias";
 import dynamic from "next/dynamic";
 import { MenuSignalementCorrection, type ChoixSignalement } from "./MenuSignalementCorrection";
 import { IndicateurReflexion } from "@/components/IndicateurReflexion";
+import { estOutilDeRecherche } from "@/lib/outils";
 import {
   compterBlocsQuestion,
   composerReponsesGroupees,
   type EntreeReponseGroupee,
 } from "@/lib/questionsGroupees";
+import { TEXTES_QUESTION } from "@/lib/textesQuestionRiche";
+import { TEXTES_PANNEAUX_CONTEXTE } from "@/lib/textesPanneauxContexte";
+import { IconeLongueVue } from "@/components/icons/IconeLongueVue";
+import { useLocale } from "@/lib/i18n/useLocale";
 import { VisionneuseImage } from "./VisionneuseImage";
 import { LigneApercuPieces, type PieceApercu } from "./LigneApercuPieces";
 import { FenetreTexteColle } from "./FenetreTexteColle";
@@ -33,6 +43,7 @@ import { infosFichierJoint } from "./typeMimePieceJointe";
 import { detecterLangageCode } from "@/lib/texteColle";
 import { RaisonnementBulle } from "./RaisonnementBulle";
 import { BoutonSourcesTour } from "./BoutonSourcesTour";
+import { RangeeSourcesRecherche } from "./RangeeSourcesRecherche";
 import { SignatureModele, type ModeleReponse } from "./SignatureModele";
 import type { ModeleReel } from "@/lib/modeleReponse";
 import { SuggestionsSuivi } from "./SuggestionsSuivi";
@@ -43,6 +54,7 @@ import { COMPOSANTS_MARKDOWN, ContexteRenduBulle, type EtatRenduBulle } from "./
 import { numerosCitation } from "./PuceSource";
 import { ContexteSourcesConversation, sourcesPourMarqueurs } from "./ContexteSourcesConversation";
 import { texteBrut } from "./texteBrut";
+import { masquerFinCitationIncomplete, normaliserCitations } from "./citations";
 import { Skeleton } from "../Skeleton";
 import type { CodeErreurTour } from "@/lib/erreurTour";
 
@@ -51,7 +63,7 @@ import type { CodeErreurTour } from "@/lib/erreurTour";
 // nouvelle référence à chaque rendu -- donc à chaque chunk reçu en
 // streaming pour le message en cours -- alors que leur contenu ne
 // change jamais. Même valeurs qu'avant, juste calculées une seule fois.
-export const PLUGINS_REMARK: PluggableList = [remarkGfm, ...PLUGINS_FORMULES];
+export const PLUGINS_REMARK: PluggableList = [remarkGfm, ...PLUGINS_FORMULES, remarkDomainesNus, remarkRangeesMedias];
 // rehype-sanitize retire par défaut tout href dont le "protocole" n'est
 // pas dans une liste blanche (http/https/mailto...) -- il faut y ajouter
 // "citation" explicitement, sinon [n](citation:n) (26/08, voir a() plus
@@ -69,6 +81,7 @@ const SCHEMA_SANITIZE = {
 };
 
 export const PLUGINS_REHYPE: PluggableList = [rehypeRaw, [rehypeSanitize, SCHEMA_SANITIZE], rehypeKatex];
+const PLUGINS_REHYPE_ENCRE: PluggableList = [...PLUGINS_REHYPE, rehypeMotsEncre];
 
 // react-markdown applique, APRES le nettoyage ci-dessus, son propre filtre d'adresses
 // (defaultUrlTransform) : il vide tout lien dont le protocole n'est pas http, https,
@@ -78,63 +91,6 @@ export const PLUGINS_REHYPE: PluggableList = [rehypeRaw, [rehypeSanitize, SCHEMA
 // uniquement le format exact citation:<nombre>, tout le reste suit le filtre normal.
 export function transformerAdresse(adresse: string): string {
   return numerosCitation(adresse) ? adresse : defaultUrlTransform(adresse);
-}
-
-// Noeud HAST minimal : on ne type que ce dont pluginMotsFade a besoin,
-// pas la forme complète de hast.Node (évite d'ajouter @types/hast comme
-// dépendance juste pour ce plugin interne).
-type NoeudHastPartiel = {
-  type: string;
-  tagName?: string;
-  value?: string;
-  properties?: Record<string, unknown>;
-  children?: NoeudHastPartiel[];
-};
-
-// Plugin rehype interne, branché sur le message assistant écrit en direct :
-// parcourt le HAST FINAL (donc après résolution du Markdown : gras, liens,
-// LaTeX déjà en éléments) et enveloppe chaque MOT dans un
-// <span class="dj-mot-fade"> (vague douce, voir app/globals.css).
-// Le span d'un mot déjà affiché n'est JAMAIS retiré : l'animation ne démarre
-// qu'une fois, quand l'élément est créé, et React garde les éléments
-// existants d'un rendu à l'autre. Remettre un mot en texte brut coupait net
-// son fondu au rendu suivant : seul le début de chaque paragraphe se voyait.
-// Ignore le contenu de <pre>/<code> : les découper casserait l'espacement et
-// la coloration syntaxique.
-function pluginMotsFade() {
-  function visiter(noeud: NoeudHastPartiel): NoeudHastPartiel | NoeudHastPartiel[] {
-    if (noeud.type === "element" && (noeud.tagName === "pre" || noeud.tagName === "code")) {
-      return noeud;
-    }
-    if (noeud.type === "text" && typeof noeud.value === "string") {
-      const morceaux = noeud.value.split(/(\s+)/).filter((p) => p.length > 0);
-      if (morceaux.length === 0) return noeud;
-      return morceaux.map((morceau): NoeudHastPartiel =>
-        /^\s+$/.test(morceau)
-          ? { type: "text", value: morceau }
-          : {
-              type: "element",
-              tagName: "span",
-              properties: { className: ["dj-mot-fade"] },
-              children: [{ type: "text", value: morceau }],
-            },
-      );
-    }
-    if (noeud.children) {
-      const nouveauxEnfants: NoeudHastPartiel[] = [];
-      for (const enfant of noeud.children) {
-        const r = visiter(enfant);
-        if (Array.isArray(r)) nouveauxEnfants.push(...r);
-        else nouveauxEnfants.push(r);
-      }
-      noeud.children = nouveauxEnfants;
-    }
-    return noeud;
-  }
-
-  return function transformer(arbre: NoeudHastPartiel) {
-    visiter(arbre);
-  };
 }
 
 // texteBrut vit dans ./texteBrut (réexporté ici pour les importeurs existants).
@@ -189,25 +145,6 @@ export function normaliserLatex(texte: string): string {
   return normaliserDelimiteursLatex(texte);
 }
 
-// Citation inline (2026-09-02, remplace l'ancien format [n](citation:n)) :
-// le modèle écrit désormais [[n]], un marqueur beaucoup plus simple à
-// reproduire correctement -- voir <citations_sources> côté backend. Converti
-// ici vers le format de lien que le handler `a` ci-dessous sait déjà
-// afficher (voir plus bas), pour ne rien changer au rendu de la pilule
-// elle-même, seulement à ce qui déclenche son affichage.
-export function normaliserCitations(texte: string): string {
-  // Plusieurs sources sur le même passage ([[3, 4]], [[3,4]] ou [[3]] [[4]] côte à côte sur
-  // la même ligne) : UN seul lien citation:3,4, donc UNE seule puce (demande Bourama,
-  // 05/12/2026). Le texte du lien ne sert que si une source est introuvable.
-  return texte.replace(SUITE_MARQUEURS_CITATION, (suite) => {
-    const numeros = Array.from(new Set(suite.match(/\d+/g) ?? []));
-    return `[${numeros.join(",")}](citation:${numeros.join(",")})`;
-  });
-}
-
-const MARQUEUR_CITATION = String.raw`\[\[\s*\d+(?:\s*[,;]\s*\d+)*\s*\]\]`;
-const SUITE_MARQUEURS_CITATION = new RegExp(`${MARQUEUR_CITATION}(?:[ \\t]*${MARQUEUR_CITATION})*`, "g");
-
 // 03/11/2026, demande Bourama : pendant la génération, un lien Markdown encore en train
 // d'arriver ("[Titre](https://exe") s'affichait tel quel une fraction de seconde, avant de
 // devenir un lien souligné. On masque donc seulement la FIN du texte reçu tant que le lien
@@ -217,9 +154,8 @@ const SUITE_MARQUEURS_CITATION = new RegExp(`${MARQUEUR_CITATION}(?:[ \\t]*${MAR
 // N'est appliqué que pendant la génération (voir rendreMarkdown).
 export function masquerFinLienIncomplet(texte: string): string {
   if (((texte.match(/```/g) ?? []).length % 2) === 1) return texte;
-  return texte
+  return masquerFinCitationIncomplete(texte)
     .replace(/!\[[^\]\n]*\]?(\([^)\n]*)?$/, "")
-    .replace(/\[\[[\d,;\s]*\]?$/, "")
     .replace(/\[([^\]\n]*)\]\([^)\n]*$/, "$1")
     .replace(/\[([^\]\n]*)\]?$/, "$1");
 }
@@ -242,6 +178,9 @@ export interface MessageAffiche {
   contexteAjoute?: readonly ElementContexte[];
   // Modèle choisi avec le "@" pour cette question seulement (lib/contexteAjoute.ts).
   modeleQuestion?: ModeleQuestion;
+  // Bouton « Recherche approfondie » du menu + coché pour cette question : reste affiché dans la bulle, enregistré
+  // dans la section « Recherche approfondie demandée » du message (lib/contexteAjoute.ts).
+  rechercheApprofondie?: boolean;
   created_at?: string;
   // Ajouté 20/09/2026 (minuteurs du chat, demande Bourama) : message envoyé
   // par l'appli et non par l'étudiant (fin d'un minuteur). Gardé dans la
@@ -552,6 +491,8 @@ export interface LigneHistorique {
     // pour que construireMessagesDepuisHistorique ne le fasse pas
     // réapparaître comme une bulle normale au rechargement.
     automatique?: boolean;
+    // Réponse arrêtée ou coupée avant la fin : le bandeau revient à la réouverture.
+    interrompue?: boolean;
   } | null;
 }
 
@@ -577,6 +518,11 @@ function segmentsAvecRequetes(segments: SegmentMessage[] | undefined, outils: Me
   });
 }
 
+function segmentsDeLaLigne(l: LigneHistorique): SegmentMessage[] | undefined {
+  const segments = segmentsAvecRequetes(l.meta?.segments, l.meta?.outils ?? undefined);
+  return segments && completerFinManquante(segments, l.content);
+}
+
 function ligneVersMessage(l: LigneHistorique): MessageAffiche {
   if (l.role !== "user") {
     return {
@@ -586,11 +532,12 @@ function ligneVersMessage(l: LigneHistorique): MessageAffiche {
       created_at: l.created_at,
       modele: l.modele ?? null,
       modeleReel: l.meta?.modele_reel ?? null,
+      interrompue: l.meta?.interrompue === true ? true : undefined,
       outilsResultats: l.meta?.outils ?? undefined,
-      segments: segmentsAvecRequetes(l.meta?.segments, l.meta?.outils ?? undefined),
+      segments: segmentsDeLaLigne(l),
     };
   }
-  const { texte: sansContexte, elements, modele: modeleQuestion } = separerBlocContexte(l.content);
+  const { texte: sansContexte, elements, modele: modeleQuestion, approfondie } = separerBlocContexte(l.content);
   const { texte, piecesJointes } = nettoyerMessageHistorique(sansContexte);
   return {
     id: l.id ?? null,
@@ -602,6 +549,7 @@ function ligneVersMessage(l: LigneHistorique): MessageAffiche {
     piecesJointes: piecesJointes ?? l.meta?.pieces_jointes ?? undefined,
     contexteAjoute: elements.length ? elements : undefined,
     modeleQuestion: modeleQuestion ?? undefined,
+    rechercheApprofondie: approfondie || undefined,
     automatique: l.meta?.automatique === true ? true : undefined,
   };
 }
@@ -613,7 +561,8 @@ function ligneVersMessage(l: LigneHistorique): MessageAffiche {
 // utilisé à la place de l'ancien .map() plat par ChatSection.tsx et
 // ChatFlottant.tsx quand une conversation est rouverte. Voir
 // MessageAffiche.versions pour la forme du résultat.
-export function construireMessagesDepuisHistorique(lignes: LigneHistorique[]): MessageAffiche[] {
+export function construireMessagesDepuisHistorique(lignesEnregistrees: LigneHistorique[]): MessageAffiche[] {
+  const lignes = retirerQuestionsDoublees(lignesEnregistrees);
   const enfantsParParent = new Map<string, LigneHistorique[]>();
   for (const l of lignes) {
     // Clés de map en string uniquement (id/parent_id sont des bigint
@@ -795,6 +744,7 @@ function BulleMessageInterne({
   enAttente,
   estEnCoursDeGeneration,
   travailEnCours,
+  attenteAutorisation,
   raisonnement,
   raisonnementEnCours,
   outilsResultats,
@@ -811,6 +761,9 @@ function BulleMessageInterne({
   declencherEdition,
   onNaviguerVersion,
   navigationVersionsBloquee,
+  versionsReponseSurQuestion,
+  onNaviguerVersionReponse,
+  masquerCompteurVersions,
   peutSuggererSuivi,
   onChoisirSuggestion,
 }: {
@@ -828,6 +781,13 @@ function BulleMessageInterne({
   // recue en entier : les fleches sont alors grisees. Faux des que la reponse
   // est complete, la navigation est immediate (voir ChatIA.tsx:naviguerVersion).
   navigationVersionsBloquee?: boolean;
+  // 15/12/2026, demande de Bourama : un "Renvoyer" ou une modification est une version de la QUESTION,
+  // le compteur ne doit donc jamais apparaitre sous la reponse de l'assistant. Sous une question, ces
+  // deux props portent le compteur des versions de la reponse qui la suit (les fleches agissent sur
+  // cette reponse). `masquerCompteurVersions` retire le compteur sous la reponse, ChatIA.tsx le calcule.
+  versionsReponseSurQuestion?: { actif: number; total: number };
+  onNaviguerVersionReponse?: (direction: -1 | 1) => void;
+  masquerCompteurVersions?: boolean;
   // 05/12/2026 : vrai seulement pour la DERNIERE reponse d'un tour termine (calcule dans ChatIA.tsx).
   // Les questions de suite du bloc ```suivi sont alors affichees sous la reponse ; sinon le bloc reste invisible.
   peutSuggererSuivi?: boolean;
@@ -865,13 +825,14 @@ function BulleMessageInterne({
   // Ajouté (demande Bourama) : vrai uniquement pour le dernier message
   // assistant pendant que son affichage (voir ChatIA.tsx : buffer +
   // ticker mot par mot, affichageEnCours) est encore en train de
-  // rattraper le texte déjà reçu. Sert à activer pluginMotsFade
-  // ci-dessous UNIQUEMENT pour ce message -- jamais pour un message déjà
-  // terminé/historique.
+  // rattraper le texte déjà reçu. Sert à masquer la fin d'un lien encore
+  // incomplet (masquerFinLienIncomplet) UNIQUEMENT pour ce message.
   estEnCoursDeGeneration?: boolean;
   // Vrai tant que la réponse de ce message n'est pas finie, y compris entre deux outils ou
   // pendant une confirmation (26/11/2026). Pilote la ligne des outils, voir OutilResultatBulle.tsx.
   travailEnCours?: boolean;
+  /** Une carte d'autorisation attend la réponse de l'utilisateur : rien ne se cherche. */
+  attenteAutorisation?: boolean;
   raisonnement?: string;
   raisonnementEnCours?: boolean;
   outilsResultats?: { nomOutil: string; nomLisible: string; resultat: string; arguments?: string; argumentsAffiches?: string; resultatComplet?: string; resultatTaille?: number; action?: string; domaines?: string[]; langage?: string; idAppel?: string; texteTermine?: string; sources?: { numero: number; titre: string; url: string; extrait?: string; url_extrait?: string; reperage?: string; position_type?: "page" | "timestamp"; position_valeur?: number; type_mime?: string | null }[]; images?: { titre: string; url: string; miniature: string; credit?: string | null }[]; videos?: { titre: string; url: string; miniature?: string | null; chaine?: string | null; duree?: string | null; id_video?: string | null }[]; ressourcesUi?: RessourceUi[] }[];
@@ -943,6 +904,7 @@ function BulleMessageInterne({
     () => sourcesPourMarqueurs(sourcesAplaties, sourcesConversation),
     [sourcesAplaties, sourcesConversation],
   );
+  const numerosConnus = useMemo(() => new Set(sourcesDesMarqueurs.map((s) => s.numero)), [sourcesDesMarqueurs]);
   const [texteEdition, setTexteEdition] = useState(message.content);
   // 24/09/2026 (bug remonté par Bourama : le champ "Modifier le message" restait
   // sur quelques lignes, plus petit que le message affiché) : la zone grandit
@@ -958,20 +920,17 @@ function BulleMessageInterne({
   const [enLecture, setEnLecture] = useState(false);
   const estUtilisateur = message.role === "user";
 
-  // Vrai dès que ce message a été écrit en direct dans cette bulle : les mots
-  // gardent alors leur fondu jusqu'à la fin, sinon la fin de l'animation des
-  // derniers mots serait coupée net quand la réponse se termine. Un message
-  // rechargé depuis l'historique n'est jamais animé.
-  const aEteEcritEnDirectRef = useRef(false);
-  if (estEnCoursDeGeneration) aEteEcritEnDirectRef.current = true;
 
 
   // Sélection de texte -> "expliquer ce passage" (2026-07-20). Signal
   // utilisateur non textuel : on capte la sélection native du navigateur
   // dans la bulle assistant, pas un nouveau composant de sélection custom.
   const conteneurRef = useRef<HTMLDivElement>(null);
-  // Le point de lumière suit le dernier mot écrit, et s'efface pendant qu'un outil travaille.
-  usePlume(conteneurRef, message.role !== "user" && !!estEnCoursDeGeneration && !outilsEnCours?.length);
+  // Vrai tant que la réponse se découvre à l'écran : les boutons du bas attendent la dernière ligne.
+  const revelationEnCours = useRevelationContinue(conteneurRef, !estUtilisateur && !!travailEnCours);
+  // Une réponse écrite en direct garde son découpage en mots : le retirer à la fin recréerait le texte.
+  const motsDecoupesRef = useRef(false);
+  if (!estUtilisateur && travailEnCours) motsDecoupesRef.current = true;
   const [selection, setSelection] = useState<{ texte: string; x: number; y: number } | null>(null);
 
   // Réponses groupées aux questions (18/09/2026, demande Bourama : quand
@@ -985,6 +944,8 @@ function BulleMessageInterne({
   // ou non. Voir lib/questionsGroupees.ts.
   const reponsesGroupeesRef = useRef<Map<string, EntreeReponseGroupee>>(new Map());
   const [reponsesGroupeesEnvoyees, setReponsesGroupeesEnvoyees] = useState(false);
+  const textesQuestionBulle = TEXTES_QUESTION[useLocale()];
+  const textesContexteBulle = TEXTES_PANNEAUX_CONTEXTE[useLocale()];
   const modeQuestionsGroupees = !estUtilisateur && !!onRepondreQuestion && compterBlocsQuestion(message.content) >= 2;
 
   // useCallback : identité stable, transmise aux questions interactives par
@@ -1143,16 +1104,16 @@ function BulleMessageInterne({
     const texte = avecFade ? masquerFinLienIncomplet(texteBrut) : texteBrut;
     return (
       <ContexteRenduBulle.Provider value={etatRendu}>
+        <div className="dj-texte-encre contents">
           <ReactMarkdown
             remarkPlugins={PLUGINS_REMARK}
             urlTransform={transformerAdresse}
-            rehypePlugins={
-              avecFade || aEteEcritEnDirectRef.current ? [...PLUGINS_REHYPE, pluginMotsFade] : PLUGINS_REHYPE
-            }
+            rehypePlugins={motsDecoupesRef.current ? PLUGINS_REHYPE_ENCRE : PLUGINS_REHYPE}
             components={COMPOSANTS_MARKDOWN}
           >
             {texte}
           </ReactMarkdown>
+        </div>
       </ContexteRenduBulle.Provider>
     );
   }
@@ -1167,6 +1128,24 @@ function BulleMessageInterne({
   // l'ancien affichage groupé (raisonnement en haut / outils en bas) le
   // temps qu'il se termine, ce qui romprait la timeline en plein milieu.
   const enTimeline = !!(message.segments && message.segments.length > 0) || !!(outilsEnCours && outilsEnCours.length > 0);
+  // La recherche dure tant que Classinus travaille sans écrire sa réponse : un outil tourne, ou la
+  // dernière chose arrivée n'est pas du texte.
+  const rechercheEnCours =
+    !estUtilisateur &&
+    !!travailEnCours &&
+    !attenteAutorisation &&
+    (!!outilsEnCours?.length ||
+      (message.segments?.length ? message.segments[message.segments.length - 1].type !== "texte" : !message.content));
+
+  // La rangée d'icônes des sources ne tourne que pendant qu'un outil de recherche tourne vraiment
+  // (16/12/2026, demande de Bourama : elle continuait après la fin de la ligne de recherche, pendant que
+  // Classinus réfléchissait ou lançait un autre outil, et ne s'arrêtait pas). Elle s'arrête donc en même
+  // temps que la recherche. Le bouton des sources sous la réponse garde la condition plus large ci dessus.
+  const rangeeSourcesActive =
+    !estUtilisateur &&
+    !!travailEnCours &&
+    !attenteAutorisation &&
+    !!outilsEnCours?.some((o) => o.etat !== "termine" && estOutilDeRecherche(o.nomOutil));
 
   return (
     <div className={`group flex flex-col ${estUtilisateur ? "items-end" : "items-start"}`}>
@@ -1190,12 +1169,20 @@ function BulleMessageInterne({
               // projet), le texte assistant n'a pas de bulle visuelle et
               // n'a donc pas besoin d'etre plafonne a 80% en plus du
               // conteneur de chat (max-w-3xl) : max-w-full jusqu'a md,
-              // 80% conserve a partir du desktop (md:) comme avant.
-              "max-w-full break-words px-1 py-1 font-chat text-[16px] leading-relaxed text-dj-texte md:max-w-[80%]"
+              // Sur ordinateur, depuis le 21/12/2026 : largeurs dans .dj-reponse (globals.css).
+              "max-w-full break-words px-1 py-1 font-chat text-[16px] leading-relaxed text-dj-texte md:w-full dj-reponse"
         }
       >
-        {message.role === "user" && (message.contexteAjoute || message.modeleQuestion) && (
+        {message.role === "user" && (message.contexteAjoute || message.modeleQuestion || message.rechercheApprofondie) && (
           <div className="mb-2 flex flex-wrap gap-1">
+            {message.rechercheApprofondie && (
+              <span
+                title={textesContexteBulle.rechercheApprofondie}
+                className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-dj-surface-haute px-1.5 py-0.5 font-sans text-[13px] font-medium">
+                <IconeLongueVue size={14} className="flex-shrink-0" />
+                <span className="truncate">{textesContexteBulle.rechercheApprofondie}</span>
+              </span>
+            )}
             {message.modeleQuestion && (
               <span
                 title={message.modeleQuestion.label}
@@ -1217,7 +1204,7 @@ function BulleMessageInterne({
               const classe = "inline-flex max-w-full items-center gap-1.5 rounded-md bg-dj-surface-haute px-1.5 py-0.5 font-sans text-[13px] font-medium";
               return elementContexteOuvrable(element) ? (
                 <button
-                  key={`${element.type}:${element.id}:${element.uri ?? ""}`}
+                  key={cleElementContexte(element)}
                   type="button"
                   title={element.nom}
                   onClick={() => ouvrirElementContexte(element)}
@@ -1225,7 +1212,7 @@ function BulleMessageInterne({
                   {contenu}
                 </button>
               ) : (
-                <span key={`${element.type}:${element.id}:${element.uri ?? ""}`} title={element.nom} className={classe}>
+                <span key={cleElementContexte(element)} title={element.nom} className={classe}>
                   {contenu}
                 </span>
               );
@@ -1380,7 +1367,7 @@ function BulleMessageInterne({
                         elements.push(
                           <div key={i}>
                             {rendreMarkdown(
-                              normaliserCitations(normaliserLatex(segment.texte)),
+                              normaliserCitations(normaliserLatex(segment.texte), numerosConnus),
                               !!estEnCoursDeGeneration && i === segments.length - 1,
                             )}
                           </div>,
@@ -1481,7 +1468,7 @@ function BulleMessageInterne({
                   })()}
                 </div>
               ) : (
-                rendreMarkdown(normaliserCitations(normaliserLatex(message.content)), !!estEnCoursDeGeneration)
+                rendreMarkdown(normaliserCitations(normaliserLatex(message.content), numerosConnus), !!estEnCoursDeGeneration)
               )}
             </div>
             {modeQuestionsGroupees && !estEnCoursDeGeneration && !questionDejaRepondue && !reponsesGroupeesEnvoyees && (
@@ -1490,7 +1477,7 @@ function BulleMessageInterne({
                 onClick={validerReponsesGroupees}
                 className="mt-2 animate-dj-fade-in-rapide rounded-cgpt-bouton bg-dj-accent-1 px-5 py-2.5 text-sm font-medium text-[#1A0D02]"
               >
-                Valider mes réponses
+                {textesQuestionBulle.validerReponses}
               </button>
             )}
           </div>
@@ -1534,41 +1521,17 @@ function BulleMessageInterne({
       )}
 
 
-      {/* Heure : uniquement sous le message utilisateur (correction du
-          2026-07-15 -- pas sous l'assistant, voir section 3.1). */}
-      {estUtilisateur && message.created_at && (
-        <span className="mt-1 text-[11px] text-dj-inactif">{formaterHeure(message.created_at)}</span>
+      {/* Sous une réponse : compteur des versions (sous une question, il est dans sa rangée d'actions). */}
+      {!estUtilisateur && message.versions && message.versions.length > 1 && !masquerCompteurVersions && (
+        <CompteurVersions
+          actif={message.versionActive ?? 0}
+          total={message.versions.length}
+          bloque={navigationVersionsBloquee}
+          onNaviguer={(direction) => onNaviguerVersion?.(direction)}
+        />
       )}
 
-      {/* Ajouté 20/09/2026 (chantier "versions navigables", demande
-          Bourama) : flèches + compteur, uniquement quand ce message
-          précis a plusieurs versions (voir MessageAffiche.versions).
-          Toujours visible (pas seulement au survol comme la barre
-          d'actions juste en dessous), c'est une info d'état, pas
-          juste une action secondaire. */}
-      {message.versions && message.versions.length > 1 && (
-        <div className="mt-1 flex items-center gap-1 text-[11px] text-dj-texte-muet">
-          <button
-            onClick={() => onNaviguerVersion?.(-1)}
-            disabled={navigationVersionsBloquee || (message.versionActive ?? 0) <= 0}
-            aria-label="Version précédente"
-            className="rounded-md p-1 hover:text-dj-texte disabled:opacity-30"
-          >
-            <ChevronLeft size={13} />
-          </button>
-          <span>
-            {(message.versionActive ?? 0) + 1}/{message.versions.length}
-          </span>
-          <button
-            onClick={() => onNaviguerVersion?.(1)}
-            disabled={navigationVersionsBloquee || (message.versionActive ?? 0) >= message.versions.length - 1}
-            aria-label="Version suivante"
-            className="rounded-md p-1 hover:text-dj-texte disabled:opacity-30"
-          >
-            <ChevronRight size={13} />
-          </button>
-        </div>
-      )}
+      {!estUtilisateur && <RangeeSourcesRecherche sources={sourcesAplaties} visible={rangeeSourcesActive} />}
 
       {/* Boutons d'action (31/07, demande Bourama) : pour l'assistant,
           n'apparaissent qu'une fois la génération VRAIMENT terminée --
@@ -1579,17 +1542,39 @@ function BulleMessageInterne({
           core/main.py:chat()). Avant, ces boutons (copier, régénérer...)
           étaient cliquables pendant que le texte s'écrivait encore.
           Sous une réponse, ils restent toujours visibles (08/12/2026),
-          avec le bouton des sources. Sous un message envoyé, ils
-          apparaissent au survol. */}
-      {(estUtilisateur || message.id !== null || message.erreurTour || (!estEnCoursDeGeneration && sourcesAplaties.length > 0)) && (
+          avec le bouton des sources, mais seulement une fois le texte
+          entièrement découvert (14/12/2026, demande de Bourama : le signal
+          "meta" arrive avant la fin de l'écriture à l'écran, les boutons
+          apparaissaient donc sous un texte encore en train de s'écrire).
+          Sous un message envoyé, ils apparaissent au survol. */}
+      {(estUtilisateur || (message.id !== null && !travailEnCours && !revelationEnCours) || message.erreurTour || (!travailEnCours && sourcesAplaties.length > 0)) && (
         <div
-          className={`mt-1 flex max-w-full items-center gap-1 ${
-            estUtilisateur ? "opacity-0 transition-opacity group-hover:opacity-100" : "animate-dj-fade-in-rapide"
+          className={`flex max-w-full items-center gap-1 ${
+            estUtilisateur ? "whitespace-nowrap opacity-0 transition-opacity group-hover:opacity-100" : "mt-1 animate-dj-fade-in-rapide flex-wrap @[34rem]:flex-nowrap"
           }`}
         >
-          {!estUtilisateur && modeleReponse && <SignatureModele modele={modeleReponse} />}
+          {/* Sous une question, tout est sur une ligne, au survol ; les compteurs, pas toujours là, tout à gauche (demandes de Bourama). */}
+          {estUtilisateur && message.versions && message.versions.length > 1 && !masquerCompteurVersions && (
+            <CompteurVersions actif={message.versionActive ?? 0} total={message.versions.length} bloque={navigationVersionsBloquee} onNaviguer={(d) => onNaviguerVersion?.(d)} />
+          )}
+          {estUtilisateur && versionsReponseSurQuestion && !(message.versions && message.versions.length > 1) && (
+            <CompteurVersions actif={versionsReponseSurQuestion.actif} total={versionsReponseSurQuestion.total} bloque={navigationVersionsBloquee} onNaviguer={(d) => onNaviguerVersionReponse?.(d)} />
+          )}
+          {estUtilisateur && message.created_at && <span className="text-[11px] text-dj-inactif">{formaterHeure(message.created_at)}</span>}
+          {/* Chat étroit (09/12/2026, demande de Bourama) : la rangée passe sur deux lignes, les
+              boutons d'action en haut, puis le logo et le nom du modèle avec le bouton des sources
+              dessous. Dès que le chat est assez large (34rem), tout reste sur une seule ligne. */}
+          {!estUtilisateur && modeleReponse && (
+            <SignatureModele modele={modeleReponse} className="max-w-[calc(100%-8rem)] @[34rem]:max-w-none" />
+          )}
           {(estUtilisateur || message.id !== null || message.erreurTour) && (
-          <>
+          <div
+            className={
+              estUtilisateur
+                ? "contents"
+                : "order-first flex basis-full items-center gap-1 @[34rem]:order-none @[34rem]:basis-auto"
+            }
+          >
           <button onClick={copier} aria-label="Copier" className="rounded-md p-1.5 text-dj-texte-muet hover:text-dj-texte">
             {copie ? <Check size={14} /> : <Copy size={14} />}
           </button>
@@ -1628,9 +1613,9 @@ function BulleMessageInterne({
               </button>
             </>
           )}
-          </>
+          </div>
           )}
-          {!estUtilisateur && <BoutonSourcesTour sources={sourcesAplaties} />}
+          {!estUtilisateur && !rechercheEnCours && <BoutonSourcesTour sources={sourcesAplaties} />}
         </div>
       )}
 
@@ -1695,6 +1680,7 @@ function memeApparence(
     precedent.enAttente === suivant.enAttente &&
     precedent.estEnCoursDeGeneration === suivant.estEnCoursDeGeneration &&
     precedent.travailEnCours === suivant.travailEnCours &&
+    precedent.attenteAutorisation === suivant.attenteAutorisation &&
     precedent.raisonnement === suivant.raisonnement &&
     precedent.raisonnementEnCours === suivant.raisonnementEnCours &&
     precedent.outilsResultats === suivant.outilsResultats &&
@@ -1703,6 +1689,9 @@ function memeApparence(
     precedent.questionDejaRepondue === suivant.questionDejaRepondue &&
     precedent.declencherEdition === suivant.declencherEdition &&
     precedent.navigationVersionsBloquee === suivant.navigationVersionsBloquee &&
+    precedent.versionsReponseSurQuestion?.actif === suivant.versionsReponseSurQuestion?.actif &&
+    precedent.versionsReponseSurQuestion?.total === suivant.versionsReponseSurQuestion?.total &&
+    precedent.masquerCompteurVersions === suivant.masquerCompteurVersions &&
     precedent.peutSuggererSuivi === suivant.peutSuggererSuivi
   );
 }

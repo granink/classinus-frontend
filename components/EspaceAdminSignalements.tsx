@@ -5,7 +5,7 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, X as IconRejeter } from "lucide-react";
-import { listerSignalements, traiterSignalement, type Signalement } from "@/lib/api";
+import { listerSignalements, traiterSignalement, type Signalement } from "@/lib/apiSignalements";
 import { ErreurApi, messageErreur } from "@/lib/erreurs";
 import { Skeleton } from "./Skeleton";
 import { clesRequetes } from "@/lib/clesRequetes";
@@ -42,7 +42,7 @@ export function EspaceAdminSignalements() {
     queryClient.invalidateQueries({ queryKey: clesRequetes.adminSignalements });
   }
 
-  async function traiter(id: string, action: "retire" | "rejete") {
+  async function traiter(id: string, action: "retire" | "rejete" | "traite") {
     setEnTraitement(id);
     try {
       await traiterSignalement(id, action);
@@ -97,31 +97,57 @@ export function EspaceAdminSignalements() {
           {liste.map((s) => (
             <div key={s.id} className="flex flex-col gap-2 rounded-xl border border-dj-bordure bg-dj-surface p-4">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-sm font-medium text-dj-texte">{s.lien_document}</p>
+                <p className="min-w-0 truncate text-sm font-medium text-dj-texte">
+                  {s.type_signalement === "probleme_application" ? "Problème signalé" : s.lien_document}
+                </p>
                 <span className="flex-shrink-0 rounded-full border border-dj-bordure px-2 py-0.5 text-[11px] text-dj-texte-muet">
-                  {s.type_signalement === "produit_public" ? "Produit" : "Bibliothèque publique"}
+                  {s.type_signalement === "produit_public"
+                    ? "Produit"
+                    : s.type_signalement === "site_publie"
+                      ? "Site"
+                      : s.type_signalement === "probleme_application"
+                        ? "Problème"
+                        : "Bibliothèque publique"}
                 </span>
               </div>
-              <p className="text-sm text-dj-texte-muet">{s.motif}</p>
-              <p className="text-xs text-dj-texte-muet">
-                Signalé par {s.plaignant_nom} ({s.plaignant_email})
-                {s.plaignant_organisation ? `, ${s.plaignant_organisation}` : ""}
-              </p>
+              <p className="whitespace-pre-wrap break-words text-sm text-dj-texte-muet">{s.motif}</p>
+              {s.type_signalement === "probleme_application" ? (
+                <p className="break-words text-xs text-dj-texte-muet">
+                  Envoyé par {s.plaignant_email}, depuis {s.lien_document}
+                </p>
+              ) : (
+                <p className="text-xs text-dj-texte-muet">
+                  Signalé par {s.plaignant_nom} ({s.plaignant_email})
+                  {s.plaignant_organisation ? `, ${s.plaignant_organisation}` : ""}
+                </p>
+              )}
               <div className="flex justify-end gap-2 pt-1">
-                <button
-                  onClick={() => traiter(s.id, "rejete")}
-                  disabled={enTraitement === s.id}
-                  className="flex items-center gap-1 rounded-cgpt-bouton px-3 py-1.5 text-xs text-dj-texte-muet transition-colors hover:bg-dj-surface-haute disabled:opacity-50"
-                >
-                  <IconRejeter size={13} /> Rejeter
-                </button>
-                <button
-                  onClick={() => traiter(s.id, "retire")}
-                  disabled={enTraitement === s.id}
-                  className="flex items-center gap-1 rounded-cgpt-bouton bg-[var(--dj-erreur)] px-3 py-1.5 text-xs font-medium text-white transition-opacity disabled:opacity-50"
-                >
-                  <Check size={13} /> Retirer le contenu
-                </button>
+                {s.type_signalement === "probleme_application" ? (
+                  <button
+                    onClick={() => traiter(s.id, "traite")}
+                    disabled={enTraitement === s.id}
+                    className="flex items-center gap-1 rounded-cgpt-bouton bg-dj-surface-haute px-3 py-1.5 text-xs font-medium text-dj-texte transition-colors hover:bg-dj-bordure disabled:opacity-50"
+                  >
+                    <Check size={13} /> Marquer comme traité
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      onClick={() => traiter(s.id, "rejete")}
+                      disabled={enTraitement === s.id}
+                      className="flex items-center gap-1 rounded-cgpt-bouton px-3 py-1.5 text-xs text-dj-texte-muet transition-colors hover:bg-dj-surface-haute disabled:opacity-50"
+                    >
+                      <IconRejeter size={13} /> Rejeter
+                    </button>
+                    <button
+                      onClick={() => traiter(s.id, "retire")}
+                      disabled={enTraitement === s.id}
+                      className="flex items-center gap-1 rounded-cgpt-bouton bg-[var(--dj-erreur)] px-3 py-1.5 text-xs font-medium text-white transition-opacity disabled:opacity-50"
+                    >
+                      <Check size={13} /> Retirer le contenu
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           ))}

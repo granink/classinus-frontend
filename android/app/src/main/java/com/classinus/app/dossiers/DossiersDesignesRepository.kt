@@ -55,7 +55,7 @@ data class ContenuFichier(
 // voir clovis-backend/api/dossiers_designes.py) : un fichier trouve en
 // parcourant recursivement un dossier designe, avec son chemin de
 // sous-dossiers depuis la racine (JAMAIS le nom du dossier designe
-// lui-meme, ni le nom du fichier -- voir listerRecursif ci-dessous).
+// lui-meme, ni le nom du fichier, voir listerRecursif ci-dessous).
 data class FichierAVectoriser(
     val uri: Uri,
     val nom: String,
@@ -156,7 +156,7 @@ class DossiersDesignesRepository(private val context: Context) {
 
     // Ajoute le 04/09/2026 : contenu brut d'un fichier (pas de base64,
     // contrairement a lireFichier ci-dessus qui l'encode pour le canal
-    // temps reel WebSocket) -- utilise par la vectorisation en masse, qui
+    // temps reel WebSocket), utilise par la vectorisation en masse, qui
     // envoie les octets tels quels en multipart HTTP. lireFichier
     // reutilise maintenant cette meme fonction (aucune logique dupliquee).
     fun lireOctets(elementUri: Uri): ByteArray? {
@@ -168,13 +168,13 @@ class DossiersDesignesRepository(private val context: Context) {
     }
 
     // Ajoute le 04/09/2026, Bourama : "apres avoir choisi un dossier, tout
-    // ce qu'il contient hormis video est vectorise" -- parcourt
+    // ce qu'il contient hormis video est vectorise", parcourt
     // recursivement TOUS les sous-dossiers d'un dossier designe et
     // renvoie chaque FICHIER trouve (jamais les dossiers eux-memes), en
     // excluant la video (trop couteuse a vectoriser, decision explicite
     // de Bourama). `chemin` porte la liste ordonnee des noms de
     // sous-dossiers traverses pour atteindre ce fichier, PAS le nom du
-    // dossier designe racine ni celui du fichier -- voir
+    // dossier designe racine ni celui du fichier, voir
     // clovis-backend/migrations/2026_09_04_dossiers_designes_vectorisation.sql.
     // Reutilise directement les DocumentFile enfants renvoyes par
     // listFiles() pour recurser (pas besoin de refaire fromTreeUri a
@@ -204,7 +204,7 @@ class DossiersDesignesRepository(private val context: Context) {
     // Correctif 13/09/2026 (Bourama, echec systematique "Erreur inattendue
     // pendant l'execution : null") : DocumentFile.fromSingleUri() renvoie un
     // SingleDocumentFile, dont renameTo() n'est PAS implemente (leve
-    // UnsupportedOperationException sans message des qu'on l'appelle) --
+    // UnsupportedOperationException sans message des qu'on l'appelle).
     // seul un TreeDocumentFile (fromTreeUri()) sait renommer. elementUri est
     // toujours un document a l'interieur d'un arbre designe (jamais une Uri
     // "single" isolee), fromTreeUri() est donc toujours le bon choix ici,
@@ -231,7 +231,7 @@ class DossiersDesignesRepository(private val context: Context) {
     // DocumentsContract.getTreeDocumentId(uri) renvoie TOUJOURS l'id de la
     // RACINE de l'arbre (jamais l'id du document passe en parametre), donc
     // buildDocumentUriUsingTree(uri, treeId) reconstruisait a chaque fois
-    // l'Uri de la racine du dossier designe -- meme quand ancienParentUri/
+    // l'Uri de la racine du dossier designe, meme quand ancienParentUri/
     // nouveauParentUri pointaient en realite vers un sous-dossier precis
     // (chemin/nouveau_chemin). Resultat : tout deplacement vers/depuis un
     // sous-dossier niche etait silencieusement redirige vers la racine,

@@ -16,9 +16,10 @@ de Classinus et la mettre à jour toute seule, et ce qu'il reste à faire à la 
   « Redémarrer pour installer ». Fermer la fenêtre n'arrête pas Classinus
   (`electron/arrierePlan.ts`), d'où le bouton.
 - **Carte « Mise à jour de Classinus »** (`components/MiseAJourPcCarte.tsx`), dans
-  Paramètres, Préférences. Elle n'apparaît que dans l'appli PC installée. Elle
-  montre la version, l'état, la progression et le bouton. Les textes sont en
-  français sans i18n, comme les autres cartes des Paramètres.
+  Paramètres, Préférences, sous le groupe « Cet ordinateur »
+  (`components/GroupeCetOrdinateur.tsx`). Elle n'apparaît que dans l'appli PC
+  installée. Elle montre la version, l'état, la progression et le bouton. Ses
+  textes sont traduits par le dictionnaire de l'interface (`lib/i18n/interface.ts`).
 - **Installeur Windows** : NSIS, par utilisateur, sans droits administrateur
   (`electron/electron-builder.config.js`). Fichier : `Classinus-Setup-X.Y.Z.exe`.
 - **Publication** : le workflow `.github/workflows/publier-pc.yml` construit et
@@ -36,7 +37,7 @@ de Classinus et la mettre à jour toute seule, et ce qu'il reste à faire à la 
   lance tout seul l'exe au démarrage de l'appli (29/10/2026, décision D37 :
   aucun réglage à ouvrir), sans fenêtre console, lit sa page de santé locale,
   et l'arrête avec l'appli. La carte « Relais téléphone »
-  (`components/RelaisPcCarte.tsx`), dans Paramètres, Préférences, à côté de
+  (`components/RelaisPcCarte.tsx`), dans Paramètres, Préférences, groupe « Cet ordinateur », à côté de
   la carte de mise à jour, montre l'état (simple voyant) et les boutons Lancer,
   Arrêter (secours manuel) et Page de santé. Test : `npm run test:relais-pc`
   (noyau, sans Electron).
@@ -81,7 +82,7 @@ Pour que la mise à jour automatique se déclenche, la nouvelle version doit êt
 1. Publier `pc-v0.1.0`, télécharger `Classinus-Setup-0.1.0.exe` depuis la release,
    l'installer sur un PC Windows.
 2. Publier `pc-v0.1.1`.
-3. Ouvrir Classinus, aller dans Paramètres, Préférences, carte « Mise à jour de
+3. Ouvrir Classinus, aller dans Paramètres, Préférences, groupe « Cet ordinateur », carte « Mise à jour de
    Classinus », cliquer sur « Vérifier ». La version 0.1.1 se télécharge, puis le
    bouton « Redémarrer pour installer » apparaît.
 
@@ -145,5 +146,5 @@ grande qui corrige le problème, ou supprimer la release défectueuse dans
   publiée apparaît donc rapidement.
 - **Pas de pastille** de mise à jour dans la barre latérale pour l'appli PC (celle
   qui existe, `lib/useMiseAJourDisponible.ts`, ne concerne que l'APK Android).
-- **L'OTA mobile reste séparée** : elle se déclenche à chaque push sur `main`
-  (`ota.yml`). L'appli PC se publie uniquement avec une étiquette `pc-v...`.
+- **L'OTA mobile reste séparée** : `ota.yml` se lance à la main seulement
+  depuis le 23/12/2026, l'appli mobile n'étant plus proposée à l'installation. L'appli PC se publie uniquement avec une étiquette `pc-v...`.

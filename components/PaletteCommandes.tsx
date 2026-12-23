@@ -9,7 +9,6 @@ import { useLienDecouvrir } from "@/lib/useLienDecouvrir";
 import {
   Search,
   Home,
-  MessageSquarePlus,
   Maximize2,
   MessageCircle,
   Compass,
@@ -18,6 +17,7 @@ import {
   Moon,
   LogOut,
   LogIn,
+  SquarePen,
 } from "lucide-react";
 import { ONGLETS } from "@/components/AppSidebar";
 import { useTheme, type ChoixTheme } from "@/lib/useTheme";
@@ -36,7 +36,7 @@ import { useGarderLeChatOuvert } from "@/lib/useGarderLeChatOuvert";
 // fois dans AppShell.tsx, au même niveau que la sidebar et le chat
 // flottant, donc disponible partout dans l'app.
 //
-// Pour "Nouvelle conversation" : cette palette n'a pas sa propre logique
+// Pour « Créer » (nouvelle conversation) : cette palette n'a pas sa propre logique
 // de chat, elle appelle la vraie fonction interne de ChatFlottant.tsx via
 // une ref pont (nouvelleConversationRef, voir AppShell.tsx) plutôt que de
 // dupliquer cle/messagesInitiaux/etc. ici.
@@ -153,9 +153,9 @@ export function PaletteCommandes({
     const actions: Commande[] = [
       {
         id: "nouvelle-conversation",
-        label: "Nouvelle conversation",
-        sousLabel: "Efface le fil en cours",
-        Icone: MessageSquarePlus,
+        label: "Créer",
+        sousLabel: "Nouvelle conversation",
+        Icone: SquarePen,
         action: () => {
           nouvelleConversationRef.current?.();
           setEtatChat(etatChat === "fermee" ? "mini" : etatChat);

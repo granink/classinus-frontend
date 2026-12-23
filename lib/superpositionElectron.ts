@@ -150,8 +150,8 @@ export function maintenirCaptureSuperposition(maintenir: boolean) {
 // pas seulement au dessus de ses éléments, jusqu'à ce que le crayon soit rangé.
 // Voir components/CoucheCrayonAgent.tsx.
 export function definirModeCrayonSuperposition(actif: boolean) {
-  SuperpositionAgent.definirModeCrayon({ actif }).catch(() => {
-    // Hors Electron, ou superposition pas prête : rien à capter, rien à relâcher.
+  SuperpositionAgent.definirModeCrayon({ actif }).catch((erreurIgnoree) => {
+    console.debug("superpositionElectron : erreur ignorée", erreurIgnoree); // Hors Electron, ou superposition pas prête : rien à capter, rien à relâcher.
   });
 }
 
@@ -161,8 +161,8 @@ export function definirModeCrayonSuperposition(actif: boolean) {
 // Sans effet hors de la fenetre de superposition (la fenetre principale n'a rien a demander).
 export function definirSaisieTexteSuperposition(actif: boolean) {
   if (!estDansFenetreSuperposition()) return;
-  SuperpositionAgent.definirSaisieTexte({ actif }).catch(() => {
-    // Hors Electron, ou superposition pas prete : rien a activer, rien a rendre.
+  SuperpositionAgent.definirSaisieTexte({ actif }).catch((erreurIgnoree) => {
+    console.debug("superpositionElectron : erreur ignorée", erreurIgnoree); // Hors Electron, ou superposition pas prete : rien a activer, rien a rendre.
   });
 }
 
@@ -181,8 +181,8 @@ export type EvenementRaccourciCrayon =
   | { action: "indisponibles"; actions: string[] };
 
 export function definirRaccourcisCrayonSuperposition(touches: Record<string, string>) {
-  SuperpositionAgent.definirRaccourcisCrayon(touches).catch(() => {
-    // Hors Electron : les boutons restent seuls à commander le crayon.
+  SuperpositionAgent.definirRaccourcisCrayon(touches).catch((erreurIgnoree) => {
+    console.debug("superpositionElectron : erreur ignorée", erreurIgnoree); // Hors Electron : les boutons restent seuls à commander le crayon.
   });
 }
 
@@ -584,7 +584,7 @@ function useArretGlobalPc() {
       annule = true;
       retrait?.();
       seDesabonner();
-      if (arme) PontNatif.desarmerArretGlobal().catch(() => {});
+      if (arme) PontNatif.desarmerArretGlobal().catch((erreurIgnoree) => { console.debug("superpositionElectron : erreur ignorée", erreurIgnoree); });
     };
   }, []);
 }

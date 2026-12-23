@@ -32,7 +32,7 @@ assert.match(apercus, /onClick=\{\(e\) => onOuvrir\(carre, e\.currentTarget\)\}/
 assert.match(barre, /import \{ EditeurVideoContextuel \} from "\.\/EditeurVideoContextuel"/);
 assert.match(barre, /else if \(piece\.genre === "video"\)/);
 assert.match(barre, /<EditeurVideoContextuel/);
-assert.match(barre, /onEnvoyer\(demande, longueur, \[\], null, \[\], false, sansEnseignant, \[\], false, contexteVideo\)/);
+assert.match(barre, /onEnvoyer\(demande, longueur, \[\], null, \[\], false, sansEnseignant, false, contexteVideo\)/);
 
 assert.match(api, /export async function uploaderVideoEspace/);
 assert.match(api, /\/api\/uploads\/video-workspace/);

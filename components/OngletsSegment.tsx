@@ -19,10 +19,9 @@ import type { LucideIcon } from "lucide-react";
 // inspiré de NotebookLM. Web et natif partagent exactement le même
 // composant (demande explicite : partout, pas seulement natif).
 //
-// Couleurs reprises des tokens déjà en place (globals.css) : --dj-accent-1-conteneur
-// (fond translucide) et --dj-accent-1-texte (texte accessible sur ce fond),
-// déjà utilisés ailleurs dans l'app (EspacePlus.tsx, EspaceBibliotheque.tsx),
-// pas de nouvelle couleur inventée.
+// Couleurs : le fond neutre translucide de l'état choisi (jeton choisi de globals.css)
+// et le texte normal du thème, comme partout ailleurs dans l'app (plus de doré
+// sur les éléments sélectionnés, demande de Bourama du 15/12/2026).
 
 // Classes d'une pastille, partagées par OngletsSegment (boutons) et
 // OngletsLiens (liens) pour que les deux restent visuellement identiques
@@ -31,7 +30,7 @@ import type { LucideIcon } from "lucide-react";
 function classesPastille(actif: boolean, taille: "normal" | "compact"): string {
   const paddingBouton = taille === "compact" ? "px-3 py-1.5 text-xs" : "px-3.5 py-2 text-sm";
   return `flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full font-medium transition-colors duration-200 ${paddingBouton} ${
-    actif ? "bg-dj-accent-1-conteneur text-dj-accent-1-texte" : "text-dj-texte-muet hover:text-dj-texte"
+    actif ? "bg-dj-choisi text-dj-texte" : "text-dj-texte-muet hover:text-dj-texte"
   }`;
 }
 

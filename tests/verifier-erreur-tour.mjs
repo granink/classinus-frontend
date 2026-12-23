@@ -62,7 +62,7 @@ assert.ok(!/--/.test(bandeau.replace(/\/\/[^\n]*/g, "")), "pas de double tiret d
 assert.ok(chat.includes("DELAI_ATTENTE_ARRET_MS"), "délai d'attente borné");
 assert.equal((chat.match(/await lireFluxChat\(/g) || []).length, 6, "les 6 envois passent par lireFluxChat");
 assert.ok(/evenement\.type === "arret_tour"/.test(chat), "l'état envoyé à l'arrêt est gardé");
-assert.ok(/message\.interrompue && \(!genEnCours \|\| arretEnCours\)/.test(chat), "le bandeau d'arrêt est visible dès le clic");
+assert.ok(/message\.interrompue && index === messages\.length - 1 && \(!genEnCours \|\| arretEnCours\)/.test(chat), "le bandeau d'arrêt est visible dès le clic");
 assert.ok(/message\.repriseDisponible \? reprendreAgent\(index\) : continuerApresInterruption\(\)/.test(chat), "Continuer reprend avec l'état");
 const interrompue = await readFile(new URL("../components/chat/BandeauReponseInterrompue.tsx", import.meta.url), "utf8");
 for (const mot of ["interrompue", "arretEnCours", "modifier", "continuer", "reessayer"]) {

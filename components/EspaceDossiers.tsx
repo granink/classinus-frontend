@@ -237,8 +237,8 @@ export function EspaceDossiers() {
             }
             return { ...etat, [d.nom]: p };
           });
-        } catch {
-          // Silencieux : simple affichage de progression, pas la peine de
+        } catch (erreurIgnoree) {
+          console.debug("EspaceDossiers : erreur ignorée", erreurIgnoree); // Silencieux : simple affichage de progression, pas la peine de
           // bloquer l'écran pour un échec d'une requête de polling.
         }
       }
@@ -259,7 +259,7 @@ export function EspaceDossiers() {
       await plugin.choisirDossier();
       rafraichir();
     } catch (e) {
-      // L'utilisateur peut simplement avoir annulé le sélecteur système :
+      console.debug("EspaceDossiers : erreur ignorée", e); // L'utilisateur peut simplement avoir annulé le sélecteur système :
       // pas la peine d'afficher ça comme une vraie erreur bloquante.
     }
   }
@@ -548,7 +548,7 @@ export function EspaceDossiers() {
                 return (
                   <div
                     key={d.uri}
-                    className={`flex flex-col gap-1.5 px-4 py-4 ${LIGNE_TRAIT_ICONE_18} ${selectionne ? "bg-dj-accent-1-conteneur" : ""}`}
+                    className={`flex flex-col gap-1.5 px-4 py-4 ${LIGNE_TRAIT_ICONE_18} ${selectionne ? "bg-dj-choisi" : ""}`}
                   >
                     <div className="flex items-center gap-2">
                       <button
@@ -613,7 +613,7 @@ export function EspaceDossiers() {
               return (
               <div
                 key={el.uri}
-                className={`flex items-center gap-2 px-4 py-4 ${LIGNE_TRAIT_ICONE_18} ${selectionne ? "bg-dj-accent-1-conteneur" : ""}`}
+                className={`flex items-center gap-2 px-4 py-4 ${LIGNE_TRAIT_ICONE_18} ${selectionne ? "bg-dj-choisi" : ""}`}
               >
                 <button
                   onClick={(e) =>

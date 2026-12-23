@@ -33,6 +33,9 @@ import {
 import { useOuvrirChatAvecTexte } from "@/lib/contexteChat";
 import { messageChatHiggsfield, titreParDefaut } from "@/lib/messageChatHiggsfield";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
+import { useGlissementFermeture } from "@/lib/useGlissementFermeture";
+import { useCompteRequis } from "@/lib/useCompteRequis";
+import { useIdentifiantCompte } from "@/lib/useIdentifiantCompte";
 import { useSuiviGenerationHiggsfield } from "@/lib/useSuiviGenerationHiggsfield";
 
 const CLASSE_BLOC_OPTIONS = "m-0 flex min-w-0 flex-col gap-3 rounded-xl border border-dj-bordure bg-dj-surface p-3 transition-opacity duration-200";
@@ -53,6 +56,14 @@ function tailleEnMo(octets: number): string {
 export function PanneauGenererHiggsfield({ effet, onClose }: { effet: EffetHiggsfield; onClose: () => void }) {
   const locale = useLocale();
   const famille = familleEffet(effet);
+  const compte = useIdentifiantCompte();
+  const { exiger, ouvrir, fenetre } = useCompteRequis();
+  // Visiteur sans compte : le sélecteur de fichiers ne s'ouvre pas, la fenêtre de compte le remplace.
+  function bloquerVisiteur(e: React.MouseEvent<HTMLInputElement>) {
+    if (compte !== null) return;
+    e.preventDefault();
+    ouvrir();
+  }
   const modeleDefaut = modeleBackend(effet);
   const mode = modeEffet(effet);
   const estSoul = mode === "soul";
@@ -90,6 +101,7 @@ export function PanneauGenererHiggsfield({ effet, onClose }: { effet: EffetHiggs
 
   const { enSortie, demarrerFermeture } = useFermetureAnimee();
   const fermer = () => demarrerFermeture(onClose);
+  const refGlissement = useGlissementFermeture<HTMLDivElement>(fermer, 768);
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
@@ -278,6 +290,7 @@ export function PanneauGenererHiggsfield({ effet, onClose }: { effet: EffetHiggs
     >
       <div className="absolute inset-0" onClick={fermer} aria-hidden />
       <div
+        ref={refGlissement}
         className={`relative flex max-h-[94dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[20px] border border-dj-bordure bg-dj-fond shadow-2xl md:rounded-[20px] ${
           enSortie ? "animate-cgpt-sortie-modal" : "animate-cgpt-entree-modal"
         }`}
@@ -486,6 +499,7 @@ export function PanneauGenererHiggsfield({ effet, onClose }: { effet: EffetHiggs
                 <input
                   ref={inputVideoRef}
                   type="file"
+                  onClick={bloquerVisiteur}
                   accept="video/mp4,video/webm,video/quicktime"
                   className="hidden"
                   onChange={(e) => {
@@ -543,6 +557,7 @@ export function PanneauGenererHiggsfield({ effet, onClose }: { effet: EffetHiggs
                 <input
                   ref={inputImageRef}
                   type="file"
+                  onClick={bloquerVisiteur}
                   accept="image/jpeg,image/png,image/webp,image/gif"
                   multiple
                   className="hidden"
@@ -595,6 +610,7 @@ export function PanneauGenererHiggsfield({ effet, onClose }: { effet: EffetHiggs
               <input
                 ref={inputImageRef}
                 type="file"
+                onClick={bloquerVisiteur}
                 accept="image/jpeg,image/png,image/webp"
                 multiple
                 className="hidden"
@@ -645,6 +661,7 @@ export function PanneauGenererHiggsfield({ effet, onClose }: { effet: EffetHiggs
               <input
                 ref={inputImageRef}
                 type="file"
+                onClick={bloquerVisiteur}
                 accept="image/jpeg,image/png,image/webp"
                 className="hidden"
                 onChange={(e) => {
@@ -771,7 +788,9 @@ export function PanneauGenererHiggsfield({ effet, onClose }: { effet: EffetHiggs
           ) : (
             <button
               type="button"
-              onClick={handleGenerer}
+              onClick={async () => {
+                if (await exiger()) void handleGenerer();
+              }}
               disabled={!peutLancer}
               title={!peutLancer && !enCours ? messageErreurLance || "Vérifie les champs" : undefined}
               className={`flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-bold transition-colors ${
@@ -785,6 +804,7 @@ export function PanneauGenererHiggsfield({ effet, onClose }: { effet: EffetHiggs
           </div>
         </div>
       </div>
+      {fenetre}
     </div>
   );
 }

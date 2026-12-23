@@ -114,8 +114,8 @@ export function EcranAccueil() {
             conversationId: f.conversation_id,
           });
         }
-      } catch {
-        // Visiteur sans compte ou erreur réseau -- section ignorée, pas
+      } catch (erreurIgnoree) {
+        console.debug("EcranAccueil : erreur ignorée", erreurIgnoree); // Visiteur sans compte ou erreur réseau -- section ignorée, pas
         // d'erreur bloquante pour un simple résumé.
       }
 
@@ -134,8 +134,8 @@ export function EcranAccueil() {
             href: ROUTES_BIBLIOTHEQUE.perso,
           });
         }
-      } catch {
-        // Idem.
+      } catch (erreurIgnoree) {
+        console.debug("EcranAccueil : erreur ignorée", erreurIgnoree); // Idem.
       }
 
       if (!annule) {

@@ -1,6 +1,6 @@
 // Cree le 23/08/2026 (Lot 3, clovis-mobile), porte tel quel le 25/08/2026
 // dans le plugin Capacitor (Lot 3B). Valeurs reelles renseignees le
-// 09/09/2026 (Bourama a cree le projet Firebase clovis-fd17d) -- voir
+// 09/09/2026 (Bourama a cree le projet Firebase clovis-fd17d), voir
 // android/app/google-services.json, meme projet, source de verite pour
 // ces 4 valeurs si elles doivent etre regenerees un jour.
 package com.classinus.app.notifications
@@ -31,7 +31,7 @@ fun firebaseConfigure(context: Context) {
     }
     // Ajoute le 12/09/2026 (suite) : demande le token EXPLICITEMENT a
     // chaque demarrage, plutot que de compter uniquement sur le callback
-    // passif onNewToken (ClovisFirebaseMessagingService) -- celui-ci ne
+    // passif onNewToken (ClovisFirebaseMessagingService), celui-ci ne
     // s'est jamais declenche sur l'appareil de test de Bourama, sans
     // jamais dire pourquoi (aucune erreur, juste silence). Cet appel
     // journalise la vraie raison d'un echec (Play Services absent/perime,

@@ -11,6 +11,7 @@ import {
   type ActionLecteur,
   type ContenuLecteur,
 } from "@/lib/lecteurLateral";
+import { genreEtendu } from "@/lib/lecteurs/formatsEtendus";
 import type { FichierBiblio } from "@/components/VisionneuseBibliotheque";
 
 // Fichiers de la bibliothèque dans le lecteur (28/11/2026, demande de Bourama :
@@ -59,7 +60,7 @@ function construireContenu(
 ): ContenuLecteur {
   const id = idContenuBibliotheque(f.id);
   const commun = { actions, surFermeture, origine: "bibliotheque" as const };
-  if (f.type_mime.startsWith("image/")) {
+  if (f.type_mime.startsWith("image/") && !genreEtendu(extensionDuNom(f.nom_fichier), f.nom_fichier, f.type_mime)) {
     return { genre: "images", id, liste: [{ src: f.url_publique, alt: titre, surCopie }], index: 0, ...commun };
   }
   if (f.type_mime.startsWith("audio/") || f.type_mime.startsWith("video/")) {

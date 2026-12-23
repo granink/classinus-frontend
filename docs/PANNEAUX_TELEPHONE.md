@@ -15,7 +15,7 @@ Request of 8 December 2026. On a phone (width under 768 px, the same threshold a
 | Element | On a phone |
 | --- | --- |
 | List of tools of a turn | Bottom panel "Tools used" (`OutilResultatBulle.tsx`) |
-| Sources of a tool, "Sources (N)" button under the answer, source chip in the text | Bottom panel "Sources" (`BlocSources.tsx`, `BoutonSourcesTour.tsx`, `PuceSource.tsx`) |
+| Sources of a tool, "N sources" button under the answer, source chip in the text | Bottom panel "Sources" (`BlocSources.tsx`, `BoutonSourcesTour.tsx`, `PuceSource.tsx`) |
 | GitHub repositories, Notion pages | Bottom panel (`BarreDeSaisie.tsx`) |
 | Plus menu, Response mode, Settings (input bar) | Bottom panel (`barre/MenuPlus.tsx`, `BoutonModeReponse.tsx`, `BoutonReglages.tsx`). The Plus menu uses style C: four round shortcuts, then simple rows |
 | "Add context" from the Plus menu or from the layers button of the input bar (touch) | Bottom panel with four tabs (`PanneauContexteToucher` in `contexte/EntreeContexteMenuPlus.tsx`) |
@@ -39,8 +39,14 @@ On a computer nothing changes.
 
 ## Known limits
 
-- The "/" and "@" panels stay a small panel above the input bar: they filter while the person types, so a sheet that covers the bar and the keyboard would break them.
 - Widgets and animations shown directly in the thread (`direct` mode of `BlocExpansible.tsx`) stay in the thread: they have to start inside the page and be recorded there.
 - Code blocks written inside the answer text (`BlocCode.tsx`) stay in the thread with their enlarge button.
 - A tool line that is alone (not grouped) unfolds in the thread.
 - Picking an item in a bottom panel closes it without the slide-down animation. Closing it with its button, the background, a swipe or Escape plays the animation.
+
+## Dimmed background behind panels (12 December 2026)
+
+The blur added on 9 December was removed on 12 December at Bourama's request: the page is only darkened (50% black), like behind the bottom panels. The shared component is `components/FondSombre.tsx`, placed in the page body just under the anchored panels (`COUCHE_MAX_APPLICATION - 3`), so always under the agent layer. It handles no click.
+
+- **Computer**: only the panel of the "N sources" button under an answer uses it (`PanneauSources.tsx`, `avecFond`). The source chip in the text has none, as the background would get in the way of the mouse.
+- **Phone**: the model list at the top (`SelecteurModeleHaut.tsx`) and the "/" and "@" panels (`contexte/PanneauSaisie.tsx`). For "/" and "@", the dimming stops at the top edge of the input bar.

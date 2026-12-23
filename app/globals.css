@@ -136,6 +136,10 @@ math-field {
      Même opacité que --dj-bordure-forte (même accent, juste une surface
      au lieu d'un trait) pour rester cohérent avec ce qui existait déjà. */
   --dj-accent-1-conteneur: rgba(184, 134, 11, 0.14);
+  /* Fond et bordure neutres des éléments sélectionnés (15/12/2026, demande de Bourama) : plus de doré
+     sur une sélection, un simple voile gris tiré de la couleur du texte, qui marche sur tous les fonds. */
+  --dj-choisi: rgba(28, 26, 22, 0.09);
+  --dj-choisi-bordure: rgba(28, 26, 22, 0.32);
   /* Surlignage du texte sélectionné (03/11/2026, demande Bourama : l'ancien doré plein était
      trop foncé). Doré transparent : le texte garde sa couleur et reste lisible dessous. */
   --dj-selection: rgba(184, 134, 11, 0.28);
@@ -209,7 +213,7 @@ math-field {
    jamais ce bouton (voir md:hidden sur les trois), donc rien a reserver
    la-bas. */
 :root {
-  --dj-hamburger-espace: 3.25rem;
+  --dj-hamburger-espace: 3.5rem;
 }
 @media (min-width: 768px) {
   :root {
@@ -239,15 +243,6 @@ math-field {
   :root {
     --dj-chat-haut: calc(var(--safe-top) + 2.75rem);
   }
-}
-
-/* 15/12/2026, demande Bourama : l'entete du chat plein ecran sur PC (EnTeteChatPleinEcran.tsx) a le meme
-   fond translucide et floute que le rail des blocs de code, et les messages defilent derriere elle.
-   --dj-entete-chat-pc est sa hauteur. Elle est reprise a trois endroits pour rester coherente : l'entete
-   elle-meme, la colonne du chat qui remonte dessous (ChatSection.tsx) et les marges du haut qui gardent
-   le premier message et l'ecran d'accueil a leur place (ChatIA.tsx, ChatSection.tsx). */
-:root {
-  --dj-entete-chat-pc: calc(2.5rem + var(--safe-top, 0px));
 }
 
 .dj-fondu-fin {
@@ -317,6 +312,8 @@ math-field {
     --dj-accent-1: #e8bf60;
     --dj-accent-1-texte: var(--dj-accent-1);
     --dj-accent-1-conteneur: rgba(232, 191, 96, 0.16);
+    --dj-choisi: rgba(245, 240, 230, 0.11);
+    --dj-choisi-bordure: rgba(245, 240, 230, 0.34);
     --dj-selection: rgba(232, 191, 96, 0.30);
     --dj-accent-2: #da9f0d;
     --dj-texte: #f5f0e6;
@@ -352,6 +349,8 @@ math-field {
   --dj-accent-1: #e8bf60;
   --dj-accent-1-texte: var(--dj-accent-1);
   --dj-accent-1-conteneur: rgba(232, 191, 96, 0.16);
+  --dj-choisi: rgba(245, 240, 230, 0.11);
+  --dj-choisi-bordure: rgba(245, 240, 230, 0.34);
   --dj-selection: rgba(232, 191, 96, 0.30);
   --dj-accent-2: #da9f0d;
   --dj-texte: #f5f0e6;
@@ -525,126 +524,108 @@ select:focus-visible {
   outline: none;
 }
 
-/* Barres de défilement (27/11/2026) : les barres natives sont masquées
-   partout et remplacées par les barres de lib/barresDefilement.ts, posées par
-   dessus le contenu (aucune place réservée, plus de "trou"), avec une flèche à
-   chaque bout. Les zones qui cachent déjà leur barre (dj-scrollbar-cachee,
-   dj-table-piste, scrollbar-width: none) restent sans barre. */
-::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
-}
-[data-dj-barre] {
-  scrollbar-width: none;
-}
-
-#dj-barres-couche {
+/* Barres de défilement (13/12/2026, demande Bourama) : ce sont les barres natives
+   du navigateur, stylées en CSS. Chacune appartient à son panneau : elle réserve
+   sa place, ne passe jamais sur le contenu, suit l'animation et la fermeture de
+   son panneau. Le curseur et les petites flèches de chaque bout sont dessinés
+   par ::-webkit-scrollbar (Chrome, Edge, Safari, Android, Electron). Firefox ne
+   connaît pas les flèches : il garde la même couleur et une barre fine.
+   Les zones qui cachent leur barre (dj-scrollbar-cachee, dj-table-piste,
+   scrollbar-width: none) restent sans barre. */
+:root {
   --dj-barre-e: 12px;
-  /* Une seule couleur pour le curseur et les flèches. */
+  --dj-barre-marge: 3px;
+  --dj-barre-fleche: 8px;
   --dj-barre-couleur: color-mix(in srgb, var(--dj-texte-muet) 55%, transparent);
   --dj-barre-couleur-survol: color-mix(in srgb, var(--dj-texte-muet) 85%, transparent);
-  position: fixed;
-  inset: 0;
-  z-index: 2147483000;
-  pointer-events: none;
+  --dj-barre-fleche-survol: color-mix(in srgb, var(--dj-texte-muet) 14%, transparent);
 }
-.dj-barre {
-  position: absolute;
-  left: 0;
-  top: 0;
-  display: flex;
-  visibility: hidden;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s ease, visibility 0s linear 0.15s;
-}
-.dj-barre[data-visible="1"] {
-  visibility: visible;
-  opacity: 1;
-  transition: opacity 0.15s ease, visibility 0s;
-}
-.dj-barre-y {
-  flex-direction: column;
-  width: var(--dj-barre-e);
-}
-.dj-barre-x {
-  flex-direction: row;
-  height: var(--dj-barre-e);
-}
-.dj-barre-piste {
-  position: relative;
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 0;
-  background: transparent;
-}
-.dj-barre-pouce {
-  position: absolute;
-  border-radius: 999px;
-  background: var(--dj-barre-couleur);
-  pointer-events: auto;
-  touch-action: none;
-  transition: background-color 0.15s ease;
-}
-.dj-barre-y .dj-barre-pouce {
-  left: 3px;
-  right: 3px;
-  top: 0;
-}
-.dj-barre-x .dj-barre-pouce {
-  top: 3px;
-  bottom: 3px;
-  left: 0;
-}
-.dj-barre-pouce:hover,
-.dj-barre-pouce[data-actif="1"] {
-  background: var(--dj-barre-couleur-survol);
-}
-.dj-barre-fleche {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: var(--dj-barre-e);
-  height: var(--dj-barre-e);
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 2px;
-  background: transparent;
-  color: var(--dj-barre-couleur);
-  cursor: pointer;
-  pointer-events: auto;
-  touch-action: none;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-  transition: color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
-}
-.dj-barre-fleche:hover {
-  color: var(--dj-barre-couleur-survol);
-  background: color-mix(in srgb, var(--dj-texte-muet) 14%, transparent);
-}
-.dj-barre-fleche[aria-disabled="true"] {
-  opacity: 0.35;
-  cursor: default;
-  background: transparent;
-}
-.dj-barre-fleche[data-sens="droite"] svg {
-  transform: rotate(90deg);
-}
-.dj-barre-fleche[data-sens="bas"] svg {
-  transform: rotate(180deg);
-}
-.dj-barre-fleche[data-sens="gauche"] svg {
-  transform: rotate(270deg);
-}
-/* Au doigt, la piste laisse passer le toucher vers le contenu : seuls le
-   pouce et les flèches captent le doigt. À la souris, un clic sur la piste
-   fait défiler d'une page. */
-@media (pointer: fine) {
-  .dj-barre-piste {
-    pointer-events: auto;
+@supports selector(::-webkit-scrollbar) {
+  *::-webkit-scrollbar {
+    width: var(--dj-barre-e);
+    height: var(--dj-barre-e);
+    background-color: transparent;
   }
+  *::-webkit-scrollbar-track,
+  *::-webkit-scrollbar-corner {
+    background-color: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    min-width: 28px;
+    min-height: 28px;
+    border: var(--dj-barre-marge) solid transparent;
+    border-radius: 999px;
+    background-color: var(--dj-barre-couleur);
+    background-clip: content-box;
+  }
+  *::-webkit-scrollbar-thumb:hover,
+  *::-webkit-scrollbar-thumb:active {
+    background-color: var(--dj-barre-couleur-survol);
+  }
+  /* Une seule flèche à chaque bout : les deux autres boutons sont masqués. */
+  *::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  *::-webkit-scrollbar-button:start:decrement,
+  *::-webkit-scrollbar-button:end:increment {
+    display: block;
+    width: var(--dj-barre-e);
+    height: var(--dj-barre-e);
+    border-radius: 2px;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: var(--dj-barre-fleche) var(--dj-barre-fleche);
+  }
+  *::-webkit-scrollbar-button:start:decrement:hover,
+  *::-webkit-scrollbar-button:end:increment:hover {
+    background-color: var(--dj-barre-fleche-survol);
+  }
+  *::-webkit-scrollbar-button:vertical:start:decrement {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1 7h8L5 2.5z' fill='%238c867a'/%3E%3C/svg%3E");
+  }
+  *::-webkit-scrollbar-button:vertical:end:increment {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath transform='rotate(180 5 5)' d='M1 7h8L5 2.5z' fill='%238c867a'/%3E%3C/svg%3E");
+  }
+  *::-webkit-scrollbar-button:horizontal:start:decrement {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath transform='rotate(270 5 5)' d='M1 7h8L5 2.5z' fill='%238c867a'/%3E%3C/svg%3E");
+  }
+  *::-webkit-scrollbar-button:horizontal:end:increment {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath transform='rotate(90 5 5)' d='M1 7h8L5 2.5z' fill='%238c867a'/%3E%3C/svg%3E");
+  }
+}
+
+/* Firefox : pas de flèches possibles, même couleur, barre fine. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--dj-barre-couleur) transparent;
+  }
+}
+
+/* Sur téléphone, pas de barre dans le chat et les panneaux latéraux (02/12/2026,
+   demande Bourama). La zone marquée data-dj-sans-barre-mobile, et tout ce qu'elle
+   contient, défile sans barre. Sur ordinateur rien ne change. */
+@media (max-width: 767px) {
+  [data-dj-sans-barre-mobile],
+  [data-dj-sans-barre-mobile] * {
+    scrollbar-width: none;
+  }
+  [data-dj-sans-barre-mobile]::-webkit-scrollbar,
+  [data-dj-sans-barre-mobile] *::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Fenêtre de superposition Electron : transparente, jamais de barre. */
+html[data-superposition],
+html[data-superposition] * {
+  scrollbar-width: none;
+}
+html[data-superposition]::-webkit-scrollbar,
+html[data-superposition] *::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -658,12 +639,6 @@ select:focus-visible {
   }
 }
 
-/* Fade mot par mot du texte streamé dans le chat (BulleMessage.tsx,
-   plugin rehype pluginMotsFade, actif uniquement pour le message
-   assistant en cours de génération). Chaque mot nouvellement révélé
-   reçoit cette classe une seule fois, à sa première apparition -- les
-   mots déjà affichés restent du texte brut et ne sont jamais
-   ré-animés. */
 /* Editeur de code piloté par l'IA (28/09/2026) : lignes montrées ou écrites
    par Classinus, surlignées un court instant puis estompées. Classe posée
    par CodeMirror, donc en CSS brut ici et non en utilitaire Tailwind. */
@@ -683,38 +658,88 @@ select:focus-visible {
   animation: dj-ligne-agent 2.6s ease-out forwards;
 }
 
-/* Encre qui prend : chaque mot streamé dans le chat apparaît flou et pâle puis
-   devient net, sans glissement, à un rythme rapide (voir
-   tickAffichage dans ChatIA.tsx). Avec prefers-reduced-motion, la règle
-   globale du haut de ce fichier ramène la durée à presque zéro. */
-@keyframes dj-mot-fade {
+/* Révélation continue de la réponse en cours d'écriture, effet "encre qui prend"
+   (lib/revelationContinue.ts, branchée par lib/useRevelationContinue.ts sur la zone du texte dans
+   BulleMessage.tsx). Un mot pas encore atteint est invisible ; le code pose data-vu dans l'ordre du
+   texte, et chaque mot passe alors de flou à net. La classe dj-encre-active est retirée à la fin.
+   Un bloc de code (pre) apparaît avec sa première ligne puis se déroule ligne par ligne : sa hauteur est
+   pilotée par le moteur. Les formules et les schémas, graphiques et dessins (dj-bloc-fondu) apparaissent
+   en fondu doux. */
+.dj-encre-active
+  .dj-texte-encre
+  :is(.dj-mot, li, tr, hr, img, pre, :not(pre) > code, .katex, table, blockquote, a, .dj-bloc-fondu):not([data-vu]) {
+  opacity: 0;
+}
+.dj-encre-active [data-vu="encre"] {
+  animation: dj-encre 150ms ease-out;
+}
+@keyframes dj-encre {
   from {
     opacity: 0;
-    filter: blur(6px);
+    filter: blur(3px);
   }
+}
+.dj-encre-active :is(.katex, .dj-bloc-fondu)[data-vu="encre"] {
+  animation: dj-fondu-doux 320ms ease-out;
+}
+@keyframes dj-fondu-doux {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Une source entre dans la rangée pendant la recherche : elle apparaît en grossissant (150 ms), et
+   l'icône remplacée s'estompe sur place (RangeeSourcesRecherche.tsx). Rien ne glisse hors du cadre,
+   donc aucun logo n'est coupé. */
+/* Globe de la ligne de recherche (IconeGlobeTourne.tsx) : deux méridiens qui se resserrent et s'ouvrent
+   en alternance donnent l'impression d'un globe qui tourne. */
+@keyframes dj-globe-meridien {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0.08);
+  }
+}
+.dj-globe-meridien {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dj-globe-meridien 1.4s ease-in-out infinite;
+}
+.dj-globe-meridien-decale {
+  animation-delay: -0.7s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dj-globe-meridien {
+    animation: none;
+    transform: scaleX(0.5);
+  }
+}
+
+@keyframes dj-source-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes dj-source-sort {
   to {
-    opacity: 1;
+    opacity: 0;
+    transform: scale(0.6);
   }
 }
-.dj-mot-fade {
-  animation: dj-mot-fade 500ms ease-out both;
+.animate-dj-source-pop {
+  animation: dj-source-pop 150ms ease-out both;
 }
-/* Plume lumineuse (lib/usePlume.ts) : un point au bout du dernier mot écrit. Il est posé par dessus la
-   zone du texte, et non dans le mot, pour rester net et ne jamais changer la place du texte. */
-[data-plume] {
-  position: relative;
+.animate-dj-source-sort {
+  animation: dj-source-sort 150ms ease-out both;
 }
-[data-plume]::after {
-  content: "";
-  position: absolute;
-  left: var(--dj-plume-x);
-  top: var(--dj-plume-y);
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--dj-accent-1);
-  box-shadow: 0 0 8px 2px var(--dj-accent-1);
-  pointer-events: none;
+@media (prefers-reduced-motion: reduce) {
+  .animate-dj-source-pop,
+  .animate-dj-source-sort {
+    animation: none;
+  }
 }
 
 .dj-reveal {
@@ -1395,4 +1420,46 @@ html[data-chat-glisse="true"] .dj-decale-chat {
   textarea {
     font-size: max(16px, 1em);
   }
+}
+
+/* Titre d'une conversation dans la liste d'historique : coupé net, avec un fondu court sur sa fin,
+   sans points de suspension. Classe propre à la liste (la classe dj-fondu-fin est utilisée ailleurs). */
+.dj-titre-fondu {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.25rem), transparent 100%);
+  mask-image: linear-gradient(to right, #000 calc(100% - 1.25rem), transparent 100%);
+}
+
+/* Aperçu PowerPoint (ApercuPowerPoint.tsx) : une seule diapositive est visible à la fois. Les autres restent mises en
+   page, en dehors du flux : les graphiques ont besoin de leur taille réelle pour se dessiner, et les miniatures les copient. */
+.apercu-pptx .pptx-preview-wrapper > div {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  margin: 0 !important;
+  visibility: hidden;
+  pointer-events: none;
+}
+.apercu-pptx .pptx-preview-wrapper > div[data-courante] {
+  position: relative !important;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Réponse sur ordinateur (21/12/2026, demande de Bourama) : le texte s'arrête un peu avant le bord
+   (environ 90 %), tout le reste (tableaux, code, schémas...) va jusqu'au bord droit de la question. */
+@media (min-width: 768px) {
+  .dj-reponse :is(p, ul, ol, h1, h2, h3, h4, h5, h6, blockquote) {
+    max-width: 41.5rem;
+  }
+}
+
+/* La réponse commence juste sous sa question (22/12/2026, demande de Bourama). */
+[data-zone-chat] > [data-role="user"] + [data-role="assistant"] {
+  margin-top: 0.25rem !important;
+}
+.dj-reponse > :first-child {
+  margin-top: 0;
 }

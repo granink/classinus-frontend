@@ -60,7 +60,7 @@ Tant que la réflexion est en cours, l'icône change au même rythme irrégulier
 | Plume | `Feather` | Se balance comme si elle écrivait, 1,1 s |
 | Trois points | Dessin maison | Sautillent à tour de rôle |
 
-Quand la réflexion est finie, il reste toujours l'ampoule, immobile.
+Quand la réflexion est finie, il reste toujours le petit point des notes du modèle, immobile (le même que sur une ligne de note de la liste des outils).
 
 ## Le confort de lecture
 

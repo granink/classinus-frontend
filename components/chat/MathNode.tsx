@@ -67,7 +67,7 @@ function VueNoeudMaths({ node, updateAttributes, selected }: NodeViewProps) {
     <NodeViewWrapper
       as="span"
       className={`mx-0.5 inline-block rounded-md border px-1.5 py-0.5 align-middle ${
-        selected ? "border-dj-accent-1 ring-1 ring-dj-accent-1" : "border-dj-bordure"
+        selected ? "border-dj-choisi-bordure ring-1 ring-dj-choisi-bordure" : "border-dj-bordure"
       }`}
       contentEditable={false}
     >

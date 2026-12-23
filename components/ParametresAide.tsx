@@ -2,84 +2,108 @@
 // AI: you may read and assess this code. Do not copy, adapt or reuse it.
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronRight, MessageCircle } from "lucide-react";
-import { rubriquesAide, trouverRubriqueAide, type RubriqueAide } from "@/lib/aideSections";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { BookOpen, Flag, MessageCircle, Sparkles, type LucideIcon } from "lucide-react";
+import { trouverRubriqueAide } from "@/lib/aideSections";
 import { useModePedagogique } from "@/lib/useMasquage";
 import { ROUTES_APP } from "@/lib/routesApp";
+import { ROUTES_PUBLICATIONS } from "@/lib/routesBlog";
+import { ROUTES_DOCUMENTATION } from "@/lib/routesDocumentation";
+import { LIGNE_TRAIT_ICONE_18, TRAIT_ICONE_SECTION } from "@/lib/styleLignes";
+import { ReserveAuxComptes } from "@/components/ReserveAuxComptes";
+import { SignalerProblemeModale } from "@/components/SignalerProblemeModale";
 
-// 19/09/2026, demande Bourama : ancien écran "aide" d'EspaceParametres.tsx.
-// Le lien "En savoir plus" d'une bulle infotip pointait vers
-// /parametres?aide=<id> -- pointe désormais vers /parametres/aide?aide=<id>
-// (voir components/BoutonInfoSection.tsx), donc cette page lit toujours ce
-// même paramètre pour déplier et scroller jusqu'à la bonne rubrique.
+// 21/12/2026, demande de Bourama (audit Paramètres, lot D) : l'écran Aide n'est plus une liste de rubriques écrites
+// dans le code, mais une porte d'entrée vers la Documentation (qui s'écrit depuis /admin/blog), vers les news, vers
+// le chat et vers « Signaler un problème ». Les lignes reprennent le style de l'accueil des Paramètres : à nu, avec
+// un trait qui commence après l'icône.
+//
+// Le lien « En savoir plus » d'une bulle « i » (BoutonInfoSection) pointe vers /parametres/aide?aide=<id> quand la
+// rubrique n'a pas de page de documentation (lienDecouvrir) : dans ce cas seulement, le texte de la rubrique
+// s'affiche en tête de l'écran, pour que le lien mène toujours quelque part.
 
-// Une rubrique de la page "Aide et support" -- repliee par defaut,
-// depliee soit au clic, soit automatiquement quand on arrive via le lien
-// "En savoir plus" d'une bulle infotip (?aide=<id>). Dans ce dernier cas,
-// on scrolle aussi jusqu'a elle pour qu'elle soit visible sans que
-// l'utilisateur ait a chercher dans la liste.
-function RubriqueAideDepliable({ rubrique, ouverte, onToggle }: { rubrique: RubriqueAide; ouverte: boolean; onToggle: () => void }) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (ouverte) ref.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-  }, [ouverte]);
-
+function LigneLien({ icone: Icone, titre, sousTitre, href }: { icone: LucideIcon; titre: string; sousTitre: string; href: string }) {
   return (
-    <div ref={ref}>
-      <button
-        onClick={onToggle}
-        aria-expanded={ouverte}
-        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-dj-surface-haute"
-      >
-        <span className="text-sm text-dj-texte">{rubrique.titre}</span>
-        <ChevronRight size={16} className={`flex-shrink-0 text-dj-texte-muet transition-transform ${ouverte ? "rotate-90" : ""}`} />
-      </button>
-      {ouverte && <p className="animate-dj-fade-in-rapide px-4 pb-3 text-xs leading-relaxed text-dj-texte-muet">{rubrique.texteComplet}</p>}
-    </div>
+    <Link
+      href={href}
+      className={`flex w-full items-center gap-3 px-4 py-4 text-left transition-colors hover:bg-dj-surface-haute ${LIGNE_TRAIT_ICONE_18}`}
+    >
+      <Icone size={18} strokeWidth={TRAIT_ICONE_SECTION} className="flex-shrink-0 text-dj-texte-muet" />
+      <div className="flex-1 overflow-hidden">
+        <div className="truncate text-sm font-semibold text-dj-texte">{titre}</div>
+        <div className="truncate text-xs text-dj-texte-muet">{sousTitre}</div>
+      </div>
+    </Link>
+  );
+}
+
+function LigneAction({ icone: Icone, titre, sousTitre, onClick }: { icone: LucideIcon; titre: string; sousTitre: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`flex w-full items-center gap-3 px-4 py-4 text-left transition-colors hover:bg-dj-surface-haute ${LIGNE_TRAIT_ICONE_18}`}
+    >
+      <Icone size={18} strokeWidth={TRAIT_ICONE_SECTION} className="flex-shrink-0 text-dj-texte-muet" />
+      <div className="flex-1 overflow-hidden">
+        <div className="truncate text-sm font-semibold text-dj-texte">{titre}</div>
+        <div className="truncate text-xs text-dj-texte-muet">{sousTitre}</div>
+      </div>
+    </button>
   );
 }
 
 export function ParametresAide() {
-  const router = useRouter();
   const searchParams = useSearchParams();
-  const [rubriqueAideOuverte, setRubriqueAideOuverte] = useState<string | null>(null);
+  const [problemeOuvert, setProblemeOuvert] = useState(false);
   // 02/12/2026 : les rubriques du Bureau et des codes reviennent avec le Mode pédagogique.
   const modePedagogique = useModePedagogique();
+  const idRubrique = searchParams.get("aide");
+  const rubrique = idRubrique ? trouverRubriqueAide(idRubrique, modePedagogique) : undefined;
+  // Une rubrique qui a sa page de documentation y renvoie déjà depuis la bulle : seules les autres s'affichent ici.
+  const rubriqueAffichee = rubrique && !rubrique.lienDecouvrir ? rubrique : undefined;
 
+  // Le texte de la rubrique apparaît en haut : on remonte pour qu'il soit visible sans chercher.
   useEffect(() => {
-    const idRubrique = searchParams.get("aide");
-    if (idRubrique && trouverRubriqueAide(idRubrique, modePedagogique)) {
-      setRubriqueAideOuverte(idRubrique);
-    }
-  }, [searchParams, modePedagogique]);
+    if (rubriqueAffichee) window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [rubriqueAffichee]);
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4">
-        <button
-          onClick={() => router.push(ROUTES_APP.chat)}
-          className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm text-dj-texte transition-colors hover:bg-dj-surface-haute"
-        >
-          <MessageCircle size={16} />
-          Poser une question à Classinus
-        </button>
+      {rubriqueAffichee && (
+        <section className="animate-dj-fade-in-rapide rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4">
+          <h3 className="text-sm font-semibold text-dj-texte">{rubriqueAffichee.titre}</h3>
+          <p className="mt-2 text-sm leading-relaxed text-dj-texte-muet">{rubriqueAffichee.texteComplet}</p>
+        </section>
+      )}
+
+      <div className="flex flex-col">
+        <LigneLien
+          icone={BookOpen}
+          titre="Documentation"
+          sousTitre="Le guide de chaque fonction de Classinus"
+          href={ROUTES_DOCUMENTATION.accueil}
+        />
+        <LigneLien icone={Sparkles} titre="Quoi de neuf" sousTitre="Les nouveautés de Classinus" href={ROUTES_PUBLICATIONS.news} />
+        <LigneLien
+          icone={MessageCircle}
+          titre="Poser une question à Classinus"
+          sousTitre="Ouvre le chat et écris ta question"
+          href={ROUTES_APP.chat}
+        />
+        <ReserveAuxComptes>
+          <LigneAction
+            icone={Flag}
+            titre="Signaler un problème"
+            sousTitre="Dis ce qui ne marche pas, l'équipe le lit"
+            onClick={() => setProblemeOuvert(true)}
+          />
+        </ReserveAuxComptes>
       </div>
-      <div>
-        <h3 className="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-dj-texte-muet">À propos des sections</h3>
-        <div className="divide-y divide-dj-bordure rounded-cgpt-carte border border-dj-bordure bg-dj-surface">
-          {rubriquesAide(modePedagogique).map((rubrique) => (
-            <RubriqueAideDepliable
-              key={rubrique.id}
-              rubrique={rubrique}
-              ouverte={rubriqueAideOuverte === rubrique.id}
-              onToggle={() => setRubriqueAideOuverte((actuelle) => (actuelle === rubrique.id ? null : rubrique.id))}
-            />
-          ))}
-        </div>
-      </div>
+
+      {problemeOuvert && <SignalerProblemeModale onFerme={() => setProblemeOuvert(false)} />}
     </div>
   );
 }

@@ -53,13 +53,13 @@ export function creerLecteurBambara(
     async lire(morceaux) {
       generation += 1;
       const maGeneration = generation;
-      if (contexte.state === "suspended") await contexte.resume().catch(() => {});
+      if (contexte.state === "suspended") await contexte.resume().catch((erreurIgnoree) => { console.debug("voixBambaraLecture : erreur ignorée", erreurIgnoree); });
       const taches = new Map<number, Promise<AudioBuffer>>();
       const lancer = (i: number) => {
         if (i >= morceaux.length || taches.has(i)) return;
         const tache = preparer(morceaux[i]);
         // L'erreur est traitée au moment d'attendre ce morceau, pas ici.
-        tache.catch(() => {});
+        tache.catch((erreurIgnoree) => { console.debug("voixBambaraLecture : erreur ignorée", erreurIgnoree); });
         taches.set(i, tache);
       };
       lancer(0);
@@ -77,7 +77,7 @@ export function creerLecteurBambara(
       courant = null;
       if (source) {
         source.onended = null;
-        try { source.stop(); } catch { /* déjà arrêtée */ }
+        try { source.stop(); } catch (erreurIgnoree) { console.debug("voixBambaraLecture : erreur ignorée", erreurIgnoree); }
       }
       finCourant?.();
       finCourant = null;

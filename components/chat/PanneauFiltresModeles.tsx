@@ -8,7 +8,6 @@ import type { CoteFlottant } from "@/lib/placementFlottant";
 import { libelleParLangue } from "@/lib/effortModele";
 import { useSurvolDisponible } from "@/lib/useSurvolDisponible";
 import {
-  FILTRE_VIDE,
   basculerFournisseur,
   basculerPuissance,
   basculerSpecialite,
@@ -18,14 +17,15 @@ import {
   type FiltresModeles,
 } from "@/lib/filtresModeles";
 import { FlottantAncre } from "../FlottantAncre";
-import { IconeFournisseur } from "./IconeFournisseur";
+import { IconeEntreprise } from "@/components/abonnements/IconeEntreprise";
 import { IconeSpecialite } from "./IconesFiltresModeles";
 
 // Filtres du panneau des modèles, version PC (souris), en cascade (10/12/2026, demande de Bourama, reprise de la branche
 // feat/filtres-modeles-cascade). Un seul bouton, dans la ligne des efforts, en haut du panneau des modèles. Comme le bouton
-// "Ajouter du contexte" du menu "+", le survol du bouton ouvre un petit menu à côté du panneau des modèles : Tous, puis trois
+// "Ajouter du contexte" du menu "+", le survol du bouton ouvre un petit menu à côté du panneau des modèles : trois
 // lignes, les spécialités, les puissances et les fournisseurs. Le survol d'une ligne ouvre sa liste juste à côté, comme les
-// sous-menus du bouton "Ajouter du contexte". Les fournisseurs montrent leur logo. Le menu reste ouvert tant que le pointeur est
+// sous-menus du bouton "Ajouter du contexte". Chaque liste commence par son propre Tous (il ne retire que le filtre de cette
+// liste, 10/12/2026). Les fournisseurs montrent le logo de leur entreprise (Anthropic, Google, Alibaba...), pas celui du modèle (Claude, Gemini, Qwen...). Le menu reste ouvert tant que le pointeur est
 // sur le bouton ou sur un des panneaux (délai de grâce pour passer de l'un à l'autre). Un clic sur le bouton l'épingle : il ne
 // se ferme alors plus qu'en cliquant ailleurs, avec Echap, ou en recliquant le bouton. Au toucher, c'est la version à onglets
 // qui sert (OngletsFiltresModeles.tsx), pas celle-ci.
@@ -120,7 +120,7 @@ export function BoutonFiltresModeles({
       title={nom || undefined}
       className={
         "flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium transition-colors " +
-        (ouvert || actifs > 0 ? "bg-dj-surface-haute text-dj-accent-1-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte")
+        (ouvert || actifs > 0 ? "bg-dj-choisi text-dj-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte")
       }>
       <SlidersHorizontal size={14} aria-hidden="true" className="flex-shrink-0" />
       {avecNom && nom && <span>{nom}</span>}
@@ -145,6 +145,7 @@ export function CommandeFiltresModeles({
   setOuvert,
   ancreRef,
   panneauRef,
+  sousPanneauRef,
 }: {
   filtres: FiltresModeles;
   filtre: FiltreActif;
@@ -158,11 +159,12 @@ export function CommandeFiltresModeles({
   ancreRef: RefObject<HTMLElement | null>;
   // Pour le clic extérieur du panneau des modèles : le panneau des filtres n'est plus un descendant DOM de lui.
   panneauRef: MutableRefObject<HTMLDivElement | null>;
+  // Idem pour la liste ouverte à côté d'une ligne (spécialités, puissances ou fournisseurs) : un second panneau dans le corps
+  // de la page, que le panneau des modèles doit connaître lui aussi, sinon un clic dedans le fermerait.
+  sousPanneauRef: MutableRefObject<HTMLDivElement | null>;
 }) {
   const { surEntree, surSortie, surClic } = useOuvertureAuSurvol(ouvert, setOuvert);
   const conteneurRef = useRef<HTMLDivElement | null>(null);
-  // La liste ouverte à côté d'une ligne (spécialités, puissances ou fournisseurs) est un second panneau dans le corps de la page.
-  const sousPanneauRef = useRef<HTMLDivElement | null>(null);
 
   // Clic ailleurs : referme les filtres (le panneau des modèles a son propre clic extérieur). Un clic dans la liste des
   // modèles referme donc les filtres, ce qui est voulu : on a fini de filtrer.
@@ -179,7 +181,7 @@ export function CommandeFiltresModeles({
       document.removeEventListener("mousedown", clicExterieur);
       document.removeEventListener("touchstart", clicExterieur);
     };
-  }, [ouvert, panneauRef, setOuvert]);
+  }, [ouvert, panneauRef, sousPanneauRef, setOuvert]);
 
   return (
     <div ref={conteneurRef} onMouseEnter={surEntree} onMouseLeave={surSortie} className="flex-shrink-0">
@@ -223,7 +225,6 @@ export function PanneauFiltresModeles({
   const lignePuissancesRef = useRef<HTMLButtonElement | null>(null);
   const ligneFournisseursRef = useRef<HTMLButtonElement | null>(null);
   const tous = texteFiltre(filtres, "tous");
-  const aucunFiltre = nombreFiltresActifs(filtre) === 0;
   const nomSpecialites = texteFiltre(filtres, "aria_specialites");
   const nomPuissances = texteFiltre(filtres, "aria_puissances");
   const nomFournisseurs = texteFiltre(filtres, "aria_fournisseurs");
@@ -245,14 +246,6 @@ export function PanneauFiltresModeles({
         ecart={8}
         role="menu"
         className="w-56 max-w-[calc(100vw-2rem)] animate-cgpt-entree-modal rounded-2xl border border-dj-bordure bg-dj-surface p-1 shadow-lg">
-        {tous && (
-          <div onMouseEnter={ouvrir(null)}>
-            <LigneFiltre actif={aucunFiltre} onClick={() => onChange(FILTRE_VIDE)}>
-              {tous}
-            </LigneFiltre>
-          </div>
-        )}
-        {tous && <div className="my-1 border-t border-dj-bordure" />}
         {nomSpecialites && filtres.specialites.length > 0 && (
           <LigneFamille
             refBouton={ligneSpecialitesRef}
@@ -293,6 +286,22 @@ export function PanneauFiltresModeles({
           ecart={6}
           role="group"
           className="w-56 max-w-[calc(100vw-2rem)] animate-cgpt-entree-modal rounded-2xl border border-dj-bordure bg-dj-surface p-1 shadow-lg">
+          {/* Chaque liste commence par son propre Tous : il ne retire que le filtre de cette liste, les autres restent. */}
+          {tous && famille === "specialites" && (
+            <LigneFiltre actif={filtre.specialite === null} onClick={() => onChange({ ...filtre, specialite: null })}>
+              {tous}
+            </LigneFiltre>
+          )}
+          {tous && famille === "puissances" && (
+            <LigneFiltre actif={filtre.puissance === null} onClick={() => onChange({ ...filtre, puissance: null })}>
+              {tous}
+            </LigneFiltre>
+          )}
+          {tous && famille === "fournisseurs" && (
+            <LigneFiltre actif={filtre.fournisseur === null} onClick={() => onChange({ ...filtre, fournisseur: null })}>
+              {tous}
+            </LigneFiltre>
+          )}
           {famille === "specialites" &&
             filtres.specialites.map((s) => (
               <LigneFiltre
@@ -314,7 +323,7 @@ export function PanneauFiltresModeles({
               <LigneFiltre
                 key={f.id}
                 actif={filtre.fournisseur === f.id}
-                icone={<IconeFournisseur distributeur={f.id} />}
+                icone={<IconeEntreprise distributeur={f.id} taille={16} />}
                 onClick={() => onChange(basculerFournisseur(filtre, f.id))}>
                 {f.nom}
               </LigneFiltre>
@@ -352,7 +361,7 @@ function LigneFamille({
       className={
         "flex w-full min-w-0 items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors hover:bg-dj-surface-haute " +
         (ouverte ? "bg-dj-surface-haute " : "") +
-        (active ? "text-dj-accent-1-texte" : "text-dj-texte")
+        (active ? "bg-dj-choisi text-dj-texte" : "text-dj-texte")
       }>
       <span className="min-w-0 flex-1 truncate">{children}</span>
       {active && <span aria-hidden="true" className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-dj-accent-1" />}
@@ -379,7 +388,7 @@ export function LigneFiltre({
       onClick={onClick}
       className={
         "flex w-full min-w-0 items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors hover:bg-dj-surface-haute " +
-        (actif ? "text-dj-accent-1-texte" : "text-dj-texte")
+        (actif ? "bg-dj-choisi text-dj-texte" : "text-dj-texte")
       }>
       {icone}
       <span className="min-w-0 flex-1 truncate">{children}</span>

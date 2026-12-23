@@ -36,6 +36,7 @@ function Favicon({ url }: { url: string }) {
       alt=""
       width={12}
       height={12}
+      loading="lazy"
       className="shrink-0 rounded-[2px]"
       onError={() => setEnErreur(true)}
     />
@@ -61,8 +62,8 @@ function detailSource(source: Source): string | undefined {
   const lignes: string[] = [];
   try {
     lignes.push(new URL(source.url).hostname.replace(/^www\./, ""));
-  } catch {
-    // URL invalide : pas de nom de site à afficher
+  } catch (erreurIgnoree) {
+    console.debug("SourcesBulle : erreur ignorée", erreurIgnoree); // URL invalide : pas de nom de site à afficher
   }
   if (source.reperage) lignes.push(source.reperage);
   if (source.extrait) {

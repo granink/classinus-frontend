@@ -25,7 +25,7 @@ private const val CLE_TOKEN = "supabase_access_token"
 // local independamment du succes de son envoi au serveur. onNewToken
 // (ClovisFirebaseMessagingService) peut se declencher avant que le JS ait
 // eu le temps d'appeler enregistrerToken (session Supabase pas encore
-// prete) -- sans ce stockage, ce premier envoi echouait silencieusement
+// prete), sans ce stockage, ce premier envoi echouait silencieusement
 // (401, jamais verifie) et n'etait jamais retente, car Firebase ne
 // redonne generalement ce token qu'une seule fois par installation.
 private const val CLE_TOKEN_PUSH = "dernier_token_push_fcm"

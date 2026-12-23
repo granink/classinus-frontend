@@ -4,8 +4,9 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { FileText, FileSpreadsheet, Presentation, FileArchive, FileJson, FileCode, Container, Hammer, Image as IconeImage, Box, File, ImageOff, Loader2, Eye, Code2, BookOpen, Film, Music } from "lucide-react";
-import { ouvrirDansLecteur, useImageOuverte, useLecteurDisponible } from "@/lib/lecteurLateral";
+import { FileText, FileArchive, FileJson, FileCode, Container, Hammer, Image as IconeImage, Box, File, ImageOff, Loader2, Eye, Code2, BookOpen, Film, Music, Table, Table2, Sheet, FileType, Projector, ScrollText, Archive, Boxes, Cuboid, Package, Sigma, ScanText, Aperture, Scan } from "lucide-react";
+import { IconeExcelCarte, IconePowerPointCarte, IconeWordCarte } from "@/components/icons/IconesOffice";
+import { useLecteurDisponible } from "@/lib/lecteurLateral";
 import { BlocExpansible } from "./BlocExpansible";
 import { CarteFichierLecteur } from "./CarteFichierLecteur";
 import { TYPE_MIME_PAR_EXTENSION, contenuLecteurFichier } from "./contenuLecteurFichier";
@@ -29,7 +30,14 @@ import { FichierConnexionRequise } from "./FichierConnexionRequise";
 import { extensionDepuisTexte } from "@/lib/extensionDepuisTexte";
 import { extensionDeLien, langageDeCode, nomSansExtensionDeLien } from "@/lib/langagesCode";
 import { ContenuCode } from "./ContenuCode";
+import { genreEtendu } from "@/lib/lecteurs/formatsEtendus";
+import { ApercuEtendu } from "@/components/lecteurs/etendus/ApercuEtendu";
 import { TelechargerCopierModal } from "@/components/TelechargerCopierModal";
+import { BoutonPartagerVisuel } from "./BoutonPartagerVisuel";
+import { usePartageVisuel } from "@/lib/usePartageVisuel";
+import { codePartageFichier, fichierPartageable } from "@/lib/partagesVisuels";
+import { textesPartageVisuel } from "@/lib/textesPartageVisuel";
+import { useLocale } from "@/lib/i18n/useLocale";
 
 // CORRECTIF 2026-09-10 (demande Bourama : le nouveau lecteur -- PDF
 // mobile-friendly, Markdown, Office, texte -- n'existait QUE pour les
@@ -70,13 +78,13 @@ const VisionneurLivre = dynamic(() => import("../VisionneurLivre").then((m) => m
 
 export const EXTENSIONS_FICHIER: Record<string, { icone: typeof File; libelle: string }> = {
   pdf: { icone: FileText, libelle: "PDF" },
-  doc: { icone: FileText, libelle: "Word" },
-  docx: { icone: FileText, libelle: "Word" },
-  xls: { icone: FileSpreadsheet, libelle: "Excel" },
-  xlsx: { icone: FileSpreadsheet, libelle: "Excel" },
-  csv: { icone: FileSpreadsheet, libelle: "CSV" },
-  ppt: { icone: Presentation, libelle: "PowerPoint" },
-  pptx: { icone: Presentation, libelle: "PowerPoint" },
+  doc: { icone: IconeWordCarte, libelle: "Word" },
+  docx: { icone: IconeWordCarte, libelle: "Word" },
+  xls: { icone: IconeExcelCarte, libelle: "Excel" },
+  xlsx: { icone: IconeExcelCarte, libelle: "Excel" },
+  csv: { icone: Table, libelle: "CSV" },
+  ppt: { icone: IconePowerPointCarte, libelle: "PowerPoint" },
+  pptx: { icone: IconePowerPointCarte, libelle: "PowerPoint" },
   // Archives (bundles, code, sites générés en zip -- voir
   // core/generation_code.py, generation_archives.py, generation_site.py)
   zip: { icone: FileArchive, libelle: "Archive ZIP" },
@@ -101,7 +109,7 @@ export const EXTENSIONS_FICHIER: Record<string, { icone: typeof File; libelle: s
   // retombait dans le cas générique LinkPreview (aperçu de lien web),
   // qui n'a aucune métadonnée à afficher pour un fichier .tex brut, d'où
   // le rendu cassé repéré par Bourama en test réel le 27/07.
-  tex: { icone: FileCode, libelle: "LaTeX" },
+  tex: { icone: Sigma, libelle: "LaTeX" },
   // Fichiers sans extension (voir nomSansExtensionDeLien) : le nom fait office d'extension.
   dockerfile: { icone: Container, libelle: "Dockerfile" },
   makefile: { icone: Hammer, libelle: "Makefile" },
@@ -116,27 +124,38 @@ export const EXTENSIONS_FICHIER: Record<string, { icone: typeof File; libelle: s
   // entrées, ces fichiers ne seraient pas reconnus comme fichiers par le chat.
   //
   // Livres numériques : EPUB et MOBI s'ouvrent dans la liseuse (VisionneurLivre),
-  // DjVu n'a pas de lecteur léger dans un navigateur (carte téléchargement).
+  // DjVu est converti en PDF par le serveur (ApercuDjvu.tsx).
   epub: { icone: BookOpen, libelle: "EPUB" },
   mobi: { icone: BookOpen, libelle: "MOBI" },
-  djvu: { icone: BookOpen, libelle: "DjVu" },
-  // Documents OpenDocument et RTF : le lecteur Office intégré (Microsoft) ne
-  // les lit pas de façon fiable, carte téléchargement.
-  odt: { icone: FileText, libelle: "OpenDocument texte" },
-  ods: { icone: FileSpreadsheet, libelle: "OpenDocument tableur" },
-  odp: { icone: Presentation, libelle: "OpenDocument présentation" },
-  rtf: { icone: FileText, libelle: "RTF" },
-  // Archives : carte téléchargement, comme le zip.
-  "7z": { icone: FileArchive, libelle: "Archive 7z" },
-  rar: { icone: FileArchive, libelle: "Archive RAR" },
-  gz: { icone: FileArchive, libelle: "Archive gzip" },
-  // Images que les navigateurs affichent (aperçu, voir EXTENSIONS_IMAGE) ou non
-  // (TIFF, HEIC : carte téléchargement).
+  djvu: { icone: ScanText, libelle: "DjVu" },
+  // Documents OpenDocument et RTF : convertis par le serveur puis dessinés par
+  // Classinus (17/12/2026, ApercuOffice.tsx).
+  odt: { icone: FileType, libelle: "OpenDocument texte" },
+  ods: { icone: Sheet, libelle: "OpenDocument tableur" },
+  odp: { icone: Projector, libelle: "OpenDocument présentation" },
+  rtf: { icone: ScrollText, libelle: "RTF" },
+  // Archives : leur contenu est parcouru dans Classinus (ApercuArchive.tsx).
+  "7z": { icone: Archive, libelle: "Archive 7z" },
+  rar: { icone: Archive, libelle: "Archive RAR" },
+  gz: { icone: Archive, libelle: "Archive gzip" },
+  // Images que les navigateurs affichent (vignette, voir EXTENSIONS_IMAGE) ou non
+  // (TIFF, HEIC : décodées par ApercuImageConvertie.tsx).
   gif: { icone: IconeImage, libelle: "Image" },
   bmp: { icone: IconeImage, libelle: "Image" },
   avif: { icone: IconeImage, libelle: "Image" },
-  tiff: { icone: IconeImage, libelle: "Image TIFF" },
-  heic: { icone: IconeImage, libelle: "Image HEIC" },
+  tiff: { icone: Scan, libelle: "Image TIFF" },
+  heic: { icone: Aperture, libelle: "Image HEIC" },
+  tar: { icone: Archive, libelle: "Archive tar" },
+  tgz: { icone: Archive, libelle: "Archive tar.gz" },
+  bz2: { icone: Archive, libelle: "Archive bzip2" },
+  xz: { icone: Archive, libelle: "Archive xz" },
+  tif: { icone: Scan, libelle: "Image TIFF" },
+  heif: { icone: Aperture, libelle: "Image HEIF" },
+  djv: { icone: ScanText, libelle: "DjVu" },
+  gltf: { icone: Boxes, libelle: "glTF" },
+  stl: { icone: Cuboid, libelle: "STL" },
+  obj: { icone: Package, libelle: "OBJ" },
+  tsv: { icone: Table2, libelle: "TSV" },
   // Audio et vidéo que les navigateurs ne lisent pas : LecteurMedia.tsx ne les
   // prend pas (voir typeMedia), ils arrivent donc ici en carte téléchargement.
   avi: { icone: Film, libelle: "Vidéo AVI" },
@@ -248,18 +267,8 @@ function ImageGenereeChip({
   const [ouverte, setOuverte] = useState(false);
   const [enErreur, setEnErreur] = useState(false);
   const [modalTelechargementOuverte, setModalTelechargementOuverte] = useState(false);
-  // 27/11/2026 : sur la page du chat, l'image s'ouvre dans le lecteur à côté de la
-  // conversation et sa vignette est entourée de doré tant qu'elle y est affichée.
-  const dansLeVolet = useImageOuverte(href);
-  function ouvrir() {
-    const ouverteAuVolet = ouvrirDansLecteur({
-      genre: "images",
-      id: `images:${href}:1`,
-      liste: [{ src: href, alt: nom, surCopie: copieDisponible }],
-      index: 0,
-    });
-    if (!ouverteAuVolet) setOuverte(true);
-  }
+  // 19/12/2026, Bourama : une image générée s'ouvre toujours dans l'aperçu du centre (plein écran sur
+  // téléphone), jamais dans le lecteur de droite, comme les autres images du chat.
 
   if (enErreur) {
     return (
@@ -278,10 +287,8 @@ function ImageGenereeChip({
   return (
     <>
       <button
-        onClick={ouvrir}
-        className={`my-2 block max-h-96 overflow-hidden rounded-xl transition-shadow duration-200 ${
-          dansLeVolet ? "ring-2 ring-dj-accent-1" : ""
-        }`}
+        onClick={() => setOuverte(true)}
+        className="my-2 block max-h-96 overflow-hidden rounded-xl"
         aria-label={`Agrandir ${nom}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- source dynamique (fichier généré), pas un asset local optimisable */}
@@ -401,6 +408,21 @@ export function FichierChip({ href, nom, extensionForcee }: { href: string; nom:
   const [vueBruteMarkdown, setVueBruteMarkdown] = useState(false);
   // 27/11/2026 : vrai sur la page du chat, où le lecteur s'ouvre à côté de la conversation.
   const lecteurAuVolet = useLecteurDisponible();
+  // 19/12/2026, demande de Bourama : un fichier du stockage de Classinus se partage par lien, y compris quand il
+  // s'affiche dans le fil (chat flottant, fenêtre de superposition). Sur la page du chat, le bouton est dans
+  // l'en-tête du lecteur (VoletLecteur.tsx). Hooks appelés sans condition.
+  const textesPartage = textesPartageVisuel(useLocale());
+  const partageable = origineFiable && fichierPartageable(relais.href);
+  const partageFichier = usePartageVisuel(
+    "fichier",
+    partageable ? codePartageFichier({ url: relais.href, nom, extension: infos ?? "" }) : "",
+    nom,
+  );
+  const actionPartage = partageable
+    ? (avecTexte: boolean) => (
+        <BoutonPartagerVisuel partage={partageFichier} variante="bloc" avecTexte={avecTexte} libelle={textesPartage.partagerFichierLibelle} />
+      )
+    : undefined;
 
   if (relais.enAttente) {
     return <Skeleton className="h-14 w-full max-w-xl rounded-xl" />;
@@ -436,6 +458,14 @@ export function FichierChip({ href, nom, extensionForcee }: { href: string; nom:
     }
   }
 
+  // CSV, archives, 3D, LaTeX, DjVu, HEIC, TIFF : déroulés dans le fil avec leur propre aperçu.
+  const etendu = genreEtendu(infos);
+  if (etendu) {
+    return (
+      <BlocExpansible titre={nom} icone={Icone} sousTitre={sousTitre} hrefTelechargement={relais.href} idBibliothequePublique={idBibliothequePublique} surCopie={surCopieExterne} contenuEnIframe enfant={<ApercuEtendu genre={etendu} href={relais.href} titre={nom} extension={infos} />} />
+    );
+  }
+
   // PDF : déroulé dans le fil comme le code et les widgets (voir
   // BlocExpansible.tsx), inchangé depuis le 20/07 -- seul le contenu
   // change : le nouveau lecteur (VisionneurPdf, @anaralabs/lector, voir
@@ -443,14 +473,14 @@ export function FichierChip({ href, nom, extensionForcee }: { href: string; nom:
   // navigateur (illisible sur mobile, cause du correctif du 09/10).
   if (infos === "pdf") {
     return (
-      <BlocExpansible titre={nom} icone={Icone} sousTitre={sousTitre} hrefTelechargement={relais.href} idBibliothequePublique={idBibliothequePublique} surCopie={surCopieExterne} enfant={<VisionneurPdf url={relais.href} page={1} />} />
+      <BlocExpansible titre={nom} icone={Icone} sousTitre={sousTitre} hrefTelechargement={relais.href} idBibliothequePublique={idBibliothequePublique} surCopie={surCopieExterne} actionsSupplementaires={actionPartage} enfant={<VisionneurPdf url={relais.href} page={1} />} />
     );
   }
 
   // Livre numérique (EPUB, MOBI) : liseuse dépliée dans le fil, comme le PDF.
   if (infos === "epub" || infos === "mobi") {
     return (
-      <BlocExpansible titre={nom} icone={Icone} sousTitre={sousTitre} hrefTelechargement={relais.href} idBibliothequePublique={idBibliothequePublique} surCopie={surCopieExterne} enfant={<VisionneurLivre url={relais.href} nom={nom} extension={infos} />} />
+      <BlocExpansible titre={nom} icone={Icone} sousTitre={sousTitre} hrefTelechargement={relais.href} idBibliothequePublique={idBibliothequePublique} surCopie={surCopieExterne} actionsSupplementaires={actionPartage} enfant={<VisionneurLivre url={relais.href} nom={nom} extension={infos} />} />
     );
   }
 
@@ -458,11 +488,11 @@ export function FichierChip({ href, nom, extensionForcee }: { href: string; nom:
   // retirées en rouge pour un patch), déplié dans le fil comme le reste.
   if (infos && langageDeCode(infos)) {
     return (
-      <BlocExpansible titre={nom} icone={Icone} sousTitre={sousTitre} hrefTelechargement={relais.href} idBibliothequePublique={idBibliothequePublique} surCopie={surCopieExterne} enfant={<ContenuCode href={relais.href} extension={infos} />} />
+      <BlocExpansible titre={nom} icone={Icone} sousTitre={sousTitre} hrefTelechargement={relais.href} idBibliothequePublique={idBibliothequePublique} surCopie={surCopieExterne} actionsSupplementaires={actionPartage} enfant={<ContenuCode href={relais.href} extension={infos} />} />
     );
   }
 
-  // Word/Excel/PowerPoint/CSV/JSON/XML/LaTeX/Markdown : mêmes rendus que
+  // Word/Excel/PowerPoint/OpenDocument/RTF/JSON/XML/Markdown : mêmes rendus que
   // pour une source citée (ContenuOffice/ContenuTexte/ContenuMarkdown,
   // voir VisionneuseBibliotheque.tsx), affichés dans le même
   // BlocExpansible que le PDF ci-dessus -- avant le 09/10, ces types
@@ -481,7 +511,10 @@ export function FichierChip({ href, nom, extensionForcee }: { href: string; nom:
           surCopie={surCopieExterne}
           texteACopier={texteMarkdown ?? undefined}
           actionsSupplementaires={(avecTexte) => (
-            <BoutonsFormatBrut avecTexte={avecTexte} vueBrute={vueBruteMarkdown} onChanger={setVueBruteMarkdown} />
+            <>
+              <BoutonsFormatBrut avecTexte={avecTexte} vueBrute={vueBruteMarkdown} onChanger={setVueBruteMarkdown} />
+              {actionPartage?.(avecTexte)}
+            </>
           )}
           enfant={
             <ContenuMarkdown href={relais.href} masquerEntete vueBrute={vueBruteMarkdown} onTexteCharge={setTexteMarkdown} />
@@ -490,21 +523,27 @@ export function FichierChip({ href, nom, extensionForcee }: { href: string; nom:
       );
     }
     if (TYPES_MIME_OFFICE.has(typeMime)) {
-      return <BlocExpansible titre={nom} icone={Icone} sousTitre={sousTitre} hrefTelechargement={relais.href} idBibliothequePublique={idBibliothequePublique} surCopie={surCopieExterne} contenuEnIframe enfant={<ContenuOffice href={relais.href} titre={nom} />} />;
+      return <BlocExpansible titre={nom} icone={Icone} sousTitre={sousTitre} hrefTelechargement={relais.href} idBibliothequePublique={idBibliothequePublique} surCopie={surCopieExterne} actionsSupplementaires={actionPartage} contenuEnIframe enfant={<ContenuOffice href={relais.href} titre={nom} />} />;
     }
     if (estTypeTexteLisible(typeMime)) {
-      return <BlocExpansible titre={nom} icone={Icone} sousTitre={sousTitre} hrefTelechargement={relais.href} idBibliothequePublique={idBibliothequePublique} surCopie={surCopieExterne} enfant={<ContenuTexte href={relais.href} />} />;
+      return <BlocExpansible titre={nom} icone={Icone} sousTitre={sousTitre} hrefTelechargement={relais.href} idBibliothequePublique={idBibliothequePublique} surCopie={surCopieExterne} actionsSupplementaires={actionPartage} enfant={<ContenuTexte href={relais.href} />} />;
     }
   }
 
-  // Repli : archive ZIP, modèle 3D (aucun aperçu possible dans un
-  // navigateur), ou extension inconnue -- carte
+  // Repli : format sans aperçu ou extension inconnue -- carte
   // téléchargement, le clic force un vrai téléchargement (blob) au lieu
   // d'ouvrir un nouvel onglet (31/07, demande Bourama : "tous les liens
   // de téléchargement restent dans l'appli"). 13/09/2026 : si connu comme
   // entrée de la bibliothèque publique, ouvre TelechargerCopierModal au
   // lieu de lancer directement le téléchargement.
-  return <FichierGeneriqueChip href={relais.href} nom={nom} libelle={libelle} Icone={Icone} idBibliothequePublique={idBibliothequePublique} />;
+  return (
+    <div className="flex w-full max-w-sm items-center gap-1">
+      <div className="min-w-0 flex-1">
+        <FichierGeneriqueChip href={relais.href} nom={nom} libelle={libelle} Icone={Icone} idBibliothequePublique={idBibliothequePublique} />
+      </div>
+      {actionPartage?.(false)}
+    </div>
+  );
 }
 
 function FichierGeneriqueChip({
@@ -526,9 +565,9 @@ function FichierGeneriqueChip({
     <>
       <button
         onClick={() => (idBibliothequePublique ? setModalOuverte(true) : void telechargerFichier(href, nom))}
-        className={`my-2 flex w-fit max-w-full animate-dj-fade-in items-center gap-3 rounded-xl border border-dj-bordure bg-dj-surface px-3 py-2.5 text-left transition-colors hover:border-dj-bordure-forte ${classeEtatTelechargement(etat)}`}
+        className={`my-2 flex w-fit max-w-full animate-dj-fade-in items-center gap-3 rounded-xl bg-dj-surface-haute px-3 py-2.5 text-left transition-colors hover:bg-dj-bordure ${classeEtatTelechargement(etat)}`}
       >
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-dj-surface-haute text-dj-texte">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-dj-texte">
           <Icone size={16} />
         </span>
         <span className="min-w-0">

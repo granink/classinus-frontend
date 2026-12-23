@@ -2,17 +2,17 @@
 // partout où ils sont doivent déclencher un vrai téléchargement... comme
 // si tu télécharges une musique ou une vidéo". Deux méthodes :
 //
-//   depuisUrl({ url, nom })          -- délègue à l'API système
+//   depuisUrl({ url, nom })         , délègue à l'API système
 //     DownloadManager (identique à un téléchargement de musique/vidéo :
 //     notification de progression, son à la fin, fichier rangé dans
 //     Téléchargements/Fichiers). Utilisé pour tout ce qui a déjà une URL
 //     (bibliothèque, PDF, fichiers/images/médias du chat).
 //
-//   depuisContenuLocal({ base64, nom, typeMime }) -- pour le contenu qui
+//   depuisContenuLocal({ base64, nom, typeMime }), pour le contenu qui
 //     n'existe QUE côté client (texte déjà en mémoire, PNG généré) : pas
 //     d'URL à donner à DownloadManager, donc écriture directe dans la
 //     collection MediaStore.Downloads (API 29+, aucune permission de
-//     stockage requise -- DownloadManager.addCompletedDownload est
+//     stockage requise, DownloadManager.addCompletedDownload est
 //     dépréciée au profit de MediaStore depuis Android 10) puis
 //     notification de fin manuelle (canal "telechargements", voir
 //     CanalNotifications.kt) pour le même rendu perçu qu'un vrai
@@ -113,7 +113,7 @@ class TelechargementPlugin : Plugin() {
     }
 
     // Notification manuelle (pas celle de DownloadManager, inutilisé ici
-    // puisqu'il n'y a pas d'URL réseau à télécharger) -- tap pour rouvrir
+    // puisqu'il n'y a pas d'URL réseau à télécharger), tap pour rouvrir
     // le fichier directement, même geste qu'un téléchargement système.
     private fun afficherNotificationTerminee(nom: String, uri: Uri) {
         if (!NotificationsNatives.permissionNotificationsAccordee(context)) return

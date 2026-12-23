@@ -12,7 +12,7 @@ import type { FiltresProduits, ValeurFiltreProduit } from "@/lib/apiProduits";
 export function classeBoutonFiltre(actif: boolean): string {
   return `inline-flex flex-shrink-0 items-center gap-1 rounded-cgpt-bouton border px-3 py-1.5 text-xs font-semibold transition-colors ${
     actif
-      ? "border-dj-accent-1 bg-dj-accent-1-conteneur text-dj-accent-1-texte"
+      ? "border-dj-choisi-bordure bg-dj-choisi text-dj-texte"
       : "border-dj-bordure text-dj-texte-muet hover:text-dj-texte"
   }`;
 }

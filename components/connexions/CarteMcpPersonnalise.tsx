@@ -21,7 +21,7 @@ export const ETIQUETTES_AUTH: Record<AuthTypeMcpPersonnalise, string> = {
 
 export function libelleStatutMcp(serveur: McpPersonnalise, teste: boolean): string {
   if (!serveur.actif) return "Désactivé";
-  if (serveur.auth_type === "oauth") return serveur.connecte ? "Connecté via OAuth" : "OAuth à connecter";
+  if (serveur.auth_type === "oauth") return serveur.connecte ? "Connecté via OAuth" : serveur.a_reconnecter ? "Reconnexion nécessaire" : "OAuth à connecter";
   return teste ? "Connexion vérifiée" : "Pas encore testé";
 }
 
@@ -83,7 +83,7 @@ export function CarteMcpPersonnalise({
       <div className="flex justify-end">
         {oauthAConnecter ? (
           <button type="button" onClick={onConnecterOAuth} disabled={desactive} className={BOUTON_PRINCIPAL}>
-            {occupe ? <LoaderCircle size={13} className="animate-spin" /> : <PlugZap size={13} />}{occupe ? "Connexion…" : "Connecter OAuth"}
+            {occupe ? <LoaderCircle size={13} className="animate-spin" /> : <PlugZap size={13} />}{occupe ? "Connexion…" : serveur.a_reconnecter ? "Reconnecter" : "Connecter OAuth"}
           </button>
         ) : (
           <button type="button" onClick={onTester} disabled={desactive} className={BOUTON_SECONDAIRE}>
@@ -180,7 +180,7 @@ export function PanneauMcpPersonnalise({
               serveur.connecte ? (
                 <button type="button" onClick={onDeconnecterOAuth} disabled={desactive} className={BOUTON_SECONDAIRE}><Unplug size={13} />Déconnecter OAuth</button>
               ) : (
-                <button type="button" onClick={onConnecterOAuth} disabled={desactive} className={BOUTON_PRINCIPAL}><PlugZap size={13} />{occupe ? "Connexion…" : "Connecter OAuth"}</button>
+                <button type="button" onClick={onConnecterOAuth} disabled={desactive} className={BOUTON_PRINCIPAL}><PlugZap size={13} />{occupe ? "Connexion…" : serveur.a_reconnecter ? "Reconnecter" : "Connecter OAuth"}</button>
               )
             )}
             <button type="button" onClick={onBasculerActif} disabled={desactive} className={BOUTON_SECONDAIRE}>{serveur.actif ? "Désactiver" : "Activer"}</button>

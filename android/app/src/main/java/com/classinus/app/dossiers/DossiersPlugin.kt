@@ -57,7 +57,7 @@ class DossiersPlugin : Plugin() {
     // Modifie le 04/09/2026, Bourama : envoie desormais aussi
     // appareil_id (identifiant unique et persistant de CETTE
     // installation, voir IdentifiantAppareil.kt) et appareil_nom (le
-    // libelle actuel, personnalise ou par defaut) -- avant cette date,
+    // libelle actuel, personnalise ou par defaut), avant cette date,
     // deux telephones Android du meme compte partageaient le meme
     // miroir cote backend (indexe seulement par plateforme) et
     // s'ecrasaient mutuellement des que l'un des deux synchronisait.
@@ -85,7 +85,7 @@ class DossiersPlugin : Plugin() {
     // supplementaire). Parcourt tout l'arbre du dossier via
     // repo.listerRecursif et transfere chaque fichier vers
     // clovis-backend (api/dossiers_designes.py), qui gere seul la
-    // vectorisation elle-meme en arriere-plan cote serveur -- rien ici ne
+    // vectorisation elle-meme en arriere-plan cote serveur, rien ici ne
     // depend de l'app restant ouverte. Jamais bloquant pour
     // l'utilisateur : un echec de transfert (reseau coupe en cours de
     // route, fichier illisible) est loggue et le parcours continue avec
@@ -138,7 +138,7 @@ class DossiersPlugin : Plugin() {
     // Ajoute le 04/09/2026, Bourama : expose l'identifiant d'appareil
     // (voir IdentifiantAppareil.kt) a la couche JS partagee
     // (lib/canalTempsReel.ts), qui en a besoin pour ouvrir le WebSocket
-    // avec le bon appareil_id -- sans ca, deux telephones connectes en
+    // avec le bon appareil_id, sans ca, deux telephones connectes en
     // meme temps s'ecrasaient l'un l'autre cote backend (une seule
     // connexion active par utilisateur avant cette date).
     @PluginMethod
@@ -154,7 +154,7 @@ class DossiersPlugin : Plugin() {
 
     // Ajoute le 04/09/2026, Bourama : permet a l'etudiant de renommer
     // SON appareil (ex. "Mon Android") quand deux telephones du meme
-    // compte designent un dossier du meme nom -- optionnel, voir
+    // compte designent un dossier du meme nom, optionnel, voir
     // EspaceAccessibilite/Parametres cote clovis-frontend pour l'UI.
     // Resynchronise immediatement pour que le nouveau libelle apparaisse
     // sans attendre le prochain changement de dossier.
@@ -228,7 +228,7 @@ class DossiersPlugin : Plugin() {
     // Ajoute le 30/08/2026 (correctif Claude chat) : lire_fichier /
     // chercher_par_contenu (core/exploration_dossier_mobile.py cote
     // clovis-backend) envoyaient deja cette question au telephone via le
-    // canal temps reel, mais aucune methode native ne savait y repondre --
+    // canal temps reel, mais aucune methode native ne savait y repondre.
     // ce plugin s'arretait a lister le contenu, jamais a le lire.
     @PluginMethod
     fun lireFichier(call: PluginCall) {

@@ -3,10 +3,12 @@
 "use client";
 
 import { useState } from "react";
-import { MoreHorizontal } from "lucide-react";
+import { Crown, MoreHorizontal } from "lucide-react";
 import { FeuilleBas } from "@/components/FeuilleBas";
 import { BlocsMenuPlus, SECTIONS_BASE } from "@/components/EspacePlus";
 import { useFermetureAuRetour } from "@/lib/contexteRetour";
+import { useLocale } from "@/lib/i18n/useLocale";
+import { traduireTexteInterface } from "@/lib/i18n/interface";
 import {
   CELLULE_ICONE_TACTILE,
   ECART_ELEMENTS_TIROIR,
@@ -57,6 +59,7 @@ import {
 // tiroir/le groupe/le menu profil le 03/09/2026.
 function MenuPlusChatFlottant({ onNaviguer }: { onNaviguer: (href: string) => void }) {
   const [ouvert, setOuvert] = useState(false);
+  const locale = useLocale();
 
   function fermerMenu() {
     setOuvert(false);
@@ -71,9 +74,12 @@ function MenuPlusChatFlottant({ onNaviguer }: { onNaviguer: (href: string) => vo
 
   return (
     <div>
+      {/* 15/12/2026, demande de Bourama : « S'abonner » juste à côté de « Plus », comme sur ordinateur
+          (AppSidebar.tsx), même fond gris neutre. Le clic passe par onNaviguer, comme les lignes du menu Plus. */}
+      <div className="flex items-center gap-1">
       <button
         onClick={() => setOuvert(true)}
-        className={`group relative ${ECART_ELEMENTS_TIROIR} flex w-full items-center ${ECART_LIBELLE_TIROIR} rounded-xl px-2 transition-colors ${
+        className={`group relative ${ECART_ELEMENTS_TIROIR} flex min-w-0 flex-initial items-center ${ECART_LIBELLE_TIROIR} rounded-xl px-2 transition-colors ${
           ouvert ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
         }`}
       >
@@ -82,6 +88,15 @@ function MenuPlusChatFlottant({ onNaviguer }: { onNaviguer: (href: string) => vo
         </span>
         <span className="text-sm font-semibold">Plus</span>
       </button>
+      <button
+        type="button"
+        onClick={() => onNaviguer("/abonnements")}
+        className="flex flex-shrink-0 items-center gap-1 whitespace-nowrap rounded-md bg-dj-surface-haute px-2 py-1 text-xs font-medium text-dj-texte-muet transition-colors hover:text-dj-texte"
+      >
+        <Crown size={12} strokeWidth={TRAIT_ICONE_RAIL} fill="currentColor" aria-hidden="true" />
+        {traduireTexteInterface("S'abonner", locale)}
+      </button>
+      </div>
 
       {ouvert && (
         <FeuilleBas titre="Plus" onFerme={fermerMenu} gererRetour={false}>

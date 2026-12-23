@@ -66,7 +66,7 @@ if (typeof window !== "undefined") {
     if (!Capacitor.isNativePlatform()) return;
     // La superposition Electron n'est qu'un miroir : ni pont natif, ni canal.
     if (dansFenetreSuperposition) return;
-    console.log("PontNatif (JS): plateforme native detectee, initialisation du pont.");
+    console.debug("PontNatif (JS): plateforme native detectee, initialisation du pont.");
 
     import("./canalTempsReel").then(({ enregistrerPluginDossiers, initialiserCanalTempsReel }) => {
       enregistrerPluginDossiers(registerPlugin);
@@ -86,19 +86,19 @@ if (typeof window !== "undefined") {
     let dejaRattrape = false;
 
     supabase.auth.onAuthStateChange((event, session) => {
-      console.log(`PontNatif (JS): onAuthStateChange event=${event}, session=${session ? "presente" : "absente"}`);
+      console.debug(`PontNatif (JS): onAuthStateChange event=${event}, session=${session ? "presente" : "absente"}`);
       if (session?.access_token) {
         PontNatif.enregistrerToken({ token: session.access_token, apiUrl: process.env.NEXT_PUBLIC_API_URL })
-          .then(() => console.log("PontNatif (JS): enregistrerToken OK"))
+          .then(() => console.debug("PontNatif (JS): enregistrerToken OK"))
           .catch((e) => console.warn("PontNatif (JS): echec enregistrerToken", e));
         if (!dejaRattrape) {
           dejaRattrape = true;
           PontNatif.rattraperActionsEnAttente()
-            .then((r) => console.log(`PontNatif (JS): rattraperActionsEnAttente OK, ${r.traitees} action(s)`))
+            .then((r) => console.debug(`PontNatif (JS): rattraperActionsEnAttente OK, ${r.traitees} action(s)`))
             .catch((e) => console.warn("PontNatif (JS): echec rattraperActionsEnAttente", e));
         }
       } else if (event === "SIGNED_OUT") {
-        PontNatif.deconnexion().catch(() => {});
+        PontNatif.deconnexion().catch((erreurIgnoree) => { console.debug("supabase : erreur ignorée", erreurIgnoree); });
         dejaRattrape = false;
       }
     });

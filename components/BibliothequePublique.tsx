@@ -52,6 +52,7 @@ import { PARAMETRES_OUVERTURE, construirePileDossierPublic } from "@/lib/ouvertu
 import { ROUTES_BIBLIOTHEQUE } from "@/lib/routesBibliotheque";
 import { CTACompteRequis } from "@/components/CTACompteRequis";
 import { CompteRequisModal } from "@/components/CompteRequisModal";
+import { useCompteRequis } from "@/lib/useCompteRequis";
 import { SignalerContenuModal } from "@/components/SignalerContenuModal";
 import { DeplacerVersModal } from "@/components/DeplacerVersModal";
 import { GererDossiersFichierModal } from "@/components/GererDossiersFichierModal";
@@ -77,6 +78,7 @@ import { StatistiquesContenuDossier } from "./StatistiquesContenuDossier";
 import { CaseACocher } from "./CaseACocher";
 import { BarreActionsSelection, type ActionSelection } from "./BarreActionsSelection";
 import { useSelectionMultiple } from "@/lib/useSelectionMultiple";
+import { useGlissementFermeture } from "@/lib/useGlissementFermeture";
 
 // 09/09/2026, demande Bourama ("confirmation contributeurs") : décrit
 // CE qu'on est en train de déplacer, le temps que la modale de choix de
@@ -353,7 +355,7 @@ function ChampMultiValeurs({
                 title="Faire descendre cette valeur à tous les sous-dossiers"
                 className={`flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] ${
                   heritageSousDossiers.includes(v)
-                    ? "border-dj-accent-1 bg-dj-accent-1/15 text-dj-accent-1"
+                    ? "border-dj-choisi-bordure bg-dj-choisi text-dj-texte"
                     : "border-dj-bordure text-dj-texte-muet hover:text-dj-texte"
                 }`}
               >
@@ -365,7 +367,7 @@ function ChampMultiValeurs({
                 title="Faire descendre cette valeur à tous les fichiers"
                 className={`flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] ${
                   heritageFichiers.includes(v)
-                    ? "border-dj-accent-1 bg-dj-accent-1/15 text-dj-accent-1"
+                    ? "border-dj-choisi-bordure bg-dj-choisi text-dj-texte"
                     : "border-dj-bordure text-dj-texte-muet hover:text-dj-texte"
                 }`}
               >
@@ -585,6 +587,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   const numeroFichierUrlRef = useRef(0);
   const numeroDossierUrlRef = useRef(0);
   const [compteRequisPourCopie, setCompteRequisPourCopie] = useState(false);
+  const { exiger, fenetre } = useCompteRequis();
   // 13/09/2026, demande Bourama : "Copier dans ma bibliothèque" et
   // "Télécharger" avaient la même icône -- remplacés par un bouton
   // unique (TelechargerCopierModal). entreeModalTelechargement porte
@@ -607,6 +610,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   const [fichierEnEdition, setFichierEnEdition] = useState<EntreeBibliothequePublique | null>(null);
   const [demandesEnAttente, setDemandesEnAttente] = useState<DemandeDossierCataloguePublic[]>([]);
   const [panneauDemandesOuvert, setPanneauDemandesOuvert] = useState(false);
+  const refGlissementDemandes = useGlissementFermeture<HTMLDivElement>(() => setPanneauDemandesOuvert(false));
   const [demandeEnCoursId, setDemandeEnCoursId] = useState<string | null>(null);
   const [messageDemandeEnvoyee, setMessageDemandeEnvoyee] = useState<string | null>(null);
 
@@ -689,7 +693,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   function chargerListesFiltres() {
     listerListesFiltresBibliothequePublique()
       .then(setListesFiltres)
-      .catch(() => {}); // simple suggestions/menus -- un échec ici ne doit jamais bloquer la publication ou la recherche
+      .catch((erreurIgnoree) => { console.debug("BibliothequePublique : erreur ignorée", erreurIgnoree); }); // simple suggestions/menus -- un échec ici ne doit jamais bloquer la publication ou la recherche
   }
 
   function reinitialiserChampsFiltragePublication() {
@@ -813,8 +817,8 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   async function rafraichirDemandes() {
     try {
       setDemandesEnAttente(await listerDemandesEnAttenteCataloguePublic());
-    } catch {
-      // Silencieux : ce panneau est secondaire, pas de skeleton ni
+    } catch (erreurIgnoree) {
+      console.debug("BibliothequePublique : erreur ignorée", erreurIgnoree); // Silencieux : ce panneau est secondaire, pas de skeleton ni
       // d'alerte bloquante pour un simple compteur.
     }
   }
@@ -1023,7 +1027,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
       .then((resultat) => {
         if (requeteListeRef.current === idAppel) setListe(resultat);
       })
-      .catch(() => {});
+      .catch((erreurIgnoree) => { console.debug("BibliothequePublique : erreur ignorée", erreurIgnoree); });
   }
 
   // 09/09/2026 : ces deux fonctions ne font plus leur propre fetch --
@@ -1480,6 +1484,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   // Détacher n'arrête que la synchronisation future, la copie déjà faite
   // reste dans ta bibliothèque perso.
   async function basculerAttache(d: DossierCataloguePublic) {
+    if (!(await exiger())) return;
     setAttacheEnCours(d.id);
     try {
       if (dossiersAttachesIds.has(d.id)) {
@@ -1629,7 +1634,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   }
 
   async function attacherSelection() {
-    if (idsDossiersSelectionnes.length === 0) return;
+    if (idsDossiersSelectionnes.length === 0 || !(await exiger())) return;
     try {
       for (const dossierId of idsDossiersSelectionnes) {
         if (!dossiersAttachesIds.has(dossierId)) {
@@ -1794,7 +1799,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
     });
     analytiqueCatalogueEnLot(elements)
       .then((res) => setAnalytiqueCatalogue((prev) => ({ ...prev, ...res })))
-      .catch(() => {});
+      .catch((erreurIgnoree) => { console.debug("BibliothequePublique : erreur ignorée", erreurIgnoree); });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idsAnalytiqueCatalogue]);
 
@@ -1915,7 +1920,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
           onClick={() => setPanneauFiltreOuvert(true)}
           className={`flex flex-shrink-0 items-center gap-1 rounded-cgpt-bouton border px-3 py-1.5 font-semibold transition-colors ${
             nombreFiltresActifs > 0
-              ? "border-dj-accent-1 bg-dj-accent-1-conteneur text-dj-accent-1-texte"
+              ? "border-dj-choisi-bordure bg-dj-choisi text-dj-texte"
               : "border-dj-bordure text-dj-texte-muet hover:text-dj-texte"
           }`}
         >
@@ -2148,7 +2153,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
                 <div
                   key={d.id}
                   className={`flex items-center justify-between gap-3 px-4 py-4 transition-colors ${LIGNE_TRAIT_ICONE_16} ${
-                    selectionne ? "bg-dj-accent-1-conteneur" : ""
+                    selectionne ? "bg-dj-choisi" : ""
                   }`}
                 >
                   <button
@@ -2428,7 +2433,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
               <div
                 key={entree.id}
                 className={`flex items-center justify-between gap-3 px-4 py-4 transition-colors ${LIGNE_TRAIT_ICONE_16} ${
-                  selectionne ? "bg-dj-accent-1-conteneur" : ""
+                  selectionne ? "bg-dj-choisi" : ""
                 }`}
               >
                 <button
@@ -2493,7 +2498,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
                           {entree.statut_vectorisation === "echec" ? (
                             <>
                               <p>
-                                Échec du traitement -- l'IA ne peut pas retrouver ce fichier par son
+                                Échec du traitement : l'IA ne peut pas retrouver ce fichier par son
                                 contenu. Un nouveau réessai automatique aura lieu sous peu.
                               </p>
                               <button
@@ -2666,6 +2671,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
           onClick={() => setPanneauDemandesOuvert(false)}
         >
           <div
+            ref={refGlissementDemandes}
             className="flex max-h-[85vh] w-full flex-col gap-3 overflow-y-auto rounded-t-2xl border border-dj-bordure bg-dj-surface p-5 shadow-[0_8px_40px_rgba(0,0,0,0.45)] sm:max-w-md sm:rounded-cgpt-carte"
             onClick={(e) => e.stopPropagation()}
           >
@@ -2754,6 +2760,8 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
           onFermer={() => setModalMultiOuverte(false)}
         />
       )}
+
+      {fenetre}
 
       {compteRequisPourCopie && (
         <CompteRequisModal
@@ -2911,7 +2919,9 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
       )}
       {!selectionMultiple.actif && (
       <button
-        onClick={() => setMenuAjoutOuvert((v) => !v)}
+        onClick={async () => {
+          if (await exiger()) setMenuAjoutOuvert((v) => !v);
+        }}
         aria-label={menuAjoutOuvert ? "Fermer le menu d'ajout" : "Ajouter"}
         className="fixed bottom-[calc(5rem+var(--dj-barre-onglets-web,0px))] right-[calc(1.25rem+var(--dj-chat-lateral,0px))] dj-decale-chat z-40 flex h-10 w-10 items-center justify-center rounded-cgpt-bouton bg-dj-accent-1 text-[#1A0D02] shadow-[0_4px_20px_rgba(0,0,0,0.35)] transition-transform hover:bg-dj-accent-2"
       >
@@ -2960,7 +2970,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
               </>
             ) : (
               <div className="flex flex-col gap-1">
-                <p className="text-sm text-dj-texte-muet">{fichiers.length} fichiers -- chacun garde son nom, pas de description.</p>
+                <p className="text-sm text-dj-texte-muet">{fichiers.length} fichiers : chacun garde son nom, pas de description.</p>
                 <div className="flex max-h-40 flex-col gap-1 overflow-y-auto">
                   {fichiers.map((f, i) => (
                     <div key={i} className="flex items-center justify-between gap-2 rounded-cgpt-bouton border border-dj-bordure px-3 py-1.5 text-xs text-dj-texte">

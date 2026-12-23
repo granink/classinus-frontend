@@ -55,7 +55,7 @@ function Profil({
   connecte: boolean;
   onNaviguer: (href: string) => void;
 }) {
-  const { avatarUrl, nomAffiche } = useMonProfilAffiche(connecte);
+  const { avatarUrl, nomAffiche, email, palier } = useMonProfilAffiche(connecte);
   const { misAJourDisponible } = useMiseAJourDisponible();
   const [deplie, setDeplie] = useState(false);
   const { enSortie, demarrerFermeture } = useFermetureAnimee();
@@ -88,6 +88,8 @@ function Profil({
       entete
       avatarUrl={avatarUrl}
       nomAffiche={nomAffiche}
+      email={email}
+      palier={palier}
       ouverte
       menuOuvert={deplie}
       onBasculerMenu={() => setDeplie((v) => !v)}
