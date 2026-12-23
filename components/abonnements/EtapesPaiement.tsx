@@ -127,7 +127,7 @@ export function EtapeMoyen({
               onClick={() => onMoyen(id)}
               className={`flex items-center justify-between rounded-lg border px-4 py-3 text-left text-base font-semibold transition-colors ${
                 choisi
-                  ? "border-dj-accent-1 bg-dj-surface-haute text-dj-texte"
+                  ? "border-dj-choisi-bordure bg-dj-choisi text-dj-texte"
                   : "border-dj-bordure text-dj-texte hover:bg-dj-surface-haute"
               }`}
             >
@@ -135,7 +135,7 @@ export function EtapeMoyen({
                 <LogoMoyenPaiement id={id} />
                 {t(`attente_moyen_${id}`)}
               </span>
-              {choisi && <Check size={18} className="text-dj-accent-1" />}
+              {choisi && <Check size={18} className="text-dj-texte" />}
             </button>
           );
         })}

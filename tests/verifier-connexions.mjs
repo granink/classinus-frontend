@@ -4,12 +4,11 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const lire = (chemin) => readFile(new URL(chemin, import.meta.url), "utf8");
-const [catalogue, espace, barre, api, aide, packageJson, guideClaude] = await Promise.all([
+const [catalogue, espace, barre, api, packageJson, guideClaude] = await Promise.all([
   lire("../lib/outils.ts"),
   lire("../components/connexions/EspaceConnexions.tsx"),
   lire("../components/chat/BarreDeSaisie.tsx"),
   lire("../lib/api.ts"),
-  lire("../lib/guidesDecouvrir/perso.ts"),
   lire("../package.json"),
   lire("../components/EspaceConnecterClaude.tsx"),
 ]);
@@ -48,7 +47,7 @@ for (const [nom, visibleBouton, visibleEspace] of applications) {
 }
 
 // Aucun détail interne de la plateforme ne doit être montré aux utilisateurs.
-for (const [nom, texte] of [["catalogue", catalogue], ["espace", espace], ["aide", aide]]) {
+for (const [nom, texte] of [["catalogue", catalogue], ["espace", espace]]) {
   assert.ok(!/TAVILY|Wolfram|MCP_SERVEURS_COMPLEMENTAIRES/.test(texte), "informations internes visibles dans " + nom);
 }
 assert.ok(guideClaude.includes("URL_MCP_CLASSINUS_CLAUDE"), "le guide Claude doit utiliser l'URL centralisée");
@@ -65,7 +64,7 @@ assert.match(espace, /APPLIS_DISPONIBLES\.filter\(\(app\) => app\.visibleDansEsp
 assert.match(barre, /APPLIS_DISPONIBLES\.filter\(\(a\) => a\.visibleDansBoutonApplications\)/);
 assert.ok(espace.includes('ligne.etat === "erreur" ? void recharger()'), "Réessayer doit actualiser le statut, pas relancer OAuth");
 assert.ok(espace.includes("messageStatut={lignePanneau.message}"), "les erreurs de statut doivent être visibles dans le panneau");
-assert.ok(barre.includes('if (etat === "erreur") return "Statut indisponible";'));
+assert.ok((await lire("../components/connexions/CarteConnexion.tsx")).includes('etat === "erreur" ? "Statut indisponible"'));
 assert.ok(barre.includes('[service]: "erreur"'), "une panne de statut MCP ne doit pas être interprétée comme une déconnexion");
 assert.ok(barre.includes('[service]: "deconnecte"'), "après une déconnexion réussie, l’état doit devenir Non connecté");
 assert.ok(!/catch \(e\) \{\s*\/\/ Échec du démarrage[^\n]*\n\s*setPlatformMcpEtat/.test(barre), "un échec de connexion ou de déconnexion ne doit pas passer l’état en erreur de statut");
@@ -75,8 +74,6 @@ assert.ok(catalogue.includes('window.addEventListener("focus", reessayerSiDispon
 assert.match(api, /\/api\/connexions\/\$\{service\}\/statut/);
 assert.match(api, /\/api\/connexions\/\$\{service\}\/demarrer/);
 assert.match(api, /\/api\/connexions\/\$\{service\}\/deconnecter/);
-assert.ok(aide.includes("Google Drive n’est pas proposé dans les interfaces de connexion"));
-assert.ok(aide.includes("Render") && !/Netlify|Cloudflare|Microsoft/.test(aide), "l’aide ne cite plus les services masqués");
 assert.ok(packageJson.includes('"test:connexions": "node tests/verifier-connexions.mjs"'));
 
 assert.ok(barre.includes(' .catch(() => setGithubConnecte(null))'.trim()), "GitHub inconnu en cas d’échec du statut");

@@ -29,16 +29,16 @@ export function CarteFichierLecteur({
       type="button"
       onClick={() => ouvrirDansLecteur(contenu)}
       aria-pressed={ouvert}
-      className="my-2 flex w-full max-w-sm animate-dj-fade-in items-center gap-3 rounded-xl border border-dj-bordure bg-dj-surface p-3 text-left transition-colors hover:border-dj-bordure-forte"
+      className="my-2 flex w-full max-w-sm animate-dj-fade-in items-center gap-3 rounded-xl bg-dj-surface-haute p-3 text-left transition-colors hover:bg-dj-bordure"
     >
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-dj-surface-haute text-dj-texte">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-dj-texte">
         <Icone size={16} />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm text-dj-texte">{nom}</span>
         <span
           className={`block text-[11px] transition-colors duration-200 ${
-            ouvert ? "text-dj-accent-1-texte" : "uppercase text-dj-texte-muet"
+            ouvert ? "text-dj-texte" : "uppercase text-dj-texte-muet"
           }`}
         >
           {ouvert ? "Ouvert à droite" : sousTitre}

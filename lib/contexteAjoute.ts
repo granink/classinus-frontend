@@ -12,13 +12,14 @@
 // - Le "@" choisit le modèle de CETTE question seulement (décision de Bourama, 10/12/2026) : le sélecteur du haut
 //   du chat ne change pas. Le choix se montre dans la barre comme un élément joint, puis dans la bulle envoyée.
 
-export type TypeElementContexte = "skill" | "fichier" | "connecteur" | "ressource";
+export type TypeElementContexte = "skill" | "fichier" | "connecteur" | "ressource" | "prompt";
 
 export type ElementContexte = {
   type: TypeElementContexte;
   id: string;
   nom: string;
-  // Ressource seulement : le connecteur qui la porte et son adresse.
+  // Ressource et prompt : le connecteur qui la porte. Ressource seulement : son adresse (uri). Pour un prompt,
+  // `id` est le nom du modèle de consigne tel que le serveur le déclare (11/12/2026).
   serveurId?: string;
   serveurNom?: string;
   uri?: string;
@@ -31,8 +32,9 @@ export type ElementContexte = {
 // Même plafond que le serveur (core/contexte_ajoute.py:NOMBRE_MAX_ELEMENTS).
 export const NOMBRE_MAX_ELEMENTS_CONTEXTE = 20;
 
-export function cleElementContexte(e: Pick<ElementContexte, "type" | "id" | "uri">): string {
-  return `${e.type}:${e.id}:${e.uri ?? ""}`;
+// Deux connecteurs peuvent proposer un prompt du même nom : pour un prompt, le connecteur fait partie de la clé.
+export function cleElementContexte(e: Pick<ElementContexte, "type" | "id" | "uri" | "serveurId">): string {
+  return e.type === "prompt" ? `${e.type}:${e.id}::${e.serveurId ?? ""}` : `${e.type}:${e.id}:${e.uri ?? ""}`;
 }
 
 // État des éléments de la conversation affichée : une seule source de vérité, lue par la barre de saisie
@@ -61,7 +63,7 @@ function lireStockage(conversation: string): readonly ElementContexte[] {
     return liste
       .filter(
         (e): e is ElementContexte =>
-          !!e && typeof e === "object" && typeof e.id === "string" && typeof e.nom === "string" && ["skill", "fichier", "connecteur", "ressource"].includes(e.type)
+          !!e && typeof e === "object" && typeof e.id === "string" && typeof e.nom === "string" && ["skill", "fichier", "connecteur", "ressource", "prompt"].includes(e.type)
       )
       .slice(0, NOMBRE_MAX_ELEMENTS_CONTEXTE);
   } catch {
@@ -73,8 +75,8 @@ function ecrireStockage(conversation: string, elements: readonly ElementContexte
   try {
     if (elements.length === 0) sessionStorage.removeItem(PREFIXE_STOCKAGE + conversation);
     else sessionStorage.setItem(PREFIXE_STOCKAGE + conversation, JSON.stringify(elements));
-  } catch {
-    // Stockage indisponible : la liste reste en mémoire pour cette page.
+  } catch (erreurIgnoree) {
+    console.debug("contexteAjoute : erreur ignorée", erreurIgnoree); // Stockage indisponible : la liste reste en mémoire pour cette page.
   }
 }
 
@@ -192,9 +194,20 @@ function origine(url: string | undefined): string | undefined {
 // Modèle de la question : une section à part, tout à la fin du message enregistré.
 const MARQUEUR_MODELE = "\n\n[Modèle choisi pour cette question]\n";
 
-export function separerBlocContexte(contenu: string): { texte: string; elements: ElementContexte[]; modele: ModeleQuestion | null } {
+// Recherche approfondie demandée avec le bouton du menu + (18/12/2026, demande de Bourama : elle doit rester dans
+// le message de l'utilisateur comme les autres options). Section à part, juste avant celle du modèle ; elle
+// reste dans l'historique, donc le modèle sait que la recherche approfondie a été demandée pour cette question.
+const MARQUEUR_APPROFONDIE = "\n\n[Recherche approfondie demandée]\n";
+
+export function separerBlocContexte(contenu: string): {
+  texte: string;
+  elements: ElementContexte[];
+  modele: ModeleQuestion | null;
+  approfondie: boolean;
+} {
   let reste = contenu;
   let modele: ModeleQuestion | null = null;
+  let approfondie = false;
   const debutModele = reste.lastIndexOf(MARQUEUR_MODELE);
   if (debutModele >= 0) {
     const ligne = reste.slice(debutModele + MARQUEUR_MODELE.length).trim();
@@ -203,32 +216,43 @@ export function separerBlocContexte(contenu: string): { texte: string; elements:
       if (lu && typeof lu.modele_id === "string" && typeof lu.label === "string") {
         modele = { modele_id: lu.modele_id, label: lu.label, distributeur: typeof lu.distributeur === "string" ? lu.distributeur : "" };
       }
-    } catch {
-      // Ligne illisible : ignorée.
+    } catch (erreurIgnoree) {
+      console.debug("contexteAjoute : erreur ignorée", erreurIgnoree); // Ligne illisible : ignorée.
     }
     reste = reste.slice(0, debutModele);
   }
+  const debutApprofondie = reste.lastIndexOf(MARQUEUR_APPROFONDIE);
+  if (debutApprofondie >= 0) {
+    approfondie = true;
+    reste = reste.slice(0, debutApprofondie);
+  }
   const debut = reste.lastIndexOf(MARQUEUR_BLOC);
-  if (debut < 0) return { texte: reste, elements: [], modele };
+  if (debut < 0) return { texte: reste, elements: [], modele, approfondie };
   const elements: ElementContexte[] = [];
   for (const ligne of reste.slice(debut + MARQUEUR_BLOC.length).split("\n")) {
     if (!ligne.startsWith("- {")) continue;
     try {
       elements.push(JSON.parse(ligne.slice(2)) as ElementContexte);
-    } catch {
-      // Ligne illisible : ignorée.
+    } catch (erreurIgnoree) {
+      console.debug("contexteAjoute : erreur ignorée", erreurIgnoree); // Ligne illisible : ignorée.
     }
   }
-  return { texte: reste.slice(0, debut), elements, modele };
+  return { texte: reste.slice(0, debut), elements, modele, approfondie };
 }
 
-export function avecBlocContexte(contenu: string, elements: readonly ElementContexte[], modele: ModeleQuestion | null = null): string {
+export function avecBlocContexte(
+  contenu: string,
+  elements: readonly ElementContexte[],
+  modele: ModeleQuestion | null = null,
+  approfondie = false,
+): string {
   const { texte } = separerBlocContexte(contenu);
   let resultat = texte;
   if (elements.length > 0) {
     const lignes = elements.map((e) => "- " + JSON.stringify({ ...e, serveurUrl: origine(e.serveurUrl) }));
     resultat += MARQUEUR_BLOC + CONSIGNE_BLOC + "\n" + lignes.join("\n");
   }
+  if (approfondie) resultat += MARQUEUR_APPROFONDIE + "- oui";
   if (modele) resultat += MARQUEUR_MODELE + "- " + JSON.stringify(modele);
   return resultat;
 }

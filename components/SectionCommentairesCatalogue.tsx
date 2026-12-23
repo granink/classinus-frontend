@@ -14,6 +14,8 @@ import {
 } from "@/lib/api";
 import { messageErreur, ErreurApi } from "@/lib/erreurs";
 import { supabase } from "@/lib/supabase";
+import { useCompteRequis } from "@/lib/useCompteRequis";
+import { useIdentifiantCompte } from "@/lib/useIdentifiantCompte";
 import { Skeleton } from "@/components/Skeleton";
 import { useLocale } from "@/lib/i18n/useLocale";
 
@@ -58,6 +60,8 @@ export function SectionCommentairesCatalogue({
   const [profilPublicRequis, setProfilPublicRequis] = useState(false);
 
   const [monUserId, setMonUserId] = useState<string | null>(null);
+  const compte = useIdentifiantCompte();
+  const { ouvrir, fenetre } = useCompteRequis();
 
   const sentinelleRef = useRef<HTMLDivElement>(null);
   const chargementEnCoursRef = useRef(false);
@@ -77,8 +81,8 @@ export function SectionCommentairesCatalogue({
       .then((res) => {
         if (!annule) setTotal(res.total);
       })
-      .catch(() => {
-        // Silencieux : le compteur reste juste absent, pas bloquant.
+      .catch((erreurIgnoree) => {
+        console.debug("SectionCommentairesCatalogue : erreur ignorée", erreurIgnoree); // Silencieux : le compteur reste juste absent, pas bloquant.
       });
     return () => {
       annule = true;
@@ -192,6 +196,16 @@ export function SectionCommentairesCatalogue({
 
       {depliee && (
         <div className="animate-dj-fade-in-rapide flex flex-col gap-3 border-t border-dj-bordure px-5 pb-5 pt-4">
+          {compte === null && (
+            <button
+              type="button"
+              onClick={ouvrir}
+              className="animate-dj-fade-in-rapide self-start rounded-lg border border-dj-bordure px-3 py-1.5 text-xs font-bold text-dj-texte transition-colors hover:border-dj-bordure-forte"
+            >
+              Écrire un commentaire
+            </button>
+          )}
+          {fenetre}
           {monUserId && (
             <div className="flex flex-col gap-1.5">
               <div className="flex items-start gap-2">
@@ -213,7 +227,7 @@ export function SectionCommentairesCatalogue({
               </div>
               {profilPublicRequis && (
                 <p className="text-xs text-dj-texte-muet">
-                  Active ton profil public pour pouvoir commenter --{" "}
+                  Active ton profil public pour pouvoir commenter :{" "}
                   <Link href="/parametres/profil" className="text-dj-accent-1 underline-offset-2 hover:underline">
                     ouvrir Paramètres
                   </Link>

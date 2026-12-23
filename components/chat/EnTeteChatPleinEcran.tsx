@@ -8,16 +8,15 @@ import { Check, MoreVertical, X } from "lucide-react";
 import { ContexteChat, type FilConversation } from "@/lib/contexteChat";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { useLocale } from "@/lib/i18n/useLocale";
+import { SuppressionFil } from "@/components/chat/SuppressionFil";
 import { HAUTEUR_MENU_PX, LARGEUR_MENU_PX, LONGUEUR_MAX_TITRE, MenuFil } from "./ListeHistorique";
 
 // Ligne réservée du haut du chat plein écran, sur PC (28/11/2026, demande de Bourama).
 //
-// Le chat a sa vraie ligne, comme toutes les autres pages (même hauteur, même trait
-// du bas que EnTeteApp.tsx). Depuis le 15/12/2026 (demande de Bourama), son fond est
-// translucide et légèrement flouté, comme le rail des boutons des blocs de code
-// (BlocCode.tsx) : la colonne du chat remonte sous elle (ChatSection.tsx) et les
-// messages défilent derrière, le premier démarrant juste en dessous. Sa hauteur est
-// --dj-entete-chat-pc (globals.css). Dans cette ligne :
+// Avant, le bouton du modèle flottait au milieu du haut, par-dessus la liste des
+// messages. Maintenant le chat a sa vraie ligne, comme toutes les autres pages
+// (même hauteur, même trait du bas que EnTeteApp.tsx), et les messages commencent
+// en dessous. Dans cette ligne :
 // - à gauche, le titre de la conversation ouverte avec ses trois points (le même
 //   menu que dans l'historique : Épingler, Renommer, Supprimer) ;
 // - au centre, l'emplacement du bouton du modèle (ChatIA.tsx y affiche son bouton
@@ -46,11 +45,10 @@ export function EnTeteChatPleinEcran({
   const [mode, setMode] = useState<Mode>("normal");
   const [titreSaisi, setTitreSaisi] = useState("");
   const [menu, setMenu] = useState<{ haut: number; gauche: number } | null>(null);
-  const [confirmation, setConfirmation] = useState<{ haut: number; gauche: number } | null>(null);
+  const [confirmation, setConfirmation] = useState(false);
   const boutonMenuRef = useRef<HTMLButtonElement>(null);
   const champRef = useRef<HTMLInputElement>(null);
   const { enSortie: menuEnSortie, demarrerFermeture: fermerMenuAnime } = useFermetureAnimee();
-  const { enSortie: confirmationEnSortie, demarrerFermeture: fermerConfirmationAnime } = useFermetureAnimee();
 
   const cleFil = fil?.conversation_id ?? null;
 
@@ -58,7 +56,7 @@ export function EnTeteChatPleinEcran({
   useEffect(() => {
     setMode("normal");
     setMenu(null);
-    setConfirmation(null);
+    setConfirmation(false);
   }, [cleFil]);
 
   useEffect(() => {
@@ -78,9 +76,6 @@ export function EnTeteChatPleinEcran({
     [fermerMenuAnime]
   );
 
-  const fermerConfirmation = useCallback(() => {
-    fermerConfirmationAnime(() => setConfirmation(null));
-  }, [fermerConfirmationAnime]);
 
   function positionSousBouton(largeur: number, hauteur: number) {
     const bouton = boutonMenuRef.current;
@@ -103,17 +98,17 @@ export function EnTeteChatPleinEcran({
     if (titre !== fil.titre) ctx.renommerFil(fil, titre);
   }
 
-  function confirmerSuppression() {
+  function confirmerSuppression(garder: string[] | null) {
     if (!fil) return;
-    ctx?.supprimerFil(fil);
-    setConfirmation(null);
+    ctx?.supprimerFil(fil, garder);
+    setConfirmation(false);
     onSupprimee(fil);
   }
 
   const titre = fil?.titre ?? "";
 
   return (
-    <header className="relative z-20 hidden h-[var(--dj-entete-chat-pc)] shrink-0 items-center gap-1 border-b border-dj-bordure bg-dj-surface/80 px-4 pb-1 pt-[calc(0.5rem_+_var(--safe-top,0px))] pr-20 backdrop-blur-sm md:flex">
+    <header className="relative hidden h-[calc(2.5rem_+_var(--safe-top,0px))] shrink-0 items-center gap-1 border-b border-dj-bordure bg-dj-fond px-4 pb-1 pt-[calc(0.5rem_+_var(--safe-top,0px))] pr-20 md:flex">
       {fil && titre && mode === "renommer" && (
         <div className="flex min-w-0 max-w-[30%] flex-1 items-center gap-1">
           <input
@@ -196,99 +191,20 @@ export function EnTeteChatPleinEcran({
           }
           onSupprimer={() =>
             fermerMenu(() => {
-              const position = positionSousBouton(LARGEUR_CONFIRMATION_PX, HAUTEUR_CONFIRMATION_PX);
-              if (position) setConfirmation(position);
+              setConfirmation(true);
             })
           }
         />
       )}
 
       {fil && confirmation && (
-        <ConfirmationSuppression
-          position={confirmation}
-          enSortie={confirmationEnSortie}
+        <SuppressionFil
+          cle={fil.conversation_id ?? "legacy"}
           titre={fil.titre}
-          en={en}
           onConfirmer={confirmerSuppression}
-          onFermer={fermerConfirmation}
+          onFermer={() => setConfirmation(false)}
         />
       )}
     </header>
-  );
-}
-
-const LARGEUR_CONFIRMATION_PX = 288;
-const HAUTEUR_CONFIRMATION_PX = 128;
-
-// Confirmation de suppression, en petite carte sous les trois points : la ligne du haut est
-// trop étroite pour la poser dedans sans chevaucher le bouton du modèle au centre.
-function ConfirmationSuppression({
-  position,
-  enSortie,
-  titre,
-  en,
-  onConfirmer,
-  onFermer,
-}: {
-  position: { haut: number; gauche: number };
-  enSortie: boolean;
-  titre: string;
-  en: boolean;
-  onConfirmer: () => void;
-  onFermer: () => void;
-}) {
-  const carteRef = useRef<HTMLDivElement>(null);
-  const [monte, setMonte] = useState(false);
-  useLayoutEffect(() => setMonte(true), []);
-
-  useEffect(() => {
-    function surPointeur(e: PointerEvent) {
-      if (carteRef.current && !carteRef.current.contains(e.target as Node)) onFermer();
-    }
-    function surTouche(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        onFermer();
-      }
-    }
-    window.addEventListener("pointerdown", surPointeur, true);
-    window.addEventListener("keydown", surTouche, true);
-    window.addEventListener("resize", onFermer);
-    return () => {
-      window.removeEventListener("pointerdown", surPointeur, true);
-      window.removeEventListener("keydown", surTouche, true);
-      window.removeEventListener("resize", onFermer);
-    };
-  }, [onFermer]);
-
-  if (!monte) return null;
-
-  return createPortal(
-    <div
-      ref={carteRef}
-      role="alertdialog"
-      style={{ position: "fixed", top: position.haut, left: position.gauche, width: LARGEUR_CONFIRMATION_PX }}
-      className={`z-[170] rounded-xl border border-dj-bordure bg-dj-surface p-3 shadow-lg ${
-        enSortie ? "animate-cgpt-sortie-modal" : "animate-dj-fade-in-rapide"
-      }`}
-    >
-      <p className="text-sm text-dj-texte">{en ? "Permanently delete this conversation?" : "Supprimer définitivement cette conversation ?"}</p>
-      <p className="truncate pt-0.5 text-xs text-dj-texte-muet">{titre}</p>
-      <div className="flex items-center gap-2 pt-2.5">
-        <button
-          onClick={onConfirmer}
-          className="rounded-lg bg-red-500 px-3 py-1.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
-        >
-          {en ? "Delete" : "Supprimer"}
-        </button>
-        <button
-          onClick={onFermer}
-          className="rounded-lg px-3 py-1.5 text-sm text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
-        >
-          {en ? "Cancel" : "Annuler"}
-        </button>
-      </div>
-    </div>,
-    document.body
   );
 }

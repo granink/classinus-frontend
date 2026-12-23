@@ -38,16 +38,16 @@ function lireMemoire(uid: string): string | null {
 function ecrireMemoire(uid: string, conversationId: string) {
   try {
     window.sessionStorage.setItem(CLE_STOCKAGE, JSON.stringify({ uid, conversationId } satisfies Memoire));
-  } catch {
-    // Stockage plein ou indisponible : la mémorisation est facultative.
+  } catch (erreurIgnoree) {
+    console.debug("conversationEnCoursMemorisee : erreur ignorée", erreurIgnoree); // Stockage plein ou indisponible : la mémorisation est facultative.
   }
 }
 
 function effacerMemoire() {
   try {
     window.sessionStorage.removeItem(CLE_STOCKAGE);
-  } catch {
-    // Rien à faire.
+  } catch (erreurIgnoree) {
+    console.debug("conversationEnCoursMemorisee : erreur ignorée", erreurIgnoree); // Rien à faire.
   }
 }
 
@@ -139,8 +139,8 @@ export function useConversationEnCoursMemorisee(p: Parametres) {
         dernier.current.setCle(aRestaurer);
         dernier.current.setMessagesInitiaux(construireMessagesDepuisHistorique(lignes));
         dernier.current.setNbMessages(lignes.length);
-      } catch {
-        // Échec réseau : on garde la conversation vide, la mémoire reste
+      } catch (erreurIgnoree) {
+        console.debug("conversationEnCoursMemorisee : erreur ignorée", erreurIgnoree); // Échec réseau : on garde la conversation vide, la mémoire reste
         // intacte pour un prochain rechargement.
       } finally {
         dernier.current.setChargementFilConversation(false);
@@ -163,7 +163,7 @@ export function useConversationEnCoursMemorisee(p: Parametres) {
         if (uid && p.nbMessages > 0) ecrireMemoire(uid, p.cle);
         else effacerMemoire();
       })
-      .catch(() => {});
+      .catch((erreurIgnoree) => { console.debug("conversationEnCoursMemorisee : erreur ignorée", erreurIgnoree); });
     return () => {
       annule = true;
     };

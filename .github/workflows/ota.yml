@@ -8,12 +8,9 @@ name: Publier la mise à jour OTA
 # Uniquement depuis main : ne jamais déclencher depuis staging (voir CLAUDE.md,
 # section STAGING).
 
+# Publication automatique désactivée le 23/12/2026 : l'application mobile n'est
+# plus proposée à l'installation. Le lancement reste possible à la main.
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - "**.md"
-      - "docs/**"
   workflow_dispatch:
 
 # Une publication à la fois, dans l'ordre, sans en annuler en cours de route.
@@ -38,6 +35,7 @@ jobs:
       OTA_DEPOT: ${{ vars.OTA_DEPOT }}
       OTA_VERSIONS_GARDEES: ${{ vars.OTA_VERSIONS_GARDEES || '5' }}
       UPDATES_TOKEN: ${{ secrets.UPDATES_TOKEN }}
+      OTA_CLE_PRIVEE: ${{ secrets.OTA_CLE_PRIVEE }}
       GH_TOKEN: ${{ secrets.UPDATES_TOKEN }}
 
     steps:
@@ -48,7 +46,7 @@ jobs:
         shell: bash
         run: |
           manquantes=""
-          for nom in NEXT_PUBLIC_API_URL NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY NEXT_PUBLIC_APP_URL OTA_DEPOT UPDATES_TOKEN; do
+          for nom in NEXT_PUBLIC_API_URL NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY NEXT_PUBLIC_APP_URL OTA_DEPOT UPDATES_TOKEN OTA_CLE_PRIVEE; do
             if [ -z "${!nom}" ]; then
               manquantes="$manquantes $nom"
             fi

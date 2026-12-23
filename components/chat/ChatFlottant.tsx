@@ -154,7 +154,7 @@ export function ChatFlottant({
       // Échec silencieux volontaire (comme sauvegarderPopup) : la largeur reste
       // gardée sur cet appareil, une préférence de confort ne doit pas
       // interrompre le chat.
-      enregistrerMonProfil({ volet_chat_largeur: largeur }).catch(() => {});
+      enregistrerMonProfil({ volet_chat_largeur: largeur }).catch((erreurIgnoree) => { console.debug("ChatFlottant : erreur ignorée", erreurIgnoree); });
     },
   });
 
@@ -218,8 +218,8 @@ export function ChatFlottant({
         const y = Math.max(0, Math.min(popup_chat_y, window.innerHeight - 40));
         setPopup({ x, y, largeur, hauteur });
       })
-      .catch(() => {
-        // Invité (401) ou échec réseau : on garde la valeur par défaut
+      .catch((erreurIgnoree) => {
+        console.debug("ChatFlottant : erreur ignorée", erreurIgnoree); // Invité (401) ou échec réseau : on garde la valeur par défaut
         // déjà affichée, rien de grave à signaler ici.
       });
     return () => {
@@ -239,7 +239,7 @@ export function ChatFlottant({
       popup_chat_y: Math.round(rect.y),
       popup_chat_largeur: Math.round(rect.width),
       popup_chat_hauteur: Math.round(rect.height),
-    }).catch(() => {});
+    }).catch((erreurIgnoree) => { console.debug("ChatFlottant : erreur ignorée", erreurIgnoree); });
   }
 
   const { demarrerGlissement: demarrerGlissementPopup, demarrerRedimensionnement: demarrerRedimensionnementPopup } =
@@ -465,6 +465,60 @@ export function ChatFlottant({
     e.preventDefault();
     lateral.etirerVersGauche(() => router.push(ROUTES_APP.chat));
   }
+  // Téléphone (09/12/2026, demande de Bourama) : le chat est un panneau du bas. On tire son
+  // en-tête vers le haut : le panneau grandit sous le doigt, puis la vraie page /chat s'ouvre.
+  // Tiré vers le bas, il se ferme. Entre les deux, il revient à sa hauteur.
+  const feuilleRef = useRef<HTMLDivElement>(null);
+  const [hauteurTirage, setHauteurTirage] = useState<number | null>(null);
+  const [tirageEnCours, setTirageEnCours] = useState(false);
+  const fermerApresNavigationRef = useRef(false);
+
+  useEffect(() => {
+    if (!estPageChat(pathname)) return;
+    setHauteurTirage(null);
+    if (fermerApresNavigationRef.current) {
+      fermerApresNavigationRef.current = false;
+      setEtat("fermee");
+    }
+  }, [pathname]);
+
+  function demarrerTirageFeuille(e: React.PointerEvent<HTMLElement>) {
+    const feuille = feuilleRef.current;
+    if (!feuille || e.button !== 0) return;
+    const departY = e.clientY;
+    const hauteurDepart = feuille.offsetHeight;
+    const decalageBas = parseFloat(getComputedStyle(feuille).bottom) || 0;
+    const hauteurMax = Math.round((window.visualViewport?.height ?? window.innerHeight) - decalageBas);
+    let courante = hauteurDepart;
+    setTirageEnCours(true);
+    setHauteurTirage(hauteurDepart);
+
+    function bouger(ev: PointerEvent) {
+      courante = Math.max(0, Math.min(hauteurMax, hauteurDepart + (departY - ev.clientY)));
+      setHauteurTirage(courante);
+    }
+    function relacher() {
+      window.removeEventListener("pointermove", bouger);
+      window.removeEventListener("pointerup", relacher);
+      window.removeEventListener("pointercancel", relacher);
+      setTirageEnCours(false);
+      if (courante - hauteurDepart > (hauteurMax - hauteurDepart) * 0.3) {
+        setHauteurTirage(hauteurMax);
+        fermerApresNavigationRef.current = true;
+        marquerMiniSansHistorique?.();
+        window.setTimeout(() => router.push(ROUTES_APP.chat), 180);
+      } else if (courante < hauteurDepart * 0.6) {
+        setHauteurTirage(null);
+        fermerAvecFondu();
+      } else {
+        setHauteurTirage(null);
+      }
+    }
+    window.addEventListener("pointermove", bouger);
+    window.addEventListener("pointerup", relacher);
+    window.addEventListener("pointercancel", relacher);
+  }
+
   // Sous-menu historique (mode mini, dropdown dans l'en-tête -- voir plus
   // bas) et modale "compte requis" : mêmes calques de retour que le reste
   // de l'appli.
@@ -489,8 +543,8 @@ export function ChatFlottant({
       setMessagesInitiaux(construireMessagesDepuisHistorique(lignes));
       setNbMessages(lignes.length);
       setHistoriqueOuvert(false);
-    } catch {
-      // Échec de rechargement : on garde le fil courant plutôt que de
+    } catch (erreurIgnoree) {
+      console.debug("ChatFlottant : erreur ignorée", erreurIgnoree); // Échec de rechargement : on garde le fil courant plutôt que de
       // casser tout le widget.
     } finally {
       setChargementFilConversation(false);
@@ -526,7 +580,7 @@ export function ChatFlottant({
         title="Ouvrir Classinus"
         // Au milieu du bord droit, à la taille d'un bouton. Le centrage passe par
         // "top" : "transform" est pris par l'animation d'entrée.
-        className="group fixed right-0 top-[calc(50%-1.125rem)] z-40 flex h-9 items-center animate-dj-entree-droite overflow-hidden pl-2 text-dj-accent-1 drop-shadow-[0_3px_10px_rgba(0,0,0,0.3)]"
+        className="group fixed right-0 top-[calc(50%-1.125rem)] max-md:top-auto max-md:bottom-[calc(1rem+var(--dj-barre-onglets-web,0px))] z-40 flex h-9 items-center animate-dj-entree-droite overflow-hidden pl-2 text-dj-accent-1 drop-shadow-[0_3px_10px_rgba(0,0,0,0.3)]"
       >
         <TeteOiseau
           largeur={36}
@@ -547,6 +601,7 @@ export function ChatFlottant({
   return (
     <CadreChatLateral docke={docke} lateral={lateral}>
     <div
+      ref={feuilleRef}
       data-dj-sans-barre-mobile=""
       // 07/09/2026, demande Bourama : popup mini déplaçable/redimensionnable
       // sur desktop, avec taille/position mémorisée par compte (voir
@@ -563,7 +618,9 @@ export function ChatFlottant({
           ? { width: lateral.largeurPanneau, transition: lateral.transitionLargeur }
           : estDesktop
             ? { left: popup.x, top: popup.y, width: popup.largeur, height: popup.hauteur }
-            : undefined
+            : hauteurTirage !== null
+              ? { height: hauteurTirage, ...(tirageEnCours ? { transition: "none" } : {}) }
+              : undefined
       }
       className={
         // 18/09/2026, correctif Bourama ("la barre de saisie perd des
@@ -581,20 +638,18 @@ export function ChatFlottant({
         // (largeur fixe, c'est le cadre qui glisse), sans fenêtre ni ombre.
         (docke
           ? "@container relative flex h-full min-h-0 shrink-0 flex-col overflow-hidden border-l border-dj-bordure bg-dj-fond"
-          : "@container fixed z-40 flex flex-col overflow-hidden rounded-cgpt-carte border border-dj-bordure bg-dj-fond shadow-[0_4px_30px_rgba(0,0,0,0.45)]") +
-        // Sur mobile, la fenêtre est centrée (inset-x-0 mx-auto) et entièrement
-        // visible. Le panneau d'historique est à z-30 pour passer au dessus de la
-        // rangée du modèle du chat (z-20).
-        // Classes de position/taille : uniquement sur mobile désormais
-        // (desktop les reçoit via le style inline ci-dessus -- voir
-        // commentaire juste au-dessus). 28/08/2026, chantier "web mobile
-        // façon appli" : bottom-5 remplacé par un calc() incluant
-        // --dj-barre-onglets-web (vaut 0px en natif et sur desktop, voir
-        // app/globals.css), pour lever le popup au-dessus de
-        // BarreOngletsWeb sur mobile web.
+          : "@container fixed z-40 flex flex-col overflow-hidden border border-dj-bordure bg-dj-fond " +
+            (estDesktop
+              ? "rounded-cgpt-carte shadow-[0_4px_30px_rgba(0,0,0,0.45)]"
+              : "rounded-t-[18px] border-b-0 shadow-[0_-4px_30px_rgba(0,0,0,0.35)]")) +
+        // Téléphone : panneau du bas, pleine largeur, collé au bord bas de l'écran. Il passe
+        // au dessus de la barre d'onglets (z-40 contre z-30 pour BarreOngletsWeb) : rien ne doit
+        // rester visible sous lui, pas même les sections (10/12/2026, demande de Bourama).
+        // Le panneau d'historique est à z-30 pour passer au dessus de la rangée du modèle (z-20).
+        // Sur ordinateur, position et taille viennent du style inline ci-dessus.
         (docke || estDesktop
           ? ""
-          : " inset-x-0 mx-auto bottom-[calc(1.25rem+var(--dj-barre-onglets-web,0px))] h-[min(70dvh,600px)] w-[min(92vw,380px)]") +
+          : " inset-x-0 bottom-0 h-[min(70dvh,600px)] w-full pb-[var(--safe-bottom,0px)]") +
         // Glissement depuis la droite à l'ouverture, retour vers la droite à la
         // fermeture (juste
         // avant le démontage réel, voir fermerAvecFondu) -- demande
@@ -604,8 +659,10 @@ export function ChatFlottant({
             ? " pointer-events-none"
             : ""
           : enFermeture
-            ? " pointer-events-none translate-x-full opacity-0 transition-all duration-200 ease-cgpt-doux"
-            : " animate-dj-chat-droite transition-all duration-200 ease-cgpt-doux")
+            ? " pointer-events-none opacity-0 transition-all duration-200 ease-cgpt-doux " +
+              (estDesktop ? "translate-x-full" : "translate-y-full")
+            : (estDesktop ? " animate-dj-chat-droite" : " animate-dj-feuille-bas") +
+              " transition-all duration-200 ease-cgpt-doux")
       }
     >
       {/* En-tête du chat, le même collé à droite et en fenêtre flottante (voir
@@ -613,10 +670,20 @@ export function ChatFlottant({
           fenêtre flottante sur ordinateur (touch-action:none, pour qu'un
           trackpad ou un écran tactile ne capte pas le geste comme un défilement
           avant que le glissement démarre). */}
+      {!docke && !estDesktop && (
+        <div
+          onPointerDown={demarrerTirageFeuille}
+          style={{ touchAction: "none" }}
+          className="flex flex-shrink-0 cursor-grab select-none justify-center pb-1 pt-2"
+        >
+          <span className="h-1 w-9 rounded-full bg-dj-bordure-forte" />
+        </div>
+      )}
       <EnteteChatFlottant
         docke={docke}
-        glissable={estDesktop && !docke}
-        surGlissement={demarrerGlissementPopup}
+        telephone={!docke && !estDesktop}
+        glissable={!docke}
+        surGlissement={estDesktop ? demarrerGlissementPopup : demarrerTirageFeuille}
         titre={titreConversation}
         nombreMessages={nbMessages}
         historiqueDisponible={historique.length > 0}

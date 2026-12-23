@@ -25,6 +25,7 @@
 // canal qui partagent la même conversation.
 
 import type { EffortReflexion, LongueurReponse } from "@/components/chat/barre/reglagesReponse";
+import { effacerModeleVitrine } from "@/lib/modeleVitrineChoisi";
 
 export type ReglagesProchainMessage = {
   longueur: LongueurReponse;
@@ -66,6 +67,8 @@ export function definirLongueurProchainMessage(longueur: LongueurReponse) {
 }
 
 export function definirModeleProchainMessage(modeleId: string | null) {
+  // Un vrai modèle choisi remplace le modèle en vitrine éventuellement affiché (lib/modeleVitrineChoisi.ts).
+  if (modeleId) effacerModeleVitrine();
   changer({ modeleId });
 }
 

@@ -15,6 +15,7 @@ import { useFermetureAuRetour } from "@/lib/contexteRetour";
 import { messageErreur } from "@/lib/erreurs";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
+import { useGlissementFermeture } from "@/lib/useGlissementFermeture";
 
 // Fenêtre d'aperçu d'un skill montré par Classinus dans le chat (06/12/2026). Depuis le 08/12/2026 l'aperçu
 // s'ouvre d'abord dans le panneau de droite des lecteurs (ContenuSkillLecteur.tsx) ; cette fenêtre ne sert plus
@@ -40,6 +41,7 @@ export function ApercuSkillModal({
   const [ignores, setIgnores] = useState<string[]>([]);
   const { enSortie, demarrerFermeture } = useFermetureAnimee();
   const fermer = () => demarrerFermeture(onFermer);
+  const refGlissement = useGlissementFermeture<HTMLDivElement>(fermer);
   // Le bouton retour du téléphone ferme l'aperçu au lieu de quitter la page.
   useFermetureAuRetour(true, fermer);
 
@@ -81,6 +83,7 @@ export function ApercuSkillModal({
         role="dialog"
         aria-modal="true"
         aria-label={nom}
+        ref={refGlissement}
         className={`flex max-h-[85vh] w-full flex-col gap-3 overflow-hidden rounded-t-2xl border border-dj-bordure bg-dj-surface p-5 shadow-[0_8px_40px_rgba(0,0,0,0.45)] sm:max-w-xl sm:rounded-cgpt-carte ${
           enSortie ? "animate-cgpt-sortie-modal" : "animate-cgpt-entree-modal"
         }`}

@@ -174,14 +174,7 @@ function donneesDeLigne(ligne: Ligne): DonneesLigneOutil {
   }
   const courant = restants[restants.length - 1].donnees;
   const base = (courant.texteEnCours ?? courant.texteTermine ?? membres[0].nomLisible ?? "").replace(/(\.{3}|…)$/, "");
-  // Le crayon et le texte que le modèle est en train d'écrire viennent de l'appel en cours : sans
-  // eux, un deuxième appel fusionné perdait son crayon et son texte en direct.
-  return {
-    etat: "en_cours",
-    texteEnCours: `${base}, ${termines.length} sur ${total}`,
-    ecriture: courant.ecriture,
-    requete: courant.requete,
-  };
+  return { etat: "en_cours", texteEnCours: `${base}, ${termines.length} sur ${total}` };
 }
 
 export function OutilResultatBulle({
@@ -518,8 +511,11 @@ export function OutilResultatBulle({
             groupeOuvert ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
           }`}
         >
-          {/* overflow-clip et non hidden : hidden empêcherait la flèche des réflexions de flotter. */}
-          <div className="flex min-h-0 flex-col overflow-clip">
+          {/* overflow-clip et non hidden : hidden empêcherait la flèche des réflexions de flotter.
+              min-w-0 est indispensable avec clip : contrairement à hidden, clip laisse la largeur minimale
+              automatique de l'élément de grille, qui s'élargissait alors jusqu'à la largeur du texte entier.
+              Les libellés d'outils ne débordaient plus, donc leur fondu de fin ne s'affichait plus. */}
+          <div className="flex min-h-0 min-w-0 flex-col overflow-clip">
             {elementsResultats}
           </div>
         </div>

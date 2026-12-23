@@ -25,7 +25,7 @@ import { useConversationEnCoursMemorisee } from "@/lib/conversationEnCoursMemori
 // que la bulle fermée et le popup mini.
 export type EtatChat = "fermee" | "mini";
 
-const AGENT_INVITE_ID = "clovis";
+export const AGENT_INVITE_ID = "clovis";
 
 // Étape 1 (07/09/2026, chantier "chat plein écran = vraie section") :
 // types + état de la conversation (agent, messages, historique...)
@@ -42,11 +42,11 @@ export type AgentDetail = {
   sous_titre_accueil: string;
   modeles_disponibles?: ModeleDisponible[];
   // Modèles montrés grisés avec la mention Bientôt, jamais choisissables (14/10/2026).
-  modeles_reserve_abonnement?: { modele_id: string; label: string; distributeur: string; palier: string; libelles_reserve_abonnement?: Record<string, string>; libelles_bientot?: Record<string, string>; groupe?: number | null; libelles_badge?: Record<string, string>; specialites?: string[] }[];
+  modeles_reserve_abonnement?: { modele_id: string; label: string; distributeur: string; libelles_reserve_abonnement?: Record<string, string>; libelles_bientot?: Record<string, string>; groupe?: number | null; libelles_badge?: Record<string, string>; specialites?: string[] }[];
   // Catalogue des filtres du panneau des modèles (07/12/2026) : spécialités, puissances et mots des onglets, lus dans Supabase par le backend.
   filtres_modeles?: FiltresModeles;
   // Ancien nom du même champ, encore envoyé par le serveur pour les applications installées avant le 07/12/2026.
-  modeles_bientot?: { modele_id: string; label: string; distributeur: string; palier: string; libelles_bientot?: Record<string, string>; groupe?: number | null; libelles_badge?: Record<string, string> }[];
+  modeles_bientot?: { modele_id: string; label: string; distributeur: string; libelles_bientot?: Record<string, string>; groupe?: number | null; libelles_badge?: Record<string, string> }[];
   bouton_sans_enseignant?: boolean;
   section_mes_comportements?: boolean;
 };
@@ -95,8 +95,8 @@ function lireCacheHistorique(uid: string): CacheHistorique | null {
 function ecrireCacheHistorique(cache: CacheHistorique) {
   try {
     window.localStorage.setItem(CLE_CACHE_HISTORIQUE, JSON.stringify(cache));
-  } catch {
-    // Stockage plein ou indisponible : le cache est facultatif.
+  } catch (erreurIgnoree) {
+    console.debug("contexteChat : erreur ignorée", erreurIgnoree); // Stockage plein ou indisponible : le cache est facultatif.
   }
 }
 
@@ -142,8 +142,11 @@ type ContexteChatValeur = {
   // serveur suit en arriere-plan ; si le serveur refuse, la liste revient
   // en arriere et erreurActionHistorique affiche pourquoi.
   epinglerFil: (fil: FilConversation, epingle: boolean) => void;
+  // Range les conversations epinglees dans l'ordre voulu (cles du haut vers le bas),
+  // tout de suite dans la liste, le serveur suit en arriere-plan (18/12/2026).
+  reordonnerEpingles: (cles: string[]) => void;
   renommerFil: (fil: FilConversation, titre: string) => void;
-  supprimerFil: (fil: FilConversation) => void;
+  supprimerFil: (fil: FilConversation, garder: string[] | null) => void;
   erreurActionHistorique: string | null;
   texteInitialConversation: string | null;
   setTexteInitialConversation: (v: string | null) => void;
@@ -569,7 +572,7 @@ export function useFournirContexteChat(): ContexteChatValeur {
     supabase.auth
       .getSession()
       .then(({ data }) => surChangementSession(data.session?.user.id ?? null))
-      .catch(() => {});
+      .catch((erreurIgnoree) => { console.debug("contexteChat : erreur ignorée", erreurIgnoree); });
     const { data: abonnement } = supabase.auth.onAuthStateChange((_evenement, session) => {
       void surChangementSession(session?.user.id ?? null);
     });
@@ -651,6 +654,24 @@ export function useFournirContexteChat(): ContexteChatValeur {
     [curseurHistorique]
   );
 
+  const reordonnerEpingles = useCallback((cles: string[]) => {
+    const avant = historiqueRef.current;
+    const epinglesAvant = avant.filter((f) => f.epingle);
+    const parCle = new Map(epinglesAvant.map((f) => [cleFil(f), f]));
+    const voulus = cles.map((c) => parCle.get(c)).filter((f): f is FilConversation => Boolean(f));
+    // Un epingle absent de la liste recue garde sa place relative sous les autres.
+    const dejaPlaces = new Set(voulus.map(cleFil));
+    const ordonnes = [...voulus, ...epinglesAvant.filter((f) => !dejaPlaces.has(cleFil(f)))];
+    setHistorique([...ordonnes, ...avant.filter((f) => !f.epingle)]);
+    appelerApi(`/api/historique/${AGENT_INVITE_ID}/epingles/ordre`, {
+      method: "PUT",
+      body: JSON.stringify({ cles: ordonnes.map(cleFil) }),
+    }).catch((e) => {
+      setHistorique(avant);
+      signalerErreurAction(e);
+    });
+  }, []);
+
   const renommerFil = useCallback((fil: FilConversation, titre: string) => {
     const ancienTitre = historiqueRef.current.find((f) => cleFil(f) === cleFil(fil))?.titre ?? fil.titre;
     setHistorique((precedent) => precedent.map((f) => (cleFil(f) === cleFil(fil) ? { ...f, titre } : f)));
@@ -665,11 +686,15 @@ export function useFournirContexteChat(): ContexteChatValeur {
 
   // Le fil disparait tout de suite ; la suppression definitive se fait
   // cote serveur en arriere-plan (et revient si elle echoue).
-  const supprimerFil = useCallback((fil: FilConversation) => {
+  const supprimerFil = useCallback((fil: FilConversation, garder: string[] | null) => {
     const index = historiqueRef.current.findIndex((f) => cleFil(f) === cleFil(fil));
     const original = index >= 0 ? historiqueRef.current[index] : null;
     setHistorique((precedent) => precedent.filter((f) => cleFil(f) !== cleFil(fil)));
-    appelerApi(`/api/historique/${AGENT_INVITE_ID}/fils/${cleFil(fil)}`, { method: "DELETE" }).catch((e) => {
+    appelerApi(`/api/historique/${AGENT_INVITE_ID}/fils/${cleFil(fil)}`, {
+      method: "DELETE",
+      // Sans corps, le serveur ne touche à aucun fichier.
+      body: garder ? JSON.stringify({ garder }) : undefined,
+    }).catch((e) => {
       if (original) restaurerFil(original, index);
       signalerErreurAction(e);
     });
@@ -735,6 +760,7 @@ export function useFournirContexteChat(): ContexteChatValeur {
       erreurPlusHistorique,
       chargerPlusHistorique,
       epinglerFil,
+      reordonnerEpingles,
       renommerFil,
       supprimerFil,
       erreurActionHistorique,
@@ -773,6 +799,7 @@ export function useFournirContexteChat(): ContexteChatValeur {
       erreurPlusHistorique,
       chargerPlusHistorique,
       epinglerFil,
+      reordonnerEpingles,
       renommerFil,
       supprimerFil,
       erreurActionHistorique,
@@ -1055,6 +1082,23 @@ export function useCreerConversation() {
   const reinitialiser = useReinitialiserConversation();
   return () => {
     reinitialiser();
+    if (grandEcran) ctx?.setEtat("mini");
+    else router.push(ROUTES_APP.chat);
+  };
+}
+
+// Historique affiché hors de la page du chat (16/12/2026, demande de Bourama :
+// l'historique doit rester dans toutes les barres latérales, pages et téléphone
+// compris). Même logique que useCreerConversation : sur grand écran la
+// conversation s'ouvre dans le chat collé à droite sans quitter la page ; sur
+// téléphone elle s'ouvre en grand, sur la page du chat. La demande est ensuite
+// consommée par ChatFlottant.tsx (mini) ou ChatSection.tsx (page du chat).
+export function useOuvrirConversationDepuisPage() {
+  const ctx = useContext(ContexteChat);
+  const router = useRouter();
+  const grandEcran = useGrandEcranChat();
+  return (conversationId: string | null) => {
+    ctx?.setDemandeOuvrirConversation({ conversationId });
     if (grandEcran) ctx?.setEtat("mini");
     else router.push(ROUTES_APP.chat);
   };

@@ -5,11 +5,16 @@
 import { useEffect, useState } from "react";
 import {
   type ChampSimple,
+  type ComplementChamp,
   type ValeurChamp,
+  blocMultiChamps,
+  complementVide,
   valeurInitiale,
   valeurComplete,
   formaterReponseChampImbrique,
 } from "@/lib/questionRiche";
+import { TEXTES_QUESTION } from "@/lib/textesQuestionRiche";
+import { useLocale } from "@/lib/i18n/useLocale";
 import type { EntreeReponseGroupee } from "@/lib/questionsGroupees";
 import { ChampChoix } from "./ChampChoix";
 import { ChampTexte } from "./ChampTexte";
@@ -17,15 +22,18 @@ import { ChampOuiNon } from "./ChampOuiNon";
 import { ChampEchelle } from "./ChampEchelle";
 import { ChampClassement } from "./ChampClassement";
 import { ChampDate } from "./ChampDate";
+import { ChampAjout } from "./ChampAjout";
 
 // Sous-composant de QuestionInteractive.tsx (multi_champs) : contrairement
 // aux 7 autres types, aucun sous-champ n'a son propre bouton "Valider"
 // (ni de soumission "un clic suffit" pour choix_unique/oui_non) -- tout
 // le formulaire est rempli localement puis envoyé en une seule fois, via
-// l'unique bouton Valider en bas. onReponse combine une ligne par
-// sous-champ (voir formaterReponseChampImbrique, lib/questionRiche.ts) :
-// phrase du gabarit_reponse écrit par Classinus pour ce sous-champ si
-// présent, sinon "Question : réponse" en filet de sécurité.
+// l'unique bouton Valider en bas. onReponse envoie le titre de la carte en
+// gras puis une puce par sous-champ (voir formaterReponseChampImbrique et
+// blocMultiChamps, lib/questionRiche.ts) : phrase du gabarit_reponse écrit
+// par Classinus pour ce sous-champ si présent, sinon la question en gras
+// suivie de la réponse. Chaque sous-champ qui n'est pas un choix a aussi
+// son complément libre "À ajouter ?", sauf le texte (déjà libre) ; les choix ont "Autre".
 //
 // Mode groupé (18/09/2026, demande Bourama) : quand plusieurs questions sont
 // posées dans le même message, ce formulaire n'a plus son propre bouton
@@ -47,30 +55,38 @@ export function QuestionMultiChamps({
   modeGroupe?: boolean;
   onChangementGroupe?: (entree: EntreeReponseGroupee | null) => void;
 }) {
+  const t = TEXTES_QUESTION[useLocale()];
   const [valeurs, setValeurs] = useState<ValeurChamp[]>(() => champs.map(valeurInitiale));
+  const [complements, setComplements] = useState<ComplementChamp[]>(() => champs.map(() => complementVide));
 
   function majValeur(index: number, v: ValeurChamp) {
     setValeurs((prec) => prec.map((val, i) => (i === index ? v : val)));
   }
 
+  function majComplement(index: number, c: ComplementChamp) {
+    setComplements((prec) => prec.map((val, i) => (i === index ? c : val)));
+  }
+
   useEffect(() => {
     if (!modeGroupe) return;
     const lignes = champs
-      .map((champ, i) => (valeurComplete(champ, valeurs[i]) ? formaterReponseChampImbrique(champ, valeurs[i]) : ""))
+      .map((champ, i) =>
+        valeurComplete(champ, valeurs[i]) ? formaterReponseChampImbrique(champ, valeurs[i], complements[i]) : "",
+      )
       .filter(Boolean);
-    onChangementGroupe?.({ question, texte: lignes.length > 0 ? lignes.join("\n") : null });
-  }, [valeurs, modeGroupe]);
+    onChangementGroupe?.({ question, texte: lignes.length > 0 ? blocMultiChamps(question, lignes, "\n") : null });
+  }, [valeurs, complements, modeGroupe]);
 
   const toutComplet = champs.every((champ, i) => valeurComplete(champ, valeurs[i]));
 
   function valider() {
     if (!toutComplet || desactive) return;
     // formaterReponseChampImbrique gère déjà le gabarit_reponse de chaque
-    // sous-champ (ou son propre filet de sécurité "Question : réponse"
-    // s'il n'y en a pas) -- pas de préfixage supplémentaire ici, sinon
+    // sous-champ (ou son propre filet de sécurité, la question en gras
+    // suivie de la réponse) -- pas de préfixage supplémentaire ici, sinon
     // double affichage de la question quand un gabarit est présent.
-    const texte = champs.map((champ, i) => formaterReponseChampImbrique(champ, valeurs[i])).join("\n");
-    onReponse(texte);
+    const elements = champs.map((champ, i) => formaterReponseChampImbrique(champ, valeurs[i], complements[i]));
+    onReponse(blocMultiChamps(question, elements, "\n\n"));
   }
 
   return (
@@ -85,7 +101,6 @@ export function QuestionMultiChamps({
                 <ChampChoix
                   choix={champ.choix}
                   multiple={champ.type === "choix_multiple"}
-                  autre={champ.autre}
                   valeur={valeur}
                   onChange={(v) => majValeur(index, { champType: champ.type, ...v })}
                   desactive={desactive}
@@ -139,6 +154,9 @@ export function QuestionMultiChamps({
                 />
               )
             )}
+            {champ.type !== "choix_unique" && champ.type !== "choix_multiple" && champ.type !== "texte" && (
+              <ChampAjout valeur={complements[index]} onChange={(c) => majComplement(index, c)} desactive={desactive} />
+            )}
           </div>
         );
       })}
@@ -150,7 +168,7 @@ export function QuestionMultiChamps({
           onClick={valider}
           className="self-start rounded-cgpt-bouton bg-dj-accent-1 px-5 py-2.5 text-sm font-medium text-[#1A0D02] disabled:opacity-60"
         >
-          Valider
+          {t.valider}
         </button>
       )}
     </div>

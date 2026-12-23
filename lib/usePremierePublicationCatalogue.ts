@@ -45,8 +45,8 @@ export function usePremierePublicationCatalogue() {
 
       localStorage.setItem(cle, "1");
       setPopupOuverte(true);
-    } catch {
-      // Best-effort : une erreur ici ne doit jamais faire échouer ni
+    } catch (erreurIgnoree) {
+      console.debug("usePremierePublicationCatalogue : erreur ignorée", erreurIgnoree); // Best-effort : une erreur ici ne doit jamais faire échouer ni
       // perturber la publication elle-même, qui vient de réussir.
     }
   }, []);

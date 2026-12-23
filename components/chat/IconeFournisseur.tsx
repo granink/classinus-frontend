@@ -15,15 +15,21 @@ import { Sparkles } from "lucide-react";
 // 11/12/2026, demande de Bourama : OpenRouter (modèle openrouter/free) a son propre logo, d'une seule
 // couleur, pour qu'il ne s'affiche ni comme "Auto" ni avec l'étoile de repli.
 //
-// 15/12/2026, demande de Bourama : les modèles Doubao sont en vitrine (lib/modelesVitrine.ts), avec le logo de ByteDance
-// en couleur (bytedance.svg, même paquet).
+// 15/12/2026, demande de Bourama : les modèles Doubao sont en vitrine (lib/modelesVitrine.ts). Comme pour Qwen et Alibaba,
+// le logo du modèle (doubao.svg, en couleur, même paquet) est différent de celui de son créateur ByteDance, qui reste
+// dans public/logos-entreprises/bytedance.svg. La clé reste "bytedance", seul le fichier d'icône change, voir FICHIER_ICONE.
 //
 // 15/11/2026, demande de Bourama : le fournisseur "alibaba" affiche le logo de Qwen (qwen.svg,
 // même paquet), pas celui d'Alibaba. La clé reste "alibaba" côté backend et base de données,
 // seul le fichier d'icône change, voir FICHIER_ICONE.
 //
+// 11/12/2026, demande de Bourama : logos de Perplexity, Kimi, Mistral, Amazon et MiniMax pour les modèles en
+// vitrine du panneau (lib/modelesVitrine.ts). Kimi et Amazon sont d'une seule couleur.
+//
 // 12/12/2026, demande de Bourama : sous une réponse du routeur gratuit OpenRouter, l'écran montre le vrai
-// modèle qui a répondu avec le logo de son créateur. Le backend donne la clé (core/modele_reel_openrouter.py).
+// modèle qui a répondu avec le logo de son créateur : Gemma, Microsoft, Cohere, Upstage, StepFun, Tencent,
+// Baidu, Ai2, Arcee, Deep Cogito, Ling, LongCat et Poolside en couleur ; Nous Research, IBM, Liquid et
+// Xiaomi d'une seule couleur. Le backend donne la clé (core/modele_reel_openrouter.py).
 const ICONES_COULEUR = new Set([
   "claude", "gemini", "deepseek", "meta", "alibaba", "nvidia", "perplexity", "mistral", "minimax",
   "gemma", "microsoft", "cohere", "upstage", "stepfun", "tencent", "baidu", "ai2", "arcee", "deepcogito", "ling", "longcat", "poolside", "bytedance",
@@ -31,7 +37,7 @@ const ICONES_COULEUR = new Set([
 const ICONES_MONOCHROME = new Set(["gpt", "grok", "zai", "kimi", "amazon", "openrouter", "nous", "ibm", "liquid", "xiaomi"]);
 
 // Fournisseur dont le fichier d'icône n'a pas le même nom que la clé "distributeur".
-const FICHIER_ICONE: Record<string, string> = { alibaba: "qwen" };
+const FICHIER_ICONE: Record<string, string> = { alibaba: "qwen", bytedance: "doubao" };
 
 // uneCouleur (21/11/2026, demande de Bourama, tableau des abonnements) : même les icônes en couleur
 // s'affichent alors en une seule couleur, celle du texte, comme les icônes d'une seule couleur.

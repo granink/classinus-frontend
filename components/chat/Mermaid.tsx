@@ -55,20 +55,27 @@ function cleMemoire(definition: string, largeurColonne: number): string {
 // ou se coupe. On donne donc la police réelle (jamais var(...)) et on attend
 // qu'elle soit chargée, au plus 1,5 s pour ne jamais bloquer le dessin.
 const DELAI_MAX_POLICES_MS = 1500;
-let policesPretes: Promise<string> | null = null;
+const policesPretes = new Map<string, Promise<string>>();
 
-function preparerPolice(): Promise<string> {
-  if (policesPretes) return policesPretes;
-  const famille = getComputedStyle(document.documentElement).getPropertyValue("--font-inter").trim() || "system-ui, sans-serif";
+// Police de tous les diagrammes (organigrammes, cartes mentales...) : celle du
+// texte des réponses du modèle (variable --font-chat, voir app/polices.css),
+// pour que le schéma et le texte autour se lisent d'un seul tenant.
+const POLICE_DIAGRAMME = { variable: "--font-chat", secours: "Georgia, serif" };
+
+function preparerPolice({ variable, secours }: { variable: string; secours: string }): Promise<string> {
+  const deja = policesPretes.get(variable);
+  if (deja) return deja;
+  const famille = getComputedStyle(document.documentElement).getPropertyValue(variable).trim() || secours;
   const premiere = famille.split(",")[0].trim().replace(/^["']|["']$/g, "");
   const charger = document.fonts
     ? Promise.all(["400", "500", "600"].map((graisse) => document.fonts.load(`${graisse} 16px "${premiere}"`)))
         .then(() => undefined)
-        .catch(() => undefined)
+        .catch((erreurIgnoree) => { console.debug("Mermaid : erreur ignorée", erreurIgnoree); return undefined; })
     : Promise.resolve(undefined);
   const delai = new Promise<undefined>((resolu) => setTimeout(() => resolu(undefined), DELAI_MAX_POLICES_MS));
-  policesPretes = Promise.race([charger, delai]).then(() => famille);
-  return policesPretes;
+  const prete = Promise.race([charger, delai]).then(() => famille);
+  policesPretes.set(variable, prete);
+  return prete;
 }
 
 type MoteurMermaid = (typeof import("mermaid"))["default"];
@@ -209,7 +216,7 @@ export function Mermaid({
           return;
         }
         // Le moteur et la police se chargent en même temps.
-        const [mermaid, famille] = await Promise.all([import("mermaid").then((m) => m.default), preparerPolice()]);
+        const [mermaid, famille] = await Promise.all([import("mermaid").then((m) => m.default), preparerPolice(POLICE_DIAGRAMME)]);
         initialiserMermaid(mermaid, famille);
         const origine = await dessiner(mermaid, definition);
         let choisi = origine;
@@ -220,8 +227,8 @@ export function Mermaid({
           try {
             const alternative = await dessiner(mermaid, variante);
             if (preferer(origine.taille, alternative.taille, colonne) === "alternative") choisi = alternative;
-          } catch {
-            // La variante est une simple tentative : en cas d'échec on garde l'origine.
+          } catch (erreurIgnoree) {
+            console.debug("Mermaid : erreur ignorée", erreurIgnoree); // La variante est une simple tentative : en cas d'échec on garde l'origine.
           }
         }
         memoireDiagrammes.ecrire(cle, choisi);

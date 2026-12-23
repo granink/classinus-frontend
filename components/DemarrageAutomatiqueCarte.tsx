@@ -11,6 +11,7 @@ import {
 } from "@/lib/superpositionElectron";
 import { messageErreurPlugin } from "@/lib/usePluginNatif";
 import { Skeleton } from "./Skeleton";
+import { Interrupteur } from "./Interrupteur";
 
 /**
  * Créé le 01/10/2026, demande Bourama : réglage du démarrage automatique de
@@ -21,7 +22,8 @@ import { Skeleton } from "./Skeleton";
  * Carte autonome, même principe que MiseAJourCarte.tsx : elle gère elle même
  * son état. Absente sur web et mobile (ce réglage n'y existe pas), un
  * message explique seulement quand l'appli PC ne peut pas le régler.
- * Pas de mécanisme i18n branché dans les Paramètres : texte en français.
+ * Rangée sous le titre « Cet ordinateur » (GroupeCetOrdinateur.tsx). Ses textes
+ * sont traduits par le dictionnaire de l'interface (lib/i18n/interface.ts).
  */
 export function DemarrageAutomatiqueCarte() {
   const [surPc, setSurPc] = useState<boolean | null>(null);
@@ -94,22 +96,13 @@ export function DemarrageAutomatiqueCarte() {
             </span>
           </div>
         </div>
-        <button
-          role="switch"
-          aria-checked={actif}
-          aria-label="Lancer Classinus avec Windows"
-          onClick={basculer}
-          disabled={enregistrement || !disponible}
-          className={`relative h-6 w-11 flex-shrink-0 rounded-full transition-colors disabled:opacity-50 ${
-            actif ? "bg-dj-accent-1" : "bg-dj-inactif"
-          }`}
-        >
-          <span
-            className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
-              actif ? "translate-x-5" : "translate-x-0"
-            }`}
-          />
-        </button>
+        <Interrupteur
+          actif={actif}
+          onChange={basculer}
+          titre="Lancer Classinus avec Windows"
+          desactive={!disponible}
+          enCours={enregistrement}
+        />
       </div>
       {erreur && <p className="text-xs text-[var(--dj-erreur)]">{erreur}</p>}
     </div>

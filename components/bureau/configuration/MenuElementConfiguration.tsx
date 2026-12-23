@@ -232,16 +232,16 @@ export function MenuElementConfiguration({
                     disabled={porteeEnCours}
                     onClick={() => void choisirPortee(valeur)}
                     className={`flex items-start gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors disabled:cursor-default disabled:opacity-60 ${
-                      choisi ? "border-dj-accent-1 bg-dj-accent-1/10" : "border-dj-bordure hover:border-dj-bordure-forte hover:bg-dj-surface-haute"
+                      choisi ? "border-dj-choisi-bordure bg-dj-choisi" : "border-dj-bordure hover:border-dj-bordure-forte hover:bg-dj-surface-haute"
                     }`}
                   >
                     <span
                       aria-hidden
                       className={`mt-0.5 flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full border transition-colors ${
-                        choisi ? "border-dj-accent-1" : "border-dj-bordure-forte"
+                        choisi ? "border-dj-texte" : "border-dj-bordure-forte"
                       }`}
                     >
-                      <span className={`h-2 w-2 rounded-full bg-dj-accent-1 transition-transform duration-150 ${choisi ? "scale-100" : "scale-0"}`} />
+                      <span className={`h-2 w-2 rounded-full bg-dj-texte transition-transform duration-150 ${choisi ? "scale-100" : "scale-0"}`} />
                     </span>
                     <span className="flex min-w-0 flex-col gap-0.5">
                       <span className="text-sm text-dj-texte">{texteConfiguration(`destinataire.${valeur}`)}</span>

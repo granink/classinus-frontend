@@ -188,8 +188,8 @@ export function ChatSection() {
       setCle(fil.conversation_id ?? crypto.randomUUID());
       setMessagesInitiaux(construireMessagesDepuisHistorique(lignes));
       setNbMessages(lignes.length);
-    } catch {
-      // Échec de rechargement : on garde le fil courant plutôt que de
+    } catch (erreurIgnoree) {
+      console.debug("ChatSection : erreur ignorée", erreurIgnoree); // Échec de rechargement : on garde le fil courant plutôt que de
       // casser tout l'écran.
     } finally {
       setChargementFilConversation(false);
@@ -250,15 +250,12 @@ export function ChatSection() {
               // affichée comme avant, aucun changement de comportement ici.
               // min-w-0 (27/11/2026) : sans lui, la colonne du chat ne peut pas
               // rétrécir sous la largeur de son contenu quand le lecteur s'ouvre à côté.
-              // 15/12/2026 : sur PC, la colonne du chat remonte sous l'entête translucide
-              // (EnTeteChatPleinEcran.tsx), les messages défilent donc derrière. Le lecteur à côté
-              // ne bouge pas. Les marges du haut ci-dessous et dans ChatIA.tsx gardent le contenu à sa place.
-              className={"@container relative min-h-0 min-w-0 flex-1" + (estDesktop ? " -mt-[var(--dj-entete-chat-pc)]" : "")}
+              className="@container relative min-h-0 min-w-0 flex-1"
             >
               {chargementFilConversation && (
                 <div className="absolute inset-0 z-10 overflow-hidden bg-dj-fond">
                   <div
-                    className="mx-auto flex h-full w-full max-w-3xl flex-col gap-5 px-4 pb-6 pt-[calc(var(--dj-chat-haut)+1.5rem)] md:pt-[calc(var(--dj-entete-chat-pc)+1.5rem)]"
+                    className="mx-auto flex h-full w-full max-w-3xl flex-col gap-5 px-4 pb-6 pt-[calc(var(--dj-chat-haut)+1.5rem)] md:pt-6"
                     aria-hidden
                   >
                     <div className="flex flex-col items-end">
@@ -281,13 +278,13 @@ export function ChatSection() {
               )}
 
               {chargement === "chargement" && (
-                <div className="flex h-full items-center justify-center pt-[calc(var(--safe-top)+var(--dj-hamburger-espace))] md:pt-[var(--dj-entete-chat-pc)]">
+                <div className="flex h-full items-center justify-center pt-[calc(var(--safe-top)+var(--dj-hamburger-espace))] md:pt-0">
                   <div className="h-6 w-6 animate-spin rounded-full border-2 border-dj-bordure border-t-dj-texte-muet" />
                 </div>
               )}
 
               {chargement === "erreur" && (
-                <div className="flex h-full flex-col items-center justify-center gap-3 px-4 pt-[calc(var(--safe-top)+var(--dj-hamburger-espace))] text-center md:pt-[var(--dj-entete-chat-pc)]">
+                <div className="flex h-full flex-col items-center justify-center gap-3 px-4 pt-[calc(var(--safe-top)+var(--dj-hamburger-espace))] text-center md:pt-0">
                   <p className="text-sm text-dj-texte">{erreur ?? "Une erreur est survenue."}</p>
                   <button
                     onClick={() => window.location.reload()}

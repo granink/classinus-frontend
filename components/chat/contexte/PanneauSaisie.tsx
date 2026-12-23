@@ -3,9 +3,11 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
-import { Cable, Check, FileText, Library, ScrollText, type LucideIcon } from "lucide-react";
+import { Cable, Check, FileText, Library, Lock, MessageSquareText, ScrollText, type LucideIcon } from "lucide-react";
 import type { CoteFlottant } from "@/lib/placementFlottant";
 import { FlottantAncre } from "../../FlottantAncre";
+import { FondSombre } from "../../FondSombre";
+import { useEstDesktop } from "@/lib/useEstDesktop";
 import { IconeFournisseur } from "../IconeFournisseur";
 import { ChampRecherche } from "./ChampRecherche";
 import { IconeElement } from "./IconeElement";
@@ -13,7 +15,7 @@ import { ONGLETS_PANNEAU, type EntreePanneau, type OngletPanneau, type SectionPa
 
 // Panneau "/" et "@" au-dessus de la barre de saisie (05/12/2026, refonte du 07/12/2026, demande de Bourama).
 // Étroit, de la taille d'un petit menu, jamais de la largeur de la barre. Le "/" a un onglet par type
-// (Skills, Connecteurs, Ressources, Bibliothèque) au lieu d'une longue liste où tout est empilé ; le "@"
+// (Skills, Connecteurs, Ressources, Prompts, Bibliothèque) au lieu d'une longue liste où tout est empilé ; le "@"
 // n'a que la liste des modèles. Aucun rappel de touches en bas. Ancré avec FlottantAncre (règle du dépôt) :
 // il s'ouvre au dessus de la barre et se replace tout seul s'il manque de la place. Il ne contient aucune
 // logique : tout vient de useSaisieContexte. Le clic ne retire jamais le focus du champ de texte, donc le
@@ -23,11 +25,12 @@ import { ONGLETS_PANNEAU, type EntreePanneau, type OngletPanneau, type SectionPa
 const COTES_PANNEAU: CoteFlottant[] = ["haut", "bas"];
 
 // Les icônes de ces sections ailleurs dans l'appli (lib/sectionsPersonnaliser.tsx). Les ressources n'ont
-// pas de section à elles : elles prennent l'icône de document.
+// pas de section à elles : elles prennent l'icône de document, et les prompts celle d'un message.
 const ICONE_ONGLET: Record<OngletPanneau, LucideIcon> = {
   skills: ScrollText,
   connecteurs: Cable,
   ressources: FileText,
+  prompts: MessageSquareText,
   bibliotheque: Library,
 };
 
@@ -43,6 +46,8 @@ function libelleOnglet(onglet: SectionPanneau, textes: Saisie["textes"]): string
       return textes.sectionBibliotheque;
     case "ressources":
       return textes.sectionRessources;
+    case "prompts":
+      return textes.sectionPrompts;
     case "modeles":
       return textes.sectionModeles;
   }
@@ -51,6 +56,7 @@ function libelleOnglet(onglet: SectionPanneau, textes: Saisie["textes"]): string
 export function PanneauSaisie({ saisie, ancreRef }: { saisie: Saisie; ancreRef: RefObject<HTMLElement | null> }) {
   const { ouvert, textes, entrees, indexActif, idEntree } = saisie;
   const panneauRef = useRef<HTMLDivElement | null>(null);
+  const estDesktop = useEstDesktop();
 
   // La ligne choisie au clavier reste toujours visible dans la liste.
   useEffect(() => {
@@ -65,6 +71,10 @@ export function PanneauSaisie({ saisie, ancreRef }: { saisie: Saisie; ancreRef: 
   const titre = saisie.mode === "arobase" ? textes.panneauModeles : libelleOnglet(saisie.onglet, textes);
 
   return (
+    <>
+      {/* Téléphone seulement (09/12/2026) : le contenu derrière est assombri pour bien lire le panneau. L'assombrissement s'arrête
+          en haut de la barre de saisie, pour que le texte tapé reste net. Sur ordinateur, rien ne change. */}
+      {!estDesktop && <FondSombre arreterAuHautDe={ancreRef} />}
     <FlottantAncre
       ancreRef={ancreRef}
       innerRef={panneauRef}
@@ -72,6 +82,7 @@ export function PanneauSaisie({ saisie, ancreRef }: { saisie: Saisie; ancreRef: 
       alignement="debut"
       className="w-72 max-w-[calc(100vw-2rem)] max-h-80 animate-cgpt-entree-modal rounded-2xl border border-dj-bordure bg-dj-surface shadow-lg">
       <div
+        data-panneau-saisie=""
         onMouseDown={(e) => {
           // Le champ de recherche doit pouvoir prendre le focus ; partout ailleurs, le clic garde le focus du champ de texte.
           if ((e.target as HTMLElement).closest("input")) return;
@@ -84,7 +95,7 @@ export function PanneauSaisie({ saisie, ancreRef }: { saisie: Saisie; ancreRef: 
               valeur={saisie.requete}
               onChange={saisie.changerRequete}
               onFocus={() => saisie.setRechercheEnFocus(true)}
-              onBlur={() => saisie.setRechercheEnFocus(false)}
+              onBlur={saisie.surFlouRecherche}
               onKeyDown={(e) => {
                 if (saisie.surTouche(e)) {
                   // Échap et Entrée rendent la main au champ de texte.
@@ -128,10 +139,11 @@ export function PanneauSaisie({ saisie, ancreRef }: { saisie: Saisie; ancreRef: 
         )}
       </div>
     </FlottantAncre>
+    </>
   );
 }
 
-// Quatre onglets en haut. Seul l'onglet actif montre son nom : les trois autres ne montrent que leur
+// Cinq onglets en haut. Seul l'onglet actif montre son nom : les quatre autres ne montrent que leur
 // icône (nom en infobulle et pour les lecteurs d'écran), ce qui tient dans un panneau étroit.
 function Onglets({ saisie }: { saisie: Saisie }) {
   const { textes, onglet } = saisie;
@@ -168,27 +180,37 @@ function Onglets({ saisie }: { saisie: Saisie }) {
 function LigneEntree({ entree, actif, saisie, index }: { entree: EntreePanneau; actif: boolean; saisie: Saisie; index: number }) {
   const { textes } = saisie;
   const classeLigne =
-    "flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors " +
+    "[content-visibility:auto] [contain-intrinsic-size:auto_44px] flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors " +
     (actif ? "bg-dj-surface-haute " : "");
 
   if (entree.genre === "modele") {
     return (
       <>
-        {/* Même ligne de fournisseur que le sélecteur du haut du chat. */}
-        {entree.titreGroupe && (
-          <div className="px-2 pb-0.5 pt-1.5 text-[10px] font-semibold uppercase tracking-wide text-dj-texte-muet">
-            <span className="block truncate">{entree.titreGroupe}</span>
-          </div>
-        )}
+        {/* La ligne qui sépare les modèles utilisables des verrouillés, la même que dans le sélecteur du haut du chat. */}
+        {entree.separateurAvant && <div aria-hidden className="mx-1 mb-1 mt-1 border-t border-dj-bordure" />}
         <div
           id={saisie.idEntree(entree.cle)}
           role="option"
           aria-selected={actif}
           onClick={() => saisie.choisirEntree(entree)}
           onMouseMove={() => saisie.setIndexActif(index)}
-          className={classeLigne + (entree.actif ? "text-dj-accent-1-texte" : "text-dj-texte")}>
-          <IconeFournisseur distributeur={entree.distributeur} />
+          className={classeLigne + (entree.verrouille ? "text-dj-texte-muet" : entree.actif ? "bg-dj-choisi text-dj-texte" : "text-dj-texte")}>
+          {/* Le logo du fournisseur n'est jamais grisé, même sur une ligne verrouillée (comme dans le sélecteur du haut). */}
+          <span className={entree.verrouille ? "text-dj-texte" : ""}>
+            <IconeFournisseur distributeur={entree.distributeur} />
+          </span>
           <span className="min-w-0 flex-1 truncate">{entree.label}</span>
+          {entree.verrouille && entree.badge && (
+            <span
+              title={entree.libelleVerrou || undefined}
+              aria-label={entree.libelleVerrou || undefined}
+              className="flex-shrink-0 rounded-full bg-dj-accent-1 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#1A0D02]">
+              {entree.badge}
+            </span>
+          )}
+          {entree.verrouille && !entree.badge && (
+            <Lock size={13} aria-label={entree.libelleVerrou || undefined} role="img" className="flex-shrink-0 text-dj-texte-muet" />
+          )}
           {entree.actif && <Check size={14} className="flex-shrink-0" aria-label={textes.modeleActif} />}
         </div>
       </>

@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { Tags, X, Loader2, FolderTree, FileText } from "lucide-react";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
+import { useGlissementFermeture } from "@/lib/useGlissementFermeture";
 import type { FiltresDossierCataloguePublic, ValeursFiltreDossier, ListesFiltresBibliothequePublique } from "@/lib/api";
 
 // Créé le 13/09/2026, demande Bourama : les 5 filtres d'un dossier du
@@ -85,7 +86,7 @@ function ChampMultiValeurs({
                 title="Faire descendre cette valeur à tous les sous-dossiers"
                 className={`flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] ${
                   heritageSousDossiers.includes(v)
-                    ? "border-dj-accent-1 bg-dj-accent-1/15 text-dj-accent-1"
+                    ? "border-dj-choisi-bordure bg-dj-choisi text-dj-texte"
                     : "border-dj-bordure text-dj-texte-muet hover:text-dj-texte"
                 }`}
               >
@@ -97,7 +98,7 @@ function ChampMultiValeurs({
                 title="Faire descendre cette valeur à tous les fichiers"
                 className={`flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] ${
                   heritageFichiers.includes(v)
-                    ? "border-dj-accent-1 bg-dj-accent-1/15 text-dj-accent-1"
+                    ? "border-dj-choisi-bordure bg-dj-choisi text-dj-texte"
                     : "border-dj-bordure text-dj-texte-muet hover:text-dj-texte"
                 }`}
               >
@@ -161,6 +162,7 @@ export function EditionFiltresDossierModal({
 }) {
   const { enSortie, demarrerFermeture } = useFermetureAnimee();
   const fermer = () => demarrerFermeture(onFermer);
+  const refGlissement = useGlissementFermeture<HTMLDivElement>(fermer);
 
   return (
     <div
@@ -170,6 +172,7 @@ export function EditionFiltresDossierModal({
       onClick={fermer}
     >
       <div
+        ref={refGlissement}
         className={`flex max-h-[85vh] w-full flex-col gap-3 overflow-y-auto rounded-t-2xl border border-dj-bordure bg-dj-surface p-5 shadow-[0_8px_40px_rgba(0,0,0,0.45)] sm:max-w-md sm:rounded-cgpt-carte ${
           enSortie ? "animate-cgpt-sortie-modal" : "animate-cgpt-entree-modal"
         }`}

@@ -285,7 +285,7 @@ export function ProgrammesCataloguePublic({ mesCodes }: { mesCodes: CodePartage[
     const elements = idsAnalytique.split(",").map((id) => ({ typeElement: "programme" as const, id }));
     analytiqueCatalogueEnLot(elements)
       .then((res) => setAnalytiqueCatalogue((prev) => ({ ...prev, ...res })))
-      .catch(() => {});
+      .catch((erreurIgnoree) => { console.debug("ProgrammesCataloguePublic : erreur ignorée", erreurIgnoree); });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idsAnalytique]);
 

@@ -11,7 +11,8 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
-import { ListeHistorique } from "@/components/chat/ListeHistorique";
+import { ListeHistorique } from "@/components/chat/ListeHistoriqueRecherchable";
+import { ChampRechercheHistorique } from "@/components/chat/RechercheHistorique";
 import type { FilConversation } from "@/lib/contexteChat";
 import { useFermetureAuRetour } from "@/lib/contexteRetour";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
@@ -80,7 +81,9 @@ export function HistoriquePleinEcran({
         </button>
       </div>
       <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col px-3 pb-6">
+        <ChampRechercheHistorique zone="plein" />
         <ListeHistorique
+          zone="plein"
           variante="pleinEcran"
           conversationActiveId={conversationActiveId}
           onSelectionner={(fil) => {

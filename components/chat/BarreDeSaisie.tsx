@@ -1,9 +1,12 @@
 "use client";
 
 import { useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Pin, Mic, Square, AudioLines, ArrowUp, X, MapPin, FileText, ArrowUpRight, Minimize2, Code, PenLine, Wrench, FileSearch, Map, FileType, FileSpreadsheet, Presentation, FolderSearch, Package, Archive, Download, Image as IconImage, Bell, FolderTree, FileCode, Edit3, Sigma, Check, Globe } from "lucide-react";
+import { Pin, Mic, Square, AudioLines, ArrowUp, X, MapPin, FileText, ArrowUpRight, Minimize2, Code, PenLine, Wrench, Map, FileType, FileSpreadsheet, Presentation, FolderSearch, Package, Archive, Download, Image as IconImage, Bell, FolderTree, FileCode, Edit3, Sigma, Check, Globe } from "lucide-react";
 import { statutConnexion, demarrerConnexion, deconnecterPlateformeMcp, depotsGithub, pagesNotion, lignesBaseNotion, creerPageNotion, extraireFormuleImage, lireOutilsChatAgent } from "@/lib/api";
 import { APPLIS_DISPONIBLES, SERVICES_MCP_OAUTH, useOutilsRegistre } from "@/lib/outils";
+import { useStatutRechercheApprofondie } from "@/lib/useStatutRechercheApprofondie";
+import { IconeLongueVue } from "@/components/icons/IconeLongueVue";
+import { TEXTES_PANNEAUX_CONTEXTE } from "@/lib/textesPanneauxContexte";
 import { LecteurMedia } from "./LecteurMedia";
 import { CanvasDessin } from "./CanvasDessin";
 import { VisionneuseImage } from "./VisionneuseImage";
@@ -28,6 +31,7 @@ import { BoutonModeReponse } from "./barre/BoutonModeReponse";
 import { infosFichierJoint } from "./typeMimePieceJointe";
 import { adresseLocaleDe } from "@/lib/preparerPiecesJointes";
 import { BoutonReglages } from "./barre/BoutonReglages";
+import { useExigerCompte } from "./barre/useExigerCompte";
 import { useReglagesPedagogiques } from "./barre/useReglagesPedagogiques";
 import { MenuPlus, type EntreeMenuPlus } from "./barre/MenuPlus";
 import { BandeauAccesBloque } from "./barre/BandeauAccesBloque";
@@ -35,6 +39,7 @@ import { useModeActif } from "./barre/useModeActif";
 import type { LongueurReponse, ModeleDisponible } from "./barre/reglagesReponse";
 import { useReglagesProchainMessage } from "@/lib/useReglagesProchainMessage";
 import { definirEffortProchainMessage, definirSansEnseignantProchainMessage } from "@/lib/reglagesProchainMessage";
+import { lireModeleVitrineChoisi } from "@/lib/modeleVitrineChoisi";
 import { choisirModeReponse } from "@/lib/modeReponse";
 import { ContexteChat } from "@/lib/contexteChat";
 import { detecterLangageCode, type TexteColle } from "@/lib/texteColle";
@@ -131,6 +136,7 @@ export function BarreDeSaisie({
   onArreter,
   agentId,
   modelesDisponibles = [],
+  modelesReserveAbonnement = [],
   modeleSelectionne = null,
   outilsActifsAgent = null,
   texteInitial,
@@ -153,7 +159,9 @@ export function BarreDeSaisie({
     // Éléments ajoutés au message avec le panneau "/" (lib/contexteAjoute.ts).
     contexteAjoute?: readonly ElementContexte[],
     // Modèle choisi avec le "@" pour cette question seulement.
-    modeleQuestion?: ModeleQuestion | null
+    modeleQuestion?: ModeleQuestion | null,
+    // Bouton « Recherche approfondie » du menu + (17/12/2026) : le modèle la lance une fois pour ce message.
+    rechercheApprofondie?: boolean
   ) => void;
   desactive?: boolean;
   // Ajouté 20/09/2026 (demande Bourama : bouton arrêter, jusque-là
@@ -174,6 +182,8 @@ export function BarreDeSaisie({
   // doit survivre au closure de envoyerMessage sans passer par
   // onEnvoyer (deja tres charge), voir ChatIA.tsx:modeleSelectionne.
   modelesDisponibles?: ModeleDisponible[];
+  // Modèles verrouillés (à crédit), montrés sous les utilisables dans le panneau "@" comme dans le sélecteur du haut.
+  modelesReserveAbonnement?: ModeleDisponible[];
   modeleSelectionne?: string | null;
   // Agent "Classinus" / contenu dynamique par matière (06/08/2026, demande
   // Bourama) -- affiche le bouton "Sans enseignant" (voir sansEnseignant
@@ -219,6 +229,7 @@ export function BarreDeSaisie({
     setTexte,
     elementsAjoutes,
     modelesDisponibles,
+    modelesReserveAbonnement,
     modeleSelectionne,
     actif: !desactive,
   });
@@ -253,6 +264,11 @@ export function BarreDeSaisie({
   // core/registre_outils.py). Un clic garantit la recherche pour LE
   // PROCHAIN message envoyé, puis se désactive (pas un mode permanent).
   const [rechercheForcee, setRechercheForcee] = useState(false);
+  // Recherche approfondie (17/12/2026, demande de Boumi) : pour le PROCHAIN message seulement, comme la recherche web.
+  // Le serveur limite le nombre par mois selon l'abonnement : le bouton est grisé avec un message quand c'est atteint.
+  const [rechercheApprofondie, setRechercheApprofondie] = useState(false);
+  const { statut: statutApprofondie, rafraichir: rafraichirStatutApprofondie } = useStatutRechercheApprofondie();
+  const textesApprofondie = TEXTES_PANNEAUX_CONTEXTE[useLocale()];
   // Bouton "Sans enseignant" (06/08/2026, demande Bourama) -- même
   // pattern que rechercheForcee ci-dessus : un clic force le prompt
   // généraliste pour LE PROCHAIN message uniquement (voir
@@ -346,6 +362,13 @@ export function BarreDeSaisie({
   // dans un panneau du bas (FeuilleBas, 08/12/2026). Il gère lui-même le fond, la touche Echap et le bouton
   // retour : les clics extérieurs ci-dessous ne servent donc que sur PC.
   const estDesktop = useEstDesktop();
+  // 15/12/2026, demande de Bourama : le texte d'invite explique "@" (viser un modele) et "/" (ajouter du contexte).
+  // Version courte sur petit ecran pour que l'indication ne soit pas coupee. Traductions dans lib/i18n/interface.ts.
+  const placeholderSaisie = estDesktop
+    ? "Pose ta question, @ pour un modèle précis, / pour ajouter du contexte"
+    : "Pose ta question, @ modèle, / contexte";
+  // Boutons qui ont besoin d'un compte : un visiteur voit la fenêtre « Crée un compte » au clic.
+  const { exigerCompte, fenetreCompte } = useExigerCompte();
   // Mode vocal du menu "+" : conversation vocale Gemini Live liée au chat.
   // Depuis le 02/10/2026, la voix est une pièce partagée montée dans InteractionGlobale
   // (lib/contexteVoixDirecte.tsx) : cette barre ne fait que la piloter.
@@ -376,6 +399,9 @@ export function BarreDeSaisie({
       case "ui_recherche":
         setRechercheForcee((v) => !v);
         break;
+      case "ui_recherche_approfondie":
+        setRechercheApprofondie((v) => (v ? false : statutApprofondie.disponible));
+        break;
       case "ui_formule":
         setEditeurFormuleOuvert((v) => !v);
         break;
@@ -383,9 +409,11 @@ export function BarreDeSaisie({
         setEditeurMathsRicheOuvert(true);
         break;
       case "ui_dessin":
+        if (exigerCompte("Crée un compte ou connecte-toi pour envoyer un dessin.")) break;
         setCanvasOuvert(true);
         break;
       case "ui_mode_vocal":
+        if (exigerCompte("Crée un compte ou connecte-toi pour utiliser le mode vocal.")) break;
         if (!conversationId) {
           alert("Envoie d'abord un premier message pour lancer le mode vocal.");
           break;
@@ -394,6 +422,7 @@ export function BarreDeSaisie({
         geminiLive.basculer();
         break;
       case "ui_photo":
+        if (exigerCompte("Crée un compte ou connecte-toi pour joindre une photo.")) break;
         inputPhotoRef.current?.click();
         break;
     }
@@ -647,6 +676,10 @@ export function BarreDeSaisie({
       requestAnimationFrame(ajusterHauteurTexte);
     },
   });
+  function demarrerDicteeSiCompte() {
+    if (exigerCompte("Crée un compte ou connecte-toi pour utiliser la dictée vocale.")) return;
+    void dictee.demarrer();
+  }
   const dicteeActive = dictee.etat !== "repos";
   const transcriptionEnCours = dictee.etat === "transcription";
   const textesDicteeActifs = textesDictee(useLocale());
@@ -1323,6 +1356,8 @@ export function BarreDeSaisie({
     // Fix 31/10/2026 (Demande Bourama — staging uniquement, fix 1) : n'envoyer QUE si utile — texte non vide OU pièce jointe OU localisation. Avant, texte vide + Enter → POST /api/chat vide → 422 → bandeau "Cette demande n'a pas pu être traitée" pour un simple message.
     const aDuContenu = texte.trim() || textesColles.length > 0 || fichiers.length > 0 || !!localisation;
     if (!aDuContenu || desactive || genererEnCours) return;
+    // Modèle en vitrine choisi en haut (17/12/2026) : rien ne part, et le texte reste dans le champ.
+    if (lireModeleVitrineChoisi()) return;
     envoiEnCoursRef.current = true;
     // Libération à la prochaine tick : le champ est vidé juste après onEnvoyer, donc un 2e Enter immédiat retombera sur !aDuContenu.
     onEnvoyer(
@@ -1337,7 +1372,8 @@ export function BarreDeSaisie({
       undefined,
       undefined,
       elementsAjoutes,
-      lireModeleQuestion()
+      lireModeleQuestion(),
+      rechercheApprofondie
     );
     viderContexteAjoute();
     definirModeleQuestion(null);
@@ -1349,6 +1385,11 @@ export function BarreDeSaisie({
     setLocalisation(null);
     setTextesColles([]);
     setRechercheForcee(false);
+    if (rechercheApprofondie) {
+      setRechercheApprofondie(false);
+      // Le serveur vient de compter cette recherche : on relit combien il en reste.
+      setTimeout(rafraichirStatutApprofondie, 1500);
+    }
     setSansEnseignant(false);
     requestAnimationFrame(ajusterHauteurTexte);
     setTimeout(() => { envoiEnCoursRef.current = false; }, 600);
@@ -1380,12 +1421,31 @@ export function BarreDeSaisie({
   // en direct et les applications n'y figurent plus.
   function entreesMenuPlus(): EntreeMenuPlus[] {
     const entrees: EntreeMenuPlus[] = [
-      { cle: "fichier", Icone: Pin, libelle: "Joindre un fichier", onClick: () => inputFichierRef.current?.click() },
+      { cle: "fichier", Icone: Pin, libelle: "Joindre un fichier", onClick: () => {
+        if (exigerCompte("Crée un compte ou connecte-toi pour joindre un fichier.")) return;
+        inputFichierRef.current?.click();
+      } },
     ];
     for (const nom of OUTILS_DU_MENU_PLUS) {
       const outil = outilsPourAgent.find((o) => o.nom === nom);
       if (outil) entrees.push({ cle: nom, Icone: outil.Icone, libelle: outil.label, onClick: () => executerActionOutil(nom) });
     }
+    // Recherche approfondie (17/12/2026) : grisée avec un message quand la limite du mois est atteinte.
+    const raisonGrisee = statutApprofondie.disponible
+      ? undefined
+      : statutApprofondie.raison === "limite"
+        ? textesApprofondie.rechercheApprofondieLimite
+        : statutApprofondie.raison === "connexion"
+          ? textesApprofondie.rechercheApprofondieConnexion
+          : textesApprofondie.rechercheApprofondieIndisponible;
+    entrees.push({
+      cle: "ui_recherche_approfondie",
+      Icone: IconeLongueVue,
+      libelle: textesApprofondie.rechercheApprofondie,
+      onClick: () => executerActionOutil("ui_recherche_approfondie"),
+      desactive: !statutApprofondie.disponible && !rechercheApprofondie,
+      indice: raisonGrisee ?? (statutApprofondie.restant !== null ? textesApprofondie.rechercheApprofondieRestant(statutApprofondie.restant) : undefined),
+    });
     return entrees;
   }
 
@@ -1400,6 +1460,7 @@ export function BarreDeSaisie({
   // Montrés dans la barre avec les éléments du "/" (components/chat/contexte/ContexteDansBarre.tsx).
   const reglagesJoints: ReglageJoint[] = [
     ...(rechercheForcee ? [{ cle: "recherche" as const, Icone: Globe, onRetirer: () => setRechercheForcee(false) }] : []),
+    ...(rechercheApprofondie ? [{ cle: "approfondie" as const, Icone: IconeLongueVue, onRetirer: () => setRechercheApprofondie(false) }] : []),
     ...(localisation ? [{ cle: "position" as const, Icone: MapPin, onRetirer: () => setLocalisation(null) }] : []),
   ];
 
@@ -1466,6 +1527,7 @@ export function BarreDeSaisie({
 
   return (
     <div ref={ancrePanneauRef} className="relative w-full">
+      {fenetreCompte}
       {/* Panneau "/" et "@", étroit, ouvert au-dessus de la barre (components/chat/contexte/). */}
       {/* Pas pendant la saisie en plein écran : elle a son propre panneau, un seul à la fois. */}
       {!pleinEcranSaisie && <PanneauSaisie saisie={saisieContexte} ancreRef={ancrePanneauRef} />}
@@ -1506,10 +1568,8 @@ export function BarreDeSaisie({
 
       {/* Rectangle à coins arrondis (plus une pilule ovale complète), tous
           les éléments alignés en bas -- voir section 3.3.
-          CORRECTIF (27/08) : bg-dj-surface-haute -> bg-dj-surface, la
-          barre de saisie avait été oubliée quand les cartes sont
-          repassées en blanc pur (--dj-surface), demande explicite de
-          Bourama. */}
+          15/12/2026, demande de Bourama : l'intérieur de la barre prend le
+          même gris neutre (--dj-surface-haute) que le bouton S'abonner. */}
       <div
         // 18/09/2026, correctif Bourama (voir @container posé sur la
         // popup dans ChatFlottant.tsx) : bascule désormais sur la largeur
@@ -1521,7 +1581,7 @@ export function BarreDeSaisie({
         // (380px, inchangé), au-dessus de sa taille minimale (320px, voir
         // TAILLE_MIN) -- qui bascule donc vers la version compacte
         // ci-dessous (ligne ~2211), déjà pensée pour un espace étroit.
-        className="relative hidden rounded-cgpt-carte border border-dj-bordure bg-dj-surface px-4 py-3 focus-within:border-dj-bordure-forte md:block"
+        className="relative hidden rounded-cgpt-carte border border-dj-bordure bg-dj-surface-haute px-4 py-3 focus-within:border-dj-bordure-forte md:block"
       >
         {/* Plein écran (01/10/2026) : posé dehors, collé juste au-dessus du coin haut
             droit de la barre, petite flèche sans bulle. Ouvre la même
@@ -1569,7 +1629,7 @@ export function BarreDeSaisie({
           <div
             ref={calqueRef}
             aria-hidden
-            className="pointer-events-none absolute inset-0 max-h-64 overflow-hidden whitespace-pre-wrap break-words text-[15px] leading-normal text-dj-texte"
+            className="pointer-events-none absolute inset-0 max-h-[11.25rem] overflow-hidden whitespace-pre-wrap break-words text-[15px] leading-normal text-dj-texte"
           >
             {texte
               ? segmenterTexteAvecLiens(texte).map((s, i) =>
@@ -1613,9 +1673,9 @@ export function BarreDeSaisie({
                 envoyer();
               }
             }}
-            placeholder={transcriptionEnCours ? textesDicteeActifs.transcription : "Pose ta question..."}
+            placeholder={transcriptionEnCours ? textesDicteeActifs.transcription : placeholderSaisie}
             rows={1}
-            className="relative max-h-64 w-full resize-none overflow-y-auto bg-transparent text-[15px] leading-normal text-transparent caret-dj-texte outline-none placeholder:text-dj-texte-muet"
+            className="relative max-h-[11.25rem] w-full resize-none overflow-y-auto bg-transparent text-[15px] leading-normal text-transparent caret-dj-texte outline-none placeholder:font-display placeholder:text-[17px] placeholder:italic placeholder:text-dj-texte-muet"
           />
         </div>
 
@@ -1791,7 +1851,7 @@ export function BarreDeSaisie({
                     large qu'une simple dictée, laissé de côté pour
                     l'instant. */}
                 <button
-                  onClick={() => void dictee.demarrer()}
+                  onClick={demarrerDicteeSiCompte}
                   disabled={transcriptionEnCours}
                   aria-label="Dictée vocale"
                   className="text-dj-texte-muet transition-colors hover:text-dj-texte disabled:opacity-60"
@@ -1832,7 +1892,7 @@ export function BarreDeSaisie({
       )}
       <div
         className={
-          "relative flex flex-col gap-1 rounded-cgpt-carte border border-dj-bordure bg-dj-surface px-3 py-2.5 focus-within:border-dj-bordure-forte md:hidden" +
+          "relative flex flex-col gap-1 rounded-cgpt-carte border border-dj-bordure bg-dj-surface-haute px-3 py-2.5 focus-within:border-dj-bordure-forte md:hidden" +
           (flotteSurListe ? " shadow-[0_4px_20px_rgba(0,0,0,0.12)]" : "")
         }>
         {/* Plein écran (01/10/2026) : posé dehors, collé juste au-dessus du coin haut
@@ -1878,10 +1938,10 @@ export function BarreDeSaisie({
             const el = e.currentTarget;
             setTimeout(() => el.scrollIntoView({ block: "end", behavior: "smooth" }), 300);
           }}
-          placeholder={transcriptionEnCours ? textesDicteeActifs.transcription : "Pose ta question..."}
+          placeholder={transcriptionEnCours ? textesDicteeActifs.transcription : placeholderSaisie}
           rows={1}
           className={
-            "max-h-32 min-h-8 w-full resize-none overflow-y-auto bg-transparent px-1 py-1 text-base leading-normal outline-none placeholder:text-dj-texte-muet " +
+            "max-h-32 min-h-8 w-full resize-none overflow-y-auto bg-transparent px-1 py-1 text-base leading-normal outline-none placeholder:font-display placeholder:text-[17px] placeholder:italic placeholder:text-dj-texte-muet " +
             (apercuDictee ? "text-dj-texte-muet" : "text-dj-texte")
           }
         />
@@ -1949,7 +2009,7 @@ export function BarreDeSaisie({
         ) : (
           <>
             <button
-              onClick={() => void dictee.demarrer()}
+              onClick={demarrerDicteeSiCompte}
               disabled={transcriptionEnCours}
               aria-label="Dictée vocale"
               className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-cgpt-bouton text-dj-texte-muet transition-colors hover:bg-dj-surface hover:text-dj-texte disabled:opacity-60"
@@ -2215,8 +2275,8 @@ export function BarreDeSaisie({
                   fermerPleinEcranSaisieAnime(() => setPleinEcranSaisie(false));
                 }
               }}
-              placeholder="Pose ta question..."
-              className="relative h-full w-full resize-none overflow-y-auto bg-transparent text-base leading-relaxed text-transparent caret-dj-texte outline-none placeholder:text-dj-texte-muet"
+              placeholder={placeholderSaisie}
+              className="relative h-full w-full resize-none overflow-y-auto bg-transparent text-base leading-relaxed text-transparent caret-dj-texte outline-none placeholder:font-display placeholder:text-[17px] placeholder:italic placeholder:text-dj-texte-muet"
             />
           </div>
           {/* Éléments ajoutés avec "/", visibles aussi en plein écran (même liste que dans la barre). */}

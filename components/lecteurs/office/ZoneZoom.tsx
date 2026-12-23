@@ -7,6 +7,7 @@ import { ReactNode, useEffect, useRef, useState } from "react";
 // Zone qui agrandit ou réduit un contenu de taille fixe (pages Word, tableau Excel, diapositives) sans le
 // redessiner : le contenu est mis à l'échelle, et la zone prend la taille réelle du résultat pour que le
 // défilement du parent reste juste. `onMesure` donne la taille naturelle (avant zoom), pour l'ajustement à la largeur.
+// Pendant un geste de zoom (attribut data-geste posé par useZoomOffice sur la zone), l'animation est coupée.
 
 export function ZoneZoom({
   zoom,
@@ -47,7 +48,7 @@ export function ZoneZoom({
     >
       <div
         ref={contenuRef}
-        className="w-max origin-top-left transition-transform duration-200 ease-out"
+        className="w-max origin-top-left transition-transform duration-200 ease-out [[data-geste]_&]:!transition-none"
         style={{ transform: `scale(${zoom})` }}
       >
         {children}

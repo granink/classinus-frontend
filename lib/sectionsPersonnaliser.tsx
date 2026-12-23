@@ -21,13 +21,15 @@ export const SECTIONS_PERSONNALISER: SectionDeGroupe[] = [
     description: "Tes documents personnels, que Classinus peut consulter",
     Icone: Library,
   },
+  ...(MASQUAGE.telephone ? [] : [SECTION_DOSSIERS_TELEPHONE]),
   {
-    href: ROUTES_BIBLIOTHEQUE.mesCreations,
+    // 10/12/2026, demande de Bourama : un seul espace, avec deux onglets (animations, fiches),
+    // qui range tout ce que l'IA a créé.
+    href: ROUTES_PERSONNALISER.mesCreations,
     label: "Mes créations",
-    description: "Les animations et les fiches que Classinus a créées pour toi",
+    description: "Tes animations, fiches et sites créés avec Classinus",
     Icone: Shapes,
   },
-  ...(MASQUAGE.telephone ? [] : [SECTION_DOSSIERS_TELEPHONE]),
   {
     href: ROUTES_PRODUITS.mesProduits,
     label: "Produits",

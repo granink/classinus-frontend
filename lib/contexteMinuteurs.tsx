@@ -131,8 +131,8 @@ export function useFournirMinuteurs(connecte: boolean): ValeurMinuteurs {
         // terminés/arrêtés affichés localement le temps de leur sortie.
         return [...reponse.minuteurs, ...prec.filter((m) => m.statut !== "en_cours" && !ids.has(m.id))];
       });
-    } catch {
-      // Une lecture ratée (réseau coupé...) laisse la liste telle quelle,
+    } catch (erreurIgnoree) {
+      console.debug("contexteMinuteurs : erreur ignorée", erreurIgnoree); // Une lecture ratée (réseau coupé...) laisse la liste telle quelle,
       // elle sera relue au prochain déclenchement : rien à montrer.
     }
   }, []);

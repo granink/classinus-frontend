@@ -85,7 +85,7 @@ object ActionsAppareilExecuteur {
         }
 
         // Descend "chemin" (noms de sous-dossiers, PARENTS uniquement)
-        // depuis racineUri, niveau par niveau via listerContenu -- meme
+        // depuis racineUri, niveau par niveau via listerContenu, meme
         // logique que resoudreCheminUri cote JS (canalTempsReel.ts,
         // explorer_dossier), portee ici pour gerer_dossier_telephone.
         // Profondeur illimitee. Chemin vide/absent -> racine telle quelle.

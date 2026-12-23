@@ -26,6 +26,7 @@ export function TiroirMenuLateral({
   children,
   onFerme,
   enSortie = false,
+  refDefilement,
 }: {
   /** Haut du menu : profil et bouton Créer. */
   entete: ReactNode;
@@ -33,6 +34,8 @@ export function TiroirMenuLateral({
   /** Fermeture réelle de l'appelant. */
   onFerme: () => void;
   enSortie?: boolean;
+  /** Reçoit la zone qui défile (l'historique y charge la suite au défilement). */
+  refDefilement?: (zone: HTMLDivElement | null) => void;
 }) {
   const locale = useLocale();
   const t = useCallback((texte: string) => traduireTexteInterface(texte, locale), [locale]);
@@ -114,7 +117,10 @@ export function TiroirMenuLateral({
           className="flex h-full w-full flex-col border-r border-dj-bordure bg-dj-surface pt-[var(--safe-top,0px)] shadow-[8px_0_40px_rgba(0,0,0,0.35)]"
         >
           <div className="flex-shrink-0 px-4 pb-3 pt-3">{entete}</div>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-[calc(0.75rem+var(--safe-bottom,0px))]">
+          <div
+            ref={refDefilement}
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-[calc(0.75rem+var(--safe-bottom,0px))]"
+          >
             {children}
           </div>
         </div>

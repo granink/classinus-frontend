@@ -63,6 +63,12 @@ npm run audit:i18n
 
 D’autres scripts ciblent des fonctionnalités précises. La liste complète se trouve dans `package.json`.
 
+## Règles strictes et contrôle avant livraison
+
+Les règles strictes (aucun `console.log`, aucune bibliothèque lourde chargée au démarrage, aucune image sans `loading`, aucun tiret double ou long dans un texte visible ni de `--` dans le Kotlin, aucun fichier de plus de 1500 lignes, aucun nouveau contournement de typage) sont décrites en tête de `CLAUDE.fr.md`. `tests/verifier-regles.mjs` les contrôle avant chaque build et le CI le refait à chaque push (workflow « Règles strictes »). Les cas qui existaient déjà sont dans `tests/regles_base.json` : leur nombre ne fait que baisser.
+
+Avant de dire qu'un travail est terminé, lancer `npm run avant-livraison`. Rien ne doit être fusionné dans `main` ni annoncé comme terminé tant qu'il n'affiche pas `LIVRAISON AUTORISÉE`.
+
 ## Builds natifs
 
 ```bash

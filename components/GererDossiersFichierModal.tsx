@@ -11,6 +11,7 @@ import {
   retirerFichierDossierCataloguePublic,
 } from "@/lib/api";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
+import { useGlissementFermeture } from "@/lib/useGlissementFermeture";
 import { messageErreur } from "@/lib/erreurs";
 import { CaseACocher } from "./CaseACocher";
 
@@ -65,6 +66,7 @@ export function GererDossiersFichierModal({
   const [erreur, setErreur] = useState<string | null>(null);
   const { enSortie, demarrerFermeture } = useFermetureAnimee();
   const fermer = () => demarrerFermeture(onFermer);
+  const refGlissement = useGlissementFermeture<HTMLDivElement>(fermer);
 
   useEffect(() => {
     listerDossiersDuFichierCataloguePublic(fichierId)
@@ -124,6 +126,7 @@ export function GererDossiersFichierModal({
       onClick={fermer}
     >
       <div
+        ref={refGlissement}
         className={`flex max-h-[85vh] w-full flex-col gap-3 overflow-y-auto rounded-t-2xl border border-dj-bordure bg-dj-surface p-5 shadow-[0_8px_40px_rgba(0,0,0,0.45)] sm:max-w-md sm:rounded-cgpt-carte ${
           enSortie ? "animate-cgpt-sortie-modal" : "animate-cgpt-entree-modal"
         }`}

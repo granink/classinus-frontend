@@ -43,8 +43,10 @@ import { CarteServeurMcp } from "./CarteServeurMcp";
 import { WidgetSandbox } from "./WidgetSandbox";
 import { AnimationLecteur } from "./AnimationLecteur";
 import { DessinSvg } from "./DessinSvg";
+import { useImagesSelonTheme } from "./useImagesSelonTheme";
 import { ImageMessage } from "./ImageMessage";
-import { ContexteRangeeImages, type ImageDeRangee } from "./RangeeImagesContexte";
+import { ContexteRangeeImages, sourceDeImage, type ImageDeRangee } from "./RangeeImagesContexte";
+import { MosaiqueImages } from "./MosaiqueImages";
 import { TableauMessage } from "./TableauMessage";
 import { FichierChip, extensionFichier } from "./FichierChip";
 import { FichierCode, estFichierCodeAffichable } from "./FichierCode";
@@ -79,6 +81,9 @@ export type SourceAplatie = {
   position_type?: "page" | "timestamp";
   position_valeur?: number;
   type_mime?: string | null;
+  titre_en?: string;
+  image?: string | null;
+  image_sombre?: string | null;
 };
 
 // Tout ce qui varie d'un rendu à l'autre et dont les éléments riches ont
@@ -96,6 +101,13 @@ export type EtatRenduBulle = {
 
 export const ContexteRenduBulle = createContext<EtatRenduBulle | null>(null);
 
+// Schémas, graphiques et dessins apparaissent en fondu doux pendant que la réponse se découvre
+// (lib/revelationContinue.ts, classe dj-bloc-fondu dans app/globals.css). Hors de cette révélation, la
+// classe ne change rien.
+function FonduDoux({ children }: { children: ReactNode }) {
+  return <div className="dj-bloc-fondu">{children}</div>;
+}
+
 function PreMarkdownBrut({ children }: { children?: ReactNode }) {
   const etat = useContext(ContexteRenduBulle);
 
@@ -108,13 +120,25 @@ function PreMarkdownBrut({ children }: { children?: ReactNode }) {
 
   switch (langage) {
     case "mermaid":
-      return <Mermaid definition={code} />;
+      return (
+        <FonduDoux>
+          <Mermaid definition={code} />
+        </FonduDoux>
+      );
     case "chart":
-      return <GraphiqueDonnees code={code} />;
+      return (
+        <FonduDoux>
+          <GraphiqueDonnees code={code} />
+        </FonduDoux>
+      );
     case "carte":
       return <CarteMessage code={code} />;
     case "geometrie":
-      return <SchemaGeometrique code={code} />;
+      return (
+        <FonduDoux>
+          <SchemaGeometrique code={code} />
+        </FonduDoux>
+      );
     case "qcm":
       return <QCMInteractif code={code} conversationId={etat?.conversationId} />;
     case "question":
@@ -137,7 +161,11 @@ function PreMarkdownBrut({ children }: { children?: ReactNode }) {
       // Affiche sous la reponse par BulleMessage.tsx (SuggestionsSuivi), jamais dans le texte.
       return null;
     case "svg":
-      return <DessinSvg code={code} />;
+      return (
+        <FonduDoux>
+          <DessinSvg code={code} />
+        </FonduDoux>
+      );
     case "animation":
       return <AnimationLecteur code={code} />;
     case "widget":
@@ -166,8 +194,9 @@ function CodeMarkdown({ children }: { children?: ReactNode }) {
   );
 }
 
-function ImgMarkdown({ src, alt }: { src?: string | Blob; alt?: string }) {
-  return <ImageMessage src={typeof src === "string" ? src : undefined} alt={alt} />;
+function ImgMarkdown({ src, alt, title }: { src?: string | Blob; alt?: string; title?: string }) {
+  const selonTheme = useImagesSelonTheme();
+  return <ImageMessage src={typeof src === "string" ? selonTheme(src) : undefined} alt={alt} titre={title} />;
 }
 
 function TableMarkdown({ children }: { children?: ReactNode }) {
@@ -196,8 +225,8 @@ function AncreInterne({ href, children, reste }: { href: string; children?: Reac
     let id = href.slice(1);
     try {
       id = decodeURIComponent(id);
-    } catch {
-      // identifiant laissé tel quel s'il n'est pas décodable
+    } catch (erreurIgnoree) {
+      console.debug("composantsMarkdownRiches : erreur ignorée", erreurIgnoree); // identifiant laissé tel quel s'il n'est pas décodable
     }
     const candidats = [`user-content-${id}`, id];
     const cible = Array.from(conteneur.querySelectorAll("[id]")).find((el) => candidats.includes(el.id));
@@ -286,23 +315,34 @@ function estMediaPlace(enfant: ReactNode): boolean {
   return false;
 }
 
-function ParagrapheMarkdown({ children }: { children?: ReactNode }) {
+function ParagrapheMarkdown({ children, className }: { children?: ReactNode; className?: string }) {
+  const selonTheme = useImagesSelonTheme();
   const enfants = Children.toArray(children).filter(
     (e) => !(typeof e === "string" && e.trim() === "") && !(isValidElement(e) && e.type === "br"),
   );
   if (enfants.length >= 2 && enfants.every(estMediaPlace)) {
     const imagesDeLaRangee: ImageDeRangee[] = enfants.flatMap((e) => {
       if (!isValidElement(e) || e.type !== ImgMarkdown) return [];
-      const props = e.props as { src?: unknown; alt?: string };
-      return typeof props.src === "string" ? [{ src: props.src, alt: props.alt }] : [];
+      const props = e.props as { src?: unknown; alt?: string; title?: string };
+      return typeof props.src === "string"
+        ? [{ src: selonTheme(props.src), alt: props.alt, source: sourceDeImage(props.src, props.title) }]
+        : [];
     });
+    // Que des images (11/12/2026, Bourama) : mosaïque (une grande à gauche, deux à droite) avec "+N" s'il y en a plus.
+    if (imagesDeLaRangee.length === enfants.length) {
+      return (
+        <div className={className}>
+          <MosaiqueImages images={imagesDeLaRangee} />
+        </div>
+      );
+    }
     return (
       <ContexteRangeeImages.Provider value={imagesDeLaRangee}>
-      <div className="my-2 flex w-full snap-x items-start gap-3 overflow-x-auto overscroll-x-contain pb-1">
+      <div className={`my-2 flex w-full snap-x items-start gap-3 overflow-x-auto overscroll-x-contain pb-1 ${className ?? ""}`}>
         {enfants.map((enfant, i) => (
           <div
             key={i}
-            className={`shrink-0 snap-start ${isValidElement(enfant) && enfant.type === ImgMarkdown ? "" : "w-72 sm:w-80"}`}
+            className={`shrink-0 snap-start empty:hidden ${isValidElement(enfant) && enfant.type === ImgMarkdown ? "" : "w-72 sm:w-80"}`}
           >
             {enfant}
           </div>
@@ -311,7 +351,7 @@ function ParagrapheMarkdown({ children }: { children?: ReactNode }) {
       </ContexteRangeeImages.Provider>
     );
   }
-  return <p>{children}</p>;
+  return <p className={className}>{children}</p>;
 }
 
 // Créé une seule fois et jamais recréé : c'est ce qui garde chaque élément

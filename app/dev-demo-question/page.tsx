@@ -18,7 +18,6 @@ const EXEMPLES: { titre: string; json: object }[] = [
       question: "Quel est ton niveau en algèbre ?",
       type: "choix_unique",
       choix: ["Débutant", "Intermédiaire", "Avancé"],
-      autre: true,
     },
   },
   {
@@ -27,7 +26,6 @@ const EXEMPLES: { titre: string; json: object }[] = [
       question: "Quelles matières veux-tu réviser cette semaine ?",
       type: "choix_multiple",
       choix: ["Algèbre", "Analyse", "Physique", "Chimie"],
-      autre: true,
     },
   },
   {
@@ -108,7 +106,7 @@ export default function PageDemoQuestion() {
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-6 bg-dj-fond p-6">
       <h1 className="text-lg font-semibold text-dj-texte">
-        Démo temporaire — bloc ```question (Lot 2)
+        Démo temporaire : bloc ```question (Lot 2)
       </h1>
       {EXEMPLES.map((exemple, i) => (
         <div key={i}>

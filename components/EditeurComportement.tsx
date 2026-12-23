@@ -358,7 +358,7 @@ export function EditeurComportement({
           </span>
           {!estCreation && (
             <BulleSurvol
-              texte="Ce que l'IA lit vraiment quand elle consulte ce comportement. Tu peux le corriger directement ici -- si tu réédites le texte brut plus tard, il sera régénéré et remplacera ce que tu écris ici."
+              texte="Ce que l'IA lit vraiment quand elle consulte ce comportement. Tu peux le corriger directement ici : si tu réédites le texte brut plus tard, il sera régénéré et remplacera ce que tu écris ici."
               className="flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full text-dj-texte-muet hover:text-dj-texte"
             >
               <Info size={12} />
@@ -455,7 +455,7 @@ export function EditeurComportement({
           ) : (
             !estCreation && (
               <p className="pb-3 text-xs text-dj-texte-muet">
-                <span className="font-medium text-dj-texte-muet">Description :</span> {comportementActuel?.description || "—"}
+                <span className="font-medium text-dj-texte-muet">Description :</span> {comportementActuel?.description || "-"}
               </p>
             )
           )}
@@ -559,7 +559,7 @@ export function EditeurComportement({
                   <button
                     onClick={publier}
                     disabled={publicationEnCours || enregistrementEnCours || suppressionEnCours}
-                    title="Publier une copie dans le catalogue public -- n'importe qui pourra l'activer"
+                    title="Publier une copie dans le catalogue public : n'importe qui pourra l'activer"
                     className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm text-dj-texte transition-colors hover:bg-dj-surface-haute disabled:opacity-50"
                   >
                     <Upload size={14} /> {publicationEnCours ? "Publication…" : publie ? "Publié !" : "Publier"}
@@ -647,7 +647,7 @@ export function EditeurComportement({
               <button
                 onClick={publier}
                 disabled={publicationEnCours || skillEnregistrementEnCours || skillChargement}
-                title="Publier une copie dans le catalogue public -- n'importe qui pourra l'activer"
+                title="Publier une copie dans le catalogue public : n'importe qui pourra l'activer"
                 className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm text-dj-texte transition-colors hover:bg-dj-surface-haute disabled:opacity-50"
               >
                 <Upload size={14} /> {publicationEnCours ? "Publication…" : publie ? "Publié !" : "Publier"}

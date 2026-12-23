@@ -96,7 +96,7 @@ export function useDicteeBarre({ surTexte }: Options) {
     fluxRef.current = null;
     const contexte = contexteAudioRef.current;
     contexteAudioRef.current = null;
-    if (contexte && contexte.state !== "closed") void contexte.close().catch(() => {});
+    if (contexte && contexte.state !== "closed") void contexte.close().catch((erreurIgnoree) => { console.debug("useDicteeBarre : erreur ignorée", erreurIgnoree); });
     setAnalyseur(null);
   }, []);
 
@@ -153,7 +153,7 @@ export function useDicteeBarre({ surTexte }: Options) {
           (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
         if (Contexte) {
           const contexte = new Contexte();
-          void contexte.resume().catch(() => {});
+          void contexte.resume().catch((erreurIgnoree) => { console.debug("useDicteeBarre : erreur ignorée", erreurIgnoree); });
           const source = contexte.createMediaStreamSource(flux);
           const noeudAnalyse = contexte.createAnalyser();
           noeudAnalyse.fftSize = 256;
@@ -161,8 +161,8 @@ export function useDicteeBarre({ surTexte }: Options) {
           contexteAudioRef.current = contexte;
           setAnalyseur(noeudAnalyse);
         }
-      } catch {
-        /* onde indisponible, sans conséquence sur l'enregistrement */
+      } catch (erreurIgnoree) {
+        console.debug("useDicteeBarre : erreur ignorée", erreurIgnoree); /* onde indisponible, sans conséquence sur l'enregistrement */
       }
 
       numeroDicteeRef.current += 1;
@@ -197,8 +197,8 @@ export function useDicteeBarre({ surTexte }: Options) {
           ) {
             setApercu(texte.trim());
           }
-        } catch {
-          /* aperçu raté : le prochain essai ou la transcription finale suivra */
+        } catch (erreurIgnoree) {
+          console.debug("useDicteeBarre : erreur ignorée", erreurIgnoree); /* aperçu raté : le prochain essai ou la transcription finale suivra */
         } finally {
           apercuEnCoursRef.current = false;
         }

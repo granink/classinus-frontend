@@ -15,7 +15,7 @@ import { LogoSite } from "./LogoSite";
 const CERCLES_MAX = 5;
 const TAILLE_CERCLE = 16;
 const TAILLE_LOGO = 12;
-const CLE_DOCUMENT = "document:";
+export const CLE_DOCUMENT = "document:";
 
 function domaineDe(url: string): string | null {
   try {
@@ -23,6 +23,17 @@ function domaineDe(url: string): string | null {
   } catch {
     return null;
   }
+}
+
+// Un cercle par site, dans l'ordre des sources : deux pages du même site ne donnent qu'un logo,
+// et tous les fichiers partagent un seul cercle « document ».
+export function clesDeSources(sources: { url: string; type_mime?: string | null }[]): string[] {
+  const cles: string[] = [];
+  for (const source of sources) {
+    const cle = source.type_mime ? CLE_DOCUMENT : domaineDe(source.url);
+    if (cle && !cles.includes(cle)) cles.push(cle);
+  }
+  return cles;
 }
 
 // Aussi utilisé par la puce à plusieurs sources dans le texte (PuceSource.tsx, 05/12/2026) :
@@ -37,16 +48,7 @@ export function CerclesSources({
   compteur?: boolean;
   max?: number;
 }) {
-  // Un cercle par site, dans l'ordre des sources : deux pages du même site ne donnent qu'un logo.
-  const domaines: string[] = [];
-  const documents = new Set<string>();
-  for (const source of sources) {
-    const domaine = domaineDe(source.url);
-    // Un seul cercle « document » pour tous les fichiers.
-    const cle = source.type_mime ? CLE_DOCUMENT : domaine;
-    if (source.type_mime) documents.add(CLE_DOCUMENT);
-    if (cle && !domaines.includes(cle)) domaines.push(cle);
-  }
+  const domaines = clesDeSources(sources);
   if (!domaines.length) return null;
 
   const montres = domaines.slice(0, max);
@@ -60,11 +62,11 @@ export function CerclesSources({
         {montres.map((domaine, index) => (
           <span
             key={domaine}
-            title={documents.has(domaine) ? undefined : domaine}
+            title={domaine === CLE_DOCUMENT ? undefined : domaine}
             style={{ width: TAILLE_CERCLE, height: TAILLE_CERCLE, marginLeft: index === 0 ? 0 : -5, zIndex: montres.length - index }}
             className="relative flex items-center justify-center overflow-hidden rounded-full border border-dj-bordure bg-dj-fond"
           >
-            {documents.has(domaine) ? (
+            {domaine === CLE_DOCUMENT ? (
               <FileText size={TAILLE_LOGO - 2} />
             ) : (
               <LogoSite domaine={domaine} size={TAILLE_LOGO} />

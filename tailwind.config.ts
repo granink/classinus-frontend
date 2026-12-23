@@ -56,6 +56,9 @@ const config: Config = {
           // Ajouté 30/08/2026 (tâche 3, Material 3 Expressive) : voir le
           // commentaire sur --dj-accent-1-conteneur dans globals.css.
           "accent-1-conteneur": "var(--dj-accent-1-conteneur)",
+          // Ajouté 15/12/2026 : état sélectionné neutre (fond et bordure), voir globals.css.
+          choisi: "var(--dj-choisi)",
+          "choisi-bordure": "var(--dj-choisi-bordure)",
           "accent-2": "var(--dj-accent-2)",
           texte: "var(--dj-texte)",
           "texte-muet": "var(--dj-texte-muet)",
@@ -83,7 +86,7 @@ const config: Config = {
         "dj-shimmer-texte": "var(--dj-shimmer-texte)",
       },
       fontFamily: {
-        display: ["var(--font-fraunces)", "serif"],
+        display: ["var(--font-newsreader)", "serif"],
         sans: ["var(--font-inter)", "sans-serif"],
         mono: ["var(--font-jetbrains-mono)", "monospace"],
         // 02/11/2026 : police des blocs de code du chat uniquement (BlocCode,
@@ -179,6 +182,11 @@ const config: Config = {
           from: { opacity: "0", transform: "translateX(100%)" },
           to: { opacity: "1", transform: "translateX(0)" },
         },
+        // Panneau du chat sur téléphone : il monte depuis le bas de l'écran (09/12/2026).
+        "dj-feuille-bas": {
+          from: { opacity: "0", transform: "translateY(100%)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
         "cgpt-entree-modal": {
           from: { opacity: "0", transform: "translateY(12px) scale(.96)" },
           to: { opacity: "1", transform: "translateY(0) scale(1)" },
@@ -232,6 +240,15 @@ const config: Config = {
         "dj-shimmer": {
           "0%": { backgroundPosition: "200% 0" },
           "100%": { backgroundPosition: "-200% 0" },
+        },
+        // Balayage calme pour les blocs skeleton uniquement (le texte qui
+        // scintille garde dj-shimmer). Sur un fond de 250% de large, la
+        // lumière n'est visible que de 140% à -40%, soit environ 1,8 fois la
+        // largeur du bloc, au lieu de 6 fois avec dj-shimmer : elle glisse
+        // sans temps mort, puis une courte pause avant de repartir.
+        "dj-shimmer-bloc": {
+          "0%": { backgroundPosition: "140% 0" },
+          "80%, 100%": { backgroundPosition: "-40% 0" },
         },
         // Ligne connectrice entre outils (15/09/2026, demande Bourama) :
         // se trace du haut vers le bas plutôt que d'apparaître déjà en
@@ -307,6 +324,7 @@ const config: Config = {
         "cgpt-entree-message": "cgpt-entree-message 0.4s cubic-bezier(.25,.8,.35,1) both",
         "dj-entree-droite": "dj-entree-droite 0.35s cubic-bezier(.25,.8,.35,1) both",
         "dj-chat-droite": "dj-chat-droite 0.3s cubic-bezier(.25,.8,.35,1) both",
+        "dj-feuille-bas": "dj-feuille-bas 0.3s cubic-bezier(.25,.8,.35,1) both",
         "cgpt-entree-modal": "cgpt-entree-modal 0.35s cubic-bezier(.25,.8,.35,1) both",
         // Durée alignée sur DUREE_FERMETURE_MS dans useFermetureAnimee.ts
         // -- si l'une change, changer l'autre (le hook attend cette durée
@@ -322,6 +340,7 @@ const config: Config = {
         // décélération franche de cgpt-doux n'a pas de sens répétée en
         // boucle.
         "dj-shimmer": "dj-shimmer 2.2s ease-in-out infinite",
+        "dj-shimmer-bloc": "dj-shimmer-bloc 3.2s ease-in-out infinite",
         "dj-ligne-trace": "dj-ligne-trace 0.18s ease-out both",
         "dj-roue-entree": "dj-roue-entree 0.16s ease-out both",
         "dj-roue-sortie": "dj-roue-sortie 0.16s ease-in both",

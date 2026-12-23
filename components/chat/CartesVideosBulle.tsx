@@ -3,7 +3,8 @@
 "use client";
 
 import { useState } from "react";
-import { Play, X } from "lucide-react";
+import { Play } from "lucide-react";
+import { LecteurYoutubeCadre } from "./LecteurYoutubeCadre";
 
 // Cartes de vidéos affichées automatiquement sous le message pour les outils
 // qui renvoient une liste de vidéos (par exemple Higgsfield) quand le modèle
@@ -37,26 +38,8 @@ function idDeLaVideo(video: VideoTrouvee): string | null {
 }
 
 function LecteurSurPlace({ idVideo, titre, onFermer }: { idVideo: string; titre: string; onFermer: () => void }) {
-  return (
-    <div className="relative aspect-video w-full animate-dj-fade-in-rapide overflow-hidden bg-black">
-      <iframe
-        src={`https://www.youtube.com/embed/${idVideo}?autoplay=1`}
-        title={titre}
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowFullScreen
-        referrerPolicy="strict-origin-when-cross-origin"
-        className="h-full w-full"
-      />
-      <button
-        type="button"
-        onClick={onFermer}
-        aria-label="Fermer la vidéo"
-        className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white transition-colors hover:bg-black/90"
-      >
-        <X size={15} />
-      </button>
-    </div>
-  );
+  // 19/12/2026 : le cadre (chargement, lien de secours, relais natif) est partagé, voir LecteurYoutubeCadre.tsx.
+  return <LecteurYoutubeCadre idVideo={idVideo} titre={titre} onFermer={onFermer} className="animate-dj-fade-in-rapide" />;
 }
 
 export function CartesVideosBulle({ videos }: { videos?: VideoTrouvee[] }) {

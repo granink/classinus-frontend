@@ -3,6 +3,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { estFichierMarkdown } from "@/lib/typesFichiers";
 import dynamic from "next/dynamic";
 import { X, ExternalLink, Loader2, File as IconFichier, Copy, Check, FolderOpen, Maximize2, Minimize2 } from "lucide-react";
 import { MenuActionsCarte } from "./MenuActionsCarte";
@@ -12,7 +13,6 @@ import { LinkPreview } from "./chat/LinkPreview";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { ApercuOffice } from "./lecteurs/office/ApercuOffice";
 import { LecteurAudioClassinus } from "./lecteurs/media/LecteurAudioClassinus";
-import { LecteurVideoClassinus } from "./lecteurs/media/LecteurVideoClassinus";
 import { telecharger } from "@/lib/telecharger";
 import { nomAffichageFichier } from "@/lib/nomFichierBibliotheque";
 import {
@@ -25,6 +25,8 @@ import { useEtatTelechargement } from "@/lib/etatTelechargements";
 import { ouvrirSiteExterieur } from "@/lib/liensSortants";
 import { copierMarkdownFormate } from "@/lib/copierMarkdown";
 import { extensionDeLien, langageDeCode } from "@/lib/langagesCode";
+import { extensionDuFichier, genreEtendu } from "@/lib/lecteurs/formatsEtendus";
+import { LecteurVideoCompatible } from "./lecteurs/media/LecteurVideoCompatible";
 import { TelechargerCopierModal } from "./TelechargerCopierModal";
 import { useFichierBibliothequeDansLecteur } from "./useFichierBibliothequeDansLecteur";
 
@@ -68,6 +70,12 @@ export const TYPES_MIME_OFFICE = new Set([
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   "application/vnd.ms-powerpoint",
   "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  // OpenDocument et RTF : convertis par le serveur (17/12/2026).
+  "application/vnd.oasis.opendocument.text",
+  "application/vnd.oasis.opendocument.spreadsheet",
+  "application/vnd.oasis.opendocument.presentation",
+  "application/rtf",
+  "text/rtf",
 ]);
 
 // Types texte "supplémentaires" -- 25/08, Bourama : "les autres cas tu ne
@@ -100,9 +108,7 @@ export function estFichierTexteParExtension(nomFichier: string) {
 // OS qui a fait l'upload, un ".md" arrive parfois avec type_mime vide ou
 // "application/octet-stream" (le type "text/markdown" n'est pas garanti
 // comme il l'est pour "image/png" par exemple).
-export function estFichierMarkdown(nomFichier: string, typeMime: string) {
-  return /\.mdx?$/i.test(nomFichier) || typeMime === "text/markdown" || typeMime === "text/x-markdown";
-}
+export { estFichierMarkdown };
 
 // Fenêtre par-dessus la page (modal) qui remplace le "lien qui ouvre un
 // nouvel onglet" de EspaceBibliotheque.tsx (Bourama 17/08 : "rien pour
@@ -156,8 +162,8 @@ function BoutonCopier({ texte, formate = false, libelle = "Copier" }: { texte: s
       else await navigator.clipboard.writeText(texte);
       setCopie(true);
       setTimeout(() => setCopie(false), 1500);
-    } catch {
-      // Silencieux -- action secondaire, une erreur de presse-papier ne
+    } catch (erreurIgnoree) {
+      console.debug("VisionneuseBibliotheque : erreur ignorée", erreurIgnoree); // Silencieux -- action secondaire, une erreur de presse-papier ne
       // doit rien casser dans la visionneuse.
     }
   }
@@ -510,7 +516,9 @@ export function VisionneuseBibliotheque({
   if (!fichier && !enSortie) return null;
   if (!f) return null;
 
-  const estImage = f.type_mime.startsWith("image/");
+  // CSV, archives, 3D, LaTeX, DjVu, HEIC et TIFF ont leur propre aperçu (17/12/2026), quel que soit leur type.
+  const etendu = genreEtendu(extensionDuFichier(f.nom_fichier), null, f.type_mime) !== null;
+  const estImage = !etendu && f.type_mime.startsWith("image/");
   const estAudio = f.type_mime.startsWith("audio/");
   const estVideo = f.type_mime.startsWith("video/");
   const estPdf = f.type_mime === "application/pdf";
@@ -518,9 +526,10 @@ export function VisionneuseBibliotheque({
   const estMarkdown = !estLien && estFichierMarkdown(f.nom_fichier, f.type_mime);
   // Un CSV envoyé depuis Windows porte le type Excel : c'est du texte.
   const estCsv = /\.csv$/i.test(f.nom_fichier);
-  const estOffice = !estCsv && TYPES_MIME_OFFICE.has(f.type_mime);
-  const estTexte = !estLien && !estMarkdown && (estCsv || estTypeTexteLisible(f.type_mime) || estFichierTexteParExtension(f.nom_fichier));
+  const estOffice = !etendu && !estCsv && (TYPES_MIME_OFFICE.has(f.type_mime) || /\.(odt|ods|odp|rtf)$/i.test(f.nom_fichier));
+  const estTexte = !etendu && !estOffice && !estLien && !estMarkdown && (estCsv || estTypeTexteLisible(f.type_mime) || estFichierTexteParExtension(f.nom_fichier));
   const estAutre =
+    etendu ||
     !estPdf && !estImage && !estAudio && !estVideo && !estTexte && !estMarkdown && !estLien && !estOffice;
   const titre = nomAffichageFichier(f);
 
@@ -613,7 +622,7 @@ export function VisionneuseBibliotheque({
           )}
 
           {estVideo && (
-            <LecteurVideoClassinus src={f.url_publique} titre={titre} className={pleinEcran ? "h-full" : ""} />
+            <LecteurVideoCompatible src={f.url_publique} nomFichier={f.nom_fichier} titre={titre} className={pleinEcran ? "h-full" : ""} />
           )}
 
           {estTexte && <ContenuTexte href={f.url_publique} />}

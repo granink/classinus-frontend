@@ -28,6 +28,8 @@ import type { SkillAffiche } from "@/lib/affichageSkills";
 export type ImageLecteur = {
   src: string;
   alt?: string;
+  /** Source affichée sous le titre dans l'aperçu (nom du site ou crédit), comme sur Google Images. */
+  source?: string;
   /** Ajout à la bibliothèque proposé avec le téléchargement (fichier externe ou public). */
   surCopie?: () => Promise<void>;
 };
@@ -210,18 +212,6 @@ export function useFichierOuvert(id: string): boolean {
   );
 }
 
-/** Vrai si cette image est celle affichée dans le volet en ce moment. */
-export function useImageOuverte(src: string): boolean {
-  return useSyncExternalStore(
-    abonner,
-    () => {
-      const c = etat.contenu;
-      return c?.genre === "images" && c.liste[c.index]?.src === src;
-    },
-    () => false
-  );
-}
-
 // Largeur choisie par l'utilisateur en tirant la barre : mémorisée d'une
 // session à l'autre. Le stockage peut être indisponible (navigation privée,
 // données bloquées) : toute lecture ou écriture est protégée.
@@ -242,8 +232,8 @@ export function lireLargeurLecteur(): number {
 export function ecrireLargeurLecteur(largeur: number) {
   try {
     window.localStorage.setItem(CLE_LARGEUR, String(Math.round(largeur)));
-  } catch {
-    // Sans stockage, la largeur n'est simplement pas mémorisée.
+  } catch (erreurIgnoree) {
+    console.debug("lecteurLateral : erreur ignorée", erreurIgnoree); // Sans stockage, la largeur n'est simplement pas mémorisée.
   }
 }
 
@@ -280,8 +270,8 @@ export function lireOuvertureAuto(): boolean {
   try {
     const brut = window.localStorage.getItem(CLE_OUVERTURE_AUTO);
     if (brut !== null) return brut !== "0";
-  } catch {
-    // Sans stockage, on retombe sur la valeur gardée en mémoire.
+  } catch (erreurIgnoree) {
+    console.debug("lecteurLateral : erreur ignorée", erreurIgnoree); // Sans stockage, on retombe sur la valeur gardée en mémoire.
   }
   return ouvertureAutoEnMemoire ?? true;
 }
@@ -290,8 +280,8 @@ export function ecrireOuvertureAuto(actif: boolean) {
   ouvertureAutoEnMemoire = actif;
   try {
     window.localStorage.setItem(CLE_OUVERTURE_AUTO, actif ? "1" : "0");
-  } catch {
-    // Valeur déjà gardée en mémoire plus haut.
+  } catch (erreurIgnoree) {
+    console.debug("lecteurLateral : erreur ignorée", erreurIgnoree); // Valeur déjà gardée en mémoire plus haut.
   }
   window.dispatchEvent(new Event(EVENEMENT_OUVERTURE_AUTO));
 }

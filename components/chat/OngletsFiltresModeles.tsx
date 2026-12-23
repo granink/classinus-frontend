@@ -7,13 +7,13 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
 import { libelleParLangue } from "@/lib/effortModele";
 import { texteFiltre, type FiltreActif, type FiltresModeles } from "@/lib/filtresModeles";
-import { IconeFournisseur } from "./IconeFournisseur";
+import { IconeEntreprise } from "@/components/abonnements/IconeEntreprise";
 import { IconeSpecialite } from "./IconesFiltresModeles";
 import type { FournisseurFiltre } from "./PanneauFiltresModeles";
 
 // Filtres du panneau des modèles, version téléphone (toucher), en onglets dans l'en-tête du panneau (10/12/2026, demande de
 // Bourama, reprise de la toute première version du 07/12/2026). Trois lignes d'onglets : la spécialité, la puissance, le
-// fournisseur (avec son logo). Chaque ligne commence par Tous et défile sur le côté sans barre visible quand la place manque.
+// fournisseur (avec le logo de son entreprise, pas celui du modèle). Chaque ligne commence par Tous et défile sur le côté sans barre visible quand la place manque.
 // Tant qu'il reste des onglets cachés à droite, un dégradé et une flèche en bord de ligne disent de glisser vers la droite
 // (RangeeDefilante) ; ils s'estompent quand on arrive au bout. Disponible n'est plus un filtre : les modèles utilisables sont
 // toujours en haut de la liste. Sur PC, c'est le menu en cascade qui sert (PanneauFiltresModeles.tsx).
@@ -22,7 +22,7 @@ const RANGEE = "flex items-center gap-4 overflow-x-auto [scrollbar-width:none] [
 
 function classeOnglet(actif: boolean): string {
   return `-mb-px flex flex-shrink-0 items-center gap-1.5 border-b-2 px-0.5 pb-1.5 pt-1 text-xs font-bold transition-colors duration-200 ${
-    actif ? "border-dj-accent-1 text-dj-texte" : "border-transparent text-dj-texte-muet hover:text-dj-texte"
+    actif ? "border-dj-texte text-dj-texte" : "border-transparent text-dj-texte-muet hover:text-dj-texte"
   }`;
 }
 
@@ -135,7 +135,7 @@ export function OngletsFiltresModeles({
           </Onglet>
           {fournisseurs.map((f) => (
             <Onglet key={f.id} actif={filtre.fournisseur === f.id} onClick={() => onChange({ ...filtre, fournisseur: f.id })}>
-              <IconeFournisseur distributeur={f.id} taille={13} />
+              <IconeEntreprise distributeur={f.id} taille={13} />
               {f.nom}
             </Onglet>
           ))}

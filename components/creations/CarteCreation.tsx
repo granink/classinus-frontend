@@ -45,7 +45,7 @@ export function CarteCreation({ creation }: { creation: Creation }) {
   }, [visible]);
 
   return (
-    <article ref={conteneur} className="flex flex-col gap-2">
+    <article ref={conteneur} id={`creation-${creation.id}`} className="flex scroll-mt-20 flex-col gap-2">
       <p className="px-1 text-xs text-dj-texte-muet">{dateCreation(creation.created_at)}</p>
       {visible ? (
         <RenduMarkdownAutonome texte={entourer(creation.type, creation.code)} conversationId={creation.conversation_id ?? undefined} />

@@ -38,7 +38,6 @@ export type ModeleDisponible = {
   distributeur: string;
   // Nom du fournisseur tel que Supabase le donne (colonne nom_affiche de fournisseurs_llm).
   nom_distributeur?: string | null;
-  palier: string;
   efforts?: string[];
   effort_defaut?: string | null;
   // Nom de chaque niveau d'effort et titre de la ligne d'efforts, par langue (textes effort_<niveau> et
@@ -79,6 +78,28 @@ export const LABELS_DISTRIBUTEUR: Record<string, string> = {
   nvidia: "NVIDIA",
   openrouter: "OpenRouter",
 };
+
+// Ordre des fournisseurs dans le panneau des modèles en haut du chat et dans le menu "@" (11/12/2026, demande de Bourama) :
+// Claude, ChatGPT, Google, Grok, Meta, DeepSeek, Perplexity, Kimi, Mistral, Z.ai, Qwen, Amazon, NVIDIA, MiniMax puis OpenRouter (ajouté le 12/12/2026, sans quoi le fournisseur n'apparaît pas dans le panneau). L'ordre
+// ci-dessus continue de servir aux réglages de la barre de saisie, qui ne changent pas.
+export const ORDRE_DISTRIBUTEURS_PANNEAU_MODELES = [
+  "claude",
+  "gpt",
+  "gemini",
+  "grok",
+  "meta",
+  "deepseek",
+  "perplexity",
+  "kimi",
+  "mistral",
+  "zai",
+  "alibaba",
+  "amazon",
+  "nvidia",
+  "minimax",
+  "bytedance",
+  "openrouter",
+];
 
 // Nom affiché d'un fournisseur : celui que Supabase donne (nom_distributeur, porté par chacun de ses
 // modèles), sinon la liste de repli ci-dessus, sinon l'identifiant lui-même.

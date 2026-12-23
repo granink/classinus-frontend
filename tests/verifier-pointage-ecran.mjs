@@ -23,12 +23,14 @@ try {
   await build({ entryPoints: [join(racine, 'packages/capacitor-superposition-electron/electron/src/plugin.mts')], outfile: natif, bundle: true, format: 'esm', platform: 'node',
     define: {'process.platform': '"win32"'}, plugins: [substitutions({
       'electron': `const t=globalThis.testPointage;
-        export const app={isPackaged:false,getLoginItemSettings:()=>({openAtLogin:false}),setLoginItemSettings:()=>{}};
+        export const app={isPackaged:false,on:()=>{},getLoginItemSettings:()=>({openAtLogin:false}),setLoginItemSettings:()=>{}};
+        export const globalShortcut={register:()=>true,unregister:()=>{},unregisterAll:()=>{},isRegistered:()=>false};
+        const proxy=(o)=>new Proxy(o,{get:(t,k)=>k in t?t[k]:(()=>false)});
         export const BrowserWindow={getAllWindows:()=>[
-          {getTitle:()=>"Classinus",isDestroyed:()=>false,getContentBounds:()=>t.bornes,webContents:{getZoomFactor:()=>t.zoom}},
-          {getTitle:()=>"classinus-superposition-agent",isDestroyed:()=>false,showInactive:()=>{},hide:()=>{},getContentBounds:()=>t.origine,webContents:{getZoomFactor:()=>t.zoomSuperposition}}
-        ]};
-        export const screen={screenToDipPoint:p=>({x:p.x/1.5,y:p.y/1.5}),getAllDisplays:()=>[{bounds:{x:-1280,y:-100,width:3200,height:1180}}]};`,
+          {on:()=>{},once:()=>{},getTitle:()=>"Classinus",isDestroyed:()=>false,getContentBounds:()=>t.bornes,webContents:{getZoomFactor:()=>t.zoom}},
+          {on:()=>{},once:()=>{},getTitle:()=>"classinus-superposition-agent",isDestroyed:()=>false,showInactive:()=>{},hide:()=>{},getContentBounds:()=>t.origine,webContents:{getZoomFactor:()=>t.zoomSuperposition}}
+        ].map(proxy)};
+        export const screen={screenToDipPoint:p=>({x:p.x/1.5,y:p.y/1.5}),getAllDisplays:()=>[{bounds:{x:-1280,y:-100,width:3200,height:1180}}],getDisplayNearestPoint:()=>({bounds:{x:-1280,y:-100,width:3200,height:1180},workArea:{x:-1280,y:-100,width:3200,height:1180}})};`,
       '@capawesome/capacitor-electron/plugin': `export class ElectronPlugin{context={notifyListeners:(nom,etat)=>globalThis.testPointage.notifications.push({nom,etat})}}; export const defineElectronPlugin=(_,C)=>new C();`,
     })] });
   const { SuperpositionAgent: pont, pointerCurseurEcran } = await import(pathToFileURL(natif).href);
@@ -106,3 +108,5 @@ try {
   delete globalThis.testPointage; delete globalThis.window; delete globalThis.HTMLElement;
   await rm(temporaire,{recursive:true,force:true});
 }
+// Le plugin garde des minuteries ouvertes (suivi de la fenêtre) : on quitte une fois les vérifications réussies.
+process.exit(0);

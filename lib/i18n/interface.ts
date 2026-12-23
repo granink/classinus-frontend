@@ -1,11 +1,12 @@
 import type { Locale } from "./locale";
+import { EN_DECOUVRIR_USAGES } from "@/lib/i18n/textesDecouvrirUsages";
 import { EN_POSITIONNEMENT_DECOUVRIR } from "@/lib/i18n/positionnementDecouvrir";
-import { EN_GUIDES_DECOUVRIR } from "@/lib/i18n/textesGuidesDecouvrir";
 import { EN_PRODUITS } from "@/lib/i18n/textesProduits";
 import { EN_PROFILS } from "@/lib/i18n/textesProfils";
 import { EN_BLOG } from "@/lib/i18n/textesBlog";
 import { EN_EDITEUR_BLOG } from "@/lib/i18n/textesEditeurBlog";
 import { EN_AFFICHAGES_RICHES } from "@/lib/i18n/textesAffichagesRiches";
+import { EN_TETE_INTERFACE } from "@/lib/i18n/textesTeteInterface";
 
 /**
  * Dictionnaire de l'interface Classinus.
@@ -14,51 +15,6 @@ import { EN_AFFICHAGES_RICHES } from "@/lib/i18n/textesAffichagesRiches";
  * l'IA ne sont pas traduits par cette couche.
  */
 const EN: Record<string, string> = {
-  // Titres de bienvenue des pages d'inscription et de connexion (30/11/2026).
-  "Bon retour sur Classinus": "Welcome back to Classinus",
-  // Sections masquées, Communauté et Perso (28/11/2026).
-  "Communauté": "Community",
-  "Produits": "Products",
-  "Appli MCP": "MCP apps",
-  "Personnalisés": "Custom",
-  "Cette section arrive bientôt": "This section is coming soon",
-  "Écris et lance du code, avec tes fichiers sous la main": "Write and run code, with your files at hand",
-  "Les articles de la communauté": "Articles from the community",
-  "Les produits de la communauté": "Products from the community",
-  "Relie tes applications et tes serveurs MCP à Classinus": "Connect your apps and your MCP servers to Classinus",
-  "Thème, relances proactives et démarrage avec Windows": "Theme, proactive reminders, and startup with Windows",
-  "Thème, relances proactives, mode pédagogique et démarrage avec Windows": "Theme, proactive reminders, teaching mode, and startup with Windows",
-  "à tes applications MCP": "to your MCP apps",
-  "On te ramène à tes applications MCP.": "Taking you back to your MCP apps.",
-  "Connecte-toi ou crée un compte pour gérer tes applications MCP.": "Sign in or create an account to manage your MCP apps.",
-  "Crée des procédures, règles, comportements et styles pour guider les réponses de Classinus. Chaque type a son propre format ; active les éléments utiles.": "Create procedures, rules, behaviors, and styles to guide Classinus answers. Each type has its own format; enable the items you need.",
-  "La Configuration regroupe quatre types d'éléments : une procédure décrit une suite d'étapes ; une règle formule une consigne courte ; un comportement décrit comment Classinus doit réagir dans une situation précise ; un style définit le ton ou la manière d'écrire à reproduire. Tu peux créer ou modifier ces éléments et activer ceux dont tu as besoin.": "Configuration brings together four types of items: a procedure describes a series of steps; a rule states a short instruction; a behavior describes how Classinus should react in a specific situation; a style sets the tone or writing manner to reproduce. You can create or edit these items and enable the ones you need.",
-  "Crée et modifie tes consignes personnelles pour adapter les réponses de Classinus.": "Create and edit your personal instructions to tailor Classinus answers.",
-  "Tes consignes perso pour Classinus. Tu peux en ajouter plusieurs, clique sur l'une d'elles pour l'ouvrir en grand et la modifier tranquillement.": "Your personal instructions for Classinus. You can add several, click one of them to open it full size and edit it at your own pace.",
-  "Aller à Éditeur": "Go to Editor",
-  "Aller à Communauté": "Go to Community",
-  "Aller à Documents": "Go to Documents",
-  "Aller à Skills": "Go to Skills",
-  "Aller à Mémoire": "Go to Memory",
-  "Aller à Utiliser Classinus dans Claude": "Go to Use Classinus in Claude",
-  "Aller à Utiliser Classinus dans Thonny": "Go to Use Classinus in Thonny",
-  // Flèches des barres de défilement (27/11/2026).
-  "Défiler vers le haut": "Scroll up",
-  "Défiler vers le bas": "Scroll down",
-  "Défiler vers la gauche": "Scroll left",
-  "Défiler vers la droite": "Scroll right",
-  // Ouverture automatique du lecteur et code dans le lecteur (28/11/2026).
-  "Ouverture automatique du lecteur": "Automatic reader opening",
-  "À la fin d'une réponse, ouvre à droite de Classinus le premier fichier qu'elle contient (document, code, note, image, audio ou vidéo). Ordinateur seulement, réglage propre à cet appareil.": "When an answer ends, opens the first file it contains (document, code, note, image, audio or video) to the right of Classinus. Computer only, a setting of this device.",
-  "Ouverture automatique activée.": "Automatic opening enabled.",
-  "Ouverture automatique désactivée.": "Automatic opening disabled.",
-  // Mode pédagogique, réglage des Préférences (03/12/2026).
-  "Réaffiche Bureau (audit, codes, programme, signalements), les codes et les modes pédagogiques du chat. Ce réglage ne concerne que ton compte.": "Shows Desktop again (audit, codes, program, reports), the codes and the teaching modes of the chat. This setting only applies to your account.",
-  "Mode pédagogique activé.": "Teaching mode enabled.",
-  "Mode pédagogique désactivé.": "Teaching mode disabled.",
-  "Désactive pour retirer Audit hebdomadaire, Programme et Signalements de Bureau.": "Turn off to remove Weekly audit, Program and Reports from Desktop.",
-  "Sections prof affichées dans Bureau.": "Teacher sections shown in Desktop.",
-  "Sections prof masquées dans Bureau.": "Teacher sections hidden in Desktop.",
   // Lecteur à côté du chat (27/11/2026).
   "Comment ouvrir un fichier ou une image à côté de la conversation ?": "How do I open a file or an image beside the conversation?",
   "Quand Classinus te donne un fichier (PDF, livre numérique, Word, Excel, PowerPoint, texte, code), une image, un audio ou une vidéo, clique dessus : il s'ouvre dans un volet à droite de Classinus, et tu peux continuer à discuter pendant que tu lis. Tire la barre au milieu pour élargir ou rétrécir le volet, la largeur est mémorisée. Le bouton à flèche vers la gauche l'étire vers la gauche sur toute la place en poussant Classinus, le même bouton à flèche vers la droite le ramène à sa largeur, et un nouveau fichier remplace celui qui est ouvert. Les notes de ta bibliothèque s'ouvrent aussi dans ce volet. Dans les autres pages (la bibliothèque par exemple), le fichier prend la place de la page et Classinus reste à droite : la flèche de retour te ramène à la page. Sur ordinateur, à la fin d'une réponse, le premier fichier qu'elle contient s'ouvre tout seul à droite ; tu peux couper cela dans Paramètres > Préférences (Ouverture automatique du lecteur). Sur téléphone, le fichier s'ouvre en plein écran avec une flèche pour revenir à la conversation.": "When Classinus gives you a file (PDF, e-book, Word, Excel, PowerPoint, text, code), an image, an audio or a video, click it: it opens in a pane to the right of Classinus, and you can keep talking while you read. Drag the bar in the middle to widen or narrow the pane, the width is remembered. The button with a left arrow stretches it to the left over all the available space, pushing Classinus out, the same button with a right arrow brings it back to its width, and a new file replaces the one that is open. Your library notes also open in this pane. On the other pages (the library, for example), the file takes the place of the page and Classinus stays on the right: the back arrow takes you back to the page. On a computer, when a reply ends, the first file it contains opens by itself on the right; you can turn this off in Settings > Preferences (Automatic reader opening). On a phone, the file opens full screen with an arrow to go back to the conversation.",
@@ -298,6 +254,7 @@ const EN: Record<string, string> = {
   "annuler le téléchargement": "Cancel download",
   "nouveau": "New",
   "nouvelle conversation": "New conversation",
+  "Nouvelle conversation": "New conversation",
   "nouvelle procédure": "New procedure",
   "nouvelle règle": "New rule",
   "historique": "History",
@@ -466,7 +423,6 @@ const EN: Record<string, string> = {
   "dossier": "Folder",
   "fichier": "File",
   "charger davantage": "Load more",
-  "voir le profil": "View profile",
   "paramètres du profil": "Profile settings",
   "mon profil": "My profile",
   "mettre à jour le profil": "Update profile",
@@ -479,8 +435,8 @@ const EN: Record<string, string> = {
   "traduction automatique des erreurs": "Automatic error translation",
   "langue de traduction des erreurs": "Error translation language",
   "langue utilisée par le bouton \"traduire\" sous une erreur d'exécution de code.": "Language used by the Translate button below a code execution error.",
-  "traduit dès qu'une erreur apparaît, sans avoir à cliquer sur \"traduire\".": "Translate errors as soon as they appear, without clicking Translate.",
-  "autorise classinus à te relancer si tu es inactif, pour ne pas perdre le fil.": "Allow Classinus to remind you when you are inactive so you don't lose track.",
+  "Traduit dès qu'une erreur apparaît, sans cliquer sur « Traduire ».": "Translates as soon as an error appears, without clicking Translate.",
+  "Classinus peut te relancer si tu es inactif, pour ne pas perdre le fil.": "Classinus can remind you if you are inactive, so you don't lose track.",
   "désactive pour retirer audit hebdomadaire, programme et signalements de bureau.": "Turn this off to hide Weekly audit, Curriculum, and Reports from Workspace.",
   "Replier le panneau de Classinus": "Collapse the Classinus panel",
   "Déplier le panneau de Classinus": "Expand the Classinus panel",
@@ -531,7 +487,6 @@ const EN: Record<string, string> = {
   "CGU, droit d'auteur, politique de confidentialité": "Terms of use, copyright, and privacy policy",
   "Connecteur Notion, mise à jour, nom de l'appareil": "Notion connector, update, and device name",
   "Autoriser Classinus à lire et agir dans les apps choisies": "Allow Classinus to read and act in selected apps",
-  "Voir le profil": "View profile",
   "Paramètres": "Settings",
   "Exporter mes données": "Export my data",
   "Supprimer mon compte": "Delete my account",
@@ -712,6 +667,8 @@ const EN: Record<string, string> = {
   "Découvre la plateforme qui donne accès aux grands modèles d'IA en Afrique : agents personnalisables, connecteurs MCP, recherche, création de documents et exécution de code.": "Discover the platform that gives access to major AI models in Africa: customizable agents, MCP connectors, search, document creation, and code execution.",
   "Découvre Classinus : modèles d'IA, agents et applications connectées": "Discover Classinus: AI models, agents, and connected apps",
   "Classinus est une plateforme qui permet d'accéder aux grands modèles d'IA en Afrique, avec les outils pour s'en servir : agents personnalisables, connecteurs vers des applications, recherche web et documentaire, création de fichiers et exécution de code.": "Classinus is a platform that gives access to major AI models in Africa, with the tools to use them: customizable agents, connectors to apps, web and document search, file creation, and code execution.",
+  "Classinus donne accès aux grands modèles d'IA en Afrique, avec agents, connecteurs, recherche web, création de fichiers et code. Sur web, Android et Windows.": "Classinus gives access to major AI models in Africa, with agents, connectors, web search, file creation and code. On web, Android and Windows.",
+  "Logo de Classinus": "Classinus logo",
   "Classinus s'adresse d'abord aux personnes en Afrique qui veulent accéder à plusieurs grands modèles d'IA, connecter leurs applications, créer, rechercher, programmer ou organiser leurs projets. Il comprend aussi, en option, des outils d'apprentissage et un Bureau avec des fonctions réservées aux enseignants.": "Classinus is aimed first at people in Africa who want to access several leading AI models, connect their apps, create, research, code, or organize their projects. It also includes optional learning tools and a Workspace with features reserved for teachers.", 
   "Classinus s'adresse d'abord aux personnes en Afrique qui souhaitent accéder à plusieurs grands modèles d'IA, connecter leurs applications, créer, rechercher, programmer ou organiser leurs projets. Il propose aussi, en option, des outils d'apprentissage et un Bureau avec des fonctions réservées aux enseignants.": "Classinus is aimed first at people in Africa who want to access several leading AI models, connect their apps, create, research, code, or organize their projects. It also offers optional learning tools and a Workspace with features reserved for teachers.", 
   "Pourquoi Classinus s'adresse-t-il d'abord à l'Afrique ?": "Why is Classinus aimed first at Africa?",
@@ -723,6 +680,7 @@ const EN: Record<string, string> = {
   "Tu peux choisir parmi plusieurs modèles d'IA, personnaliser des agents avec des skills, connecter des applications et services via des intégrations ou MCP, rechercher sur le web, créer des documents, générer du contenu et exécuter du code dans un espace isolé. Des outils d'apprentissage et d'organisation sont également disponibles en option.": "You can choose from several AI models, customize agents with skills, connect apps and services through integrations or MCP, search the web, create documents, generate content, and run code in an isolated workspace. Learning and organization tools are also available as optional features.", 
   "Quels modèles d'IA puis-je utiliser dans Classinus ?": "Which AI models can I use in Classinus?",
   "Le sélecteur de modèle affiche les modèles actuellement disponibles, regroupés par fournisseur. La sélection peut évoluer selon les modèles activés et les conditions de ton offre. Les modèles non encore disponibles sont signalés séparément.": "The model selector shows the models currently available, grouped by provider. The selection may change depending on which models are enabled and the terms of your plan. Models that are not yet available are shown separately.",
+  "Le sélecteur de modèle, en haut de la conversation, affiche les modèles rangés par fournisseur, chacun avec son logo. Ceux que ton abonnement ne couvre pas sont verrouillés et mènent à la page Abonnements. Les modèles que ton abonnement couvre sont toujours en haut de la liste. Tu peux les filtrer par spécialité, par puissance et par fournisseur (avec son logo) : sur ordinateur, un bouton de filtres, à côté des niveaux d'effort, ouvre au survol un menu en cascade ; sur téléphone, trois lignes d'onglets en haut du panneau défilent sur le côté, une flèche indiquant de glisser vers la droite. Chaque filtre a son propre Tous, et on peut combiner plusieurs filtres sans que le panneau se ferme. La liste détaillée est dans le guide des modèles d'IA disponibles.": "The model selector, at the top of the conversation, shows the models arranged by provider, each with its logo. The ones your plan does not cover are locked and lead to the Subscriptions page. The models your plan covers are always at the top of the list. You can filter them by specialty, by power and by provider (with its logo): on a computer, a filters button next to the effort levels opens a cascading menu on hover; on a phone, three rows of tabs at the top of the panel scroll sideways, with an arrow showing you can swipe right. Each filter has its own All, and you can combine several filters without the panel closing. The detailed list is in the guide to the available AI models.",
   "Puis-je utiliser une skill partagée par un autre utilisateur ?": "Can I use a skill shared by another user?",
   "Développer et tester du code avec Classinus": "Develop and test code with Classinus",
   "Ajoute tes documents à ta bibliothèque personnelle ou explore le catalogue partagé par la communauté. Tu peux demander à Classinus de s'appuyer sur ces ressources pour analyser un contenu ou retrouver un passage pertinent.": "Add your documents to your personal library or explore the catalog shared by the community. You can ask Classinus to use these resources to analyze content or find a relevant passage.",
@@ -1055,6 +1013,8 @@ const EN: Record<string, string> = {
   "Extraire la formule": "Extract formula",
   "Agrandir en plein écran": "Expand to full screen",
   "Pose ta question...": "Ask your question...",
+  "Pose ta question, @ pour un modèle précis, / pour ajouter du contexte": "Ask your question, @ for a specific model, / to add context",
+  "Pose ta question, @ modèle, / contexte": "Ask your question, @ model, / context",
   "Pose ta question…": "Ask your question…",
   "Répondre sans utiliser le contenu d'un enseignant": "Answer without using a teacher's content",
   "Choisir un ou plusieurs utilitaires": "Choose one or more tools",
@@ -1082,7 +1042,7 @@ const EN: Record<string, string> = {
   "Je suis prof": "I am a teacher",
   "Langue de traduction des erreurs": "Error translation language",
   "Langue de l'interface": "Interface language",
-  "Langue des menus et des textes de Classinus. Tant que tu n'en as pas choisi une, c'est celle de ton navigateur ou de ton téléphone (anglais si c'est l'anglais, sinon français). Les erreurs de code sont traduites dans la même langue.": "Language of Classinus menus and texts. Until you pick one, it follows your browser or phone language (English if that is English, otherwise French). Code errors are translated into the same language.",
+  "Langue des menus et des textes de Classinus. Par défaut, celle de ton appareil.": "Language of the menus and texts of Classinus. By default, the language of your device.",
   "Traduction automatique des erreurs": "Automatic error translation",
   "Traduction automatique activée.": "Automatic translation enabled.",
   "Traduction à la demande (bouton traduire).": "On-demand translation (Translate button).",
@@ -1701,7 +1661,7 @@ const EN: Record<string, string> = {
   "Accéder à l'application Classinus": "Open the Classinus app",
   "Annuler la sélection": "Cancel selection",
   "Privé (moi seul)": "Private (only me)",
-  "Échec du traitement -- l'IA ne peut pas retrouver ce fichier par son contenu. Un nouveau réessai automatique aura lieu sous peu.": "Processing failed—the AI cannot search this file's contents. It will retry automatically shortly.",
+  "Échec du traitement : l'IA ne peut pas retrouver ce fichier par son contenu. Un nouveau réessai automatique aura lieu sous peu.": "Processing failed: the AI cannot search this file's contents. It will retry automatically shortly.",
   "Rien à confirmer pour le moment.": "Nothing to confirm right now.",
   "Les fichiers sont déjà disponibles. Tu peux fermer l'app, ça continue côté serveur.": "The files are already available. You can close the app; processing continues on the server.",
   "Sélectionner": "Select",
@@ -1753,7 +1713,7 @@ const EN: Record<string, string> = {
   "Ce qui différencie Classinus": "What makes Classinus different",
   "Ce qu'il peut créer pour toi": "What it can create for you",
   "Les documents que tu envoies restent exploitables dans toutes tes conversations, pas seulement celle où tu les as postés.": "Documents you send can be used across all your conversations, not only the one where you uploaded them.",
-  "Calcul symbolique, éditeur de formules et de réactions chimiques, dessin de géométrie, pas juste du texte qui décrit une réponse.": "Symbolic calculation, a formula and chemical-reaction editor, and geometry drawing—not just text describing an answer.",
+  "Calcul symbolique, éditeur de formules et de réactions chimiques, dessin de géométrie, pas juste du texte qui décrit une réponse.": "Symbolic calculation, a formula and chemical-reaction editor, and geometry drawing, not just text describing an answer.",
   "S'installe sur téléphone ou ordinateur, avec notifications, pas juste un site ouvert dans un onglet.": "Install it on a phone or computer and receive notifications; it is not just a website open in a tab.",
   "Une IA qui agit, pas juste qui répond": "An AI that acts, not just answers",
   "Classinus peut naviguer dans l'appli comme toi, ajouter des documents dans ta bibliothèque, et mettre à jour sa mémoire de toi sans que tu aies à tout faire à la main.": "Classinus can navigate the app as you do, add documents to your library, and update its memory about you without making you do everything manually.",
@@ -1810,7 +1770,7 @@ const EN: Record<string, string> = {
   "Attaché à :": "Linked to:",
   "Aperçu": "Preview",
   "Mes codes = un vrai éditeur": "My codes = a real editor",
-  "Ce que l'IA lit vraiment quand elle consulte ce comportement. Tu peux le corriger directement ici -- si tu réédites le texte brut plus tard, il sera régénéré et remplacera ce que tu écris ici.": "What the AI actually reads when it uses this behavior. You can edit it here; if you later edit the raw text, it will be regenerated and replace what you write here.",
+  "Ce que l'IA lit vraiment quand elle consulte ce comportement. Tu peux le corriger directement ici : si tu réédites le texte brut plus tard, il sera régénéré et remplacera ce que tu écris ici.": "What the AI actually reads when it uses this behavior. You can edit it here; if you later edit the raw text, it will be regenerated and replace what you write here.",
   "Voir le contenu généré": "View generated content",
   "Voir le skill généré": "View the generated skill",
   "Ex : Réponses en langage simple": "E.g. Answers in plain language",
@@ -1946,6 +1906,10 @@ const EN: Record<string, string> = {
   "Garde au moins une ligne, ou supprime le fichier.": "Keep at least one line, or delete the file.",
   "Ce que Classinus retient de toi pour personnaliser vos échanges, rangé en fichiers, par rubrique : Vous (ton profil et tes préférences), Sujets, Domaines et Projets. Chaque fichier a un résumé et une liste de lignes courtes. Ça se construit tout seul au fil de tes conversations. Tu peux ouvrir un fichier pour le lire, corriger ses lignes une par une, ou le supprimer. Les Paramètres te permettent aussi de tout effacer d'un coup.": "What Classinus remembers about you to personalize your conversations, kept in files by section: You (your profile and preferences), Topics, Areas and Projects. Each file has a summary and a list of short lines. It builds itself as you chat. You can open a file to read it, correct its lines one by one, or delete it. Settings also let you erase everything at once.",
   "Crée un compte pour que Classinus se souvienne de toi.": "Create an account so Classinus can remember you.",
+  "Écrire un commentaire": "Write a comment",
+  "Connecte-toi ou crée un compte pour ouvrir un fichier de ta bibliothèque.": "Sign in or create an account to open a file from your library.",
+  "Connecte-toi ou crée un compte pour utiliser cette fonctionnalité.": "Sign in or create an account to use this feature.",
+  "Connecte-toi ou crée un compte pour gérer tes serveurs MCP personnalisés.": "Sign in or create an account to manage your custom MCP servers.",
   "Déplier": "Expand",
   "Éditer": "Edit",
   "par classe/élève": "by class/student",
@@ -1998,7 +1962,7 @@ const EN: Record<string, string> = {
   "Effacer toute ma mémoire": "Clear all my memory",
   "Poser une question à Classinus": "Ask Classinus a question",
   "À propos des sections": "About the sections",
-  "Le mot de passe doit faire au moins 6 caractères.": "Your password must be at least 6 characters long.",
+  "Le mot de passe doit faire au moins 8 caractères.": "Your password must be at least 8 characters long.",
   "Mot de passe mis à jour.": "Password updated.",
   "Impossible de mettre à jour le mot de passe, réessaie.": "Unable to update the password. Please try again.",
   "Mise à jour…": "Updating…",
@@ -2011,8 +1975,8 @@ const EN: Record<string, string> = {
   "Exploration de dossier en temps réel": "Real-time folder exploration",
   "Aucun élément pour l'instant.": "No items yet.",
   "Crée d'abord un code dans Mes codes pour pouvoir lui associer un programme de notions.": "First create a code in My codes so you can associate a concept curriculum with it.",
-  "Structure proposée -- vérifie avant d'appliquer (les notions existantes ne sont pas touchées) :": "Proposed structure — review before applying (existing concepts will not be changed):",
-  "Dépose un document (PDF, Word ou Excel) -- un sommaire, un plan de cours, une table des matières. Une structure de notions te sera proposée pour validation.": "Upload a document (PDF, Word, or Excel)—a syllabus, course outline, or table of contents. A concept structure will be proposed for your review.",
+  "Structure proposée, vérifie avant d'appliquer (les notions existantes ne sont pas touchées) :": "Proposed structure, review before applying (existing concepts will not be changed):",
+  "Dépose un document (PDF, Word ou Excel) : un sommaire, un plan de cours, une table des matières. Une structure de notions te sera proposée pour validation.": "Upload a document (PDF, Word, or Excel), a syllabus, course outline, or table of contents. A concept structure will be proposed for your review.",
   "Aucune matière pour l'instant.": "No subjects yet.",
   "Nouvelle matière": "New subject",
   "Règle de comportement (élève, notion pas encore vue)": "Behavior rule (student, concept not yet covered)",
@@ -2046,6 +2010,7 @@ const EN: Record<string, string> = {
   "Zoom arrière": "Zoom out",
   "Formaté": "Formatted",
   "Brut": "Raw",
+  "Affichage": "Display",
   "Skill actif": "Skill enabled",
   "Skill désactivé": "Skill disabled",
   "Sans nom": "No name",
@@ -2108,6 +2073,7 @@ const EN: Record<string, string> = {
   "Régénérer": "Regenerate",
   "Dessin, géométrie, graphe, croquis": "Drawing, geometry, graph, sketch",
   "Fermer la vidéo": "Close video",
+  "Ouvrir sur YouTube": "Open on YouTube",
   "Précise ta réponse...": "Specify your answer...",
   "Ta réponse...": "Your answer...",
   "X effectuée": "X completed",
@@ -2137,6 +2103,11 @@ const EN: Record<string, string> = {
   "Vidéo ASF": "ASF video",
   "Aperçu indisponible, utilise Télécharger.": "Preview unavailable; use Download.",
   "Crée un compte ou connecte-toi pour ouvrir ce fichier.": "Create an account or sign in to open this file.",
+  "Crée un compte ou connecte-toi pour joindre un fichier.": "Create an account or sign in to attach a file.",
+  "Crée un compte ou connecte-toi pour joindre une photo.": "Create an account or sign in to attach a photo.",
+  "Crée un compte ou connecte-toi pour envoyer un dessin.": "Create an account or sign in to send a drawing.",
+  "Crée un compte ou connecte-toi pour utiliser la dictée vocale.": "Create an account or sign in to use voice dictation.",
+  "Crée un compte ou connecte-toi pour utiliser le mode vocal.": "Create an account or sign in to use voice mode.",
   "Aperçu de fichier : erreur rattrapée par GardeApercu": "File preview: error caught by preview guard",
   "Télécharger le graphique en image": "Download chart as an image",
   "Lecture impossible ici, appuyer pour télécharger": "Playback unavailable here; tap to download",
@@ -2268,7 +2239,7 @@ const EN: Record<string, string> = {
   "« Windows a protégé votre ordinateur »": "“Windows protected your PC”",
   "« Informations complémentaires »": "“More info”",
   "« Exécuter quand même »": "“Run anyway”",
-  "Démo temporaire — bloc ```question (Lot 2)": "Temporary demo — ```question block (Batch 2)",
+  "Démo temporaire : bloc ```question (Lot 2)": "Temporary demo, ```question block (Batch 2)",
   "Installer l'app": "Install the app",
   "a besoin de l'app Classinus pour fonctionner.": "needs the Classinus app to work.",
   "Avis sur Classinus": "Feedback on Classinus",
@@ -2298,7 +2269,7 @@ const EN: Record<string, string> = {
   "Traduire vers :": "Translate to:",
   "Traduction": "Translation",
   "Graphique produit par le code": "Chart generated by the code",
-  "Langue utilisée par le bouton « Traduire » sous une erreur d'exécution de code.": "Language used by the Translate button below a code execution error.",
+  "Langue du bouton « Traduire » sous une erreur d'exécution de code. Elle suit la langue de l'interface quand tu la changes.": "Language of the Translate button below a code execution error. It follows the interface language when you change it.",
   "Traduire automatiquement les erreurs": "Automatically translate errors",
   "Traduire vers": "Translate to",
   "Le profil public est requis pour commenter.": "A public profile is required to comment.",
@@ -2441,7 +2412,7 @@ const EN: Record<string, string> = {
   "Discuter avec l'IA": "Chat with AI",
   "Explorer avec l'IA": "Explore with AI",
   "Fermer ce message": "Close this message",
-  "fichiers -- chacun garde son nom, pas de description.": "files — each keeps its name and has no description.",
+  "fichiers : chacun garde son nom, pas de description.": "files: each keeps its name and has no description.",
   "Importer des fichiers": "Import files",
   "Importer un dossier": "Import a folder",
   "Modifier (nom, description)": "Edit (name, description)",
@@ -2506,6 +2477,8 @@ const EN: Record<string, string> = {
   "Envoyer ma question": "Send my question",
   "Réponse envoyée :": "Answer sent:",
   "Replier le raisonnement": "Collapse reasoning",
+  "Aller en bas": "Go to bottom",
+  "Aller en bas, réponse en cours": "Go to bottom, response in progress",
   "Voir le passage exact": "View exact passage",
   "Lecture démarrée à": "Playback started at",
   "Modifier (nom, description, contenu)": "Edit (name, description, content)",
@@ -2578,7 +2551,7 @@ const EN: Record<string, string> = {
   "Récupérer «": "Retrieve “",
   "Supprimer du catalogue public": "Remove from public catalog",
   "Vers un code existant, ou laisse vide pour créer un nouveau code «": "To an existing code, or leave blank to create a new code “",
-  "Active ton profil public pour pouvoir commenter --": "Enable your public profile to comment —",
+  "Active ton profil public pour pouvoir commenter :": "Enable your public profile to comment:",
   "Aucune option.": "No options.",
   "Explique pourquoi ce contenu enfreint tes droits…": "Explain why this content infringes your rights…",
   "Motif du signalement": "Report reason",
@@ -2596,7 +2569,7 @@ const EN: Record<string, string> = {
   "Tous tes signalements": "All your reports",
   "Essayer Classinus": "Try Classinus",
   "Télécharger Thonny": "Download Thonny",
-  "Les fonctionnalités de Classinus, présentées section par section.": "Classinus features, presented section by section.",
+  "Ce qu'est Classinus et ce qu'on peut faire avec lui.": "What Classinus is and what you can do with it.",
   "La demande de l étudiant, transmise fidèlement avec ses propres mots.": "The student's request, faithfully relayed in their own words.",
   "Calcul symbolique (résoudre, dériver, intégrer)": "Symbolic math (solve, differentiate, integrate)",
   "Cartographier un site": "Map a website",
@@ -2639,7 +2612,7 @@ const EN: Record<string, string> = {
   "Ouvrir Classinus": "Open Classinus",
   "Rien pour l'instant, lance une conversation pour commencer.": "Nothing here yet. Start a conversation to begin.",
   "pas pu être importé": "could not be imported",
-  "Publier une copie dans le catalogue public -- n'importe qui pourra l'activer": "Publish a copy to the public catalog — anyone will be able to enable it",
+  "Publier une copie dans le catalogue public : n'importe qui pourra l'activer": "Publish a copy to the public catalog: anyone will be able to enable it",
   "Ajouter une valeur…": "Add a value…",
   "Filtres de «": "Filters for “",
   "Modifier les filtres de ce fichier": "Edit this file's filters",
@@ -3003,6 +2976,44 @@ const EN: Record<string, string> = {
   // Lien vers le chat depuis le formulaire Générer et depuis les presets Marketing Studio (07/11/2026).
   "Faire avec Classinus": "Do it with Classinus",
   "La génération à partir des presets Marketing Studio n'est pas encore disponible. Elle arrivera bientôt.": "Generation from Marketing Studio presets is not available yet. It is coming soon.",
+  "à Classinus": "to Classinus",
+  "Retourner à Classinus": "Back to Classinus",
+  "Découvrir Classinus : guide des fonctionnalités": "Discover Classinus: features guide",
+  "Ouvrir tes fichiers sans quitter Classinus": "Open your files without leaving Classinus",
+  "Ce fichier n'est pas du texte. Il est conservé tel quel avec le skill.": "This file is not text. It is kept as is with the skill.",
+  "Communauté Classinus : bibliothèque, skills et produits partagés": "Classinus community: shared library, skills and products",
+  "Explore ce que la communauté Classinus partage : un catalogue de documents, des skills pour personnaliser l'IA, et des sites, applis et plateformes publiés par d'autres utilisateurs.": "Explore what the Classinus community shares: a catalogue of documents, skills to customize AI, and sites, apps and platforms published by other users.",
+  "Classinus est une plateforme qui permet d'accéder aux grands modèles d'IA en Afrique, avec les outils pour s'en servir : agents personnalisables, connecteurs vers des applications et services, recherche web et documentaire, création de fichiers et exécution de code dans un environnement isolé. Accessible sur le web, Android et Windows, en français et en anglais.": "Classinus is a platform that gives access to leading AI models in Africa, with the tools to use them: customizable agents, connectors to apps and services, web and document search, file creation and code execution in an isolated environment. Available on the web, Android and Windows, in French and English.",
+  "Document partagé sur la bibliothèque publique de Classinus. / Document shared on the Classinus public library.": "Document shared on the Classinus public library.",
+  "Dossier de la bibliothèque publique de Classinus": "Public folder on the Classinus library",
+  "Ouvrir dans Classinus / Open in Classinus": "Open in Classinus",
+  "Contenu du skill / Skill content": "Skill content",
+  "Skill partagé sur le catalogue public de Classinus. / Skill shared on the Classinus public catalogue.": "Skill shared on the Classinus public catalogue.",
+  // Paramètres : carte compte de l'accueil (20/12/2026).
+  "Abonnement": "Subscription",
+  "Voir les abonnements et changer le tien": "See the plans and change yours",
+  // Paramètres : fenêtres de confirmation, zone sensible, Profil et mot de passe (20/12/2026).
+  "Zone sensible": "Sensitive area",
+  "Ces actions sont définitives.": "These actions are permanent.",
+  "Dernière confirmation": "Final confirmation",
+  "Se déconnecter": "Sign out",
+  "Export en cours…": "Exporting…",
+  "Effacement…": "Clearing…",
+  "Effacer ma mémoire": "Clear my memory",
+  "Tous les fichiers de ta mémoire seront effacés. Cette action est définitive.": "All the files in your memory will be erased. This action is permanent.",
+  "Tape OUBLIER pour confirmer.": "Type OUBLIER to confirm.",
+  "Tape SUPPRIMER pour confirmer.": "Type SUPPRIMER to confirm.",
+  "Cette action est définitive : ton profil, tes IA, tes commentaires et tout ce qui t'appartient sur Classinus seront supprimés.": "This action is permanent: your profile, your AIs, your comments and everything that belongs to you on Classinus will be deleted.",
+  "Classinus oublie tout ce qu'il a retenu de toi": "Classinus forgets everything it has remembered about you",
+  "Supprime ton profil, tes IA et tout ce qui t'appartient sur Classinus": "Deletes your profile, your AIs and everything that belongs to you on Classinus",
+  "Confirmer ton âge": "Confirm your age",
+  "Tu indiques avoir 18 ans ou plus. Cela retire la protection prévue pour les mineurs sur ton compte. Confirmes-tu avoir au moins 18 ans ?": "You say you are 18 or older. This removes the protection designed for minors on your account. Do you confirm you are at least 18?",
+  "Oui, j'ai 18 ans ou plus": "Yes, I am 18 or older",
+  "Le mot de passe actuel est incorrect.": "Your current password is incorrect.",
+  "Le nouveau mot de passe doit être différent de l'actuel.": "The new password must be different from the current one.",
+  "Ton compte se connecte avec Google : aucun mot de passe actuel n'est demandé.": "Your account signs in with Google: no current password is requested.",
+  "Les deux mots de passe ne correspondent pas.": "The two passwords do not match.",
+  "Ton profil n'est plus visible publiquement.": "Your profile is no longer publicly visible.",
 };
 
 function normaliserCasse(texte: string): string {
@@ -3026,7 +3037,7 @@ function normaliser(texte: string): string {
 const INDEX_EN_EXACT = new Map(
   Object.entries(EN).map(([fr, en]) => [normaliserCasse(fr), en])
 );
-const INDEX_EN = new Map(Object.entries({ ...EN, ...EN_POSITIONNEMENT_DECOUVRIR, ...EN_GUIDES_DECOUVRIR, ...EN_PRODUITS, ...EN_PROFILS, ...EN_BLOG, ...EN_EDITEUR_BLOG, ...EN_AFFICHAGES_RICHES }).map(([fr, en]) => [normaliser(fr), en]));
+const INDEX_EN = new Map(Object.entries({ ...EN_TETE_INTERFACE, ...EN, ...EN_POSITIONNEMENT_DECOUVRIR, ...EN_DECOUVRIR_USAGES, ...EN_PRODUITS, ...EN_PROFILS, ...EN_BLOG, ...EN_EDITEUR_BLOG, ...EN_AFFICHAGES_RICHES }).map(([fr, en]) => [normaliser(fr), en]));
 
 export function traduireTexteInterface(texte: string, locale: Locale): string {
   if (locale !== "en") return texte;
@@ -3039,6 +3050,7 @@ export function traduireTexteInterface(texte: string, locale: Locale): string {
   if (traduction) return traduction;
   const dynamique = [
     [/^image (\d+) sur (\d+)$/i, "Image $1 of $2"],
+    [/^version de l'appli\s*:\s*(.+)$/i, "App version: $1"],
     // Skills publics (25/11/2026) : compteurs des cartes et texte envoyé à l'IA.
     [/^([01]) fichier$/i, "$1 file"],
     [/^(\d+) fichiers$/i, "$1 files"],
@@ -3080,6 +3092,14 @@ export function traduireTexteInterface(texte: string, locale: Locale): string {
     [/^« (.+) » n'est pas une image\.$/i, "“$1” is not an image."],
     [/^« (.+) » dépasse 8 mo\.$/i, "“$1” is larger than 8 MB."],
     [/^supprimer le produit « (.+) »$/i, "Delete the product “$1”"],
+    // Carte de mise à jour de l'appli PC (21/12/2026) : les plus précis d'abord.
+    [/^mise à jour de classinus \(version (.+)\)$/i, "Classinus update (version $1)"],
+    [/^téléchargement de la version plus récente : (\d+) %$/i, "Downloading the newer version: $1%"],
+    [/^téléchargement de la version plus récente$/i, "Downloading the newer version"],
+    [/^téléchargement de la version (.+) : (\d+) %$/i, "Downloading version $1: $2%"],
+    [/^téléchargement de la version (.+)$/i, "Downloading version $1"],
+    [/^la version plus récente est prête à être installée\.$/i, "The newer version is ready to install."],
+    [/^la version (.+) est prête à être installée\.$/i, "Version $1 is ready to install."],
   ] as const;
   const texteDynamique = normaliserCasse(texte);
   for (const [motif, remplacement] of dynamique) {

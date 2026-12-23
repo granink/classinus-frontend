@@ -21,9 +21,16 @@ const FICHIER_PAR_DISTRIBUTEUR: Record<string, string> = {
   zai: "zai",
   alibaba: "alibaba",
   nvidia: "nvidia",
+  // 11/12/2026 : entreprises des modèles en vitrine du panneau (lib/modelesVitrine.ts). Kimi est fait par Moonshot AI.
+  perplexity: "perplexity",
+  kimi: "moonshot",
+  mistral: "mistral",
+  amazon: "amazon",
+  minimax: "minimax",
+  bytedance: "bytedance",
   openrouter: "openrouter",
 };
-const FICHIERS_MONOCHROMES = new Set(["anthropic", "openai", "xai", "zai", "openrouter"]);
+const FICHIERS_MONOCHROMES = new Set(["anthropic", "openai", "xai", "zai", "moonshot", "amazon", "openrouter"]);
 
 export function IconeEntreprise({ distributeur, taille = 24 }: { distributeur: string; taille?: number }) {
   const fichier = FICHIER_PAR_DISTRIBUTEUR[distributeur];

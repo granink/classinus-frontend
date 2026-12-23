@@ -41,8 +41,8 @@ export function useReglagesPedagogiques(conversationId?: string) {
       .then((res) => {
         if (!annule) setPersona(res.persona);
       })
-      .catch(() => {
-        // Échec silencieux : reste à null ("Aucun mode").
+      .catch((erreurIgnoree) => {
+        console.debug("useReglagesPedagogiques : erreur ignorée", erreurIgnoree); // Échec silencieux : reste à null ("Aucun mode").
       });
     return () => {
       annule = true;
@@ -56,8 +56,8 @@ export function useReglagesPedagogiques(conversationId?: string) {
       .then((res) => {
         if (!annule) setModeSource(res.mode_source);
       })
-      .catch(() => {
-        // Échec silencieux : reste à null ("Aucun").
+      .catch((erreurIgnoree) => {
+        console.debug("useReglagesPedagogiques : erreur ignorée", erreurIgnoree); // Échec silencieux : reste à null ("Aucun").
       });
     return () => {
       annule = true;

@@ -47,7 +47,7 @@ export function LogoDeSite({
     >
       <span
         style={{ fontSize: police }}
-        className={`font-semibold leading-none tracking-tight text-dj-texte transition-opacity duration-300 ease-out ${iconeVisible ? "opacity-0" : "opacity-100"}`}
+        className={`font-semibold leading-none tracking-tight text-dj-texte transition-opacity duration-150 ease-out ${iconeVisible ? "opacity-0" : "opacity-100"}`}
       >
         {lettres}
       </span>
@@ -70,7 +70,7 @@ export function LogoDeSite({
           height={taille}
           onLoad={() => setEtat({ domaine: nom, charge: true, erreur: false })}
           onError={() => setEtat({ domaine: nom, charge: false, erreur: true })}
-          className={`absolute inset-0 rounded-[3px] transition-opacity duration-300 ease-out ${charge ? "opacity-100" : "opacity-0"}`}
+          className={`absolute inset-0 rounded-[3px] transition-opacity duration-150 ease-out ${charge ? "opacity-100" : "opacity-0"}`}
         />
       )}
     </span>

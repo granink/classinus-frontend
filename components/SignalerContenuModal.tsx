@@ -4,9 +4,10 @@
 
 import { useState } from "react";
 import { X, Flag } from "lucide-react";
-import { creerSignalement, type TypeSignalement } from "@/lib/api";
+import { creerSignalement, type TypeSignalement } from "@/lib/apiSignalements";
 import { messageErreur } from "@/lib/erreurs";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
+import { useGlissementFermeture } from "@/lib/useGlissementFermeture";
 import { CaseACocher } from "@/components/CaseACocher";
 
 // Formulaire de signalement (22/08, chantier "rendre la bibliothèque
@@ -34,6 +35,7 @@ export function SignalerContenuModal({ cible, onFermer }: { cible: CibleSignalem
   // mécanisme que lib/useFermetureAnimee.ts.
   const { enSortie, demarrerFermeture } = useFermetureAnimee();
   const fermer = () => demarrerFermeture(onFermer);
+  const refGlissement = useGlissementFermeture<HTMLDivElement>(fermer);
 
   async function envoyer() {
     if (!motif.trim() || !nom.trim() || !email.trim() || !declarationHonneur) return;
@@ -66,6 +68,7 @@ export function SignalerContenuModal({ cible, onFermer }: { cible: CibleSignalem
       onClick={fermer}
     >
       <div
+        ref={refGlissement}
         className={`flex max-h-[85vh] w-full flex-col gap-3 overflow-y-auto rounded-t-2xl border border-dj-bordure bg-dj-surface p-5 shadow-[0_8px_40px_rgba(0,0,0,0.45)] sm:max-w-md sm:rounded-cgpt-carte ${
           enSortie ? "animate-cgpt-sortie-modal" : "animate-cgpt-entree-modal"
         }`}

@@ -22,6 +22,21 @@ const TEXTES_FR = {
   creeAvec: "Créé avec Classinus",
   reessayer: "Réessayer",
   connexionRequise: "Connecte-toi pour partager ce visuel.",
+  signaler: "Signaler",
+  signalerTitre: "Signaler ce site",
+  motif: "Motif du signalement",
+  motifExemple: "Explique ce qui pose problème (arnaque, vol de mot de passe, contenu dangereux...)",
+  nom: "Ton nom",
+  email: "Ton email",
+  declaration: "Je déclare que les informations fournies sont exactes.",
+  envoyer: "Envoyer le signalement",
+  envoiSignalement: "Envoi...",
+  signalementEnvoye: "Signalement envoyé. Un administrateur va l’examiner.",
+  fermer: "Fermer",
+  partagerFichierLibelle: "Partager ce fichier par lien",
+  titreEnTeteFichier: "Fichier partagé",
+  chargementFichier: "Ouverture du fichier",
+  telechargerFichier: "Télécharger",
 } as const;
 
 export type TextesPartageVisuel = Elargir<typeof TEXTES_FR>;
@@ -43,6 +58,21 @@ const TEXTES_EN: Elargir<typeof TEXTES_FR> = {
   creeAvec: "Made with Classinus",
   reessayer: "Try again",
   connexionRequise: "Log in to share this visual.",
+  signaler: "Report",
+  signalerTitre: "Report this site",
+  motif: "Reason for the report",
+  motifExemple: "Explain the problem (scam, password theft, dangerous content...)",
+  nom: "Your name",
+  email: "Your email",
+  declaration: "I declare that the information provided is accurate.",
+  envoyer: "Send report",
+  envoiSignalement: "Sending...",
+  signalementEnvoye: "Report sent. An administrator will review it.",
+  fermer: "Close",
+  partagerFichierLibelle: "Share this file with a link",
+  titreEnTeteFichier: "Shared file",
+  chargementFichier: "Opening the file",
+  telechargerFichier: "Download",
 };
 
 const TEXTES: Record<Locale, Elargir<typeof TEXTES_FR>> = { fr: TEXTES_FR, en: TEXTES_EN };

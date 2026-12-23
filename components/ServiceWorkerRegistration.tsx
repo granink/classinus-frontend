@@ -9,8 +9,8 @@ import { useEffect } from "react";
 export function ServiceWorkerRegistration() {
   useEffect(() => {
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => {
-        // Échec silencieux : l'appli marche très bien sans service
+      navigator.serviceWorker.register("/sw.js").catch((erreurIgnoree) => {
+        console.debug("ServiceWorkerRegistration : erreur ignorée", erreurIgnoree); // Échec silencieux : l'appli marche très bien sans service
         // worker, elle perd juste l'installabilité PWA et les
         // notifications push. Pas la peine d'embêter la personne avec ça.
       });

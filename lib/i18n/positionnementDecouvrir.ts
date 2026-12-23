@@ -172,8 +172,8 @@ export const EN_POSITIONNEMENT_DECOUVRIR: Record<string, string> = {
     "Organize your files in your personal library and explore the resources shared by the community.",
   "Créer des images et des vidéos avec Higgsfield":
     "Create images and videos with Higgsfield",
-  "Parcours le catalogue d'effets Higgsfield et lance une génération d'image ou de vidéo depuis Classinus.":
-    "Browse the Higgsfield effects catalog and start an image or video generation from Classinus.",
+  "Parcours le catalogue d'effets Higgsfield, encore en Beta, et lance une génération d'image ou de vidéo depuis Classinus.":
+    "Browse the Higgsfield effects catalog, still in Beta, and start an image or video generation from Classinus.",
   "Découvrir Higgsfield":
     "Discover Higgsfield",
   "Tu peux partir d'une idée, d'un document, d'un projet, d'un code à analyser ou d'un service à connecter. Classinus te permet de choisir un modèle d'IA, de configurer des agents, de rechercher des informations, de créer des fichiers, de programmer et d'utiliser tes applications connectées. Les outils d'étude sont facultatifs : ils ne sont pas le cœur de Classinus. Choisis ton objectif pour découvrir les fonctions et leurs limites.":

@@ -27,8 +27,8 @@ export async function copierMarkdownFormate(markdown: string): Promise<void> {
       ]);
       return;
     }
-  } catch {
-    // Écriture riche refusée : repli ci-dessous.
+  } catch (erreurIgnoree) {
+    console.debug("copierMarkdown : erreur ignorée", erreurIgnoree); // Écriture riche refusée : repli ci-dessous.
   }
   await navigator.clipboard.writeText(markdown);
 }

@@ -4,7 +4,7 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { LogOut, Settings } from "lucide-react";
+import { ChevronRight, LogOut, Settings } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { FlottantAncre } from "@/components/FlottantAncre";
 import type { CoteFlottant } from "@/lib/placementFlottant";
@@ -34,6 +34,8 @@ function LibelleMenu({ children }: { ouverte: boolean; children: React.ReactNode
 export function MenuProfil({
   avatarUrl,
   nomAffiche,
+  email,
+  palier,
   ouverte,
   LibelleRail = LibelleMenu,
   mobile = false,
@@ -50,6 +52,10 @@ export function MenuProfil({
 }: {
   avatarUrl: string | null;
   nomAffiche: string | null;
+  // Email de la session, montré sous le nom dans le panneau du profil.
+  email?: string | null;
+  // Nom de l'abonnement (Free, Pro...), en petite étiquette après le nom sur le bouton du profil.
+  palier?: string | null;
   ouverte: boolean;
   LibelleRail?: React.ComponentType<{ ouverte: boolean; children: React.ReactNode }>;
   mobile?: boolean;
@@ -77,7 +83,7 @@ export function MenuProfil({
   onFermerMenu: () => void;
   enSortieMenu: boolean;
   onNaviguerVersParametres: () => void;
-  // 04/09/2026 : "Voir le profil" ouvrait Paramètres tout court, comme le
+  // 04/09/2026 : la ligne du profil ouvrait Paramètres tout court, comme le
   // bouton "Paramètres" juste en dessous, au lieu d'aller directement sur
   // la section Profil (photo/nom/bio) à l'intérieur de Paramètres. Prop
   // séparée, même principe que onNaviguerVersParametres, mais vers
@@ -98,6 +104,14 @@ export function MenuProfil({
   // descendant de ref, le clic à l'extérieur doit le connaître.
   const popupRef = useRef<HTMLDivElement | null>(null);
   const libelle = nomAffiche || "Mon compte";
+  // 15/12/2026, demande de Bourama : le nom à gauche, puis un point, puis l'abonnement à droite
+  // (comme un modèle et son niveau d'effort). Simple texte neutre, sans fond, sans cadre et sans couleur.
+  const etiquettePalier = palier ? (
+    <span className="ml-1.5 flex-shrink-0 text-xs font-medium text-dj-texte-muet">
+      <span aria-hidden="true">· </span>
+      {palier}
+    </span>
+  ) : null;
   const fermer = onFermerMenu;
   const enSortie = enSortieMenu;
 
@@ -155,10 +169,11 @@ export function MenuProfil({
         className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-dj-surface-haute"
       >
         {Avatar}
-        <div className="flex flex-col overflow-hidden">
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
           <span className="truncate text-sm font-medium text-dj-texte">{libelle}</span>
-          <span className="text-xs text-dj-texte-muet">Voir le profil</span>
+          {email && <span className="break-all text-xs text-dj-texte-muet">{email}</span>}
         </div>
+        <ChevronRight size={16} strokeWidth={TRAIT_ICONE_RAIL} aria-hidden="true" className="flex-shrink-0 text-dj-texte-muet" />
       </Link>
 
       <div className="border-t border-dj-bordure" />
@@ -206,7 +221,10 @@ export function MenuProfil({
           className="group flex max-w-full items-center gap-2.5 rounded-xl py-1 pr-2 text-dj-texte transition-colors hover:bg-dj-surface-haute"
         >
           {Avatar}
-          <span className="truncate text-sm font-semibold">{libelle}</span>
+          <span className="truncate text-sm font-semibold">
+            {libelle}
+            {etiquettePalier}
+          </span>
         </button>
       ) : (
         <button
@@ -216,7 +234,17 @@ export function MenuProfil({
           }`}
         >
           <span className={mobile ? CELLULE_ICONE_TACTILE : CELLULE_ICONE_RAIL}>{Avatar}</span>
-          {mobile ? <span className="text-sm font-semibold">{libelle}</span> : <LibelleRail ouverte={ouverte}>{libelle}</LibelleRail>}
+          {mobile ? (
+            <span className="text-sm font-semibold">
+              {libelle}
+              {etiquettePalier}
+            </span>
+          ) : (
+            <LibelleRail ouverte={ouverte}>
+              {libelle}
+              {etiquettePalier}
+            </LibelleRail>
+          )}
         </button>
       )}
 
@@ -231,7 +259,7 @@ export function MenuProfil({
             role="menu"
             cotes={COTES_MENU}
             alignement="debut"
-            className={`w-56 rounded-cgpt-carte border border-dj-bordure bg-dj-surface shadow-[0_8px_30px_rgba(0,0,0,0.35)] ${
+            className={`w-max min-w-56 max-w-[min(24rem,calc(100vw-1rem))] rounded-cgpt-carte border border-dj-bordure bg-dj-surface shadow-[0_8px_30px_rgba(0,0,0,0.35)] ${
               enSortie ? "animate-cgpt-sortie-modal" : "animate-cgpt-entree-modal"
             }`}
           >
@@ -239,7 +267,7 @@ export function MenuProfil({
           </FlottantAncre>
         ) : (
           <div
-            className={`absolute bottom-full z-50 mb-2 w-56 overflow-hidden rounded-cgpt-carte border border-dj-bordure shadow-[0_8px_30px_rgba(0,0,0,0.35)] ${
+            className={`absolute bottom-full z-50 mb-2 w-max min-w-56 max-w-[min(24rem,calc(100vw-1rem))] overflow-hidden rounded-cgpt-carte border border-dj-bordure shadow-[0_8px_30px_rgba(0,0,0,0.35)] ${
               mobile ? "left-2 bg-dj-surface" : "left-0 bg-dj-rail"
             } ${enSortie ? "animate-cgpt-sortie-modal" : "animate-cgpt-entree-modal"}`}
           >

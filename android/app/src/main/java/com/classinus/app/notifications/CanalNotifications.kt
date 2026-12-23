@@ -13,7 +13,7 @@ const val CANAL_RAPPELS_URGENTS = "rappels_urgents"
 // Ajoute le 12/09/2026, demande Bourama : vrai téléchargement système
 // (voir com.classinus.app.telechargement.TelechargementPlugin) pour le
 // contenu généré côté client (texte, PNG) qui n'a pas d'URL à donner au
-// DownloadManager système -- celui-ci gère sa propre notification, mais
+// DownloadManager système, celui-ci gère sa propre notification, mais
 // pas nous quand on écrit nous-mêmes dans MediaStore.Downloads.
 const val CANAL_TELECHARGEMENTS = "telechargements"
 
