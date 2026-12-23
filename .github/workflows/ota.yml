@@ -8,12 +8,9 @@ name: Publier la mise à jour OTA
 # Uniquement depuis main : ne jamais déclencher depuis staging (voir CLAUDE.md,
 # section STAGING).
 
+# Publication automatique désactivée le 23/12/2026 : l'application mobile n'est
+# plus proposée à l'installation. Le lancement reste possible à la main.
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - "**.md"
-      - "docs/**"
   workflow_dispatch:
 
 # Une publication à la fois, dans l'ordre, sans en annuler en cours de route.

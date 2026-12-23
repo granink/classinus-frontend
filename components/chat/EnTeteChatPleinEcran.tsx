@@ -6,6 +6,7 @@ import { Check, MoreVertical, X } from "lucide-react";
 import { ContexteChat, type FilConversation } from "@/lib/contexteChat";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { useLocale } from "@/lib/i18n/useLocale";
+import { SuppressionFil } from "@/components/chat/SuppressionFil";
 import { HAUTEUR_MENU_PX, LARGEUR_MENU_PX, LONGUEUR_MAX_TITRE, MenuFil } from "./ListeHistorique";
 
 // Ligne réservée du haut du chat plein écran, sur PC (28/11/2026, demande de Bourama).
@@ -42,11 +43,10 @@ export function EnTeteChatPleinEcran({
   const [mode, setMode] = useState<Mode>("normal");
   const [titreSaisi, setTitreSaisi] = useState("");
   const [menu, setMenu] = useState<{ haut: number; gauche: number } | null>(null);
-  const [confirmation, setConfirmation] = useState<{ haut: number; gauche: number } | null>(null);
+  const [confirmation, setConfirmation] = useState(false);
   const boutonMenuRef = useRef<HTMLButtonElement>(null);
   const champRef = useRef<HTMLInputElement>(null);
   const { enSortie: menuEnSortie, demarrerFermeture: fermerMenuAnime } = useFermetureAnimee();
-  const { enSortie: confirmationEnSortie, demarrerFermeture: fermerConfirmationAnime } = useFermetureAnimee();
 
   const cleFil = fil?.conversation_id ?? null;
 
@@ -54,7 +54,7 @@ export function EnTeteChatPleinEcran({
   useEffect(() => {
     setMode("normal");
     setMenu(null);
-    setConfirmation(null);
+    setConfirmation(false);
   }, [cleFil]);
 
   useEffect(() => {
@@ -74,9 +74,6 @@ export function EnTeteChatPleinEcran({
     [fermerMenuAnime]
   );
 
-  const fermerConfirmation = useCallback(() => {
-    fermerConfirmationAnime(() => setConfirmation(null));
-  }, [fermerConfirmationAnime]);
 
   function positionSousBouton(largeur: number, hauteur: number) {
     const bouton = boutonMenuRef.current;
@@ -99,10 +96,10 @@ export function EnTeteChatPleinEcran({
     if (titre !== fil.titre) ctx.renommerFil(fil, titre);
   }
 
-  function confirmerSuppression() {
+  function confirmerSuppression(garder: string[] | null) {
     if (!fil) return;
-    ctx?.supprimerFil(fil);
-    setConfirmation(null);
+    ctx?.supprimerFil(fil, garder);
+    setConfirmation(false);
     onSupprimee(fil);
   }
 
@@ -192,99 +189,20 @@ export function EnTeteChatPleinEcran({
           }
           onSupprimer={() =>
             fermerMenu(() => {
-              const position = positionSousBouton(LARGEUR_CONFIRMATION_PX, HAUTEUR_CONFIRMATION_PX);
-              if (position) setConfirmation(position);
+              setConfirmation(true);
             })
           }
         />
       )}
 
       {fil && confirmation && (
-        <ConfirmationSuppression
-          position={confirmation}
-          enSortie={confirmationEnSortie}
+        <SuppressionFil
+          cle={fil.conversation_id ?? "legacy"}
           titre={fil.titre}
-          en={en}
           onConfirmer={confirmerSuppression}
-          onFermer={fermerConfirmation}
+          onFermer={() => setConfirmation(false)}
         />
       )}
     </header>
-  );
-}
-
-const LARGEUR_CONFIRMATION_PX = 288;
-const HAUTEUR_CONFIRMATION_PX = 128;
-
-// Confirmation de suppression, en petite carte sous les trois points : la ligne du haut est
-// trop étroite pour la poser dedans sans chevaucher le bouton du modèle au centre.
-function ConfirmationSuppression({
-  position,
-  enSortie,
-  titre,
-  en,
-  onConfirmer,
-  onFermer,
-}: {
-  position: { haut: number; gauche: number };
-  enSortie: boolean;
-  titre: string;
-  en: boolean;
-  onConfirmer: () => void;
-  onFermer: () => void;
-}) {
-  const carteRef = useRef<HTMLDivElement>(null);
-  const [monte, setMonte] = useState(false);
-  useLayoutEffect(() => setMonte(true), []);
-
-  useEffect(() => {
-    function surPointeur(e: PointerEvent) {
-      if (carteRef.current && !carteRef.current.contains(e.target as Node)) onFermer();
-    }
-    function surTouche(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        onFermer();
-      }
-    }
-    window.addEventListener("pointerdown", surPointeur, true);
-    window.addEventListener("keydown", surTouche, true);
-    window.addEventListener("resize", onFermer);
-    return () => {
-      window.removeEventListener("pointerdown", surPointeur, true);
-      window.removeEventListener("keydown", surTouche, true);
-      window.removeEventListener("resize", onFermer);
-    };
-  }, [onFermer]);
-
-  if (!monte) return null;
-
-  return createPortal(
-    <div
-      ref={carteRef}
-      role="alertdialog"
-      style={{ position: "fixed", top: position.haut, left: position.gauche, width: LARGEUR_CONFIRMATION_PX }}
-      className={`z-[170] rounded-xl border border-dj-bordure bg-dj-surface p-3 shadow-lg ${
-        enSortie ? "animate-cgpt-sortie-modal" : "animate-dj-fade-in-rapide"
-      }`}
-    >
-      <p className="text-sm text-dj-texte">{en ? "Permanently delete this conversation?" : "Supprimer définitivement cette conversation ?"}</p>
-      <p className="truncate pt-0.5 text-xs text-dj-texte-muet">{titre}</p>
-      <div className="flex items-center gap-2 pt-2.5">
-        <button
-          onClick={onConfirmer}
-          className="rounded-lg bg-red-500 px-3 py-1.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
-        >
-          {en ? "Delete" : "Supprimer"}
-        </button>
-        <button
-          onClick={onFermer}
-          className="rounded-lg px-3 py-1.5 text-sm text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
-        >
-          {en ? "Cancel" : "Annuler"}
-        </button>
-      </div>
-    </div>,
-    document.body
   );
 }

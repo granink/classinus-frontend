@@ -14,6 +14,7 @@ import { ArrowDown, ArrowUp, Check, ChevronRight, GripVertical, MessageSquare, M
 import { ContexteChat, type FilConversation } from "@/lib/contexteChat";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { useLocale } from "@/lib/i18n/useLocale";
+import { SuppressionFil } from "@/components/chat/SuppressionFil";
 import type { Locale } from "@/lib/i18n/locale";
 import { dateBulleFil } from "@/lib/datesHistorique";
 import { BulleFil, useBulleSurvolFil } from "@/components/chat/BulleFil";
@@ -575,8 +576,9 @@ function LigneFil({
     if (titre !== fil.titre) ctx.renommerFil(fil, titre);
   }
 
-  function confirmerSuppression() {
-    ctx?.supprimerFil(fil);
+  function confirmerSuppression(garder: string[] | null) {
+    setMode("normal");
+    ctx?.supprimerFil(fil, garder);
     onSupprimee?.(fil);
   }
 
@@ -618,31 +620,6 @@ function LigneFil({
             className="rounded-lg p-1.5 text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
           >
             <X size={18} />
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  if (mode === "confirmerSuppression") {
-    return (
-      <div className="animate-dj-fade-in-rapide rounded-lg bg-dj-surface-haute px-2.5 py-2">
-        <p className={`${texte} text-dj-texte`}>Supprimer définitivement cette conversation ?</p>
-        <p className="dj-titre-fondu pt-0.5 text-xs text-dj-texte-muet">{titreSansPoints(fil.titre)}</p>
-        <div className="flex items-center gap-2 pt-2">
-          <button
-            onClick={confirmerSuppression}
-            className="rounded-lg bg-red-500 px-3 py-1.5 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50"
-          >
-            Supprimer
-          </button>
-          <button
-            onClick={() => {
-              setMode("normal");
-            }}
-            className="rounded-lg px-3 py-1.5 text-sm text-dj-texte-muet transition-colors hover:bg-dj-surface hover:text-dj-texte"
-          >
-            Annuler
           </button>
         </div>
       </div>
@@ -750,6 +727,15 @@ function LigneFil({
               setMode("confirmerSuppression");
             })
           }
+        />
+      )}
+
+      {mode === "confirmerSuppression" && (
+        <SuppressionFil
+          cle={fil.conversation_id ?? "legacy"}
+          titre={titreSansPoints(fil.titre)}
+          onConfirmer={confirmerSuppression}
+          onFermer={() => setMode("normal")}
         />
       )}
     </div>

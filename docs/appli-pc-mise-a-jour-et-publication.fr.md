@@ -146,5 +146,5 @@ grande qui corrige le problème, ou supprimer la release défectueuse dans
   publiée apparaît donc rapidement.
 - **Pas de pastille** de mise à jour dans la barre latérale pour l'appli PC (celle
   qui existe, `lib/useMiseAJourDisponible.ts`, ne concerne que l'APK Android).
-- **L'OTA mobile reste séparée** : elle se déclenche à chaque push sur `main`
-  (`ota.yml`). L'appli PC se publie uniquement avec une étiquette `pc-v...`.
+- **L'OTA mobile reste séparée** : `ota.yml` se lance à la main seulement
+  depuis le 23/12/2026, l'appli mobile n'étant plus proposée à l'installation. L'appli PC se publie uniquement avec une étiquette `pc-v...`.

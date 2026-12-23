@@ -144,7 +144,7 @@ type ContexteChatValeur = {
   // tout de suite dans la liste, le serveur suit en arriere-plan (18/12/2026).
   reordonnerEpingles: (cles: string[]) => void;
   renommerFil: (fil: FilConversation, titre: string) => void;
-  supprimerFil: (fil: FilConversation) => void;
+  supprimerFil: (fil: FilConversation, garder: string[] | null) => void;
   erreurActionHistorique: string | null;
   texteInitialConversation: string | null;
   setTexteInitialConversation: (v: string | null) => void;
@@ -684,11 +684,15 @@ export function useFournirContexteChat(): ContexteChatValeur {
 
   // Le fil disparait tout de suite ; la suppression definitive se fait
   // cote serveur en arriere-plan (et revient si elle echoue).
-  const supprimerFil = useCallback((fil: FilConversation) => {
+  const supprimerFil = useCallback((fil: FilConversation, garder: string[] | null) => {
     const index = historiqueRef.current.findIndex((f) => cleFil(f) === cleFil(fil));
     const original = index >= 0 ? historiqueRef.current[index] : null;
     setHistorique((precedent) => precedent.filter((f) => cleFil(f) !== cleFil(fil)));
-    appelerApi(`/api/historique/${AGENT_INVITE_ID}/fils/${cleFil(fil)}`, { method: "DELETE" }).catch((e) => {
+    appelerApi(`/api/historique/${AGENT_INVITE_ID}/fils/${cleFil(fil)}`, {
+      method: "DELETE",
+      // Sans corps, le serveur ne touche à aucun fichier.
+      body: garder ? JSON.stringify({ garder }) : undefined,
+    }).catch((e) => {
       if (original) restaurerFil(original, index);
       signalerErreurAction(e);
     });
