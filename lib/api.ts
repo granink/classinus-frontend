@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { lireAvecLot } from "./lotRequetes";
 import { fermerSessionSiRefusee } from "./sessionRefusee";
 import { ErreurApi, messageErreur } from "./erreurs";
 import { obtenirOrigineAppareil } from "./origineAppareil";
@@ -119,10 +120,7 @@ export async function appelerApi(chemin: string, options: RequestInit = {}) {
     entetes.set("Authorization", `Bearer ${session.access_token}`);
   }
 
-  const reponse = await fetch(`${API_URL}${chemin}`, {
-    ...options,
-    headers: entetes,
-  });
+  const reponse = await lireAvecLot(API_URL, chemin, { ...options, headers: entetes });
 
   if (!reponse.ok) {
     throw await construireErreurApi(reponse, chemin);
