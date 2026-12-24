@@ -39,3 +39,21 @@ export function estOrigineDeConfiance(href: string): boolean {
   const origine = origineDe(href);
   return origine !== null && listeOriginesFiables().includes(origine);
 }
+
+// Anciens serveurs qui ont servi nos fichiers. Le stockage est le même aujourd'hui : seule l'adresse a changé.
+const ANCIENS_SERVEURS_DE_FICHIERS = /(^|\.)(clovis-backend[a-z0-9-]*\.up\.railway\.app|classinus-backend[a-z0-9-]*\.onrender\.com)$/i;
+
+/** Adresse d'aujourd'hui d'un fichier de Classinus : un lien enregistré avec un ancien serveur, ou sans serveur
+ * (« /fichiers/r2/... »), ne s'ouvrirait plus. Toute autre adresse (externe, blob:) est rendue telle quelle. */
+export function adresseActuelle(href: string): string {
+  const api = origineDe(process.env.NEXT_PUBLIC_API_URL);
+  if (!api || !href) return href;
+  if (href.startsWith("/fichiers/r2/")) return api + href;
+  try {
+    const adresse = new URL(href);
+    if (!ANCIENS_SERVEURS_DE_FICHIERS.test(adresse.hostname) || !adresse.pathname.startsWith("/fichiers/r2/")) return href;
+    return api + adresse.pathname + adresse.search + adresse.hash;
+  } catch {
+    return href;
+  }
+}
