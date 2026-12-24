@@ -30,9 +30,9 @@ export function BoutonsVerification({ consigne }: { consigne: Texte2 }) {
         href={`https://claude.ai/new?q=${encodeURIComponent(texte)}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-2 rounded-xl bg-dj-accent-1 px-4 py-2 text-sm font-semibold text-[#1A0D02] transition-colors hover:bg-dj-accent-2"
+        className="inline-flex items-center gap-2 rounded-xl border border-dj-bordure bg-dj-surface-haute px-4 py-2 text-sm font-semibold text-dj-texte transition-colors hover:border-dj-bordure-forte"
       >
-        <IconeFournisseur distributeur="claude" taille={16} uneCouleur />
+        <IconeFournisseur distributeur="claude" taille={16} />
         {en ? "Check with Claude" : "Vérifie avec Claude"}
       </a>
       <button
