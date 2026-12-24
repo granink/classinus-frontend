@@ -43,7 +43,7 @@ function consigne(titre: Texte2, fichiers: string, sourceClaude: string): Texte2
     `Je ne connais rien à la technique. Aide moi à décider si Classinus vaut la peine pour moi, comparé à Claude, pour la partie « ${titre.fr} ».
 
 Vérifie d'abord toi même, sans m'en parler :
-1. Classinus : le code public ${DEPOT} (branche main), fichiers : ${fichiers}.
+1. Classinus : le code public ${DEPOT} (branche main), fichiers : ${fichiers}. Lis ces fichiers eux mêmes : juge sur le code, pas sur la documentation ni sur le fichier README. Suis les fichiers qu'ils appellent si besoin. Si tu ne peux pas ouvrir le code, dis le moi.
 2. Offres de Classinus : https://classinus.com/abonnements (ce qui est gratuit, ce qui est payant, comment on paie et si on peut vraiment payer aujourd'hui).
 3. Claude : ses capacités sur ${sourceClaude}, puis son offre gratuite, ses prix et ses moyens de paiement sur ses pages officielles.
 4. Le tableau de https://classinus.com/comparer-a-claude, écrit par Classinus : ne le crois pas sans vérifier.
@@ -58,7 +58,7 @@ Sois honnête, même si ce n'est pas en faveur de Classinus. Ce que tu n'as pas 
     `I know nothing about technical matters. Help me decide whether Classinus is worth it for me, compared with Claude, for "${titre.en}".
 
 First check for yourself, without telling me about it:
-1. Classinus: the public code ${DEPOT} (main branch), files: ${fichiers}.
+1. Classinus: the public code ${DEPOT} (main branch), files: ${fichiers}. Read these files themselves: judge from the code, not from the documentation or the README. Follow the files they call if needed. If you cannot open the code, tell me.
 2. Classinus plans: https://classinus.com/abonnements (what is free, what is paid, how to pay and whether you can really pay today).
 3. Claude: its capabilities at ${sourceClaude}, then its free plan, prices and payment methods on its official pages.
 4. The table at https://classinus.com/comparer-a-claude, written by Classinus: do not trust it without checking.
@@ -141,10 +141,13 @@ export const PARTIES_COMPARAISON: PartieComparaison[] = [
     ligne(t("Parcourir un site et le capturer", "Browse a site and capture it"), OUI, t("Oui, avec Claude in Chrome", "Yes, with Claude in Chrome")),
   ]),
   DOCUMENTS,
-  partie("code", t("Code", "Code"), Code2, "core/outils_execution_code.py, core/bac_a_sable.py, core/push_workspace_github.py", [
-    ligne(t("Écrire et exécuter du code", "Write and run code"), OUI, OUI),
-    ligne(t("Envoyer le travail sur GitHub", "Send the work to GitHub"), OUI, t("Oui, avec Claude Code", "Yes, with Claude Code")),
-    ligne(t("Agent de code dans le terminal et l'éditeur", "Coding agent in the terminal and editor"), t("Non", "No"), t("Oui, Claude Code", "Yes, Claude Code")),
+  partie("code", t("Code", "Code"), Code2, "core/outils_execution_code.py (fonction gerer_execution_code), core/boites_isolees.py, core/execution_code_textes.py, core/push_workspace_github.py", [
+    ligne(t("Écrire et exécuter du code (Python, JavaScript)", "Write and run code (Python, JavaScript)"), t("Oui, aussi TypeScript et Bash", "Yes, also TypeScript and Bash"), OUI),
+    ligne(t("Créer, chercher et modifier les fichiers d'un projet", "Create, search and edit project files"), OUI, OUI),
+    ligne(t("Installer des bibliothèques, lancer des tests et des constructions longues", "Install libraries, run tests and long builds"), t("Oui, sources autorisées et petit disque", "Yes, allowed sources and small disk"), t("Oui, selon les réglages réseau", "Yes, depending on network settings")),
+    ligne(t("Travailler sur un dépôt GitHub existant", "Work on an existing GitHub repository"), t("Oui, en clonant un dépôt public", "Yes, by cloning a public repository"), t("Oui, y compris privé, avec Claude Code", "Yes, including private ones, with Claude Code")),
+    ligne(t("Envoyer le travail sur GitHub", "Send the work to GitHub"), t("Oui, un commit ou une Pull Request, après confirmation", "Yes, a commit or a Pull Request, after confirmation"), t("Oui, avec Claude Code", "Yes, with Claude Code")),
+    ligne(t("Agent de code dans le terminal et l'éditeur", "Coding agent in the terminal and editor"), t("Non (un module existe pour l'éditeur Thonny)", "No (there is a plugin for the Thonny editor)"), t("Oui, Claude Code", "Yes, Claude Code")),
   ]),
   partie("connexions", t("Connexions", "Connections"), Plug, "core/mcp_tools.py, core/registre_outils.py, core/autorisation_serveur_mcp.py", [
     ligne(t("Connecter des applications", "Connect apps"), OUI, t("Oui, avec un large annuaire", "Yes, with a large directory")),
@@ -165,9 +168,12 @@ export const PARTIES_COMPARAISON: PartieComparaison[] = [
     ligne(t("QCM et fiches dans le chat", "Quizzes and study cards in chat"), OUI, OUI),
     ligne(t("Travailler à partir de ses propres documents", "Work from your own documents"), OUI, OUI),
   ]),
-  partie("creation-de-site", t("Création de site", "Website creation"), Globe, "core/outils_generation_documents.py, core/apercu_site.py, core/controle_page_site.py", [
+  partie("creation-de-site", t("Création de site", "Website creation"), Globe, "core/publication_page_workspace.py, core/controle_page_site.py, core/images_sites.py, core/apercu_site.py, api/messages_sites.py", [
     ligne(t("Créer un site depuis le chat", "Create a website from chat"), OUI, OUI),
     ligne(t("Le partager par un lien", "Share it with a link"), OUI, t("Oui, en publiant un artifact", "Yes, by publishing an artifact")),
+    ligne(t("Vérifier la page sur téléphone et ordinateur avant de donner le lien", "Check the page on phone and computer before giving the link"), OUI, t("Pas de fonction annoncée", "No announced feature")),
+    ligne(t("Recevoir les messages d'un formulaire du site", "Receive messages from a form on the site"), OUI, t("Pas de formulaire dédié annoncé", "No dedicated form announced")),
+    ligne(t("Mettre en ligne une application avec son propre serveur", "Put online an app with its own server"), t("Pas directement : par GitHub et un hébergeur", "Not directly: through GitHub and a host"), t("Pas directement : par un connecteur ou Claude Code", "Not directly: through a connector or Claude Code")),
   ]),
   partie("publier", t("Publier", "Publishing"), Send, "core/profils_publics.py, core/produits_publics.py, core/catalogue_public_publication.py", [
     ligne(t("Page de profil publique", "Public profile page"), OUI, t("Pas de fonction annoncée", "No announced feature")),
