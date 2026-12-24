@@ -15,7 +15,10 @@ import { BulleMessage, MessageAffiche, SegmentMessage } from "./BulleMessage";
 import { ContexteSourcesConversation, useSourcesConversation } from "./ContexteSourcesConversation";
 import { useOuvertureAutoReponse } from "./useOuvertureAutoReponse";
 import type { OutilEnCours } from "./OutilResultatBulle";
-import { BarreDeSaisie, LongueurReponse, LocalisationJointe } from "./BarreDeSaisie";
+import { LongueurReponse, LocalisationJointe } from "./BarreDeSaisie";
+import { BarreDeSaisieMemorisee } from "./BarreDeSaisieMemorisee";
+import { blocsJoints, garderDansHistorique, outilsPourHistorique } from "@/lib/historiqueChat";
+import { useFonctionStable } from "@/lib/useFonctionStable";
 import { PopupFeedback } from "./PopupFeedback";
 import { StatutOutil, EtatStatut } from "./StatutOutil";
 import { ConfirmationOutil } from "./ConfirmationOutil";
@@ -24,7 +27,7 @@ import { arreterToutLocalEtServeur, mettreAJourSourceTache, retirerSourceTache }
 import { adresseLocaleDe, traiterFichiersJoints, typeDeFichier } from "@/lib/preparerPiecesJointes";
 import { choisirModele, modeleActifProchainMessage, useModeleActif } from "@/lib/modeleActif";
 import { lireModeleVitrineChoisi } from "@/lib/modeleVitrineChoisi";
-import { SelecteurModeleHaut } from "./SelecteurModeleHaut";
+import { SelecteurModeleHautMemorise } from "./SelecteurModeleHautMemorise";
 import type { FiltresModeles } from "@/lib/filtresModeles";
 import { lireReglagesProchainMessage, consommerReglagesUniquesProchainMessage } from "@/lib/reglagesProchainMessage";
 import { BandeauReponseInterrompue } from "./BandeauReponseInterrompue";
@@ -82,40 +85,6 @@ const DELAI_PARAGRAPHE_MS = 16;
 // permet de recharger un ancien fil (Historique) ou d'en démarrer un
 // nouveau en remontant simplement ce composant (key={conversationId} côté
 // parent), sans changer sa logique interne d'envoi/streaming.
-// Une réponse coupée avant d'avoir écrit quoi que ce soit n'est pas envoyée au serveur comme
-// historique : un message d'assistant vide serait refusé par certains fournisseurs.
-function garderDansHistorique(m: MessageAffiche) {
-  return !((m.erreurTour || m.interrompue) && !m.content.trim());
-}
-
-// Ce qui a été ajouté au texte affiché d'une question avant son envoi (textes collés et blocs
-// des pièces jointes avec leur lien réel). Sert à renvoyer la même question sans perdre ses fichiers.
-function blocsJoints(m: MessageAffiche) {
-  return m.contenuEnvoye?.startsWith(m.content) ? m.contenuEnvoye.slice(m.content.length) : "";
-}
-
-// Ce que le modèle doit revoir d'un message assistant au tour suivant : pour chaque outil, son résultat
-// et, quand ils existent, les arguments de l'appel et le résultat complet (celui qui est affiché à
-// l'écran est coupé). Sans eux, le modèle ne sait plus ce qu'il a lancé et le refait.
-// Borné aux plafonds du modèle de requête api/chat.py : au delà de 50 outils par message, ou avec des
-// libellés trop longs, le serveur refuse tout l'envoi en 422 et la conversation reste bloquée pour
-// toujours, puisque tout l'historique est renvoyé à chaque message. On garde les outils les plus
-// récents et on tronque les libellés. L'affichage local et les données enregistrées ne changent pas.
-const PLAFOND_OUTILS_PAR_MESSAGE_API = 50;
-const PLAFOND_NOM_OUTIL_API = 120;
-const PLAFOND_NOM_LISIBLE_OUTIL_API = 160;
-
-function outilsPourHistorique(m: MessageAffiche) {
-  if (m.role !== "assistant" || !m.outilsResultats || m.outilsResultats.length === 0) return undefined;
-  return m.outilsResultats.slice(-PLAFOND_OUTILS_PAR_MESSAGE_API).map((r) => ({
-    nomOutil: r.nomOutil.slice(0, PLAFOND_NOM_OUTIL_API),
-    nomLisible: r.nomLisible.slice(0, PLAFOND_NOM_LISIBLE_OUTIL_API),
-    resultat: r.resultat,
-    ...(r.resultatComplet ? { resultatComplet: r.resultatComplet } : {}),
-    ...(r.arguments ? { arguments: r.arguments } : {}),
-  }));
-}
-
 // Vrai quand personne ne regarde l'écran : onglet masqué, ou fenêtre de
 // l'appli PC passée derrière une autre application. Dans ce cas le navigateur
 // ralentit fortement les minuteries, donc l'écriture mot par mot ne doit pas
@@ -2452,6 +2421,10 @@ export function ChatIA({
   // toujours remonter au-dessus de la barre.
   const racineMessagesRef = useRef<HTMLDivElement>(null);
   const saisieSuperposeeRef = useRef<HTMLDivElement>(null);
+  // Fonctions à identité stable : la barre de saisie et le sélecteur de modèle ne sont plus recalculés à
+  // chaque mot reçu, seulement quand leurs réglages changent.
+  const envoyerStable = useFonctionStable(envoyerMessage);
+  const arreterStable = useFonctionStable(arreterGeneration);
   const aucunMessage = messages.length === 0;
   useEffect(() => {
     const racine = racineMessagesRef.current;
@@ -2482,7 +2455,7 @@ export function ChatIA({
   const modeleDansEntete =
     emplacementModele && modelesDisponibles.length > 0
       ? createPortal(
-          <SelecteurModeleHaut
+          <SelecteurModeleHautMemorise
             modelesDisponibles={modelesDisponibles}
             modelesReserveAbonnement={modelesReserveAbonnement} filtresModeles={filtresModeles}
             modeleSelectionne={modeleSelectionne}
@@ -2517,7 +2490,7 @@ export function ChatIA({
                 ? " md:top-[var(--safe-top)] max-md:fixed max-md:top-[calc(0.75rem+var(--safe-top))] max-md:z-[25] max-md:h-8"
                 : "")
             }>
-            <SelecteurModeleHaut
+            <SelecteurModeleHautMemorise
               modelesDisponibles={modelesDisponibles}
               modelesReserveAbonnement={modelesReserveAbonnement} filtresModeles={filtresModeles}
               modeleSelectionne={modeleSelectionne}
@@ -2575,11 +2548,11 @@ export function ChatIA({
               }
             }}
           >
-            <BarreDeSaisie
-              onEnvoyer={envoyerMessage}
+            <BarreDeSaisieMemorisee
+              onEnvoyer={envoyerStable}
               desactive={genEnCours || affichageEnCours || accesBloqueMineur}
               genererEnCours={genEnCours}
-              onArreter={arreterGeneration}
+              onArreter={arreterStable}
               agentId={agentId}
               texteInitial={texteInitial}
               modelesDisponibles={modelesDisponibles}
@@ -2653,7 +2626,7 @@ export function ChatIA({
               ? "pointer-events-none flex items-center justify-center md:absolute md:inset-x-0 md:top-[var(--safe-top)] md:z-20 md:h-11 max-md:fixed max-md:inset-x-0 max-md:top-[calc(0.75rem+var(--safe-top))] max-md:z-[25] max-md:h-8"
               : "relative z-20 flex h-11 flex-shrink-0 items-center justify-center"
           }>
-          <SelecteurModeleHaut
+          <SelecteurModeleHautMemorise
             modelesDisponibles={modelesDisponibles}
             modelesReserveAbonnement={modelesReserveAbonnement} filtresModeles={filtresModeles}
             modeleSelectionne={modeleSelectionne}
@@ -2946,11 +2919,11 @@ export function ChatIA({
         }>
         <BoutonAllerEnBas visible={contenuEnDessous} enCours={genEnCours || affichageEnCours} onAller={allerEnBas} />
         <div className={pleinEcran ? "max-md:pointer-events-auto" : undefined}>
-          <BarreDeSaisie
-            onEnvoyer={envoyerMessage}
+          <BarreDeSaisieMemorisee
+            onEnvoyer={envoyerStable}
             desactive={genEnCours || affichageEnCours || accesBloqueMineur}
             genererEnCours={genEnCours}
-            onArreter={arreterGeneration}
+            onArreter={arreterStable}
             agentId={agentId}
             modelesDisponibles={modelesDisponibles}
             modelesReserveAbonnement={modelesReserveAbonnement}

@@ -64,7 +64,6 @@ import { IconeNetlify } from "@/components/icons/IconeNetlify";
 import { IconeRender } from "@/components/icons/IconeRender";
 import { IconeCloudflare } from "@/components/icons/IconeCloudflare";
 import { useEffect, useState } from "react";
-import * as IconesLucide from "lucide-react";
 import { lireRegistreOutils } from "@/lib/api";
 import { supabase } from "@/lib/supabase";
 
@@ -95,6 +94,10 @@ export type OngletOutil = "generer" | "rechercher" | "action_app" | "utilitaires
 // tort.
 export type OutilAffichage = { nom: string; label: string; Icone: typeof Search; onglet?: OngletOutil | null; appli?: string };
 
+// Les noms d'icônes viennent du backend : le catalogue complet de lucide-react se charge donc à la demande,
+// pendant la réponse du serveur, et ne pèse jamais dans le premier chargement du chat.
+type CatalogueIcones = Record<string, typeof Search>;
+
 // Résolution icône (2026-08-15) -- le backend (core/registre_outils.py:
 // REGISTRE_AFFICHAGE_OUTILS) envoie un nom d'export lucide-react en
 // chaîne (ex. "FileText"). "notion-logo" est le seul cas spécial (pas un
@@ -102,13 +105,12 @@ export type OutilAffichage = { nom: string; label: string; Icone: typeof Search;
 // repli si jamais le backend référence un nom introuvable dans la
 // version de lucide-react installée ici (désynchronisation possible,
 // mais rare -- vérifié à la main lors de l'ajout d'un outil).
-function resoudreIcone(nomIcone: string): typeof Search {
+function resoudreIcone(nomIcone: string, icones: CatalogueIcones): typeof Search {
   if (nomIcone === "notion-logo") return IconeNotion;
   if (nomIcone === "github-logo") return IconeGithub;
   // "recherche-approfondie-logo" : la longue-vue de la recherche approfondie (18/12/2026, voir IconeLongueVue.tsx).
   if (nomIcone === "recherche-approfondie-logo") return IconeLongueVue;
-  const composant = (IconesLucide as unknown as Record<string, typeof Search>)[nomIcone];
-  return composant ?? Wrench;
+  return icones[nomIcone] ?? Wrench;
 }
 
 type OutilBrut = { nom: string; label: string; icone: string; onglet?: OngletOutil | null; appli?: string };
@@ -133,8 +135,8 @@ type RegistreOutils = { outils: OutilAffichage[]; verbes: VerbesActions; prefixe
 // inconnue ne s'affiche pas du tout plutôt que d'afficher une clé à molette
 // trompeuse dans le coin (la règle est "pas de petite icône si le sens n'est
 // pas reconnu").
-function resoudreSousIcone(nomIcone: string): typeof Search | null {
-  return (IconesLucide as unknown as Record<string, typeof Search>)[nomIcone] ?? null;
+function resoudreSousIcone(nomIcone: string, icones: CatalogueIcones): typeof Search | null {
+  return icones[nomIcone] ?? null;
 }
 
 let promesseRegistre: Promise<RegistreOutils> | null = null;
@@ -176,16 +178,17 @@ async function chargerRegistreOutilsAvecRepli(): Promise<RegistreOutils> {
         verbes_actions?: Record<string, { icone: string }>;
         prefixes_applis?: PrefixesApplis;
       };
+      const icones = (await import("lucide-react")) as unknown as CatalogueIcones;
       const verbes: VerbesActions = {};
       for (const [verbe, { icone }] of Object.entries(reponse.verbes_actions ?? {})) {
-        const composant = resoudreSousIcone(icone);
+        const composant = resoudreSousIcone(icone, icones);
         if (composant) verbes[verbe] = composant;
       }
       return {
         outils: reponse.outils.map((o) => ({
           nom: o.nom,
           label: o.label,
-          Icone: resoudreIcone(o.icone),
+          Icone: resoudreIcone(o.icone, icones),
           onglet: o.onglet,
           appli: o.appli,
         })),
