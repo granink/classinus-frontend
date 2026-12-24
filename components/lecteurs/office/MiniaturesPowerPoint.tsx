@@ -120,7 +120,7 @@ type PropsListe = {
   nombre: number;
   hauteurDiapositive: number;
   courante: number;
-  orientation: "verticale" | "horizontale";
+  orientation: "colonne" | "grille";
   largeurMiniature: number;
   libelleDiapositive: (numero: number) => string;
   onChoisir: (index: number) => void;
@@ -128,7 +128,7 @@ type PropsListe = {
 
 export function ListeMiniatures({ source, nombre, hauteurDiapositive, courante, orientation, largeurMiniature, libelleDiapositive, onChoisir }: PropsListe) {
   const [racine, setRacine] = useState<HTMLDivElement | null>(null);
-  const vertical = orientation === "verticale";
+  const colonne = orientation === "colonne";
   const choisir = useCallback((index: number) => onChoisir(index), [onChoisir]);
 
   // Garde la miniature courante en vue, en ne faisant défiler que la liste elle même (jamais la page autour).
@@ -137,23 +137,16 @@ export function ListeMiniatures({ source, nombre, hauteurDiapositive, courante, 
     if (!racine || !element) return;
     const reduit = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
     const comportement: ScrollBehavior = reduit ? "auto" : "smooth";
-    if (vertical) {
-      const haut = element.offsetTop - MARGE_LISTE_PX;
-      const bas = element.offsetTop + element.offsetHeight + MARGE_LISTE_PX - racine.clientHeight;
-      if (haut < racine.scrollTop) racine.scrollTo({ top: haut, behavior: comportement });
-      else if (bas > racine.scrollTop) racine.scrollTo({ top: bas, behavior: comportement });
-    } else {
-      const gauche = element.offsetLeft - MARGE_LISTE_PX;
-      const droite = element.offsetLeft + element.offsetWidth + MARGE_LISTE_PX - racine.clientWidth;
-      if (gauche < racine.scrollLeft) racine.scrollTo({ left: gauche, behavior: comportement });
-      else if (droite > racine.scrollLeft) racine.scrollTo({ left: droite, behavior: comportement });
-    }
-  }, [courante, racine, vertical]);
+    const haut = element.offsetTop - MARGE_LISTE_PX;
+    const bas = element.offsetTop + element.offsetHeight + MARGE_LISTE_PX - racine.clientHeight;
+    if (haut < racine.scrollTop) racine.scrollTo({ top: haut, behavior: comportement });
+    else if (bas > racine.scrollTop) racine.scrollTo({ top: bas, behavior: comportement });
+  }, [courante, racine]);
 
   return (
     <div
       ref={setRacine}
-      className={`relative flex gap-2 p-2 [scrollbar-width:thin] ${vertical ? "h-full flex-col overflow-y-auto overflow-x-hidden" : "overflow-x-auto overflow-y-hidden"}`}
+      className={`relative flex h-full gap-2 overflow-y-auto overflow-x-hidden p-2 ${colonne ? "flex-col" : "flex-wrap content-start justify-center"}`}
     >
       {Array.from({ length: nombre }, (_, index) => (
         <Miniature
