@@ -22,6 +22,8 @@ export type ElementPage = {
   texte_fr: string | null;
   texte_en: string | null;
   image_url: string | null;
+  // Capture d'écran en français : remplace l'image seulement quand le site est en français.
+  capture_fr_url?: string | null;
   image_sombre_url: string | null;
   image_alt_fr: string | null;
   image_alt_en: string | null;
