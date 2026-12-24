@@ -14,7 +14,7 @@ import { useLienDecouvrir } from "@/lib/useLienDecouvrir";
 import { usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { MenuGroupe } from "@/components/MenuGroupeRail";
-import { GROUPE_CONCENTRATION, groupesRailPour, groupeContient } from "@/lib/groupesRail";
+import { groupesRailPour, groupeContient } from "@/lib/groupesRail";
 import { useModePedagogique } from "@/lib/useMasquage";
 import { Logo } from "@/components/Logo";
 import {
@@ -701,7 +701,7 @@ export function AppSidebar({
               className={`absolute transition-opacity duration-200 ${railOuvert ? "opacity-0" : "opacity-100"}`}
             />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <img loading="eager" decoding="async"
               src="/logo-classinus-sans-fond.webp"
               alt="Logo de Classinus"
               aria-hidden="true"

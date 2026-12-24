@@ -12,7 +12,7 @@ const [ecran, formulaire, carte, connections, api, tools, oauth, labels] = await
   read("../lib/api.ts"),
   read("../lib/outils.ts"),
   read("../app/oauth/retour/page.tsx"),
-  read("../lib/i18n/interface.ts"),
+  Promise.all([...[1, 2, 3].map((n) => `../lib/i18n/textesInterface${n}.ts`), "../lib/i18n/dictionnaireAnglais.ts"].map(read)).then((parties) => parties.join("\n")),
 ]);
 // Le panneau est réparti sur trois fichiers : liste, formulaire et carte d'un serveur.
 const panel = [ecran, formulaire, carte].join("\n");

@@ -3,7 +3,7 @@
 "use client";
 
 import { useContext, useEffect, useRef, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { lireMonProfil, mettreAJourMonProfil } from "@/lib/api";
 import { AppSidebar } from "@/components/AppSidebar";
@@ -48,7 +48,6 @@ import { useClavierOuvert } from "@/lib/useClavierOuvert";
 //   accessibilité, juste plus imposé par défaut.
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
   const [connecte, setConnecte] = useState(false);
   const [catalogueOuvert, setCatalogueOuvert] = useState(false);
   // Ajouté le 26/08/2026, Bourama : refonte navigation mobile native.

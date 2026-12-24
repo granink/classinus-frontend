@@ -52,7 +52,8 @@ import { GalerieImagesBulle } from "./GalerieImagesBulle";
 import { PuceSource, numerosCitation, sourcesDuMarqueur } from "./PuceSource";
 import { normaliserCitations } from "./citations";
 import type { ImageCanal, SourceCanal } from "@/lib/contexteCanalEnDirect";
-import { PLUGINS_REHYPE, PLUGINS_REMARK, normaliserLatex, texteBrut, transformerAdresse } from "./BulleMessage";
+import { PLUGINS_REMARK, normaliserLatex, texteBrut, transformerAdresse } from "./BulleMessage";
+import { besoinGreffonsRehype, useGreffonsRehypeMessage } from "./pluginsRehypeMessage";
 
 // Même chargement à la demande que dans BulleMessage.tsx : recharts ne
 // sert que si le texte contient réellement un bloc ```chart.
@@ -191,12 +192,19 @@ export const RenduMarkdownAutonome = memo(function RenduMarkdownAutonome({
     () => creerComposants({ conversationId, sources, onRepondreQuestion, questionDejaRepondue }),
     [conversationId, sources, onRepondreQuestion, questionDejaRepondue]
   );
+  // Formules et HTML brut : les greffons se chargent à la demande (pluginsRehypeMessage.ts).
+  const greffons = useGreffonsRehypeMessage();
+  const attendGreffons = !greffons.pret && besoinGreffonsRehype(texte);
 
   return (
     <div className={`${CLASSES_CONTENEUR} ${className}`}>
-      <ReactMarkdown remarkPlugins={PLUGINS_REMARK} rehypePlugins={PLUGINS_REHYPE} urlTransform={transformerAdresse} components={composants}>
-        {normaliserCitations(normaliserLatex(texte), new Set(sources.map((s) => s.numero)))}
-      </ReactMarkdown>
+      {attendGreffons ? (
+        <Skeleton className="h-4 w-3/4 rounded" />
+      ) : (
+        <ReactMarkdown remarkPlugins={PLUGINS_REMARK} rehypePlugins={greffons.liste} urlTransform={transformerAdresse} components={composants}>
+          {normaliserCitations(normaliserLatex(texte), new Set(sources.map((s) => s.numero)))}
+        </ReactMarkdown>
+      )}
       <GalerieImagesBulle images={images} />
       <SourcesBulle sources={sources} />
     </div>

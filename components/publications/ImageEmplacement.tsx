@@ -8,6 +8,7 @@ import { ImageCouvertureArticle } from "@/components/blog/ImageCouvertureArticle
 export function ImageEmplacement({
   url,
   urlSombre,
+  captureFr,
   altFr,
   altEn,
   prioritaire = false,
@@ -15,6 +16,7 @@ export function ImageEmplacement({
 }: {
   url: string | null | undefined;
   urlSombre?: string | null;
+  captureFr?: string | null;
   altFr?: string | null;
   altEn?: string | null;
   prioritaire?: boolean;
@@ -23,7 +25,7 @@ export function ImageEmplacement({
   return (
     <div className={`group aspect-[16/9] w-full overflow-hidden rounded-2xl border border-dj-bordure bg-dj-surface-haute ${className}`}>
       {url ? (
-        <ImageCouvertureArticle url={url} urlSombre={urlSombre} altFr={altFr ?? ""} altEn={altEn ?? ""} prioritaire={prioritaire} />
+        <ImageCouvertureArticle url={url} urlSombre={urlSombre} captureFr={captureFr} altFr={altFr ?? ""} altEn={altEn ?? ""} prioritaire={prioritaire} />
       ) : (
         <div aria-hidden="true" className="flex h-full w-full items-center justify-center opacity-40">
           <Logo taille={48} sansFond />

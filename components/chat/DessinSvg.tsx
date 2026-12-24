@@ -151,7 +151,7 @@ export function DessinSvg({ code, partageable = true }: { code: string; partagea
         className="mx-auto block max-w-full cursor-zoom-in"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <img loading="lazy" decoding="async"
           src={adresse}
           alt={description}
           draggable={false}
@@ -179,7 +179,7 @@ export function DessinSvg({ code, partageable = true }: { code: string; partagea
         >
           <div className="min-h-0 flex-1 p-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={adresse} alt={description} draggable={false} className="h-full w-full object-contain" />
+            <img loading="lazy" decoding="async" src={adresse} alt={description} draggable={false} className="h-full w-full object-contain" />
           </div>
         </PleinEcranApercu>
       )}

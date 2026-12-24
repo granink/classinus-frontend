@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from "react";
 import { creerMemoireElements } from "@/lib/memoireElementsRiches";
 import {
   type QuestionRiche,
-  type ChampSimple,
   erreurStructure,
 } from "@/lib/questionRiche";
 import type { EntreeReponseGroupee } from "@/lib/questionsGroupees";

@@ -10,7 +10,9 @@
 | `/documentation` | How it works, feature by feature: one chapter per part of the app (Using Classinus, Editor, Community, Personal space, Settings, Plans...) and its pages. Updated at the same address when the product changes. |
 | `/news` | Dated announcements of what changed. |
 | `/blog` | Editorial articles (see [BLOG.md](BLOG.md)). |
-| `/a-propos` | About Classinus. A single page (header and blocks), created empty on 9 December 2026: the content is added later from `/admin/pages`. |
+| `/a-propos` | About Classinus: headline, why it exists, what you can do, founder and social buttons. Content is edited from `/admin/pages`. |
+
+On `/a-propos`, a block's internal name sets its place: `essayer` (top button), `faire` (heading) and `faire-*` (features), `fondateur`, `contact` (heading and text) and `reseau-linkedin`, `reseau-x`, `reseau-facebook`, `reseau-whatsapp` (buttons). Any other block becomes a section with a heading and text.
 
 ## Changing texts and images (no code)
 

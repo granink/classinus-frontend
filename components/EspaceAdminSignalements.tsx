@@ -36,11 +36,6 @@ export function EspaceAdminSignalements() {
     },
   });
 
-  // Chargement initial porté par le useQuery plus haut. charger() garde
-  // ce nom pour ne pas toucher ses éventuels points d'appel ailleurs.
-  function charger() {
-    queryClient.invalidateQueries({ queryKey: clesRequetes.adminSignalements });
-  }
 
   async function traiter(id: string, action: "retire" | "rejete" | "traite") {
     setEnTraitement(id);

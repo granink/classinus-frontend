@@ -28,7 +28,6 @@ import { clesRequetes } from "@/lib/clesRequetes";
 const INTERVALLE_RAFRAICHISSEMENT_MS = 8000;
 const CLE_DERNIER_CODE = "classinus_audit_dernier_code";
 
-const COULEURS = ["var(--dj-accent-1)", "var(--dj-accent-2)", "var(--dj-code-variable)", "var(--dj-logo-3)", "var(--dj-texte-muet)"];
 
 function lireDernierCode(): string | null {
   if (typeof window === "undefined") return null;

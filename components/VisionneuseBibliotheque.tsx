@@ -614,7 +614,7 @@ export function VisionneuseBibliotheque({
 
           {estImage && (
             // eslint-disable-next-line @next/next/no-img-element -- source dynamique (bucket Supabase), pas un asset local
-            <img src={f.url_publique} alt={titre} className="mx-auto max-h-[75vh] w-auto object-contain" />
+            <img loading="lazy" decoding="async" src={f.url_publique} alt={titre} className="mx-auto max-h-[75vh] w-auto object-contain" />
           )}
 
           {estAudio && (

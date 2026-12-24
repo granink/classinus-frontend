@@ -277,7 +277,7 @@ export function LinkPreview({
         {apercu!.image && (
           <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-dj-surface-haute">
             {/* eslint-disable-next-line @next/next/no-img-element -- aperçu externe (og:image / miniature YouTube), pas un asset local */}
-            <img src={apercu!.image} alt="" className="h-full w-full object-cover" />
+            <img loading="lazy" decoding="async" src={apercu!.image} alt="" className="h-full w-full object-cover" />
             <span className="absolute inset-0 flex items-center justify-center bg-black/25">
               <Play size={16} className="fill-white text-white" />
             </span>
@@ -323,7 +323,7 @@ export function LinkPreview({
         {apercu!.image && (
           <span className="relative block aspect-video w-full overflow-hidden bg-dj-surface-haute">
             {/* eslint-disable-next-line @next/next/no-img-element -- miniature YouTube externe, pas un asset local */}
-            <img src={apercu!.image} alt="" className="h-full w-full object-cover" />
+            <img loading="lazy" decoding="async" src={apercu!.image} alt="" className="h-full w-full object-cover" />
             <span className="absolute inset-0 flex items-center justify-center bg-black/20">
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-black/60">
                 <Play size={20} className="fill-white text-white" />
@@ -348,7 +348,7 @@ export function LinkPreview({
           {apercu!.image && (
             <span className="relative block aspect-video w-full overflow-hidden bg-dj-surface-haute">
               {/* eslint-disable-next-line @next/next/no-img-element -- miniature du site vidéo */}
-              <img src={apercu!.image} alt="" className="h-full w-full object-cover" />
+              <img loading="lazy" decoding="async" src={apercu!.image} alt="" className="h-full w-full object-cover" />
               <span className="absolute inset-0 flex items-center justify-center bg-black/20">
                 <span className="flex h-12 w-12 items-center justify-center rounded-full bg-black/60">
                   <Play size={20} className="fill-white text-white" />
@@ -384,7 +384,7 @@ export function LinkPreview({
       {infos.image ? (
         <span className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-dj-surface-haute">
           {/* eslint-disable-next-line @next/next/no-img-element -- aperçu externe (og:image), pas un asset local */}
-          <img src={infos.image} alt="" className="h-full w-full object-cover" />
+          <img loading="lazy" decoding="async" src={infos.image} alt="" className="h-full w-full object-cover" />
         </span>
       ) : repliCarte ? (
         <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-dj-surface-haute">

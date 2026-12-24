@@ -17,9 +17,12 @@ Order of the project owner, 20 December 2026. These rules come before everything
 - **R4, every visible text exists in English as well as in French.** The check is `npm run test:i18n`, also run by `npm run avant-livraison`. A text without its English version means the work is not finished.
 - **R5, never a double hyphen ("--") or an em or en dash in text the user can see** (displayed text, message, label, button). It is a recognizable sign of AI-written text. Use a comma, a period, a colon, parentheses, or rewrite the sentence. Comments are not concerned, and a "--" that is needed for things to work (CSS variable, command-line option) stays allowed.
 - **R6, never a file longer than 1500 lines.** A file that is already longer never grows again: anything new goes in a new component, hook or module, and anything that can leave the big file does.
+- **R13, never a colored icon.** An icon takes the neutral text color (`text-dj-texte`, `text-dj-texte-muet`, or the color of the button around it), never gold or a decorative hue. Error and success states are not concerned. Order of the project owner, 24 December 2026.
 - **R9, never swallow an error silently.** A `catch` block is never empty (a comment alone does not count), and `.catch(() => null)`, `.catch(() => [])` and `.catch(() => {})` are refused. Log with `console.debug` (or `console.warn`, `console.error`), re-throw, or use the error. Zero tolerated. Small scripts written as text (`__html`) are not covered.
 - **R8, never `--` in Kotlin code (`android/` folder), comments included,** because the Kotlin compiler refuses it. Zero tolerated: rewrite with a comma, a period or a colon.
 - **R7, never a new `@ts-ignore`, `@ts-nocheck`, `eslint-disable` or `any` type.** Type it properly. Only exception: disabling the React dependencies check (`react-hooks/exhaustive-deps`) when the line just above explains why.
+- **R12, never an unused import, function or variable.** The TypeScript compiler reports them (`npx tsc --noEmit --noUnusedLocals`). Dead code makes files bigger and hides real problems. Zero cases remain: a file that is clean stays clean.
+- **A check is never weakened to make it pass.** An assertion in a test may only be removed when the code it targeted no longer exists, and the delivery message must say so. Being unable to make a check pass is a reason to fix the code, never to loosen the check.
 
 For R3, R5, R6 and R7, the cases that existed before 20 December 2026 are listed in `tests/regles_base.json`. The number for each file can never go up, it only goes down. Any file you touch is left with fewer cases, never more.
 
@@ -118,7 +121,7 @@ the project owner's decision from 29 October 2026 must never be reversed. A clas
 the project owner's rule from 15 December 2026. A selected, active or chosen item (list row, filter button, tab, menu choice, radio card, thumbnail) is shown with a neutral look only, never with the gold accent.
 
 - Use `bg-dj-choisi` for the background, `border-dj-choisi-bordure` for the border (or `ring-dj-choisi-bordure` for a ring) and `text-dj-texte` for the text. Both colors are translucent greys drawn from the text color, defined for the light and dark themes in `app/globals.css` and `tailwind.config.ts`, so they work on any background.
-- Gold (`dj-accent-1`) stays for buttons, links, icons, badges, statuses and focus outlines, never for the selected state of an item.
+- Gold (`dj-accent-1`) stays for buttons, links, badges, statuses and focus outlines, never for the selected state of an item. Icons are never gold (rule R13).
 - When a new selectable element is added, give it this neutral look in the same change.
 
 ## Documentation: always up to date, always organized, always translated

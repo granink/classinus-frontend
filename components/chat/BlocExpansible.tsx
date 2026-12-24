@@ -9,10 +9,8 @@ import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { useEstDesktop } from "@/lib/useEstDesktop";
 import { telecharger } from "@/lib/telecharger";
 import {
-  BarreProgressionTelechargement,
   IconeTelechargement,
   LibelleTelechargement,
-  MessageEchecTelechargement,
   classeEtatTelechargement,
 } from "@/components/EtatTelechargement";
 import { useEtatTelechargement } from "@/lib/etatTelechargements";

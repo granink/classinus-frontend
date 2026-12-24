@@ -5,15 +5,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { clesRequetes } from "@/lib/clesRequetes";
 import { LIGNE_TRAIT_ICONE_28 } from "@/lib/styleLignes";
+import { ListeParMorceaux } from "@/components/ListeParMorceaux";
 import {
   Link as IconLien,
   Link2,
   FileText,
   Search,
-  Paperclip,
-  Image as IconImage,
-  AudioLines as IconAudio,
-  Video as IconVideo,
   Folder as IconDossier,
   FolderOpen as IconDossierOuvert,
   FolderPlus,
@@ -194,42 +191,7 @@ function EspaceBibliothequeContenu({
   // bouton Filtre séparé, voir filtreOuvert -- les deux filtres se
   // combinent (une origine ET un type à la fois).
   const [origineOnglet, setOrigineOnglet] = useState<OrigineOnglet>("privee");
-  // Cette rangée (Origine + bouton Filtre) était dans le contenu qui défilait -> elle
-  // bougeait un peu avant de se coller. Maintenant elle est FIXE en haut comme ta
-  // cloche/notif : elle ne bouge jamais, seul le contenu en dessous défile.
   const [filtreOuvert, setFiltreOuvert] = useState(false);
-  const noeudOrigineFiltre = useMemo(
-    () => (
-      <div className="flex w-full items-center gap-2">
-        <div className="min-w-0 flex-1">
-          <OngletsSegment
-            ariaLabel="Origine des fichiers"
-            valeur={origineOnglet}
-            onChange={(v) => setOrigineOnglet(v as OrigineOnglet)}
-            onglets={origineOnglets.map((o) => ({ valeur: o.id, libelle: o.label }))}
-            taille="compact"
-          />
-        </div>
-        <div className="relative shrink-0">
-          <button type="button" onClick={() => setFiltreOuvert((v) => !v)} aria-label={filtreOuvert ? "Fermer le filtre" : "Filtrer par type"} aria-expanded={filtreOuvert} className={`flex items-center gap-1 rounded-cgpt-bouton border px-3 py-1.5 text-xs font-semibold transition-colors ${sousOnglet !== "tous" ? "border-dj-choisi-bordure bg-dj-choisi text-dj-texte" : "border-dj-bordure text-dj-texte-muet hover:text-dj-texte"}`}>
-            Filtre
-            {sousOnglet !== "tous" && <span className="rounded-full bg-dj-accent-1 px-1.5 py-0.5 text-[10px] leading-none text-white">{SOUS_ONGLETS.find((s) => s.id === sousOnglet)?.label}</span>}
-          </button>
-          {filtreOuvert && (
-            <>
-              <div className="fixed inset-0 z-40" onClick={() => setFiltreOuvert(false)} />
-              <div className="absolute right-0 top-full z-40 mt-1 flex w-40 flex-col gap-0.5 rounded-cgpt-bouton border border-dj-bordure bg-dj-surface p-1 shadow-lg">
-                {SOUS_ONGLETS.map((s) => (
-                  <button key={s.id} onClick={() => { setSousOnglet(s.id); setFiltreOuvert(false); }} className={`rounded-cgpt-bouton px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${sousOnglet === s.id ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet hover:text-dj-texte"}`}>{s.label}</button>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
-      </div>
-    ),
-    [origineOnglet, sousOnglet, filtreOuvert],
-  );
   // 17/09/2026 (chantier persistance/cache, demande Bourama) :
   // `fichiers`/`dossiers` viennent maintenant de React Query au lieu
   // d'un useState local -- la donnée est partagée entre TOUTES les
@@ -1496,7 +1458,7 @@ async function envoyerFichiersDirect(fichiersChoisis: FileList | File[]) {
       )}
       {fichiersAffiches && fichiersAffiches.length > 0 && (
         <div className="flex flex-col">
-          {fichiersAffiches.map((f) => {
+          <ListeParMorceaux elements={fichiersAffiches} rendre={(f) => {
             const Icone = iconeBibliotheque(f.type_mime);
             const selectionne = selectionMultiple.estSelectionne(f.id);
             return (
@@ -1587,7 +1549,7 @@ async function envoyerFichiersDirect(fichiersChoisis: FileList | File[]) {
                 )}
               </div>
             );
-          })}
+          }} />
         </div>
       )}
 

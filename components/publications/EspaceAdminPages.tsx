@@ -88,7 +88,7 @@ export function EspaceAdminPages() {
           >
             {e.image_url ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={e.image_url} alt="" className="h-10 w-16 flex-shrink-0 rounded-md object-cover" />
+              <img loading="lazy" decoding="async" src={e.image_url} alt="" className="h-10 w-16 flex-shrink-0 rounded-md object-cover" />
             ) : null}
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="truncate text-sm font-medium text-dj-texte">{e.titre_fr || e.cle}</span>

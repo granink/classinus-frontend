@@ -17,6 +17,7 @@ export function BlocsPage({ blocs }: { blocs: ElementPage[] }) {
           <ImageEmplacement
             url={bloc.image_url}
             urlSombre={bloc.image_sombre_url}
+            captureFr={bloc.capture_fr_url}
             altFr={bloc.image_alt_fr}
             altEn={bloc.image_alt_en}
             className={i % 2 === 1 ? "md:order-2" : ""}

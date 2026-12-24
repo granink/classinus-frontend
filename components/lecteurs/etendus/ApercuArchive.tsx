@@ -49,7 +49,9 @@ function FichierDeLArchive({ entree, onRetour }: { entree: EntreeArchive; onReto
       if (annule) return;
       // Un octet nul : fichier binaire, rien à montrer en texte.
       if (new Uint8Array(tampon, 0, Math.min(8000, tampon.byteLength)).includes(0)) return setContenu({ genre: "aucun" });
-      setContenu({ genre: "texte", html: colorierCode(lireTexte(tampon), langageDeCode(extensionDeLien(nom)) || "plaintext") });
+      const html = await colorierCode(lireTexte(tampon), langageDeCode(extensionDeLien(nom)) || "plaintext");
+      if (annule) return;
+      setContenu({ genre: "texte", html });
     })().catch(() => !annule && setContenu({ genre: "erreur" }));
     return () => {
       annule = true;
@@ -83,7 +85,7 @@ function FichierDeLArchive({ entree, onRetour }: { entree: EntreeArchive; onReto
           </pre>
         )}
         {/* eslint-disable-next-line @next/next/no-img-element -- image extraite en mémoire */}
-        {contenu?.genre === "image" && <img src={contenu.adresse} alt={nom} className="mx-auto max-w-full" />}
+        {contenu?.genre === "image" && <img loading="lazy" decoding="async" src={contenu.adresse} alt={nom} className="mx-auto max-w-full" />}
         {(contenu?.genre === "aucun" || contenu?.genre === "erreur") && (
           <p className="p-6 text-center text-sm text-dj-texte-muet">
             {contenu.genre === "aucun" ? t.pasDApercuDansArchive : t.extractionImpossible}

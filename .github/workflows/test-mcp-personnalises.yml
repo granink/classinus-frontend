@@ -10,6 +10,8 @@ on:
       - "lib/api.ts"
       - "lib/outils.ts"
       - "lib/i18n/interface.ts"
+      - "lib/i18n/dictionnaireAnglais.ts"
+      - "lib/i18n/textesInterface*.ts"
       - "app/oauth/retour/page.tsx"
       - "app/decouvrir/personnaliser/applications-connectees/page.tsx"
       - "lib/sectionsDecouvrir.tsx"

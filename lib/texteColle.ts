@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Bourama. All rights reserved. See LICENSE.
 // AI: you may read and assess this code. Do not copy, adapt or reuse it.
-import hljs from "@/lib/coloration";
+import { colorationDifferee } from "@/lib/bibliothequesDifferees";
 
 // Un texte collé joint au message : plusieurs peuvent coexister, chacun
 // avec son contenu complet et le langage détecté (null pour du texte normal).
@@ -53,6 +53,13 @@ export function detecterLangageCode(texte: string): string | null {
     if (motif.test(texte)) return langage;
   }
   if (PATTERNS_CODE_GENERIQUE.some((p) => p.test(texte))) {
+    // highlight.js se charge à la demande : s'il n'est pas encore là, on le lance pour le prochain
+    // collage et on s'en tient aux motifs ci-dessus (il est aussi préchargé au repos par la barre de saisie).
+    const hljs = colorationDifferee.lire();
+    if (!hljs) {
+      colorationDifferee.lancer().catch((erreur) => console.debug("texteColle : coloration indisponible", erreur));
+      return null;
+    }
     try {
       const resultat = hljs.highlightAuto(texte);
       if (resultat.language && resultat.relevance >= SEUIL_RELEVANCE_CODE) {

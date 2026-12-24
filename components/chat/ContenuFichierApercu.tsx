@@ -147,7 +147,7 @@ function VisionneurImage({ url, titre }: { url: string; titre: string }) {
       >
         {/* Source dynamique (bucket Supabase), pas un asset local optimisable. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <img loading="lazy" decoding="async"
           src={url}
           alt={titre}
           draggable={false}

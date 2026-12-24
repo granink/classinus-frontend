@@ -3,7 +3,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { colorierCode } from "@/components/chat/FichierCode";
+import { useCodeColorie } from "@/components/chat/FichierCode";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { lireTexte } from "@/lib/lecteurs/lireTexte";
 import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
@@ -17,7 +17,8 @@ export function ApercuLatex({ href, titre }: ProprietesApercu) {
   const { tampon, erreur, reessayer } = useFichierBinaire(href, 1);
   const [vue, setVue] = useState<"pdf" | "source">("pdf");
   const [echec, setEchec] = useState(false);
-  const html = useMemo(() => (tampon ? colorierCode(lireTexte(tampon), "plaintext") : ""), [tampon]);
+  const texteSource = useMemo(() => (tampon ? lireTexte(tampon) : ""), [tampon]);
+  const html = useCodeColorie(texteSource, "plaintext");
 
   if (erreur) return <ErreurFichier cause={erreur} href={href} titre={titre} reessayer={reessayer} />;
   if (!tampon) return <SqueletteFichier />;

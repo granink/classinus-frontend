@@ -328,7 +328,7 @@ export function EspaceAccessibilite() {
                           >
                             {a.icone ? (
                               // eslint-disable-next-line @next/next/no-img-element
-                              <img src={a.icone} alt="" className="h-6 w-6 flex-shrink-0 rounded-md" />
+                              <img loading="lazy" decoding="async" src={a.icone} alt="" className="h-6 w-6 flex-shrink-0 rounded-md" />
                             ) : (
                               <div className="h-6 w-6 flex-shrink-0 rounded-md bg-dj-surface-haute" aria-hidden />
                             )}
@@ -350,7 +350,7 @@ export function EspaceAccessibilite() {
                         <div className="flex min-w-0 items-center gap-2.5">
                           {a.icone ? (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={a.icone} alt="" className="h-6 w-6 flex-shrink-0 rounded-md" />
+                            <img loading="lazy" decoding="async" src={a.icone} alt="" className="h-6 w-6 flex-shrink-0 rounded-md" />
                           ) : (
                             <div className="h-6 w-6 flex-shrink-0 rounded-md bg-dj-surface-haute" aria-hidden />
                           )}
@@ -397,7 +397,7 @@ export function EspaceAccessibilite() {
                     <div key={i} className="flex items-center gap-3 px-4 py-2.5">
                       {e.icone ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={e.icone} alt="" className="h-[18px] w-[18px] flex-shrink-0 rounded" />
+                        <img loading="lazy" decoding="async" src={e.icone} alt="" className="h-[18px] w-[18px] flex-shrink-0 rounded" />
                       ) : (
                         <ScrollText size={14} className="flex-shrink-0 text-dj-texte-muet" />
                       )}
@@ -443,7 +443,7 @@ export function EspaceAccessibilite() {
                       />
                       {e.icone ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={e.icone} alt="" className="h-[18px] w-[18px] flex-shrink-0 rounded" />
+                        <img loading="lazy" decoding="async" src={e.icone} alt="" className="h-[18px] w-[18px] flex-shrink-0 rounded" />
                       ) : null}
                       <div className="flex min-w-0 flex-1 flex-col">
                         <span className="truncate text-sm text-dj-texte">

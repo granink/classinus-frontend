@@ -13,7 +13,6 @@ import {
   lireContexteAjoute,
   lireModeleQuestion,
   retirerDuContexte,
-  type ElementContexte,
 } from "@/lib/contexteAjoute";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { TEXTES_PANNEAUX_CONTEXTE } from "@/lib/textesPanneauxContexte";

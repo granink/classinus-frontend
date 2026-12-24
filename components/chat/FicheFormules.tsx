@@ -3,7 +3,7 @@
 "use client";
 
 import { Sigma } from "lucide-react";
-import katex from "katex";
+import { katexDiffere } from "@/lib/bibliothequesDifferees";
 import type { FicheFormulesData } from "./FicheRevision";
 
 // Sous-composant de FicheRevision.tsx (voir ce fichier pour le contexte
@@ -22,7 +22,11 @@ import type { FicheFormulesData } from "./FicheRevision";
 // LaTeX mal formé retombe sur le texte source plutôt que de casser
 // l'affichage), displayMode true (formule seule sur sa ligne, pas
 // entourée de texte).
-function rendreExpressionKatex(latex: string): string {
+type Katex = NonNullable<ReturnType<typeof katexDiffere.lire>>;
+
+function rendreExpressionKatex(katex: Katex | null, latex: string): string {
+  // katex arrive à la demande : en attendant, la formule s'affiche en texte brut (échappé).
+  if (!katex) return latex.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c] as string));
   // Le LLM ecrit parfois les apostrophes de derivee en caracteres Unicode
   // (U+2032, U+2033) que KaTeX ne connait pas : elles s'affichaient comme
   // une barre penchee ("u/" au lieu de u'). On les ramene a l'apostrophe
@@ -46,6 +50,7 @@ function rendreExpressionKatex(latex: string): string {
 // sa ligne (fractions, sommes, intégrales avec limites) recevait une barre verticale. Le conteneur n'a plus
 // d'overflow : la formule se replie à la ligne (voir rendreExpressionKatex) et la fiche grandit avec elle.
 export function FicheFormules({ fiche }: { fiche: FicheFormulesData }) {
+  const katex = katexDiffere.useValeur();
   return (
     <div className="my-3 animate-dj-fade-in rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4">
       <div className="mb-3 flex items-center gap-2">
@@ -60,7 +65,7 @@ export function FicheFormules({ fiche }: { fiche: FicheFormulesData }) {
             <p className="text-xs font-medium text-dj-texte-muet">{item.nom}</p>
             <div
               className="mt-1 max-w-full text-center text-sm text-dj-texte"
-              dangerouslySetInnerHTML={{ __html: rendreExpressionKatex(item.expression) }}
+              dangerouslySetInnerHTML={{ __html: rendreExpressionKatex(katex, item.expression) }}
             />
             {item.description && <p className="mt-1.5 text-xs text-dj-texte-muet">{item.description}</p>}
           </div>

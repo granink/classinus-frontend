@@ -51,7 +51,9 @@ for (const [nom, texte] of [["catalogue", catalogue], ["espace", espace]]) {
   assert.ok(!/TAVILY|Wolfram|MCP_SERVEURS_COMPLEMENTAIRES/.test(texte), "informations internes visibles dans " + nom);
 }
 assert.ok(guideClaude.includes("URL_MCP_CLASSINUS_CLAUDE"), "le guide Claude doit utiliser l'URL centralisée");
-assert.ok(barre.includes("SERVICES_MCP_OAUTH.includes(nom)"), "chaque service OAuth du menu doit déclencher une action");
+// Les applications ne sont plus des boutons de la barre : elles passent par le menu de contexte du bouton plus.
+assert.ok(barre.includes("<EntreeContexteMenuPlus") && barre.includes("applisPourAgent.length > 0"), "les applications de l'agent doivent rester accessibles depuis le menu du bouton plus");
+assert.ok(!barre.includes("executerActionAppli") && !barre.includes("statutConnexion("), "la barre ne doit plus envoyer de demande de statut de connexion à l'ouverture");
 assert.ok(catalogue.includes("export const SERVICES_MCP_OAUTH"), "la liste des services OAuth du chat doit venir du catalogue");
 assert.ok(espace.includes('app.modeConnexion === "jeton"'), "les services à jeton doivent ouvrir le panneau de saisie du jeton");
 const applisJeton = await lire("../lib/connexionsApplis.ts");
@@ -65,9 +67,6 @@ assert.match(barre, /APPLIS_DISPONIBLES\.filter\(\(a\) => a\.visibleDansBoutonAp
 assert.ok(espace.includes('ligne.etat === "erreur" ? void recharger()'), "Réessayer doit actualiser le statut, pas relancer OAuth");
 assert.ok(espace.includes("messageStatut={lignePanneau.message}"), "les erreurs de statut doivent être visibles dans le panneau");
 assert.ok((await lire("../components/connexions/CarteConnexion.tsx")).includes('etat === "erreur" ? "Statut indisponible"'));
-assert.ok(barre.includes('[service]: "erreur"'), "une panne de statut MCP ne doit pas être interprétée comme une déconnexion");
-assert.ok(barre.includes('[service]: "deconnecte"'), "après une déconnexion réussie, l’état doit devenir Non connecté");
-assert.ok(!/catch \(e\) \{\s*\/\/ Échec du démarrage[^\n]*\n\s*setPlatformMcpEtat/.test(barre), "un échec de connexion ou de déconnexion ne doit pas passer l’état en erreur de statut");
 assert.ok(catalogue.includes("registre.repli && promesseRegistre === promesseCourante"));
 assert.ok(catalogue.includes('window.addEventListener("online", reessayerSiDisponible)'));
 assert.ok(catalogue.includes('window.addEventListener("focus", reessayerSiDisponible)'));
@@ -76,11 +75,5 @@ assert.match(api, /\/api\/connexions\/\$\{service\}\/demarrer/);
 assert.match(api, /\/api\/connexions\/\$\{service\}\/deconnecter/);
 assert.ok(packageJson.includes('"test:connexions": "node tests/verifier-connexions.mjs"'));
 
-assert.ok(barre.includes(' .catch(() => setGithubConnecte(null))'.trim()), "GitHub inconnu en cas d’échec du statut");
-assert.ok(barre.includes(' .catch(() => setNotionConnecte(null))'.trim()), "Notion inconnu en cas d’échec du statut");
-assert.ok(barre.includes('connecte = (await statutConnexion("github")).connecte;'));
-assert.ok(barre.includes('connecte = (await statutConnexion("notion")).connecte;'));
-assert.ok(barre.includes('type EtatConnexionMcp = "chargement" | "connecte" | "deconnecte" | "a_reconnecter" | "erreur"'));
-assert.ok(barre.includes('if (etat === "chargement" || etat === "erreur")') || barre.includes('etat === "chargement" || etat === "erreur"'), "le menu MCP doit revérifier un état inconnu");
 
 console.log("Vérifications structurelles des connexions Classinus : OK");

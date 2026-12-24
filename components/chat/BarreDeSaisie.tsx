@@ -1,13 +1,12 @@
 "use client";
 
 import { useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Pin, Mic, Square, AudioLines, ArrowUp, X, MapPin, FileText, ArrowUpRight, Minimize2, Code, PenLine, Wrench, Map, FileType, FileSpreadsheet, Presentation, FolderSearch, Package, Archive, Download, Image as IconImage, Bell, FolderTree, FileCode, Edit3, Sigma, Check, Globe } from "lucide-react";
-import { statutConnexion, demarrerConnexion, deconnecterPlateformeMcp, depotsGithub, pagesNotion, lignesBaseNotion, creerPageNotion, extraireFormuleImage, lireOutilsChatAgent } from "@/lib/api";
-import { APPLIS_DISPONIBLES, SERVICES_MCP_OAUTH, useOutilsRegistre } from "@/lib/outils";
+import { Pin, Mic, Square, ArrowUp, MapPin, ArrowUpRight, Minimize2, Sigma, Globe } from "lucide-react";
+import { pagesNotion, lignesBaseNotion, creerPageNotion, extraireFormuleImage } from "@/lib/api";
+import { APPLIS_DISPONIBLES, useOutilsRegistre } from "@/lib/outils";
 import { useStatutRechercheApprofondie } from "@/lib/useStatutRechercheApprofondie";
 import { IconeLongueVue } from "@/components/icons/IconeLongueVue";
 import { TEXTES_PANNEAUX_CONTEXTE } from "@/lib/textesPanneauxContexte";
-import { LecteurMedia } from "./LecteurMedia";
 import { CanvasDessin } from "./CanvasDessin";
 import { VisionneuseImage } from "./VisionneuseImage";
 import { LigneApercuPieces, type GenrePiece, type PieceApercu } from "./LigneApercuPieces";
@@ -17,10 +16,9 @@ import { EditeurVideoContextuel } from "./EditeurVideoContextuel";
 import { MenuChoixVideoJointe } from "./MenuChoixVideoJointe";
 import type { ContexteVideoMontage } from "@/lib/videoMontage";
 import dynamic from "next/dynamic";
-import katex from "katex";
+import { rendreFormuleKatex, useBibliothequesBarre } from "@/lib/bibliothequesDifferees";
 import { messageErreur } from "@/lib/erreurs";
 import { Skeleton } from "../Skeleton";
-import { PanneauFlottant } from "@/components/PanneauFlottant";
 import { FeuilleBas } from "@/components/FeuilleBas";
 import { useEstDesktop } from "@/lib/useEstDesktop";
 import { PleinEcranApercu } from "./PleinEcranApercu";
@@ -63,12 +61,10 @@ import { BandeauErreurDictee } from "./barre/BandeauErreurDictee";
 // montent que quand leur modale respective s'ouvre (voir
 // editeurMathsRicheOuvert/editeurFormuleOuvert plus bas) -- next/dynamic
 // les sort du bundle initial de la barre de saisie, chargées uniquement
-// au clic sur les boutons correspondants. katex, lui, reste en import
-// statique ci-dessus : rendreFormuleKatex() (aperçu LaTeX en direct
-// pendant la frappe, plus bas) l'appelle de façon synchrone à chaque
-// rendu du texte -- le rendre lazy demanderait de refondre ce chemin en
-// asynchrone, risqué sur une fonctionnalité aussi visible/fréquente pour
-// un gain modeste (katex est plus léger que tiptap+mathlive).
+// au clic sur les boutons correspondants. katex se charge lui aussi à la
+// demande (lib/bibliothequesDifferees.ts) : seulement quand le texte
+// contient une formule ($). L'aperçu LaTeX en direct montre le texte brut
+// le temps du chargement, puis la formule rendue.
 const EditeurMathsRiche = dynamic(() => import("./EditeurMathsRiche").then((m) => m.EditeurMathsRiche), {
   ssr: false,
 });
@@ -120,14 +116,6 @@ function segmenterTexteAvecLiens(texte: string): { texte: string; lien: boolean 
 // voir échange avec Bourama à ce sujet. Le découpage en texte et formules
 // (lib/segmenterFormules.ts) passe par le même lecteur Markdown que les
 // messages du chat : un montant ("3 Md$") n'y devient jamais une formule.
-
-function rendreFormuleKatex(latex: string, bloc: boolean): string {
-  try {
-    return katex.renderToString(latex, { throwOnError: false, displayMode: bloc });
-  } catch {
-    return latex;
-  }
-}
 
 export function BarreDeSaisie({
   onEnvoyer,
@@ -220,6 +208,7 @@ export function BarreDeSaisie({
   flotteSurListe?: boolean;
 }) {
   const [texte, setTexte] = useState(() => texteInitial ?? "");
+  const katex = useBibliothequesBarre(texte);
   // Panneaux "/" (ajouter du contexte) et "@" (choisir le modèle), 05/12/2026 : voir components/chat/contexte/.
   // Les listes se chargent dès l'apparition de la barre, donc avant la première frappe.
   const elementsAjoutes = useSyncExternalStore(abonnerContexteAjoute, lireContexteAjoute, lireContexteAjoute);
@@ -344,14 +333,6 @@ export function BarreDeSaisie({
   // à chaque rendu) pour les deps des useEffect de statut plus bas --
   // équivalent de appliSlotUnique?.nom === "x" mais qui reste vrai aussi
   // dans le cas multi-appli (Notion + Drive tous les deux actifs).
-  const notionDisponiblePourAgent = AFFICHER_BOUTON_APPLICATIONS && applisPourAgent.some((a) => a.nom === "notion");
-  const githubDisponiblePourAgent = AFFICHER_BOUTON_APPLICATIONS && applisPourAgent.some((a) => a.nom === "github");
-  const driveDisponiblePourAgent = AFFICHER_BOUTON_APPLICATIONS && applisPourAgent.some((a) => a.nom === "google_drive");
-  // Services MCP personnels visibles dans le menu (Higgsfield, Vercel, Railway, Supabase,
-  // Render, etc.), sous forme de chaîne stable pour les deps des effets.
-  const cleServicesMcpDisponibles = AFFICHER_BOUTON_APPLICATIONS
-    ? applisPourAgent.filter((a) => SERVICES_MCP_OAUTH.includes(a.nom)).map((a) => a.nom).join(",")
-    : "";
   const modeActif = useModeActif(conversationId, onAccesBloqueChange);
   // 03/12/2026 : Mode pédagogique, Modes ressources et Code enseignant reviennent dans la barre, sous un
   // seul bouton, pour la personne qui a activé son Mode pédagogique (lib/sectionsMasquees.ts).
@@ -422,23 +403,6 @@ export function BarreDeSaisie({
       case "ui_photo":
         if (exigerCompte("Crée un compte ou connecte-toi pour joindre une photo.")) break;
         inputPhotoRef.current?.click();
-        break;
-    }
-  }
-
-  function executerActionAppli(nom: string) {
-    switch (nom) {
-      case "github":
-        cliquerGithub();
-        break;
-      case "notion":
-        cliquerNotion();
-        break;
-      case "google_drive":
-        cliquerGoogleDrive();
-        break;
-      default:
-        if (SERVICES_MCP_OAUTH.includes(nom)) void cliquerPlatformMcp(nom);
         break;
     }
   }
@@ -716,22 +680,16 @@ export function BarreDeSaisie({
   // capturée en silence -- voir core/main.py:chat(), paramètre
   // `localisation`, injecté en contexte de prompt système.
   const [localisation, setLocalisation] = useState<LocalisationJointe>(null);
-  const [localisationEnCours, setLocalisationEnCours] = useState(false);
+  const [, setLocalisationEnCours] = useState(false);
 
-  // Connexion GitHub (2026-07-22) : bouton dédié, style de l'app (pas les
-  // couleurs de marque GitHub) -- voir connexions/oauth_generique.py et
-  // core/serveur_mcp_github.py côté backend. `null` = statut pas encore
-  // connu (chargement), évite un flash "non connecté" au premier rendu.
-  const [githubConnecte, setGithubConnecte] = useState<boolean | null>(null);
-  const [githubEnCours, setGithubEnCours] = useState(false);
   // Sélecteur de dépôts (2026-07-22) : ouvert au clic quand déjà connecté
   // -- cliquer un dépôt insère son lien dans le champ, pas d'envoi
   // automatique (la personne garde la main pour écrire sa question).
-  const [depots, setDepots] = useState<{ nom_complet: string; prive: boolean; description: string | null }[] | null>(
+  const [depots] = useState<{ nom_complet: string; prive: boolean; description: string | null }[] | null>(
     null
   );
-  const [plusDeDepots, setPlusDeDepots] = useState(false);
-  const [maximumDepotsAffiches, setMaximumDepotsAffiches] = useState(100);
+  const [plusDeDepots] = useState(false);
+  const [maximumDepotsAffiches] = useState(100);
   const textesLimites = textesLimitesChat(useLocale());
   const [selecteurOuvert, setSelecteurOuvert] = useState(false);
   const selecteurRef = useRef<HTMLDivElement>(null);
@@ -747,26 +705,11 @@ export function BarreDeSaisie({
     return () => document.removeEventListener("mousedown", gererClicExterieur);
   }, [selecteurOuvert, estDesktop]);
 
-  // Correctif (02/09/2026, signalé Bourama : 404 répétés en console) :
-  // le bouton GitHub (githubDisponiblePourAgent, appli seule ou menu
-  // multi-appli) ne s'affiche que si l'agent a cette appli. Avant
-  // ce correctif, cet appel de statut partait quand même à chaque
-  // chargement du chat même quand le bouton n'existe pas, contre un
-  // endpoint qui répond 404 pour cet agent. Même garde-fou que le
-  // rendu du bouton, pour ne plus appeler l'endpoint pour rien.
-  useEffect(() => {
-    if (!githubDisponiblePourAgent) return;
-    statutConnexion("github")
-      .then((r) => setGithubConnecte(r.connecte))
-      .catch(() => setGithubConnecte(null));
-  }, [githubDisponiblePourAgent]);
-
   // Connexion Notion (01/08, activation complète demandée par Bourama) --
-  // même pattern que githubConnecte/selecteurOuvert ci-dessus. Le choix du
+  // même pattern que selecteurOuvert ci-dessus. Le choix du
   // sélecteur (plutôt que juste activer notion-search) : "Un sélecteur
   // (façon dépôts GitHub) pour choisir une page/base Notion précise à
   // insérer dans le champ", décision explicite de Bourama.
-  const [notionConnecte, setNotionConnecte] = useState<boolean | null>(null);
   const [notionEnCours, setNotionEnCours] = useState(false);
   const [pagesNotionListe, setPagesNotionListe] = useState<
     { titre: string; type: "page" | "database"; url: string }[] | null
@@ -774,7 +717,7 @@ export function BarreDeSaisie({
   // CORRECTION (01/08) : contrairement aux dépôts GitHub (listing complet
   // via /user/repos), notion-search est une recherche sémantique -- son
   // paramètre query est OBLIGATOIRE côté outil MCP (voir api/connexions.py).
-  // Un simple "charger au premier clic" comme cliquerGithub ne peut donc
+  // Un simple "charger au premier clic" ne peut donc
   // pas marcher : il faut une vraie zone de recherche, avec un texte tapé
   // par la personne, débouncé avant chaque appel réseau.
   const [rechercheNotion, setRechercheNotion] = useState("");
@@ -791,23 +734,6 @@ export function BarreDeSaisie({
     document.addEventListener("mousedown", gererClicExterieur);
     return () => document.removeEventListener("mousedown", gererClicExterieur);
   }, [selecteurNotionOuvert, estDesktop]);
-
-  // Même correctif (02/09/2026) que githubConnecte plus haut : ne
-  // vérifier le statut Notion que si le bouton Notion peut réellement
-  // s'afficher pour cet agent.
-  // ÉLARGI (19/09/2026) de appliSlotUnique?.nom à applisPourAgent.some(...) :
-  // avec Notion + Drive actifs en même temps (cas multi-appli, menu
-  // déroulant plutôt que slot unique -- voir le sélecteur Notion "cas
-  // MULTI-appli" plus bas), appliSlotUnique reste null et cet effet ne se
-  // déclenchait jamais -- notionConnecte restait bloqué à null, donc
-  // cliquerNotion() relançait une connexion à chaque clic au lieu
-  // d'ouvrir le sélecteur pour une personne déjà connectée.
-  useEffect(() => {
-    if (!notionDisponiblePourAgent) return;
-    statutConnexion("notion")
-      .then((r) => setNotionConnecte(r.connecte))
-      .catch(() => setNotionConnecte(null));
-  }, [notionDisponiblePourAgent]);
 
   // Recherche débouncée (400ms) déclenchée par la frappe, uniquement
   // pendant que le sélecteur est ouvert. Champ vide -> pas d'appel réseau,
@@ -831,146 +757,6 @@ export function BarreDeSaisie({
     return () => clearTimeout(delai);
   }, [rechercheNotion, selecteurNotionOuvert]);
 
-  async function cliquerNotion() {
-    let connecte = notionConnecte;
-    if (connecte === null) {
-      setNotionEnCours(true);
-      try {
-        connecte = (await statutConnexion("notion")).connecte;
-        setNotionConnecte(connecte);
-      } catch (e) {
-        alert(messageErreur(e));
-        setNotionEnCours(false);
-        return;
-      }
-      setNotionEnCours(false);
-    }
-
-    if (!connecte) {
-      setNotionEnCours(true);
-      try {
-        const { url } = await demarrerConnexion("notion", agentId);
-        window.location.href = url;
-      } catch (e) {
-        alert(messageErreur(e));
-        setNotionEnCours(false);
-      }
-      return;
-    }
-
-    // Déjà connecté : ouvre/ferme simplement le sélecteur -- le
-    // chargement se fait désormais via la recherche tapée (voir
-    // useEffect ci-dessus), pas au clic.
-    setSelecteurNotionOuvert((prec) => !prec);
-  }
-
-  // Connexion Google Drive (01/09, demande Bourama) -- même pattern que
-  // githubConnecte/notionConnecte ci-dessus, mais SANS sélecteur : les
-  // outils Drive (chercher/lire/fichiers récents...) fonctionnent seuls
-  // une fois connecté, rien à insérer dans le champ de texte. Un clic
-  // une fois connecté ne fait donc rien de plus que confirmer visuellement
-  // la connexion (point vert, comme GitHub/Notion).
-  const [driveConnecte, setDriveConnecte] = useState<boolean | null>(null);
-  const [driveEnCours, setDriveEnCours] = useState(false);
-
-  // Même correctif (02/09/2026) que githubConnecte/notionConnecte
-  // plus haut : ne vérifier le statut Drive que si le bouton Drive peut
-  // réellement s'afficher pour cet agent (évite un 404 répété en
-  // console sinon).
-  // ÉLARGI (19/09/2026), même raison que notionDisponiblePourAgent
-  // ci-dessus : Drive est maintenant actif en même temps que Notion
-  // (cas multi-appli), appliSlotUnique seul ne suffit plus.
-  useEffect(() => {
-    if (!driveDisponiblePourAgent) return;
-    statutConnexion("google_drive")
-      .then((r) => setDriveConnecte(r.connecte))
-      .catch(() => setDriveConnecte(null));
-  }, [driveDisponiblePourAgent]);
-
-  async function cliquerGoogleDrive() {
-    let connecte = driveConnecte;
-    if (connecte === null) {
-      setDriveEnCours(true);
-      try {
-        connecte = (await statutConnexion("google_drive")).connecte;
-        setDriveConnecte(connecte);
-      } catch (e) {
-        alert(messageErreur(e));
-        setDriveEnCours(false);
-        return;
-      }
-      setDriveEnCours(false);
-    }
-    if (connecte) return;
-    setDriveEnCours(true);
-    try {
-      const { url } = await demarrerConnexion("google_drive", agentId);
-      window.location.href = url;
-    } catch (e) {
-      alert(messageErreur(e));
-      setDriveEnCours(false);
-    }
-  }
-
-  // Connexions individuelles aux plateformes MCP (Higgsfield, Vercel, Railway, Supabase, Render).
-  // Les jetons restent propres à l'utilisateur côté backend.
-  type EtatConnexionMcp = "chargement" | "connecte" | "deconnecte" | "a_reconnecter" | "erreur";
-  const [platformMcpEtat, setPlatformMcpEtat] = useState<Record<string, EtatConnexionMcp>>({});
-  const [platformMcpEnCours, setPlatformMcpEnCours] = useState<string | null>(null);
-
-  useEffect(() => {
-    const services = cleServicesMcpDisponibles ? cleServicesMcpDisponibles.split(",") : [];
-    for (const service of services) {
-      setPlatformMcpEtat((prec) => ({ ...prec, [service]: "chargement" }));
-      statutConnexion(service)
-        .then((r) => {
-          const etat: EtatConnexionMcp = r.connecte ? "connecte" : r.a_reconnecter ? "a_reconnecter" : "deconnecte";
-          setPlatformMcpEtat((prec) => ({ ...prec, [service]: etat }));
-        })
-        .catch(() =>
-          setPlatformMcpEtat((prec) => ({ ...prec, [service]: "erreur" }))
-        );
-    }
-  }, [cleServicesMcpDisponibles]);
-
-  async function cliquerPlatformMcp(service: string) {
-    if (platformMcpEnCours) return;
-    setPlatformMcpEnCours(service);
-    try {
-      let etat = platformMcpEtat[service];
-      if (!etat || etat === "chargement" || etat === "erreur") {
-        try {
-          const statut = await statutConnexion(service);
-          const etatVerifie: EtatConnexionMcp = statut.connecte ? "connecte" : statut.a_reconnecter ? "a_reconnecter" : "deconnecte";
-          etat = etatVerifie;
-          setPlatformMcpEtat((prec) => ({ ...prec, [service]: etatVerifie }));
-        } catch (e) {
-          // Seule la lecture du statut qui échoue donne "Statut indisponible".
-          setPlatformMcpEtat((prec) => ({ ...prec, [service]: "erreur" }));
-          alert(messageErreur(e));
-          setPlatformMcpEnCours(null);
-          return;
-        }
-      }
-      if (etat === "connecte") {
-        // Déjà connecté : un second clic propose de déconnecter, jamais sans confirmation.
-        const label = APPLIS_DISPONIBLES.find((a) => a.nom === service)?.label ?? service;
-        if (window.confirm(`Déconnecter ${label} de ton compte Classinus ?`)) {
-          await deconnecterPlateformeMcp(service);
-          setPlatformMcpEtat((prec) => ({ ...prec, [service]: "deconnecte" }));
-        }
-        setPlatformMcpEnCours(null);
-        return;
-      }
-      // Pas connecté, ou jeton expiré (à reconnecter) : on relance la connexion.
-      const { url } = await demarrerConnexion(service, agentId);
-      window.location.href = url;
-    } catch (e) {
-      // Échec du démarrage ou de la déconnexion : le statut lu reste valable, on ne le remplace pas.
-      alert(messageErreur(e));
-      setPlatformMcpEnCours(null);
-    }
-  }
 
   function choisirPageNotion(url: string) {
     setTexte((prec) => (prec.trim() ? `${prec} ${url}` : url));
@@ -1213,67 +999,10 @@ export function BarreDeSaisie({
     );
   }
 
-  async function cliquerGithub() {
-    let connecte = githubConnecte;
-    if (connecte === null) {
-      setGithubEnCours(true);
-      try {
-        connecte = (await statutConnexion("github")).connecte;
-        setGithubConnecte(connecte);
-      } catch (e) {
-        alert(messageErreur(e));
-        setGithubEnCours(false);
-        return;
-      }
-      setGithubEnCours(false);
-    }
-
-    if (!connecte) {
-      setGithubEnCours(true);
-      try {
-        const { url } = await demarrerConnexion("github", agentId);
-        window.location.href = url;
-      } catch (e) {
-        // Corrigé le 2026-07-23, puis le 2026-07-31 (demarrerConnexion lève
-        // maintenant une vraie erreur au lieu de renvoyer {url: null,
-        // erreur: "..."}) : masquait la vraie cause (erreur réseau,
-        // 401/500 côté backend, session expirée...) derrière le même
-        // texte générique à chaque fois -- même correction que pour la
-        // dictée vocale et l'upload de fichiers plus tôt dans la session.
-        alert(messageErreur(e));
-        setGithubEnCours(false);
-      }
-      return;
-    }
-
-    // Déjà connecté : ouvre/ferme le sélecteur de dépôts, en chargeant la
-    // liste au premier clic seulement (pas re-fetché à chaque ouverture).
-    setSelecteurOuvert((prec) => !prec);
-    if (depots === null) {
-      setGithubEnCours(true);
-      try {
-        const { depots: liste, plus_de_depots, maximum_affiche } = await depotsGithub();
-        setDepots(liste);
-        setPlusDeDepots(plus_de_depots);
-        setMaximumDepotsAffiches(maximum_affiche);
-      } catch (e) {
-        setDepots([]);
-        setPlusDeDepots(false);
-        alert(messageErreur(e));
-      } finally {
-        setGithubEnCours(false);
-      }
-    }
-  }
-
   function choisirDepot(nomComplet: string) {
     setTexte((prec) => (prec.trim() ? `${prec} https://github.com/${nomComplet}` : `https://github.com/${nomComplet}`));
     setSelecteurOuvert(false);
     requestAnimationFrame(ajusterHauteurTexte);
-  }
-
-  function pasDisponible() {
-    alert("Pas disponible pour le moment.");
   }
 
   // Mise à jour live de la formule en construction (2026-07-27, "les
@@ -1608,7 +1337,7 @@ export function BarreDeSaisie({
           >
             {segmenterTexteAvecFormules(texte).map((s, i) =>
               s.formule ? (
-                <span key={i} dangerouslySetInnerHTML={{ __html: rendreFormuleKatex(s.texte, !!s.bloc) }} />
+                <span key={i} dangerouslySetInnerHTML={{ __html: rendreFormuleKatex(katex, s.texte, !!s.bloc) }} />
               ) : (
                 <span key={i}>{s.texte}</span>
               )
@@ -1719,11 +1448,8 @@ export function BarreDeSaisie({
               entrees={entreesMenuPlus()}
               enfantsAncres={
                 <>
-                  {/* Sélecteur de pages Notion : ouvert par cliquerNotion()
-                      (via executerActionAppli), que Notion soit l'application
-                      seule ou l'une de plusieurs. Le panneau mobile
-                      (md:hidden, plus bas dans le fichier) couvre le petit
-                      écran. */}
+                  {/* Sélecteur de pages Notion. Le panneau mobile (md:hidden,
+                      plus bas dans le fichier) couvre le petit écran. */}
                   {selecteurNotionOuvert && (
                     <div
                       ref={selecteurNotionRef}
@@ -1881,7 +1607,7 @@ export function BarreDeSaisie({
         >
           {segmenterTexteAvecFormules(texte).map((s, i) =>
             s.formule ? (
-              <span key={i} dangerouslySetInnerHTML={{ __html: rendreFormuleKatex(s.texte, !!s.bloc) }} />
+              <span key={i} dangerouslySetInnerHTML={{ __html: rendreFormuleKatex(katex, s.texte, !!s.bloc) }} />
             ) : (
               <span key={i}>{s.texte}</span>
             )

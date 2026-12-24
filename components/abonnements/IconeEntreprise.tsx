@@ -61,7 +61,7 @@ export function IconeEntreprise({ distributeur, taille = 24 }: { distributeur: s
   }
 
   return (
-    <img
+    <img loading="lazy" decoding="async"
       src={`/logos-entreprises/${fichier}.svg`}
       alt=""
       draggable={false}

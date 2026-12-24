@@ -13,6 +13,8 @@ on:
       - "lib/textesEditeurVideo.ts"
       - "lib/useFermetureAnimee.ts"
       - "lib/i18n/interface.ts"
+      - "lib/i18n/dictionnaireAnglais.ts"
+      - "lib/i18n/textesInterface*.ts"
       - "tests/verifier-montage-video.mjs"
       - "package.json"
       - "package-lock.json"

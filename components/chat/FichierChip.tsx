@@ -305,7 +305,7 @@ function ImageGenereeChip({
         aria-label={`Agrandir ${nom}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- source dynamique (fichier généré), pas un asset local optimisable */}
-        <img src={href} alt={nom} onError={() => setEnErreur(true)} className="max-h-96 w-auto" />
+        <img loading="lazy" decoding="async" src={href} alt={nom} onError={() => setEnErreur(true)} className="max-h-96 w-auto" />
       </button>
 
       {ouverte && (

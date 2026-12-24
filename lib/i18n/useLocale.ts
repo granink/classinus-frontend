@@ -8,10 +8,28 @@ import {
   obtenirLocale,
   type Locale,
 } from "@/lib/i18n/locale";
+import { chargerDictionnaireAnglais, dictionnaireAnglaisPret } from "@/lib/i18n/interface";
 
-/** Hook réactif à la préférence de langue et à son changement depuis le sélecteur global. */
+/**
+ * Hook réactif à la préférence de langue et à son changement depuis le sélecteur global.
+ * En anglais, la langue annoncée reste "fr" le temps que le dictionnaire anglais se charge (il arrive
+ * à la demande, voir interface.ts), puis passe à "en" d'un coup : tout ce qui dépend de la langue se
+ * redessine alors une seule fois, avec ses textes anglais.
+ */
 export function useLocale(): Locale {
   const [locale, setLocale] = useState<Locale>("fr");
+  const [dictionnairePret, setDictionnairePret] = useState(dictionnaireAnglaisPret);
+
+  useEffect(() => {
+    if (locale !== "en" || dictionnairePret) return undefined;
+    let actif = true;
+    chargerDictionnaireAnglais().then(() => {
+      if (actif) setDictionnairePret(true);
+    });
+    return () => {
+      actif = false;
+    };
+  }, [locale, dictionnairePret]);
 
   useEffect(() => {
     setLocale(obtenirLocale());
@@ -34,5 +52,5 @@ export function useLocale(): Locale {
     };
   }, []);
 
-  return locale;
+  return locale === "en" && !dictionnairePret ? "fr" : locale;
 }

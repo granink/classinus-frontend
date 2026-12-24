@@ -77,7 +77,7 @@ export function ApercuImageConvertie({ href, titre }: ProprietesApercu) {
           className={`mb-3 block ${reelle ? "cursor-zoom-out" : "mx-auto max-w-full cursor-zoom-in"}`}
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- image décodée en mémoire */}
-          <img src={adresse} alt={titre} className={reelle ? "max-w-none" : "max-w-full"} />
+          <img loading="lazy" decoding="async" src={adresse} alt={titre} className={reelle ? "max-w-none" : "max-w-full"} />
         </button>
       ))}
     </div>

@@ -14,12 +14,14 @@ import { useLocale } from "@/lib/i18n/useLocale";
 export function ImageCouvertureArticle({
   url,
   urlSombre,
+  captureFr,
   altFr,
   altEn,
   prioritaire = false,
 }: {
   url: string;
   urlSombre?: string | null;
+  captureFr?: string | null;
   altFr: string;
   altEn: string;
   prioritaire?: boolean;
@@ -28,11 +30,13 @@ export function ImageCouvertureArticle({
   const alt = locale === "en" && altEn.trim() ? altEn : altFr;
   const classes = "h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]";
   const chargement = prioritaire ? "eager" : "lazy";
-  const deuxThemes = Boolean(urlSombre && urlSombre.trim());
+  // La capture est en français : en anglais, on garde l'image d'origine. Elle sert dans les deux thèmes.
+  const capture = locale === "fr" && captureFr?.trim() ? captureFr : null;
+  const deuxThemes = !capture && Boolean(urlSombre && urlSombre.trim());
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={url} alt={alt} loading={chargement} decoding="async" className={`${classes}${deuxThemes ? " dj-image-clair" : ""}`} />
+      <img src={capture ?? url} alt={alt} loading={chargement} decoding="async" className={`${classes}${deuxThemes ? " dj-image-clair" : ""}`} />
       {deuxThemes && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={urlSombre as string} alt={alt} loading={chargement} decoding="async" className={`${classes} dj-image-sombre`} />

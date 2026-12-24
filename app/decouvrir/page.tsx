@@ -86,6 +86,7 @@ export default async function PageDecouvrir() {
       <ImageEmplacement
         url={entete?.image_url}
         urlSombre={entete?.image_sombre_url}
+        captureFr={entete?.capture_fr_url}
         altFr={entete?.image_alt_fr}
         altEn={entete?.image_alt_en}
         prioritaire

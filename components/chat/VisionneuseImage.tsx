@@ -287,7 +287,7 @@ function LegendeImage({ src, alt, source }: { src: string; alt?: string; source?
         >
           {!logoEnErreur && (
             // eslint-disable-next-line @next/next/no-img-element -- logo du site, adresse externe
-            <img
+            <img loading="lazy" decoding="async"
               src={`https://www.google.com/s2/favicons?sz=32&domain=${domaine}`}
               alt=""
               width={16}

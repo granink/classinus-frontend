@@ -96,9 +96,8 @@ function ajouterClesDictionnaire(chemin, nomVariable) {
 }
 
 // Les traductions sont réparties par domaine pour éviter un dictionnaire monolithique.
-// interface.ts fusionne ensuite chaque dictionnaire exporté EN_* du dossier : l'audit lit donc le
-// dictionnaire principal puis tous les EN_* trouvés, sans liste à tenir à jour à la main.
-ajouterClesDictionnaire("lib/i18n/interface.ts", "EN");
+// dictionnaireAnglais.ts fusionne chaque dictionnaire exporté EN_* du dossier (dont les trois parties
+// EN_INTERFACE_*) : l'audit lit tous les EN_* trouvés, sans liste à tenir à jour à la main.
 for (const nomFichier of readdirSync(join(process.cwd(), "lib/i18n")).filter((nom) => nom.endsWith(".ts")).sort()) {
   const chemin = `lib/i18n/${nomFichier}`;
   const contenu = readFileSync(join(process.cwd(), chemin), "utf8");

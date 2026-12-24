@@ -20,7 +20,7 @@ function charger(chemin, dependances = {}) {
   return module;
 }
 
-// interface.ts fusionne la table du repositionnement : le test charge les deux fichiers.
+// dictionnaireAnglais.ts fusionne les tables (interface en trois parties, repositionnement, produits...) : le test charge tous les fichiers.
 const positionnement = charger("lib/i18n/positionnementDecouvrir.ts");
 const usagesDecouvrir = charger("lib/i18n/textesDecouvrirUsages.ts");
 const produits = charger("lib/i18n/textesProduits.ts");
@@ -29,7 +29,13 @@ const blog = charger("lib/i18n/textesBlog.ts");
 const editeurBlog = charger("lib/i18n/textesEditeurBlog.ts");
 const affichagesRiches = charger("lib/i18n/textesAffichagesRiches.ts");
 const teteInterface = charger("lib/i18n/textesTeteInterface.ts");
-const module = charger("lib/i18n/interface.ts", {
+const interface1 = charger("lib/i18n/textesInterface1.ts");
+const interface2 = charger("lib/i18n/textesInterface2.ts");
+const interface3 = charger("lib/i18n/textesInterface3.ts");
+const module = charger("lib/i18n/dictionnaireAnglais.ts", {
+  "@/lib/i18n/textesInterface1": interface1.exports,
+  "@/lib/i18n/textesInterface2": interface2.exports,
+  "@/lib/i18n/textesInterface3": interface3.exports,
   "@/lib/i18n/positionnementDecouvrir": positionnement.exports,
   "@/lib/i18n/textesDecouvrirUsages": usagesDecouvrir.exports,
   "@/lib/i18n/textesProduits": produits.exports,
@@ -40,8 +46,10 @@ const module = charger("lib/i18n/interface.ts", {
   "@/lib/i18n/textesTeteInterface": teteInterface.exports,
 });
 
-const { traduireTexteInterface } = module.exports;
-assert.equal(typeof traduireTexteInterface, "function");
+// Le moteur ne connaît que l'anglais (interface.ts ne l'appelle que pour la langue "en") : on recompose ici la même règle.
+const { traduireEnAnglais } = module.exports;
+assert.equal(typeof traduireEnAnglais, "function");
+const traduireTexteInterface = (texte, locale) => (locale === "en" ? traduireEnAnglais(texte) : texte);
 
 assert.equal(traduireTexteInterface("Bibliothèque", "en"), "Library");
 assert.equal(traduireTexteInterface("Nouvel article", "en"), "New article");

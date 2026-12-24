@@ -19,9 +19,12 @@ Ordre du propriétaire du projet du 20 décembre 2026. Ces règles passent avant
 - **R6, jamais de fichier de plus de 1500 lignes.** Un fichier déjà plus long ne grossit plus jamais : tout ce qu'on ajoute va dans un nouveau composant, hook ou module, et tout ce qui peut sortir du gros fichier en sort.
 - **R10, jamais d'import global d'une bibliothèque d'icônes.** `import * as X from "lucide-react"` embarque plus de 1400 icônes dans le premier chargement (environ 520 Ko de code). On importe les icônes une par une, ou on charge le catalogue avec `import()` quand un nom d'icône vient du serveur. Zéro toléré.
 - **R11, jamais une bibliothèque lourde en deux copies.** Le contrôle lit `package-lock.json` : katex, mermaid, highlight.js, recharts, framer-motion, react-markdown, three, exceljs, pdfjs-dist, leaflet et mathlive ne doivent exister qu'en une seule version. Le 23/12/2026, katex était embarqué en 0.17 et 0.16 à la fois, soit environ 257 Ko de code en double pour tout le monde. Zéro toléré.
+- **R13, jamais d'icône en couleur.** Une icône prend la couleur du texte neutre (`text-dj-texte`, `text-dj-texte-muet`, ou celle du bouton qui l'entoure), jamais l'or ni une teinte décorative. Les états erreur et succès ne sont pas concernés. Ordre du propriétaire du projet, 24 décembre 2026.
 - **R9, jamais d'erreur avalée en silence.** Un bloc `catch` ne reste jamais vide (un commentaire seul ne compte pas), et `.catch(() => null)`, `.catch(() => [])` et `.catch(() => {})` sont refusés. On journalise avec `console.debug` (ou `console.warn`, `console.error`), on relance l'erreur, ou on s'en sert. Zéro toléré. Les petits scripts écrits sous forme de texte (`__html`) ne sont pas concernés.
 - **R8, jamais de `--` dans le code Kotlin (dossier `android/`), commentaires compris,** car le compilateur Kotlin le refuse. Zéro toléré : reformuler avec une virgule, un point ou deux points.
 - **R7, jamais de nouveau `@ts-ignore`, `@ts-nocheck`, `eslint-disable` ni type `any`.** On type correctement. Seule exception : la désactivation du contrôle des dépendances React (`react-hooks/exhaustive-deps`), quand la ligne juste au-dessus explique pourquoi.
+- **R12, jamais d'import, de fonction ni de variable inutilisé.** Le compilateur TypeScript les signale (`npx tsc --noEmit --noUnusedLocals`). Le code mort grossit les fichiers et cache les vrais problèmes. Il n'en reste plus aucun : un fichier propre le reste.
+- **Un contrôle ne s'assouplit jamais pour qu'il passe.** On ne retire une vérification d'un test que si le code qu'elle visait n'existe plus, et le message de livraison doit le dire. Ne pas réussir à faire passer un contrôle est une raison de corriger le code, jamais de le relâcher.
 
 Pour R2, R3, R5, R6 et R7, les cas déjà présents avant le 20/12/2026 sont listés dans `tests/regles_base.json`. Le chiffre de chaque fichier ne peut jamais monter, il ne fait que baisser. Tout fichier que l'on touche est laissé avec moins de cas, jamais avec plus.
 
@@ -167,7 +170,7 @@ n'a plus de fond, son texte blanc devient invisible (c'est arrivé au bouton
 Règle de Bourama du 15 décembre 2026. Un élément sélectionné, actif ou choisi (ligne de liste, bouton de filtre, onglet, choix de menu, carte à cocher, vignette) s'affiche uniquement avec un aspect neutre, jamais avec l'accent doré.
 
 - Utiliser `bg-dj-choisi` pour le fond, `border-dj-choisi-bordure` pour la bordure (ou `ring-dj-choisi-bordure` pour un anneau) et `text-dj-texte` pour le texte. Les deux couleurs sont des gris translucides tirés de la couleur du texte, définis pour les thèmes clair et sombre dans `app/globals.css` et `tailwind.config.ts`, donc ils fonctionnent sur n'importe quel fond.
-- Le doré (`dj-accent-1`) reste pour les boutons, les liens, les icônes, les badges, les statuts et les contours de focus, jamais pour l'état sélectionné d'un élément.
+- Le doré (`dj-accent-1`) reste pour les boutons, les liens, les badges, les statuts et les contours de focus, jamais pour l'état sélectionné d'un élément. Les icônes ne sont jamais dorées (règle R13).
 - Quand un nouvel élément sélectionnable est ajouté, lui donner cet aspect neutre dans la même livraison.
 
 ## Documentation : toujours à jour, toujours rangée, toujours traduite
