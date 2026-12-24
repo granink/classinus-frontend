@@ -106,5 +106,33 @@
   "lib/repriseFluxChat.ts": 2,
   "lib/useTheme.ts": 2
  },
- "R12": {}
+ "R12": {},
+ "R13": {
+  "components/AuditCorrections.tsx": 1,
+  "components/BandeauAutorisationAgent.tsx": 2,
+  "components/BandeauMiseAJour.tsx": 1,
+  "components/BibliothequePublique.tsx": 1,
+  "components/chat/BandeauErreurReponse.tsx": 1,
+  "components/chat/BandeauReconnexionFlux.tsx": 1,
+  "components/chat/BandeauReponseInterrompue.tsx": 2,
+  "components/chat/barre/BandeauErreurDictee.tsx": 1,
+  "components/chat/BarreRetoucheSite.tsx": 1,
+  "components/chat/BulleMessage.tsx": 1,
+  "components/chat/ChatIA.tsx": 1,
+  "components/chat/ConfirmationOutil.tsx": 1,
+  "components/chat/minuteurs/PastilleMinuteur.tsx": 1,
+  "components/ConfirmerVisibiliteSignalement.tsx": 1,
+  "components/ConsultationDossierBibliothequePerso.tsx": 2,
+  "components/ConsultationFichierBibliothequePerso.tsx": 2,
+  "components/ConsultationSkillPerso.tsx": 1,
+  "components/CurseurVirtuelAgent.tsx": 1,
+  "components/EspaceBibliotheque.tsx": 3,
+  "components/EtablissementDetail.tsx": 1,
+  "components/lecteurs/office/SelectionElements.tsx": 1,
+  "components/ModifierDossierPubliqueModal.tsx": 1,
+  "components/ModifierEntreePubliqueModal.tsx": 1,
+  "components/PopupExplorationDossier.tsx": 1,
+  "components/PopupProposerProfilPublic.tsx": 1,
+  "components/SectionCommentairesCatalogue.tsx": 1
+ }
 }

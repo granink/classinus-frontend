@@ -40,6 +40,9 @@
 // R7  Aucun nouveau @ts-ignore, @ts-nocheck, eslint-disable ni type any (sauf la désactivation des
 //     dépendances React expliquée par un commentaire juste au-dessus). Le nombre par fichier ne peut
 //     que baisser.
+// R13 Aucune icône en couleur : une icône prend la couleur du texte neutre (text-dj-texte, text-dj-texte-muet ou
+//     celle du bouton qui l'entoure), jamais l'or ni une teinte décorative. Les états erreur et succès ne sont pas
+//     concernés. Le nombre par fichier ne peut que baisser.
 //
 // Les chiffres tolérés sont dans tests/regles_base.json : ils ne font que baisser.
 //   node tests/verifier-regles.mjs                 contrôle tout
@@ -137,7 +140,8 @@ function importeEnStatique(texte, lib) {
   return motif.test(texte);
 }
 
-const mesures = { R2: {}, R3: {}, R5: {}, R6: {}, R7: {}, R12: {} };
+const COULEUR_ICONE = /(?<![\w:-])text-(?:dj-accent|(?:amber|yellow|orange|blue|sky|indigo|violet|purple|pink|teal|cyan)-\d)/;
+const mesures = { R2: {}, R3: {}, R5: {}, R6: {}, R7: {}, R12: {}, R13: {} };
 const violationsNulles = [];
 
 for (const { rel, texte } of sources) {
@@ -167,6 +171,12 @@ for (const { rel, texte } of sources) {
   const tirets = compter(sansCommentaires(texte), /(?<=\s)--(?=\s)|[\u2014\u2013]/g);
   if (tirets) mesures.R5[rel] = tirets;
 
+  const nomsIcones = new Set([...texte.matchAll(/import\s*\{([^}]*)\}\s*from\s*["'](?:lucide-react|@\/components\/icons\/[^"']+)["']/g)]
+    .flatMap((m) => m[1].split(',').map((n) => n.trim().split(/\s+as\s+/).pop())).filter(Boolean));
+  const colorees = [...sansCommentaires(texte).matchAll(/<([A-Z]\w*)\b((?:=>|[^<>])*?)\/?>/g)]
+    .filter(([, nom, attributs]) => (nomsIcones.has(nom) || /^Icone/.test(nom)) && COULEUR_ICONE.test(attributs)).length;
+  if (colorees) mesures.R13[rel] = colorees;
+
   if (lignes.length > LIMITE_LIGNES) mesures.R6[rel] = lignes.length;
 
   // Une désactivation du contrôle des dépendances React reste permise quand la ligne juste au-dessus explique pourquoi.
@@ -195,6 +205,7 @@ const CONSEILS = {
     R5: 'Dans un texte visible, remplace par une virgule, un point, deux points ou une parenthèse.',
   R6: 'Déplace une partie dans un autre fichier (composant, hook, logique) au lieu de faire grossir celui-ci.',
   R7: 'Type correctement au lieu de désactiver le contrôle.',
+  R13: 'Une icône n\'est jamais en couleur : utilise text-dj-texte ou text-dj-texte-muet, ou laisse-la hériter.',
   R12: 'Supprime l\'import, la fonction ou la variable que le compilateur signale comme inutilisé (npx tsc --noEmit --noUnusedLocals).',
 };
 

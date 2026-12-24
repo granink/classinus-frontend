@@ -89,7 +89,7 @@ export function ContenuApropos({ page }: { page: ContenuPage }) {
               const Icone = ICONES[p.cle] ?? Sparkles;
               return (
                 <li key={p.id}>
-                  <Icone size={24} strokeWidth={1.75} aria-hidden="true" className="text-dj-accent-1-texte" />
+                  <Icone size={24} strokeWidth={1.75} aria-hidden="true" className="text-dj-texte" />
                   <h3 className="mt-3 font-display text-base font-semibold text-dj-texte">
                     <Texte element={p} champ="titre" />
                   </h3>
