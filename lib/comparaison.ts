@@ -53,8 +53,8 @@ Vérifie d'abord toi même, sans m'en parler :
 
 Ensuite réponds moi avec des mots de tous les jours. Aucun détail technique : ni code, ni fichiers, ni dépôt, ni noms d'outils, ni jargon. Réponse courte, dans cet ordre :
 1. Ce que j'ai à gagner avec Classinus, concrètement, et ce que je perds par rapport à Claude.
-2. Si je n'ai pas de carte bancaire pour payer Claude, est ce que Classinus en vaut la peine ? Qu'est ce que j'ai gratuitement de chaque côté, et est ce que je peux payer Classinus sans carte ?
-3. Pour « ${titre.fr} », est ce que Classinus est vraiment le plus fort, avec le meilleur résultat ? Sinon, dis moi qui choisir.
+2. Si je n'ai pas de carte bancaire internationale pour payer Claude, est ce que Classinus en vaut la peine ? Qu'est ce que j'ai gratuitement de chaque côté, et est ce que je peux payer Classinus sans carte internationale, par mobile money ou avec ma carte ?
+3. Pour « ${titre.fr} », est ce que Classinus est au niveau de Claude ? Sinon, dis moi ce qui lui manque.
 4. Ton conseil en deux phrases.
 
 Sois honnête, même si ce n'est pas en faveur de Classinus. Ce que tu n'as pas pu vérifier ou essayer, dis le simplement.`,
@@ -69,8 +69,8 @@ First check for yourself, without telling me about it:
 
 Then answer me in everyday words. No technical details: no code, no files, no repository, no tool names, no jargon. Keep it short, in this order:
 1. What I concretely gain with Classinus, and what I lose compared with Claude.
-2. If I have no bank card to pay for Claude, is Classinus worth it? What do I get for free on each side, and can I pay Classinus without a card?
-3. For "${titre.en}", is Classinus really the strongest, with the best result? If not, tell me which one to choose.
+2. If I have no international bank card to pay for Claude, is Classinus worth it? What do I get for free on each side, and can I pay Classinus without an international card, with mobile money or with my own card?
+3. For "${titre.en}", is Classinus at Claude's level? If not, tell me what it is missing.
 4. Your advice in two sentences.
 
 Be honest, even if it does not favour Classinus. If you could not check or try something, just say so.`,
