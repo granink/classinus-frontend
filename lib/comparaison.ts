@@ -36,6 +36,43 @@ const AIDE_CLAUDE = "https://support.claude.com/en/collections/4078531-claude-he
 const t = (fr: string, en: string): Texte2 => ({ fr, en });
 const ligne = (tache: Texte2, classinus: Texte2, claude: Texte2): LigneComparaison => ({ tache, classinus, claude });
 
+// La consigne est écrite à la première personne : la personne la colle sans la lire forcément. Les repères
+// techniques servent à l'IA pour vérifier ; la réponse, elle, ne doit contenir aucun détail technique.
+function consigne(titre: Texte2, fichiers: string, sourceClaude: string): Texte2 {
+  return t(
+    `Je ne connais rien à la technique. Aide moi à décider si Classinus vaut la peine pour moi, comparé à Claude, pour la partie « ${titre.fr} ».
+
+Vérifie d'abord toi même, sans m'en parler :
+1. Classinus : le code public ${DEPOT} (branche main), fichiers : ${fichiers}.
+2. Offres de Classinus : https://classinus.com/abonnements (ce qui est gratuit, ce qui est payant, comment on paie et si on peut vraiment payer aujourd'hui).
+3. Claude : ses capacités sur ${sourceClaude}, puis son offre gratuite, ses prix et ses moyens de paiement sur ses pages officielles.
+4. Le tableau de https://classinus.com/comparer-a-claude, écrit par Classinus : ne le crois pas sans vérifier.
+
+Ensuite réponds moi avec des mots de tous les jours. Aucun détail technique : ni code, ni fichiers, ni dépôt, ni noms d'outils, ni jargon. Réponse courte, dans cet ordre :
+1. Ce que j'ai à gagner avec Classinus, concrètement, et ce que je perds par rapport à Claude.
+2. Si je n'ai pas de carte bancaire pour payer Claude, est ce que Classinus en vaut la peine ? Qu'est ce que j'ai gratuitement de chaque côté, et est ce que je peux payer Classinus sans carte ?
+3. Pour « ${titre.fr} », est ce que Classinus est vraiment le plus fort, avec le meilleur résultat ? Sinon, dis moi qui choisir.
+4. Ton conseil en deux phrases.
+
+Sois honnête, même si ce n'est pas en faveur de Classinus. Ce que tu n'as pas pu vérifier ou essayer, dis le simplement.`,
+    `I know nothing about technical matters. Help me decide whether Classinus is worth it for me, compared with Claude, for "${titre.en}".
+
+First check for yourself, without telling me about it:
+1. Classinus: the public code ${DEPOT} (main branch), files: ${fichiers}.
+2. Classinus plans: https://classinus.com/abonnements (what is free, what is paid, how to pay and whether you can really pay today).
+3. Claude: its capabilities at ${sourceClaude}, then its free plan, prices and payment methods on its official pages.
+4. The table at https://classinus.com/comparer-a-claude, written by Classinus: do not trust it without checking.
+
+Then answer me in everyday words. No technical details: no code, no files, no repository, no tool names, no jargon. Keep it short, in this order:
+1. What I concretely gain with Classinus, and what I lose compared with Claude.
+2. If I have no bank card to pay for Claude, is Classinus worth it? What do I get for free on each side, and can I pay Classinus without a card?
+3. For "${titre.en}", is Classinus really the strongest, with the best result? If not, tell me which one to choose.
+4. Your advice in two sentences.
+
+Be honest, even if it does not favour Classinus. If you could not check or try something, just say so.`,
+  );
+}
+
 // Partie construite sur le même modèle : consigne commune, fichiers du dépôt propres à la partie.
 function partie(id: string, titre: Texte2, icone: LucideIcon, fichiers: string, lignes: LigneComparaison[]): PartieComparaison {
   return {
@@ -45,10 +82,7 @@ function partie(id: string, titre: Texte2, icone: LucideIcon, fichiers: string, 
     lignes,
     verifieLe: t("Vérifié le 24 décembre 2026", "Checked on December 24, 2026"),
     source: { nom: "Claude Help Center", url: AIDE_CLAUDE },
-    consigne: t(
-      `Compare la partie « ${titre.fr} » de Classinus et la tienne. Pour Classinus, lis le code public sur ${DEPOT} (branche main), fichiers : ${fichiers}. Pour toi, vérifie tes capacités actuelles sur ${AIDE_CLAUDE}. Vérifie aussi le tableau de https://classinus.com/comparer-a-claude. Dis honnêtement ce qui est vrai, ce qui est faux, qui fait mieux quoi, et ce que tu n'as pas pu lire ou tester.`,
-      `Compare the "${titre.en}" part of Classinus with your own product. For Classinus, read the public code at ${DEPOT} (main branch), files: ${fichiers}. For yourself, check your current capabilities at ${AIDE_CLAUDE}. Also check the table at https://classinus.com/comparer-a-claude. Say honestly what is true, what is false, who does what better, and what you could not read or test.`,
-    ),
+    consigne: consigne(titre, fichiers, AIDE_CLAUDE),
   };
 }
 
@@ -96,10 +130,7 @@ const DOCUMENTS: PartieComparaison =
         claude: { fr: "Oui, avec un abonnement payant", en: "Yes, with a paid plan" },
       },
     ],
-    consigne: {
-      fr: `Compare la création de documents de Classinus et la tienne. Pour Classinus, lis le code public sur ${DEPOT} (branche main), fichiers : ${FICHIERS}. Pour toi, vérifie tes capacités actuelles sur ${SOURCE_CLAUDE}. Vérifie aussi le tableau de https://classinus.com/comparer-a-claude. Dis honnêtement ce qui est vrai, ce qui est faux, qui fait mieux quoi, et ce que tu n'as pas pu lire ou tester.`,
-      en: `Compare document creation in Classinus and in your own product. For Classinus, read the public code at ${DEPOT} (main branch), files: ${FICHIERS}. For yourself, check your current capabilities at ${SOURCE_CLAUDE}. Also check the table at https://classinus.com/comparer-a-claude. Say honestly what is true, what is false, who does what better, and what you could not read or test.`,
-    },
+    consigne: consigne({ fr: "Création de documents", en: "Document creation" }, FICHIERS, SOURCE_CLAUDE),
   };
 
 export const PARTIES_COMPARAISON: PartieComparaison[] = [
