@@ -39,7 +39,7 @@ export function BarreNavigationDiapositives({ courante, nombre, onAller, miniatu
             type="button"
             onClick={onModeLecture}
             title={t.modeLecture}
-            className="mr-1 inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-dj-texte px-3 text-xs font-semibold text-dj-fond transition-opacity hover:opacity-85"
+            className="mr-1 inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs text-dj-texte-muet outline-none transition-colors hover:text-dj-texte focus-visible:text-dj-texte"
           >
             <Presentation size={16} aria-hidden />
             {t.presenter}
