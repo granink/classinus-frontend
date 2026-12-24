@@ -163,7 +163,7 @@ export function MenuSignalementCorrection({
             type="button"
             disabled={envoiEnCours}
             onClick={envoyer}
-            className="mt-2 w-full rounded-lg bg-dj-accent-1 py-1.5 text-xs font-medium text-dj-accent-1-texte disabled:opacity-50"
+            className="mt-2 w-full rounded-lg bg-dj-accent-1 py-1.5 text-xs font-medium text-white disabled:opacity-50"
           >
             Envoyer le signalement
           </button>

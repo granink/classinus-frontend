@@ -219,7 +219,7 @@ export function PageSkillPublic({
               type="button"
               onClick={() => void ajouter()}
               disabled={ajout !== "non"}
-              className="flex items-center gap-1.5 rounded-lg bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-[#1A0D02] transition-colors hover:bg-dj-accent-2 disabled:opacity-70"
+              className="flex items-center gap-1.5 rounded-lg bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-70"
             >
               {ajout === "fait" || ajout === "deja" ? <Check size={13} /> : <Plus size={13} />}
               {ajout === "encours" ? "Ajout en cours…" : ajout === "fait" ? "Ajouté à Mes skills" : ajout === "deja" ? "Déjà dans Mes skills" : "Ajouter à mes skills"}
@@ -230,7 +230,7 @@ export function PageSkillPublic({
               <button
                 type="button"
                 onClick={() => router.push(`${ROUTES_PERSONNALISER.comportements}?${PARAMETRES_OUVERTURE.skill}=${encodeURIComponent(skill.id)}`)}
-                className="flex items-center gap-1.5 rounded-lg bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-[#1A0D02] transition-colors hover:bg-dj-accent-2"
+                className="flex items-center gap-1.5 rounded-lg bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-dj-accent-2"
               >
                 <Pencil size={13} /> Modifier dans Mes skills
               </button>

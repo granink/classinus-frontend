@@ -178,7 +178,7 @@ export function ChampStandalone({
           type="button"
           disabled={desactive || !valeurComplete(champ, valeur)}
           onClick={() => envoyer(valeur)}
-          className="mt-3 animate-dj-fade-in-rapide self-start rounded-cgpt-bouton bg-dj-accent-1 px-5 py-2.5 text-sm font-medium text-[#1A0D02] disabled:opacity-60"
+          className="mt-3 animate-dj-fade-in-rapide self-start rounded-cgpt-bouton bg-dj-accent-1 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60"
         >
           {t.valider}
         </button>

@@ -240,7 +240,7 @@ export function SelectionElements({
         aria-pressed={actif}
         onClick={() => (actif ? terminer() : setActif(true))}
         className={`absolute right-3 top-3 z-10 inline-flex min-h-9 items-center gap-2 rounded-full border px-3.5 text-xs font-medium shadow-lg transition-colors ${
-          actif ? "border-dj-accent-1 bg-dj-accent-1 text-[#1A0D02]" : "border-dj-bordure bg-dj-surface-haute text-dj-texte hover:opacity-90"
+          actif ? "border-dj-accent-1 bg-dj-accent-1 text-white" : "border-dj-bordure bg-dj-surface-haute text-dj-texte hover:opacity-90"
         }`}
       >
         {actif ? <X size={14} aria-hidden /> : <MousePointerClick size={14} aria-hidden />}
@@ -327,7 +327,7 @@ export function SelectionElements({
                     disabled={!phase.texte.trim()}
                     aria-label={t.elementEnvoyer}
                     title={t.elementEnvoyer}
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-dj-accent-1 text-[#1A0D02] transition-opacity disabled:opacity-40"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-dj-accent-1 text-white transition-opacity disabled:opacity-40"
                   >
                     <Send size={16} aria-hidden />
                   </button>

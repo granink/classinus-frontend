@@ -125,7 +125,7 @@ export function BoutonFiltresModeles({
       <SlidersHorizontal size={14} aria-hidden="true" className="flex-shrink-0" />
       {avecNom && nom && <span>{nom}</span>}
       {actifs > 0 && (
-        <span className="rounded-full bg-dj-accent-1 px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#1A0D02]">{actifs}</span>
+        <span className="rounded-full bg-dj-accent-1 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">{actifs}</span>
       )}
     </button>
   );

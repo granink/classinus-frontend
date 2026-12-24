@@ -33,8 +33,8 @@ import type { PropsApercuOffice } from "./typesApercuOffice";
 // page suit la largeur du lecteur lui même, qui se redimensionne en tirant sa barre :
 //   large (640 px et plus)  : colonne de miniatures à gauche, réglable en tirant son bord, repliable ;
 //   moyen (400 à 640 px)    : colonne étroite à gauche, repliable ;
-//   étroit (moins de 400 px, ou téléphone tenu en portrait) : la diapositive prend toute la largeur et seulement sa
-//                             hauteur, les miniatures remplissent en grille la place restante dessous, repliables.
+//   étroit (moins de 400 px, ou téléphone tenu en portrait) : la diapositive prend toute la largeur les miniatures
+//                             passent dessous en une rangée qui défile de gauche à droite, repliable.
 //
 // Sur une présentation créée par Classinus, un passage de texte sélectionné sur une diapositive peut être réécrit,
 // comme dans l'aperçu Word (19/12/2026, demande de Bourama) : voir BarreReecriture.tsx. La réécriture enregistre une
@@ -58,12 +58,9 @@ const PART_MAX_COLONNE = 0.45;
 const PAS_CLAVIER_COLONNE_PX = 16;
 const MARGE_LISTE_PX = 16;
 const BORDURES_MINIATURE_PX = 4;
-const LARGEUR_VISEE_GRILLE_PX = 180;
-const COLONNES_MIN_GRILLE = 2;
-const ECART_GRILLE_PX = 8;
+// Largeur d'une miniature de la bande : une part du lecteur, pour que la suivante dépasse et invite à faire défiler.
+const PART_MINIATURE_BANDE = 0.42;
 const BARRE_DEFILEMENT_PX = 12;
-// Marges haute et basse de la zone de la diapositive (classe py-4).
-const MARGES_ZONE_PX = 32;
 const DUREE_FONDU_MS = 160;
 // Plus bas que le zoom minimal des autres aperçus : une diapositive doit tenir en largeur même dans un volet très étroit.
 const ZOOM_MIN_DIAPOSITIVE = 0.2;
@@ -252,9 +249,8 @@ export function ApercuPowerPoint({ tampon, nomFichier, typeMime, adresse, surErr
   const colonneOuverte = disposition === "large" ? Math.max(COLONNE_MIN_PX, Math.min(largeurColonneMax, largeurColonne)) : COLONNE_MOYENNE_PX;
   const largeurMiniatureColonne = colonneOuverte - MARGE_LISTE_PX;
   const rapport = pret ? pret.hauteurDiapositive / LARGEUR_DIAPOSITIVE : 9 / 16;
-  const colonnesGrille = Math.max(COLONNES_MIN_GRILLE, Math.floor(largeurLecteur / LARGEUR_VISEE_GRILLE_PX));
-  const largeurMiniatureGrille = Math.floor((largeurLecteur - MARGE_LISTE_PX - BARRE_DEFILEMENT_PX - (colonnesGrille - 1) * ECART_GRILLE_PX) / colonnesGrille);
-  const hauteurRangee = Math.round((largeurMiniatureGrille - BORDURES_MINIATURE_PX) * rapport) + BORDURES_MINIATURE_PX + MARGE_LISTE_PX;
+  const largeurMiniatureBande = Math.round(largeurLecteur * PART_MINIATURE_BANDE);
+  const hauteurBande = Math.round((largeurMiniatureBande - BORDURES_MINIATURE_PX) * rapport) + BORDURES_MINIATURE_PX + MARGE_LISTE_PX + BARRE_DEFILEMENT_PX;
 
   const commencerGlissement = (e: EvenementPointeur<HTMLDivElement>) => {
     e.preventDefault();
@@ -280,7 +276,7 @@ export function ApercuPowerPoint({ tampon, nomFichier, typeMime, adresse, surErr
     setLargeurColonne(Math.max(COLONNE_MIN_PX, Math.min(largeurColonneMax, colonneOuverte + pas)));
   };
 
-  const miniatures = (orientation: "colonne" | "grille", largeurMiniature: number) =>
+  const miniatures = (orientation: "colonne" | "bande", largeurMiniature: number) =>
     pret && (
       <ListeMiniatures
         source={pret.source}
@@ -296,7 +292,6 @@ export function ApercuPowerPoint({ tampon, nomFichier, typeMime, adresse, surErr
 
   const enColonne = disposition === "large" || disposition === "moyen";
   const enBande = disposition === "etroit";
-  const grilleOuverte = enBande && !lecture && miniaturesOuvertes;
 
   return (
     <div ref={racineRef} tabIndex={0} onKeyDown={surTouche} className={`flex min-h-0 flex-col outline-none ${classeRacine}`}>
@@ -346,10 +341,7 @@ export function ApercuPowerPoint({ tampon, nomFichier, typeMime, adresse, surErr
           </>
         )}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <div
-            className="relative min-h-0 flex-1 transition-[flex-grow,flex-basis] duration-200 ease-out"
-            style={grilleOuverte && pret ? { flex: `0 1 ${Math.round(pret.hauteurDiapositive * zoom.zoom) + MARGES_ZONE_PX}px` } : undefined}
-          >
+          <div className="relative min-h-0 flex-1">
             <div ref={zoneRef} className={lecture ? "h-full overflow-hidden bg-black" : "h-full overflow-auto bg-dj-surface-haute px-3 py-4"}>
               {nombre === 0 && <Skeleton className="mx-auto aspect-video w-full max-w-[40rem] rounded-md" />}
               <div className="flex min-h-full items-center [&>*]:shrink-0">
@@ -368,11 +360,11 @@ export function ApercuPowerPoint({ tampon, nomFichier, typeMime, adresse, surErr
           </div>
           {enBande && !lecture && (
             <div
-              className={`flex-1 overflow-hidden bg-dj-surface transition-[flex-grow,min-height] duration-200 ease-out ${miniaturesOuvertes ? "border-t border-dj-bordure" : ""}`}
-              style={miniaturesOuvertes ? { minHeight: hauteurRangee } : { flexGrow: 0, minHeight: 0 }}
+              className={`shrink-0 overflow-hidden bg-dj-surface transition-[height] duration-200 ease-out ${miniaturesOuvertes ? "border-t border-dj-bordure" : ""}`}
+              style={{ height: miniaturesOuvertes ? hauteurBande : 0 }}
               aria-hidden={!miniaturesOuvertes}
             >
-              {miniaturesOuvertes && miniatures("grille", largeurMiniatureGrille)}
+              {miniaturesOuvertes && miniatures("bande", largeurMiniatureBande)}
             </div>
           )}
           {nombre > 0 && !lecture && (

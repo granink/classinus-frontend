@@ -42,7 +42,7 @@ function ContenuProduits({ donnees }: { donnees: ProduitsDonnees }) {
             {produits.map((p, i) => (
               <th key={`${p.nom}-${i}`} scope="col" className="p-1.5 text-center font-normal">
                 {p.recommande && (
-                  <span className="mb-1 inline-block rounded-full bg-dj-accent-1 px-2 py-0.5 text-[10px] font-semibold text-[#1A0D02]">
+                  <span className="mb-1 inline-block rounded-full bg-dj-accent-1 px-2 py-0.5 text-[10px] font-semibold text-white">
                     {t.produitsRecommande}
                   </span>
                 )}

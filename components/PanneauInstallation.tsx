@@ -64,7 +64,7 @@ export function PanneauInstallation() {
         <button
           type="button"
           onClick={fermer}
-          className="mt-4 min-h-[44px] w-full rounded-cgpt-bouton bg-dj-accent-1 py-2 text-sm font-bold text-[#1A0D02] transition-colors hover:bg-dj-accent-2"
+          className="mt-4 min-h-[44px] w-full rounded-cgpt-bouton bg-dj-accent-1 py-2 text-sm font-bold text-white transition-colors hover:bg-dj-accent-2"
         >
           Compris
         </button>

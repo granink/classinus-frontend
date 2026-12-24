@@ -159,7 +159,7 @@ export function MessagesSite({ site, onRetour }: { site: MonSite; onRetour: () =
                 </span>
               </span>
               {nouveau && (
-                <span className="shrink-0 rounded-full bg-dj-accent-1 px-2 py-0.5 text-[11px] font-bold text-[#1A0D02]">{t.nouveau}</span>
+                <span className="shrink-0 rounded-full bg-dj-accent-1 px-2 py-0.5 text-[11px] font-bold text-white">{t.nouveau}</span>
               )}
             </header>
             <dl className="flex flex-col gap-3 rounded-xl bg-dj-surface-haute/50 p-3">
