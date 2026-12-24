@@ -18,6 +18,21 @@ export const TYPE_MIME_PAR_EXTENSION: Record<string, string> = {
   odp: "application/vnd.oasis.opendocument.presentation",
   rtf: "application/rtf",
   md: "text/markdown",
+  // Variantes Office (avec macros, diaporama, modèle) : le lecteur reconnaît leur vrai format à leurs octets.
+  docm: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xlsm: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  pptm: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  ppsx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  potx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  // Fichiers texte courants.
+  txt: "text/plain",
+  log: "text/plain",
+  srt: "text/plain",
+  vtt: "text/plain",
+  eml: "text/plain",
+  ics: "text/plain",
+  vcf: "text/plain",
+  svg: "image/svg+xml",
 };
 
 export function estFichierMarkdown(nomFichier: string, typeMime: string) {

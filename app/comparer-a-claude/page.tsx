@@ -20,7 +20,7 @@ function Liste({ className }: { className: string }) {
       {PARTIES_COMPARAISON.map((p) => (
         <li key={p.id}>
           <a href={`#${p.id}`} className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte">
-            <p.icone size={16} aria-hidden className="shrink-0 text-dj-accent-1" />
+            <p.icone size={16} aria-hidden className="shrink-0" />
             <T t={p.titre} />
           </a>
         </li>
@@ -52,7 +52,7 @@ export default function PageComparaison() {
           {PARTIES_COMPARAISON.map((p) => (
             <section key={p.id} id={p.id} className="scroll-mt-4">
               <h2 className="flex items-center gap-2 font-display text-2xl font-semibold text-dj-texte">
-                <p.icone size={22} aria-hidden className="shrink-0 text-dj-accent-1" />
+                <p.icone size={22} aria-hidden className="shrink-0" />
                 <T t={p.titre} />
               </h2>
               <table className="mt-4 w-full table-fixed break-words text-left text-xs sm:text-sm">

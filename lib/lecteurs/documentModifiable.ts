@@ -6,10 +6,11 @@
 // Un passage trop court n'est pas une vraie sélection (un double clic sur un mot, un clic maladroit).
 export const LONGUEUR_MIN_PASSAGE = 3;
 
-// Seuls les documents Word, Excel et PowerPoint créés par Classinus (stockés dans « documents/ ») peuvent être réécrits : le serveur
-// doit pouvoir les relire et en enregistrer une copie. Le serveur vérifie lui aussi, cette règle ne sert qu'à
-// ne pas proposer un bouton qui échouerait.
-const MOTIF_DOCUMENT_CLASSINUS = /\/documents\/[0-9a-f-]{8,}\.(docx|xlsx|pptx)$/i;
+// Les documents Word, Excel et PowerPoint créés par Classinus (« documents/ ») comme ceux que la personne a envoyés
+// ou rangés dans sa bibliothèque (hors bibliothèque publique) se réécrivent. Le serveur vérifie que le fichier est
+// à elle ; cette règle ne sert qu'à ne pas proposer un bouton qui échouerait.
+const MOTIF_DOCUMENT_CLASSINUS =
+  /(\/documents\/[0-9a-f-]{8,}|\/fichiers\/r2\/bibliotheque\/(?!publique\/).+)\.(docx|docm|xlsx|xlsm|pptx|pptm|ppsx)$/i;
 
 export function documentModifiable(adresse: string): boolean {
   try {
