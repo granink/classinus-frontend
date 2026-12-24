@@ -123,6 +123,11 @@ math-field {
      sombre, --dj-accent-1 passe large : --dj-accent-1-texte lui reste identique. */
   --dj-accent-1-texte: var(--dj-accent-2);
   --dj-accent-2: #8a6a1f;
+  /* Fonds jaunes pleins (boutons, au repos et au survol) : les mêmes en thème clair et en sombre, pour que le
+     blanc posé dessus reste lisible (demande de Bourama, 24/12/2026). Ces deux valeurs ne changent donc pas
+     dans les blocs sombres. --dj-accent-1 et 2 restent les couleurs des textes, traits et halos. */
+  --dj-accent-1-fond: #b8860b;
+  --dj-accent-2-fond: #8a6a1f;
   /* Ajouté 30/08/2026 (tâche 3, Material 3 Expressive) : conteneur "tonal"
      -- fond translucide de --dj-accent-1, pour donner un vrai fond coloré
      aux icônes/blocs importants (containment M3E) sans introduire de
@@ -322,7 +327,7 @@ math-field {
     --dj-logo-1: #f0c766;
     --dj-logo-2: #d9a438;
     --dj-logo-3: #8a6a1f;
-    --dj-gradient: linear-gradient(135deg, #f3d387 0%, #dfb256 55%, #a78026 100%);
+    --dj-gradient: linear-gradient(135deg, #e3b341 0%, #b8860b 55%, #6b5416 100%);
     --dj-hero-glow: radial-gradient(ellipse 120% 60% at 50% -10%, rgba(227, 179, 65, 0.1), transparent 60%);
     --dj-shimmer: linear-gradient(100deg, rgba(245, 240, 230, 0.03) 20%, rgba(154, 145, 132, 0.35) 50%, rgba(245, 240, 230, 0.03) 80%);
     --dj-shimmer-texte: linear-gradient(100deg, #7d7569 38%, #f5f0e6 50%, #7d7569 62%);
@@ -359,7 +364,7 @@ math-field {
   --dj-logo-1: #f0c766;
   --dj-logo-2: #d9a438;
   --dj-logo-3: #8a6a1f;
-  --dj-gradient: linear-gradient(135deg, #f3d387 0%, #dfb256 55%, #a78026 100%);
+  --dj-gradient: linear-gradient(135deg, #e3b341 0%, #b8860b 55%, #6b5416 100%);
   --dj-hero-glow: radial-gradient(ellipse 120% 60% at 50% -10%, rgba(227, 179, 65, 0.1), transparent 60%);
   --dj-shimmer: linear-gradient(100deg, rgba(245, 240, 230, 0.03) 20%, rgba(154, 145, 132, 0.35) 50%, rgba(245, 240, 230, 0.03) 80%);
   --dj-shimmer-texte: linear-gradient(100deg, #7d7569 38%, #f5f0e6 50%, #7d7569 62%);
