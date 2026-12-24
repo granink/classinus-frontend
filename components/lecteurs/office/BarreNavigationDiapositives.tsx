@@ -18,7 +18,7 @@ type Props = {
   onAller: (index: number) => void;
   miniaturesOuvertes: boolean;
   onBasculerMiniatures: () => void;
-  /** Miniatures en bande sous la diapositive (volet étroit) plutôt qu'en colonne à gauche. */
+  /** Miniatures sous la diapositive (volet étroit ou téléphone en portrait) plutôt qu'en colonne à gauche. */
   enBande: boolean;
   /** Ouvre le mode lecture ; absent là où il n'a pas de sens (le bouton n'est alors pas affiché). */
   onModeLecture?: () => void;

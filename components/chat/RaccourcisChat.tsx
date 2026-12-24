@@ -4,7 +4,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Plug, Scale } from "lucide-react";
+import { Plug } from "lucide-react";
+import { IconeFournisseur } from "@/components/chat/IconeFournisseur";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { APPLIS_DISPONIBLES, type AppliDisponible } from "@/lib/outils";
 import { RACCOURCIS_CHAT } from "@/lib/raccourcisChat";
@@ -122,7 +123,7 @@ export function RaccourcisChat({ variante, onChoisir, visible = true }: Props) {
         href={ROUTE_COMPARAISON}
         className="mt-1.5 hidden items-center gap-1.5 self-center rounded-xl bg-dj-surface-haute px-2.5 py-1.5 text-xs text-dj-texte-muet transition-colors hover:text-dj-texte md:inline-flex"
       >
-        <Scale size={14} aria-hidden className="flex-shrink-0 text-dj-accent-1" />
+        <IconeFournisseur distributeur="claude" taille={14} />
         {en ? NOM_COMPARAISON.en : NOM_COMPARAISON.fr}
       </Link>
       </>
@@ -176,7 +177,7 @@ function RaccourcisMobile({ en, onChoisir, visible }: { en: boolean; onChoisir: 
               tabIndex={visible ? 0 : -1}
               className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl bg-dj-surface-haute px-3 text-sm text-dj-texte-muet transition-colors hover:text-dj-texte"
             >
-              <Scale size={TAILLE_LOGO_BOUTON} aria-hidden className="flex-shrink-0 text-dj-accent-1" />
+              <IconeFournisseur distributeur="claude" taille={TAILLE_LOGO_BOUTON} />
               {en ? NOM_COMPARAISON.en : NOM_COMPARAISON.fr}
             </Link>
           </li>

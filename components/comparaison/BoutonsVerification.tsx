@@ -3,7 +3,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, ExternalLink } from "lucide-react";
+import { Check, Copy } from "lucide-react";
+import { IconeFournisseur } from "@/components/chat/IconeFournisseur";
 import { useLocale } from "@/lib/i18n/useLocale";
 import type { Texte2 } from "@/lib/comparaison";
 
@@ -31,7 +32,7 @@ export function BoutonsVerification({ consigne }: { consigne: Texte2 }) {
         rel="noopener noreferrer"
         className="inline-flex items-center gap-2 rounded-xl bg-dj-accent-1 px-4 py-2 text-sm font-semibold text-[#1A0D02] transition-colors hover:bg-dj-accent-2"
       >
-        <ExternalLink size={16} aria-hidden />
+        <IconeFournisseur distributeur="claude" taille={16} uneCouleur />
         {en ? "Check with Claude" : "Vérifie avec Claude"}
       </a>
       <button
