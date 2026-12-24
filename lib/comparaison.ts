@@ -23,6 +23,8 @@ export type PartieComparaison = {
 const OUI: Texte2 = { fr: "Oui", en: "Yes" };
 const SOURCE_CLAUDE = "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude";
 const DEPOT = "https://github.com/petitboura/classinus-backend";
+// Modèles seulement affichés, pas encore branchés (lib/modelesVitrine.ts).
+const FICHIER_VITRINE = "https://github.com/petitboura/classinus-frontend/blob/main/lib/modelesVitrine.ts";
 const FICHIERS = [
   "core/outils_generation_documents.py",
   "core/generation_documents.py",
@@ -45,8 +47,9 @@ function consigne(titre: Texte2, fichiers: string, sourceClaude: string): Texte2
 Vérifie d'abord toi même, sans m'en parler :
 1. Classinus : le code public ${DEPOT} (branche main), fichiers : ${fichiers}. Lis ces fichiers eux mêmes : juge sur le code, pas sur la documentation ni sur le fichier README. Suis les fichiers qu'ils appellent si besoin. Si tu ne peux pas ouvrir le code, dis le moi.
 2. Offres de Classinus : https://classinus.com/abonnements (ce qui est gratuit, ce qui est payant, comment on paie et si on peut vraiment payer aujourd'hui).
-3. Claude : ses capacités sur ${sourceClaude}, puis son offre gratuite, ses prix et ses moyens de paiement sur ses pages officielles.
-4. Le tableau de https://classinus.com/comparer-a-claude, écrit par Classinus : ne le crois pas sans vérifier.
+3. Modèles d'IA de Classinus : la liste affichée est sur la page https://classinus.com/abonnements, partie « Les modèles disponibles ». Elle est aussi écrite dans le code public ${DEPOT} (branche main) : core/fournisseurs_llm.py (HIERARCHIE_MODELES et règles d'accès), core/modeles_secours.py et docs/chantiers/CLASSEMENT_MODELES_PAR_GROUPE.fr.md. En cas d'écart, la page fait foi, car elle suit la base de données. Être dans la liste ne veut pas dire qu'on peut l'utiliser aujourd'hui : certains modèles sont verrouillés, et ceux de ${FICHIER_VITRINE} sont seulement affichés, pas encore branchés.
+4. Claude : ses capacités sur ${sourceClaude}, puis son offre gratuite, ses prix et ses moyens de paiement sur ses pages officielles.
+5. Le tableau de https://classinus.com/comparer-a-claude, écrit par Classinus : ne le crois pas sans vérifier.
 
 Ensuite réponds moi avec des mots de tous les jours. Aucun détail technique : ni code, ni fichiers, ni dépôt, ni noms d'outils, ni jargon. Réponse courte, dans cet ordre :
 1. Ce que j'ai à gagner avec Classinus, concrètement, et ce que je perds par rapport à Claude.
@@ -60,8 +63,9 @@ Sois honnête, même si ce n'est pas en faveur de Classinus. Ce que tu n'as pas 
 First check for yourself, without telling me about it:
 1. Classinus: the public code ${DEPOT} (main branch), files: ${fichiers}. Read these files themselves: judge from the code, not from the documentation or the README. Follow the files they call if needed. If you cannot open the code, tell me.
 2. Classinus plans: https://classinus.com/abonnements (what is free, what is paid, how to pay and whether you can really pay today).
-3. Claude: its capabilities at ${sourceClaude}, then its free plan, prices and payment methods on its official pages.
-4. The table at https://classinus.com/comparer-a-claude, written by Classinus: do not trust it without checking.
+3. Classinus AI models: the displayed list is on https://classinus.com/abonnements, in the section listing the available models. It is also written in the public code ${DEPOT} (main branch): core/fournisseurs_llm.py (HIERARCHIE_MODELES and access rules), core/modeles_secours.py and docs/chantiers/CLASSEMENT_MODELES_PAR_GROUPE.md. If they differ, the page prevails, because it follows the database. Being in the list does not mean a model can be used today: some are locked, and those in ${FICHIER_VITRINE} are only displayed, not connected yet.
+4. Claude: its capabilities at ${sourceClaude}, then its free plan, prices and payment methods on its official pages.
+5. The table at https://classinus.com/comparer-a-claude, written by Classinus: do not trust it without checking.
 
 Then answer me in everyday words. No technical details: no code, no files, no repository, no tool names, no jargon. Keep it short, in this order:
 1. What I concretely gain with Classinus, and what I lose compared with Claude.
