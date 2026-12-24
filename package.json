@@ -140,7 +140,7 @@
     "highlight.js": "^11.11.1",
     "html-to-image": "^1.11.13",
     "jszip": "^3.10.1",
-    "katex": "^0.17.0",
+    "katex": "^0.16.47",
     "leaflet": "^1.9.4",
     "libarchive.js": "^2.0.2",
     "lucide-react": "^0.383.0",

@@ -11,9 +11,15 @@
 //
 // R1  Aucun console.log dans le code de l'application (console.debug, warn et error restent permis).
 // R2  Une bibliothèque lourde (graphiques, éditeur de code, tableur, PDF, 3D, carte, formules,
-//     éditeur riche, archives) ne s'importe jamais en statique depuis un fichier qui est lui-même
-//     chargé dès le démarrage : le fichier qui l'importe doit être chargé à la demande
-//     (next/dynamic ou import()). La liste des fichiers pas encore en règle ne peut que baisser.
+//     éditeur riche, archives) ne s'importe jamais en statique depuis un fichier atteignable au
+//     démarrage. Le contrôle suit les vrais imports statiques depuis les pages d'entrée (layouts et
+//     page du chat), sans se fier au nom des fichiers : un fichier chargé à la demande ailleurs mais
+//     aussi importé en statique au démarrage est refusé. La liste des fichiers pas encore en règle
+//     ne peut que baisser.
+// R10 Aucun import global d'une bibliothèque d'icônes (import * as X from "lucide-react") : il
+//     embarque tout le catalogue (plus de 1400 icônes) dans le premier chargement. Zéro toléré.
+// R11 Une bibliothèque lourde n'est jamais embarquée en deux versions dans package-lock.json
+//     (le code partirait en double chez l'utilisateur). Zéro toléré.
 // R3  Aucune balise <img> sans l'attribut loading. Le nombre par fichier ne peut que baisser.
 // R4  Tout texte visible existe en anglais comme en français : contrôlé par tests/verifier-i18n.mjs
 //     (npm run test:i18n), que `npm run avant-livraison` lance aussi.
@@ -45,8 +51,10 @@ const LIMITE_LIGNES = 1500;
 const LIBS_LOURDES = [
   'recharts', '@uiw/react-codemirror', '@codemirror/', 'highlight.js', 'katex', 'three', 'exceljs',
   'mathlive', 'pdfjs-dist', 'leaflet', 'mermaid', '@tiptap/react', 'jszip', 'docx-preview',
-  'pptx-preview', 'libarchive.js', 'heic-to',
+  'pptx-preview', 'libarchive.js', 'heic-to', 'rehype-katex', 'rehype-raw',
 ];
+const ENTREES_DEMARRAGE = ['app/layout.tsx', 'app/(app)/layout.tsx', 'app/(app)/page.tsx'];
+const LIBS_SANS_DOUBLON = ['katex', 'mermaid', 'highlight.js', 'recharts', 'framer-motion', 'react-markdown', 'three', 'exceljs', 'pdfjs-dist', 'leaflet', 'mathlive'];
 
 function fichiers(dossier) {
   const sortie = [];
@@ -66,12 +74,29 @@ const sources = DOSSIERS.flatMap((d) => fichiers(join(racine, d))).map((chemin) 
 
 const compter = (texte, motif) => (texte.match(motif) || []).length;
 
-// Fichiers chargés à la demande quelque part : nom du fichier cité dans un dynamic() ou un import().
-const chargesALaDemande = new Set();
-for (const { texte } of sources) {
-  for (const m of texte.matchAll(/\bimport\(\s*["']([^"']+)["']/g)) {
-    const cible = m[1].split('/').pop();
-    if (cible) chargesALaDemande.add(cible.replace(/\.(tsx|ts)$/, ''));
+// Fichiers atteignables en statique depuis les pages d'entrée : seuls les vrais imports comptent
+// (import ... from et export ... from). import() et next/dynamic ne sont pas suivis, c'est ce qui
+// permet de charger un fichier à la demande.
+const MOTIF_IMPORT = /(?:^|\n)\s*(?:import|export)\s+(?!type\b)(?:[^'";]*?\sfrom\s+)?["']([^"']+)["']/g;
+const parRel = new Map(sources.map((s) => [s.rel, s]));
+function resoudreImport(spec, depuis) {
+  let base = null;
+  if (spec.startsWith('@/')) base = spec.slice(2);
+  else if (spec.startsWith('.')) base = relative(racine, resolve(racine, depuis, '..', spec)).split('\\').join('/');
+  if (base === null) return null;
+  for (const fin of ['', '.tsx', '.ts', '/index.tsx', '/index.ts']) if (parRel.has(base + fin)) return base + fin;
+  return null;
+}
+const atteignablesAuDemarrage = new Set();
+{
+  const file = ENTREES_DEMARRAGE.filter((e) => parRel.has(e));
+  file.forEach((e) => atteignablesAuDemarrage.add(e));
+  while (file.length) {
+    const rel = file.shift();
+    for (const m of parRel.get(rel).texte.matchAll(MOTIF_IMPORT)) {
+      const cible = resoudreImport(m[1], rel);
+      if (cible && !atteignablesAuDemarrage.has(cible)) { atteignablesAuDemarrage.add(cible); file.push(cible); }
+    }
   }
 }
 
@@ -120,9 +145,12 @@ for (const { rel, texte } of sources) {
     }
   });
 
-  const nom = rel.split('/').pop().replace(/\.(tsx|ts)$/, '');
   const lourdes = LIBS_LOURDES.filter((lib) => importeEnStatique(texte, lib));
-  if (lourdes.length && !chargesALaDemande.has(nom)) mesures.R2[rel] = lourdes.length;
+  if (lourdes.length && atteignablesAuDemarrage.has(rel)) mesures.R2[rel] = lourdes.length;
+
+  if (/import\s+\*\s+as\s+\w+\s+from\s+["']lucide-react["']/.test(texte)) {
+    violationsNulles.push(`R10 ${rel} : import global de lucide-react. Importe les icônes une par une, ou charge le catalogue avec import() au moment du besoin.`);
+  }
 
   const imgs = (texte.match(/<img\b[^>]*>/g) || []).filter((b) => !/\bloading=/.test(b)).length;
   if (imgs) mesures.R3[rel] = imgs;
@@ -146,7 +174,7 @@ for (const { rel, texte } of sources) {
 }
 
 const CONSEILS = {
-  R2: 'Charge le fichier qui importe cette bibliothèque avec next/dynamic (et un squelette), pour qu\'elle ne pèse pas au démarrage.',
+  R2: 'Ce fichier est atteignable au démarrage : charge-le avec next/dynamic (et un squelette), ou charge la bibliothèque avec import() au moment du besoin.',
   R3: 'Ajoute loading="lazy" (ou loading="eager" si l\'image est visible dès l\'ouverture).',
     R5: 'Dans un texte visible, remplace par une virgule, un point, deux points ou une parenthèse.',
   R6: 'Déplace une partie dans un autre fichier (composant, hook, logique) au lieu de faire grossir celui-ci.',
@@ -189,6 +217,17 @@ for (const chemin of fichiersKotlin(join(racine, 'android'))) {
       violationsNulles.push(`R8 ${relative(racine, chemin).split('\\').join('/')}:${i + 1} "--" dans du Kotlin, que le compilateur refuse. Reformule avec une virgule, un point ou deux points.`);
     }
   });
+}
+
+const verrou = join(racine, 'package-lock.json');
+if (existsSync(verrou)) {
+  const paquets = JSON.parse(readFileSync(verrou, 'utf8')).packages ?? {};
+  for (const lib of LIBS_SANS_DOUBLON) {
+    const versions = Object.entries(paquets)
+      .filter(([chemin]) => chemin === `node_modules/${lib}` || chemin.endsWith(`/node_modules/${lib}`))
+      .map(([chemin, v]) => `${chemin.replace(/node_modules\//g, '').replace(new RegExp(`/?${lib}$`), '') || 'racine'}=${v.version}`);
+    if (versions.length > 1) violationsNulles.push(`R11 ${lib} est embarqué en ${versions.length} copies (${versions.join(', ')}). Aligne les versions pour qu'il n'en reste qu'une.`);
+  }
 }
 
 const erreurs = [...violationsNulles];

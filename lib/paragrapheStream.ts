@@ -54,3 +54,15 @@ export function finSurDeTexte(debut: string, tampon: string): number {
   const dernier = complet.split(/\n[ \t]*\n/).pop() ?? complet;
   return paragrapheFragile(dernier) ? 0 : coupe;
 }
+
+/**
+ * Vrai quand un évènement prolonge une ligne « écriture en cours » déjà affichée (ajout, remplace, fin) : il
+ * s'applique alors tout de suite, même si le texte de la réponse s'affiche encore. Si le début de cet appel
+ * attend encore dans la file, la suite attend derrière lui.
+ */
+type EvenementEcriture = { type?: unknown; debut?: unknown; id_appel?: unknown };
+
+export function suiteEcritureImmediate(evenement: EvenementEcriture, file: Array<{ type: string; evenement: EvenementEcriture }>): boolean {
+  if (evenement.type !== "outil_ecriture" || evenement.debut || typeof evenement.id_appel !== "string") return false;
+  return !file.some((e) => e.type === "outil_ecriture" && e.evenement?.id_appel === evenement.id_appel);
+}

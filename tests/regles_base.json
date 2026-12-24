@@ -1,14 +1,11 @@
 {
  "R2": {
   "components/chat/BarreDeSaisie.tsx": 1,
+  "components/chat/BulleMessage.tsx": 2,
   "components/chat/FenetreTexteColle.tsx": 1,
   "components/chat/FicheFormules.tsx": 1,
-  "components/chat/MathNode.tsx": 1,
-  "components/lecteurs/office/TraceursGraphiqueExcel.tsx": 1,
-  "lib/coloration.ts": 1,
-  "lib/langagesEditeur.ts": 1,
-  "lib/operationsEditeurAgent.ts": 1,
-  "lib/useEditeurVisibleAuClavier.ts": 1
+  "components/chat/TexteMath.tsx": 1,
+  "lib/coloration.ts": 1
  },
  "R3": {
   "components/abonnements/IconeEntreprise.tsx": 1,
@@ -61,9 +58,9 @@
   "components/BibliothequePublique.tsx": 3275,
   "components/chat/BarreDeSaisie.tsx": 2304,
   "components/chat/BulleMessage.tsx": 1700,
-  "components/chat/ChatIA.tsx": 2994,
+  "components/chat/ChatIA.tsx": 2954,
   "components/EspaceBibliotheque.tsx": 2017,
-  "lib/api.ts": 3404,
+  "lib/api.ts": 3402,
   "lib/i18n/interface.ts": 3110
  },
  "R7": {
