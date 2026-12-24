@@ -23,7 +23,7 @@ import {
 import { useEtatTelechargement } from "@/lib/etatTelechargements";
 import { ajouterFichierExterneABibliotheque, copierVersBibliothequePersonnelle } from "@/lib/api";
 import { useEntreePubliqueParUrl } from "@/lib/useEntreePubliqueParUrl";
-import { estOrigineDeConfiance } from "@/lib/originesFiables";
+import { adresseActuelle, estOrigineDeConfiance } from "@/lib/originesFiables";
 import { useLienRelaisExterne } from "@/lib/useLienRelaisExterne";
 import { Skeleton } from "../Skeleton";
 import { FichierConnexionRequise } from "./FichierConnexionRequise";
@@ -377,7 +377,8 @@ function hoteDe(href: string): string | null {
 
 // extensionForcee : type connu par un autre moyen que l'adresse (le backend a
 // lu le type réel du fichier, voir LinkPreview.tsx).
-export function FichierChip({ href, nom, extensionForcee }: { href: string; nom: string; extensionForcee?: string }) {
+export function FichierChip({ href: hrefEnregistre, nom, extensionForcee }: { href: string; nom: string; extensionForcee?: string }) {
+  const href = adresseActuelle(hrefEnregistre);
   const infos = extensionForcee && extensionForcee in EXTENSIONS_FICHIER ? extensionForcee : extensionFichier(href, nom);
   const { icone: Icone, libelle } = infos ? EXTENSIONS_FICHIER[infos] : { icone: File, libelle: "Fichier" };
 

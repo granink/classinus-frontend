@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Film, Music } from "lucide-react";
 import { telecharger as telechargerFichier } from "@/lib/telecharger";
 import { extensionDepuisTexte } from "@/lib/extensionDepuisTexte";
-import { estOrigineDeConfiance } from "@/lib/originesFiables";
+import { adresseActuelle, estOrigineDeConfiance } from "@/lib/originesFiables";
 import { useLienRelaisExterne } from "@/lib/useLienRelaisExterne";
 import { IconeTelechargement, MessageEchecTelechargement, classeEtatTelechargement } from "@/components/EtatTelechargement";
 import { useEtatTelechargement } from "@/lib/etatTelechargements";
@@ -42,7 +42,8 @@ export function typeMedia(href: string, texteLien?: string): "audio" | "video" |
 // mal supporté hors Safari). Depuis le 17/12/2026, un .mov, .mkv ou .3gp
 // illisible est converti par le serveur (LecteurVideoCompatible.tsx) ; le
 // bouton télécharger reste le repli si la conversion échoue.
-export function LecteurMedia({ href, type }: { href: string; type: "audio" | "video" }) {
+export function LecteurMedia({ href: hrefEnregistre, type }: { href: string; type: "audio" | "video" }) {
+  const href = adresseActuelle(hrefEnregistre);
   // 11/10/2026, demande Bourama : un fichier d'un site externe passe par le
   // relais (voir useLienRelaisExterne), comme les autres fichiers du chat. Le
   // site d'origine ne peut plus bloquer la lecture, le déplacement dans la
