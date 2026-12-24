@@ -120,7 +120,7 @@ type PropsListe = {
   nombre: number;
   hauteurDiapositive: number;
   courante: number;
-  orientation: "colonne" | "grille";
+  orientation: "colonne" | "bande";
   largeurMiniature: number;
   libelleDiapositive: (numero: number) => string;
   onChoisir: (index: number) => void;
@@ -137,16 +137,23 @@ export function ListeMiniatures({ source, nombre, hauteurDiapositive, courante, 
     if (!racine || !element) return;
     const reduit = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
     const comportement: ScrollBehavior = reduit ? "auto" : "smooth";
-    const haut = element.offsetTop - MARGE_LISTE_PX;
-    const bas = element.offsetTop + element.offsetHeight + MARGE_LISTE_PX - racine.clientHeight;
-    if (haut < racine.scrollTop) racine.scrollTo({ top: haut, behavior: comportement });
-    else if (bas > racine.scrollTop) racine.scrollTo({ top: bas, behavior: comportement });
-  }, [courante, racine]);
+    if (colonne) {
+      const haut = element.offsetTop - MARGE_LISTE_PX;
+      const bas = element.offsetTop + element.offsetHeight + MARGE_LISTE_PX - racine.clientHeight;
+      if (haut < racine.scrollTop) racine.scrollTo({ top: haut, behavior: comportement });
+      else if (bas > racine.scrollTop) racine.scrollTo({ top: bas, behavior: comportement });
+    } else {
+      const gauche = element.offsetLeft - MARGE_LISTE_PX;
+      const droite = element.offsetLeft + element.offsetWidth + MARGE_LISTE_PX - racine.clientWidth;
+      if (gauche < racine.scrollLeft) racine.scrollTo({ left: gauche, behavior: comportement });
+      else if (droite > racine.scrollLeft) racine.scrollTo({ left: droite, behavior: comportement });
+    }
+  }, [courante, racine, colonne]);
 
   return (
     <div
       ref={setRacine}
-      className={`relative flex h-full gap-2 overflow-y-auto overflow-x-hidden p-2 ${colonne ? "flex-col" : "flex-wrap content-start justify-center"}`}
+      className={`relative flex h-full gap-2 p-2 ${colonne ? "flex-col overflow-y-auto overflow-x-hidden" : "overflow-x-auto overflow-y-hidden"}`}
     >
       {Array.from({ length: nombre }, (_, index) => (
         <Miniature

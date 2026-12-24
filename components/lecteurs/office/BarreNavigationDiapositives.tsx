@@ -35,8 +35,14 @@ export function BarreNavigationDiapositives({ courante, nombre, onAller, miniatu
       </button>
       <div className="ml-auto flex items-center gap-0.5">
         {onModeLecture && (
-          <button type="button" onClick={onModeLecture} aria-label={t.modeLecture} title={t.modeLecture} className={`${CLASSE_BOUTON} mr-1`}>
-            <Presentation size={16} />
+          <button
+            type="button"
+            onClick={onModeLecture}
+            title={t.modeLecture}
+            className="mr-1 inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-dj-texte px-3 text-xs font-semibold text-dj-fond transition-opacity hover:opacity-85"
+          >
+            <Presentation size={16} aria-hidden />
+            {t.presenter}
           </button>
         )}
         <button type="button" onClick={() => onAller(courante - 1)} disabled={courante <= 0} aria-label={t.diapositivePrecedente} title={t.diapositivePrecedente} className={CLASSE_BOUTON}>
