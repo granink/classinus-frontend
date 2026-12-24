@@ -388,7 +388,7 @@ export function ControlesInteractionCanal({
   const classeBouton = (misEnAvant: boolean, occupe: boolean) =>
     `flex h-10 w-10 items-center justify-center rounded-full border shadow-lg transition-colors ${
       occupe
-        ? "border-dj-accent-1 bg-dj-accent-1 text-white"
+        ? "border-dj-accent-1-fond bg-dj-accent-1 text-white"
         : misEnAvant
           ? "border-dj-accent-1 bg-dj-surface text-dj-texte hover:bg-dj-surface-haute"
           : "border-dj-bordure bg-dj-surface text-dj-texte-muet hover:text-dj-texte"
@@ -535,7 +535,7 @@ export function ControlesInteractionCanal({
                     onClick={contexte.arreterTache}
                     aria-label="Arrêter la tâche en cours"
                     title="Arrêter la tâche en cours"
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-dj-accent-1 bg-dj-accent-1 text-white shadow-lg transition-colors hover:bg-dj-accent-2"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-dj-accent-1-fond bg-dj-accent-1 text-white shadow-lg transition-colors hover:bg-dj-accent-2"
                   >
                     <Square size={14} />
                   </motion.button>

@@ -40,7 +40,7 @@ export function BoutonCrayonCanal() {
       title={libelle}
       className={`${CLASSE_BASE} ${
         actif
-          ? "border-dj-accent-1 bg-dj-accent-1 text-white"
+          ? "border-dj-accent-1-fond bg-dj-accent-1 text-white"
           : "border-dj-bordure bg-dj-surface text-dj-texte-muet hover:text-dj-texte"
       }`}
     >

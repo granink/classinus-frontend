@@ -39,7 +39,7 @@ export function CaseACocher({
       <span
         aria-hidden
         className={`pointer-events-none flex h-4 w-4 items-center justify-center rounded border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-dj-accent-1 peer-disabled:opacity-50 ${
-          checked ? "border-dj-accent-1 bg-dj-accent-1" : "border-dj-bordure bg-dj-surface peer-hover:border-dj-bordure-forte"
+          checked ? "border-dj-accent-1-fond bg-dj-accent-1" : "border-dj-bordure bg-dj-surface peer-hover:border-dj-bordure-forte"
         }`}
       >
         {checked && <Check size={11} strokeWidth={3} className="text-white" />}

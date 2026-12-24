@@ -60,10 +60,18 @@ const config: Config = {
           choisi: "var(--dj-choisi)",
           "choisi-bordure": "var(--dj-choisi-bordure)",
           "accent-2": "var(--dj-accent-2)",
+          "accent-1-fond": "var(--dj-accent-1-fond)",
           texte: "var(--dj-texte)",
           "texte-muet": "var(--dj-texte-muet)",
           succes: "var(--dj-succes)",
           inactif: "var(--dj-inactif)",
+        },
+      },
+      // Un fond jaune plein garde la même teinte dans les deux thèmes, voir --dj-accent-1-fond (globals.css).
+      backgroundColor: {
+        dj: {
+          "accent-1": "var(--dj-accent-1-fond)",
+          "accent-2": "var(--dj-accent-2-fond)",
         },
       },
       backgroundImage: {

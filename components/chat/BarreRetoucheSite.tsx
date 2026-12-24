@@ -94,7 +94,7 @@ export function BarreRetoucheSite({
         type="button"
         onClick={onBasculer}
         className={`pointer-events-auto inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-xs font-medium shadow-lg transition-colors ${
-          actif ? "border-dj-accent-1 bg-dj-accent-1 text-white" : "border-dj-bordure bg-dj-surface-haute text-dj-texte hover:opacity-90"
+          actif ? "border-dj-accent-1-fond bg-dj-accent-1 text-white" : "border-dj-bordure bg-dj-surface-haute text-dj-texte hover:opacity-90"
         }`}
       >
         {actif ? <X size={14} aria-hidden /> : <Pencil size={14} aria-hidden />}
