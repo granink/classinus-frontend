@@ -56,7 +56,6 @@ import { LinkPreview, idYoutube, estPlateformeVideo } from "./LinkPreview";
 import { LienSitePublie } from "./LienSitePublie";
 import { idPartageDepuisLien } from "@/lib/partagesVisuels";
 import { rendreAffichageRiche } from "./affichages/rendreAffichageRiche";
-import { ouvrirPosition } from "./visionneurPositionEvenement";
 import { PuceSource, numerosCitation, sourcesDuMarqueur } from "./PuceSource";
 import { texteBrut } from "./texteBrut";
 import { Skeleton } from "../Skeleton";

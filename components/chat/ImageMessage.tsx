@@ -9,8 +9,8 @@ import { ContexteRangeeImages, sourceDeImage } from "./RangeeImagesContexte";
 import { signalerImageCassee, useImagesCassees } from "@/lib/imagesCassees";
 import { telecharger as telechargerFichier } from "@/lib/telecharger";
 
-// Remplace le <img> par défaut de ReactMarkdown (![alt](url) en markdown).
-// Trois problèmes réglés par rapport au <img> nu :
+// Remplace l'image par défaut de ReactMarkdown (![alt](url) en markdown).
+// Trois problèmes réglés par rapport à une balise image nue :
 //   1. Saut de layout : rien ne réserve d'espace tant que l'image n'a pas
 //      chargé -> les messages en dessous "sautent" au chargement. Ici on
 //      démarre invisible (opacity-0) et on ne fait le fondu qu'au onLoad,

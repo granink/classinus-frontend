@@ -69,7 +69,7 @@ export function LigneCommentaireProduit({
     <li id={`commentaire-${commentaire.id}`} className="flex animate-dj-fade-in-rapide items-start gap-2.5">
       {commentaire.auteur_avatar_url ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={commentaire.auteur_avatar_url} alt="" className="h-7 w-7 flex-shrink-0 rounded-full object-cover" />
+        <img loading="lazy" decoding="async" src={commentaire.auteur_avatar_url} alt="" className="h-7 w-7 flex-shrink-0 rounded-full object-cover" />
       ) : (
         <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-dj-accent-1/20 text-dj-accent-1">
           <User size={13} aria-hidden />

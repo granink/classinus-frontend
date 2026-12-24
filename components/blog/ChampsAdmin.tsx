@@ -55,7 +55,7 @@ export function ChampCouverture({
       <div className="flex aspect-[1200/630] w-full items-center justify-center overflow-hidden rounded-lg border border-dashed border-dj-bordure bg-dj-surface">
         {url ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={url} alt="" className="h-full w-full object-cover" />
+          <img loading="lazy" decoding="async" src={url} alt="" className="h-full w-full object-cover" />
         ) : (
           <span className="text-xs text-dj-texte-muet">Aucune image</span>
         )}

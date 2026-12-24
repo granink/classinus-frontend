@@ -194,7 +194,7 @@ export function LigneApercuPieces({
                 {carre.genre === "image" ? (
                   // Source dynamique (aperçu local ou fichier envoyé), pas un asset optimisable.
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={carre.url ?? ""} alt={carre.nom} className="h-full w-full object-cover" />
+                  <img loading="lazy" decoding="async" src={carre.url ?? ""} alt={carre.nom} className="h-full w-full object-cover" />
                 ) : (
                   <>
                     <video

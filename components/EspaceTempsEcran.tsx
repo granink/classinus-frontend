@@ -308,7 +308,7 @@ export function EspaceTempsEcran({ sansEnTete = false }: { sansEnTete?: boolean 
                     <div className="flex min-w-0 items-center gap-2.5">
                       {a.icone ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={a.icone} alt="" className="h-6 w-6 flex-shrink-0 rounded-md" />
+                        <img loading="lazy" decoding="async" src={a.icone} alt="" className="h-6 w-6 flex-shrink-0 rounded-md" />
                       ) : (
                         <div className="h-6 w-6 flex-shrink-0 rounded-md bg-dj-surface-haute" aria-hidden />
                       )}

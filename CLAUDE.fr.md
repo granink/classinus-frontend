@@ -22,6 +22,8 @@ Ordre du propriétaire du projet du 20 décembre 2026. Ces règles passent avant
 - **R9, jamais d'erreur avalée en silence.** Un bloc `catch` ne reste jamais vide (un commentaire seul ne compte pas), et `.catch(() => null)`, `.catch(() => [])` et `.catch(() => {})` sont refusés. On journalise avec `console.debug` (ou `console.warn`, `console.error`), on relance l'erreur, ou on s'en sert. Zéro toléré. Les petits scripts écrits sous forme de texte (`__html`) ne sont pas concernés.
 - **R8, jamais de `--` dans le code Kotlin (dossier `android/`), commentaires compris,** car le compilateur Kotlin le refuse. Zéro toléré : reformuler avec une virgule, un point ou deux points.
 - **R7, jamais de nouveau `@ts-ignore`, `@ts-nocheck`, `eslint-disable` ni type `any`.** On type correctement. Seule exception : la désactivation du contrôle des dépendances React (`react-hooks/exhaustive-deps`), quand la ligne juste au-dessus explique pourquoi.
+- **R12, jamais d'import, de fonction ni de variable inutilisé.** Le compilateur TypeScript les signale (`npx tsc --noEmit --noUnusedLocals`). Le code mort grossit les fichiers et cache les vrais problèmes. Il n'en reste plus aucun : un fichier propre le reste.
+- **Un contrôle ne s'assouplit jamais pour qu'il passe.** On ne retire une vérification d'un test que si le code qu'elle visait n'existe plus, et le message de livraison doit le dire. Ne pas réussir à faire passer un contrôle est une raison de corriger le code, jamais de le relâcher.
 
 Pour R2, R3, R5, R6 et R7, les cas déjà présents avant le 20/12/2026 sont listés dans `tests/regles_base.json`. Le chiffre de chaque fichier ne peut jamais monter, il ne fait que baisser. Tout fichier que l'on touche est laissé avec moins de cas, jamais avec plus.
 

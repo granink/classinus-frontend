@@ -4,7 +4,7 @@
 
 import { useMemo, useState } from "react";
 import { FileCode } from "lucide-react";
-import hljs from "@/lib/coloration";
+import { colorationDifferee } from "@/lib/bibliothequesDifferees";
 import { BlocExpansible } from "./BlocExpansible";
 import { CarteFichierLecteur } from "./CarteFichierLecteur";
 import { useLecteurDisponible, type ContenuLecteur } from "@/lib/lecteurLateral";
@@ -25,13 +25,26 @@ import { extensionDeLien, LANGAGE_PAR_EXTENSION, langageDeCode } from "@/lib/lan
 // RenduMarkdownAutonome.tsx.
 export { langageDeCode };
 
-/** HTML coloré d'un code source. Même rendu dans le fil (FichierCode) et dans le lecteur (ContenuCode.tsx). */
-export function colorierCode(contenu: string, langage: string): string {
+type Hljs = NonNullable<ReturnType<typeof colorationDifferee.lire>>;
+
+function colorierAvec(hljs: Hljs | null, contenu: string, langage: string): string {
   try {
+    if (!hljs) throw new Error("coloration pas encore chargée");
     return hljs.getLanguage(langage) ? hljs.highlight(contenu, { language: langage }).value : hljs.highlightAuto(contenu).value;
   } catch {
     return contenu.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c] as string));
   }
+}
+
+/** HTML coloré d'un code source, dès que highlight.js est chargé (texte brut en attendant). Même rendu dans le fil (FichierCode) et dans le lecteur (ContenuCode.tsx). */
+export function useCodeColorie(contenu: string, langage: string): string {
+  const hljs = colorationDifferee.useValeur();
+  return useMemo(() => (contenu ? colorierAvec(hljs, contenu, langage) : ""), [hljs, contenu, langage]);
+}
+
+/** Même rendu, hors composant : attend que highlight.js soit chargé. */
+export async function colorierCode(contenu: string, langage: string): Promise<string> {
+  return colorierAvec(await colorationDifferee.lancer(), contenu, langage);
 }
 
 export function extensionCode(href: string): string | null {
@@ -85,7 +98,7 @@ export function FichierCode({ href, nom }: { href: string; nom: string }) {
   const extension = extensionCode(href) || "";
   const langage = LANGAGE_PAR_EXTENSION[extension] || "plaintext";
 
-  const html = useMemo(() => (contenu ? colorierCode(contenu, langage) : ""), [contenu, langage]);
+  const html = useCodeColorie(contenu ?? "", langage);
   // Page du chat : une carte ouvre le code dans le lecteur à côté de la conversation.
   const lecteurAuVolet = useLecteurDisponible();
 

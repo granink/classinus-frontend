@@ -208,7 +208,7 @@ function ParametresProfilContenu() {
         >
           {profil?.avatar_url ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={profil.avatar_url} alt="" className="h-full w-full object-cover" />
+            <img loading="lazy" decoding="async" src={profil.avatar_url} alt="" className="h-full w-full object-cover" />
           ) : (
             <span className="flex h-full w-full items-center justify-center text-lg font-bold text-dj-texte-muet">
               {libelleProfil.trim().charAt(0).toUpperCase()}

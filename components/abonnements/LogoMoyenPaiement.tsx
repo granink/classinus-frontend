@@ -88,13 +88,13 @@ function Paypal({ classe }: { classe: string }) {
 }
 
 function LogoImage({ fichier, classe }: { fichier: string; classe: string }) {
-  return <img src={`/logos-paiement/${fichier}`} alt="" draggable={false} className={`shrink-0 ${classe}`} />;
+  return <img loading="lazy" decoding="async" src={`/logos-paiement/${fichier}`} alt="" draggable={false} className={`shrink-0 ${classe}`} />;
 }
 
 function OrangeMoney() {
   return (
     <span aria-hidden className="relative inline-block h-6 w-12 shrink-0">
-      <img
+      <img loading="lazy" decoding="async"
         src="/logos-paiement/orange_money_fleche_orange.png"
         alt=""
         draggable={false}

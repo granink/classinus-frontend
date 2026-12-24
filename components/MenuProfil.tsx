@@ -130,7 +130,7 @@ export function MenuProfil({
     <span className="relative h-6 w-6 flex-shrink-0 overflow-hidden rounded-full border border-dj-bordure bg-dj-surface-haute">
       {avatarUrl ? (
         // eslint-disable-next-line @next/next/no-img-element : avatar_url vient de Supabase Storage, hôte dynamique
-        <img src={avatarUrl} alt="" className="h-full w-full object-cover" />
+        <img loading="eager" decoding="async" src={avatarUrl} alt="" className="h-full w-full object-cover" />
       ) : (
         <span className="flex h-full w-full items-center justify-center text-[10px] font-bold text-dj-texte-muet">
           {libelle.trim().charAt(0).toUpperCase()}

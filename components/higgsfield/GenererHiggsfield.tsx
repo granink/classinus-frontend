@@ -570,7 +570,7 @@ export function PanneauGenererHiggsfield({ effet, onClose }: { effet: EffetHiggs
                   {fichiersImage.map((fi, i) => (
                     <div key={fi.url} className="group relative aspect-square animate-dj-fade-in-rapide overflow-hidden rounded-lg border border-dj-bordure bg-dj-fond">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={fi.url} alt="" className="h-full w-full object-cover" />
+                      <img loading="lazy" decoding="async" src={fi.url} alt="" className="h-full w-full object-cover" />
                       {!enCours && (
                         <button
                           type="button"
@@ -623,7 +623,7 @@ export function PanneauGenererHiggsfield({ effet, onClose }: { effet: EffetHiggs
                 {fichiersImage.map((fi, i) => (
                   <div key={fi.url} className="relative h-16 w-16 animate-dj-fade-in-rapide overflow-hidden rounded-lg border border-dj-bordure">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={fi.url} alt="" className="h-full w-full object-cover" />
+                    <img loading="lazy" decoding="async" src={fi.url} alt="" className="h-full w-full object-cover" />
                     {!enCours && (
                       <button
                         type="button"
@@ -682,7 +682,7 @@ export function PanneauGenererHiggsfield({ effet, onClose }: { effet: EffetHiggs
               ) : (
                 <div className="flex animate-dj-fade-in-rapide items-center gap-2 rounded-lg border border-dj-bordure bg-dj-fond p-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={fichiersImage[0].url} alt="" className="h-12 w-20 rounded object-cover" />
+                  <img loading="lazy" decoding="async" src={fichiersImage[0].url} alt="" className="h-12 w-20 rounded object-cover" />
                   <span className="flex-1 truncate text-xs font-semibold text-dj-texte">{fichiersImage[0].file.name}</span>
                   {!enCours && (
                     <button

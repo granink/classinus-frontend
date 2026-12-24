@@ -123,7 +123,7 @@ export function ContenuImagesLecteur({
           <div className="flex min-h-full min-w-full p-4">
             {/* Source dynamique, pas un asset local optimisable. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <img loading="lazy" decoding="async"
               key={courante.src}
               src={courante.src}
               alt={courante.alt || ""}
@@ -186,7 +186,7 @@ export function ContenuImagesLecteur({
                 >
                   {/* Source dynamique, miniature d'une image du chat. */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={image.src}
                     alt=""
                     onError={() => signalerImageCassee(image.src)}

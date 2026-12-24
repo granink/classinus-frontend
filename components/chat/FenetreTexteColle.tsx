@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
-import katex from "katex";
+import { katexDiffere } from "@/lib/bibliothequesDifferees";
 import { X } from "lucide-react";
 import { BlocCode } from "./BlocCode";
 import { PanneauFlottant } from "@/components/PanneauFlottant";
@@ -24,9 +24,12 @@ const RenduMarkdownAutonome = dynamic(
 // (avant envoi) et la bulle du message (après envoi) pour que la lecture
 // soit strictement la même des deux côtés.
 function ContenuTexteColle({ texte, langage, vueBrute }: { texte: string; langage: string | null; vueBrute: boolean }) {
+  // katex arrive à la demande, seulement pour un collage LaTeX : texte brut en attendant.
+  const katex = katexDiffere.useValeur(langage === "latex");
   if (langage === "latex") {
     let html: string;
     try {
+      if (!katex) throw new Error("katex pas encore chargé");
       html = katex.renderToString(texte, { displayMode: true, throwOnError: false });
     } catch {
       html = texte.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c] as string));

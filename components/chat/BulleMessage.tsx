@@ -7,21 +7,16 @@ import { IconeFournisseur } from "./IconeFournisseur";
 import { cleElementContexte, separerBlocContexte, type ElementContexte, type ModeleQuestion } from "@/lib/contexteAjoute";
 import { IconeElement } from "./contexte/IconeElement";
 import { elementContexteOuvrable, ouvrirElementContexte } from "@/lib/ouvertureContexte";
-import { useEffect, useRef, useState, useMemo, useCallback, isValidElement, ReactNode, memo, useContext } from "react";
+import { useEffect, useRef, useState, useMemo, useCallback, ReactNode, memo, useContext } from "react";
 import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import type { PluggableList } from "unified";
 import remarkGfm from "remark-gfm";
-import rehypeRaw from "rehype-raw";
-import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
-import rehypeKatex from "rehype-katex";
-import { Copy, RotateCw, Pencil, Volume2, ThumbsUp, ThumbsDown, Check, MessageSquareQuote, FileText, AlertTriangle } from "lucide-react";
+import { Copy, RotateCw, Pencil, Volume2, ThumbsUp, ThumbsDown, Check, MessageSquareQuote, AlertTriangle } from "lucide-react";
 import { formaterHeure } from "@/lib/formatageHeure";
 import { useRevelationContinue } from "@/lib/useRevelationContinue";
-import { rehypeMotsEncre } from "@/lib/motsEncre";
 import { PLUGINS_FORMULES, normaliserDelimiteursLatex } from "@/lib/formulesDollar";
 import { remarkDomainesNus } from "@/lib/remarkDomainesNus";
 import { remarkRangeesMedias } from "@/lib/remarkRangeesMedias";
-import dynamic from "next/dynamic";
 import { MenuSignalementCorrection, type ChoixSignalement } from "./MenuSignalementCorrection";
 import { IndicateurReflexion } from "@/components/IndicateurReflexion";
 import { estOutilDeRecherche } from "@/lib/outils";
@@ -54,6 +49,7 @@ import { COMPOSANTS_MARKDOWN, ContexteRenduBulle, type EtatRenduBulle } from "./
 import { numerosCitation } from "./PuceSource";
 import { ContexteSourcesConversation, sourcesPourMarqueurs } from "./ContexteSourcesConversation";
 import { texteBrut } from "./texteBrut";
+import { besoinGreffonsRehype, useGreffonsRehypeMessage } from "./pluginsRehypeMessage";
 import { masquerFinCitationIncomplete, normaliserCitations } from "./citations";
 import { Skeleton } from "../Skeleton";
 import type { CodeErreurTour } from "@/lib/erreurTour";
@@ -64,26 +60,8 @@ import type { CodeErreurTour } from "@/lib/erreurTour";
 // streaming pour le message en cours -- alors que leur contenu ne
 // change jamais. Même valeurs qu'avant, juste calculées une seule fois.
 export const PLUGINS_REMARK: PluggableList = [remarkGfm, ...PLUGINS_FORMULES, remarkDomainesNus, remarkRangeesMedias];
-// rehype-sanitize retire par défaut tout href dont le "protocole" n'est
-// pas dans une liste blanche (http/https/mailto...) -- il faut y ajouter
-// "citation" explicitement, sinon [n](citation:n) (26/08, voir a() plus
-// bas) se ferait vider de son href AVANT même d'atteindre notre
-// composant personnalisé, silencieusement.
-// "mark" (texte surligné) n'est pas dans la liste blanche par défaut : sans
-// lui le nettoyage retire la balise et garde le texte, sans surlignage.
-const SCHEMA_SANITIZE = {
-  ...defaultSchema,
-  tagNames: [...(defaultSchema.tagNames ?? []), "mark"],
-  protocols: {
-    ...defaultSchema.protocols,
-    href: [...(defaultSchema.protocols?.href ?? []), "citation"],
-  },
-};
 
-export const PLUGINS_REHYPE: PluggableList = [rehypeRaw, [rehypeSanitize, SCHEMA_SANITIZE], rehypeKatex];
-const PLUGINS_REHYPE_ENCRE: PluggableList = [...PLUGINS_REHYPE, rehypeMotsEncre];
-
-// react-markdown applique, APRES le nettoyage ci-dessus, son propre filtre d'adresses
+// react-markdown applique, APRES le nettoyage rehype-sanitize (pluginsRehypeMessage.ts), son propre filtre d'adresses
 // (defaultUrlTransform) : il vide tout lien dont le protocole n'est pas http, https,
 // mailto, irc ou xmpp. Sans cette fonction, [n](citation:n) perdait son adresse et
 // s'affichait comme un simple chiffre, jamais comme une puce de source (cause de
@@ -930,6 +908,7 @@ function BulleMessageInterne({
   const revelationEnCours = useRevelationContinue(conteneurRef, !estUtilisateur && !!travailEnCours);
   // Une réponse écrite en direct garde son découpage en mots : le retirer à la fin recréerait le texte.
   const motsDecoupesRef = useRef(false);
+  const greffonsRehype = useGreffonsRehypeMessage();
   if (!estUtilisateur && travailEnCours) motsDecoupesRef.current = true;
   const [selection, setSelection] = useState<{ texte: string; x: number; y: number } | null>(null);
 
@@ -1102,13 +1081,15 @@ function BulleMessageInterne({
     // avecFade n'est vrai que pour le texte encore en train d'arriver : on y masque un lien
     // pas encore complet (voir masquerFinLienIncomplet).
     const texte = avecFade ? masquerFinLienIncomplet(texteBrut) : texteBrut;
+    // Formules et HTML brut : les greffons se chargent à la demande (pluginsRehypeMessage.ts).
+    if (!greffonsRehype.pret && besoinGreffonsRehype(texte)) return <Skeleton className="h-4 w-3/4 rounded" />;
     return (
       <ContexteRenduBulle.Provider value={etatRendu}>
         <div className="dj-texte-encre contents">
           <ReactMarkdown
             remarkPlugins={PLUGINS_REMARK}
             urlTransform={transformerAdresse}
-            rehypePlugins={motsDecoupesRef.current ? PLUGINS_REHYPE_ENCRE : PLUGINS_REHYPE}
+            rehypePlugins={motsDecoupesRef.current ? greffonsRehype.listeEncre : greffonsRehype.liste}
             components={COMPOSANTS_MARKDOWN}
           >
             {texte}

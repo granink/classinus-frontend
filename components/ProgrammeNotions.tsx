@@ -14,8 +14,6 @@ import {
   ArrowDown,
   GitMerge,
   Upload,
-  Check,
-  Minus,
   X,
   Pencil,
 } from "lucide-react";

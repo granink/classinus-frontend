@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { DonneesStructurees } from "@/components/DonneesStructurees";
-import { ROUTES_DECOUVRIR } from "@/lib/routesDecouvrir";
 import { USAGES_DECOUVRIR, type QuestionReponse, type UsageDecouvrir } from "@/lib/usagesDecouvrir";
 
 export function donneesFaq(questions: QuestionReponse[]): Record<string, unknown> {

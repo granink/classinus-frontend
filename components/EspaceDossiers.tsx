@@ -106,7 +106,7 @@ export function EspaceDossiers() {
   // publique) : le contenu lu en base64 est converti en Blob puis en URL
   // d'objet locale (jamais de réseau, jamais d'upload), passée comme
   // "url_publique" -- la visionneuse ne fait aucune différence entre une
-  // vraie URL Supabase et une URL d'objet locale (fetch/<img>/<video>
+  // vraie URL Supabase et une URL d'objet locale (fetch, balise image et balise video
   // fonctionnent pareil avec les deux).
   const [fichierOuvert, setFichierOuvert] = useState<FichierBiblio | null>(null);
   const [ouvertureEnCours, setOuvertureEnCours] = useState<string | null>(null);

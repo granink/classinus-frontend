@@ -43,7 +43,7 @@ export function PageProfilPublic({ page }: { page: PageProfilPublique }) {
       <header className="flex items-center gap-4">
         {page.avatar_url ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <img loading="eager"
             src={page.avatar_url}
             alt=""
             width={72}

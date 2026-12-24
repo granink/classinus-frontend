@@ -8,7 +8,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { TeteOiseau } from "@/components/chat/TeteOiseau";
 import { appelerApi, lireMonProfil, enregistrerMonProfil } from "@/lib/api";
 import { ChatIA } from "./ChatIA";
-import { MessageAffiche, SegmentMessage, construireMessagesDepuisHistorique, LigneHistorique } from "./BulleMessage";
+import { construireMessagesDepuisHistorique, LigneHistorique } from "./BulleMessage";
 import { EnteteChatFlottant } from "@/components/chat/EnteteChatFlottant";
 import { CompteRequisModal } from "@/components/CompteRequisModal";
 import { Logo } from "@/components/Logo";
@@ -269,11 +269,8 @@ export function ChatFlottant({
   // composant serait rendu hors de ContexteChat.Provider, comme
   // enFermeture ci-dessus.
   const chargement = ctxChat?.chargement ?? "chargement";
-  const setChargement = ctxChat?.setChargement ?? (() => {});
   const erreur = ctxChat?.erreur ?? null;
-  const setErreur = ctxChat?.setErreur ?? (() => {});
   const agent = ctxChat?.agent ?? null;
-  const setAgent = ctxChat?.setAgent ?? (() => {});
   const cle = ctxChat?.cle ?? "";
   const setCle = ctxChat?.setCle ?? (() => {});
   const messagesInitiaux = ctxChat?.messagesInitiaux ?? [];
@@ -288,7 +285,6 @@ export function ChatFlottant({
   const chargementFilConversation = ctxChat?.chargementFilConversation ?? false;
   const setChargementFilConversation = ctxChat?.setChargementFilConversation ?? (() => {});
   const outilsActifsAgent = ctxChat?.outilsActifsAgent ?? null;
-  const setOutilsActifsAgent = ctxChat?.setOutilsActifsAgent ?? (() => {});
   const historique = ctxChat?.historique ?? [];
   const setHistorique = ctxChat?.setHistorique ?? (() => {});
 

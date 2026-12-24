@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Code2, Copy, Check, Download, Eye, ExternalLink, Maximize2, Minimize2, Play, Square, X } from "lucide-react";
-import hljs from "@/lib/coloration";
+import { colorationDifferee } from "@/lib/bibliothequesDifferees";
 import { PleinEcranApercu } from "./PleinEcranApercu";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { telechargerContenuLocal } from "@/lib/telecharger";
@@ -130,8 +130,11 @@ export function BlocCode({ langage, code, conversationId }: { langage: string; c
   // lancerExecution() ci-dessous.
   const resultatRef = useRef<HTMLDivElement | null>(null);
 
+  // highlight.js arrive à la demande : en attendant, le code s'affiche sans couleur.
+  const hljs = colorationDifferee.useValeur();
   const html = useMemo(() => {
     try {
+      if (!hljs) throw new Error("coloration pas encore chargée");
       if (langage && hljs.getLanguage(langage)) {
         return hljs.highlight(code, { language: langage }).value;
       }
@@ -141,7 +144,7 @@ export function BlocCode({ langage, code, conversationId }: { langage: string; c
       // affiche le texte échappé tel quel plutôt que de planter.
       return code.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c] as string));
     }
-  }, [langage, code]);
+  }, [hljs, langage, code]);
 
   function copier() {
     navigator.clipboard.writeText(code).then(() => {

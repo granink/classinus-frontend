@@ -101,7 +101,7 @@ export function CarteGenerationHiggsfield({ format, source, apercuEffet, etape, 
             />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <img loading="lazy" decoding="async"
               src={resultatUrl}
               alt=""
               onLoad={() => setResultatPret(true)}
@@ -140,7 +140,7 @@ export function CarteGenerationHiggsfield({ format, source, apercuEffet, etape, 
                 />
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img
+                <img loading="lazy" decoding="async"
                   src={source.url}
                   alt=""
                   onLoad={(e) => {
@@ -156,7 +156,7 @@ export function CarteGenerationHiggsfield({ format, source, apercuEffet, etape, 
 
             {apercuEffet && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={apercuEffet} alt="" className="hf-derive absolute inset-0 h-full w-full object-cover opacity-50 mix-blend-soft-light" />
+              <img loading="lazy" decoding="async" src={apercuEffet} alt="" className="hf-derive absolute inset-0 h-full w-full object-cover opacity-50 mix-blend-soft-light" />
             )}
 
             <div className="absolute inset-0 bg-dj-fond/25 backdrop-blur-sm" />

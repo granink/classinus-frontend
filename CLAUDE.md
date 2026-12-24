@@ -20,6 +20,8 @@ Order of the project owner, 20 December 2026. These rules come before everything
 - **R9, never swallow an error silently.** A `catch` block is never empty (a comment alone does not count), and `.catch(() => null)`, `.catch(() => [])` and `.catch(() => {})` are refused. Log with `console.debug` (or `console.warn`, `console.error`), re-throw, or use the error. Zero tolerated. Small scripts written as text (`__html`) are not covered.
 - **R8, never `--` in Kotlin code (`android/` folder), comments included,** because the Kotlin compiler refuses it. Zero tolerated: rewrite with a comma, a period or a colon.
 - **R7, never a new `@ts-ignore`, `@ts-nocheck`, `eslint-disable` or `any` type.** Type it properly. Only exception: disabling the React dependencies check (`react-hooks/exhaustive-deps`) when the line just above explains why.
+- **R12, never an unused import, function or variable.** The TypeScript compiler reports them (`npx tsc --noEmit --noUnusedLocals`). Dead code makes files bigger and hides real problems. Zero cases remain: a file that is clean stays clean.
+- **A check is never weakened to make it pass.** An assertion in a test may only be removed when the code it targeted no longer exists, and the delivery message must say so. Being unable to make a check pass is a reason to fix the code, never to loosen the check.
 
 For R3, R5, R6 and R7, the cases that existed before 20 December 2026 are listed in `tests/regles_base.json`. The number for each file can never go up, it only goes down. Any file you touch is left with fewer cases, never more.
 

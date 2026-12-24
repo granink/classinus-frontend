@@ -14,19 +14,23 @@
 // HTML brut accepté (pas de rehype-raw) : seul le texte et les formules sont
 // rendus.
 
-import { memo } from "react";
+import { memo, useMemo } from "react";
 import ReactMarkdown from "react-markdown";
-import rehypeKatex from "rehype-katex";
+import { rehypeKatexDiffere } from "@/lib/bibliothequesDifferees";
 import { PLUGINS_FORMULES, normaliserDelimiteursLatex } from "@/lib/formulesDollar";
 
-const PLUGINS_REHYPE = [rehypeKatex];
 const COMPOSANTS = {
   p: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
 };
 
+const AUCUN_GREFFON: [] = [];
+
 function TexteMathBrut({ texte }: { texte: string }) {
+  // rehype-katex arrive à la demande : en attendant, la formule reste visible en texte.
+  const rehypeKatex = rehypeKatexDiffere.useValeur();
+  const greffons = useMemo(() => (rehypeKatex ? [rehypeKatex] : AUCUN_GREFFON), [rehypeKatex]);
   return (
-    <ReactMarkdown remarkPlugins={PLUGINS_FORMULES} rehypePlugins={PLUGINS_REHYPE} components={COMPOSANTS}>
+    <ReactMarkdown remarkPlugins={PLUGINS_FORMULES} rehypePlugins={greffons} components={COMPOSANTS}>
       {normaliserDelimiteursLatex(texte)}
     </ReactMarkdown>
   );

@@ -8,7 +8,7 @@ import { supabase } from "@/lib/supabase";
 import { appelerApi } from "@/lib/api";
 import { ChatIA } from "./ChatIA";
 import { AppSidebar } from "@/components/AppSidebar";
-import { MessageAffiche, SegmentMessage, construireMessagesDepuisHistorique, LigneHistorique } from "./BulleMessage";
+import { construireMessagesDepuisHistorique, LigneHistorique } from "./BulleMessage";
 import { CompteRequisModal } from "@/components/CompteRequisModal";
 import { Logo } from "@/components/Logo";
 import { ContexteChat, type FilConversation } from "@/lib/contexteChat";
@@ -66,7 +66,6 @@ export function ChatSection() {
   const setCle = ctxChat?.setCle ?? (() => {});
   const messagesInitiaux = ctxChat?.messagesInitiaux ?? [];
   const setMessagesInitiaux = ctxChat?.setMessagesInitiaux ?? (() => {});
-  const nbMessages = ctxChat?.nbMessages ?? 0;
   const setNbMessages = ctxChat?.setNbMessages ?? (() => {});
   const chargementFilConversation = ctxChat?.chargementFilConversation ?? false;
   const setChargementFilConversation = ctxChat?.setChargementFilConversation ?? (() => {});

@@ -82,7 +82,7 @@ export function LogoSource({ source }: { source: SourcePanneau }) {
   if (!hote || enErreur) return <ExternalLink size={12} className="shrink-0" />;
 
   return (
-    <img
+    <img loading="lazy" decoding="async"
       src={`https://www.google.com/s2/favicons?sz=32&domain=${hote}`}
       alt=""
       width={12}

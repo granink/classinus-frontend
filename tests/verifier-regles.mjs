@@ -34,6 +34,9 @@
 //     petits scripts écrits sous forme de texte (__html) ne sont pas concernés. Zéro toléré.
 // R8  Aucun "--" dans le code Kotlin (android/), car le compilateur Kotlin le refuse. Zéro toléré.
 // R6  Aucun fichier de plus de 1500 lignes. Un fichier déjà plus long ne grossit jamais.
+// R12 Aucun nouvel import, fonction ou variable inutilisé (le compilateur TypeScript le signale avec
+//     noUnusedLocals). Le code mort grossit les fichiers et cache les vrais problèmes : le nombre par
+//     fichier ne peut que baisser, et un fichier propre doit le rester.
 // R7  Aucun nouveau @ts-ignore, @ts-nocheck, eslint-disable ni type any (sauf la désactivation des
 //     dépendances React expliquée par un commentaire juste au-dessus). Le nombre par fichier ne peut
 //     que baisser.
@@ -43,6 +46,7 @@
 //   node tests/verifier-regles.mjs --ecrire-base   verrouille les gains (refuse toute hausse)
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
 
 const racine = resolve(import.meta.dirname, '..');
 const DOSSIERS = ['app', 'components', 'lib'];
@@ -133,7 +137,7 @@ function importeEnStatique(texte, lib) {
   return motif.test(texte);
 }
 
-const mesures = { R2: {}, R3: {}, R5: {}, R6: {}, R7: {} };
+const mesures = { R2: {}, R3: {}, R5: {}, R6: {}, R7: {}, R12: {} };
 const violationsNulles = [];
 
 for (const { rel, texte } of sources) {
@@ -173,12 +177,25 @@ for (const { rel, texte } of sources) {
   if (permissifs) mesures.R7[rel] = permissifs;
 }
 
+// R12 : une seule passe du compilateur pour tout le dépôt.
+{
+  const passe = spawnSync('npx', ['tsc', '--noEmit', '--noUnusedLocals', '-p', '.'], { cwd: racine, encoding: 'utf8', shell: process.platform === 'win32', maxBuffer: 64 * 1024 * 1024 });
+  for (const ligne of `${passe.stdout}\n${passe.stderr}`.split('\n')) {
+    const m = ligne.match(/^(.+?)\(\d+,\d+\): error TS61(?:33|92|96|98|99)\b/);
+    if (m) {
+      const rel = m[1].split('\\').join('/');
+      mesures.R12[rel] = (mesures.R12[rel] ?? 0) + 1;
+    }
+  }
+}
+
 const CONSEILS = {
   R2: 'Ce fichier est atteignable au démarrage : charge-le avec next/dynamic (et un squelette), ou charge la bibliothèque avec import() au moment du besoin.',
   R3: 'Ajoute loading="lazy" (ou loading="eager" si l\'image est visible dès l\'ouverture).',
     R5: 'Dans un texte visible, remplace par une virgule, un point, deux points ou une parenthèse.',
   R6: 'Déplace une partie dans un autre fichier (composant, hook, logique) au lieu de faire grossir celui-ci.',
   R7: 'Type correctement au lieu de désactiver le contrôle.',
+  R12: 'Supprime l\'import, la fonction ou la variable que le compilateur signale comme inutilisé (npx tsc --noEmit --noUnusedLocals).',
 };
 
 const base = existsSync(BASE) ? JSON.parse(readFileSync(BASE, 'utf8')) : {};

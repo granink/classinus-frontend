@@ -50,7 +50,7 @@ function Vignette({
       className={`group relative min-h-0 min-w-0 overflow-hidden bg-dj-surface ${classe}`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- image externe, pas un asset local optimisable */}
-      <img
+      <img loading="lazy" decoding="async"
         src={image.miniature || image.src}
         alt={image.alt || ""}
         onLoad={() => setChargee(true)}

@@ -11,7 +11,6 @@ import {
   modifierProgrammeCataloguePublic,
   supprimerProgrammeCataloguePublic,
   copierProgrammeCataloguePublicVersPerso,
-  listerMesCodes,
   analytiqueCatalogueEnLot,
   type ProgrammePublic,
   type ProgrammePublicDetail,

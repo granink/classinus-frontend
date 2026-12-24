@@ -3,7 +3,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import type { ComponentProps } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { FeuilleBas } from "@/components/FeuilleBas";
 import { useEstDesktop } from "@/lib/useEstDesktop";
@@ -16,7 +15,6 @@ import { CartesVideosBulle } from "./CartesVideosBulle";
 import { LigneOutil, DonneesLigneOutil } from "./LigneOutil";
 import { LigneCommentaire } from "./LigneCommentaire";
 import { ContexteDansFeuille } from "./BlocSources";
-import type { SourcesBulle } from "./SourcesBulle";
 import { LigneReflexion } from "./LigneReflexion";
 import { RoueOutils, type ElementRoue } from "./RoueOutils";
 import { TexteFondu } from "./TexteFondu";

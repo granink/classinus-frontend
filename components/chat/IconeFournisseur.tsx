@@ -60,7 +60,7 @@ export function IconeFournisseur({
 
   if (distributeur && ICONES_COULEUR.has(distributeur) && !uneCouleur) {
     return (
-      <img
+      <img loading="eager" decoding="async"
         src={`/icones-fournisseurs/${fichier}.svg`}
         alt=""
         draggable={false}

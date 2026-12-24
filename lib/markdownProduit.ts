@@ -74,7 +74,7 @@ function prefixer(s: SelectionTexte, action: ActionMarkdown): SelectionTexte {
 
 // Ligne de séparation : toujours seule sur sa ligne, entourée de lignes vides.
 function separateur(s: SelectionTexte): SelectionTexte {
-  const { texte, debut, fin } = s;
+  const { texte, fin } = s;
   const avant = texte.slice(0, fin);
   const apres = texte.slice(fin);
   const prefixe = avant.length === 0 ? "" : avant.endsWith("\n\n") ? "" : avant.endsWith("\n") ? "\n" : "\n\n";

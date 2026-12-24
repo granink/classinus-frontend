@@ -29,7 +29,7 @@ export function Logo({
 }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img
+    <img loading="eager" decoding="async"
       src={sansFond ? "/logo-classinus-sans-fond.webp" : "/logo-classinus.webp"}
       width={taille}
       height={taille}

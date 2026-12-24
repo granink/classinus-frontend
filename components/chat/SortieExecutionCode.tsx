@@ -236,7 +236,7 @@ export function SortieExecutionCode({
       {images.map((base64, i) => (
         <div key={i} className="mt-2 animate-dj-fade-in">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <img loading="lazy" decoding="async"
             src={`data:image/png;base64,${base64}`}
             alt="Graphique produit par le code"
             className="max-w-full rounded-lg bg-white"

@@ -58,7 +58,7 @@ export function LogoDeSite({
       )}
       {!Vrai && nom && !enErreur && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <img loading="eager" decoding="async"
           key={nom}
           ref={(img) => {
             // Image déjà en cache : l'événement de chargement peut être passé avant l'accroche de React.
