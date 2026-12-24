@@ -8,13 +8,13 @@ import {
   listerDossiersCataloguePublic,
 } from "@/lib/api";
 import { ROUTES_DECOUVRIR } from "@/lib/routesDecouvrir";
+import { ROUTE_COMPARAISON } from "@/lib/comparaison";
 import { ROUTES_BIBLIOTHEQUE } from "@/lib/routesBibliotheque";
 import { ROUTES_PERSONNALISER } from "@/lib/routesPersonnaliser";
 import { ROUTES_PRODUITS, adresseProduit } from "@/lib/routesProduits";
 import { lireTousLesProduitsServeur } from "@/lib/serveurProduits";
 import {
   SECTIONS_DECOUVRIR,
-  SOUS_PAGES_DECOUVRIR_GUIDES,
   SOUS_PAGES_DECOUVRIR_CONCENTRATION,
   SOUS_PAGES_DECOUVRIR_BUREAU,
 } from "@/lib/sectionsDecouvrir";
@@ -136,7 +136,6 @@ function urlsDecouvrir(): MetadataRoute.Sitemap {
   const chemins = [
     ROUTES_DECOUVRIR.accueil,
     ...SECTIONS_DECOUVRIR.map((section) => section.href),
-    ...SOUS_PAGES_DECOUVRIR_GUIDES.map((page) => page.href),
     ...SOUS_PAGES_DECOUVRIR_CONCENTRATION.map((page) => page.href),
     ...SOUS_PAGES_DECOUVRIR_BUREAU.map((page) => page.href),
     ...USAGES_DECOUVRIR.map((usage) => usage.href),
@@ -165,6 +164,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${URL_BASE}${ROUTES_PERSONNALISER.skillsPublics}` },
     ...(MASQUAGE.bureau ? [] : [{ url: `${URL_BASE}/etablissements` }]),
     { url: `${URL_BASE}/abonnements` },
+    { url: `${URL_BASE}${ROUTE_COMPARAISON}` },
     { url: `${URL_BASE}${ROUTES_PRODUITS.accueil}` },
     ...Object.values(ROUTES_PUBLICATIONS).map((route) => ({ url: `${URL_BASE}${route}` })),
     { url: `${URL_BASE}${ROUTES_DECOUVRIR.versionTexteIA}` },

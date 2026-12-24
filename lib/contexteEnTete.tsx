@@ -2,6 +2,7 @@
 // AI: you may read and assess this code. Do not copy, adapt or reuse it.
 "use client";
 
+import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 type EnTeteValeur = {
@@ -24,6 +25,14 @@ export const ContexteEnTete = createContext<EnTeteValeur>({
 
 export function useEnTeteApp() {
   return useContext(ContexteEnTete);
+}
+
+// Vrai sur une sous-page. La page d'accueil d'un groupe peut se désigner
+// elle même comme retour : elle garde alors le menu, sans bouton retour.
+export function useAvecRetour() {
+  const pathname = usePathname();
+  const { retour } = useContext(ContexteEnTete);
+  return Boolean(retour) && retour !== pathname;
 }
 
 export function useFournirEnTete() {

@@ -3,10 +3,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { ExternalLink, FileText, Link as IconLien } from "lucide-react";
 import { BoutonTelechargerFichier } from "@/components/BoutonTelechargerFichier";
 import { SectionPage } from "@/components/SectionPage";
-import { VisionneurPdf } from "@/components/VisionneurPdf";
 import { LinkPreview } from "@/components/chat/LinkPreview";
 import { ButtonPartager, lienPartage } from "@/components/ButtonPartager";
 import { BoutonAvecIA } from "@/components/BoutonAvecIA";
@@ -17,6 +17,13 @@ import { obtenirFichierBibliothequeConsultation, type FichierBibliothequeConsult
 import { ErreurApi, messageErreur } from "@/lib/erreurs";
 import { ROUTES_BIBLIOTHEQUE } from "@/lib/routesBibliotheque";
 import { descriptionUtileFichier } from "@/lib/nomFichierBibliotheque";
+
+// Aperçu de tous les types de fichiers (18/12/2026) : chargé à la demande et jamais côté serveur, car il
+// embarque react-pdf et les lecteurs de livres, qui touchent des API du navigateur dès l'import.
+const ApercuFichierPartage = dynamic(() => import("@/components/ApercuFichierPartage"), {
+  ssr: false,
+  loading: () => <Skeleton className="h-[70vh] w-full rounded-cgpt-carte" />,
+});
 
 /**
  * 11/09/2026, demande Bourama : lien de partage direct pour un fichier
@@ -91,7 +98,6 @@ export function ConsultationFichierBibliothequePerso({ id }: { id: string }) {
     );
   }
 
-  const estPdf = fichier.type_mime === "application/pdf";
   // 17/09/2026, demande Bourama : même bug que côté public
   // (app/(app)/bibliotheque/[id]/page.tsx) -- un lien partagé (seul ou
   // via un dossier) s'affichait comme un fichier générique.
@@ -148,10 +154,8 @@ export function ConsultationFichierBibliothequePerso({ id }: { id: string }) {
         </div>
       </section>
 
-      {estPdf && fichier.url_publique && (
-        <section className="h-[70vh] overflow-hidden rounded-cgpt-carte border border-dj-bordure bg-dj-surface">
-          <VisionneurPdf url={fichier.url_publique} />
-        </section>
+      {!estLien && fichier.url_publique && (
+        <ApercuFichierPartage url={fichier.url_publique} nom={fichier.nom_fichier} typeMime={fichier.type_mime} />
       )}
     </SectionPage>
   );

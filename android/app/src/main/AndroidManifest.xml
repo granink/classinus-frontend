@@ -55,14 +55,17 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="${hoteLiensApp}" />
                 <data android:path="/" />
+                <data android:pathPrefix="/a-propos" />
                 <data android:pathPrefix="/abonnements" />
                 <data android:pathPrefix="/admin" />
                 <data android:pathPrefix="/applications-connectees" />
-                <data android:pathPrefix="/bibliotheque" />
                 <data android:pathPrefix="/bambara" />
+                <data android:pathPrefix="/bibliotheque" />
+                <data android:pathPrefix="/blog" />
                 <data android:pathPrefix="/bureau" />
                 <data android:pathPrefix="/cgu" />
                 <data android:pathPrefix="/communaute" />
+                <data android:pathPrefix="/comparer-a-claude" />
                 <data android:pathPrefix="/comportements" />
                 <data android:pathPrefix="/confidentialite" />
                 <data android:pathPrefix="/configuration" />
@@ -72,6 +75,7 @@
                 <data android:pathPrefix="/controle-session" />
                 <data android:pathPrefix="/copyright" />
                 <data android:pathPrefix="/decouvrir" />
+                <data android:pathPrefix="/documentation" />
                 <data android:pathPrefix="/dossiers" />
                 <data android:pathPrefix="/editeur" />
                 <data android:pathPrefix="/etablissements" />
@@ -80,10 +84,13 @@
                 <data android:pathPrefix="/memoire" />
                 <data android:pathPrefix="/mon-espace" />
                 <data android:pathPrefix="/mot-de-passe-oublie" />
+                <data android:pathPrefix="/news" />
                 <data android:pathPrefix="/parametres" />
+                <data android:pathPrefix="/partage" />
                 <data android:pathPrefix="/perso" />
                 <data android:pathPrefix="/personnaliser" />
                 <data android:pathPrefix="/plus" />
+                <data android:pathPrefix="/produits" />
                 <data android:pathPrefix="/rappels" />
                 <data android:pathPrefix="/reinitialiser-mot-de-passe" />
                 <data android:pathPrefix="/signalements" />

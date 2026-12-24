@@ -50,13 +50,13 @@ export async function partagerOuCopierLien(
   compterPartage?: { typeElement: TypeElementCataloguePublic; elementId: string }
 ) {
   if (compterPartage) {
-    incrementerPartageCatalogue(compterPartage.typeElement, compterPartage.elementId).catch(() => {});
+    incrementerPartageCatalogue(compterPartage.typeElement, compterPartage.elementId).catch((erreurIgnoree) => { console.debug("ButtonPartager : erreur ignorée", erreurIgnoree); });
   }
   if (typeof navigator !== "undefined" && navigator.share) {
     try {
       await navigator.share({ title: titre, url: lien });
-    } catch {
-      // Annulé par la personne.
+    } catch (erreurIgnoree) {
+      console.debug("ButtonPartager : erreur ignorée", erreurIgnoree); // Annulé par la personne.
     }
     return;
   }
@@ -88,13 +88,13 @@ export function ButtonPartager({
     e.stopPropagation();
     e.preventDefault();
     if (compterPartage) {
-      incrementerPartageCatalogue(compterPartage.typeElement, compterPartage.elementId).catch(() => {});
+      incrementerPartageCatalogue(compterPartage.typeElement, compterPartage.elementId).catch((erreurIgnoree) => { console.debug("ButtonPartager : erreur ignorée", erreurIgnoree); });
     }
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({ title: titre, url: lien });
-      } catch {
-        // Annulé par la personne.
+      } catch (erreurIgnoree) {
+        console.debug("ButtonPartager : erreur ignorée", erreurIgnoree); // Annulé par la personne.
       }
       return;
     }

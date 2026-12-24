@@ -10,6 +10,9 @@ import { TAILLE_MAX_FICHIER_OCTETS } from "@/lib/higgsfieldGeneration";
 import { CONTRAT_MARKETING, FORMATS_MARKETING } from "@/lib/marketingStudioGeneration";
 import { TYPES_MARKETING, type MarketingPreset } from "@/lib/presetsMarketingStudio";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
+import { useGlissementFermeture } from "@/lib/useGlissementFermeture";
+import { useCompteRequis } from "@/lib/useCompteRequis";
+import { useIdentifiantCompte } from "@/lib/useIdentifiantCompte";
 import { useSuiviGenerationHiggsfield } from "@/lib/useSuiviGenerationHiggsfield";
 
 type ImageChoisie = { file: File; url: string };
@@ -30,12 +33,21 @@ function ChampImage({
   onRetirer: () => void;
 }) {
   const ref = useRef<HTMLInputElement>(null);
+  const compte = useIdentifiantCompte();
+  const { ouvrir, fenetre } = useCompteRequis();
+  // Visiteur sans compte : le sélecteur de fichiers ne s'ouvre pas, la fenêtre de compte le remplace.
+  function bloquerVisiteur(e: React.MouseEvent<HTMLInputElement>) {
+    if (compte !== null) return;
+    e.preventDefault();
+    ouvrir();
+  }
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-xs font-semibold text-dj-texte">{libelle}</span>
       <input
         ref={ref}
         type="file"
+        onClick={bloquerVisiteur}
         accept="image/png,image/jpeg,image/webp"
         className="hidden"
         onChange={(e) => {
@@ -71,12 +83,14 @@ function ChampImage({
         </button>
       )}
       <span className="text-[11px] text-dj-texte-muet">{aide}</span>
+      {fenetre}
     </div>
   );
 }
 
 export function PanneauGenererMarketingStudio({ preset, onClose }: { preset: MarketingPreset; onClose: () => void }) {
   const contrat = CONTRAT_MARKETING[preset.type];
+  const { exiger, fenetre } = useCompteRequis();
   const categorie = TYPES_MARKETING.find((t) => t.value === preset.type)?.label ?? preset.type;
 
   const [titre, setTitre] = useState(() => preset.nom.slice(0, 80));
@@ -92,6 +106,7 @@ export function PanneauGenererMarketingStudio({ preset, onClose }: { preset: Mar
   const { etat, resultatUrl, erreur, progression, delaiDepasse } = suivi;
   const { enSortie, demarrerFermeture } = useFermetureAnimee();
   const fermer = () => demarrerFermeture(onClose);
+  const refGlissement = useGlissementFermeture<HTMLDivElement>(fermer, 768);
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
@@ -193,6 +208,7 @@ export function PanneauGenererMarketingStudio({ preset, onClose }: { preset: Mar
     >
       <div className="absolute inset-0" onClick={fermer} aria-hidden />
       <div
+        ref={refGlissement}
         className={`relative flex max-h-[94dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[20px] border border-dj-bordure bg-dj-fond shadow-2xl md:rounded-[20px] ${
           enSortie ? "animate-cgpt-sortie-modal" : "animate-cgpt-entree-modal"
         }`}
@@ -385,7 +401,9 @@ export function PanneauGenererMarketingStudio({ preset, onClose }: { preset: Mar
           ) : (
             <button
               type="button"
-              onClick={handleGenerer}
+              onClick={async () => {
+                if (await exiger()) void handleGenerer();
+              }}
               disabled={!peutLancer}
               title={!peutLancer && !enCours ? messageErreurLance || "Vérifie les champs" : undefined}
               className={`flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-bold transition-colors ${
@@ -398,6 +416,7 @@ export function PanneauGenererMarketingStudio({ preset, onClose }: { preset: Mar
           )}
         </div>
       </div>
+      {fenetre}
     </div>
   );
 }

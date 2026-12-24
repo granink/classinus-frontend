@@ -38,8 +38,8 @@ export function BarreCommunauteProduit({
         if (annule) return;
         setMonEtoile(produit.mon_etoile);
         setNombreEtoiles(produit.etoiles_count);
-      } catch {
-        // Silencieux : la barre garde les valeurs de la page, rien ne bloque.
+      } catch (erreurIgnoree) {
+        console.debug("BarreCommunauteProduit : erreur ignorée", erreurIgnoree); // Silencieux : la barre garde les valeurs de la page, rien ne bloque.
       }
     });
     return () => {
@@ -49,12 +49,12 @@ export function BarreCommunauteProduit({
 
   async function partager() {
     const lien = `${window.location.origin}${adressePage}`;
-    incrementerPartageCatalogue("produit", produitId).catch(() => {});
+    incrementerPartageCatalogue("produit", produitId).catch((erreurIgnoree) => { console.debug("BarreCommunauteProduit : erreur ignorée", erreurIgnoree); });
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({ title: nomProduit, url: lien });
-      } catch {
-        // Annulé par la personne.
+      } catch (erreurIgnoree) {
+        console.debug("BarreCommunauteProduit : erreur ignorée", erreurIgnoree); // Annulé par la personne.
       }
       return;
     }

@@ -15,14 +15,14 @@
 // 09/09/2026, Bourama (session basee sur une duree, pilotable par l'IA en
 // plus du bouton manuel) : etat initial desormais persiste en
 // SharedPreferences (meme convention que DossiersDesignesRepository.kt,
-// PREFS_NOM ci-dessous), pas seulement garde en memoire -- necessaire pour
+// PREFS_NOM ci-dessous), pas seulement garde en memoire, necessaire pour
 // que ControleSessionAlarmReceiver (declenche par AlarmManager, peut
 // tourner sans que le plugin/l'app soit en vie) puisse retrouver l'etat a
 // restaurer. `demarrer`/`arreter` regroupent ici TOUTE la logique
 // (capture/persistance d'etat + programmation/annulation de l'alarme),
 // reutilisee telle quelle par ControleSessionPlugin.kt (bouton manuel,
 // cote JS) ET par ActionsAppareilExecuteur.kt (declenchee par l'IA,
-// entierement native) -- une seule version de cette logique, jamais deux
+// entierement native), une seule version de cette logique, jamais deux
 // copies a maintenir en parallele.
 package com.classinus.app.controlesession
 

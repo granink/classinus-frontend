@@ -73,8 +73,8 @@ export function ConfigurationCategorie({
     try {
       const maj = await activerDesactiverComportement(agentId, c.id, !c.actif);
       queryClient.setQueryData<Comportement[]>(cle, (prec) => (prec || []).map((x) => (x.id === maj.id ? maj : x)));
-    } catch {
-      // Silencieux : la bascule reste dans son état précédent, pas de
+    } catch (erreurIgnoree) {
+      console.debug("ConfigurationCategorie : erreur ignorée", erreurIgnoree); // Silencieux : la bascule reste dans son état précédent, pas de
       // blocage de l'écran pour un aller retour réseau raté.
     } finally {
       setActifEnCours(null);

@@ -21,7 +21,7 @@ class ClovisFirebaseMessagingService : FirebaseMessagingService() {
     companion object {
         // Ajoute le 12/09/2026 (suite) : extrait d'onNewToken pour etre
         // aussi appelable depuis une demande EXPLICITE du token au
-        // demarrage (voir ClovisFirebaseApp.kt) -- onNewToken seul ne se
+        // demarrage (voir ClovisFirebaseApp.kt), onNewToken seul ne se
         // declenchait jamais sur l'appareil de Bourama (aucune ligne
         // "Aucun token push local a renvoyer" n'etait jamais devenue un
         // vrai token dans les logs), sans aucune erreur nulle part : ce

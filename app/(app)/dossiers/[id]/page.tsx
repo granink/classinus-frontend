@@ -32,7 +32,7 @@ export default async function PageDossierPublic({ params }: { params: { id: stri
   try {
     const dossier = await obtenirDossierCataloguePublic(params.id);
     // Les 100 premiers fichiers suffisent pour la page ; la liste complète est dans l'appli.
-    const fichiers = await listerBibliothequePublique(undefined, { dossierId: params.id, limite: 100 }).catch(() => []);
+    const fichiers = await listerBibliothequePublique(undefined, { dossierId: params.id, limite: 100 }).catch((erreurIgnoree) => { console.debug("page : erreur ignorée", erreurIgnoree); return []; });
     return <PagePubliqueDossier dossier={dossier} fichiers={fichiers} />;
   } catch (e) {
     if (e instanceof ErreurApi && e.statusCode === 404) notFound();

@@ -102,8 +102,8 @@ export function MenuSignalementCorrection({
       setEnvoye(true);
       fermer();
       setProblemeObserve("");
-    } catch {
-      // Best effort visuel : en cas d'échec réseau, aucune confirmation
+    } catch (erreurIgnoree) {
+      console.debug("MenuSignalementCorrection : erreur ignorée", erreurIgnoree); // Best effort visuel : en cas d'échec réseau, aucune confirmation
       // ne s'affiche, l'élève peut simplement réessayer.
     } finally {
       setEnvoiEnCours(false);

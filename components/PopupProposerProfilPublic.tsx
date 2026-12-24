@@ -7,6 +7,7 @@ import { X, Sparkles } from "lucide-react";
 import { enregistrerMonProfil } from "@/lib/api";
 import { messageErreur } from "@/lib/erreurs";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
+import { useGlissementFermeture } from "@/lib/useGlissementFermeture";
 
 /**
  * 18/09/2026, chantier "profil contributeur bibliotheque publique",
@@ -21,6 +22,7 @@ export function PopupProposerProfilPublic({ onFermer }: { onFermer: () => void }
 
   const { enSortie, demarrerFermeture } = useFermetureAnimee();
   const fermer = () => demarrerFermeture(onFermer);
+  const refGlissement = useGlissementFermeture<HTMLDivElement>(fermer);
 
   async function activer() {
     setEnregistrement(true);
@@ -43,6 +45,7 @@ export function PopupProposerProfilPublic({ onFermer }: { onFermer: () => void }
       onClick={fermer}
     >
       <div
+        ref={refGlissement}
         className={`flex w-full flex-col gap-3 overflow-y-auto rounded-t-2xl border border-dj-bordure bg-dj-surface p-5 shadow-[0_8px_40px_rgba(0,0,0,0.45)] sm:max-w-sm sm:rounded-cgpt-carte ${
           enSortie ? "animate-cgpt-sortie-modal" : "animate-cgpt-entree-modal"
         }`}

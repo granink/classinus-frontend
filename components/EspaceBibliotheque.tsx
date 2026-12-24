@@ -1,4 +1,5 @@
 "use client";
+import type { ComponentProps } from "react";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -67,6 +68,7 @@ import { nomAffichageFichier } from "@/lib/nomFichierBibliotheque";
 import { SelecteurCodesPartage } from "./SelecteurCodesPartage";
 import { useMasquage } from "@/lib/useMasquage";
 import { useOuvrirChatAvecTexte } from "@/lib/contexteChat";
+import { ReserveAuxComptes } from "@/components/ReserveAuxComptes";
 
 // Onglet "Bibliothèque" de Mon espace, porté de
 // djiguigne-frontend/app/dashboard/espace/page.tsx (même logique,
@@ -163,7 +165,7 @@ function origineDe(f: FichierBiblio): OrigineOnglet {
 // la rangée d'onglets interne n'a plus à s'afficher et le composant reste
 // sur la vue Perso. Absent (fenêtre flottante du chat, Mes codes) : le
 // comportement d'avant est inchangé, onglets internes compris.
-export function EspaceBibliotheque({
+function EspaceBibliothequeContenu({
   dossierInitialId,
   sansOnglets = false,
 }: { dossierInitialId?: string; sansOnglets?: boolean } = {}) {
@@ -209,7 +211,7 @@ export function EspaceBibliotheque({
           />
         </div>
         <div className="relative shrink-0">
-          <button type="button" onClick={() => setFiltreOuvert((v) => !v)} aria-label={filtreOuvert ? "Fermer le filtre" : "Filtrer par type"} aria-expanded={filtreOuvert} className={`flex items-center gap-1 rounded-cgpt-bouton border px-3 py-1.5 text-xs font-semibold transition-colors ${sousOnglet !== "tous" ? "border-dj-accent-1 bg-dj-accent-1-conteneur text-dj-accent-1-texte" : "border-dj-bordure text-dj-texte-muet hover:text-dj-texte"}`}>
+          <button type="button" onClick={() => setFiltreOuvert((v) => !v)} aria-label={filtreOuvert ? "Fermer le filtre" : "Filtrer par type"} aria-expanded={filtreOuvert} className={`flex items-center gap-1 rounded-cgpt-bouton border px-3 py-1.5 text-xs font-semibold transition-colors ${sousOnglet !== "tous" ? "border-dj-choisi-bordure bg-dj-choisi text-dj-texte" : "border-dj-bordure text-dj-texte-muet hover:text-dj-texte"}`}>
             Filtre
             {sousOnglet !== "tous" && <span className="rounded-full bg-dj-accent-1 px-1.5 py-0.5 text-[10px] leading-none text-[#1A0D02]">{SOUS_ONGLETS.find((s) => s.id === sousOnglet)?.label}</span>}
           </button>
@@ -1066,7 +1068,7 @@ async function envoyerFichiersDirect(fichiersChoisis: FileList | File[]) {
             />
           </div>
           <div className="relative shrink-0">
-            <button type="button" onClick={() => setFiltreOuvert((v) => !v)} aria-label={filtreOuvert ? "Fermer le filtre" : "Filtrer par type"} aria-expanded={filtreOuvert} className={`flex items-center gap-1 rounded-cgpt-bouton border px-3 py-1.5 text-xs font-semibold transition-colors ${sousOnglet !== "tous" ? "border-dj-accent-1 bg-dj-accent-1-conteneur text-dj-accent-1-texte" : "border-dj-bordure text-dj-texte-muet hover:text-dj-texte"}`}>
+            <button type="button" onClick={() => setFiltreOuvert((v) => !v)} aria-label={filtreOuvert ? "Fermer le filtre" : "Filtrer par type"} aria-expanded={filtreOuvert} className={`flex items-center gap-1 rounded-cgpt-bouton border px-3 py-1.5 text-xs font-semibold transition-colors ${sousOnglet !== "tous" ? "border-dj-choisi-bordure bg-dj-choisi text-dj-texte" : "border-dj-bordure text-dj-texte-muet hover:text-dj-texte"}`}>
               Filtre
               {sousOnglet !== "tous" && <span className="rounded-full bg-dj-accent-1 px-1.5 py-0.5 text-[10px] leading-none text-[#1A0D02]">{SOUS_ONGLETS.find((s) => s.id === sousOnglet)?.label}</span>}
             </button>
@@ -1504,7 +1506,7 @@ async function envoyerFichiersDirect(fichiersChoisis: FileList | File[]) {
                 onDragStart={(e) => e.dataTransfer.setData("text/fichier-bibliotheque-id", f.id)}
                 className={`flex items-center justify-between gap-3 px-4 py-4 transition-colors ${LIGNE_TRAIT_ICONE_28} ${
                   selectionMultiple.actif ? "" : "cursor-grab active:cursor-grabbing"
-                } ${selectionne ? "bg-dj-accent-1-conteneur" : ""}`}
+                } ${selectionne ? "bg-dj-choisi" : ""}`}
               >
                 <button
                   onClick={(e) =>
@@ -1555,7 +1557,7 @@ async function envoyerFichiersDirect(fichiersChoisis: FileList | File[]) {
                           {f.statut_vectorisation === "echec" ? (
                             <>
                               <p>
-                                Échec du traitement -- l'IA ne peut pas retrouver ce fichier par son
+                                Échec du traitement : l'IA ne peut pas retrouver ce fichier par son
                                 contenu. Un nouveau réessai automatique aura lieu sous peu.
                               </p>
                               <button
@@ -1891,7 +1893,7 @@ function CarteDossier({
       }}
       className={`flex items-center justify-between gap-3 px-4 py-4 transition-colors ${LIGNE_TRAIT_ICONE_28} ${
         selectionne
-          ? "bg-dj-accent-1-conteneur"
+          ? "bg-dj-choisi"
           : dossierSurvole === d.id
           ? "bg-dj-surface-haute ring-1 ring-inset ring-dj-accent-1"
           : ""
@@ -2000,5 +2002,15 @@ function CodesDossierCourant({ dossierId }: { dossierId: string }) {
         </div>
       )}
     </div>
+  );
+}
+
+// Réservé aux comptes : sans session, le contenu n'est pas monté, donc aucune requête refusée et
+// aucun bouton d'action n'apparaît.
+export function EspaceBibliotheque(props: ComponentProps<typeof EspaceBibliothequeContenu>) {
+  return (
+    <ReserveAuxComptes>
+      <EspaceBibliothequeContenu {...props} />
+    </ReserveAuxComptes>
   );
 }

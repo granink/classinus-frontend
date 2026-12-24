@@ -11,6 +11,7 @@ import {
   useId,
   useSyncExternalStore,
   type ChangeEvent,
+  type FocusEvent,
   type KeyboardEvent,
   type SyntheticEvent,
 } from "react";
@@ -24,11 +25,17 @@ import {
   retirerDeclencheur,
   type ElementContexte,
   type ModeDeclencheur,
+  cleElementContexte,
 } from "@/lib/contexteAjoute";
+import { useRouter } from "next/navigation";
 import { useLocale } from "@/lib/i18n/useLocale";
+import { obtenirLocale } from "@/lib/i18n/locale";
+import { noterEtapeListeAttente, urlPageAbonnements } from "@/lib/listeAttente";
 import { TEXTES_PANNEAUX_CONTEXTE, type TextesPanneauxContexte } from "@/lib/textesPanneauxContexte";
-import { ORDRE_DISTRIBUTEURS_AFFICHAGE, nomDistributeur } from "../barre/reglagesReponse";
-import { useDonneesContexte, useToutesRessources } from "./useDonneesContexte";
+import { ORDRE_DISTRIBUTEURS_PANNEAU_MODELES } from "../barre/reglagesReponse";
+import { libelleBadge, libelleVerrou } from "../SelecteurModeleHaut";
+import { estModeleVitrine, fusionnerModelesVitrine } from "@/lib/modelesVitrine";
+import { useDonneesContexte, useToutesRessources, useTousPrompts } from "./useDonneesContexte";
 
 // Panneaux "/" et "@" de la barre de saisie (05/12/2026, refonte du 07/12/2026, demande de Bourama).
 // "/" : ajouter à la conversation un skill, un connecteur, une ressource d'un connecteur ou un fichier de
@@ -36,14 +43,16 @@ import { useDonneesContexte, useToutesRessources } from "./useDonneesContexte";
 // se filtrent pendant qu'on tape, au clavier comme au toucher, et s'affichent juste au-dessus de la barre.
 // Ce hook porte toute la logique ; components/chat/contexte/PanneauSaisie.tsx ne fait qu'afficher.
 
-// Nombre maximal de lignes montrées par section : une grande bibliothèque ne doit pas alourdir le panneau.
-const LIGNES_MAX_PAR_SECTION = 30;
+// Aucune limite de lignes (12/12/2026, demande de Bourama) : tout s'affiche, la liste défile dans le panneau.
+// Les lignes hors écran ne sont pas dessinées (content-visibility dans PanneauSaisie), donc une grande bibliothèque
+// n'alourdit pas le panneau.
 
-export type SectionPanneau = "skills" | "connecteurs" | "ressources" | "bibliotheque" | "modeles";
+export type SectionPanneau = "skills" | "connecteurs" | "ressources" | "prompts" | "bibliotheque" | "modeles";
 
 // Onglets du panneau "/", dans l'ordre voulu par Bourama (07/12/2026).
 export type OngletPanneau = Exclude<SectionPanneau, "modeles">;
-export const ONGLETS_PANNEAU: readonly OngletPanneau[] = ["skills", "connecteurs", "ressources", "bibliotheque"];
+// Prompts (11/12/2026) suit Ressources : ce sont deux contenus que porte un connecteur.
+export const ONGLETS_PANNEAU: readonly OngletPanneau[] = ["skills", "connecteurs", "ressources", "prompts", "bibliotheque"];
 
 export type EntreePanneau =
   | {
@@ -61,8 +70,14 @@ export type EntreePanneau =
       modeleId: string;
       label: string;
       distributeur: string;
-      // Titre de la ligne de fournisseur, posé seulement sur le premier modèle de chaque fournisseur (comme le sélecteur du haut).
-      titreGroupe: string | null;
+      // Modèle pas encore ouvert à l'abonnement : grisé avec un verrou (ou un badge), un clic mène à la page des abonnements.
+      verrouille: boolean;
+      libelleVerrou: string;
+      // Modèle en vitrine (lib/modelesVitrine.ts) : verrouillé et seulement affiché, un clic ne fait rien, comme dans le sélecteur du haut.
+      inerte: boolean;
+      badge: string;
+      // Vrai sur le premier modèle verrouillé quand des modèles utilisables le précèdent : la ligne qui sépare les deux, comme le sélecteur du haut.
+      separateurAvant: boolean;
       actif: boolean;
     };
 
@@ -71,14 +86,19 @@ export type ModeleDuPanneau = {
   modele_id: string;
   label: string;
   distributeur: string;
+  // Seulement pour les modèles verrouillés : mêmes textes que le sélecteur du haut (venus de Supabase via le backend).
+  libelles_reserve_abonnement?: Record<string, string>;
+  libelles_bientot?: Record<string, string>;
+  libelles_badge?: Record<string, string>;
 };
 
 type Options = {
   texte: string;
   setTexte: (valeur: string) => void;
   elementsAjoutes: readonly ElementContexte[];
-  // Seuls les modèles utilisables : le "@" ne montre ni les modèles verrouillés ni les filtres du sélecteur du haut.
+  // Le "@" montre tous les modèles, comme le sélecteur du haut, sans ses filtres : les utilisables en haut, les verrouillés dessous.
   modelesDisponibles?: ModeleDuPanneau[];
+  modelesReserveAbonnement?: ModeleDuPanneau[];
   // Modèle du sélecteur du haut : il garde la coche tant qu'aucun modèle n'est choisi pour la question.
   modeleSelectionne?: string | null;
   // Faux quand la barre est bloquée (accès mineur sans code enseignant, génération en cours n'est pas un blocage).
@@ -93,8 +113,8 @@ function couper(texte: string | null | undefined): string {
 }
 
 function rangDistributeur(distributeur: string): number {
-  const i = ORDRE_DISTRIBUTEURS_AFFICHAGE.indexOf(distributeur);
-  return i === -1 ? ORDRE_DISTRIBUTEURS_AFFICHAGE.length : i;
+  const i = ORDRE_DISTRIBUTEURS_PANNEAU_MODELES.indexOf(distributeur);
+  return i === -1 ? ORDRE_DISTRIBUTEURS_PANNEAU_MODELES.length : i;
 }
 
 export function useSaisieContexte({
@@ -102,9 +122,11 @@ export function useSaisieContexte({
   setTexte,
   elementsAjoutes,
   modelesDisponibles = [],
+  modelesReserveAbonnement = [],
   modeleSelectionne = null,
   actif = true,
 }: Options) {
+  const router = useRouter();
   const locale = useLocale();
   const textes: TextesPanneauxContexte = TEXTES_PANNEAUX_CONTEXTE[locale];
   const idPanneau = useId();
@@ -169,8 +191,13 @@ export function useSaisieContexte({
   }, [ouvert, texte, setTexte]);
 
   const ressources = useToutesRessources(
-    donnees.connecteurs.map((c) => c.id),
+    donnees.serveursRessources,
     ouvert && mode === "slash" && onglet === "ressources"
+  );
+
+  const prompts = useTousPrompts(
+    donnees.serveursRessources,
+    ouvert && mode === "slash" && onglet === "prompts"
   );
 
   const { entrees, raccourci } = useMemo(() => {
@@ -178,15 +205,20 @@ export function useSaisieContexte({
     let raccourci = false;
     if (!ouvert) return { entrees: resultat, raccourci };
 
-    const dejaDans = new Set(elementsAjoutes.map((e) => `${e.type}:${e.id}:${e.uri ?? ""}`));
+    const dejaDans = new Set(elementsAjoutes.map(cleElementContexte));
 
     if (mode === "arobase") {
-      const filtres = filtrerParRequete(modelesDisponibles, requete, (m) => m.label);
-      // Même ordre de fournisseurs que le sélecteur du haut.
-      const tries = [...filtres].sort((x, y) => rangDistributeur(x.distributeur) - rangDistributeur(y.distributeur));
+      // Même ordre de fournisseurs que le sélecteur du haut, sans titres de fournisseur : les modèles utilisables d'abord,
+      // puis les verrouillés, séparés par une ligne.
+      const parFournisseur = (x: ModeleDuPanneau, y: ModeleDuPanneau) => rangDistributeur(x.distributeur) - rangDistributeur(y.distributeur);
+      const utilisables = filtrerParRequete(modelesDisponibles, requete, (m) => m.label).sort(parFournisseur);
+      // Les modèles en vitrine (11/12/2026) sont ajoutés aux verrouillés, comme dans le sélecteur du haut, avec le même texte de verrou.
+      const modelesVitrine = fusionnerModelesVitrine([...modelesDisponibles, ...modelesReserveAbonnement]);
+      const libelleVerrouVitrine = modelesReserveAbonnement.length > 0 ? libelleVerrou(modelesReserveAbonnement[0]) : "";
+      const verrouillesBrut: ModeleDuPanneau[] = [...modelesReserveAbonnement, ...modelesVitrine];
+      const verrouilles = filtrerParRequete(verrouillesBrut, requete, (m) => m.label).sort(parFournisseur);
       const actuel = modeleQuestion?.modele_id ?? modeleSelectionne;
-      let precedent: string | null = null;
-      for (const m of tries) {
+      for (const m of utilisables) {
         resultat.push({
           cle: `modele:${m.modele_id}`,
           section: "modeles",
@@ -194,11 +226,30 @@ export function useSaisieContexte({
           modeleId: m.modele_id,
           label: m.label,
           distributeur: m.distributeur,
-          titreGroupe: m.distributeur === precedent ? null : nomDistributeur(m.distributeur, modelesDisponibles),
+          verrouille: false,
+          libelleVerrou: "",
+          inerte: false,
+          badge: "",
+          separateurAvant: false,
           actif: m.modele_id === actuel,
         });
-        precedent = m.distributeur;
       }
+      verrouilles.forEach((m, i) => {
+        resultat.push({
+          cle: `modele-verrouille:${m.modele_id}`,
+          section: "modeles",
+          genre: "modele",
+          modeleId: m.modele_id,
+          label: m.label,
+          distributeur: m.distributeur,
+          verrouille: true,
+          libelleVerrou: estModeleVitrine(m.modele_id) ? libelleVerrouVitrine : libelleVerrou(m),
+          inerte: estModeleVitrine(m.modele_id),
+          badge: libelleBadge(m.libelles_badge),
+          separateurAvant: i === 0 && utilisables.length > 0,
+          actif: false,
+        });
+      });
       return { entrees: resultat, raccourci };
     }
 
@@ -209,10 +260,9 @@ export function useSaisieContexte({
       versEntree: (x: T) => Omit<Extract<EntreePanneau, { genre: "element" }>, "cle" | "section" | "genre" | "dejaAjoute">
     ) {
       const filtres = filtrerParRequete(liste, requete, nomDe);
-      if (filtres.length > LIGNES_MAX_PAR_SECTION) raccourci = true;
-      for (const x of filtres.slice(0, LIGNES_MAX_PAR_SECTION)) {
+      for (const x of filtres) {
         const base = versEntree(x);
-        const cle = `${base.element.type}:${base.element.id}:${base.element.uri ?? ""}`;
+        const cle = cleElementContexte(base.element);
         // Clé propre à l'onglet : un connecteur apparaît dans deux onglets, sans jamais partager de ligne.
         resultat.push({ cle: `${section}:${cle}`, section, genre: "element", dejaAjoute: dejaDans.has(cle), ...base });
       }
@@ -238,7 +288,7 @@ export function useSaisieContexte({
         ressources.liste,
         (r) => r.nom,
         (r) => {
-          const serveur = donnees.connecteurs.find((c) => c.id === r.serveurId);
+          const serveur = donnees.serveurDeRessource(r.serveurId);
           return {
             element: { type: "ressource", id: r.uri, nom: r.nom, uri: r.uri, serveurId: r.serveurId, serveurNom: serveur?.nom, serveurUrl: serveur?.url },
             detail: couper(r.description),
@@ -246,6 +296,20 @@ export function useSaisieContexte({
         }
       );
       raccourci = raccourci || ressources.tronque;
+    } else if (onglet === "prompts") {
+      ajouterSection(
+        "prompts",
+        prompts.liste,
+        (p) => p.titre || p.nom,
+        (p) => {
+          const serveur = donnees.serveurDeRessource(p.serveurId);
+          return {
+            element: { type: "prompt", id: p.nom, nom: p.titre || p.nom, serveurId: p.serveurId, serveurNom: serveur?.nom, serveurUrl: serveur?.url },
+            detail: couper(p.description),
+          };
+        }
+      );
+      raccourci = raccourci || prompts.tronque;
     } else {
       ajouterSection(
         "bibliotheque",
@@ -262,6 +326,7 @@ export function useSaisieContexte({
     requete,
     elementsAjoutes,
     modelesDisponibles,
+    modelesReserveAbonnement,
     modeleSelectionne,
     modeleQuestion,
     donnees.skills,
@@ -270,6 +335,8 @@ export function useSaisieContexte({
     donnees.applications.length,
     ressources.cle,
     ressources.tronque,
+    prompts.cle,
+    prompts.tronque,
   ]);
 
   const nombre = entrees.length;
@@ -289,8 +356,8 @@ export function useSaisieContexte({
         zone.focus();
         try {
           zone.setSelectionRange(c, c);
-        } catch {
-          // Champ déjà démonté : rien à replacer.
+        } catch (erreurIgnoree) {
+          console.debug("useSaisieContexte : erreur ignorée", erreurIgnoree); // Champ déjà démonté : rien à replacer.
         }
       });
     }
@@ -302,6 +369,14 @@ export function useSaisieContexte({
 
   const choisirEntree = useCallback(
     (entree: EntreePanneau) => {
+      if (entree.genre === "modele" && entree.inerte) return;
+      if (entree.genre === "modele" && entree.verrouille) {
+        // Modèle verrouillé : comme dans le sélecteur du haut, un clic mène à la page des abonnements.
+        noterEtapeListeAttente("modele_grise_clique", entree.modeleId, obtenirLocale());
+        retirerEtFermer();
+        router.push(urlPageAbonnements(entree.modeleId, entree.label));
+        return;
+      }
       if (entree.genre === "modele") {
         // Pour cette question seulement : le modèle du sélecteur du haut ne change pas.
         definirModeleQuestion({ modele_id: entree.modeleId, label: entree.label, distributeur: entree.distributeur });
@@ -320,7 +395,7 @@ export function useSaisieContexte({
       setCurseur(declencheur.debut + 1);
       requestAnimationFrame(() => zoneRef.current?.setSelectionRange(declencheur.debut + 1, declencheur.debut + 1));
     },
-    [retirerEtFermer, textes.limiteAtteinte, declencheur, texte, setTexte]
+    [retirerEtFermer, router, textes.limiteAtteinte, declencheur, texte, setTexte]
   );
 
   // Barre de recherche du panneau "/" : ce qu'on y écrit prend la place de ce qui suit le "/" dans le champ de texte,
@@ -345,8 +420,8 @@ export function useSaisieContexte({
       const position = declencheur ? Math.min(declencheur.debut + 1 + requete.length, fin) : fin;
       try {
         zone.setSelectionRange(position, position);
-      } catch {
-        // Champ déjà démonté : rien à replacer.
+      } catch (erreurIgnoree) {
+        console.debug("useSaisieContexte : erreur ignorée", erreurIgnoree); // Champ déjà démonté : rien à replacer.
       }
     });
   }, [declencheur, requete.length]);
@@ -373,7 +448,19 @@ export function useSaisieContexte({
     setCurseur(e.currentTarget.selectionStart ?? 0);
   }, []);
 
-  const surFlou = useCallback(() => setEnFocus(false), []);
+  // Le focus passe du champ de texte à la barre de recherche du panneau : les deux changements se font dans le même
+  // rendu, sinon le panneau se fermerait entre les deux et la barre de recherche disparaîtrait avant de recevoir la frappe.
+  const surFlou = useCallback((e: FocusEvent<HTMLTextAreaElement>) => {
+    const vers = e.relatedTarget;
+    if (vers instanceof HTMLElement && vers.closest("[data-panneau-saisie]")) setRechercheEnFocus(true);
+    setEnFocus(false);
+  }, []);
+
+  // Dans l'autre sens : de la barre de recherche vers le champ de texte (Entrée, Échap, Retour arrière).
+  const surFlouRecherche = useCallback((e: FocusEvent<HTMLInputElement>) => {
+    if (e.relatedTarget && e.relatedTarget === zoneRef.current) setEnFocus(true);
+    setRechercheEnFocus(false);
+  }, []);
 
   // Renvoie vrai quand la touche a été prise par le panneau : l'appelant s'arrête alors là
   // (pas d'envoi du message, pas de retour à la ligne).
@@ -421,8 +508,9 @@ export function useSaisieContexte({
   );
 
   const surRessources = mode === "slash" && onglet === "ressources";
-  const chargement = mode === "slash" && (donnees.chargement || (surRessources && ressources.chargement));
-  const erreur = mode === "slash" && (donnees.erreur || (surRessources && ressources.erreur));
+  const surPrompts = mode === "slash" && onglet === "prompts";
+  const chargement = mode === "slash" && (donnees.chargement || (surRessources && ressources.chargement) || (surPrompts && prompts.chargement));
+  const erreur = mode === "slash" && (donnees.erreur || (surRessources && ressources.erreur) || (surPrompts && prompts.erreur));
 
   return {
     textes,
@@ -437,7 +525,7 @@ export function useSaisieContexte({
     changerOnglet: setOnglet,
     chargement,
     erreur,
-    recharger: surRessources ? ressources.recharger : donnees.recharger,
+    recharger: surRessources ? ressources.recharger : surPrompts ? prompts.recharger : donnees.recharger,
     message,
     idPanneau,
     idEntree,
@@ -447,6 +535,7 @@ export function useSaisieContexte({
     surSelection,
     surFocus,
     surFlou,
+    surFlouRecherche,
     surTouche,
     changerRequete,
     rendreFocusChamp,

@@ -39,8 +39,8 @@ function lireModeLocal(): LongueurReponse | null {
 function ecrireModeLocal(mode: LongueurReponse) {
   try {
     window.localStorage.setItem(CLE_MODE_LOCAL, mode);
-  } catch {
-    // Sans stockage local, le mode reste gardé par le compte seulement.
+  } catch (erreurIgnoree) {
+    console.debug("modeReponse : erreur ignorée", erreurIgnoree); // Sans stockage local, le mode reste gardé par le compte seulement.
   }
 }
 
@@ -55,7 +55,7 @@ export function choisirModeReponse(mode: LongueurReponse) {
     .then(({ data: { session } }) => {
       if (session) return enregistrerMonProfil({ mode_reponse: mode });
     })
-    .catch(() => {});
+    .catch((erreurIgnoree) => { console.debug("modeReponse : erreur ignorée", erreurIgnoree); });
 }
 
 /** Reprend le mode gardé sur l'appareil (visiteur ou non), sauf si la personne a déjà choisi pendant cette session. */

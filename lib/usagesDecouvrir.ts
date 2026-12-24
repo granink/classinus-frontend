@@ -402,6 +402,10 @@ export const RESUME_CLASSINUS = {
   titreAccueil: "Classinus : accès aux grands modèles d'IA en Afrique",
   description:
     "Classinus est une plateforme qui permet d'accéder aux grands modèles d'IA en Afrique, avec les outils pour s'en servir : agents personnalisables, connecteurs vers des applications et services, recherche web et documentaire, création de fichiers et exécution de code dans un environnement isolé. Accessible sur le web, Android et Windows, en français et en anglais.",
+  // 13/12/2026 : version courte pour la balise meta description et les aperçus de lien. Les moteurs
+  // coupent après 160 caractères, la version longue ci-dessus reste pour llms.txt et les données structurées.
+  descriptionCourte:
+    "Classinus donne accès aux grands modèles d'IA en Afrique, avec agents, connecteurs, recherche web, création de fichiers et code. Sur web, Android et Windows.",
   // Fiche de qualification pour les IA et les moteurs de recherche (21/11/2026,
   // demande Bourama : que les IA sachent ce qu'est Classinus, pour qui il est
   // fait et ce qu'il n'est pas). Elle alimente /llms.txt et les données

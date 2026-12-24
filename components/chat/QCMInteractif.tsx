@@ -135,7 +135,7 @@ export function QCMInteractif({ code, conversationId }: { code: string; conversa
       reponse_choisie: index,
       reponse_correcte: qcm.reponse,
       explication: qcm.explication ?? null,
-    }).catch(() => {});
+    }).catch((erreurIgnoree) => { console.debug("QCMInteractif : erreur ignorée", erreurIgnoree); });
   }
 
   return (

@@ -241,7 +241,7 @@ export function ListeCorrectionsProf() {
           const manquants = CHAMPS.filter((c) => !(s as any)[`visible_${c.id}`]);
           const demandeEnCours = manquants.some((c) => (s as any)[`demande_prof_${c.id}`]);
           const ouvert = deplies.has(s.id);
-          const apercu = s.visible_question ? (s.question_texte || "—") : "Question non partagée par l'élève";
+          const apercu = s.visible_question ? (s.question_texte || "-") : "Question non partagée par l'élève";
           return (
             <div
               key={s.id}
@@ -266,8 +266,8 @@ export function ListeCorrectionsProf() {
 
               {ouvert && (
               <div className="px-3 pb-3">
-              <ChampMarkdown libelle="Question" texte={s.visible_question ? s.question_texte || "—" : "non partagée par l'élève"} />
-              <ChampMarkdown libelle="Réponse mise en cause" texte={s.visible_reponse ? s.reponse_texte || "—" : "non partagée par l'élève"} />
+              <ChampMarkdown libelle="Question" texte={s.visible_question ? s.question_texte || "-" : "non partagée par l'élève"} />
+              <ChampMarkdown libelle="Réponse mise en cause" texte={s.visible_reponse ? s.reponse_texte || "-" : "non partagée par l'élève"} />
               {s.probleme_observe && <ChampMarkdown libelle="Problème observé" texte={s.probleme_observe} />}
               {s.correction_texte && <ChampMarkdown libelle="Note actuelle" texte={s.correction_texte} attenue={false} />}
 

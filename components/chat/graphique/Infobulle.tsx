@@ -27,7 +27,7 @@ export function Infobulle({
           <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: e.payload?.fill ?? e.color }} />
           <span className="text-dj-texte-muet">{e.name}</span>
           <span className="ml-auto pl-3 font-semibold tabular-nums">
-            {typeof e.value === "number" ? formaterNombre(e.value, locale, unite) : "–"}
+            {typeof e.value === "number" ? formaterNombre(e.value, locale, unite) : "-"}
           </span>
         </p>
       ))}

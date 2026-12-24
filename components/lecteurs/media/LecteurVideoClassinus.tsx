@@ -40,6 +40,7 @@ export function LecteurVideoClassinus({
   debutSecondes = 0,
   lectureAuto = false,
   onErreur,
+  onSansImage,
   actions,
   hauteurMax = "max-h-[75vh]",
   className = "",
@@ -49,6 +50,8 @@ export function LecteurVideoClassinus({
   debutSecondes?: number;
   lectureAuto?: boolean;
   onErreur?: () => void;
+  /** Le navigateur lit le fichier mais ne sait pas décoder son image (cas fréquent des .3gp et .mkv). */
+  onSansImage?: () => void;
   actions?: ReactNode;
   /** Classe Tailwind qui borne la hauteur de la vidéo. */
   hauteurMax?: string;
@@ -142,8 +145,8 @@ export function LecteurVideoClassinus({
     try {
       if (document.pictureInPictureElement) await document.exitPictureInPicture();
       else await video.requestPictureInPicture();
-    } catch {
-      // Refus du navigateur : le bouton ne fait rien, la lecture continue normalement.
+    } catch (erreurIgnoree) {
+      console.debug("LecteurVideoClassinus : erreur ignorée", erreurIgnoree); // Refus du navigateur : le bouton ne fait rien, la lecture continue normalement.
     }
   }
 
@@ -194,6 +197,7 @@ export function LecteurVideoClassinus({
       } ${className}`}
     >
       <video
+        onLoadedMetadata={(e) => e.currentTarget.videoWidth === 0 && onSansImage?.()}
         ref={lecteur.brancher}
         src={src}
         title={titre}

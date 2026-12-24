@@ -166,7 +166,7 @@ function creerLecteurAudio(contexte: AudioContext, sortie: AudioNode, surVide?: 
       };
     },
     interrompre() {
-      for (const source of sources) { try { source.stop(); } catch {} }
+      for (const source of sources) { try { source.stop(); } catch (erreurIgnoree) { console.debug("geminiLive : erreur ignorée", erreurIgnoree); } }
       sources.clear();
       prochainDebut = contexte.currentTime;
       morceaux = [];

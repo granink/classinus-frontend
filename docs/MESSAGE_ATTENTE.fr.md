@@ -19,3 +19,7 @@ Demande du 27 novembre 2026.
 - `components/IndicateurReflexion.tsx` : l'affichage.
 - `tailwind.config.ts` : les animations (`dj-roue-fondu-entree` et `dj-roue-fondu-sortie`, partagées avec la roue des outils).
 - `lib/i18n/interface.ts` : l'anglais des textes. Tout nouveau texte doit y avoir sa version anglaise.
+
+## Bouton « aller en bas »
+
+Demande du 16 décembre 2026. Quand il reste du contenu à lire sous la zone visible, un bouton rond avec une flèche vers le bas apparaît juste au dessus de la barre de saisie (`components/chat/BoutonAllerEnBas.tsx`, posé dans l'enveloppe de la barre dans `components/chat/ChatIA.tsx`, sa place ne change jamais par rapport à elle). La visibilité suit le contenu réellement affiché (`components/chat/useContenuSousLEcran.ts`), pas le geste : il disparaît dès que la fin est visible. Pendant que Classinus travaille ou affiche encore sa réponse, la flèche est remplacée par l'animation de réflexion (`IconeReflexion.tsx`, les mêmes sept animations, trois points qui sautillent compris) : on voit que la réponse n'est pas finie. Une fois terminée, la flèche revient. Un clic fait descendre en douceur ; tant que le texte se découvre encore, il rend seulement à la liste le suivi de la réponse (`EVENEMENT_REPRISE_SUIVI` dans `lib/revelationContinue.ts`). Au survol (ou au focus clavier), la flèche remplace l'animation : on voit ce que fait un clic. Le bouton apparaît et disparaît en fondu, et ses textes existent en français et en anglais.

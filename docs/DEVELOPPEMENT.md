@@ -63,6 +63,12 @@ npm run audit:i18n
 
 Other scripts target specific features. The complete list is in `package.json`.
 
+## Strict rules and the pre-delivery check
+
+The strict rules (no `console.log`, no heavy library loaded at startup, no image without `loading`, no double hyphen or long dash in visible text and no `--` in Kotlin, no file longer than 1500 lines, no new typing workaround) are described at the top of `CLAUDE.md`. `tests/verifier-regles.mjs` checks them before every build and CI repeats it on every push (the "Règles strictes" workflow). Cases that already existed are in `tests/regles_base.json`: their number only goes down.
+
+Before saying a piece of work is finished, run `npm run avant-livraison`. Nothing may be merged into `main` or reported as finished until it prints `LIVRAISON AUTORISÉE`.
+
 ## Native builds
 
 ```bash

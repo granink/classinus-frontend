@@ -10,6 +10,7 @@ export type TextesPanneauxContexte = {
   sectionConnecteurs: string;
   sectionBibliotheque: string;
   sectionRessources: string;
+  sectionPrompts: string;
   sectionModeles: string;
   aucunResultat: string;
   rienAAjouter: string;
@@ -25,10 +26,20 @@ export type TextesPanneauxContexte = {
   panneauModeles: string;
   typesElements: string;
   rechercheForcee: string;
+  rechercheApprofondie: string;
+  rechercheApprofondieLimite: string;
+  rechercheApprofondieIndisponible: string;
+  rechercheApprofondieConnexion: string;
+  rechercheApprofondieRestant: (nombre: number) => string;
   positionJointe: string;
   ajouterContexte: string;
   rechercher: string;
   modelePourQuestion: string;
+  // Prompt ouvert dans le lecteur quand son texte dépend d'arguments à remplir.
+  promptArguments: string;
+  promptObligatoire: string;
+  promptFacultatif: string;
+  promptDependDesValeurs: string;
 };
 
 export const TEXTES_PANNEAUX_CONTEXTE: Record<Locale, TextesPanneauxContexte> = {
@@ -37,6 +48,7 @@ export const TEXTES_PANNEAUX_CONTEXTE: Record<Locale, TextesPanneauxContexte> = 
     sectionConnecteurs: "Connecteurs",
     sectionBibliotheque: "Bibliothèque",
     sectionRessources: "Ressources",
+    sectionPrompts: "Prompts",
     sectionModeles: "Modèles",
     aucunResultat: "Aucun résultat",
     rienAAjouter: "Rien à ajouter pour le moment",
@@ -52,16 +64,26 @@ export const TEXTES_PANNEAUX_CONTEXTE: Record<Locale, TextesPanneauxContexte> = 
     panneauModeles: "Choisir le modèle",
     typesElements: "Types d'éléments",
     rechercheForcee: "Recherche web",
+    rechercheApprofondie: "Recherche approfondie",
+    rechercheApprofondieLimite: "Limite du mois atteinte, retour le 1er",
+    rechercheApprofondieIndisponible: "Indisponible pour le moment",
+    rechercheApprofondieConnexion: "Connecte-toi pour l'utiliser",
+    rechercheApprofondieRestant: (nombre) => `${nombre} restante${nombre > 1 ? "s" : ""} ce mois-ci`,
     positionJointe: "Position jointe",
     ajouterContexte: "Ajouter du contexte",
     rechercher: "Rechercher",
     modelePourQuestion: "Modèle choisi pour cette question",
+    promptArguments: "Arguments",
+    promptObligatoire: "obligatoire",
+    promptFacultatif: "facultatif",
+    promptDependDesValeurs: "Le texte de ce prompt dépend des valeurs de ses arguments : il est composé au moment où Classinus le demande au connecteur.",
   },
   en: {
     sectionSkills: "Skills",
     sectionConnecteurs: "Connectors",
     sectionBibliotheque: "Library",
     sectionRessources: "Resources",
+    sectionPrompts: "Prompts",
     sectionModeles: "Models",
     aucunResultat: "No result",
     rienAAjouter: "Nothing to add yet",
@@ -77,9 +99,18 @@ export const TEXTES_PANNEAUX_CONTEXTE: Record<Locale, TextesPanneauxContexte> = 
     panneauModeles: "Choose the model",
     typesElements: "Item types",
     rechercheForcee: "Web search",
+    rechercheApprofondie: "Deep research",
+    rechercheApprofondieLimite: "Monthly limit reached, back on the 1st",
+    rechercheApprofondieIndisponible: "Unavailable right now",
+    rechercheApprofondieConnexion: "Sign in to use it",
+    rechercheApprofondieRestant: (nombre) => `${nombre} left this month`,
     positionJointe: "Location attached",
     ajouterContexte: "Add context",
     rechercher: "Search",
     modelePourQuestion: "Model chosen for this question",
+    promptArguments: "Arguments",
+    promptObligatoire: "required",
+    promptFacultatif: "optional",
+    promptDependDesValeurs: "The text of this prompt depends on the values of its arguments: it is built when Classinus requests it from the connector.",
   },
 };

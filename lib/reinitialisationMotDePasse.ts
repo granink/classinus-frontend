@@ -19,8 +19,8 @@ import { obtenirLocale } from "@/lib/i18n/locale";
 export const ROUTE_MOT_DE_PASSE_OUBLIE = "/mot-de-passe-oublie";
 export const ROUTE_REINITIALISATION = "/reinitialiser-mot-de-passe";
 
-/** Même longueur minimale que le changement de mot de passe des paramètres. */
-export const LONGUEUR_MINI_MOT_DE_PASSE = 6;
+/** Longueur minimale partagée par la réinitialisation et le changement de mot de passe des paramètres (8 depuis le 20/12/2026, 6 avant). */
+export const LONGUEUR_MINI_MOT_DE_PASSE = 8;
 
 /** Délai avant de pouvoir demander un nouveau lien, pour éviter les envois en rafale. */
 export const DELAI_RENVOI_LIEN_SECONDES = 60;

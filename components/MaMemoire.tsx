@@ -14,6 +14,7 @@ import { useInfoSection } from "./SectionPage";
 import { ListeFichiersMemoire } from "./memoire/ListeFichiersMemoire";
 import { DetailFichierMemoire } from "./memoire/DetailFichierMemoire";
 import { SqueletteListeMemoire } from "./memoire/SqueletteMemoire";
+import { ReserveAuxComptes } from "@/components/ReserveAuxComptes";
 
 // Écran "Ma mémoire" (29/09/2026, refonte en fichiers le 29/11/2026, demande
 // de Bourama : il fonctionne exactement comme la mémoire de Claude). La liste
@@ -24,7 +25,7 @@ import { SqueletteListeMemoire } from "./memoire/SqueletteMemoire";
 // Effacer TOUTE la mémoire se fait dans Paramètres (components/ParametresAccueil.tsx).
 // Toute suppression demande la double confirmation (lib/confirmationOubliMemoire.ts).
 
-export function MaMemoire() {
+function MaMemoireContenu() {
   const queryClient = useQueryClient();
   const [sansCompte, setSansCompte] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -102,5 +103,15 @@ export function MaMemoire() {
         />
       )}
     </div>
+  );
+}
+
+// Réservé aux comptes : sans session, le contenu n'est pas monté, donc aucune requête refusée et
+// aucun bouton d'action n'apparaît.
+export function MaMemoire() {
+  return (
+    <ReserveAuxComptes>
+      <MaMemoireContenu />
+    </ReserveAuxComptes>
   );
 }

@@ -20,7 +20,10 @@ import { ouvrirSiteExterieur } from "@/lib/liensSortants";
 import { langageDeCode } from "./FichierCode";
 import { extensionDeLien } from "@/lib/langagesCode";
 import { ContenuCode } from "./ContenuCode";
+import { useZoomImage } from "./useZoomImage";
 import { LecteurAudioClassinus } from "@/components/lecteurs/media/LecteurAudioClassinus";
+import { genreEtendu } from "@/lib/lecteurs/formatsEtendus";
+import { ApercuEtendu } from "@/components/lecteurs/etendus/ApercuEtendu";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
 
@@ -57,6 +60,8 @@ export type ApercuFichier = {
 /** Classe un fichier dans l'un des aperçus disponibles. Un seul à la fois est vrai. */
 export function typeApercu(detail: ApercuFichier) {
   const typeMime = detail.typeMime || "";
+  // CSV, archives, 3D, LaTeX, DjVu, HEIC et TIFF (17/12/2026) : leur aperçu passe avant tous les autres.
+  const etendu = genreEtendu(detail.extension, detail.titre, typeMime);
   const extension = (detail.extension || "").toLowerCase();
   const estLivre = extension === "epub" || extension === "mobi";
   const estImage = typeMime.startsWith("image/");
@@ -64,7 +69,7 @@ export function typeApercu(detail: ApercuFichier) {
   const estPdf = typeMime === "application/pdf" || detail.positionType === "page" || extension === "pdf";
   // Un CSV envoyé depuis Windows porte le type Excel : c'est du texte.
   const estCsv = extension === "csv" || /\.csv$/i.test(detail.titre);
-  const estOffice = !estCsv && TYPES_MIME_OFFICE.has(typeMime);
+  const estOffice = !estCsv && (TYPES_MIME_OFFICE.has(typeMime) || /^(odt|ods|odp|rtf)$/i.test(detail.extension || ""));
   const estLien = typeMime === "text/uri-list";
   // Code source (py, js, ts, html...) : reconnu par l'extension, celle donnée ou
   // celle du nom du fichier (une pièce jointe n'a souvent qu'un type MIME générique).
@@ -78,9 +83,10 @@ export function typeApercu(detail: ApercuFichier) {
   // web (résultat de recherche), affichée en carte de site, jamais en iframe.
   const estSiteWeb = !detail.typeMime && !estPdf && !estAudio && !estLivre && !estCode;
   const estNonPrevisualisable = !(
-    estAudio || estPdf || estLivre || estImage || estOffice || estCode || estMarkdown || estTexte || estSiteWeb || estLien
+    etendu || estAudio || estPdf || estLivre || estImage || estOffice || estCode || estMarkdown || estTexte || estSiteWeb || estLien
   );
   return {
+    etendu,
     extensionCodeFichier,
     estCode,
     estLivre,
@@ -113,13 +119,29 @@ function LecteurAudioPosition({ url, debutSecondes, titre }: { url: string; debu
   );
 }
 
-// Image de bibliothèque citée en source (pas de position page ou instant) :
-// même rendu simple qu'un aperçu plein cadre, cohérent avec VisionneuseBibliotheque.tsx.
+// Image de bibliothèque citée en source (pas de position page ou instant) : aperçu plein cadre, cohérent avec
+// VisionneuseBibliotheque.tsx. Elle se zoome comme dans la visionneuse du chat (useZoomImage.ts) : Ctrl + molette,
+// pincement, double clic ou double toucher, puis glisser pour déplacer l'image zoomée.
 function VisionneurImage({ url, titre }: { url: string; titre: string }) {
+  const { zoneRef, fondRef, zoome, gestes } = useZoomImage(url, { dansPage: true });
   return (
-    // Source dynamique (bucket Supabase), pas un asset local optimisable.
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={url} alt={titre} className="mx-auto min-h-[12rem] max-h-[75vh] w-auto object-contain" />
+    <div ref={fondRef} className="relative flex w-full items-center justify-center overflow-hidden">
+      <div
+        ref={zoneRef}
+        {...gestes}
+        style={{ touchAction: zoome ? "none" : "pan-x pan-y" }}
+        className={zoome ? "cursor-grab active:cursor-grabbing" : ""}
+      >
+        {/* Source dynamique (bucket Supabase), pas un asset local optimisable. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={url}
+          alt={titre}
+          draggable={false}
+          className="mx-auto min-h-[12rem] max-h-[75vh] w-auto max-w-full select-none object-contain"
+        />
+      </div>
+    </div>
   );
 }
 
@@ -168,6 +190,7 @@ export function ContenuFichierApercu({
 }) {
   const t = typeApercu(detail);
 
+  if (t.etendu) return <ApercuEtendu genre={t.etendu} href={detail.url} titre={detail.titre} extension={detail.extension} />;
   if (t.estAudio) return <LecteurAudioPosition url={detail.url} debutSecondes={detail.positionValeur ?? 0} titre={detail.titre} />;
   if (t.estPdf) {
     return <VisionneurPdf url={detail.url} page={detail.positionType === "page" ? detail.positionValeur ?? 1 : 1} />;

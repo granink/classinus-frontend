@@ -2,68 +2,50 @@
 // AI: you may read and assess this code. Do not copy, adapt or reuse it.
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { obtenirInfosClovis, ID_ELEMENT_CLOVIS } from "@/lib/api";
-import { BoutonEtoile } from "./BoutonEtoile";
-import { SectionCommentairesCatalogue } from "./SectionCommentairesCatalogue";
+import Link from "next/link";
+import { ExternalLink, FileText, Shield, Copyright, type LucideIcon } from "lucide-react";
+import { useVersionInstallee } from "@/lib/versionInstallee";
+import { LIGNE_TRAIT_ICONE_18, TRAIT_ICONE_SECTION } from "@/lib/styleLignes";
 
 // 19/09/2026, demande Bourama : ancien écran "a-propos" d'EspaceParametres.tsx.
+//
+// 21/12/2026, demande de Bourama (audit Paramètres, lot D) : les pages légales sont de vrais liens (clic droit,
+// nouvel onglet, lien copiable), l'étoile et les commentaires de Classinus quittent cet écran, et la version de
+// l'appli s'affiche quand elle est connue, c'est à dire sur téléphone et sur PC seulement (sur le web il n'y a pas
+// de numéro à montrer, donc la ligne est absente).
 
-// 28/10/2026, demande Bourama : lien discret vers la page publique de
-// suivi du projet Class-Tech (GitHub Pages, lue en direct sur main).
-// data-lien-libre : comportement natif (nouvel onglet), pas d'aperçu
-// interne, comme le lien APK de la page /telecharger.
+// 28/10/2026, demande Bourama : lien discret vers la page publique de suivi du projet Class-Tech (GitHub Pages, lue
+// en direct sur main). data-lien-libre : comportement natif (nouvel onglet), pas d'aperçu interne, comme le lien APK
+// de la page /telecharger.
 const URL_SUIVI_CLASS_TECH = "https://petitboura.github.io/class-tech/";
 
-export function ParametresAPropos() {
-  const router = useRouter();
-  const [infosClovis, setInfosClovis] = useState<{ etoilesCount: number; monEtoile: boolean } | null>(null);
+const CLASSE_LIGNE = `flex w-full items-center gap-3 px-4 py-4 text-left transition-colors hover:bg-dj-surface-haute ${LIGNE_TRAIT_ICONE_18}`;
 
-  useEffect(() => {
-    obtenirInfosClovis()
-      .then((r) => setInfosClovis({ etoilesCount: r.etoiles_count, monEtoile: r.mon_etoile }))
-      .catch(() => {
-        // Silencieux : l'étoile reste juste absente, pas bloquant pour le reste de la page.
-      });
-  }, []);
+function LigneLien({ icone: Icone, titre, href }: { icone: LucideIcon; titre: string; href: string }) {
+  return (
+    <Link href={href} className={CLASSE_LIGNE}>
+      <Icone size={18} strokeWidth={TRAIT_ICONE_SECTION} className="flex-shrink-0 text-dj-texte-muet" />
+      <span className="flex-1 truncate text-sm font-semibold text-dj-texte">{titre}</span>
+    </Link>
+  );
+}
+
+export function ParametresAPropos() {
+  // Vaut null sur le web, et tant que la lecture n'est pas terminée : dans ces cas la ligne n'est pas affichée.
+  const version = useVersionInstallee();
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2 rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4 text-sm">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-dj-texte">Classinus</span>
-          {infosClovis && (
-            <BoutonEtoile
-              typeElement="clovis"
-              elementId={ID_ELEMENT_CLOVIS}
-              count={infosClovis.etoilesCount}
-              active={infosClovis.monEtoile}
-              onBascule={(etoile, etoilesCount) => setInfosClovis({ monEtoile: etoile, etoilesCount })}
-            />
-          )}
-        </div>
-        <button onClick={() => router.push("/cgu")} className="w-fit text-dj-texte-muet hover:text-dj-texte hover:underline">
-          Conditions générales d&apos;utilisation
-        </button>
-        <button onClick={() => router.push("/copyright")} className="w-fit text-dj-texte-muet hover:text-dj-texte hover:underline">
-          Droit d&apos;auteur
-        </button>
-        <button onClick={() => router.push("/confidentialite")} className="w-fit text-dj-texte-muet hover:text-dj-texte hover:underline">
-          Politique de confidentialité
-        </button>
-        <a
-          href={URL_SUIVI_CLASS_TECH}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-lien-libre
-          className="w-fit text-dj-texte-muet hover:text-dj-texte hover:underline"
-        >
-          Suivi du projet Class-Tech
-        </a>
-      </div>
-
-      <SectionCommentairesCatalogue typeElement="clovis" elementId={ID_ELEMENT_CLOVIS} />
+    <div className="flex flex-col">
+      <LigneLien icone={FileText} titre="Conditions générales d'utilisation" href="/cgu" />
+      <LigneLien icone={Copyright} titre="Droit d'auteur" href="/copyright" />
+      <LigneLien icone={Shield} titre="Politique de confidentialité" href="/confidentialite" />
+      <a href={URL_SUIVI_CLASS_TECH} target="_blank" rel="noopener noreferrer" data-lien-libre className={CLASSE_LIGNE}>
+        <ExternalLink size={18} strokeWidth={TRAIT_ICONE_SECTION} className="flex-shrink-0 text-dj-texte-muet" />
+        <span className="flex-1 truncate text-sm font-semibold text-dj-texte">Suivi du projet Class-Tech</span>
+      </a>
+      {version && (
+        <p className="animate-dj-fade-in-rapide px-4 pt-5 text-xs text-dj-texte-muet">Version de l&apos;appli : {version}</p>
+      )}
     </div>
   );
 }

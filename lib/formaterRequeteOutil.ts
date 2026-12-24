@@ -6,6 +6,20 @@
 
 const LIMITE_VALEUR_SUR_UNE_LIGNE = 80;
 
+// Phrase écrite pour la ligne d'outil (PARAMETRE_LIBELLE_OUTIL côté backend). La personne la lit déjà
+// comme titre de la ligne et l'outil ne la reçoit pas : elle ne fait pas partie de la requête.
+const CLE_LIBELLE = "libelle_activite";
+
+// Retire le libellé d'un texte encore incomplet ou coupé, clé à moitié écrite comprise. Une clé citée
+// à l'intérieur d'une valeur a ses guillemets échappés : elle n'est pas touchée.
+function retirerLibelle(texte: string): string {
+  const sans = texte
+    .replace(/"libelle_activite"\s*(?::\s*(?:"(?:[^"\\]|\\.)*(?:"|\\?$))?)?\s*,?\s*/g, "")
+    .replace(/"libelle(?:_[a-z]*)?$/, "")
+    .trim();
+  return /^\{\s*\}?$/.test(sans) ? "" : sans;
+}
+
 function ligne(cle: string, valeur: string): string {
   if (valeur.includes("\n") || valeur.length > LIMITE_VALEUR_SUR_UNE_LIGNE) return `${cle} :\n${valeur}`;
   return `${cle} : ${valeur}`;
@@ -56,12 +70,15 @@ export function formaterRequete(texte: string): string {
   try {
     const donnees: unknown = JSON.parse(brut);
     if (donnees && typeof donnees === "object" && !Array.isArray(donnees)) {
-      const lignes = Object.entries(donnees as Record<string, unknown>).map(([cle, valeur]) => ligne(cle, valeurEnTexte(valeur)));
+      const lignes = Object.entries(donnees as Record<string, unknown>)
+        .filter(([cle]) => cle !== CLE_LIBELLE)
+        .map(([cle, valeur]) => ligne(cle, valeurEnTexte(valeur)));
       return lignes.join("\n\n");
     }
     return JSON.stringify(donnees, null, 2);
   } catch {
-    return lireObjetPartiel(brut) ?? brut;
+    const sansLibelle = retirerLibelle(brut);
+    return lireObjetPartiel(sansLibelle) ?? sansLibelle;
   }
 }
 

@@ -12,13 +12,13 @@ export type BrouillonPaiement = { palier: number; modele?: { id: string; nom: st
 export function memoriserBrouillonPaiement(brouillon: BrouillonPaiement) {
   try {
     window.sessionStorage.setItem(CLE, JSON.stringify({ ...brouillon, a: Date.now() }));
-  } catch {}
+  } catch (erreurIgnoree) { console.debug("brouillonPaiement : erreur ignorée", erreurIgnoree); }
 }
 
 export function effacerBrouillonPaiement() {
   try {
     window.sessionStorage.removeItem(CLE);
-  } catch {}
+  } catch (erreurIgnoree) { console.debug("brouillonPaiement : erreur ignorée", erreurIgnoree); }
 }
 
 export function lireBrouillonPaiement(): BrouillonPaiement | null {

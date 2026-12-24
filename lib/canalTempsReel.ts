@@ -507,8 +507,8 @@ async function ouvrirCanal() {
       if (message?.id && message?.question !== undefined) {
         traiterQuestion(message.id, message.question);
       }
-    } catch {
-      // Message mal forme : ignore, pas de traitement a l'aveugle
+    } catch (erreurIgnoree) {
+      console.debug("canalTempsReel : erreur ignorée", erreurIgnoree); // Message mal forme : ignore, pas de traitement a l'aveugle
       // (meme principe qu'ailleurs dans le projet : echec clair plutot
       // que deviner).
     }

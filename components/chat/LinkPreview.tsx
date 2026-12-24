@@ -3,13 +3,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ExternalLink, Play, X } from "lucide-react";
+import { ExternalLink, Globe, Play } from "lucide-react";
 import { Skeleton } from "../Skeleton";
 import { creerMemoireElements } from "@/lib/memoireElementsRiches";
 import { API_URL } from "@/lib/api";
 import { FichierChip } from "./FichierChip";
 import { LecteurMedia, typeMedia } from "./LecteurMedia";
 import { BoutonCopierLien } from "./BoutonCopierLien";
+import { LecteurYoutubeCadre } from "./LecteurYoutubeCadre";
+import { estPlateformeVideo, idYoutube } from "@/lib/liensVideo";
 
 // Lien dans le chat. Utilisé par le composant `a` custom de BulleMessage.tsx pour tout lien qui
 // n'est ni un fichier téléchargeable (FichierChip) ni un média direct (LecteurMedia).
@@ -41,27 +43,8 @@ import { BoutonCopierLien } from "./BoutonCopierLien";
 // réseau, timeout...), on retombe sur un lien texte classique -- jamais de
 // carte vide ou cassée. Pendant le chargement, un squelette discret plutôt
 // qu'un vide brutal (cohérent avec la demande de fluidité de Bourama).
-// Plateformes vidéo reconnues en plus de YouTube : leurs liens ont une carte avec vignette, et se rangent dans la rangée média.
-export function estPlateformeVideo(href: string): boolean {
-  try {
-    const hote = new URL(href).hostname.replace(/^www\./, "");
-    return ["vimeo.com", "dailymotion.com", "dai.ly", "tiktok.com", "facebook.com", "fb.watch", "twitch.tv", "instagram.com", "streamable.com", "rumble.com"]
-      .some((domaine) => hote === domaine || hote.endsWith("." + domaine));
-  } catch {
-    return false;
-  }
-}
-
-export function idYoutube(href: string): string | null {
-  const motifs = [
-    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
-  ];
-  for (const motif of motifs) {
-    const trouve = href.match(motif);
-    if (trouve) return trouve[1];
-  }
-  return null;
-}
+// Reconnaissance des liens vidéo : voir lib/liensVideo.ts (réexportée ici pour les imports existants).
+export { estPlateformeVideo, idYoutube };
 
 // 12/10/2026, demande de Bourama : la dernière ligne de la carte est toujours l'adresse
 // du site (son nom de domaine), jamais le titre ou le nom que le site se donne (og:site_name),
@@ -86,25 +69,8 @@ type Apercu = { titre: string | null; image: string | null; description: string 
 // général). autoplay=1 : la vignette servait déjà de "aperçu", inutile de
 // forcer un second clic une fois qu'on a choisi de lancer la lecture.
 function LecteurYoutubeInline({ idVideo, onFermer }: { idVideo: string; onFermer: () => void }) {
-  return (
-    <span className="relative block aspect-video w-full overflow-hidden bg-black">
-      <iframe
-        src={`https://www.youtube.com/embed/${idVideo}?autoplay=1`}
-        title="Lecteur YouTube"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowFullScreen
-        referrerPolicy="strict-origin-when-cross-origin"
-        className="h-full w-full"
-      />
-      <button
-        onClick={onFermer}
-        aria-label="Fermer la vidéo"
-        className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white transition-colors hover:bg-black/90"
-      >
-        <X size={15} />
-      </button>
-    </span>
-  );
+  // 19/12/2026 : le cadre (chargement, lien de secours, relais natif) est partagé, voir LecteurYoutubeCadre.tsx.
+  return <LecteurYoutubeCadre idVideo={idVideo} onFermer={onFermer} />;
 }
 
 // Mémoire (23/09/2026) : un aperçu déjà chargé réapparaît tout de suite s'il
@@ -180,6 +146,10 @@ export function LinkPreview({
   // Les plateformes vidéo reconnues ont aussi une vignette ; les autres liens restent soulignés.
   const enTexte = !idVideo && !videoExterne && !detaille;
   const classeTitreModele = !detaille && titreDuModele ? "line-clamp-2" : "truncate";
+  // 09/12/2026, demande de Bourama : dans l'aperçu ouvert au clic, un site qui ne donne rien (il
+  // bloque, erreur réseau, aucune balise lisible) garde une vraie carte avec le titre et l'adresse,
+  // au lieu de la ligne soulignée brute qui n'était pas jolie.
+  const repliCarte = !!detaille && (echec || (charge && !apercu));
 
   useEffect(() => {
     let annule = false;
@@ -250,7 +220,7 @@ export function LinkPreview({
   // (jamais de carte vide). Pendant le chargement, le lien est déjà là : la carte ne vient
   // plus le remplacer, donc plus de saut à l'écran. L'appel réseau reste utile, il détecte
   // les liens qui sont en réalité un fichier (voir plus haut) et remplit l'aperçu au clic.
-  if (enTexte || echec || (charge && !apercu)) {
+  if (!repliCarte && (enTexte || echec || (charge && !apercu))) {
     return <LienSouligne href={href} texteLien={texteLien} titreDuModele={titreDuModele} descriptionLien={descriptionLien} />;
   }
 
@@ -286,7 +256,7 @@ export function LinkPreview({
     );
   }
 
-  if (compact) {
+  if (compact && !repliCarte) {
     // Vidéo en lecture (31/07) : remplace la miniature par le lecteur
     // embarqué, garde le titre en dessous, bouton fermer dans
     // LecteurYoutubeInline pour revenir à la miniature.
@@ -329,7 +299,7 @@ export function LinkPreview({
   // Les liens génériques restent en carte horizontale, juste agrandie.
   // Réservé aux messages assistant (compact absent/false) -- Bourama veut
   // garder l'ancien format côté utilisateur.
-  if (idVideo) {
+  if (idVideo && !repliCarte) {
     // Vidéo en lecture (31/07, demande Bourama : "ça se lit directement
     // tel quel") : remplace la miniature par le lecteur embarqué en
     // pleine largeur, directement dans le fil de la conversation.
@@ -371,7 +341,7 @@ export function LinkPreview({
     );
   }
 
-  if (videoExterne) {
+  if (videoExterne && !repliCarte) {
     return (
       <span className="my-2 block w-full max-w-md animate-dj-fade-in overflow-hidden rounded-xl border border-dj-bordure bg-dj-surface">
         <a href={href} target="_blank" rel="noopener noreferrer" className="block no-underline">
@@ -396,6 +366,11 @@ export function LinkPreview({
     );
   }
 
+  // Carte générique : `infos` vaut ce que le site a donné, ou une carte de repli (titre et adresse
+  // seulement) quand il ne donne rien. Le texte du lien n'est un bon titre que s'il n'est pas l'adresse.
+  const infos: Apercu = apercu ?? { titre: null, image: null, description: null, siteName: adresseSite(href, href) };
+  const titreCarte = titreDuModele || infos.titre || (texteLien !== href ? texteLien : infos.siteName);
+
   return (
     <span className="group/lien relative my-2 block w-full max-w-md animate-dj-fade-in">
     <a
@@ -406,20 +381,24 @@ export function LinkPreview({
       data-description-lien={descriptionLien}
       className="flex w-full items-center gap-3 rounded-xl border border-dj-bordure bg-dj-surface p-2.5 no-underline transition-colors hover:border-dj-bordure-forte"
     >
-      {apercu!.image && (
+      {infos.image ? (
         <span className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-dj-surface-haute">
           {/* eslint-disable-next-line @next/next/no-img-element -- aperçu externe (og:image), pas un asset local */}
-          <img src={apercu!.image} alt="" className="h-full w-full object-cover" />
+          <img src={infos.image} alt="" className="h-full w-full object-cover" />
         </span>
-      )}
+      ) : repliCarte ? (
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-dj-surface-haute">
+          <Globe size={24} className="text-dj-texte-muet" />
+        </span>
+      ) : null}
       <span className="min-w-0 flex-1">
-        <span className={`block text-sm text-dj-texte ${classeTitreModele}`}>{titreDuModele || apercu!.titre || texteLien}</span>
+        <span className={`block text-sm text-dj-texte ${classeTitreModele}`}>{titreCarte}</span>
         {descriptionLien && (
           <span className="line-clamp-2 block text-[12px] leading-snug text-dj-texte-muet">{descriptionLien}</span>
         )}
-        <span className="block truncate text-[12px] text-dj-texte-muet underline">{adresseSite(href, apercu!.siteName)}</span>
-        {detaille && !descriptionLien && titreDuModele && apercu!.titre && apercu!.titre !== titreDuModele && (
-          <span className="block truncate text-[11px] text-dj-texte-muet">{apercu!.titre}</span>
+        <span className="block truncate text-[12px] text-dj-texte-muet underline">{adresseSite(href, infos.siteName)}</span>
+        {detaille && !descriptionLien && titreDuModele && infos.titre && infos.titre !== titreDuModele && (
+          <span className="block truncate text-[11px] text-dj-texte-muet">{infos.titre}</span>
         )}
       </span>
       <ExternalLink size={14} className="shrink-0 text-dj-texte-muet" />

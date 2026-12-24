@@ -63,8 +63,8 @@ export function BlocsMenuPlus({
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({ title: t("Télécharger Classinus"), url });
-      } catch {
-        // Annulé par la personne.
+      } catch (erreurIgnoree) {
+        console.debug("EspacePlus : erreur ignorée", erreurIgnoree); // Annulé par la personne.
       }
       return;
     }
@@ -72,8 +72,8 @@ export function BlocsMenuPlus({
       await navigator.clipboard.writeText(url);
       setCopie(true);
       setTimeout(() => setCopie(false), 2000);
-    } catch {
-      // Presse-papier indisponible.
+    } catch (erreurIgnoree) {
+      console.debug("EspacePlus : erreur ignorée", erreurIgnoree); // Presse-papier indisponible.
     }
   }
 

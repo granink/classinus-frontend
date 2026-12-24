@@ -9,6 +9,7 @@ import { couleurMarque } from "@/lib/couleursIcones";
 import { TexteFondu } from "./TexteFondu";
 import { IconeReflexion } from "./IconeReflexion";
 import { IconeCrayon } from "./IconeCrayon";
+import { IconeLongueVue } from "@/components/icons/IconeLongueVue";
 
 // La roue des outils (25/11/2026, demande Bourama) : pendant que l'IA travaille, les outils et ses
 // notes tiennent sur UNE seule ligne repliée. Quand une nouvelle ligne arrive, elle monte par le
@@ -99,6 +100,10 @@ function LigneRoue({ element, classe, onFin, partante }: { element: ElementRoue;
             <span className={coucheIcone(!element.ecriture)} aria-hidden={!!element.ecriture}>
               {element.domaine ? (
                 <LogoSite domaine={element.domaine} size={13} />
+              ) : Icone === IconeLongueVue ? (
+                // Même longue-vue que dans la liste dépliée : elle regarde dans tous les sens tant que
+                // l'outil tourne, sans avoir à déplier la ligne (19/12/2026, retour de Bourama).
+                <IconeLongueVue size={13} anime={element.enCours} className={couleur ? undefined : "text-dj-texte"} style={couleur ? { color: couleur } : undefined} />
               ) : Icone ? (
                 <Icone size={13} className={couleur ? undefined : "text-dj-texte"} style={couleur ? { color: couleur } : undefined} />
               ) : null}

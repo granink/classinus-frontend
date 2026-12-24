@@ -8,7 +8,8 @@ import { DUREES_ATTENTE_MS, tirerAutre } from "@/lib/messageAttente";
 
 // Icône de la réflexion (27/11/2026, demande Bourama, remplace le cerveau).
 // Pendant que le modèle réfléchit, elle change à un rythme irrégulier parmi sept
-// icônes animées. Une fois la réflexion finie, l'ampoule reste, immobile.
+// icônes animées. Une fois la réflexion finie, c'est le petit point des notes du modèle qui reste (09/12/2026,
+// demande Bourama, remplace l'ampoule), le même que celui de LigneCommentaire et de la roue.
 
 type Variante = { Icone: LucideIcon | null; animation: string };
 
@@ -23,9 +24,29 @@ const VARIANTES: readonly Variante[] = [
   { Icone: null, animation: "" },
 ];
 
-const VARIANTE_FINIE: Variante = { Icone: Lightbulb, animation: "" };
-
 const DELAI_POINT_MS = 150;
+
+// Sac d'animations (16/12/2026, demande de Bourama : certaines ne sortaient presque jamais, le tirage
+// au hasard simple les laissait de côté). Chaque animation est montrée une fois, dans un ordre mélangé,
+// avant que l'une d'elles revienne ; la première d'un nouveau tour n'est jamais la dernière montrée.
+// Le sac reste en mémoire d'une réflexion à l'autre (chaque ligne de réflexion est un composant neuf),
+// et il est partagé par les lignes de réflexion et par le bouton « aller en bas ».
+let sac: Variante[] = [];
+let derniere: Variante | undefined;
+
+function varianteSuivante(): Variante {
+  if (sac.length === 0) {
+    sac = [...VARIANTES];
+    for (let i = sac.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [sac[i], sac[j]] = [sac[j], sac[i]];
+    }
+    if (sac.length > 1 && sac[0] === derniere) [sac[0], sac[sac.length - 1]] = [sac[sac.length - 1], sac[0]];
+  }
+  const choisie = sac.shift() as Variante;
+  derniere = choisie;
+  return choisie;
+}
 
 function TroisPoints({ taille }: { taille: number }) {
   return (
@@ -44,30 +65,38 @@ function TroisPoints({ taille }: { taille: number }) {
   );
 }
 
+// Le point des notes du modèle : même dessin que dans LigneCommentaire.tsx et RoueOutils.tsx.
+function PointCommentaire() {
+  return <span className="h-1.5 w-1.5 rounded-full bg-dj-texte-muet" aria-hidden />;
+}
+
 export function IconeReflexion({ enCours, taille = 13 }: { enCours: boolean; taille?: number }) {
-  const [courante, setCourante] = useState<Variante>(() => tirerAutre(VARIANTES));
+  const [courante, setCourante] = useState<Variante>(() => varianteSuivante());
 
   useEffect(() => {
     if (!enCours) return;
     const minuteur = window.setTimeout(
-      () => setCourante((avant) => tirerAutre(VARIANTES, avant)),
+      () => setCourante(() => varianteSuivante()),
       tirerAutre<number>(DUREES_ATTENTE_MS)
     );
     return () => window.clearTimeout(minuteur);
   }, [enCours, courante]);
 
-  const variante = enCours ? courante : VARIANTE_FINIE;
-  const { Icone } = variante;
+  const { Icone, animation } = courante;
 
   return (
     // La clé relance le fondu à chaque changement d'icône.
     <span
-      key={enCours ? VARIANTES.indexOf(variante) : "finie"}
+      key={enCours ? VARIANTES.indexOf(courante) : "finie"}
       className="flex animate-dj-fade-in-rapide items-center justify-center text-dj-texte motion-reduce:animate-none"
     >
-      <span className={`flex ${enCours ? variante.animation : ""} motion-reduce:animate-none`}>
-        {Icone ? <Icone size={taille} /> : <TroisPoints taille={taille} />}
-      </span>
+      {enCours ? (
+        <span className={`flex ${animation} motion-reduce:animate-none`}>
+          {Icone ? <Icone size={taille} /> : <TroisPoints taille={taille} />}
+        </span>
+      ) : (
+        <PointCommentaire />
+      )}
     </span>
   );
 }

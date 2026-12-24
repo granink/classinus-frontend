@@ -19,7 +19,7 @@ import {
   Film,
   Globe,
   Image as IconeImage,
-  Loader2,
+  MoreHorizontal,
   Music,
   ScrollText,
   Share2,
@@ -41,6 +41,7 @@ import { useFermetureAuRetour } from "@/lib/contexteRetour";
 import { telecharger } from "@/lib/telecharger";
 import { copierVersBibliothequePersonnelle } from "@/lib/api";
 import { IconeTelechargement, classeEtatTelechargement } from "@/components/EtatTelechargement";
+import { IconeExcel, IconeExcelCarte, IconePowerPoint, IconePowerPointCarte, IconeWord, IconeWordCarte } from "@/components/icons/IconesOffice";
 import { useEtatTelechargement } from "@/lib/etatTelechargements";
 import { TelechargerCopierModal } from "@/components/TelechargerCopierModal";
 import { MenuActionsCarte } from "@/components/MenuActionsCarte";
@@ -48,13 +49,19 @@ import { estFichierMarkdown } from "@/components/VisionneuseBibliotheque";
 import { BoutonCopierLien } from "./BoutonCopierLien";
 import { ContenuSiteLecteur } from "./ContenuSiteLecteur";
 import { ContenuSkillLecteur } from "./ContenuSkillLecteur";
+import { RenommerSiteLecteur } from "./RenommerSiteLecteur";
 import { useActionsSiteLecteur } from "./useActionsSiteLecteur";
+import { BoutonPartagerVisuel } from "./BoutonPartagerVisuel";
+import { usePartageVisuel } from "@/lib/usePartageVisuel";
+import { codePartageFichier, fichierPartageable } from "@/lib/partagesVisuels";
+import { textesPartageVisuel } from "@/lib/textesPartageVisuel";
 import { partagerOuCopierLien } from "@/components/ButtonPartager";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { textesLecteurSite } from "@/lib/textesLecteurSite";
 import { ContexteEnteteLecteur } from "@/components/lecteurs/ContexteEnteteLecteur";
 import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
 import { LecteurMedia } from "./LecteurMedia";
+import { SqueletteDocument } from "@/components/partage/SqueletteDocument";
 import { ContenuImagesLecteur } from "./ContenuImagesLecteur";
 
 // Lecteur à côté du chat (27/11/2026, demande de Bourama : comme Claude,
@@ -104,11 +111,7 @@ import { ContenuImagesLecteur } from "./ContenuImagesLecteur";
 // d'un fichier, jamais au rendu serveur ni au chargement de la page du chat.
 const ContenuFichierApercu = dynamic(() => import("./ContenuFichierApercu").then((m) => m.ContenuFichierApercu), {
   ssr: false,
-  loading: () => (
-    <div className="flex h-full items-center justify-center">
-      <Loader2 size={20} className="animate-spin text-dj-texte-muet" />
-    </div>
-  ),
+  loading: () => <SqueletteDocument />,
 });
 
 // Doit rester synchronisée avec la durée de la transition de largeur et de fondu.
@@ -142,12 +145,20 @@ function sousTitreDe(c: ContenuLecteur): string {
   return c.sousTitre ?? "";
 }
 
+// Dans le panneau du lecteur, l'icône d'en-tête est celle du bouton « Ouvrir avec » (logos à pastille), pas le dessin
+// des cartes du chat : les deux doivent rester cohérents.
+const LOGO_LECTEUR_PAR_ICONE_CARTE = new Map<unknown, typeof IconeWord>([
+  [IconeWordCarte, IconeWord],
+  [IconeExcelCarte, IconeExcel],
+  [IconePowerPointCarte, IconePowerPoint],
+]);
+
 function IconeDe({ contenu }: { contenu: ContenuLecteur }) {
   if (contenu.genre === "images") return <IconeImage size={18} />;
   if (contenu.genre === "media") return contenu.media === "video" ? <Film size={18} /> : <Music size={18} />;
   if (contenu.genre === "site") return <Globe size={18} />;
   if (contenu.genre === "skill") return <ScrollText size={18} />;
-  const Icone = contenu.icone ?? IconeFichier;
+  const Icone = LOGO_LECTEUR_PAR_ICONE_CARTE.get(contenu.icone) ?? contenu.icone ?? IconeFichier;
   return <Icone size={18} />;
 }
 
@@ -192,6 +203,11 @@ export function VoletLecteur({
   const [emplacementOutils, setEmplacementOutils] = useState<HTMLElement | null>(null);
   const enteteLecteur = useMemo(() => ({ emplacement: emplacementOutils }), [emplacementOutils]);
   const textes = textesLecteurs(useLocale());
+  // Outils secondaires (zoom, Formaté, Brut, Copier...) : en ligne quand le lecteur est large, dans un menu
+  // « ⋯ » quand il est étroit (sur téléphone : feuille qui monte au dessus de la barre du bas).
+  const [menuOutils, setMenuOutils] = useState(false);
+  const [groupeSecondaire, setGroupeSecondaire] = useState<HTMLDivElement | null>(null);
+  const [aOutilsSecondaires, setAOutilsSecondaires] = useState(false);
   // Largeur de la colonne étirée, mesurée au clic.
   const [largeurPleine, setLargeurPleine] = useState(0);
   const [largeur, setLargeur] = useState(() =>
@@ -422,9 +438,18 @@ export function VoletLecteur({
   useFermetureAuRetour((surcouche || enEcranComplet) && !!contenu, enEcranComplet ? () => setEcranComplet(false) : fermer);
 
   // Menu "..." et message d'un site publié (actualiser, ouvrir dans le navigateur, arrêter le partage).
-  const { actions: actionsSite, message: messageSite } = useActionsSiteLecteur(rendu, () =>
+  const { actions: actionsSite, message: messageSite, renommageOuvert, fermerRenommage } = useActionsSiteLecteur(rendu, () =>
     setActualisationSite((n) => n + 1),
   );
+
+  // Partage par lien d'un fichier du chat (19/12/2026, demande de Bourama) : seulement pour un fichier du stockage
+  // de Classinus (document, image, tableur générés). Le hook est appelé sans condition (règle des Hooks).
+  const fichierAPartager =
+    rendu && rendu.genre === "fichier" && rendu.telechargeable && fichierPartageable(rendu.url)
+      ? { url: rendu.url, nom: rendu.titre, extension: rendu.extension ?? "" }
+      : null;
+  const partageFichier = usePartageVisuel("fichier", fichierAPartager ? codePartageFichier(fichierAPartager) : "", fichierAPartager?.nom);
+  const textesPartage = textesPartageVisuel(useLocale());
 
   useEffect(() => {
     if (!(surcouche || etirement || enEcranComplet) || !rendu) return;
@@ -437,6 +462,38 @@ export function VoletLecteur({
     window.addEventListener("keydown", surTouche);
     return () => window.removeEventListener("keydown", surTouche);
   }, [surcouche, etirement, enEcranComplet, rendu, pleinEcran, fermer]);
+
+  // Le groupe des outils secondaires sait s'il contient quelque chose : les aperçus y posent leurs outils après coup.
+  useEffect(() => {
+    if (!groupeSecondaire) return;
+    const verifier = () => setAOutilsSecondaires(!!groupeSecondaire.querySelector("button, a"));
+    verifier();
+    const observateur = new MutationObserver(verifier);
+    observateur.observe(groupeSecondaire, { childList: true, subtree: true });
+    return () => observateur.disconnect();
+  }, [groupeSecondaire]);
+
+  // Menu des outils : se ferme au clic ailleurs et à Échap (avant que Échap ne ferme le lecteur), et change de fichier.
+  const idRendu = rendu?.id;
+  useEffect(() => setMenuOutils(false), [idRendu]);
+  useEffect(() => {
+    if (!menuOutils) return;
+    function surAppui(e: PointerEvent) {
+      if (e.target instanceof Element && e.target.closest("[data-menu-outils]")) return;
+      setMenuOutils(false);
+    }
+    function surTouche(e: KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      setMenuOutils(false);
+    }
+    document.addEventListener("pointerdown", surAppui);
+    document.addEventListener("keydown", surTouche, true);
+    return () => {
+      document.removeEventListener("pointerdown", surAppui);
+      document.removeEventListener("keydown", surTouche, true);
+    };
+  }, [menuOutils]);
 
   // Même téléchargement que les autres aperçus : avec la copie vers la
   // bibliothèque quand elle est possible, directement sinon.
@@ -525,35 +582,32 @@ export function VoletLecteur({
   // (ChatFlottant.tsx), pour que les trois lignes se prolongent.
   const enteteAligne = surPage && !surcouche;
 
-  const entete = (
-    <div
-      className={
-        enteteAligne
-          ? "flex h-[calc(2.5rem_+_var(--safe-top,0px))] shrink-0 items-center gap-2 border-b border-dj-bordure px-3 pt-[var(--safe-top,0px)]"
-          : "flex shrink-0 items-center gap-2 border-b border-dj-bordure px-3 py-2.5"
-      }
-    >
-      {((surPage && !surDroite) || (surcouche && !deuxColonnes)) && (
-        <button
-          type="button"
-          onClick={fermer}
-          aria-label={surPage ? "Retour" : "Retour à la conversation"}
-          title={surPage ? "Retour" : "Retour à la conversation"}
-          className={classeBouton}
-        >
-          <ArrowLeft size={16} />
-        </button>
-      )}
-      <span className={`flex shrink-0 items-center justify-center rounded-[10px] bg-dj-accent-1/15 text-dj-accent-1-texte ${enteteAligne ? "h-7 w-7" : "h-9 w-9"}`}>
-        <IconeDe contenu={rendu} />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-dj-texte">{titre}</p>
-        {sousTitre && <p className="truncate text-[11px] text-dj-texte-muet">{sousTitre}</p>}
-      </div>
-      <div className="flex shrink-0 items-center gap-2">
-        {/* Outils de l'aperçu ouvert (zoom, Ouvrir avec) : posés ici par l'aperçu lui même. */}
-        <div ref={setEmplacementOutils} className="flex items-center gap-1 empty:hidden" />
+  // Outils du lecteur (19/12/2026, demande de Bourama) : trop de boutons alignés se serraient ou sortaient du cadre.
+  // Les essentiels (agrandir, partager, télécharger, fermer) restent toujours visibles. Le reste (zoom, Formaté,
+  // Brut, Copier) est en ligne quand le lecteur est large, et passe dans un menu « ⋯ » quand il est étroit. Le choix
+  // suit la largeur du lecteur (conteneur de l'en-tête), pas celle de l'écran. Sur téléphone, les essentiels sont
+  // dans une barre fixe en bas, et le menu devient une feuille qui monte au dessus d'elle.
+  const boutonEtirement = (classe: string) =>
+    deuxColonnes && peutEtirer && !ecranComplet ? (
+          <button
+            type="button"
+            onClick={basculerEtirement}
+            aria-label={pleinEcran ? "Ramener le lecteur" : "Étendre le lecteur vers la gauche"}
+            title={pleinEcran ? "Ramener le lecteur" : "Étendre le lecteur vers la gauche"}
+            className={`${classeBouton} ${classe}`}
+          >
+            {pleinEcran ? (
+              <ArrowRightToLine size={16} className="transition-transform duration-200 group-hover:translate-x-0.5" />
+            ) : (
+              <ArrowLeftToLine size={16} className="transition-transform duration-200 group-hover:-translate-x-0.5" />
+            )}
+          </button>
+        ) : null;
+
+  const secondaires = (
+    <>
+      {/* Outils de l'aperçu ouvert (zoom, Ouvrir avec) : posés ici par l'aperçu lui même. */}
+      <div ref={setEmplacementOutils} className="flex items-center gap-1 empty:hidden" />
         {estMarkdown(rendu) && (
           <>
             <button
@@ -588,6 +642,12 @@ export function VoletLecteur({
           </button>
         )}
         {avecCopierLien && <BoutonCopierLien href={rendu.url} variante="texte" />}
+      {boutonEtirement("@[34rem]:hidden")}
+    </>
+  );
+
+  const essentiels = (
+    <>
         {/* Site publié : Copier le lien et Partager toujours sous le doigt, y compris sur téléphone. */}
         {rendu.genre === "site" && (
           <>
@@ -602,6 +662,14 @@ export function VoletLecteur({
               <Share2 size={16} />
             </button>
           </>
+        )}
+        {fichierAPartager && (
+          <BoutonPartagerVisuel
+            partage={partageFichier}
+            variante="entete"
+            classeEntete={classeBouton}
+            libelle={textesPartage.partagerFichierLibelle}
+          />
         )}
         {cibleTelechargement && (
           <button
@@ -619,21 +687,7 @@ export function VoletLecteur({
           </button>
         )}
         {actionsEntete && actionsEntete.length > 0 && <MenuActionsCarte ariaLabel="Actions" actions={actionsEntete} />}
-        {deuxColonnes && peutEtirer && !ecranComplet && (
-          <button
-            type="button"
-            onClick={basculerEtirement}
-            aria-label={pleinEcran ? "Ramener le lecteur" : "Étendre le lecteur vers la gauche"}
-            title={pleinEcran ? "Ramener le lecteur" : "Étendre le lecteur vers la gauche"}
-            className={classeBouton}
-          >
-            {pleinEcran ? (
-              <ArrowRightToLine size={16} className="transition-transform duration-200 group-hover:translate-x-0.5" />
-            ) : (
-              <ArrowLeftToLine size={16} className="transition-transform duration-200 group-hover:-translate-x-0.5" />
-            )}
-          </button>
-        )}
+      {boutonEtirement("hidden @[34rem]:flex")}
         {deuxColonnes && (
           <button
             type="button"
@@ -649,6 +703,82 @@ export function VoletLecteur({
             )}
           </button>
         )}
+    </>
+  );
+
+  const boutonPlus = (
+    <button
+      type="button"
+      data-menu-outils=""
+      onClick={() => setMenuOutils((ouvert) => !ouvert)}
+      aria-label={textes.plusOutils}
+      aria-expanded={menuOutils}
+      title={textes.plusOutils}
+      className={`${classeBouton} ${menuOutils ? "text-dj-texte" : ""} ${surcouche ? "" : "@[34rem]:hidden"}`}
+    >
+      <MoreHorizontal size={16} />
+    </button>
+  );
+
+  const aEssentiels = rendu.genre === "site" || !!fichierAPartager || !!cibleTelechargement || (actionsEntete?.length ?? 0) > 0;
+  const barreBasVisible = surcouche && (aEssentiels || aOutilsSecondaires);
+
+  const classeMenuEntete = `${menuOutils ? "flex animate-dj-fade-in-rapide" : "hidden"} absolute right-2 top-full z-30 mt-1 max-w-[calc(100%-1rem)] flex-wrap items-center gap-1 rounded-xl border border-dj-bordure bg-dj-surface p-1.5 shadow-lg @[34rem]:static @[34rem]:mt-0 @[34rem]:flex @[34rem]:max-w-none @[34rem]:flex-nowrap @[34rem]:gap-2 @[34rem]:animate-none @[34rem]:border-0 @[34rem]:bg-transparent @[34rem]:p-0 @[34rem]:shadow-none`;
+  const classeFeuilleOutils = `${menuOutils ? "flex animate-dj-feuille-bas" : "hidden"} fixed inset-x-0 bottom-[calc(3.5rem+var(--safe-bottom,0px))] z-[170] flex-wrap items-center justify-center gap-1 rounded-t-2xl border border-b-0 border-dj-bordure bg-dj-surface p-3 shadow-lg`;
+
+  // Les barres fixes ne peuvent pas vivre dans l'en-tête (conteneur de requêtes : il enferme les éléments fixes).
+  const barreBas = surcouche ? (
+    <>
+      <div ref={setGroupeSecondaire} data-menu-outils="" className={classeFeuilleOutils}>
+        {secondaires}
+      </div>
+      {barreBasVisible && (
+        <div className="fixed inset-x-0 bottom-0 z-[165] flex h-[calc(3.5rem+var(--safe-bottom,0px))] items-center justify-around gap-2 border-t border-dj-bordure bg-dj-fond px-3 pb-[var(--safe-bottom,0px)]">
+          {essentiels}
+          {aOutilsSecondaires && boutonPlus}
+        </div>
+      )}
+    </>
+  ) : null;
+
+  // "@container" : la largeur de l'en-tête (donc du lecteur, pas de l'écran) pilote le texte du bouton
+  // « Ouvrir avec » (BoutonOuvrirAvec.tsx), qui ne garde que son icône quand le lecteur est étroit.
+  const entete = (
+    <div
+      className={
+        enteteAligne
+          ? "@container relative flex h-[calc(2.5rem_+_var(--safe-top,0px))] shrink-0 items-center gap-2 border-b border-dj-bordure px-3 pt-[var(--safe-top,0px)]"
+          : "@container relative flex shrink-0 items-center gap-2 border-b border-dj-bordure px-3 py-2.5"
+      }
+    >
+      {((surPage && !surDroite) || (surcouche && !deuxColonnes)) && (
+        <button
+          type="button"
+          onClick={fermer}
+          aria-label={surPage ? "Retour" : "Retour à la conversation"}
+          title={surPage ? "Retour" : "Retour à la conversation"}
+          className={classeBouton}
+        >
+          <ArrowLeft size={16} />
+        </button>
+      )}
+      <span className={`flex shrink-0 items-center justify-center rounded-[10px] bg-dj-accent-1/15 text-dj-accent-1-texte ${enteteAligne ? "h-7 w-7" : "h-9 w-9"}`}>
+        <IconeDe contenu={rendu} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium text-dj-texte">{titre}</p>
+        {sousTitre && <p className="truncate text-[11px] text-dj-texte-muet">{sousTitre}</p>}
+      </div>
+      <div className="flex shrink-0 items-center gap-2">
+        {!surcouche && (
+          <>
+            <div ref={setGroupeSecondaire} data-menu-outils="" className={classeMenuEntete}>
+              {secondaires}
+            </div>
+            {aOutilsSecondaires && boutonPlus}
+            {essentiels}
+          </>
+        )}
         <button type="button" onClick={fermer} aria-label="Fermer le lecteur" title="Fermer le lecteur" className={classeBouton}>
           <X size={16} />
         </button>
@@ -660,7 +790,10 @@ export function VoletLecteur({
     // data-lecteur-lateral : les aperçus à hauteur fixe dans le fil (Word, Excel,
     // PowerPoint : 75vh) prennent ici toute la hauteur du volet.
     <ContexteEnteteLecteur.Provider value={enteteLecteur}>
-    <div data-lecteur-lateral="" className="relative min-h-0 flex-1">
+    <div data-lecteur-lateral="" className={`relative min-h-0 flex-1 ${barreBasVisible ? "mb-14" : ""}`}>
+      {rendu.genre === "site" && renommageOuvert && (
+        <RenommerSiteLecteur partageId={rendu.partageId} titre={rendu.titre} fermer={fermerRenommage} />
+      )}
       {rendu.genre === "site" && messageSite && (
         <p
           role="status"
@@ -726,6 +859,7 @@ export function VoletLecteur({
       >
         {entete}
         {corps}
+        {barreBas}
         {modaleTelechargement}
       </div>,
       document.body

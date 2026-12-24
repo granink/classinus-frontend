@@ -1,4 +1,6 @@
 import { supabase } from "./supabase";
+import { lireAvecLot } from "./lotRequetes";
+import { fermerSessionSiRefusee } from "./sessionRefusee";
 import { ErreurApi, messageErreur } from "./erreurs";
 import { obtenirOrigineAppareil } from "./origineAppareil";
 import { obtenirLocale } from "./i18n/locale";
@@ -32,9 +34,10 @@ export async function erreurNonAuthentifie(): Promise<ErreurApi> {
   const {
     data: { session },
   } = await supabase.auth.getSession();
-  return session
-    ? new ErreurApi(401, "Ta session a expiré, reconnecte-toi.", "SESSION_EXPIREE")
-    : new ErreurApi(401, "Connecte-toi ou crée un compte pour continuer.", "CONNEXION_REQUISE");
+  if (!session) return new ErreurApi(401, "Connecte-toi ou crée un compte pour continuer.", "CONNEXION_REQUISE");
+  // Sans attendre : la vérification referme la session si Supabase la refuse aussi.
+  void fermerSessionSiRefusee();
+  return new ErreurApi(401, "Ta session a expiré, reconnecte-toi.", "SESSION_EXPIREE");
 }
 
 /**
@@ -117,10 +120,7 @@ export async function appelerApi(chemin: string, options: RequestInit = {}) {
     entetes.set("Authorization", `Bearer ${session.access_token}`);
   }
 
-  const reponse = await fetch(`${API_URL}${chemin}`, {
-    ...options,
-    headers: entetes,
-  });
+  const reponse = await lireAvecLot(API_URL, chemin, { ...options, headers: entetes });
 
   if (!reponse.ok) {
     throw await construireErreurApi(reponse, chemin);
@@ -655,16 +655,6 @@ export type FiltresPublicationBibliothequePublique = {
 // n'a pas été touché).
 // 29/11/2026 : "produit" ajouté pour les produits publics (étoile, commentaires, partages), voir components/produits/.
 export type TypeElementCataloguePublic = "fichier" | "dossier" | "skill" | "clovis" | "programme" | "produit"; // 22/09/2026, catalogue public du Programme
-
-// L'unique ligne de clovis_infos (voir api/clovis_infos.py côté
-// backend) -- doit rester synchronisée avec ID_CLOVIS là-bas.
-export const ID_ELEMENT_CLOVIS = "00000000-0000-0000-0000-000000000001";
-
-export type ClovisInfos = { etoiles_count: number; mon_etoile: boolean };
-
-export async function obtenirInfosClovis() {
-  return appelerApi("/api/clovis-infos") as Promise<ClovisInfos>;
-}
 
 export async function basculerEtoileCatalogue(typeElement: TypeElementCataloguePublic, elementId: string) {
   const resultat = await appelerApi("/api/etoiles-catalogue-public/basculer", {
@@ -2157,7 +2147,7 @@ export async function mettreAJourMonProfil(nomAffiche: string) {
 // (api/profiles.py) : rien de nouveau à créer côté FastAPI. Le mot de
 // passe n'est PAS géré ici (voir lib/supabase.ts : "le backend FastAPI ne
 // gère jamais de mot de passe", supabase.auth.updateUser() appelé
-// directement depuis components/ParametresConfidentialite.tsx).
+// directement depuis components/ParametresMotDePasse.tsx).
 
 /** GET /api/profiles/{user_id} avec l'id de la session en cours -- pas de
  * endpoint "GET /me" dédié côté backend, voir api/profiles.py. */
@@ -2725,67 +2715,6 @@ export async function retirerFichierDuDossier(dossierId: string, fichierId: stri
   return appelerApi(`/api/bibliotheque/dossiers/${dossierId}/fichiers/${fichierId}`, { method: "DELETE" });
 }
 
-// Signalements (bibliothèque publique) et contenu légal (CGU /
-// copyright), 22/08, chantier "rendre la bibliothèque plus sérieuse"
-// (guide Notion "Guide pour droit d'auteur").
-
-// "produit_public" ajouté le 28/11/2026 (section Produits). "commentaire_produit" le 29/11/2026 (signaler un commentaire).
-export type TypeSignalement = "bibliotheque_publique" | "produit_public" | "commentaire_produit";
-
-export type Signalement = {
-  id: string;
-  type_signalement: TypeSignalement;
-  bibliotheque_publique_id: string | null;
-  produit_public_id?: string | null;
-  lien_document: string;
-  motif: string;
-  plaignant_nom: string;
-  plaignant_email: string;
-  plaignant_organisation: string | null;
-  declaration_honneur: boolean;
-  statut: "en_attente" | "traite";
-  action: "retire" | "rejete" | null;
-  notes_admin: string | null;
-  created_at: string;
-  traite_le: string | null;
-};
-
-export type NouveauSignalement = {
-  type_signalement: TypeSignalement;
-  bibliotheque_publique_id?: string;
-  produit_public_id?: string;
-  /** Commentaire signalé (type "commentaire_produit"). */
-  commentaire_id?: string;
-  lien_document: string;
-  motif: string;
-  plaignant_nom: string;
-  plaignant_email: string;
-  plaignant_organisation?: string;
-  declaration_honneur: boolean;
-};
-
-export async function creerSignalement(payload: NouveauSignalement) {
-  const resultat = await appelerApi("/api/signalements", {
-    method: "POST",
-    body: JSON.stringify(payload),
-  });
-  return resultat as Signalement;
-}
-
-export async function listerSignalements(statut?: "en_attente" | "traite") {
-  const suffixe = statut ? `?statut=${statut}` : "";
-  const resultat = await appelerApi(`/api/signalements${suffixe}`);
-  return resultat as Signalement[];
-}
-
-export async function traiterSignalement(id: string, action: "retire" | "rejete", notesAdmin?: string) {
-  const resultat = await appelerApi(`/api/signalements/${id}/traiter`, {
-    method: "POST",
-    body: JSON.stringify({ action, notes_admin: notesAdmin }),
-  });
-  return resultat as Signalement;
-}
-
 export type ContenuLegal = {
   cle: string;
   titre: string;
@@ -3176,7 +3105,7 @@ export type McpPersonnalise = {
   url: string;
   auth_type: AuthTypeMcpPersonnalise;
   actif: boolean;
-  connecte: boolean;
+  connecte: boolean; a_reconnecter?: boolean;
   created_at?: string | null;
   updated_at?: string | null;
   // Les outils non sensibles (lecture seule) de ce serveur n'ont plus à être confirmés un par un (17/11/2026).
@@ -3192,6 +3121,61 @@ export async function listerRessourcesMcp(id: string, options?: { signal?: Abort
 
 export async function lireRessourceMcp(id: string, uri: string) {
   return appelerApi(`/api/mcp-personnalises/${encodeURIComponent(id)}/ressource?uri=${encodeURIComponent(uri)}`) as Promise<{ texte: string }>;
+}
+
+// Modèles de consigne (prompts MCP) d'un connecteur, pour l'onglet Prompts du panneau "/" (11/12/2026).
+// Même règle que les ressources : lus sur le serveur seulement quand la personne ouvre l'onglet, jamais avant
+// un envoi. Ici, la liste ; le texte d'un prompt est lu au clic (lirePromptServeur) ou demandé par le modèle.
+export type ArgumentPromptMcp = { nom: string; obligatoire: boolean; description: string };
+export type PromptMcp = { nom: string; titre: string; description: string; arguments: ArgumentPromptMcp[] };
+export async function listerPromptsMcp(id: string, options?: { signal?: AbortSignal }) {
+  return appelerApi(`/api/mcp-personnalises/${encodeURIComponent(id)}/prompts`, { signal: options?.signal }) as Promise<{ prompts: PromptMcp[]; tronque: boolean }>;
+}
+
+// Ressources de nos propres applications (GitHub, Notion, Vercel, Railway, Supabase...), 10/12/2026. Mêmes
+// formes que pour un connecteur personnalisé. Dans le panneau, une application a l'identifiant « app:nom »
+// (nom technique de lib/outils.ts) ; un connecteur personnalisé garde son identifiant, jamais préfixé.
+export const PREFIXE_ID_APPLICATION = "app:";
+
+export async function listerRessourcesApplication(nom: string, options?: { signal?: AbortSignal }) {
+  return appelerApi(`/api/applications/${encodeURIComponent(nom)}/ressources`, { signal: options?.signal }) as Promise<{ ressources: RessourceMcp[]; tronque: boolean }>;
+}
+
+export async function lireRessourceApplication(nom: string, uri: string) {
+  return appelerApi(`/api/applications/${encodeURIComponent(nom)}/ressource?uri=${encodeURIComponent(uri)}`) as Promise<{ texte: string }>;
+}
+
+export async function listerPromptsApplication(nom: string, options?: { signal?: AbortSignal }) {
+  return appelerApi(`/api/applications/${encodeURIComponent(nom)}/prompts`, { signal: options?.signal }) as Promise<{ prompts: PromptMcp[]; tronque: boolean }>;
+}
+
+// Le panneau et le lecteur ne font pas la différence : l'identifiant du serveur dit où aller.
+export async function listerRessourcesServeur(id: string, options?: { signal?: AbortSignal }) {
+  return id.startsWith(PREFIXE_ID_APPLICATION)
+    ? listerRessourcesApplication(id.slice(PREFIXE_ID_APPLICATION.length), options)
+    : listerRessourcesMcp(id, options);
+}
+
+export async function listerPromptsServeur(id: string, options?: { signal?: AbortSignal }) {
+  return id.startsWith(PREFIXE_ID_APPLICATION)
+    ? listerPromptsApplication(id.slice(PREFIXE_ID_APPLICATION.length), options)
+    : listerPromptsMcp(id, options);
+}
+
+// Texte d'un prompt, lu seulement au clic pour l'ouvrir dans le lecteur (12/12/2026). `texte` est vide quand le
+// prompt a des arguments obligatoires : son texte dépend alors des valeurs, la description et les arguments
+// sont montrés à la place.
+export type PromptMcpLu = { texte: string | null; description: string; arguments: ArgumentPromptMcp[] };
+export async function lirePromptServeur(id: string, nom: string) {
+  return (id.startsWith(PREFIXE_ID_APPLICATION)
+    ? appelerApi(`/api/applications/${encodeURIComponent(id.slice(PREFIXE_ID_APPLICATION.length))}/prompt?prompt=${encodeURIComponent(nom)}`)
+    : appelerApi(`/api/mcp-personnalises/${encodeURIComponent(id)}/prompt?nom=${encodeURIComponent(nom)}`)) as Promise<PromptMcpLu>;
+}
+
+export async function lireRessourceServeur(id: string, uri: string) {
+  return id.startsWith(PREFIXE_ID_APPLICATION)
+    ? lireRessourceApplication(id.slice(PREFIXE_ID_APPLICATION.length), uri)
+    : lireRessourceMcp(id, uri);
 }
 
 export type PayloadMcpPersonnalise = {
@@ -3381,7 +3365,7 @@ export async function modifierArticleBlogAdmin(id: string, donnees: ArticleBlogE
 // Textes et images des pages publiques (08/12/2026), écran /admin/pages.
 export type ElementPageAdmin = {
   id: string;
-  page: "decouvrir" | "documentation" | "news" | "blog";
+  page: "decouvrir" | "documentation" | "news" | "blog" | "apropos";
   type: "entete" | "bloc" | "libelle";
   cle: string;
   ordre: number;

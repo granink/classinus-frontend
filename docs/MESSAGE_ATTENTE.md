@@ -19,3 +19,7 @@ Requested on 27 November 2026.
 - `components/IndicateurReflexion.tsx`: display.
 - `tailwind.config.ts`: animations (`dj-roue-fondu-entree` and `dj-roue-fondu-sortie`, shared with the tools wheel).
 - `lib/i18n/interface.ts`: English for the texts. Every new text needs its English version there.
+
+## "Go to bottom" button
+
+Request of 16 December 2026. When there is content left to read below the visible area, a round button with a down arrow appears just above the input bar (`components/chat/BoutonAllerEnBas.tsx`, placed in the bar's wrapper in `components/chat/ChatIA.tsx`, its place relative to the bar never changes). Its visibility follows the content actually shown (`components/chat/useContenuSousLEcran.ts`), not the gesture: it disappears as soon as the end is visible. While Classinus is working or still showing its answer, the arrow is replaced by the reasoning animation (`IconeReflexion.tsx`, the same seven animations, bouncing three dots included), so it is clear the answer is not finished. When it is finished, the arrow comes back. A click scrolls down smoothly; while the text is still being revealed, it only gives back to the list the following of the answer (`EVENEMENT_REPRISE_SUIVI` in `lib/revelationContinue.ts`). On hover (or keyboard focus) the arrow replaces the animation, so the person sees what a click does. The button fades in and out, and its texts exist in French and English.

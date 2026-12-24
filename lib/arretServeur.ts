@@ -10,9 +10,12 @@
 // qui continue en arrière plan dans une autre conversation n'est plus coupé par ce bouton.
 import { appelerApi } from "./api";
 
-export function demanderArretServeur(conversationId?: string) {
+export function demanderArretServeur(conversationId?: string): Promise<void> {
   const chemin = conversationId
     ? `/api/chat/arreter?conversation_id=${encodeURIComponent(conversationId)}`
     : "/api/chat/arreter";
-  void appelerApi(chemin, { method: "POST" }).catch(() => {});
+  return appelerApi(chemin, { method: "POST" }).then(
+    () => {},
+    () => {},
+  );
 }

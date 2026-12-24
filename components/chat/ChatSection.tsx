@@ -188,8 +188,8 @@ export function ChatSection() {
       setCle(fil.conversation_id ?? crypto.randomUUID());
       setMessagesInitiaux(construireMessagesDepuisHistorique(lignes));
       setNbMessages(lignes.length);
-    } catch {
-      // Échec de rechargement : on garde le fil courant plutôt que de
+    } catch (erreurIgnoree) {
+      console.debug("ChatSection : erreur ignorée", erreurIgnoree); // Échec de rechargement : on garde le fil courant plutôt que de
       // casser tout l'écran.
     } finally {
       setChargementFilConversation(false);

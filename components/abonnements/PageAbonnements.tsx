@@ -12,6 +12,7 @@ import { SqueletteAbonnements } from "@/components/abonnements/SqueletteAbonneme
 import { TableauComparaison } from "@/components/abonnements/TableauComparaison";
 import { LogosEntreprises } from "@/components/abonnements/LogosEntreprises";
 import { BlocModeles, idCarteEntreprise } from "@/components/abonnements/BlocModeles";
+import { fusionnerEntreprisesVitrine, remplirReperesVitrine } from "@/lib/modelesVitrine";
 import { effacerBrouillonPaiement, lireBrouillonPaiement } from "@/lib/brouillonPaiement";
 import { messageErreur } from "@/lib/erreurs";
 import { useLocale } from "@/lib/i18n/useLocale";
@@ -104,10 +105,12 @@ export function PageAbonnements({ configInitiale = null }: { configInitiale?: Co
   }, []);
 
   // Texte de la langue choisie, sinon le français, sinon rien (jamais une clé brute à l'écran).
+  // Les repères {vitrine:groupe_<n>} (modèles en vitrine, lib/modelesVitrine.ts) sont remplis ici : le serveur ne les connaît pas.
   const t = useMemo(() => {
+    const duServeur = (config?.modeles ?? []).flatMap((e) => e.modeles);
     return (cle: string, valeurs: Record<string, string | number> = {}) => {
       const texte = config?.textes[locale]?.[cle] ?? config?.textes.fr?.[cle] ?? "";
-      return remplirTexte(texte, valeurs);
+      return remplirReperesVitrine(remplirTexte(texte, valeurs), duServeur);
     };
   }, [config, locale]);
 
@@ -144,6 +147,9 @@ export function PageAbonnements({ configInitiale = null }: { configInitiale?: Co
     if (palier) setParcours({ palier, etape: "legal" });
   }
 
+  // Mêmes fournisseurs que le panneau des modèles du chat : ceux du serveur plus les modèles en vitrine (lib/modelesVitrine.ts).
+  const entreprisesModeles = useMemo(() => fusionnerEntreprisesVitrine(config?.modeles ?? []), [config]);
+
   const libelleRetour = t("attente_retour") || (locale === "en" ? "Back" : "Retour");
 
   return (
@@ -170,7 +176,7 @@ export function PageAbonnements({ configInitiale = null }: { configInitiale?: Co
 
       {config && (
         <div className="flex animate-dj-fade-in-rapide flex-col gap-8 motion-reduce:animate-none">
-          <LogosEntreprises entreprises={config.modeles ?? []} t={t} onChoisir={allerAuxModeles} />
+          <LogosEntreprises entreprises={entreprisesModeles} t={t} onChoisir={allerAuxModeles} />
 
           <section aria-label={t("attente_abo_titre")} className={CLASSES_GRILLE_PALIERS}>
             {config.paliers.map((p, i) => (
@@ -186,9 +192,9 @@ export function PageAbonnements({ configInitiale = null }: { configInitiale?: Co
             ))}
           </section>
 
-          <TableauComparaison t={t} paliers={config.paliers} entreprises={config.modeles} />
+          <TableauComparaison t={t} paliers={config.paliers} entreprises={entreprisesModeles} />
 
-          <BlocModeles entreprises={config.modeles ?? []} t={t} locale={locale} miseEnAvant={entrepriseEnAvant} />
+          <BlocModeles entreprises={entreprisesModeles} t={t} locale={locale} miseEnAvant={entrepriseEnAvant} />
         </div>
       )}
 

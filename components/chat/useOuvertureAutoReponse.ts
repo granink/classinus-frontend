@@ -7,7 +7,7 @@ import { premierContenuReponse } from "./premierContenuReponse";
 
 // Ouverture automatique du lecteur (demande de Bourama, 28/11/2026) : dès qu'une
 // réponse vient de se terminer, le premier fichier qu'elle contient (document, code,
-// note, image, audio, vidéo) s'ouvre à droite du chat, à la place de celui déjà
+// note, audio, vidéo ; jamais une image, qui s'ouvre dans l'aperçu du centre) s'ouvre à droite du chat, à la place de celui déjà
 // ouvert. "Terminée" veut dire que la génération est finie ET que le texte a fini
 // de s'afficher : `occupe` doit rester vrai jusque-là.
 //

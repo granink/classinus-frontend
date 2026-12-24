@@ -16,6 +16,7 @@ import { CarteConnexion, type EtatConnexion } from "@/components/connexions/Cart
 import { PanneauConnexion } from "@/components/connexions/PanneauConnexion";
 import { OngletsSegment } from "@/components/OngletsSegment";
 import { ONGLET_MCP_PERSONNALISES, lireOngletMcpDemande } from "@/lib/ongletsMcp";
+import { ReserveAuxComptes } from "@/components/ReserveAuxComptes";
 
 type Ligne = { etat: EtatConnexion; message?: string };
 
@@ -32,7 +33,7 @@ const ONGLETS = [
   { valeur: ONGLET_MCP_PERSONNALISES, libelle: "Personnalisés" },
 ];
 
-export function EspaceConnexions() {
+function EspaceConnexionsContenu() {
   const [onglet, setOnglet] = useState("applications");
   const [lignes, setLignes] = useState<Record<string, Ligne>>({});
   const [enCours, setEnCours] = useState<string | null>(null);
@@ -157,5 +158,15 @@ export function EspaceConnexions() {
         <McpPersonnalises />
       </div>
     </section>
+  );
+}
+
+// Réservé aux comptes : sans session, le contenu n'est pas monté, donc aucune requête refusée et
+// aucun bouton d'action n'apparaît.
+export function EspaceConnexions() {
+  return (
+    <ReserveAuxComptes>
+      <EspaceConnexionsContenu />
+    </ReserveAuxComptes>
   );
 }
