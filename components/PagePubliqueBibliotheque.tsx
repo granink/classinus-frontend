@@ -11,7 +11,7 @@ import { adresseOuvertureDossierPublic, adresseOuvertureFichierPublic } from "@/
 // Les textes sont en français et en anglais (la langue du visiteur n'est pas connue côté serveur).
 
 const CLASSE_BOUTON =
-  "inline-flex items-center justify-center rounded-full bg-dj-accent-1 px-5 py-2.5 text-sm font-medium text-[#1A0D02] hover:bg-dj-accent-2";
+  "inline-flex items-center justify-center rounded-full bg-dj-accent-1 px-5 py-2.5 text-sm font-medium text-white hover:bg-dj-accent-2";
 const CLASSE_CARTE = "rounded-cgpt-carte border border-dj-bordure bg-dj-surface";
 
 function formaterTaille(octets: number | null): string | null {

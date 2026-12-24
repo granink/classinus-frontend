@@ -192,7 +192,7 @@ export function DetailFichierMemoire({
                   type="button"
                   onClick={enregistrer}
                   disabled={enregistrement}
-                  className="rounded-cgpt-bouton bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-[#1A0D02] transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
+                  className="rounded-cgpt-bouton bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
                 >
                   {enregistrement ? "Enregistrement…" : "Enregistrer"}
                 </button>

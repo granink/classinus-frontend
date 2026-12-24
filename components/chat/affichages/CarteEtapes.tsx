@@ -22,7 +22,7 @@ function ContenuEtapes({ donnees }: { donnees: EtapesDonnees }) {
             <li key={i} className="flex gap-3">
               <div className="flex flex-col items-center">
                 <span
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-dj-accent-1 text-xs font-semibold tabular-nums text-[#1A0D02]"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-dj-accent-1 text-xs font-semibold tabular-nums text-white"
                   aria-hidden
                 >
                   {i + 1}

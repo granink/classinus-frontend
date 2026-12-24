@@ -166,7 +166,7 @@ export function SectionCommentairesProduit({
               onClick={envoyer}
               disabled={envoiEnCours || !nouveauContenu.trim()}
               aria-label="Envoyer le commentaire"
-              className="flex-shrink-0 rounded-cgpt-bouton bg-dj-accent-1 p-2.5 text-[#1A0D02] transition-colors hover:bg-dj-accent-2 disabled:pointer-events-none disabled:opacity-50"
+              className="flex-shrink-0 rounded-cgpt-bouton bg-dj-accent-1 p-2.5 text-white transition-colors hover:bg-dj-accent-2 disabled:pointer-events-none disabled:opacity-50"
             >
               <Send size={15} aria-hidden />
             </button>

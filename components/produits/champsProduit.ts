@@ -9,6 +9,6 @@ export const CLASSE_LIBELLE = "flex flex-col gap-1.5 text-xs text-dj-texte-muet"
 /** Nom d'un champ du formulaire, au dessus de sa zone de saisie. */
 export const CLASSE_NOM_CHAMP = "text-xs font-semibold text-dj-texte";
 export const CLASSE_BOUTON_PRIMAIRE =
-  "inline-flex items-center justify-center gap-1.5 rounded-cgpt-bouton bg-dj-accent-1 px-3 py-2 text-xs font-bold text-[#1A0D02] transition-colors hover:bg-dj-accent-2 disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex items-center justify-center gap-1.5 rounded-cgpt-bouton bg-dj-accent-1 px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-dj-accent-2 disabled:pointer-events-none disabled:opacity-50";
 export const CLASSE_BOUTON_SECONDAIRE =
   "inline-flex items-center justify-center gap-1.5 rounded-cgpt-bouton border border-dj-bordure px-3 py-2 text-xs font-bold text-dj-texte transition-colors hover:bg-dj-surface-haute disabled:pointer-events-none disabled:opacity-50";

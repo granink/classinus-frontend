@@ -185,7 +185,7 @@ export function EcranAccueil() {
           </div>
           <button
             onClick={() => ouvrirChat()}
-            className="group flex items-center gap-2 rounded-xl bg-dj-gradient px-5 py-3 text-sm font-bold text-[#1A0D02] shadow-[0_4px_20px_rgba(184,134,11,0.25)] transition-transform duration-200 ease-cgpt-geste hover:scale-[1.02] active:scale-[0.98]"
+            className="group flex items-center gap-2 rounded-xl bg-dj-gradient px-5 py-3 text-sm font-bold text-white shadow-[0_4px_20px_rgba(184,134,11,0.25)] transition-transform duration-200 ease-cgpt-geste hover:scale-[1.02] active:scale-[0.98]"
           >
             <TeteOiseau largeur={20} className="transition-transform duration-200 group-hover:-translate-x-1" />
             {t("Ouvrir Classinus")}

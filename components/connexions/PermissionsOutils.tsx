@@ -242,7 +242,7 @@ export function PermissionsOutils({ groupe }: { groupe: string }) {
                   <button
                     type="button"
                     onClick={() => { setAvertissement(false); regler(clePermissionCategorie(groupe, "ecriture"), "autoriser"); }}
-                    className="inline-flex items-center justify-center rounded-lg bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-[#1A0D02] transition-colors hover:bg-dj-accent-2"
+                    className="inline-flex items-center justify-center rounded-lg bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-dj-accent-2"
                   >
                     {t("Autoriser quand même")}
                   </button>

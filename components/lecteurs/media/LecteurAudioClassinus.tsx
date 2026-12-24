@@ -98,7 +98,7 @@ export function LecteurAudioClassinus({
           onClick={lecteur.basculerLecture}
           aria-label={etat.enLecture ? t.pause : t.lire}
           title={etat.enLecture ? t.pause : t.lire}
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-dj-accent-1 text-[#1A0D02] shadow-sm transition-[transform,background-color] duration-150 hover:bg-dj-accent-2 active:scale-95"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-dj-accent-1 text-white shadow-sm transition-[transform,background-color] duration-150 hover:bg-dj-accent-2 active:scale-95"
         >
           {etat.enAttente ? (
             <Loader2 size={20} className="animate-spin" />

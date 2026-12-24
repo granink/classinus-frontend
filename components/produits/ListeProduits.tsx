@@ -158,7 +158,7 @@ export function ListeProduits({ produitsInitiaux }: { produitsInitiaux: ProduitP
         >
           <SlidersHorizontal size={13} aria-hidden />
           Filtres
-          {nombreFiltres > 0 ? <span className="rounded-full bg-dj-accent-1 px-1.5 py-0.5 text-[10px] leading-none text-[#1A0D02]">{nombreFiltres}</span> : null}
+          {nombreFiltres > 0 ? <span className="rounded-full bg-dj-accent-1 px-1.5 py-0.5 text-[10px] leading-none text-white">{nombreFiltres}</span> : null}
         </button>
       </div>
 

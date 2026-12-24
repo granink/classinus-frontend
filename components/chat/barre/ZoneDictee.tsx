@@ -138,7 +138,7 @@ function VueEcoute({
         onClick={onValider}
         aria-label={textes.valider}
         title={textes.valider}
-        className={`flex ${tailleBouton} flex-shrink-0 items-center justify-center rounded-cgpt-bouton bg-dj-accent-1 text-[#1A0D02] transition-colors hover:bg-dj-accent-2`}
+        className={`flex ${tailleBouton} flex-shrink-0 items-center justify-center rounded-cgpt-bouton bg-dj-accent-1 text-white transition-colors hover:bg-dj-accent-2`}
       >
         <Check size={16} strokeWidth={2} />
       </button>

@@ -173,7 +173,7 @@ export default function PageInscription() {
               onClick={() => setMethode("email")}
               className={`rounded-cgpt-bouton py-1.5 text-sm font-medium transition-colors ${
                 methode === "email"
-                  ? "bg-dj-accent-1 text-[#1A0D02]"
+                  ? "bg-dj-accent-1 text-white"
                   : "text-dj-texte-muet hover:text-dj-texte"
               }`}
             >
@@ -184,7 +184,7 @@ export default function PageInscription() {
               onClick={() => setMethode("telephone")}
               className={`rounded-cgpt-bouton py-1.5 text-sm font-medium transition-colors ${
                 methode === "telephone"
-                  ? "bg-dj-accent-1 text-[#1A0D02]"
+                  ? "bg-dj-accent-1 text-white"
                   : "text-dj-texte-muet hover:text-dj-texte"
               }`}
             >

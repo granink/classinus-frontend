@@ -76,7 +76,7 @@ export default async function PageDecouvrir() {
         {entete?.lien_url && entete.lien_libelle_fr && (
           <Link
             href={entete.lien_url}
-            className="mt-6 inline-flex rounded-full bg-dj-accent-1 px-5 py-2.5 text-sm font-semibold text-[#1A0D02] transition-colors hover:bg-dj-accent-2"
+            className="mt-6 inline-flex rounded-full bg-dj-accent-1 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-dj-accent-2"
           >
             <Texte element={entete} champ="lien_libelle" />
           </Link>

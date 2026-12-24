@@ -183,7 +183,7 @@ export function ApercuSkillModal({
             onClick={ajouter}
             disabled={!apercu || ajout !== "non"}
             className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-all duration-200 disabled:cursor-default ${
-              termine ? "border border-dj-bordure text-dj-texte" : "bg-dj-accent-1 text-[#1A0D02] enabled:hover:opacity-90 disabled:opacity-50"
+              termine ? "border border-dj-bordure text-dj-texte" : "bg-dj-accent-1 text-white enabled:hover:opacity-90 disabled:opacity-50"
             }`}
           >
             {ajout === "encours" ? <Loader2 size={14} className="animate-spin" aria-hidden /> : termine ? <Check size={14} aria-hidden /> : <Plus size={14} aria-hidden />}
