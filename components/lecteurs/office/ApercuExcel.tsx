@@ -11,6 +11,7 @@ import { formaterDate, formaterNombre, lettresColonne, numeroColonne } from "@/l
 import { lireGraphiques } from "@/lib/lecteurs/graphiquesExcel/lireGraphiques";
 import { normaliserDessins } from "@/lib/lecteurs/graphiquesExcel/normaliserDessins";
 import type { GraphiqueFeuille } from "@/lib/lecteurs/graphiquesExcel/types";
+import { lireImagesFeuille, type ImageFeuille } from "@/lib/lecteurs/imagesExcel";
 import { genreDeValeur, type CelluleLue } from "@/lib/lecteurs/selectionCellules";
 import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
 import { BarreApercuOffice } from "./BarreApercuOffice";
@@ -112,6 +113,7 @@ function CorpsFeuille({
   locale,
   classeur,
   graphiques,
+  images,
   surMasques,
   edition,
 }: {
@@ -121,6 +123,7 @@ function CorpsFeuille({
   locale: "fr" | "en";
   classeur: Workbook | null;
   graphiques: GraphiqueFeuille[];
+  images: ImageFeuille[];
   surMasques: (nombre: number) => void;
   /** Sélection de cellules, seulement pour un classeur modifiable. */
   edition?: EditionCellules | null;
@@ -228,9 +231,10 @@ function CorpsFeuille({
         })}
       </tbody>
     </table>
-    {classeur && graphiques.length > 0 && (
+    {classeur && (graphiques.length > 0 || images.length > 0) && (
       <CalqueGraphiquesExcel
         graphiques={graphiques}
+        images={images}
         classeur={classeur}
         tableRef={tableRef}
         largeurs={largeurs}
@@ -328,6 +332,8 @@ export function ApercuExcel({
     if (nomFeuille) surFeuille?.(nomFeuille);
   }, [nomFeuille, surFeuille]);
   const graphiquesFeuille = useMemo(() => (feuille ? graphiques.filter((g) => g.feuille === feuille.name) : []), [feuille, graphiques]);
+  const imagesFeuille = useMemo(() => (classeur && feuille ? lireImagesFeuille(classeur, feuille) : []), [classeur, feuille]);
+  const aUnDessin = graphiquesFeuille.length > 0 || imagesFeuille.length > 0;
   const surMasques = useCallback(
     (nombre: number) => setMasques((p) => (p.rang === active && p.nombre === nombre ? p : { rang: active, nombre })),
     [active]
@@ -375,8 +381,8 @@ export function ApercuExcel({
       />
       <div className="relative min-h-0 flex-1">
       <div ref={zoneRef} className="h-full overflow-auto bg-dj-surface-haute">
-        {feuille && totalLignes === 0 && graphiquesFeuille.length === 0 && <p className="p-6 text-sm text-dj-texte-muet">{t.feuilleVide}</p>}
-        {feuille && (totalLignes > 0 || graphiquesFeuille.length > 0) && (
+        {feuille && totalLignes === 0 && !aUnDessin && <p className="p-6 text-sm text-dj-texte-muet">{t.feuilleVide}</p>}
+        {feuille && (totalLignes > 0 || aUnDessin) && (
           <div key={active} className="animate-dj-fade-in-rapide">
             <ZoneZoom zoom={zoom.zoom} onMesure={zoom.onMesure}>
               <CorpsFeuille
@@ -386,6 +392,7 @@ export function ApercuExcel({
                 locale={locale}
                 classeur={classeur}
                 graphiques={graphiquesFeuille}
+                images={imagesFeuille}
                 surMasques={surMasques}
                 edition={modifiable ? edition : null}
               />

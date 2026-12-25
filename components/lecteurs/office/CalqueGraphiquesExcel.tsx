@@ -7,8 +7,10 @@ import type { Workbook } from "exceljs";
 import type { Locale } from "@/lib/erreurs";
 import { PARAMETRES_GRAPHIQUES as P } from "@/lib/lecteurs/graphiquesExcel/parametres";
 import type { Ancrage, GraphiqueFeuille } from "@/lib/lecteurs/graphiquesExcel/types";
+import type { ImageFeuille } from "@/lib/lecteurs/imagesExcel";
 import { GraphiqueExcel } from "./GraphiqueExcel";
 
+// Pose aussi les images de la feuille (25/12/2026), avec le même calcul de place.
 // Pose les graphiques d'une feuille sur le tableau de l'aperçu Excel, à la place que le fichier leur donne (14/12/2026).
 // La place d'un graphique est donnée en colonne, ligne et décalage : les colonnes ont une largeur connue, mais la
 // hauteur des lignes dépend du texte, donc elle est mesurée sur les lignes réellement affichées. Une ligne qui
@@ -20,6 +22,7 @@ const enPixels = (emu: number) => emu / P.emuParPixel;
 
 export function CalqueGraphiquesExcel({
   graphiques,
+  images,
   classeur,
   tableRef,
   largeurs,
@@ -31,6 +34,7 @@ export function CalqueGraphiquesExcel({
   surMasques,
 }: {
   graphiques: GraphiqueFeuille[];
+  images: ImageFeuille[];
   classeur: Workbook;
   tableRef: RefObject<HTMLTableElement>;
   largeurs: number[];
@@ -75,11 +79,12 @@ export function CalqueGraphiquesExcel({
       let masques = 0;
       let droite = 0;
       let dessous = 0;
-      graphiques.forEach((g, index) => {
+      // Les graphiques d'abord, puis les images : l'indice au delà des graphiques désigne une image.
+      [...graphiques, ...images].forEach((g, index) => {
         const ligneNumero = g.ancrage.genre === "absolu" ? 0 : g.ancrage.de.ligne + 1;
         // Une ligne du fichier pas encore affichée (la suite arrive par paquets) : le graphique vient avec elle.
         if (ligneNumero > lignesAffichees && ligneNumero <= totalLignes) {
-          masques += 1;
+          if (index < graphiques.length) masques += 1;
           return;
         }
         const b = bords(g.ancrage);
@@ -100,13 +105,19 @@ export function CalqueGraphiquesExcel({
     observateur.observe(table);
     return () => observateur.disconnect();
     // surEtendue et surMasques sont stables (ils viennent de useCallback dans le parent).
-  }, [graphiques, tableRef, largeurs, largeurEntete, lignesAffichees, totalLignes, surEtendue, surMasques]);
+  }, [graphiques, images, tableRef, largeurs, largeurEntete, lignesAffichees, totalLignes, surEtendue, surMasques]);
 
   return (
     <>
       {placements.map((p) => (
         <div key={p.index} className="absolute z-[1] animate-dj-fade-in-rapide" style={{ left: p.gauche, top: p.haut, width: p.largeur, height: p.hauteur }}>
-          <GraphiqueExcel modele={graphiques[p.index].modele} classeur={classeur} largeur={p.largeur} hauteur={p.hauteur} locale={locale} />
+          {p.index < graphiques.length ? (
+            <GraphiqueExcel modele={graphiques[p.index].modele} classeur={classeur} largeur={p.largeur} hauteur={p.hauteur} locale={locale} />
+          ) : (
+            images[p.index - graphiques.length] && (
+              <img src={images[p.index - graphiques.length].adresse} alt="" loading="lazy" className="h-full w-full object-contain" />
+            )
+          )}
         </div>
       ))}
     </>
