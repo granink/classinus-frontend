@@ -10,7 +10,9 @@
 | `/documentation` | Comment ça marche, fonction par fonction : un chapitre par partie de l'appli (Utiliser Classinus, Éditeur, Communauté, Perso, Paramètres, Abonnements...) et ses pages. Mise à jour sur la même adresse quand le produit change. |
 | `/news` | Annonces datées de ce qui change. |
 | `/blog` | Articles éditoriaux (voir [BLOG.fr.md](BLOG.fr.md)). |
-| `/a-propos` | À propos de Classinus. Une page seule (haut de page et blocs), créée vide le 9 décembre 2026 : le contenu s'ajoute plus tard depuis `/admin/pages`. |
+| `/a-propos` | À propos de Classinus : accroche, raison d'être, possibilités, fondateur et boutons des réseaux. Contenu modifiable depuis `/admin/pages`. |
+
+Sur `/a-propos`, le nom interne d'un bloc dit sa place : `essayer` (bouton du haut), `faire` (titre) et `faire-*` (possibilités), `fondateur`, `contact` (titre et texte) et `reseau-linkedin`, `reseau-x`, `reseau-facebook`, `reseau-whatsapp` (boutons). Tout autre bloc devient une section avec titre et texte.
 
 ## Changer les textes et les images (sans code)
 

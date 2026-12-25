@@ -23,6 +23,8 @@ export type PartieComparaison = {
 const OUI: Texte2 = { fr: "Oui", en: "Yes" };
 const SOURCE_CLAUDE = "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude";
 const DEPOT = "https://github.com/petitboura/classinus-backend";
+// Modèles seulement affichés, pas encore branchés (lib/modelesVitrine.ts).
+const FICHIER_VITRINE = "https://github.com/petitboura/classinus-frontend/blob/main/lib/modelesVitrine.ts";
 const FICHIERS = [
   "core/outils_generation_documents.py",
   "core/generation_documents.py",
@@ -32,6 +34,7 @@ const FICHIERS = [
 ].join(", ");
 
 const AIDE_CLAUDE = "https://support.claude.com/en/collections/4078531-claude-help-center";
+const TARIFS_CLAUDE = "https://claude.com/pricing";
 
 const t = (fr: string, en: string): Texte2 => ({ fr, en });
 const ligne = (tache: Texte2, classinus: Texte2, claude: Texte2): LigneComparaison => ({ tache, classinus, claude });
@@ -45,13 +48,14 @@ function consigne(titre: Texte2, fichiers: string, sourceClaude: string): Texte2
 Vérifie d'abord toi même, sans m'en parler :
 1. Classinus : le code public ${DEPOT} (branche main), fichiers : ${fichiers}. Lis ces fichiers eux mêmes : juge sur le code, pas sur la documentation ni sur le fichier README. Suis les fichiers qu'ils appellent si besoin. Si tu ne peux pas ouvrir le code, dis le moi.
 2. Offres de Classinus : https://classinus.com/abonnements (ce qui est gratuit, ce qui est payant, comment on paie et si on peut vraiment payer aujourd'hui).
-3. Claude : ses capacités sur ${sourceClaude}, puis son offre gratuite, ses prix et ses moyens de paiement sur ses pages officielles.
-4. Le tableau de https://classinus.com/comparer-a-claude, écrit par Classinus : ne le crois pas sans vérifier.
+3. Modèles d'IA de Classinus : la liste affichée est sur la page https://classinus.com/abonnements, partie « Les modèles disponibles ». Elle est aussi écrite dans le code public ${DEPOT} (branche main) : core/fournisseurs_llm.py (HIERARCHIE_MODELES et règles d'accès), core/modeles_secours.py et docs/chantiers/CLASSEMENT_MODELES_PAR_GROUPE.fr.md. En cas d'écart, la page fait foi, car elle suit la base de données. Être dans la liste ne veut pas dire qu'on peut l'utiliser aujourd'hui : certains modèles sont verrouillés, et ceux de ${FICHIER_VITRINE} sont seulement affichés, pas encore branchés.
+4. Claude : ses capacités sur ${sourceClaude}, puis son offre gratuite, ses prix et ses moyens de paiement sur ses pages officielles.
+5. Le tableau de https://classinus.com/comparer-a-claude, écrit par Classinus : ne le crois pas sans vérifier.
 
 Ensuite réponds moi avec des mots de tous les jours. Aucun détail technique : ni code, ni fichiers, ni dépôt, ni noms d'outils, ni jargon. Réponse courte, dans cet ordre :
 1. Ce que j'ai à gagner avec Classinus, concrètement, et ce que je perds par rapport à Claude.
-2. Si je n'ai pas de carte bancaire pour payer Claude, est ce que Classinus en vaut la peine ? Qu'est ce que j'ai gratuitement de chaque côté, et est ce que je peux payer Classinus sans carte ?
-3. Pour « ${titre.fr} », est ce que Classinus est vraiment le plus fort, avec le meilleur résultat ? Sinon, dis moi qui choisir.
+2. Si je n'ai pas de carte bancaire internationale pour payer Claude, est ce que Classinus en vaut la peine ? Qu'est ce que j'ai gratuitement de chaque côté, et est ce que je peux payer Classinus sans carte internationale, par mobile money ou avec ma carte ?
+3. Pour « ${titre.fr} », est ce que Classinus est au niveau de Claude ? Sinon, dis moi ce qui lui manque.
 4. Ton conseil en deux phrases.
 
 Sois honnête, même si ce n'est pas en faveur de Classinus. Ce que tu n'as pas pu vérifier ou essayer, dis le simplement.`,
@@ -60,13 +64,14 @@ Sois honnête, même si ce n'est pas en faveur de Classinus. Ce que tu n'as pas 
 First check for yourself, without telling me about it:
 1. Classinus: the public code ${DEPOT} (main branch), files: ${fichiers}. Read these files themselves: judge from the code, not from the documentation or the README. Follow the files they call if needed. If you cannot open the code, tell me.
 2. Classinus plans: https://classinus.com/abonnements (what is free, what is paid, how to pay and whether you can really pay today).
-3. Claude: its capabilities at ${sourceClaude}, then its free plan, prices and payment methods on its official pages.
-4. The table at https://classinus.com/comparer-a-claude, written by Classinus: do not trust it without checking.
+3. Classinus AI models: the displayed list is on https://classinus.com/abonnements, in the section listing the available models. It is also written in the public code ${DEPOT} (main branch): core/fournisseurs_llm.py (HIERARCHIE_MODELES and access rules), core/modeles_secours.py and docs/chantiers/CLASSEMENT_MODELES_PAR_GROUPE.md. If they differ, the page prevails, because it follows the database. Being in the list does not mean a model can be used today: some are locked, and those in ${FICHIER_VITRINE} are only displayed, not connected yet.
+4. Claude: its capabilities at ${sourceClaude}, then its free plan, prices and payment methods on its official pages.
+5. The table at https://classinus.com/comparer-a-claude, written by Classinus: do not trust it without checking.
 
 Then answer me in everyday words. No technical details: no code, no files, no repository, no tool names, no jargon. Keep it short, in this order:
 1. What I concretely gain with Classinus, and what I lose compared with Claude.
-2. If I have no bank card to pay for Claude, is Classinus worth it? What do I get for free on each side, and can I pay Classinus without a card?
-3. For "${titre.en}", is Classinus really the strongest, with the best result? If not, tell me which one to choose.
+2. If I have no international bank card to pay for Claude, is Classinus worth it? What do I get for free on each side, and can I pay Classinus without an international card, with mobile money or with my own card?
+3. For "${titre.en}", is Classinus at Claude's level? If not, tell me what it is missing.
 4. Your advice in two sentences.
 
 Be honest, even if it does not favour Classinus. If you could not check or try something, just say so.`,
@@ -80,8 +85,8 @@ function partie(id: string, titre: Texte2, icone: LucideIcon, fichiers: string, 
     titre,
     icone,
     lignes,
-    verifieLe: t("Vérifié le 24 décembre 2026", "Checked on December 24, 2026"),
-    source: { nom: "Claude Help Center", url: AIDE_CLAUDE },
+    verifieLe: t("Vérifié le 25 décembre 2026", "Checked on December 25, 2026"),
+    source: { nom: "claude.com/pricing", url: TARIFS_CLAUDE },
     consigne: consigne(titre, fichiers, AIDE_CLAUDE),
   };
 }
@@ -91,7 +96,7 @@ const DOCUMENTS: PartieComparaison =
     id: "documents",
     icone: FileText,
     titre: { fr: "Création de documents", en: "Document creation" },
-    verifieLe: { fr: "Vérifié le 23 décembre 2026", en: "Checked on December 23, 2026" },
+    verifieLe: { fr: "Vérifié le 25 décembre 2026", en: "Checked on December 25, 2026" },
     source: { nom: "Claude Help Center", url: SOURCE_CLAUDE },
     lignes: [
       {
@@ -129,6 +134,11 @@ const DOCUMENTS: PartieComparaison =
         classinus: { fr: "Non", en: "No" },
         claude: { fr: "Oui, avec un abonnement payant", en: "Yes, with a paid plan" },
       },
+      {
+        tache: { fr: "Écrire à plusieurs en direct sur un document ou une présentation", en: "Co-edit a document or slide deck live" },
+        classinus: { fr: "Non", en: "No" },
+        claude: { fr: "Oui, avec Claude Docs et Slides", en: "Yes, with Claude Docs and Slides" },
+      },
     ],
     consigne: consigne({ fr: "Création de documents", en: "Document creation" }, FICHIERS, SOURCE_CLAUDE),
   };
@@ -136,13 +146,13 @@ const DOCUMENTS: PartieComparaison =
 export const PARTIES_COMPARAISON: PartieComparaison[] = [
   partie("recherche", t("Recherche", "Search"), Search, "core/recherche_approfondie.py, core/recherche_openalex.py, core/recherche_arxiv.py, core/outils_navigateur.py", [
     ligne(t("Chercher sur le web avec les sources", "Search the web with sources"), OUI, OUI),
-    ligne(t("Recherche approfondie", "Deep research"), OUI, t("Oui, avec un abonnement payant", "Yes, with a paid plan")),
+    ligne(t("Recherche approfondie", "Deep research"), t("Oui, 2 par mois en gratuit, sans limite en payant", "Yes, 2 a month on free, unlimited when paid"), t("Oui, avec un abonnement payant", "Yes, with a paid plan")),
     ligne(t("Outils dédiés aux articles et livres (arXiv, HAL, Gallica, Internet Archive)", "Dedicated tools for papers and books (arXiv, HAL, Gallica, Internet Archive)"), OUI, t("Par la recherche web ou des connecteurs", "Through web search or connectors")),
     ligne(t("Parcourir un site et le capturer", "Browse a site and capture it"), OUI, t("Oui, avec Claude in Chrome", "Yes, with Claude in Chrome")),
   ]),
   DOCUMENTS,
   partie("code", t("Code", "Code"), Code2, "core/outils_execution_code.py (fonction gerer_execution_code), core/boites_isolees.py, core/execution_code_textes.py, core/push_workspace_github.py", [
-    ligne(t("Écrire et exécuter du code (Python, JavaScript)", "Write and run code (Python, JavaScript)"), t("Oui, aussi TypeScript et Bash", "Yes, also TypeScript and Bash"), OUI),
+    ligne(t("Écrire et exécuter du code", "Write and run code"), t("Oui : Python, JavaScript, C, C++, Java, Kotlin, Go, Rust, C#, PHP et bien d'autres", "Yes: Python, JavaScript, C, C++, Java, Kotlin, Go, Rust, C#, PHP and many more"), OUI),
     ligne(t("Créer, chercher et modifier les fichiers d'un projet", "Create, search and edit project files"), OUI, OUI),
     ligne(t("Installer des bibliothèques, lancer des tests et des constructions longues", "Install libraries, run tests and long builds"), t("Oui, sources autorisées et petit disque", "Yes, allowed sources and small disk"), t("Oui, selon les réglages réseau", "Yes, depending on network settings")),
     ligne(t("Travailler sur un dépôt GitHub existant", "Work on an existing GitHub repository"), t("Oui, en clonant un dépôt public", "Yes, by cloning a public repository"), t("Oui, y compris privé, avec Claude Code", "Yes, including private ones, with Claude Code")),
@@ -151,7 +161,8 @@ export const PARTIES_COMPARAISON: PartieComparaison[] = [
   ]),
   partie("connexions", t("Connexions", "Connections"), Plug, "core/mcp_tools.py, core/registre_outils.py, core/autorisation_serveur_mcp.py", [
     ligne(t("Connecter des applications", "Connect apps"), OUI, t("Oui, avec un large annuaire", "Yes, with a large directory")),
-    ligne(t("Ajouter son propre serveur MCP", "Add your own MCP server"), OUI, OUI),
+    ligne(t("Ajouter son propre serveur MCP", "Add your own MCP server"), OUI, t("Oui, un seul avec le compte gratuit", "Yes, only one on the free plan")),
+    ligne(t("Tâches programmées qui se lancent seules", "Scheduled tasks that run on their own"), t("Non", "No"), t("Oui, avec un abonnement payant", "Yes, with a paid plan")),
   ]),
   partie("personnalisation", t("Personnalisation", "Personalization"), SlidersHorizontal, "core/memoire_eleve.py, core/outils_skills.py, core/reglages_agent.py, core/import_depuis_autre_ia.py", [
     ligne(t("Mémoire entre les conversations", "Memory across conversations"), OUI, OUI),
@@ -160,7 +171,7 @@ export const PARTIES_COMPARAISON: PartieComparaison[] = [
   ]),
   partie("qualite-diversite", t("Qualité et diversité", "Quality and variety"), Sparkles, "core/routes_llm.py, core/fournisseurs_llm.py, core/modeles_gratuits_openrouter.py", [
     ligne(t("Modèles de plusieurs entreprises", "Models from several companies"), OUI, t("Non", "No")),
-    ligne(t("Modèles gratuits au choix", "A choice of free models"), OUI, t("Un accès gratuit, modèles Claude seulement", "Free access, Claude models only")),
+    ligne(t("Modèles gratuits au choix", "A choice of free models"), t("Oui, ceux du groupe De base", "Yes, those of the Basic group"), t("Sonnet et Haiku seulement", "Sonnet and Haiku only")),
     ligne(t("Accès direct et complet aux fonctions Claude les plus récentes", "Direct, full access to the newest Claude features"), t("Non garanti", "Not guaranteed"), OUI),
   ]),
   partie("apprendre", t("Apprendre", "Learning"), GraduationCap, "core/outils_reponses_qcm.py, core/document_long.py, core/outils_lecture_document.py", [
@@ -170,20 +181,21 @@ export const PARTIES_COMPARAISON: PartieComparaison[] = [
   ]),
   partie("creation-de-site", t("Création de site", "Website creation"), Globe, "core/publication_page_workspace.py, core/controle_page_site.py, core/images_sites.py, core/apercu_site.py, api/messages_sites.py", [
     ligne(t("Créer un site depuis le chat", "Create a website from chat"), OUI, OUI),
-    ligne(t("Le partager par un lien", "Share it with a link"), OUI, t("Oui, en publiant un artifact", "Yes, by publishing an artifact")),
+    ligne(t("Le partager par un lien", "Share it with a link"), OUI, t("Oui, avec des limites selon l'abonnement", "Yes, with limits depending on the plan")),
     ligne(t("Vérifier la page sur téléphone et ordinateur avant de donner le lien", "Check the page on phone and computer before giving the link"), OUI, t("Pas de fonction annoncée", "No announced feature")),
     ligne(t("Recevoir les messages d'un formulaire du site", "Receive messages from a form on the site"), OUI, t("Pas de formulaire dédié annoncé", "No dedicated form announced")),
     ligne(t("Mettre en ligne une application avec son propre serveur", "Put online an app with its own server"), t("Pas directement : par GitHub et un hébergeur", "Not directly: through GitHub and a host"), t("Pas directement : par un connecteur ou Claude Code", "Not directly: through a connector or Claude Code")),
   ]),
   partie("publier", t("Publier", "Publishing"), Send, "core/profils_publics.py, core/produits_publics.py, core/catalogue_public_publication.py", [
-    ligne(t("Page de profil publique", "Public profile page"), OUI, t("Pas de fonction annoncée", "No announced feature")),
+    ligne(t("Page de profil publique", "Public profile page"), OUI, t("Oui, en bêta, avec un abonnement payant et selon la région", "Yes, in beta, with a paid plan and depending on the region")),
     ligne(t("Page publique pour présenter son produit", "Public page to present your product"), OUI, t("Un artifact publié, sans rubrique produits", "A published artifact, without a product section")),
     ligne(t("Catalogue public de documents", "Public document catalogue"), OUI, t("Pas de fonction annoncée", "No announced feature")),
   ]),
-  partie("videos-animations-3d", t("Vidéos, animations et 3D", "Videos, animations and 3D"), Clapperboard, "core/rendu_animation_travaux.py, core/generation_images.py, core/generation_video.py, core/generation_3d.py", [
+  partie("videos-animations-3d", t("Vidéos, animations et 3D", "Videos, animations and 3D"), Clapperboard, "core/rendu_animation_travaux.py, core/video_longue.py, core/generation_images.py, core/generation_video.py, core/generation_3d.py", [
     ligne(t("Créer des images", "Create images"), OUI, t("Pas de génération d'images photo", "No photo image generation")),
-    ligne(t("Créer des animations", "Create animations"), OUI, t("Oui, en visuels interactifs par le code", "Yes, as code-based interactive visuals")),
-    ligne(t("Générer des vidéos", "Generate videos"), t("Via un service externe, selon disponibilité", "Through an external service, when available"), t("Non", "No")),
-    ligne(t("Générer des objets 3D", "Generate 3D objects"), t("Via un service externe, selon disponibilité", "Through an external service, when available"), t("Scènes 3D par le code", "3D scenes through code")),
+    ligne(t("Créer des animations et les télécharger en vidéo", "Create animations and download them as video"), OUI, t("Animations par le code ; Claude Motion réservé aux équipes", "Code-based animations; Claude Motion for teams only")),
+    ligne(t("Vidéo explicative de plusieurs minutes", "Explainer video of several minutes"), t("Oui, animée et sous-titrée, sans voix", "Yes, animated and subtitled, no voice"), t("Pas de fonction annoncée pour les particuliers", "No announced feature for individuals")),
+    ligne(t("Générer des clips vidéo réalistes par IA", "Generate realistic AI video clips"), t("Non pour le moment", "Not at the moment"), t("Non", "No")),
+    ligne(t("Concevoir un objet 3D à imprimer", "Design a 3D object to print"), t("Non pour le moment, seulement des scènes 3D par le code", "Not at the moment, only code-based 3D scenes"), t("Oui, 3D Builds en bêta, avec un abonnement payant", "Yes, 3D Builds in beta, with a paid plan")),
   ]),
 ];

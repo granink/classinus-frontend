@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "prebuild": "node tests/verifier-regles.mjs && node tests/verifier-composants-natifs.mjs && node tests/verifier-couleurs-theme.mjs",
+    "test:bibliotheques-differees": "node tests/verifier-bibliotheques-differees.mjs",
+    "test:collage-fichiers": "node --experimental-strip-types tests/verifier-collage-fichiers.mjs",
     "test:regles": "node tests/verifier-regles.mjs",
     "test:routes-statiques": "node tests/verifier-routes-statiques.mjs",
     "avant-livraison": "node tests/avant-livraison.mjs",
