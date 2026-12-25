@@ -20,6 +20,7 @@ const PAGES = [
   { id: "documentation", label: "Documentation" },
   { id: "news", label: "News" },
   { id: "blog", label: "Blog" },
+  { id: "comparaison", label: "Comparaison" },
   { id: "apropos", label: "À propos" },
 ];
 const SORTES = { entete: "Haut de page", bloc: "Bloc", libelle: "Mot ou message" } as const;

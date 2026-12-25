@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { IconeFournisseur } from "@/components/chat/IconeFournisseur";
 import { useLocale } from "@/lib/i18n/useLocale";
-import type { Texte2 } from "@/lib/comparaison";
+import type { Texte2 } from "@/lib/comparaisons/types";
 
 // Ouvre Claude avec la consigne déjà écrite ; la copie sert de secours si le lien ne la reprend pas.
 export function BoutonsVerification({ consigne }: { consigne: Texte2 }) {

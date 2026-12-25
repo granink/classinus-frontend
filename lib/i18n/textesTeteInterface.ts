@@ -117,8 +117,8 @@ export const EN_TETE_INTERFACE: Record<string, string> = {
   "La page de santé ne peut pas s'ouvrir pour le moment.": "The health page cannot open for now.",
   "Lancement...": "Starting...",
   "Arrêt...": "Stopping...",
-  // Page /comparer-a-claude (titre et description).
-  "Comparer à Claude | Classinus": "Compare with Claude | Classinus",
-  "Classinus et Claude comparés tâche par tâche, avec un bouton pour faire vérifier chaque partie par Claude.":
-    "Classinus and Claude compared task by task, with a button to have Claude check each part.",
+  // Page /comparaison/claude (titre et description).
+  "Classinus et Claude : comparaison | Classinus": "Classinus and Claude: comparison | Classinus",
+  "Tâche par tâche, avec la création de documents en point fort de Classinus.":
+    "Task by task, with document creation as the Classinus strength.",
 };

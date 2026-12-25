@@ -27,3 +27,8 @@ export function metadonneesRubrique(rubrique: Rubrique): Promise<Metadata> {
 export function metadonneesApropos(): Promise<Metadata> {
   return metadonneesPageSite("apropos", ROUTE_APROPOS);
 }
+
+/** Titre et description de la rubrique Comparaison. */
+export function metadonneesComparaison(adresse: string): Promise<Metadata> {
+  return metadonneesPageSite("comparaison", adresse);
+}
