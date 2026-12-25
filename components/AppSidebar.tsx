@@ -375,7 +375,7 @@ export function AppSidebar({
   // marquerFermetureSansHistorique pour ça). Ce tiroir-ci se ferme aussi
   // suite à une vraie navigation (clic sur un lien, un groupe, "Plus" ou
   // "Paramètres", voir rendreLienOnglet/MenuGroupe/naviguerDepuisPlusMobile/
-  // onNaviguerVersParametres plus bas), donc chacun de ces points
+  // onOuvrirParametres plus bas), donc chacun de ces points
   // d'appel doit marquer la fermeture "sans historique" juste avant,
   // sinon le history.back() déclenché à la fermeture du tiroir annule la
   // navigation qui vient d'avoir lieu.
@@ -395,7 +395,7 @@ export function AppSidebar({
   // annule la navigation qui vient d'avoir lieu, exactement comme avant
   // le premier correctif. Chacun a donc besoin de son propre marqueur,
   // appelé au même endroit que pour le tiroir (voir MenuGroupe
-  // onNaviguer, onNaviguerVersParametres plus bas).
+  // onNaviguer, onOuvrirParametres plus bas).
   // "Plus" (actionsDeplie) n'a plus besoin de ce marqueur ici : depuis
   // le passage à MenuPlusChatFlottant.tsx (même jour), le "Plus" du
   // tiroir mobile ne touche plus jamais actionsDeplie -- ce state ne
@@ -407,7 +407,7 @@ export function AppSidebar({
     () => setActionsDeplie(false)
   );
   const { marquerFermetureSansHistorique: marquerGroupeSansHistorique } = useFermetureAuRetour(groupeOuvertId !== null, () => setGroupeOuvertId(null));
-  const { marquerFermetureSansHistorique: marquerProfilSansHistorique } = useFermetureAuRetour(profilDeplie, () => fermerProfilMenu(() => setProfilDeplie(false)));
+  useFermetureAuRetour(profilDeplie, () => fermerProfilMenu(() => setProfilDeplie(false)));
   useFermetureAuRetour(avisDeplie, () => setAvisDeplie(false));
 
   // Photo + nom affichés en bas de la sidebar (22/08/2026, demande
@@ -985,22 +985,6 @@ export function AppSidebar({
             onFermerMenu={() => fermerProfilMenu(() => setProfilDeplie(false))}
             enSortieMenu={profilEnSortie}
             pointRouge={misAJourDisponible}
-            onNaviguerVersParametres={() => {
-              // Même calque profilDeplie que la version mobile (voir
-              // MenuProfil mobile plus bas). Plus de naviguerVersSection
-              // ici (07/09/2026) : la navigation vient désormais du Link
-              // dans MenuProfil, ce callback ne gère plus que l'effet de
-              // bord (fermeture du menu profil).
-              marquerProfilSansHistorique();
-              garderLeChatOuvert("/parametres");
-            }}
-            onNaviguerVersProfil={() => {
-              // Même besoin que onNaviguerVersParametres juste au dessus,
-              // mais vers la section Profil directement (/parametres/profil,
-              // voir lib/sectionsParametres.tsx).
-              marquerProfilSansHistorique();
-              garderLeChatOuvert("/parametres/profil");
-            }}
             onSeDeconnecter={seDeconnecter}
           />
         ) : (
@@ -1206,41 +1190,9 @@ export function AppSidebar({
                 onFermerMenu={() => fermerProfilMenu(() => setProfilDeplie(false))}
                 enSortieMenu={profilEnSortie}
                 pointRouge={misAJourDisponible}
-                onNaviguerVersParametres={() => {
-                  // Le menu profil (profilDeplie) est un calque à part,
-                  // sa fermeture juste en dessous consomme sinon sa
-                  // propre entrée d'historique et annule quand même la
-                  // navigation, même raison que marquerTiroirSansHistorique.
-                  marquerProfilSansHistorique();
+                // La fenêtre des Paramètres s'ouvre sans changer de page : le tiroir se referme normalement.
+                onOuvrirParametres={() => {
                   setProfilDeplie(false);
-                  // 03/09/2026, même correctif que rendreLienOnglet/
-                  // naviguerDepuisPlusMobile plus haut.
-                  marquerTiroirSansHistorique();
-                  fermerTiroirMobile(() => setOuverte(false));
-                  // 04/09/2026 : ce bouton appelait un router.push brut,
-                  // sans jamais fermer le chat plein écran lui même (ni
-                  // marquer son calque, contrairement à tous les autres
-                  // liens du tiroir), la page Paramètres se chargeait
-                  // donc bien derrière, mais restait invisible, cachée
-                  // par le chat toujours affiché par dessus. Corrigé le
-                  // même jour en passant par naviguerVersSection au lieu
-                  // du router.push brut.
-                  // 07/09/2026 : naviguerVersSection (donc le router.push)
-                  // retiré d'ici -- MenuProfil utilise maintenant un vrai
-                  // Link pour "Paramètres" et pour le profil (même
-                  // technique que les autres sections), qui gère la
-                  // navigation lui-même. Les effets de bord ci-dessus
-                  // (fermeture du tiroir/menu, marquage historique)
-                  // restent nécessaires et inchangés, seule la navigation
-                  // en double a été retirée.
-                }}
-                onNaviguerVersProfil={() => {
-                  // Même besoin que onNaviguerVersParametres juste au
-                  // dessus, mais vers la section Profil directement
-                  // (/parametres/profil, voir lib/sectionsParametres.tsx).
-                  marquerProfilSansHistorique();
-                  setProfilDeplie(false);
-                  marquerTiroirSansHistorique();
                   fermerTiroirMobile(() => setOuverte(false));
                 }}
                 onSeDeconnecter={seDeconnecter}

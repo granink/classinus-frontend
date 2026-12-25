@@ -41,7 +41,7 @@ import { VisionneuseBibliotheque, type FichierBiblio } from "./VisionneuseBiblio
  * dans la navigation (fusion avec Bibliothèque décidée par Bourama, mais
  * l'intégration concrète est un autre chantier).
  *
- * Pas de mécanisme i18n branché (voir ParametresAccueil.tsx) : textes en
+ * Pas de mécanisme i18n branché (voir FenetreParametres.tsx) : textes en
  * dur en français.
  */
 

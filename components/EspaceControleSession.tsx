@@ -35,7 +35,7 @@ import { BoutonInfoSection } from "./BoutonInfoSection";
  * travail).
  *
  * Pas de mécanisme i18n branché dans ce projet (même constat que
- * ParametresAccueil.tsx/EspacePlugins.tsx) : textes en dur en français.
+ * FenetreParametres.tsx/EspacePlugins.tsx) : textes en dur en français.
  */
 
 type PluginControleSession = {

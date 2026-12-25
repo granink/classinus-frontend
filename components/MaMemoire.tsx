@@ -22,7 +22,7 @@ import { ReserveAuxComptes } from "@/components/ReserveAuxComptes";
 // un clic ouvre le détail d'un fichier (résumé, lignes, édition ligne par ligne,
 // Supprimer). Le détail remplace la liste dans le même écran, avec son bouton
 // retour : aucune adresse en plus, la liste déjà chargée reste en cache.
-// Effacer TOUTE la mémoire se fait dans Paramètres (components/ParametresAccueil.tsx).
+// Effacer TOUTE la mémoire se fait dans Paramètres (components/FenetreParametres.tsx).
 // Toute suppression demande la double confirmation (lib/confirmationOubliMemoire.ts).
 
 function MaMemoireContenu() {

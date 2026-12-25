@@ -35,7 +35,7 @@ import { obtenirLocale } from "@/lib/i18n/locale";
 // (ex. aperçu hors conversation), l'appel est simplement sauté.
 //
 // Pas de mécanisme i18n branché sur ce projet à ce jour (voir même constat
-// dans ParametresAccueil.tsx) : textes fixes en français, comme le reste de
+// dans FenetreParametres.tsx) : textes fixes en français, comme le reste de
 // l'app.
 
 type QCM = {

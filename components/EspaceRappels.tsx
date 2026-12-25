@@ -18,7 +18,7 @@ import { useInfoSection } from "./SectionPage";
  * méthodes que la version iOS : ce composant fonctionne donc sur les deux
  * plateformes sans code spécifique, sauf `ouvrirApp` (voir plus bas).
  *
- * Pas de mécanisme i18n branché (voir ParametresAccueil.tsx) : textes en
+ * Pas de mécanisme i18n branché (voir FenetreParametres.tsx) : textes en
  * dur en français.
  */
 
