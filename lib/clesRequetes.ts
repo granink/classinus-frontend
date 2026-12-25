@@ -44,6 +44,8 @@ export const clesRequetes = {
   skillsIndependants: ["compte", "skills-independants"] as const,
   mcpPersonnalises: ["compte", "mcp-personnalises"] as const,
   mesSites: ["compte", "mes-sites"] as const,
+  // Résultats de la recherche d'historique, gardés par personne et par mots cherchés.
+  rechercheHistorique: (userId: string, mots: string) => ["compte", "recherche-historique", userId, mots] as const,
   // Étiquettes et pays déjà utilisés par les produits publiés : liste commune à tous.
   filtresProduits: ["produits", "filtres"] as const,
   codes: ["codes"] as const,

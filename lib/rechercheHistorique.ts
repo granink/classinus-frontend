@@ -3,6 +3,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { supabase } from "@/lib/supabase";
 
 // Recherche dans l'historique, filtre en direct (21/12/2026, demande de Bourama). Le champ est à un
 // endroit (sous le bouton Créer de la barre latérale, en tête de l'historique en plein écran) et la
@@ -48,5 +49,27 @@ export function useRechercheHistorique(zone: ZoneRechercheHistorique): Etat {
     abonner,
     () => lire(zone),
     () => VIDE,
+  );
+}
+
+// Compte connecté, connu sans attendre à la réouverture du panneau. S'il change, quelle que soit la
+// façon dont on s'est déconnecté, les recherches gardées sont vidées.
+let compte: string | null = null;
+if (typeof window !== "undefined") {
+  supabase.auth.onAuthStateChange((_evenement, session) => {
+    const suivant = session?.user.id ?? null;
+    if (suivant === compte) return;
+    const precedent = compte;
+    compte = suivant;
+    if (precedent) viderRecherchesHistorique();
+    else ecouteurs.forEach((f) => f());
+  });
+}
+
+export function useCompteRecherche(): string | null {
+  return useSyncExternalStore(
+    abonner,
+    () => compte,
+    () => null,
   );
 }

@@ -8,6 +8,8 @@ if (lire("components/chat/ResultatsRechercheHistorique.tsx").includes("fermerRec
   erreurs.push("Choisir un résultat ne doit pas effacer la recherche.");
 if (!lire("components/AppSidebar.tsx").includes('railOuvert && !deuxEcrans ? "md:w-72"'))
   erreurs.push("La barre ne doit pas pousser quand deux écrans sont ouverts.");
+if (!lire("components/chat/ResultatsRechercheHistorique.tsx").includes("clesRequetes.rechercheHistorique"))
+  erreurs.push("La liste trouvée doit rester en cache quand le panneau se ferme.");
 if (erreurs.length) {
   console.error(erreurs.join("\n"));
   process.exit(1);
