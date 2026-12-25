@@ -142,7 +142,7 @@ const DOCUMENTS: PartieComparaison =
       },
       {
         tache: { fr: "Modifier un fichier Word, Excel ou PowerPoint existant", en: "Edit an existing Word, Excel or PowerPoint file" },
-        classinus: { fr: "Oui, l'original est conservé", en: "Yes, the original is kept" },
+        classinus: { fr: "Oui : texte, mise en forme, images et graphiques. L'original est conservé", en: "Yes: text, formatting, images and charts. The original is kept" },
         autre: OUI,
       },
       {
@@ -159,6 +159,14 @@ const DOCUMENTS: PartieComparaison =
         tache: { fr: "Choisir le modèle d'IA qui rédige", en: "Choose which AI model writes" },
         classinus: { fr: "Oui, plusieurs familles de modèles", en: "Yes, several model families" },
         autre: { fr: "Seulement les modèles Claude", en: "Claude models only" },
+      },
+      {
+        tache: { fr: "Modèles d'IA ouverts avec le compte gratuit", en: "AI models open on the free plan" },
+        classinus: {
+          fr: "DeepSeek V4.1 Flash, GLM 5.3, Qwen 3.8 27B, GLM 5.3 Flash, Qwen 3.8 Flash Next, Muse Glimmer 30B, Nemotron Nano Omni 30B et Free Models Router",
+          en: "DeepSeek V4.1 Flash, GLM 5.3, Qwen 3.8 27B, GLM 5.3 Flash, Qwen 3.8 Flash Next, Muse Glimmer 30B, Nemotron Nano Omni 30B and Free Models Router",
+        },
+        autre: { fr: "Des modèles Claude, avec une limite d'usage", en: "Claude models, with a usage limit" },
       },
       {
         tache: { fr: "Module installé dans Word, Excel et PowerPoint", en: "Add-in inside Word, Excel and PowerPoint" },
