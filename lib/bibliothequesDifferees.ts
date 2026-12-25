@@ -40,14 +40,16 @@ function fabrique<T>(charger: () => Promise<T>): Chargeur<T> {
   }
 
   function useValeur(actif = true): T | null {
-    const [pret, setPret] = useState<T | null>(valeur);
+    // Toujours `() => valeur` : une bibliothèque peut être une fonction (greffon rehype), que React
+    // exécuterait à vide au lieu de la ranger si on la lui passait directement.
+    const [pret, setPret] = useState<T | null>(() => valeur);
     useEffect(() => {
       if (!actif) return undefined;
       if (valeur) {
-        setPret(valeur);
+        setPret(() => valeur);
         return undefined;
       }
-      const prevenir = () => setPret(valeur);
+      const prevenir = () => setPret(() => valeur);
       abonnes.add(prevenir);
       lancer().catch((erreur) => console.warn("Chargement différé impossible", erreur));
       return () => {
