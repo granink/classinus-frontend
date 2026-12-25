@@ -12,6 +12,7 @@ import { lireGraphiques } from "@/lib/lecteurs/graphiquesExcel/lireGraphiques";
 import { normaliserDessins } from "@/lib/lecteurs/graphiquesExcel/normaliserDessins";
 import type { GraphiqueFeuille } from "@/lib/lecteurs/graphiquesExcel/types";
 import { lireImagesFeuille, type ImageFeuille } from "@/lib/lecteurs/imagesExcel";
+import { alignementVertical, borduresCellule, couleurArgb } from "@/lib/lecteurs/styleCellulesExcel";
 import { genreDeValeur, type CelluleLue } from "@/lib/lecteurs/selectionCellules";
 import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
 import { BarreApercuOffice } from "./BarreApercuOffice";
@@ -25,7 +26,8 @@ import type { PropsApercuOffice } from "./typesApercuOffice";
 // Aperçu d'un classeur Excel (.xlsx) dessiné par Classinus, sans le lecteur en ligne de Microsoft (05/12/2026,
 // demande de Bourama). Lecture avec exceljs, rendu en tableau : en-têtes de colonnes et de lignes, largeurs,
 // cellules fusionnées, gras, italique, couleurs de texte et de fond, alignement. Les feuilles sont des onglets
-// en bas, comme dans Excel. Les lignes s'affichent par paquets pour que les grands classeurs restent fluides.
+// en bas, comme dans Excel. La feuille reste blanche même en thème
+// sombre, avec l'alignement vertical et les bordures du fichier (25/12/2026). Les lignes s'affichent par paquets pour que les grands classeurs restent fluides.
 // Les graphiques (14/12/2026) sont lus dans le fichier d'origine et dessinés à leur place exacte par-dessus le
 // tableau (lib/lecteurs/graphiquesExcel, CalqueGraphiquesExcel.tsx), chargés seulement si la feuille en a.
 // Sur un classeur créé par Classinus (19/12/2026, demande de Bourama), des cellules se sélectionnent pour être
@@ -54,22 +56,6 @@ function lireFusions(feuille: Worksheet): Fusion[] {
     });
   }
   return fusions;
-}
-
-function couleurArgb(argb: string | undefined): string | undefined {
-  if (!argb || argb.length < 6) return undefined;
-  return `#${argb.slice(-6)}`;
-}
-
-// Sans fond propre, la case suit le thème de l'application (clair ou sombre). Un texte presque noir venu du
-// fichier serait illisible en thème sombre : dans ce cas on laisse la couleur du thème. Les couleurs franches
-// (rouge, bleu...) et tout texte sur une case colorée gardent la couleur du fichier.
-function couleurTexte(argb: string | undefined, avecFond: boolean): string | undefined {
-  const couleur = couleurArgb(argb);
-  if (!couleur || avecFond) return couleur;
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(couleur.slice(i, i + 2), 16));
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return luminance < 0.25 || luminance > 0.85 ? undefined : couleur;
 }
 
 function texteCellule(cellule: Cell, locale: "fr" | "en"): string {
@@ -161,9 +147,10 @@ function CorpsFeuille({
   );
 
   const lignes = Array.from({ length: lignesVisibles }, (_, i) => i + 1);
+  const quadrillage = feuille.views?.[0]?.showGridLines !== false;
 
   return (
-    <div className="relative" style={{ minWidth: etendue.largeur || undefined, minHeight: etendue.hauteur || undefined }}>
+    <div className="dj-feuille relative w-fit" style={{ minWidth: etendue.largeur || undefined, minHeight: etendue.hauteur || undefined }}>
     <table ref={tableRef} className="border-collapse bg-dj-surface text-[13px] text-dj-texte" style={{ tableLayout: "fixed" }}>
       <colgroup>
         <col style={{ width: LARGEUR_ENTETE_LIGNE }} />
@@ -209,13 +196,15 @@ function CorpsFeuille({
                     onClick={choix?.onClick}
                     rowSpan={fusion ? fusion.ligneFin - fusion.ligneDebut + 1 : undefined}
                     colSpan={fusion ? Math.min(fusion.colonneFin, nombreColonnes) - fusion.colonneDebut + 1 : undefined}
-                    className={`border border-dj-bordure px-1.5 py-0.5 align-bottom ${
+                    className={`px-1.5 py-0.5 ${
                       cellule.alignment?.wrapText ? "whitespace-pre-wrap break-words" : "overflow-hidden text-ellipsis whitespace-nowrap"
                     } ${choix?.className ?? ""}`}
                     style={{
                       ...choix?.style,
+                      ...borduresCellule(cellule.border, quadrillage),
+                      verticalAlign: alignementVertical(cellule.alignment?.vertical),
                       backgroundColor: fond,
-                      color: couleurTexte(police?.color?.argb, Boolean(fond)),
+                      color: couleurArgb(police?.color?.argb),
                       fontWeight: police?.bold ? 600 : undefined,
                       fontStyle: police?.italic ? "italic" : undefined,
                       textDecoration: police?.underline ? "underline" : undefined,

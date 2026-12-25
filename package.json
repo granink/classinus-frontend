@@ -16,6 +16,7 @@
     "test:connexions": "node tests/verifier-connexions.mjs",
     "test:lot-requetes": "node --experimental-strip-types tests/verifier-lot-requetes.mjs",
     "test:images-excel": "node tests/verifier-images-excel.mjs",
+    "test:style-excel": "node --experimental-strip-types tests/verifier-style-excel.mjs",
     "test:citations": "node --experimental-strip-types tests/verifier-citations.mjs",
     "test:longue-vue": "node --experimental-strip-types tests/verifier-longue-vue.mjs",
     "test:reecriture-passage": "node --experimental-strip-types tests/verifier-reecriture-passage.mjs",
