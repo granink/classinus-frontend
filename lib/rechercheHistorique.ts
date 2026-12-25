@@ -9,9 +9,10 @@ import { useSyncExternalStore } from "react";
 // liste filtrée s'affiche là où est la liste : les deux se parlent par cet état partagé, une entrée
 // par zone (barre d'ordinateur, tiroir du téléphone, plein écran) pour qu'elles ne se mélangent pas.
 export type ZoneRechercheHistorique = "rail" | "tiroir" | "plein";
-type Etat = { ouvert: boolean; texte: string };
+// saisie : la personne est en train d'écrire dans le champ.
+type Etat = { ouvert: boolean; texte: string; saisie: boolean };
 
-const VIDE: Etat = { ouvert: false, texte: "" };
+const VIDE: Etat = { ouvert: false, texte: "", saisie: false };
 const etats = new Map<ZoneRechercheHistorique, Etat>();
 const ecouteurs = new Set<() => void>();
 
@@ -25,7 +26,14 @@ export function majRechercheHistorique(zone: ZoneRechercheHistorique, partiel: P
 }
 
 export function fermerRechercheHistorique(zone: ZoneRechercheHistorique) {
-  majRechercheHistorique(zone, { ouvert: false, texte: "" });
+  majRechercheHistorique(zone, VIDE);
+}
+
+// La recherche reste jusqu'à ce que la personne l'enlève ou rouvre l'application (25/12/2026,
+// demande de Bourama). Au changement de compte, elle est vidée : elle n'est pas pour le suivant.
+export function viderRecherchesHistorique() {
+  etats.clear();
+  ecouteurs.forEach((f) => f());
 }
 
 function abonner(f: () => void) {

@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/Skeleton";
 import { appelerApi } from "@/lib/api";
 import { AGENT_INVITE_ID, type FilConversation } from "@/lib/contexteChat";
 import { titreCourt, titreSansPoints } from "@/components/chat/ListeHistorique";
-import { fermerRechercheHistorique, useRechercheHistorique, type ZoneRechercheHistorique } from "@/lib/rechercheHistorique";
+import { useRechercheHistorique, type ZoneRechercheHistorique } from "@/lib/rechercheHistorique";
 import { useLocale } from "@/lib/i18n/useLocale";
 
 // Liste filtrée de l'historique, affichée à la place de la liste normale pendant une recherche
@@ -79,7 +79,6 @@ export function ResultatsRechercheHistorique({
   }, [mots]);
 
   function choisir(fil: Resultat) {
-    fermerRechercheHistorique(zone);
     if (fil.conversation_id && fil.conversation_id === conversationActiveId && onChoisirActive) onChoisirActive();
     else onSelectionner(fil);
   }
