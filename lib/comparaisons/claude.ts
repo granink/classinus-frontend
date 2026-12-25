@@ -136,13 +136,8 @@ const DOCUMENTS: PartieComparaison =
         autre: OUI,
       },
       {
-        tache: { fr: "Mettre des images trouvées en ligne dans un Word, un PowerPoint ou un PDF", en: "Put images found online in a Word, PowerPoint or PDF file" },
+        tache: { fr: "Mettre des images trouvées en ligne dans un Word, un Excel, un PowerPoint ou un PDF", en: "Put images found online in a Word, Excel, PowerPoint or PDF file" },
         classinus: { fr: "Oui, il demande d'abord si vous en voulez", en: "Yes, it first asks whether you want some" },
-        autre: { fr: "Pas par défaut : cela dépend de l'accès réseau autorisé", en: "Not by default: it depends on the network access allowed" },
-      },
-      {
-        tache: { fr: "Mettre des images trouvées en ligne dans un Excel", en: "Put images found online in an Excel file" },
-        classinus: { fr: "Pas garanti", en: "Not guaranteed" },
         autre: { fr: "Pas par défaut : cela dépend de l'accès réseau autorisé", en: "Not by default: it depends on the network access allowed" },
       },
       {
