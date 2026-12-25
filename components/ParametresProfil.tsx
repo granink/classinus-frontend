@@ -4,7 +4,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Camera } from "lucide-react";
-import { appelerApiFichier, lireMonProfil, enregistrerMonProfil, obtenirMonStatut } from "@/lib/api";
+import { appelerApiFichier, enregistrerMonProfil } from "@/lib/api";
+import { lireMonProfil, obtenirMonStatut } from "@/lib/apiCompte";
 import { messageErreur, ErreurApi } from "@/lib/erreurs";
 import { Skeleton } from "./Skeleton";
 import { CTACompteRequis } from "./CTACompteRequis";

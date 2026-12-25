@@ -16,6 +16,8 @@ import { useGlissementFermeture } from "@/lib/useGlissementFermeture";
 import { useIdentifiantCompte } from "@/lib/useIdentifiantCompte";
 import { messageErreur } from "@/lib/erreurs";
 import { nomSansExtensionDeLien } from "@/lib/langagesCode";
+import { clesRequetes } from "@/lib/clesRequetes";
+import { lireViaCache } from "@/lib/lecturesPartagees";
 
 // 26/09/2026, chantier "éditeur de code du Bureau" (demande Bourama :
 // l'éditeur n'a pas d'explorateur intégré, comme Thonny -- juste
@@ -92,7 +94,10 @@ export function DialogueOuvrirEditeur({
     }
     (async () => {
       try {
-        const [f, d] = await Promise.all([listerBibliothequePersonnelle(), listerDossiersBibliotheque()]);
+        const [f, d] = await Promise.all([
+          lireViaCache(clesRequetes.bibliothequeFichiers, listerBibliothequePersonnelle),
+          lireViaCache(clesRequetes.bibliothequeDossiers, listerDossiersBibliotheque),
+        ]);
         setFichiers(f.filter(estOuvrable));
         setDossiers(d);
       } catch (e) {

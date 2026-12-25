@@ -23,6 +23,8 @@ import { OngletsTriProduits } from "@/components/produits/OngletsTriProduits";
 import { PanneauFiltresProduits, classeBoutonFiltre } from "@/components/produits/PanneauFiltresProduits";
 import { SkeletonListeProduits } from "@/components/produits/SkeletonProduits";
 import { CLASSE_BOUTON_PRIMAIRE, CLASSE_BOUTON_SECONDAIRE } from "@/components/produits/champsProduit";
+import { clesRequetes } from "@/lib/clesRequetes";
+import { lireViaCache } from "@/lib/lecturesPartagees";
 
 // Liste publique des produits : recherche, onglets de tri (plus récents par défaut, plus likés, plus visités, plus
 // commentés), filtre par type, bouton Filtres (étiquettes et pays), chargement de la suite.
@@ -90,7 +92,7 @@ export function ListeProduits({ produitsInitiaux }: { produitsInitiaux: ProduitP
     setChargementFiltres(true);
     setErreurFiltres(false);
     try {
-      setFiltres(await lireFiltresProduits());
+      setFiltres(await lireViaCache(clesRequetes.filtresProduits, lireFiltresProduits, 0));
     } catch {
       setErreurFiltres(true);
     } finally {

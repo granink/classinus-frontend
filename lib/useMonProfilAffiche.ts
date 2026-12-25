@@ -3,7 +3,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { lireMonProfil } from "@/lib/api";
+import { lireMonProfil } from "@/lib/apiCompte";
 import { supabase } from "@/lib/supabase";
 import { libelleParLangue } from "@/lib/effortModele";
 

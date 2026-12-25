@@ -18,6 +18,8 @@ import { messageErreur, ErreurApi } from "@/lib/erreurs";
 import { Skeleton } from "./Skeleton";
 import { CompteRequisModal } from "./CompteRequisModal";
 import { BoutonAvecIA } from "./BoutonAvecIA";
+import { clesRequetes } from "@/lib/clesRequetes";
+import { lireViaCache, oublierLecture } from "@/lib/lecturesPartagees";
 
 /** Créé le 06/09/2026, Partie 9 (frontend) : profil d'un établissement +
  * ses publications validées (publiques pour tout le monde, privées en
@@ -47,7 +49,7 @@ export function EtablissementDetail({ etablissementId }: { etablissementId: stri
     listerPublicationsEtablissement(etablissementId)
       .then(setPublications)
       .catch((e) => setErreur(messageErreur(e)));
-    listerMesRattachementsEtablissements()
+    lireViaCache(clesRequetes.etablissementsMesRattachements, listerMesRattachementsEtablissements)
       .then((liste) => setEtat(liste.find((r) => r.etablissement_id === etablissementId)?.etat ?? null))
       .catch(() => setEtat(null));
   }, [etablissementId]);
@@ -58,6 +60,7 @@ export function EtablissementDetail({ etablissementId }: { etablissementId: stri
     try {
       const maj = action === "suivre" ? await suivreEtablissement(etablissementId) : await demanderConnexionEtablissement(etablissementId);
       setEtat(maj.etat);
+      oublierLecture(clesRequetes.etablissementsMesRattachements);
     } catch (e) {
       if (e instanceof ErreurApi && e.statusCode === 401) {
         setCompteRequisPour(action);

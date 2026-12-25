@@ -11,6 +11,8 @@ import { PARAMETRES_OUVERTURE } from "@/lib/ouvertureParUrl";
 import { ROUTES_PERSONNALISER } from "@/lib/routesPersonnaliser";
 import { CTACompteRequis } from "@/components/CTACompteRequis";
 import { Skeleton } from "@/components/Skeleton";
+import { clesRequetes } from "@/lib/clesRequetes";
+import { lireViaCache } from "@/lib/lecturesPartagees";
 
 /**
  * Publier un de ses skills depuis le catalogue public (25/11/2026, demande de Bourama) : le skill
@@ -24,7 +26,7 @@ export function PublierUnSkill({ onPublie, onFermer }: { onPublie: () => void; o
   const [erreur, setErreur] = useState<string | null>(null);
 
   useEffect(() => {
-    listerSkillsIndependants()
+    lireViaCache(clesRequetes.skillsIndependants, listerSkillsIndependants)
       .then(setListe)
       .catch((e) => {
         if (e instanceof ErreurApi && e.statusCode === 401) setSansCompte(true);

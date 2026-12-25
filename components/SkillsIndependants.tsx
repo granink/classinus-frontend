@@ -10,6 +10,8 @@ import { ImportDepuisAutreIA } from "@/components/ImportDepuisAutreIA";
 import { appliquerEntete, lireEntete } from "@/lib/enteteSkill";
 import { ApercuSkillMd, BasculeFormatBrut } from "@/components/ApercuSkillMd";
 import { LigneNomSkill } from "@/components/EnteteSkillModifiable";
+import { clesRequetes } from "@/lib/clesRequetes";
+import { lireViaCache } from "@/lib/lecturesPartagees";
 
 type FichierEdition = { chemin: string; contenu: string; binaire?: boolean };
 
@@ -49,7 +51,7 @@ export function SkillsIndependants() {
   const modifie = empreinte(nom, description, actif, fichiers) !== enregistre.current;
 
   async function charger() {
-    try { setListe(await listerSkillsIndependants()); }
+    try { setListe(await lireViaCache(clesRequetes.skillsIndependants, listerSkillsIndependants, 0)); }
     catch (e) { setErreur(messageErreur(e)); }
     finally { setChargementListe(false); }
   }

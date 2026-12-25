@@ -34,6 +34,18 @@ export const clesRequetes = {
   contexteRessources: (serveurId: string) => ["contexte-chat", "ressources", serveurId] as const,
   // Prompts (modèles de consigne) d'un connecteur ou d'une application, onglet Prompts (11/12/2026).
   contextePrompts: (serveurId: string) => ["contexte-chat", "prompts", serveurId] as const,
+  // Profil et statut du compte (lus par une dizaine d'écrans à l'ouverture) : une entrée par personne connectée.
+  monProfil: (userId: string) => ["compte", "profil", userId] as const,
+  monStatut: (userId: string) => ["compte", "statut", userId] as const,
+  // Racine commune du profil et du statut : toute écriture sur le compte les marque périmés d'un coup.
+  compte: ["compte"] as const,
+  rattachementsCodes: ["compte", "rattachements-codes"] as const,
+  // Listes propres à la personne, lues par deux écrans chacune : toute écriture les marque périmées (racine compte).
+  skillsIndependants: ["compte", "skills-independants"] as const,
+  mcpPersonnalises: ["compte", "mcp-personnalises"] as const,
+  mesSites: ["compte", "mes-sites"] as const,
+  // Étiquettes et pays déjà utilisés par les produits publiés : liste commune à tous.
+  filtresProduits: ["produits", "filtres"] as const,
   codes: ["codes"] as const,
   programmeNotions: (codeId: string) => ["programme-notions", "notions", codeId] as const,
   etablissements: ["etablissements"] as const,

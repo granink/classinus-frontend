@@ -12,6 +12,8 @@ import { textesSites } from "@/lib/i18n/textesSites";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { texteCreations } from "@/lib/i18n/textesCreations";
 import { sansAccents } from "./sansAccents";
+import { clesRequetes } from "@/lib/clesRequetes";
+import { lireViaCache } from "@/lib/lecturesPartagees";
 
 // Onglet Sites de Mes créations (18/12/2026, demande de Bourama) : les sites publiés et, pour chacun, les messages
 // envoyés par les visiteurs.
@@ -26,7 +28,7 @@ export function MesSites({ recherche = "" }: { recherche?: string }) {
 
   const charger = useCallback(() => {
     setErreur(false);
-    listerMesSites().then(setSites).catch(() => setErreur(true));
+    lireViaCache(clesRequetes.mesSites, listerMesSites, 0).then(setSites).catch(() => setErreur(true));
   }, []);
   useEffect(charger, [charger]);
 

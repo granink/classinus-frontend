@@ -5,7 +5,8 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { lireMonProfil, mettreAJourMonProfil } from "@/lib/api";
+import { mettreAJourMonProfil } from "@/lib/api";
+import { lireMonProfil } from "@/lib/apiCompte";
 import { AppSidebar } from "@/components/AppSidebar";
 import { ChatFlottant } from "@/components/chat/ChatFlottant";
 import { FenetresSections } from "@/components/chat/FenetresSections";

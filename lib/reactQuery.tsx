@@ -6,6 +6,7 @@ import { useState } from "react";
 import { QueryClient } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
+import { brancherClientRequetes } from "@/lib/lecturesPartagees";
 
 // Créé le 17/09/2026, demande Bourama : cache/état partagé pour toutes
 // les sections de l'app (Bibliothèque, Dossiers, Comportements,
@@ -74,6 +75,9 @@ export function FournisseurRequetes({ children }: { children: React.ReactNode })
   // cache) neuf à chaque fois, ce qui viderait tout le travail de ce
   // fichier.
   const [queryClient] = useState(creerQueryClient);
+  // Affectation sans effet de bord ailleurs : refaite à l'identique à chaque rendu, elle est donc sûre, et elle
+  // est prête avant les effets des écrans enfants, qui lisent le cache dès leur premier chargement.
+  brancherClientRequetes(queryClient);
   const [persister] = useState(() => {
     if (typeof window === "undefined") return undefined;
     return createSyncStoragePersister({ storage: window.sessionStorage });

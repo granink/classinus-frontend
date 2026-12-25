@@ -4,7 +4,7 @@
 
 import { useCallback, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { lireMonProfil } from "@/lib/api";
+import { lireMonProfil } from "@/lib/apiCompte";
 
 const PREFIXE_CLE = "dj_profil_public_propose_";
 

@@ -4,7 +4,7 @@
 
 import { useEffect, useContext, useState } from "react";
 import { Monitor, Sun, Moon } from "lucide-react";
-import { lireMonProfil } from "@/lib/api";
+import { lireMonProfil } from "@/lib/apiCompte";
 import { messageErreur, ErreurApi } from "@/lib/erreurs";
 import { useTheme, type ChoixTheme } from "@/lib/useTheme";
 import { ParametresPreferencesSkeleton } from "./ParametresPreferencesSkeleton";

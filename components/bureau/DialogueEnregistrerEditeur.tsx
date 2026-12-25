@@ -15,6 +15,8 @@ import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { useGlissementFermeture } from "@/lib/useGlissementFermeture";
 import { messageErreur } from "@/lib/erreurs";
 import { SelectPersonnalise } from "@/components/SelectPersonnalise";
+import { clesRequetes } from "@/lib/clesRequetes";
+import { lireViaCache } from "@/lib/lecturesPartagees";
 
 // 26/09/2026, chantier "éditeur de code du Bureau" (demande Bourama : nom
 // obligatoire, dossier optionnel -- comme le reste de la bibliothèque,
@@ -52,7 +54,7 @@ export function DialogueEnregistrerEditeur({
   useEffect(() => {
     (async () => {
       try {
-        setDossiers(await listerDossiersBibliotheque());
+        setDossiers(await lireViaCache(clesRequetes.bibliothequeDossiers, listerDossiersBibliotheque));
       } catch (e) {
         setErreur(messageErreur(e));
       } finally {
