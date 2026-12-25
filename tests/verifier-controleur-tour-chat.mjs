@@ -7,6 +7,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
+import { lireComposant } from "./lecture-composants.mjs";
 
 const require = createRequire(import.meta.url);
 const ts = require("typescript");
@@ -51,7 +52,7 @@ const { ouvrirControleurTour, fermerControleurTour } = await import(`data:text/j
 
 // 4. Branchement dans le chat : les six envois passent par ces deux fonctions, et plus aucun
 // n'écrit la référence à la main (c'est là que la garde manquait).
-const chat = await readFile(new URL("../components/chat/ChatIA.tsx", import.meta.url), "utf8");
+const chat = lireComposant("components/chat/ChatIA.tsx");
 const compte = (re) => (chat.match(re) || []).length;
 assert.equal(compte(/ouvrirControleurTour\(controleurAbandonRef\)/g), 6, "les 6 envois ouvrent leur contrôleur au même endroit");
 assert.equal(compte(/fermerControleurTour\(controleurAbandonRef, controleur\)/g), 6, "les 6 envois le libèrent au même endroit");

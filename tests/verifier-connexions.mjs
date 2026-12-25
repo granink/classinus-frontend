@@ -3,12 +3,13 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { readdirSync } from "node:fs";
+import { lireComposant } from "./lecture-composants.mjs";
 
 const lire = (chemin) => readFile(new URL(chemin, import.meta.url), "utf8");
 const [catalogue, espace, barre, api, packageJson, guideClaude] = await Promise.all([
   lire("../lib/outils.ts"),
   lire("../components/connexions/EspaceConnexions.tsx"),
-  lire("../components/chat/BarreDeSaisie.tsx"),
+  Promise.resolve(lireComposant("components/chat/BarreDeSaisie.tsx")),
   Promise.all(readdirSync(new URL("../lib/", import.meta.url)).filter((f) => /^api.*\.ts$/.test(f)).sort().map((f) => lire(`../lib/${f}`))).then((parties) => parties.join("\n")),
   lire("../package.json"),
   lire("../components/EspaceConnecterClaude.tsx"),

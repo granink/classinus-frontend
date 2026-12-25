@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
+import { lireComposant } from "./lecture-composants.mjs";
 
 const require = createRequire(import.meta.url);
 const ts = require("typescript");
@@ -43,7 +44,7 @@ for (const [statut, code, attendu] of cas) {
 }
 
 // Branchement dans le chat : plus aucun « Réessayer » qui repart de zéro sans distinction.
-const chat = await readFile(new URL("../components/chat/ChatIA.tsx", import.meta.url), "utf8");
+const chat = lireComposant("components/chat/ChatIA.tsx");
 assert.equal((chat.match(/erreurTour: \{ code: codeDepuisException\(e\) \}/g) || []).length, 5, "les 5 catch posent le code d'erreur");
 assert.ok(!chat.includes("erreur: true"), "plus d'ancien drapeau erreur");
 assert.equal((chat.match(/erreurs_typees: true/g) || []).length, 5, "les 5 appels du chat demandent les erreurs typées");

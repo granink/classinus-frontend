@@ -5,6 +5,9 @@ on:
     paths:
       - "components/chat/BarreDeSaisie.tsx"
       - "components/chat/ChatIA.tsx"
+      - "components/chat/chatIA/**"
+      - "components/chat/barreDeSaisie/**"
+      - "tests/lecture-composants.mjs"
       - "components/chat/EditeurVideoContextuel.tsx"
       - "components/chat/MenuChoixVideoJointe.tsx"
       - "components/chat/LigneApercuPieces.tsx"

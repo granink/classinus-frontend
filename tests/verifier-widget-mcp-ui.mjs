@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import ts from "typescript";
+import { lireComposant } from "./lecture-composants.mjs";
 
 // Widgets MCP-UI (04/11/2026) : protocole de messages et câblage.
 const lire = (c) => readFile(new URL(c, import.meta.url), "utf8");
@@ -78,7 +79,7 @@ assert.equal(m.masquerLigneRessource(t, [{}]), "Submitted 1 job");
 assert.equal(m.masquerLigneRessource(t, []), t);
 
 // Câblage et sécurité du composant.
-const [comp, chat, bulle, ligne] = await Promise.all(["../components/chat/WidgetMcpUi.tsx", "../components/chat/ChatIA.tsx", "../components/chat/OutilResultatBulle.tsx", "../components/chat/LigneOutil.tsx"].map(lire));
+const [comp, chat, bulle, ligne] = await Promise.all(["../components/chat/WidgetMcpUi.tsx", "../components/chat/ChatIA.tsx", "../components/chat/OutilResultatBulle.tsx", "../components/chat/LigneOutil.tsx"].map((chemin) => (chemin.endsWith("ChatIA.tsx") ? Promise.resolve(lireComposant("components/chat/ChatIA.tsx")) : lire(chemin))));
 const code = comp.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 assert.ok(comp.includes('srcDoc: ressource.contenu, sandbox: "allow-scripts" }'), "HTML sans allow-same-origin");
 assert.ok(!code.includes("allow-top-navigation") && !code.includes("allow-popups"), "pas de navigation ni popups");
