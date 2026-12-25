@@ -7,7 +7,7 @@ import { clientLecture } from "@/lib/serveurBlog";
 // code. Tout vient de la table pages_site (écrite depuis /admin/pages). Aucun texte de repli : un élément absent
 // n'est simplement pas affiché. La lecture ne lance jamais d'erreur.
 
-export type NomPageSite = "decouvrir" | "documentation" | "news" | "blog" | "apropos";
+export type NomPageSite = "decouvrir" | "documentation" | "news" | "blog" | "comparaison" | "apropos";
 
 export type ElementPage = {
   id: string;

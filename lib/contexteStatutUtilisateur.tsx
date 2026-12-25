@@ -23,7 +23,8 @@
 // ParametresPreferences), jamais reluе automatiquement ensuite.
 
 import { createContext, useCallback, useEffect, useState } from "react";
-import { obtenirMonStatut, enregistrerMonProfil } from "@/lib/api";
+import { enregistrerMonProfil } from "@/lib/api";
+import { obtenirMonStatut } from "@/lib/apiCompte";
 import { hydraterModelePrefere } from "@/lib/modeleActif";
 import { hydraterModeReponse, hydraterModeReponseLocal } from "@/lib/modeReponse";
 import { aChoisiLocale, definirLocale, obtenirLocale, type Locale } from "@/lib/i18n/locale";

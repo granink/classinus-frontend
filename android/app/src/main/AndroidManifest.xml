@@ -65,6 +65,7 @@
                 <data android:pathPrefix="/bureau" />
                 <data android:pathPrefix="/cgu" />
                 <data android:pathPrefix="/communaute" />
+                <data android:pathPrefix="/comparaison" />
                 <data android:pathPrefix="/comparer-a-claude" />
                 <data android:pathPrefix="/comportements" />
                 <data android:pathPrefix="/confidentialite" />

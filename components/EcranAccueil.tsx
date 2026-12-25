@@ -8,7 +8,9 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { MessageSquare, Library, type LucideIcon } from "lucide-react";
 import { TeteOiseau } from "@/components/chat/TeteOiseau";
-import { appelerApi } from "@/lib/api";
+import { appelerApi, listerBibliothequePersonnelle } from "@/lib/api";
+import { clesRequetes } from "@/lib/clesRequetes";
+import { lireViaCache } from "@/lib/lecturesPartagees";
 import { dateRelative } from "@/lib/dateRelative";
 import { useOuvrirChat, useOuvrirConversation } from "@/lib/contexteChat";
 import { texteAccueilTableauDeBordSelonHeure } from "@/lib/salutations";
@@ -121,9 +123,7 @@ export function EcranAccueil() {
 
       // Fichiers récemment ajoutés à la Bibliothèque.
       try {
-        const fichiers: { id: string; nom_fichier: string; created_at: string }[] = await appelerApi(
-          "/api/bibliotheque"
-        );
+        const fichiers = await lireViaCache(clesRequetes.bibliothequeFichiers, listerBibliothequePersonnelle);
         for (const f of fichiers) {
           items.push({
             id: `biblio-${f.id}`,

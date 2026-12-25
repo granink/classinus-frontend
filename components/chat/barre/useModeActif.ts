@@ -8,10 +8,12 @@ import {
   listerMesRattachementsCodes,
   obtenirModeActif,
   definirModeActif,
-  obtenirMonStatut,
   type RattachementCode,
 } from "@/lib/api";
+import { obtenirMonStatut } from "@/lib/apiCompte";
 import { useMasquage } from "@/lib/useMasquage";
+import { clesRequetes } from "@/lib/clesRequetes";
+import { lireViaCache } from "@/lib/lecturesPartagees";
 
 /**
  * Code enseignant actif sur une conversation (Partie 6, plan confiance
@@ -72,7 +74,7 @@ export function useModeActif(
     }
     let annule = false;
     setChargement(true);
-    Promise.all([listerMesRattachementsCodes(), obtenirModeActif(conversationId), obtenirMonStatut()])
+    Promise.all([lireViaCache(clesRequetes.rattachementsCodes, listerMesRattachementsCodes), obtenirModeActif(conversationId), obtenirMonStatut()])
       .then(async ([rat, mode, statut]) => {
         if (annule) return;
         const estMineur = statut.est_majeur === false;

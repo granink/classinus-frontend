@@ -16,6 +16,7 @@ import { EditeurVideoContextuel } from "./EditeurVideoContextuel";
 import { MenuChoixVideoJointe } from "./MenuChoixVideoJointe";
 import type { ContexteVideoMontage } from "@/lib/videoMontage";
 import dynamic from "next/dynamic";
+import { fichiersColles } from "@/lib/collageFichiers";
 import { rendreFormuleKatex, useBibliothequesBarre } from "@/lib/bibliothequesDifferees";
 import { messageErreur } from "@/lib/erreurs";
 import { Skeleton } from "../Skeleton";
@@ -1041,16 +1042,15 @@ export function BarreDeSaisie({
   }
 
   function gererCollage(e: React.ClipboardEvent<HTMLTextAreaElement>) {
+    const colles = fichiersColles(e.clipboardData);
+    if (colles.length) {
+      e.preventDefault();
+      if (!exigerCompte("Crée un compte ou connecte-toi pour joindre un fichier.")) ajouterFichiers(colles);
+      return;
+    }
     const texteColleBrut = e.clipboardData.getData("text/plain");
     const langage = detecterLangageCode(texteColleBrut);
 
-    // LaTeX (2026-07-27, corrige un conflit signalé par Bourama) : ne
-    // part plus vers la pièce jointe "Formule collée" -- ça empêchait
-    // l'aperçu en direct au-dessus du champ (segmenterTexteAvecFormules)
-    // de jamais voir cette formule, puisqu'elle n'atteignait jamais
-    // `texte`, les deux mécanismes se marchant dessus. Un collage LaTeX
-    // s'insère maintenant normalement dans le champ, entouré de $$...$$
-    // s'il ne l'était pas déjà, pour que l'aperçu le rende tout de suite.
     if (langage === "latex") {
       e.preventDefault();
       const contenuDelimite = /\$/.test(texteColleBrut) ? texteColleBrut : `$$${texteColleBrut.trim()}$$`;

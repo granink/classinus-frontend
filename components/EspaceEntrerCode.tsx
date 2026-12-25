@@ -15,6 +15,8 @@ import { Skeleton } from "./Skeleton";
 import { CTACompteRequis } from "./CTACompteRequis";
 import { BoutonInfoSection } from "./BoutonInfoSection";
 import { VoirSkillRecuModal } from "@/components/VoirSkillRecuModal";
+import { clesRequetes } from "@/lib/clesRequetes";
+import { lireViaCache } from "@/lib/lecturesPartagees";
 
 /**
  * Bloc "Entrer un code" (réécrit le 14/08/2026, demande Bourama --
@@ -48,7 +50,7 @@ export function EspaceEntrerCode({ sansEnTete = false }: { sansEnTete?: boolean 
 
   function charger() {
     setChargement(true);
-    listerMesRattachementsCodes()
+    lireViaCache(clesRequetes.rattachementsCodes, listerMesRattachementsCodes)
       .then(setRattachements)
       .catch((e) => {
         if (e instanceof ErreurApi && e.statusCode === 401) {

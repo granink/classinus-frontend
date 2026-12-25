@@ -26,6 +26,8 @@ import { ChampImagesProduit, type ImageEdition } from "@/components/produits/Cha
 import { ChampLogoProduit, type LogoEdition } from "@/components/produits/ChampLogoProduit";
 import { EditeurDescriptionProduit } from "@/components/produits/EditeurDescriptionProduit";
 import { CLASSE_BOUTON_PRIMAIRE, CLASSE_BOUTON_SECONDAIRE, CLASSE_CHAMP, CLASSE_LIBELLE, CLASSE_NOM_CHAMP } from "@/components/produits/champsProduit";
+import { clesRequetes } from "@/lib/clesRequetes";
+import { lireViaCache } from "@/lib/lecturesPartagees";
 
 // Adresse saisie : sans « http » devant, on ajoute « https:// ». Renvoie une adresse complète ou "" si invalide.
 export function normaliserAdresse(saisie: string): string {
@@ -93,7 +95,7 @@ export function FormulaireProduit({
   // Si le serveur ne répond pas, le formulaire reste utilisable : on écrit simplement sa valeur.
   useEffect(() => {
     let actif = true;
-    lireFiltresProduits()
+    lireViaCache(clesRequetes.filtresProduits, lireFiltresProduits)
       .then((f) => actif && setFiltres(f))
       .catch((erreurIgnoree) => { console.debug("FormulaireProduit : erreur ignorée", erreurIgnoree); });
     return () => {

@@ -31,7 +31,7 @@ import { useInfoSection } from "./SectionPage";
  * ajoutés aussi sur listerAppsAutorisees()/journalAccessibilite()/
  * journalActions() (avant : nom de paquet technique brut affiché partout).
  *
- * Pas de mécanisme i18n branché (voir ParametresAccueil.tsx) : textes en
+ * Pas de mécanisme i18n branché (voir FenetreParametres.tsx) : textes en
  * dur en français.
  */
 

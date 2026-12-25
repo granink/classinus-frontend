@@ -25,6 +25,8 @@ import { CTACompteRequis } from "@/components/CTACompteRequis";
 import { CarteMcpPersonnalise, PanneauMcpPersonnalise, type ResultatTestMcp } from "@/components/connexions/CarteMcpPersonnalise";
 import { PanneauFormulaireMcp, type ValeursMcp } from "@/components/connexions/PanneauFormulaireMcp";
 import { Skeleton } from "@/components/Skeleton";
+import { clesRequetes } from "@/lib/clesRequetes";
+import { lireViaCache } from "@/lib/lecturesPartagees";
 
 // Message prérempli envoyé au chat par le bouton « Le faire avec Classinus » (traduit à l'envoi).
 const TEXTE_DEMANDE_IA = "Je veux connecter un nouvel outil à Classinus avec un serveur MCP. Demande-moi lequel, puis cherche son serveur officiel et propose-le moi.";
@@ -52,7 +54,7 @@ export function McpPersonnalises({ serveurSeul, onFermer }: { serveurSeul?: stri
   const recharger = useCallback(async () => {
     setErreur(null);
     try {
-      const resultat = await listerMcpPersonnalises();
+      const resultat = await lireViaCache(clesRequetes.mcpPersonnalises, listerMcpPersonnalises, 0);
       setServeurs(resultat.serveurs ?? []);
     } catch (e) {
       gererErreur(e);

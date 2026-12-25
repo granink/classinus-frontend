@@ -25,6 +25,8 @@ import { LogoMcp } from "@/components/connexions/LogoMcp";
 import { EtapeJetonServeurMcp } from "@/components/chat/EtapeJetonServeurMcp";
 import { FormulaireServeurMcpCarte } from "@/components/chat/FormulaireServeurMcpCarte";
 import { BOUTON_PRINCIPAL, BOUTON_SECONDAIRE } from "@/components/chat/stylesServeurMcp";
+import { clesRequetes } from "@/lib/clesRequetes";
+import { lireViaCache } from "@/lib/lecturesPartagees";
 
 // Carte du bloc ```serveurmcp``` (27/10/2026, demande de Bourama) : l'IA a trouvé un serveur MCP que
 // Classinus ne connaît pas et le propose. Règle de la carte : rien n'est ajouté sans un clic de la
@@ -82,7 +84,7 @@ export function CarteServeurMcp({ code, onUtiliser }: { code: string; onUtiliser
     setPhase({ nom: "verification" });
     setErreurAction(null);
     try {
-      const { serveurs } = await listerMcpPersonnalises();
+      const { serveurs } = await lireViaCache(clesRequetes.mcpPersonnalises, listerMcpPersonnalises);
       if (numero !== numeroChargement.current) return;
       setServeursExistants(serveurs ?? []);
       const existant = url ? (serveurs ?? []).find((s) => memeAdresse(s.url, url)) : undefined;

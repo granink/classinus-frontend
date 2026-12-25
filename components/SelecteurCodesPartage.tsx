@@ -8,6 +8,8 @@ import { listerMesCodes, modifierCode, type CodePartage } from "@/lib/api";
 import { messageErreur } from "@/lib/erreurs";
 import { CaseACocher } from "./CaseACocher";
 import { Skeleton } from "./Skeleton";
+import { clesRequetes } from "@/lib/clesRequetes";
+import { lireViaCache, oublierLecture } from "@/lib/lecturesPartagees";
 
 /**
  * 12/09/2026, chantier "Mes codes = un vrai éditeur" (demande Bourama) :
@@ -40,7 +42,7 @@ export function SelecteurCodesPartage({
   const [erreur, setErreur] = useState<string | null>(null);
 
   useEffect(() => {
-    listerMesCodes()
+    lireViaCache(clesRequetes.codes, listerMesCodes)
       .then(setCodes)
       .catch(() => setCodes([]));
   }, []);
@@ -62,6 +64,7 @@ export function SelecteurCodesPartage({
     const patch = type === "comportement" ? { comportement_ids: nouveaux } : { dossier_ids: nouveaux };
     try {
       const maj = await modifierCode(c.id, patch);
+      oublierLecture(clesRequetes.codes);
       const suivants = (codes || []).map((x) => (x.id === maj.id ? maj : x));
       setCodes(suivants);
       if (type === "comportement") {

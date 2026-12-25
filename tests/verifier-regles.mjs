@@ -37,6 +37,12 @@
 // R12 Aucun nouvel import, fonction ou variable inutilisé (le compilateur TypeScript le signale avec
 //     noUnusedLocals). Le code mort grossit les fichiers et cache les vrais problèmes : le nombre par
 //     fichier ne peut que baisser, et un fichier propre doit le rester.
+// R14 Une lecture du serveur que plusieurs écrans partagent (profil, statut, bibliothèque, codes,
+//     rattachements, filtres, skills, connecteurs) ne part jamais deux fois : elle passe par le cache
+//     de l'application (lireViaCache dans lib/lecturesPartagees.ts), ou elle est lue dans un queryFn
+//     de React Query. Un appel direct à une lecture de la liste LECTURES_PARTAGEES est refusé, et une
+//     lecture sans argument appelée directement depuis deux composants différents est refusée tant
+//     qu'elle n'est pas ajoutée à cette liste et branchée sur le cache. Zéro toléré.
 // R7  Aucun nouveau @ts-ignore, @ts-nocheck, eslint-disable ni type any (sauf la désactivation des
 //     dépendances React expliquée par un commentaire juste au-dessus). Le nombre par fichier ne peut
 //     que baisser.
@@ -60,6 +66,14 @@ const LIBS_LOURDES = [
   'mathlive', 'pdfjs-dist', 'leaflet', 'mermaid', '@tiptap/react', 'jszip', 'docx-preview',
   'pptx-preview', 'libarchive.js', 'heic-to', 'rehype-katex', 'rehype-raw',
 ];
+// Lectures partagées par plusieurs écrans : elles ne se lisent que par lireViaCache (ou dans un queryFn).
+const LECTURES_PARTAGEES = [
+  'listerMesCodes', 'listerDossiersBibliotheque', 'listerBibliothequePersonnelle',
+  'listerMesRattachementsCodes', 'listerMesRattachementsEtablissements', 'lireFiltresProduits',
+  'listerSkillsIndependants', 'listerMcpPersonnalises', 'listerMesSites',
+];
+// Déjà branchées sur le cache à la source (lib/apiCompte.ts) : les écrans peuvent les appeler directement.
+const LECTURES_EN_CACHE_A_LA_SOURCE = ['lireMonProfil', 'obtenirMonStatut'];
 const ENTREES_DEMARRAGE = ['app/layout.tsx', 'app/(app)/layout.tsx', 'app/(app)/page.tsx'];
 const LIBS_SANS_DOUBLON = ['katex', 'mermaid', 'highlight.js', 'recharts', 'framer-motion', 'react-markdown', 'three', 'exceljs', 'pdfjs-dist', 'leaflet', 'mathlive'];
 
@@ -140,6 +154,14 @@ function importeEnStatique(texte, lib) {
   return motif.test(texte);
 }
 
+const lecturesSansArgument = new Set();
+for (const { rel, texte } of sources) {
+  if (!/^lib\/api\w*\.ts$/.test(rel)) continue;
+  for (const m of texte.matchAll(/export async function ((?:lister|obtenir|lire)\w*)\(\s*\)/g)) {
+    if (!LECTURES_EN_CACHE_A_LA_SOURCE.includes(m[1]) && !LECTURES_PARTAGEES.includes(m[1])) lecturesSansArgument.add(m[1]);
+  }
+}
+const appelsDirects = new Map();
 const COULEUR_ICONE = /(?<![\w:-])text-(?:dj-accent|(?:amber|yellow|orange|blue|sky|indigo|violet|purple|pink|teal|cyan)-\d)/;
 const mesures = { R2: {}, R3: {}, R5: {}, R6: {}, R7: {}, R12: {}, R13: {} };
 const violationsNulles = [];
@@ -152,6 +174,27 @@ for (const { rel, texte } of sources) {
       violationsNulles.push(`R1 ${rel}:${i + 1} console.log. Utilise console.debug, ou retire la trace.`);
     }
   });
+
+  if (!rel.startsWith('lib/api')) {
+    lignes.forEach((ligne, i) => {
+      if (/^\s*(\/\/|\*|import\b)/.test(ligne)) return;
+      const fenetre = lignes.slice(Math.max(0, i - 8), i + 1).join('\n');
+      if (/\bqueryFn\b/.test(fenetre)) return;
+      for (const nom of LECTURES_PARTAGEES) {
+        if (new RegExp(`\\b${nom}\\(`).test(ligne)) {
+          violationsNulles.push(`R14 ${rel}:${i + 1} ${nom} est une lecture partagée appelée directement. Passe par lireViaCache(clesRequetes.xxx, ${nom}) de lib/lecturesPartagees.ts.`);
+        }
+      }
+      if (rel.startsWith('components/')) {
+        for (const nom of lecturesSansArgument) {
+          if (new RegExp(`\\b${nom}\\(\\s*\\)`).test(ligne)) {
+            if (!appelsDirects.has(nom)) appelsDirects.set(nom, new Set());
+            appelsDirects.get(nom).add(rel);
+          }
+        }
+      }
+    });
+  }
 
   const lourdes = LIBS_LOURDES.filter((lib) => importeEnStatique(texte, lib));
   if (lourdes.length && atteignablesAuDemarrage.has(rel)) mesures.R2[rel] = lourdes.length;
@@ -185,6 +228,12 @@ for (const { rel, texte } of sources) {
     return explique ? total : total + compter(ligne, /@ts-ignore|@ts-nocheck|eslint-disable|:\s*any\b|\bas any\b|<any>/g);
   }, 0);
   if (permissifs) mesures.R7[rel] = permissifs;
+}
+
+for (const [nom, fichiers] of appelsDirects) {
+  if (fichiers.size >= 2) {
+    violationsNulles.push(`R14 ${nom} est lue directement par ${fichiers.size} composants (${[...fichiers].sort().join(', ')}). Ajoute-la à LECTURES_PARTAGEES dans tests/verifier-regles.mjs et lis-la avec lireViaCache.`);
+  }
 }
 
 // R12 : une seule passe du compilateur pour tout le dépôt.

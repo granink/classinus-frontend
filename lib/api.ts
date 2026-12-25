@@ -5,6 +5,8 @@ import { ErreurApi, messageErreur } from "./erreurs";
 import { obtenirOrigineAppareil } from "./origineAppareil";
 import { obtenirLocale } from "./i18n/locale";
 import { lireReponseJsonOuNulle } from "./reponseApi";
+import { clesRequetes } from "./clesRequetes";
+import { oublierLecture } from "./lecturesPartagees";
 import { signalerChangementContexteChat } from "./invalidationContexteChat";
 import { textesEditeurVideo } from "./textesEditeurVideo";
 import {
@@ -125,6 +127,8 @@ export async function appelerApi(chemin: string, options: RequestInit = {}) {
   if (!reponse.ok) {
     throw await construireErreurApi(reponse, chemin);
   }
+  // Une écriture peut changer le profil ou le statut du compte, que les écrans lisent via le cache.
+  if (options.method && options.method !== "GET") oublierLecture(clesRequetes.compte);
 
   // Certaines réponses réussies sont vides sans envoyer Content-Length
   // (204/205, proxy ou réponse chunked). Lire le texte d'abord évite de
@@ -309,6 +313,7 @@ export async function appelerApiFichier(
   if (!reponse.ok) {
     throw await construireErreurApi(reponse, chemin);
   }
+  oublierLecture(clesRequetes.compte);
 
   return reponse.json();
 }
@@ -2149,18 +2154,6 @@ export async function mettreAJourMonProfil(nomAffiche: string) {
 // gère jamais de mot de passe", supabase.auth.updateUser() appelé
 // directement depuis components/ParametresMotDePasse.tsx).
 
-/** GET /api/profiles/{user_id} avec l'id de la session en cours -- pas de
- * endpoint "GET /me" dédié côté backend, voir api/profiles.py. */
-export async function lireMonProfil() {
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-  if (!session?.user?.id) {
-    throw new ErreurApi(401, "Connecte-toi pour voir ton profil.", "SESSION_EXPIREE");
-  }
-  return appelerApi(`/api/profiles/${session.user.id}`);
-}
-
 /** PATCH partiel générique (voir MettreAJourProfilPayload côté backend) --
  * distincte de mettreAJourMonProfil(nomAffiche) ci-dessus pour ne pas
  * changer sa signature existante (utilisée telle quelle à l'inscription). */
@@ -2204,31 +2197,6 @@ export async function enregistrerMonProfil(payload: {
     method: "PATCH",
     body: JSON.stringify(payload),
   });
-}
-
-/** GET /api/profiles/moi/statut -- voir MonStatutReponse côté backend.
- * est_majeur : null si jamais renseigné (traité comme majeur, voir
- * core/restriction_mineur.py), boolean sinon. */
-export async function obtenirMonStatut() {
-  return appelerApi("/api/profiles/moi/statut") as Promise<{
-    est_createur: boolean;
-    est_majeur: boolean | null;
-    // 26/09/2026, voir api/profiles.py:MonStatutReponse -- null =
-    // jamais répondu à la question posée une fois dans Bureau.
-    est_professeur: boolean | null;
-    // 27/09/2026, chantier "traduction erreurs execution", voir
-    // api/profiles.py:MonStatutReponse -- null = jamais répondu.
-    langue_cible_erreurs: string | null;
-    traduction_auto_erreurs: boolean | null;
-    // 15/10/2026, voir api/profiles.py:MonStatutReponse -- null = jamais choisi.
-    modele_prefere: string | null;
-    // 22/10/2026, voir api/profiles.py:MonStatutReponse, null = jamais choisie.
-    langue_interface: "fr" | "en" | null;
-    // 02/12/2026, voir api/profiles.py:MonStatutReponse : true = le bureau et les codes reviennent pour cette personne.
-    mode_pedagogique_actif: boolean;
-    // 05/12/2026, voir api/profiles.py:MonStatutReponse : null = jamais choisi.
-    mode_reponse: "concis" | "neutre" | "detaille" | null;
-  }>;
 }
 
 /** POST /api/traduire-message -- voir api/traduction_erreurs.py. Réservé

@@ -3,9 +3,11 @@
 "use client";
 
 import { useContext, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { lireMonProfil, mettreAJourMonProfil } from "@/lib/api";
+import { mettreAJourMonProfil } from "@/lib/api";
+import { lireMonProfil } from "@/lib/apiCompte";
 import { AppSidebar } from "@/components/AppSidebar";
 import { ChatFlottant } from "@/components/chat/ChatFlottant";
 import { FenetresSections } from "@/components/chat/FenetresSections";
@@ -33,6 +35,11 @@ import { ContexteStatutUtilisateur, useFournirStatutUtilisateur } from "@/lib/co
 import { estPageChat } from "@/lib/routesApp";
 import { prechargerPython } from "@/lib/executionPython";
 import { useClavierOuvert } from "@/lib/useClavierOuvert";
+
+const FenetreParametres = dynamic(
+  () => import("@/components/parametres/FenetreParametres").then((m) => m.FenetreParametres),
+  { ssr: false },
+);
 
 // Coquille de l'app entière (refonte "Mon espace = l'app", 15/08/2026).
 // Monte UNE SEULE FOIS, au niveau du layout (voir app/(app)/layout.tsx) :
@@ -323,6 +330,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             natif={natif}
           />
           <FenetresSections />
+          <FenetreParametres />
           <PaletteCommandes
             connecte={connecte}
             etatChat={etatChat}

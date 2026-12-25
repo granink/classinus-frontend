@@ -3,7 +3,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { appelerApi, lireMonProfil, enregistrerMonProfil } from "@/lib/api";
+import { appelerApi, enregistrerMonProfil } from "@/lib/api";
+import { lireMonProfil } from "@/lib/apiCompte";
 import { messageErreur } from "@/lib/erreurs";
 import { ReserveAuxComptes } from "@/components/ReserveAuxComptes";
 import { useRetourEtat } from "@/components/RetourEtat";

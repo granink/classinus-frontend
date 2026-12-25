@@ -14,6 +14,8 @@ import { listerMesSites } from "@/lib/apiSites";
 import { textesLecteurSite } from "@/lib/textesLecteurSite";
 import { AnimationLecteur } from "@/components/chat/AnimationLecteur";
 import { DessinSvg } from "@/components/chat/DessinSvg";
+import { clesRequetes } from "@/lib/clesRequetes";
+import { lireViaCache } from "@/lib/lecturesPartagees";
 
 // Site publié par Classinus, affiché dans le volet (04/12/2026, demande de Bourama). Même lecture et mêmes
 // composants que la page publique /partage/<id> (PagePartageVisuel.tsx) : le site tourne dans l'iframe isolée
@@ -45,7 +47,7 @@ export function ContenuSiteLecteur({ partageId, actualisation }: { partageId: st
     setProprietaire(false);
     setRetouche(false);
     setSelection(null);
-    listerMesSites()
+    lireViaCache(clesRequetes.mesSites, listerMesSites, 5 * 1000)
       .then((sites) => {
         if (!annule) setProprietaire(sites.some((s) => s.id === partageId || s.slug === partageId));
       })
