@@ -1480,3 +1480,12 @@ html[data-chat-glisse="true"] .dj-decale-chat {
   --dj-choisi-bordure: rgba(28, 26, 22, 0.32);
   color: var(--dj-texte);
 }
+
+/* Zones « Choisir un élément » posées sur les pages d'un aperçu Word : muettes hors du mode, pour que le texte
+   reste sélectionnable (lib/lecteurs/zonesElementsWord.ts). */
+[data-element-word] {
+  pointer-events: none;
+}
+[data-mode-element] [data-element-word] {
+  pointer-events: auto;
+}

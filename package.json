@@ -22,6 +22,7 @@
     "test:longue-vue": "node --experimental-strip-types tests/verifier-longue-vue.mjs",
     "test:reecriture-passage": "node --experimental-strip-types tests/verifier-reecriture-passage.mjs",
     "test:elements-document": "node --experimental-strip-types tests/verifier-elements-document.mjs",
+    "test:reperage-word": "node --experimental-strip-types tests/verifier-reperage-word.mjs",
     "test:voix-bambara": "node tests/verifier-voix-bambara.mjs",
     "start": "next start",
     "lint": "next lint",

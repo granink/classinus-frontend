@@ -24,7 +24,7 @@ import type { PropsApercuOffice } from "./typesApercuOffice";
 // Sur un document créé par Classinus, un passage sélectionné peut être réécrit par le modèle choisi par la personne
 // (components/lecteurs/office/BarreReecriture.tsx). Ce rendu garde chaque image, tableau et paragraphe comme un vrai
 // élément de la page : on peut donc les choisir avec le bouton du haut (SelectionElements.tsx, 19/12/2026). Les pages
-// converties du rendu normal (ApercuWord.tsx) sont des images, sans élément à désigner.
+// converties du rendu normal (ApercuWord.tsx) sont des images : des zones y sont posées (lib/lecteurs/zonesElementsWord.ts).
 
 export function ApercuWordSecours({ tampon, nomFichier, typeMime, adresse, surErreur, surNouvelleVersion }: PropsApercuOffice) {
   const t = textesLecteurs(useLocale());
