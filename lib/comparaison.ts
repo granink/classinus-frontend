@@ -35,6 +35,7 @@ const FICHIERS = [
 
 const AIDE_CLAUDE = "https://support.claude.com/en/collections/4078531-claude-help-center";
 const TARIFS_CLAUDE = "https://claude.com/pricing";
+const PAGES_CLAUDE = "https://code.claude.com/docs/en/artifacts";
 
 const t = (fr: string, en: string): Texte2 => ({ fr, en });
 const ligne = (tache: Texte2, classinus: Texte2, claude: Texte2): LigneComparaison => ({ tache, classinus, claude });
@@ -79,14 +80,21 @@ Be honest, even if it does not favour Classinus. If you could not check or try s
 }
 
 // Partie construite sur le même modèle : consigne commune, fichiers du dépôt propres à la partie.
-function partie(id: string, titre: Texte2, icone: LucideIcon, fichiers: string, lignes: LigneComparaison[]): PartieComparaison {
+function partie(
+  id: string,
+  titre: Texte2,
+  icone: LucideIcon,
+  fichiers: string,
+  lignes: LigneComparaison[],
+  source = { nom: "claude.com/pricing", url: TARIFS_CLAUDE },
+): PartieComparaison {
   return {
     id,
     titre,
     icone,
     lignes,
     verifieLe: t("Vérifié le 25 décembre 2026", "Checked on December 25, 2026"),
-    source: { nom: "claude.com/pricing", url: TARIFS_CLAUDE },
+    source,
     consigne: consigne(titre, fichiers, AIDE_CLAUDE),
   };
 }
@@ -108,6 +116,16 @@ const DOCUMENTS: PartieComparaison =
         tache: { fr: "Excel avec de vraies formules et des graphiques", en: "Excel with real formulas and charts" },
         classinus: OUI,
         claude: OUI,
+      },
+      {
+        tache: { fr: "Mettre des images trouvées en ligne dans un Word, un PowerPoint ou un PDF", en: "Put images found online in a Word, PowerPoint or PDF file" },
+        classinus: { fr: "Oui, il demande d'abord si vous en voulez", en: "Yes, it first asks whether you want some" },
+        claude: { fr: "Pas par défaut : cela dépend de l'accès réseau autorisé", en: "Not by default: it depends on the network access allowed" },
+      },
+      {
+        tache: { fr: "Mettre des images trouvées en ligne dans un Excel", en: "Put images found online in an Excel file" },
+        classinus: { fr: "Pas garanti", en: "Not guaranteed" },
+        claude: { fr: "Pas par défaut : cela dépend de l'accès réseau autorisé", en: "Not by default: it depends on the network access allowed" },
       },
       {
         tache: { fr: "Modifier un fichier Word, Excel ou PowerPoint existant", en: "Edit an existing Word, Excel or PowerPoint file" },
@@ -179,13 +197,16 @@ export const PARTIES_COMPARAISON: PartieComparaison[] = [
     ligne(t("QCM et fiches dans le chat", "Quizzes and study cards in chat"), OUI, OUI),
     ligne(t("Travailler à partir de ses propres documents", "Work from your own documents"), OUI, OUI),
   ]),
-  partie("creation-de-site", t("Création de site", "Website creation"), Globe, "core/publication_page_workspace.py, core/controle_page_site.py, core/images_sites.py, core/apercu_site.py, api/messages_sites.py", [
+  partie("creation-de-site", t("Création de site", "Website creation"), Globe, "core/publication_page_workspace.py, core/controle_page_site.py, core/images_sites.py, core/apercu_site.py, api/messages_sites.py, core/recherche_image.py, core/recherche_video_libre.py, core/outils_generation_media.py, skills_plateforme/conception-interface/SKILL.fr.md", [
     ligne(t("Créer un site depuis le chat", "Create a website from chat"), OUI, OUI),
+    ligne(t("Chercher des images en ligne et les mettre dans le site", "Find images online and put them on the site"), OUI, t("Pas en lien direct : une page publiée bloque les images d'autres sites", "Not by direct link: a published page blocks images from other sites")),
+    ligne(t("Chercher des vidéos libres de droits et les mettre dans le site", "Find royalty free videos and put them on the site"), OUI, t("Pas depuis un autre site : la page publiée bloque les contenus externes", "Not from another site: the published page blocks external content")),
+    ligne(t("Mettre une vidéo YouTube dans le site", "Put a YouTube video on the site"), t("Oui, une vignette qui ouvre le lecteur au clic", "Yes, a thumbnail that opens the player on click"), t("Pas en lecteur intégré : un lien vers la vidéo", "Not as an embedded player: a link to the video")),
     ligne(t("Le partager par un lien", "Share it with a link"), OUI, t("Oui, avec des limites selon l'abonnement", "Yes, with limits depending on the plan")),
     ligne(t("Vérifier la page sur téléphone et ordinateur avant de donner le lien", "Check the page on phone and computer before giving the link"), OUI, t("Pas de fonction annoncée", "No announced feature")),
     ligne(t("Recevoir les messages d'un formulaire du site", "Receive messages from a form on the site"), OUI, t("Pas de formulaire dédié annoncé", "No dedicated form announced")),
     ligne(t("Mettre en ligne une application avec son propre serveur", "Put online an app with its own server"), t("Pas directement : par GitHub et un hébergeur", "Not directly: through GitHub and a host"), t("Pas directement : par un connecteur ou Claude Code", "Not directly: through a connector or Claude Code")),
-  ]),
+  ], { nom: "Claude Docs, artifacts", url: PAGES_CLAUDE }),
   partie("publier", t("Publier", "Publishing"), Send, "core/profils_publics.py, core/produits_publics.py, core/catalogue_public_publication.py", [
     ligne(t("Page de profil publique", "Public profile page"), OUI, t("Oui, en bêta, avec un abonnement payant et selon la région", "Yes, in beta, with a paid plan and depending on the region")),
     ligne(t("Page publique pour présenter son produit", "Public page to present your product"), OUI, t("Un artifact publié, sans rubrique produits", "A published artifact, without a product section")),
