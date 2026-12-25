@@ -1,7 +1,12 @@
 "use client";
 
 import { useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Pin, Mic, Square, ArrowUp, MapPin, ArrowUpRight, Minimize2, Sigma, Globe } from "lucide-react";
+import {
+  Pin,
+  MapPin,
+  Sigma,
+  Globe,
+} from "lucide-react";
 import { pagesNotion, lignesBaseNotion, creerPageNotion, extraireFormuleImage } from "@/lib/api";
 import { APPLIS_DISPONIBLES, useOutilsRegistre } from "@/lib/outils";
 import { useStatutRechercheApprofondie } from "@/lib/useStatutRechercheApprofondie";
@@ -22,41 +27,35 @@ import { messageErreur } from "@/lib/erreurs";
 import { Skeleton } from "../Skeleton";
 import { FeuilleBas } from "@/components/FeuilleBas";
 import { useEstDesktop } from "@/lib/useEstDesktop";
-import { PleinEcranApercu } from "./PleinEcranApercu";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
-import { BoutonRetour } from "@/components/BoutonRetour";
 import { ouvrirPosition } from "./visionneurPositionEvenement";
-import { BoutonModeReponse } from "./barre/BoutonModeReponse";
 import { infosFichierJoint } from "./typeMimePieceJointe";
 import { adresseLocaleDe } from "@/lib/preparerPiecesJointes";
-import { BoutonReglages } from "./barre/BoutonReglages";
 import { useExigerCompte } from "./barre/useExigerCompte";
 import { useReglagesPedagogiques } from "./barre/useReglagesPedagogiques";
-import { MenuPlus, type EntreeMenuPlus } from "./barre/MenuPlus";
+import { type EntreeMenuPlus } from "./barre/MenuPlus";
 import { BandeauAccesBloque } from "./barre/BandeauAccesBloque";
 import { useModeActif } from "./barre/useModeActif";
 import type { LongueurReponse, ModeleDisponible } from "./barre/reglagesReponse";
 import { useReglagesProchainMessage } from "@/lib/useReglagesProchainMessage";
 import { definirEffortProchainMessage, definirSansEnseignantProchainMessage } from "@/lib/reglagesProchainMessage";
 import { lireModeleVitrineChoisi } from "@/lib/modeleVitrineChoisi";
-import { choisirModeReponse } from "@/lib/modeReponse";
 import { ContexteChat } from "@/lib/contexteChat";
 import { detecterLangageCode, type TexteColle } from "@/lib/texteColle";
 import { segmenterTexteAvecFormules } from "@/lib/segmenterFormules";
 import { ContexteVoixDirecte } from "@/lib/contexteVoixDirecte";
-import { entreeDoitEnvoyer } from "@/lib/toucheEntreeEnvoi";
 import { abonnerContexteAjoute, definirModeleQuestion, lireContexteAjoute, lireModeleQuestion, viderContexteAjoute, type ElementContexte, type ModeleQuestion } from "@/lib/contexteAjoute";
-import { ContexteDansBarre, type ReglageJoint } from "./contexte/ContexteDansBarre";
-import { EntreeContexteMenuPlus } from "./contexte/EntreeContexteMenuPlus";
+import { type ReglageJoint } from "./contexte/ContexteDansBarre";
 import { PanneauSaisie } from "./contexte/PanneauSaisie";
 import { useSaisieContexte } from "./contexte/useSaisieContexte";
-import { TRAIT_ICONE_SECTION } from "@/lib/styleLignes";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { textesLimitesChat } from "@/lib/textesLimitesChat";
 import { textesDictee } from "@/lib/textesDictee";
 import { useDicteeBarre } from "@/lib/useDicteeBarre";
-import { ZoneDictee } from "./barre/ZoneDictee";
-import { BandeauErreurDictee } from "./barre/BandeauErreurDictee";
+import { ZoneSaisieMessage } from "./barreDeSaisie/ZoneSaisieMessage";
+import { ZoneSaisieSecondaire } from "./barreDeSaisie/ZoneSaisieSecondaire";
+import { SaisiePleinEcran } from "./barreDeSaisie/SaisiePleinEcran";
+import { useSelecteurNotion } from "./barreDeSaisie/useSelecteurNotion";
 
 // EditeurMathsRiche (tiptap + mathlive) et EditeurFormule (mathlive) ne
 // montent que quand leur modale respective s'ouvre (voir
@@ -69,7 +68,7 @@ import { BandeauErreurDictee } from "./barre/BandeauErreurDictee";
 const EditeurMathsRiche = dynamic(() => import("./EditeurMathsRiche").then((m) => m.EditeurMathsRiche), {
   ssr: false,
 });
-const EditeurFormule = dynamic(() => import("./EditeurFormule").then((m) => m.EditeurFormule), {
+export const EditeurFormule = dynamic(() => import("./EditeurFormule").then((m) => m.EditeurFormule), {
   ssr: false,
 });
 
@@ -93,7 +92,7 @@ const REGEX_URL = /(https?:\/\/[^\s]+)/g;
 // invisible via text-transparent) reste en dessous pour la saisie/le
 // curseur/la sélection réels. Voir le rendu plus bas pour la
 // synchronisation de défilement entre les deux calques.
-function segmenterTexteAvecLiens(texte: string): { texte: string; lien: boolean }[] {
+export function segmenterTexteAvecLiens(texte: string): { texte: string; lien: boolean }[] {
   const segments: { texte: string; lien: boolean }[] = [];
   let dernierIndex = 0;
   for (const trouve of texte.matchAll(REGEX_URL)) {
@@ -868,139 +867,7 @@ export function BarreDeSaisie({
   // reprennent exactement les classes déjà utilisées à chaque site avant
   // cet ajout (bg-dj-surface côté desktop, bg-dj-surface-haute côté
   // mobile), pour ne rien changer visuellement à l'écran "recherche".
-  function contenuSelecteurNotion(fondChamp: string, fondHover: string) {
-    if (ecranNotion === "creer") {
-      return (
-        <div className="p-2">
-          <BoutonRetour
-            onClick={retourRechercheNotion}
-            taille={14}
-            avecTexte
-            padding="p-0"
-            className="mb-2 w-fit"
-          />
-          <input
-            type="text"
-            autoFocus
-            value={titreCreationNotion}
-            onChange={(e) => setTitreCreationNotion(e.target.value)}
-            placeholder="Titre de la page"
-            className={`mb-1 w-full rounded-lg border border-dj-bordure ${fondChamp} px-3 py-2 text-sm text-dj-texte outline-none placeholder:text-dj-texte-muet`}
-          />
-          <textarea
-            value={contenuCreationNotion}
-            onChange={(e) => setContenuCreationNotion(e.target.value)}
-            placeholder="Contenu (optionnel)"
-            rows={4}
-            className={`mb-2 w-full rounded-lg border border-dj-bordure ${fondChamp} px-3 py-2 text-sm text-dj-texte outline-none placeholder:text-dj-texte-muet`}
-          />
-          <button
-            type="button"
-            onClick={soumettreCreationNotion}
-            disabled={creationNotionEnCours || !titreCreationNotion.trim()}
-            className="w-full rounded-lg bg-dj-accent-1 px-3 py-2 text-sm text-white transition-opacity disabled:opacity-50"
-          >
-            {creationNotionEnCours ? "Création..." : "Créer la page"}
-          </button>
-        </div>
-      );
-    }
-
-    if (ecranNotion === "base" && baseNotionChoisie) {
-      return (
-        <div>
-          <div className="flex items-center gap-1 px-2 pb-1 pt-1">
-            <BoutonRetour
-              onClick={retourRechercheNotion}
-              taille={14}
-              avecTexte
-              padding="p-0"
-              className="w-fit"
-            />
-            <span className="truncate text-xs text-dj-texte-muet">{baseNotionChoisie.titre}</span>
-          </div>
-          <input
-            type="text"
-            autoFocus
-            value={rechercheLignesBase}
-            onChange={(e) => setRechercheLignesBase(e.target.value)}
-            placeholder="Filtrer les lignes..."
-            className={`mb-1 w-full rounded-lg border border-dj-bordure ${fondChamp} px-3 py-2 text-sm text-dj-texte outline-none placeholder:text-dj-texte-muet`}
-          />
-          <div className="max-h-56 overflow-y-auto">
-            {lignesBaseEnCours && (
-              <div className="space-y-1.5 px-3 py-2" aria-hidden>
-                <Skeleton className="h-3 w-3/4 rounded" />
-                <Skeleton className="h-3 w-1/2 rounded" style={{ animationDelay: "120ms" }} />
-                <Skeleton className="h-3 w-2/3 rounded" style={{ animationDelay: "240ms" }} />
-              </div>
-            )}
-            {!lignesBaseEnCours && lignesBaseListe?.length === 0 && (
-              <p className="px-3 py-2 text-xs text-dj-texte-muet">Aucune ligne trouvée.</p>
-            )}
-            {lignesBaseListe?.map((l, i) => (
-              <button
-                key={l.url ?? i}
-                type="button"
-                onClick={() => choisirLigneBase(l.url, l.titre)}
-                className={`block w-full rounded-lg px-3 py-2 text-left text-sm text-dj-texte transition-colors hover:${fondHover}`}
-              >
-                {l.titre}
-              </button>
-            ))}
-          </div>
-        </div>
-      );
-    }
-
-    return (
-      <>
-        <input
-          type="text"
-          autoFocus
-          value={rechercheNotion}
-          onChange={(e) => setRechercheNotion(e.target.value)}
-          placeholder="Chercher une page ou une base..."
-          className={`mb-1 w-full rounded-lg border border-dj-bordure ${fondChamp} px-3 py-2 text-sm text-dj-texte outline-none placeholder:text-dj-texte-muet`}
-        />
-        <button
-          type="button"
-          onClick={ouvrirCreationNotion}
-          className={`mb-1 block w-full rounded-lg px-3 py-2 text-left text-sm text-dj-accent-1-texte transition-colors hover:${fondHover}`}
-        >
-          + Créer une page
-        </button>
-        <div className="max-h-56 overflow-y-auto">
-          {!rechercheNotion.trim() && (
-            <p className="px-3 py-2 text-xs text-dj-texte-muet">Tape pour chercher dans ton Notion.</p>
-          )}
-          {rechercheNotion.trim() && notionEnCours && (
-            <p className="px-3 py-2 text-xs text-dj-texte-muet">Recherche...</p>
-          )}
-          {rechercheNotion.trim() && !notionEnCours && pagesNotionListe?.length === 0 && (
-            <p className="px-3 py-2 text-xs text-dj-texte-muet">Aucune page trouvée.</p>
-          )}
-          {pagesNotionListe?.map((p) => (
-            <button
-              key={p.url}
-              type="button"
-              onClick={() => choisirResultatNotion(p)}
-              className={`block w-full rounded-lg px-3 py-2 text-left text-sm text-dj-texte transition-colors hover:${fondHover}`}
-            >
-              <span className="flex items-center gap-1.5">
-                {p.titre}
-                {p.type === "database" && (
-                  <span className={`rounded ${fondHover} px-1.5 py-0.5 text-[10px] text-dj-texte-muet`}>
-                    base
-                  </span>
-                )}
-              </span>
-            </button>
-          ))}
-        </div>
-      </>
-    );
-  }
+  const { contenuSelecteurNotion } = useSelecteurNotion({ baseNotionChoisie, choisirLigneBase, choisirResultatNotion, contenuCreationNotion, creationNotionEnCours, ecranNotion, lignesBaseEnCours, lignesBaseListe, notionEnCours, ouvrirCreationNotion, pagesNotionListe, rechercheLignesBase, rechercheNotion, retourRechercheNotion, setContenuCreationNotion, setRechercheLignesBase, setRechercheNotion, setTitreCreationNotion, soumettreCreationNotion, titreCreationNotion });
 
   function choisirDepot(nomComplet: string) {
     setTexte((prec) => (prec.trim() ? `${prec} https://github.com/${nomComplet}` : `https://github.com/${nomComplet}`));
@@ -1299,296 +1166,7 @@ export function BarreDeSaisie({
           les éléments alignés en bas -- voir section 3.3.
           15/12/2026, demande de Bourama : l'intérieur de la barre prend le
           même gris neutre (--dj-surface-haute) que le bouton S'abonner. */}
-      <div
-        // 18/09/2026, correctif Bourama (voir @container posé sur la
-        // popup dans ChatFlottant.tsx) : bascule désormais sur la largeur
-        // réellement disponible ICI (popup mini redimensionnable ou page
-        // /chat) plutôt que sur la largeur de toute la fenêtre du
-        // navigateur -- md: restait "desktop" même quand la popup était
-        // rétrécie bien en dessous de 768px, coupant des morceaux de
-        // cette barre. Seuil choisi (360px) : sous le défaut de la popup
-        // (380px, inchangé), au-dessus de sa taille minimale (320px, voir
-        // TAILLE_MIN) -- qui bascule donc vers la version compacte
-        // ci-dessous (ligne ~2211), déjà pensée pour un espace étroit.
-        className="relative hidden rounded-cgpt-carte border border-dj-bordure bg-dj-surface-haute px-4 py-3 focus-within:border-dj-bordure-forte md:block"
-      >
-        {/* Plein écran (01/10/2026) : posé dehors, collé juste au-dessus du coin haut
-            droit de la barre, petite flèche sans bulle. Ouvre la même
-            zone d'écriture agrandie sur PC et mobile (pleinEcranSaisie). */}
-        <button
-          type="button"
-          onClick={() => setPleinEcranSaisie(true)}
-          aria-label="Agrandir en plein écran"
-          title="Plein écran"
-          className="absolute -top-6 right-0 z-10 flex h-6 w-6 items-center justify-center text-dj-texte-muet opacity-70 transition-opacity hover:text-dj-texte hover:opacity-100"
-        >
-          <ArrowUpRight size={12} strokeWidth={1.75} />
-        </button>
-        {/* Éléments ajoutés avec "/" : leur nom en couleur, dans la barre elle-même (07/12/2026). */}
-        <ContexteDansBarre reglages={reglagesJoints} />
-        {/* Aperçu formules (2026-07-27) -- affiché seulement si le
-            brouillon contient au moins un "$", pour ne pas dupliquer
-            inutilement un simple message texte sans maths. Placé
-            au-dessus du textarea (demande explicite de Bourama), lecture
-            seule, pas de curseur/sélection ici -- seulement pour
-            visualiser le rendu final avant envoi. */}
-        {texte.includes("$") && (
-          <div
-            ref={apercuFormulesRef}
-            className="mb-2 max-h-40 overflow-y-auto whitespace-pre-wrap break-words rounded-xl border border-dj-bordure bg-dj-surface px-3 py-2 text-[15px] leading-relaxed text-dj-texte"
-          >
-            {segmenterTexteAvecFormules(texte).map((s, i) =>
-              s.formule ? (
-                <span key={i} dangerouslySetInnerHTML={{ __html: rendreFormuleKatex(katex, s.texte, !!s.bloc) }} />
-              ) : (
-                <span key={i}>{s.texte}</span>
-              )
-            )}
-          </div>
-        )}
-        <div className="relative">
-          {/* Calque de couleur -- lecture seule, non interactif
-              (pointer-events-none), affiche EXACTEMENT le même texte que
-              le textarea réel juste au-dessus dans le DOM (même police/
-              taille/interligne/césure), avec les liens en gris souligné
-              (dj-texte-muet, 24/08 : plus de couleur accent ici, réservée
-              aux actions principales). Le vrai texte du textarea est rendu invisible
-              (text-transparent, voir plus bas) -- c'est ce calque qui
-              porte toute la couleur visible. */}
-          <div
-            ref={calqueRef}
-            aria-hidden
-            className="pointer-events-none absolute inset-0 max-h-[11.25rem] overflow-hidden whitespace-pre-wrap break-words text-[15px] leading-normal text-dj-texte"
-          >
-            {texte
-              ? segmenterTexteAvecLiens(texte).map((s, i) =>
-                  s.lien ? (
-                    <span key={i} className="text-dj-texte-muet underline">
-                      {s.texte}
-                    </span>
-                  ) : (
-                    <span key={i}>{s.texte}</span>
-                  )
-                )
-              : null}
-            {/* Espace de fin pour que le calque ait la même hauteur que le
-                textarea même quand le texte se termine par un retour à la
-                ligne (sinon scrollHeight des deux diverge légèrement). */}
-            {apercuDictee && (
-              <span className="text-dj-texte-muet">{separateurApercu + apercuDictee}</span>
-            )}
-            {texteAffiche.endsWith("\n") && "\u200b"}
-          </div>
-          <textarea
-            ref={zoneTexteRef}
-            value={texteAffiche}
-            readOnly={dicteeActive}
-            onChange={(e) => {
-              saisieContexte.surChangement(e);
-              ajusterHauteurTexte();
-            }}
-            onSelect={saisieContexte.surSelection}
-            onFocus={saisieContexte.surFocus}
-            onBlur={saisieContexte.surFlou}
-            {...saisieContexte.ariaChamp}
-            onPaste={gererCollage}
-            onScroll={(e) => {
-              if (calqueRef.current) calqueRef.current.scrollTop = e.currentTarget.scrollTop;
-            }}
-            onKeyDown={(e) => {
-              if (saisieContexte.surTouche(e)) return;
-              if (entreeDoitEnvoyer(e)) {
-                e.preventDefault();
-                envoyer();
-              }
-            }}
-            placeholder={transcriptionEnCours ? textesDicteeActifs.transcription : placeholderSaisie}
-            rows={1}
-            className="relative max-h-[11.25rem] w-full resize-none overflow-y-auto bg-transparent text-[15px] leading-normal text-transparent caret-dj-texte outline-none placeholder:font-display placeholder:text-[17px] placeholder:italic placeholder:text-dj-texte-muet"
-          />
-        </div>
-
-        {/* Éditeur maths/chimie fusionné (2026-07-27, demande Bourama :
-            "plus de popup") -- s'ouvre SOUS le champ de texte, qui lui
-            reste toujours en haut, fixe. Contrôlé par le seul bouton Σ
-            de la barre d'outils ci-dessous (voir EditeurFormule.tsx pour
-            le détail : onglets Maths/Chimie, champ MathLive + son
-            clavier virtuel complet, palette chimie). */}
-        {editeurFormuleOuvert && (
-          <EditeurFormule
-            onChangeLive={mettreAJourFormuleLive}
-            onChangerOnglet={finaliserFormuleLive}
-            onFermer={() => {
-              setEditeurFormuleOuvert(false);
-              setFormuleInitiale(undefined);
-              finaliserFormuleLive();
-            }}
-            valeurInitiale={formuleInitiale}
-          />
-        )}
-
-        <BandeauErreurDictee message={dictee.erreur} onFermer={dictee.fermerErreur} />
-
-        <div className="mt-2 flex items-center justify-between gap-2">
-          {/* Dictée active : la zone d'enregistrement prend la place de toute la ligne d'actions.
-              Les deux groupes restent montés (simplement masqués) pour garder leurs états et
-              leurs références. */}
-          <ZoneDictee
-            etat={dictee.etat}
-            analyseur={dictee.analyseur}
-            variante="bureau"
-            onValider={dictee.valider}
-            onAnnuler={dictee.annuler}
-          />
-          <div className={"flex items-center gap-3" + (dicteeActive ? " hidden" : "")}>
-            {/* Bouton "+" à gauche : fichiers, photo, mode vocal et les trois
-                actions déplacées (dessin, recherche web forcée, localisation).
-                Le canal et les applications n'y figurent plus. */}
-            <MenuPlus
-              variante="bureau"
-              avecContexte
-              entrees={entreesMenuPlus()}
-              enfantsAncres={
-                <>
-                  {/* Sélecteur de pages Notion. Le panneau mobile (md:hidden,
-                      plus bas dans le fichier) couvre le petit écran. */}
-                  {selecteurNotionOuvert && (
-                    <div
-                      ref={selecteurNotionRef}
-                      className="absolute bottom-full left-0 z-30 mb-2 hidden w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-dj-bordure bg-dj-surface-haute p-1 shadow-xl md:block"
-                    >
-                      {contenuSelecteurNotion("bg-dj-surface", "bg-dj-surface")}
-                    </div>
-                  )}
-                  {/* Sélecteur de dépôts GitHub. */}
-                  <div ref={selecteurRef}>
-                  {selecteurOuvert && (
-                    <div className="absolute bottom-full left-0 z-30 mb-2 max-h-64 w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-dj-bordure bg-dj-surface-haute p-1 shadow-xl">
-                      {depots === null && (
-                        <div className="space-y-1.5 px-3 py-2" aria-hidden>
-                          <Skeleton className="h-3 w-3/4 rounded" />
-                          <Skeleton className="h-3 w-1/2 rounded" style={{ animationDelay: "120ms" }} />
-                          <Skeleton className="h-3 w-2/3 rounded" style={{ animationDelay: "240ms" }} />
-                        </div>
-                      )}
-                      {depots?.length === 0 && (
-                        <p className="px-3 py-2 text-xs text-dj-texte-muet">Aucun dépôt trouvé.</p>
-                      )}
-                      {depots?.map((d) => (
-                        <button
-                          key={d.nom_complet}
-                          type="button"
-                          onClick={() => choisirDepot(d.nom_complet)}
-                          className="block w-full rounded-lg px-3 py-2 text-left text-sm text-dj-texte transition-colors hover:bg-dj-surface"
-                        >
-                          <span className="flex items-center gap-1.5">
-                            {d.nom_complet}
-                            {d.prive && (
-                              <span className="rounded bg-dj-surface px-1.5 py-0.5 text-[10px] text-dj-texte-muet">
-                                privé
-                              </span>
-                            )}
-                          </span>
-                          {d.description && (
-                            <span className="line-clamp-1 text-xs text-dj-texte-muet">{d.description}</span>
-                          )}
-                        </button>
-                      ))}
-                      {plusDeDepots && (
-                        <p className="animate-dj-fade-in-rapide border-t border-dj-bordure px-3 py-2 text-xs text-dj-texte-muet" role="status">
-                          {textesLimites.depotsTronques(maximumDepotsAffiches)}
-                        </p>
-                      )}
-                    </div>
-                  )}
-                  </div>
-                </>
-              }
-            />
-            <input
-              ref={inputFichierRef}
-              type="file"
-              multiple
-              className="hidden"
-              onChange={(e) => {
-                ajouterFichiers(Array.from(e.target.files ?? []));
-                // Sans ça, choisir deux fois DE SUITE le(s) même(s)
-                // fichier(s) (ex: retirer puis rejoindre le même) ne
-                // redéclenche pas onChange, même valeur input.
-                e.target.value = "";
-              }}
-            />
-
-            {/* Input caché pour l'utilitaire ui_photo, déclenché depuis
-                executerActionOutil (voir sa déclaration plus haut pour
-                le détail de capture="environment"). */}
-            <input
-              ref={inputPhotoRef}
-              type="file"
-              accept="image/*"
-              capture="environment"
-              className="hidden"
-              onChange={(e) => {
-                ajouterFichiers(Array.from(e.target.files ?? []));
-                e.target.value = "";
-              }}
-            />
-
-          </div>
-
-          <div className={"flex items-center gap-3" + (dicteeActive ? " hidden" : "")}>
-            <BoutonReglages
-              seulementModes
-              variante="bureau"
-              modelesDisponibles={modelesDisponibles}
-              modeleSelectionne={modeleSelectionne}
-              longueur={longueur}
-              onLongueurChange={() => {}}
-              effort={effort}
-              onEffortChange={setEffort}
-              eleveChoisitMode={modeActif.eleveChoisitMode}
-              pedagogie={pedagogie}
-              modeActif={modeActif}
-            />
-            <BoutonModeReponse variante="bureau" mode={longueur} onModeChange={choisirModeReponse} />
-            {AFFICHER_BOUTON_APPLICATIONS && applisPourAgent.length > 0 && <EntreeContexteMenuPlus variante="icone" mobile={false} />}
-            {genererEnCours ? (
-              <button
-                onClick={onArreter}
-                aria-label="Arrêter la génération"
-                className="flex h-8 w-8 items-center justify-center rounded-cgpt-bouton bg-dj-accent-1 text-white"
-              >
-                <Square size={14} />
-              </button>
-            ) : texte.trim() || textesColles.length > 0 || fichiers.length > 0 || !!localisation ? (
-              <button
-                onClick={envoyer}
-                disabled={desactive || genererEnCours}
-                aria-label="Envoyer"
-                className="flex h-8 w-8 items-center justify-center rounded-cgpt-bouton bg-dj-accent-1 text-white disabled:opacity-60"
-              >
-                <ArrowUp size={16} strokeWidth={TRAIT_ICONE_SECTION} />
-              </button>
-            ) : (
-              <>
-                {/* Micro = dictée vocale, branché le 2026-07-20 (voir
-                    useDicteeBarre). Waveform = mode vocal complet
-                    (conversation continue) : PAS branché, portée bien plus
-                    large qu'une simple dictée, laissé de côté pour
-                    l'instant. */}
-                <button
-                  onClick={demarrerDicteeSiCompte}
-                  disabled={transcriptionEnCours}
-                  aria-label="Dictée vocale"
-                  className="text-dj-texte-muet transition-colors hover:text-dj-texte disabled:opacity-60"
-                >
-                  <Mic size={18} strokeWidth={TRAIT_ICONE_SECTION} />
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-      </div>
+      <ZoneSaisieMessage AFFICHER_BOUTON_APPLICATIONS={AFFICHER_BOUTON_APPLICATIONS} ajouterFichiers={ajouterFichiers} ajusterHauteurTexte={ajusterHauteurTexte} apercuDictee={apercuDictee} apercuFormulesRef={apercuFormulesRef} applisPourAgent={applisPourAgent} calqueRef={calqueRef} choisirDepot={choisirDepot} contenuSelecteurNotion={contenuSelecteurNotion} demarrerDicteeSiCompte={demarrerDicteeSiCompte} depots={depots} desactive={desactive} dictee={dictee} dicteeActive={dicteeActive} editeurFormuleOuvert={editeurFormuleOuvert} effort={effort} entreesMenuPlus={entreesMenuPlus} envoyer={envoyer} fichiers={fichiers} finaliserFormuleLive={finaliserFormuleLive} formuleInitiale={formuleInitiale} genererEnCours={genererEnCours} gererCollage={gererCollage} inputFichierRef={inputFichierRef} inputPhotoRef={inputPhotoRef} katex={katex} localisation={localisation} longueur={longueur} maximumDepotsAffiches={maximumDepotsAffiches} mettreAJourFormuleLive={mettreAJourFormuleLive} modeActif={modeActif} modelesDisponibles={modelesDisponibles} modeleSelectionne={modeleSelectionne} onArreter={onArreter} pedagogie={pedagogie} placeholderSaisie={placeholderSaisie} plusDeDepots={plusDeDepots} reglagesJoints={reglagesJoints} saisieContexte={saisieContexte} selecteurNotionOuvert={selecteurNotionOuvert} selecteurNotionRef={selecteurNotionRef} selecteurOuvert={selecteurOuvert} selecteurRef={selecteurRef} separateurApercu={separateurApercu} setEditeurFormuleOuvert={setEditeurFormuleOuvert} setEffort={setEffort} setFormuleInitiale={setFormuleInitiale} setPleinEcranSaisie={setPleinEcranSaisie} texte={texte} texteAffiche={texteAffiche} textesColles={textesColles} textesDicteeActifs={textesDicteeActifs} textesLimites={textesLimites} transcriptionEnCours={transcriptionEnCours} zoneTexteRef={zoneTexteRef} />
 
       {/* Composeur mobile : "+" à gauche, champ de texte, puis le mode de réponse et
           Applications à droite, avant la dictée ou l'envoi. Ref de textarea séparée
@@ -1616,137 +1194,7 @@ export function BarreDeSaisie({
           )}
         </div>
       )}
-      <div
-        className={
-          "relative flex flex-col gap-1 rounded-cgpt-carte border border-dj-bordure bg-dj-surface-haute px-3 py-2.5 focus-within:border-dj-bordure-forte md:hidden" +
-          (flotteSurListe ? " shadow-[0_4px_20px_rgba(0,0,0,0.12)]" : "")
-        }>
-        {/* Plein écran (01/10/2026) : posé dehors, collé juste au-dessus du coin haut
-            droit de la barre, petite flèche sans bulle. Ouvre la même
-            zone d'écriture agrandie sur PC et mobile (pleinEcranSaisie). */}
-        <button
-          type="button"
-          onClick={() => setPleinEcranSaisie(true)}
-          aria-label="Agrandir en plein écran"
-          title="Plein écran"
-          className="absolute -top-6 right-0 z-10 flex h-6 w-6 items-center justify-center text-dj-texte-muet opacity-70 transition-opacity hover:text-dj-texte hover:opacity-100"
-        >
-          <ArrowUpRight size={12} strokeWidth={1.75} />
-        </button>
-        <ContexteDansBarre reglages={reglagesJoints} />
-        <textarea
-          ref={zoneTexteMobileRef}
-          value={texteAffiche}
-          readOnly={dicteeActive}
-          onChange={(e) => {
-            saisieContexte.surChangement(e);
-            ajusterHauteurTexte();
-          }}
-          onSelect={saisieContexte.surSelection}
-          onBlur={saisieContexte.surFlou}
-          {...saisieContexte.ariaChamp}
-          onPaste={gererCollage}
-          onKeyDown={(e) => {
-            if (saisieContexte.surTouche(e)) return;
-            if (entreeDoitEnvoyer(e)) {
-              e.preventDefault();
-              envoyer();
-            }
-          }}
-          onFocus={(e) => {
-            saisieContexte.surFocus(e);
-            // Correctif mobile (2026-07-30) : à l'ouverture du clavier,
-            // iOS Safari met quelques centaines de ms à réduire le
-            // viewport visible (voir lib/useHauteurVisuelle.ts) -- sans
-            // ça le champ reste visuellement "sous" le clavier le temps
-            // de l'animation. setTimeout laisse cette animation démarrer
-            // avant de forcer le champ dans la zone désormais visible.
-            const el = e.currentTarget;
-            setTimeout(() => el.scrollIntoView({ block: "end", behavior: "smooth" }), 300);
-          }}
-          placeholder={transcriptionEnCours ? textesDicteeActifs.transcription : placeholderSaisie}
-          rows={1}
-          className={
-            "max-h-32 min-h-8 w-full resize-none overflow-y-auto bg-transparent px-1 py-1 text-base leading-normal outline-none placeholder:font-display placeholder:text-[17px] placeholder:italic placeholder:text-dj-texte-muet " +
-            (apercuDictee ? "text-dj-texte-muet" : "text-dj-texte")
-          }
-        />
-
-
-        {/* Deuxième ligne (14/08, demande Bourama : forme carte en deux
-            lignes empilées comme la référence Claude fournie, au lieu
-            d'une seule ligne "pilule" plate -- texte au-dessus, icônes
-            actions en dessous, "+" à gauche / micro-envoi à droite).
-            30/08/2026 (audit UX mobile, partie 5) : les 5 boutons
-            d'action de cette barre mobile (+, dictée, arrêter dictée,
-            envoyer, slot outil/appli) étaient tous en h-10 w-10 (40px),
-            sous le minimum recommandé Material/Apple/WCAG pour une
-            cible tactile principale (44-48px) -- relevés à h-11 w-11
-            (44px), sans changer leur position ni leur icône. */}
-        <BandeauErreurDictee message={dictee.erreur} onFermer={dictee.fermerErreur} />
-
-        <div className="flex items-center justify-between gap-1">
-          {/* Dictée active : la zone d'enregistrement prend la place de toute la ligne d'actions.
-              Les éléments restent montés (simplement masqués) pour garder leurs états. */}
-          <ZoneDictee
-            etat={dictee.etat}
-            analyseur={dictee.analyseur}
-            variante="mobile"
-            onValider={dictee.valider}
-            onAnnuler={dictee.annuler}
-          />
-          <div className={dicteeActive ? "hidden" : "contents"}>
-            <MenuPlus variante="mobile" avecContexte entrees={entreesMenuPlus()} />
-          </div>
-
-        <div className={"flex items-center gap-1" + (dicteeActive ? " hidden" : "")}>
-        <BoutonReglages
-          seulementModes
-          variante="mobile"
-          modelesDisponibles={modelesDisponibles}
-          modeleSelectionne={modeleSelectionne}
-          longueur={longueur}
-          onLongueurChange={() => {}}
-          effort={effort}
-          onEffortChange={setEffort}
-          eleveChoisitMode={modeActif.eleveChoisitMode}
-          pedagogie={pedagogie}
-          modeActif={modeActif}
-        />
-        <BoutonModeReponse variante="mobile" mode={longueur} onModeChange={choisirModeReponse} />
-        {AFFICHER_BOUTON_APPLICATIONS && applisPourAgent.length > 0 && <EntreeContexteMenuPlus variante="icone" mobile />}
-        {genererEnCours ? (
-          <button
-            onClick={onArreter}
-            aria-label="Arrêter la génération"
-            className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-cgpt-bouton bg-dj-accent-1 text-white"
-          >
-            <Square size={14} />
-          </button>
-        ) : texte.trim() || textesColles.length > 0 || fichiers.length > 0 || !!localisation ? (
-          <button
-            onClick={envoyer}
-            disabled={desactive || genererEnCours}
-            aria-label="Envoyer"
-            className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-cgpt-bouton bg-dj-accent-1 text-white disabled:opacity-60"
-          >
-            <ArrowUp size={16} strokeWidth={TRAIT_ICONE_SECTION} />
-          </button>
-        ) : (
-          <>
-            <button
-              onClick={demarrerDicteeSiCompte}
-              disabled={transcriptionEnCours}
-              aria-label="Dictée vocale"
-              className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-cgpt-bouton text-dj-texte-muet transition-colors hover:bg-dj-surface hover:text-dj-texte disabled:opacity-60"
-            >
-              <Mic size={16} strokeWidth={TRAIT_ICONE_SECTION} />
-            </button>
-          </>
-        )}
-        </div>
-        </div>
-      </div>
+      <ZoneSaisieSecondaire AFFICHER_BOUTON_APPLICATIONS={AFFICHER_BOUTON_APPLICATIONS} ajusterHauteurTexte={ajusterHauteurTexte} apercuDictee={apercuDictee} applisPourAgent={applisPourAgent} demarrerDicteeSiCompte={demarrerDicteeSiCompte} desactive={desactive} dictee={dictee} dicteeActive={dicteeActive} effort={effort} entreesMenuPlus={entreesMenuPlus} envoyer={envoyer} fichiers={fichiers} flotteSurListe={flotteSurListe} genererEnCours={genererEnCours} gererCollage={gererCollage} localisation={localisation} longueur={longueur} modeActif={modeActif} modelesDisponibles={modelesDisponibles} modeleSelectionne={modeleSelectionne} onArreter={onArreter} pedagogie={pedagogie} placeholderSaisie={placeholderSaisie} reglagesJoints={reglagesJoints} saisieContexte={saisieContexte} setEffort={setEffort} setPleinEcranSaisie={setPleinEcranSaisie} texte={texte} texteAffiche={texteAffiche} textesColles={textesColles} textesDicteeActifs={textesDicteeActifs} transcriptionEnCours={transcriptionEnCours} zoneTexteMobileRef={zoneTexteMobileRef} />
 
       {/* Éditeur maths/chimie mobile (2026-07-30, bug signalé par Bourama :
           ce panneau n'existait qu'à l'intérieur du bloc "hidden ...
@@ -1925,105 +1373,7 @@ export function BarreDeSaisie({
         />
       )}
 
-      {pleinEcranSaisie && (
-        // Plein écran de la saisie : même état `texte`/`onEnvoyer` que le
-        // composer normal (pas de duplication de logique), juste une zone
-        // d'écriture plus grande + bouton envoyer intégré pour ne pas avoir
-        // à fermer le plein écran avant d'envoyer (demande de Bourama,
-        // 2026-07-23). Coloration des liens reprise ici aussi (2026-07-23,
-        // suite) via le même calque que le composer compact, juste sur des
-        // refs séparées.
-        // 24/09/2026 (bug remonté par Bourama : le cadre de la saisie agrandie
-        // ne montrait que deux lignes, plus petit que la saisie normale) :
-        // PanneauFlottant est une carte à hauteur de contenu (max-h), donc la
-        // zone de texte en flex-1/h-full n'avait aucune hauteur définie et
-        // s'écrasait ; en plus, rendue dans le chat flottant animé, elle y
-        // restait enfermée. PleinEcranApercu est un vrai plein écran dans
-        // <body> (hauteur définie), comme pour les blocs de code et les aperçus.
-        <PleinEcranApercu
-          titre="Écris ton message"
-          onFerme={() => fermerPleinEcranSaisieAnime(() => setPleinEcranSaisie(false))}
-          enSortie={pleinEcranSaisieEnSortie}
-          entete={
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm text-dj-texte-muet">Écris ton message</span>
-              <button
-                onClick={() => fermerPleinEcranSaisieAnime(() => setPleinEcranSaisie(false))}
-                aria-label="Rétrécir"
-                className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-dj-texte-muet hover:text-dj-texte"
-              >
-                <Minimize2 size={14} /> Rétrécir
-              </button>
-            </div>
-          }
-        >
-          <div className="relative min-h-0 flex-1 overflow-hidden">
-            {/* Même technique de calque que le composer compact (voir plus
-                haut, segmenterTexteAvecLiens) -- coloration des liens
-                pendant la frappe, demande de Bourama (2026-07-23) : le
-                plein écran ne doit pas perdre cette fonctionnalité. */}
-            <div
-              ref={calquePleinEcranRef}
-              aria-hidden
-              className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre-wrap break-words text-base leading-relaxed text-dj-texte"
-            >
-              {texte
-                ? segmenterTexteAvecLiens(texte).map((s, i) =>
-                    s.lien ? (
-                      <span key={i} className="text-dj-texte-muet underline">
-                        {s.texte}
-                      </span>
-                    ) : (
-                      <span key={i}>{s.texte}</span>
-                    )
-                  )
-                : null}
-              {texte.endsWith("\n") && "\u200b"}
-            </div>
-            <textarea
-              ref={zoneTextePleinEcranRef}
-              autoFocus
-              value={texte}
-              onChange={saisieContexte.surChangement}
-              onSelect={saisieContexte.surSelection}
-              onFocus={saisieContexte.surFocus}
-              onBlur={saisieContexte.surFlou}
-              {...saisieContexte.ariaChamp}
-              onPaste={gererCollage}
-              onScroll={(e) => {
-                if (calquePleinEcranRef.current) calquePleinEcranRef.current.scrollTop = e.currentTarget.scrollTop;
-              }}
-              onKeyDown={(e) => {
-                if (saisieContexte.surTouche(e)) return;
-                if (entreeDoitEnvoyer(e)) {
-                  e.preventDefault();
-                  envoyer();
-                  fermerPleinEcranSaisieAnime(() => setPleinEcranSaisie(false));
-                }
-              }}
-              placeholder={placeholderSaisie}
-              className="relative h-full w-full resize-none overflow-y-auto bg-transparent text-base leading-relaxed text-transparent caret-dj-texte outline-none placeholder:font-display placeholder:text-[17px] placeholder:italic placeholder:text-dj-texte-muet"
-            />
-          </div>
-          {/* Éléments ajoutés avec "/", visibles aussi en plein écran (même liste que dans la barre). */}
-          <ContexteDansBarre className="pt-2" reglages={reglagesJoints} />
-          <div ref={ancrePanneauPleinEcranRef} className="relative flex justify-end pt-4">
-            {/* Panneau "/" et "@" de la saisie agrandie : s'ouvre au-dessus de la ligne du bouton Envoyer. */}
-            <PanneauSaisie saisie={saisieContexte} ancreRef={ancrePanneauPleinEcranRef} />
-            <button
-              onClick={() => {
-                envoyer();
-                fermerPleinEcranSaisieAnime(() => setPleinEcranSaisie(false));
-              }}
-              disabled={(!texte.trim() && textesColles.length === 0 && fichiers.length === 0 && !localisation) || desactive || genererEnCours}
-              aria-label="Envoyer"
-              className="flex items-center gap-2 rounded-cgpt-bouton bg-dj-accent-1 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60"
-            >
-              Envoyer <ArrowUp size={16} strokeWidth={TRAIT_ICONE_SECTION} />
-            </button>
-          </div>
-        </PleinEcranApercu>
-      )}
+      <SaisiePleinEcran ancrePanneauPleinEcranRef={ancrePanneauPleinEcranRef} calquePleinEcranRef={calquePleinEcranRef} desactive={desactive} envoyer={envoyer} fermerPleinEcranSaisieAnime={fermerPleinEcranSaisieAnime} fichiers={fichiers} genererEnCours={genererEnCours} gererCollage={gererCollage} localisation={localisation} placeholderSaisie={placeholderSaisie} pleinEcranSaisie={pleinEcranSaisie} pleinEcranSaisieEnSortie={pleinEcranSaisieEnSortie} reglagesJoints={reglagesJoints} saisieContexte={saisieContexte} setPleinEcranSaisie={setPleinEcranSaisie} texte={texte} textesColles={textesColles} zoneTextePleinEcranRef={zoneTextePleinEcranRef} />
     </div>
   );
 }
