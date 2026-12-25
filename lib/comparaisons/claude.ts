@@ -30,6 +30,12 @@ const AIDE_CLAUDE = "https://support.claude.com/en/collections/4078531-claude-he
 const TARIFS_CLAUDE = "https://claude.com/pricing";
 const PAGES_CLAUDE = "https://code.claude.com/docs/en/artifacts";
 
+// Modèles ouverts avec le compte gratuit (26/12/2026). À tenir à jour avec les déblocages de la base.
+const MODELES_GRATUITS: Texte2 = t(
+  "DeepSeek V4.1 Flash, GLM 5.3, Qwen 3.8 27B, GLM 5.3 Flash, Qwen 3.8 Flash Next, Muse Glimmer 30B, Nemotron Nano Omni 30B et Free Models Router",
+  "DeepSeek V4.1 Flash, GLM 5.3, Qwen 3.8 27B, GLM 5.3 Flash, Qwen 3.8 Flash Next, Muse Glimmer 30B, Nemotron Nano Omni 30B and Free Models Router",
+);
+
 // La consigne est écrite à la première personne : la personne la colle sans la lire forcément. Les repères
 // techniques servent à l'IA pour vérifier ; la réponse, elle, ne doit contenir aucun détail technique.
 function consigne(titre: Texte2, fichiers: string, sourceClaude: string): Texte2 {
@@ -39,7 +45,7 @@ function consigne(titre: Texte2, fichiers: string, sourceClaude: string): Texte2
 Vérifie d'abord toi même, sans m'en parler :
 1. Classinus : le code public ${DEPOT} (branche main), fichiers : ${fichiers}. Lis ces fichiers eux mêmes : juge sur le code, pas sur la documentation ni sur le fichier README. Suis les fichiers qu'ils appellent si besoin. Si tu ne peux pas ouvrir le code, dis le moi.
 2. Offres de Classinus : https://classinus.com/abonnements (ce qui est gratuit, ce qui est payant, comment on paie et si on peut vraiment payer aujourd'hui).
-3. Modèles d'IA de Classinus : la liste affichée est sur la page https://classinus.com/abonnements, partie « Les modèles disponibles ». Elle est aussi écrite dans le code public ${DEPOT} (branche main) : core/fournisseurs_llm.py (HIERARCHIE_MODELES et règles d'accès), core/modeles_secours.py et docs/chantiers/CLASSEMENT_MODELES_PAR_GROUPE.fr.md. En cas d'écart, la page fait foi, car elle suit la base de données. Être dans la liste ne veut pas dire qu'on peut l'utiliser aujourd'hui : certains modèles sont verrouillés, et ceux de ${FICHIER_VITRINE} sont seulement affichés, pas encore branchés.
+3. Modèles d'IA de Classinus : la liste affichée est sur la page https://classinus.com/abonnements, partie « Les modèles disponibles ». Elle est aussi écrite dans le code public ${DEPOT} (branche main) : core/fournisseurs_llm.py (HIERARCHIE_MODELES et règles d'accès), core/modeles_secours.py et docs/chantiers/CLASSEMENT_MODELES_PAR_GROUPE.fr.md. En cas d'écart, la page fait foi, car elle suit la base de données. Être dans la liste ne veut pas dire qu'on peut l'utiliser aujourd'hui : certains modèles sont verrouillés, et ceux de ${FICHIER_VITRINE} sont seulement affichés, pas encore branchés. Avec le compte gratuit, les modèles disponibles aujourd'hui sont : ${MODELES_GRATUITS.fr}. Certains sont ouverts à tous par un réglage gardé dans la base de données (core/deblocage_modeles.py) : les règles d'abonnement du code, prises seules, ne les montrent pas. Nomme ces modèles tels quels.
 4. Claude : ses capacités sur ${sourceClaude}, puis son offre gratuite, ses prix et ses moyens de paiement sur ses pages officielles.
 5. Le tableau de ${PAGE}, écrit par Classinus : ne le crois pas sans vérifier.
 
@@ -55,7 +61,7 @@ Sois honnête, même si ce n'est pas en faveur de Classinus. Ce que tu n'as pas 
 First check for yourself, without telling me about it:
 1. Classinus: the public code ${DEPOT} (main branch), files: ${fichiers}. Read these files themselves: judge from the code, not from the documentation or the README. Follow the files they call if needed. If you cannot open the code, tell me.
 2. Classinus plans: https://classinus.com/abonnements (what is free, what is paid, how to pay and whether you can really pay today).
-3. Classinus AI models: the displayed list is on https://classinus.com/abonnements, in the section listing the available models. It is also written in the public code ${DEPOT} (main branch): core/fournisseurs_llm.py (HIERARCHIE_MODELES and access rules), core/modeles_secours.py and docs/chantiers/CLASSEMENT_MODELES_PAR_GROUPE.md. If they differ, the page prevails, because it follows the database. Being in the list does not mean a model can be used today: some are locked, and those in ${FICHIER_VITRINE} are only displayed, not connected yet.
+3. Classinus AI models: the displayed list is on https://classinus.com/abonnements, in the section listing the available models. It is also written in the public code ${DEPOT} (main branch): core/fournisseurs_llm.py (HIERARCHIE_MODELES and access rules), core/modeles_secours.py and docs/chantiers/CLASSEMENT_MODELES_PAR_GROUPE.md. If they differ, the page prevails, because it follows the database. Being in the list does not mean a model can be used today: some are locked, and those in ${FICHIER_VITRINE} are only displayed, not connected yet. On the free plan, the models available today are: ${MODELES_GRATUITS.en}. Some are opened to everyone by a setting kept in the database (core/deblocage_modeles.py): the plan rules in the code alone do not show them. Name these models as they are.
 4. Claude: its capabilities at ${sourceClaude}, then its free plan, prices and payment methods on its official pages.
 5. The table at ${PAGE}, written by Classinus: do not trust it without checking.
 
@@ -169,10 +175,7 @@ const DOCUMENTS: PartieComparaison =
       },
       {
         tache: { fr: "Modèles d'IA ouverts avec le compte gratuit", en: "AI models open on the free plan" },
-        classinus: {
-          fr: "DeepSeek V4.1 Flash, GLM 5.3, Qwen 3.8 27B, GLM 5.3 Flash, Qwen 3.8 Flash Next, Muse Glimmer 30B, Nemotron Nano Omni 30B et Free Models Router",
-          en: "DeepSeek V4.1 Flash, GLM 5.3, Qwen 3.8 27B, GLM 5.3 Flash, Qwen 3.8 Flash Next, Muse Glimmer 30B, Nemotron Nano Omni 30B and Free Models Router",
-        },
+        classinus: MODELES_GRATUITS,
         autre: { fr: "Des modèles Claude, avec une limite d'usage", en: "Claude models, with a usage limit" },
       },
       {
@@ -217,7 +220,7 @@ const PARTIES: PartieComparaison[] = [
   ]),
   partie("qualite-diversite", t("Qualité et diversité", "Quality and variety"), Sparkles, "core/routes_llm.py, core/fournisseurs_llm.py, core/modeles_gratuits_openrouter.py", [
     ligne(t("Modèles de plusieurs entreprises", "Models from several companies"), OUI, t("Non", "No")),
-    ligne(t("Modèles gratuits au choix", "A choice of free models"), t("Oui, ceux du groupe De base", "Yes, those of the Basic group"), t("Sonnet et Haiku seulement", "Sonnet and Haiku only")),
+    ligne(t("Modèles gratuits au choix", "A choice of free models"), MODELES_GRATUITS, t("Sonnet et Haiku seulement", "Sonnet and Haiku only")),
     ligne(t("Accès direct et complet aux fonctions Claude les plus récentes", "Direct, full access to the newest Claude features"), t("Non garanti", "Not guaranteed"), OUI),
   ]),
   partie("apprendre", t("Apprendre", "Learning"), GraduationCap, "core/outils_reponses_qcm.py, core/document_long.py, core/outils_lecture_document.py", [
