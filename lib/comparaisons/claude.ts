@@ -8,13 +8,20 @@ import { ligne, t, type Comparaison, type LigneComparaison, type PartieComparais
 const OUI: Texte2 = { fr: "Oui", en: "Yes" };
 const SOURCE_CLAUDE = "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude";
 const PAGE = "https://classinus.com/comparaison/claude";
-const DEPOT = "https://github.com/petitboura/classinus-backend";
+const DEPOT = "https://github.com/granink/classinus-backend";
 // Modèles seulement affichés, pas encore branchés (lib/modelesVitrine.ts).
 const FICHIER_VITRINE = "https://github.com/petitboura/classinus-frontend/blob/main/lib/modelesVitrine.ts";
 const FICHIERS = [
   "core/outils_generation_documents.py",
   "core/generation_documents.py",
   "core/modification_fichiers_office.py",
+  "core/xlsx_paquet.py",
+  "core/xlsx_fidele.py",
+  "core/xlsx_references.py",
+  "core/xlsx_objets.py",
+  "core/retouche_commun.py",
+  "core/retouche_word.py",
+  "core/retouche_pptx.py",
   "core/outils_travail_documents.py",
   "core/travail_pdf.py",
 ].join(", ");
