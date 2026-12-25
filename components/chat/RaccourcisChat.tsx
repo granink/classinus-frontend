@@ -9,7 +9,7 @@ import { IconeFournisseur } from "@/components/chat/IconeFournisseur";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { APPLIS_DISPONIBLES, type AppliDisponible } from "@/lib/outils";
 import { RACCOURCIS_CHAT } from "@/lib/raccourcisChat";
-import { NOM_COMPARAISON, ROUTE_COMPARAISON } from "@/lib/comparaison";
+import { routeComparaison } from "@/lib/comparaisons";
 
 // 01/10/2026, demande Bourama : raccourcis sur l'écran vide du chat (liste dans
 // lib/raccourcisChat.ts). 05/12/2026, demande Bourama : ils ne mènent plus vers
@@ -120,11 +120,11 @@ export function RaccourcisChat({ variante, onChoisir, visible = true }: Props) {
         ))}
       </nav>
       <Link
-        href={ROUTE_COMPARAISON}
+        href={routeComparaison("claude")}
         className="mt-1.5 hidden items-center gap-1.5 self-center rounded-xl bg-dj-surface-haute px-2.5 py-1.5 text-xs text-dj-texte-muet transition-colors hover:text-dj-texte md:inline-flex"
       >
         <IconeFournisseur distributeur="claude" taille={14} />
-        {en ? NOM_COMPARAISON.en : NOM_COMPARAISON.fr}
+        {en ? "Compare with Claude" : "Comparer à Claude"}
       </Link>
       </>
     );
@@ -173,12 +173,12 @@ function RaccourcisMobile({ en, onChoisir, visible }: { en: boolean; onChoisir: 
           ))}
           <li>
             <Link
-              href={ROUTE_COMPARAISON}
+              href={routeComparaison("claude")}
               tabIndex={visible ? 0 : -1}
               className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl bg-dj-surface-haute px-3 text-sm text-dj-texte-muet transition-colors hover:text-dj-texte"
             >
               <IconeFournisseur distributeur="claude" taille={TAILLE_LOGO_BOUTON} />
-              {en ? NOM_COMPARAISON.en : NOM_COMPARAISON.fr}
+              {en ? "Compare with Claude" : "Comparer à Claude"}
             </Link>
           </li>
         </ul>
