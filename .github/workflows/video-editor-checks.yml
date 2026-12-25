@@ -8,7 +8,7 @@ on:
       - "components/chat/EditeurVideoContextuel.tsx"
       - "components/chat/MenuChoixVideoJointe.tsx"
       - "components/chat/LigneApercuPieces.tsx"
-      - "lib/api.ts"
+      - "lib/api*.ts"
       - "lib/videoMontage.ts"
       - "lib/textesEditeurVideo.ts"
       - "lib/useFermetureAnimee.ts"

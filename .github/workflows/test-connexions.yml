@@ -8,7 +8,7 @@ on:
     paths:
       - "components/chat/BarreDeSaisie.tsx"
       - "components/connexions/EspaceConnexions.tsx"
-      - "lib/api.ts"
+      - "lib/api*.ts"
       - "lib/outils.ts"
       - "app/decouvrir/personnaliser/applications-connectees/page.tsx"
       - "tests/verifier-connexions.mjs"
@@ -20,7 +20,7 @@ on:
     paths:
       - "components/chat/BarreDeSaisie.tsx"
       - "components/connexions/EspaceConnexions.tsx"
-      - "lib/api.ts"
+      - "lib/api*.ts"
       - "lib/outils.ts"
       - "app/decouvrir/personnaliser/applications-connectees/page.tsx"
       - "tests/verifier-connexions.mjs"
