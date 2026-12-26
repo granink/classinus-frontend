@@ -208,8 +208,8 @@ type ContexteChatValeur = {
   // qu'un message ne parte jamais deux fois si deux chats sont montes.
   // nbMessagesEnAttente ne sert qu'a declencher l'effet du chat.
   nbMessagesEnAttente: number;
-  deposerMessageEnAttente: (texte: string) => void;
-  prendreMessageEnAttente: () => string | null;
+  deposerMessageEnAttente: (texte: string, fichiers?: File[]) => void;
+  prendreMessageEnAttente: () => { texte: string; fichiers: File[] } | null;
   // Voix en direct (02/10/2026, demande Bourama) : la voix est un
   // interprète, elle ne doit pas travailler en cachette. Sa demande part
   // comme un vrai message du chat (visible en direct dans la conversation)
@@ -300,16 +300,16 @@ export function useFournirContexteChat(): ContexteChatValeur {
   );
   // Guide de decouverte, etape 4 -- voir le type ci-dessus.
   const [demandeGuide, setDemandeGuide] = useState<{ conversationId: string; texte: string } | null>(null);
-  const messagesEnAttenteRef = useRef<string[]>([]);
+  const messagesEnAttenteRef = useRef<{ texte: string; fichiers: File[] }[]>([]);
   const [nbMessagesEnAttente, setNbMessagesEnAttente] = useState(0);
-  const deposerMessageEnAttente = useCallback((texte: string) => {
-    messagesEnAttenteRef.current.push(texte);
+  const deposerMessageEnAttente = useCallback((texte: string, fichiers: File[] = []) => {
+    messagesEnAttenteRef.current.push({ texte, fichiers });
     setNbMessagesEnAttente(messagesEnAttenteRef.current.length);
   }, []);
-  const prendreMessageEnAttente = useCallback((): string | null => {
-    const texte = messagesEnAttenteRef.current.shift() ?? null;
+  const prendreMessageEnAttente = useCallback(() => {
+    const message = messagesEnAttenteRef.current.shift() ?? null;
     setNbMessagesEnAttente(messagesEnAttenteRef.current.length);
-    return texte;
+    return message;
   }, []);
 
   // Voix en direct : file des demandes de la voix, même principe que la

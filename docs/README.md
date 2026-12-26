@@ -23,6 +23,7 @@ Central entry point for all Classinus frontend documentation. English is the def
 - [Store submission tracking](./soumission-stores.md)
 - [Waiting list for "Coming soon" models](./LISTE_ATTENTE_MODELES.md)
 - [Tool line: the wheel, AI notes and reasoning](./LIGNE_OUTILS_ROUE.md)
+- [Capturing areas in the preview](./capture-zones.md)
 - [Sources in chat answers](./SOURCES_CHAT.md)
 - [Panels and text size on a phone](./PANNEAUX_TELEPHONE.md)
 - [Chat waiting message](./MESSAGE_ATTENTE.md)
