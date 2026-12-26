@@ -50,4 +50,4 @@ Règles des écrans Paramètres (`/parametres`), modifiées le 20 décembre 2026
 
 - La carte compte vient en premier : photo, nom suivi du nom de l'abonnement, email, puis la ligne Abonnement (vers `/abonnements`) et Se déconnecter. L'email vient de la session de connexion, le nom de l'abonnement du profil.
 - Ensuite, en groupes encadrés : Préférences, Notifications, Mémoire, Appli MCP et Confidentialité et sécurité ; Aide et À propos ; Exporter mes données (une seule ligne à nu) ; la zone sensible en dernier. Le groupe téléphone et accessibilité reste à sa place, masqué dans l'appli PC installée.
-- Mémoire et Appli MCP reprennent leur nom et leur icône de `lib/sectionsPersonnaliser.tsx` : ils suivent tout changement fait là bas.
+- Mémoire et Appli MCP reprennent leur nom et leur icône de `lib/sectionsParametres.tsx` : ils suivent tout changement fait là bas.

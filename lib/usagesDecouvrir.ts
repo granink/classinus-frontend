@@ -435,7 +435,7 @@ export const RESUME_CLASSINUS = {
     "Recherche web, recherche d'images et de vidéos, publications scientifiques, livres numériques et documents d'archives",
     "Création et export de documents PDF, Word, Excel, PowerPoint, LaTeX, CSV et JSON",
     "Écriture et exécution de code dans un espace isolé, avec possibilité de travailler sur des projets et fichiers",
-    "Perso (bibliothèque, skills, mémoire, configuration, applications connectées et produits) et Communauté (bibliothèque, skills et produits partagés) pour organiser tes ressources et découvrir celles des autres",
+    "Bibliothèque (fichiers et créations), Paramètres (skills, mémoire, configuration, applications connectées) et Communauté (bibliothèque, skills et produits partagés) pour organiser tes ressources et découvrir celles des autres",
     "Génération d'images et de vidéos avec le catalogue d'effets Higgsfield, depuis Classinus",
     "Page profil publique (classinus.com/ton-nom) avec bio, liens, contacts et produits, visible seulement si la personne rend son profil public",
     "Accès sur le web, Android et Windows, avec des outils adaptés à chaque appareil",

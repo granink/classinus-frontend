@@ -277,7 +277,7 @@ export function LecteurVideoClassinus({
               classeBouton={CLASSE_BOUTON}
               surVideo
             />
-            <span className="ml-1 hidden text-xs tabular-nums text-white/85 min-[420px]:inline">
+            <span className="ml-1 hidden text-xs tabular-nums text-white/85 [@media(min-width:420px)]:inline">
               {formaterTemps(etat.temps)} / {formaterTemps(etat.duree)}
             </span>
           </div>

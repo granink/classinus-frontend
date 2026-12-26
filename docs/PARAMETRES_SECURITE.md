@@ -50,4 +50,4 @@ Rules for the Settings screens (`/parametres`), changed on 20 December 2026 and 
 
 - The account card comes first: photo, name with the plan name, email, then the Subscription row (links to `/abonnements`) and Sign out. The email comes from the sign-in session, the plan name from the profile.
 - Then, in framed groups: Preferences, Notifications, Memory, MCP apps and Privacy and security; Help and About; Export my data (a single bare row); the Sensitive area last. The phone and accessibility group stays where it was, hidden on the installed PC app.
-- Memory and MCP apps take their name and icon from `lib/sectionsPersonnaliser.tsx`, so they follow any change made there.
+- Memory and MCP apps take their name and icon from `lib/sectionsParametres.tsx`, so they follow any change made there.

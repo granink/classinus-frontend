@@ -147,7 +147,7 @@ export const EN_PRODUITS: Record<string, string> = {
   "Publie ton site, ton appli ou ta plateforme, modifie-le ou supprime-le. Il est visible tout de suite par tout le monde.": "Publish your website, app or platform, edit it or delete it. It is visible to everyone right away.",
   "Ajoute un nom, une accroche, une description, l'adresse du produit, des étiquettes, un logo et jusqu'à 8 images : les tiennes, une capture automatique de ton site, ou le logo et l'image de ton site récupérés tout seuls. Tu peux publier jusqu'à 20 produits. Supprimer un produit retire aussitôt sa page publique. La description se met en forme avec des boutons (gras, italique, lien, titres, listes) ou s'écrit en markdown.": "Add a name, a tagline, a description, the product address, tags, a logo and up to 8 images: your own, an automatic capture of your website, or the logo and image of your site taken automatically. You can publish up to 20 products. Deleting a product removes its public page right away. The description is formatted with buttons (bold, italic, link, headings, lists) or written in markdown.",
   // Page de présentation et libellés de navigation (29/11/2026).
-  "Ouvre Perso, puis Produits, et choisis Publier un produit.": "Open Personal, then Products, and choose Publish a product.",
+  "Ouvre Bibliothèque, puis Créations, onglet Produits, et choisis Publier un produit.": "Open Library, then Creations, Products tab, and choose Publish a product.",
   "images. La première s'affiche en grand en premier sur la page du produit. La capture prend une image ordinateur et une image téléphone.": "images. The first one appears prominently at the top of the product page. The capture takes one desktop image and one mobile image.",
   "Produits publiés par la communauté": "Products published by the community",
   "Ajoute des images : les tiennes, ou une capture automatique de ton site.": "Add images: your own or an automatic capture of your website.",
@@ -179,7 +179,7 @@ export const EN_PRODUITS: Record<string, string> = {
   "Mon nom est-il affiché sur la page du produit ?": "Is my name shown on the product page?",
   "Seulement si tu as un profil public. Sans profil public, la page ne montre aucun nom de créateur.": "Only if you have a public profile. Without a public profile, the page shows no creator name.",
   "Puis-je modifier ou supprimer mon produit ?": "Can I edit or delete my product?",
-  "Oui, à tout moment depuis Perso, puis Produits. La suppression retire aussitôt la page publique. Si tu supprimes ton compte, tes produits sont supprimés avec lui.": "Yes, at any time from Personal, then Products. Deleting removes the public page right away. If you delete your account, your products are deleted with it.",
+  "Oui, à tout moment depuis Bibliothèque, puis Créations, onglet Produits. La suppression retire aussitôt la page publique. Si tu supprimes ton compte, tes produits sont supprimés avec lui.": "Yes, at any time from Library, then Creations, Products tab. Deleting removes the public page right away. If you delete your account, your products are deleted with it.",
   "Que faire si un produit publié pose problème ?": "What should I do if a published product is a problem?",
   "Chaque page produit a un bouton Signaler, accessible sans compte. Un administrateur examine le signalement et peut retirer le produit.": "Each product page has a Report button, available without an account. An administrator reviews the report and can remove the product.",
   // Éditeur de la description en markdown (30/11/2026, demande de Bourama)

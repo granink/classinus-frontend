@@ -224,12 +224,12 @@ const toutesLesRubriques = (masquage: Masquage): RubriqueAide[] => [
     lienDecouvrir: ROUTES_DOCUMENTATION.perso.bibliotheque,
   },
   {
-    // Ajoutée le 10/12/2026, demande de Bourama (espace Mes créations, dans Perso).
+    // Ajoutée le 10/12/2026, demande de Bourama (espace Créations, dans la Bibliothèque).
     id: "perso-mes-creations",
-    titre: "Mes créations",
-    texteCourt: "Retrouve ici les animations, les fiches et les sites créés avec Classinus, avec les messages reçus par tes sites.",
+    titre: "Créations",
+    texteCourt: "Retrouve ici les animations, les fiches et les sites créés avec Classinus, les messages reçus par tes sites et tes produits.",
     texteComplet:
-      "Chaque animation et chaque fiche créée par Classinus dans le chat apparaît ici automatiquement, dans l'onglet qui lui correspond, de la plus récente à la plus ancienne. Quand une réponse a été refaite, seule la version affichée dans le chat est gardée ici. Si tu supprimes une conversation, ses animations et ses fiches disparaissent aussi de cette page. L'onglet Sites liste tes sites publiés et les messages envoyés par leurs formulaires : tu peux répondre, copier ou supprimer chaque message.",
+      "Chaque animation et chaque fiche créée par Classinus dans le chat apparaît ici automatiquement, dans l'onglet qui lui correspond, de la plus récente à la plus ancienne. Quand une réponse a été refaite, seule la version affichée dans le chat est gardée ici. Si tu supprimes une conversation, ses animations et ses fiches disparaissent aussi de cette page. L'onglet Sites liste tes sites publiés et les messages envoyés par leurs formulaires : tu peux répondre, copier ou supprimer chaque message. L'onglet Produits sert à publier ton site, ton appli ou ta plateforme, à le modifier ou à le retirer.",
   },
   {
     id: "bibliotheque-publique",

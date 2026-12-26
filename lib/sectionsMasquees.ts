@@ -63,8 +63,10 @@ const RENVOIS: readonly {
   // 29/11/2026, demande de Bourama : nouvelles adresses perso/bibliotheque, communaute/bibliotheque et
   // communaute/skills. Les anciennes (liens partagés, marque pages, liens reçus) renvoient vers elles.
   { adresse: "/bibliotheque/perso", avecFilles: true, garderSuite: true, vers: "/perso/bibliotheque" },
-  { adresse: "/personnaliser", vers: "/perso" },
-  { adresse: "/produits/mes-produits", vers: "/perso/produits" },
+  { adresse: "/personnaliser", vers: "/perso/bibliotheque" },
+  { adresse: "/perso", vers: "/perso/bibliotheque" },
+  { adresse: "/perso/produits", vers: "/perso/mes-creations?onglet=produits" },
+  { adresse: "/produits/mes-produits", vers: "/perso/mes-creations?onglet=produits" },
   { adresse: "/comportements", vers: "/perso/skills" },
   { adresse: "/memoire", vers: "/perso/memoire" },
   { adresse: "/configuration", vers: "/perso/configuration" },

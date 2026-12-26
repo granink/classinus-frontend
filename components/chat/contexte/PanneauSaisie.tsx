@@ -24,7 +24,7 @@ import { ONGLETS_PANNEAU, type EntreePanneau, type OngletPanneau, type SectionPa
 // Au dessus de la barre d'abord (elle est en bas de l'écran), puis en dessous.
 const COTES_PANNEAU: CoteFlottant[] = ["haut", "bas"];
 
-// Les icônes de ces sections ailleurs dans l'appli (lib/sectionsPersonnaliser.tsx). Les ressources n'ont
+// Les icônes de ces sections ailleurs dans l'appli (lib/groupesRail.ts). Les ressources n'ont
 // pas de section à elles : elles prennent l'icône de document, et les prompts celle d'un message.
 const ICONE_ONGLET: Record<OngletPanneau, LucideIcon> = {
   skills: ScrollText,

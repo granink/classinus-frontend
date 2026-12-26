@@ -4,7 +4,7 @@
 
 import { useLayoutEffect, useState } from "react";
 
-const REQUETE = "(max-width: 767px) and (orientation: portrait)";
+const REQUETE = "(max-width: 767px) and (orientation: portrait) and (pointer: coarse)";
 
 // Vrai sur un téléphone tenu en portrait, et suit la rotation de l'écran.
 export function useTelephonePortrait() {

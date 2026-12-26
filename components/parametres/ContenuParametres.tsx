@@ -13,6 +13,7 @@ import { useSurAppliPc } from "@/lib/useSurAppliPc";
 import type { IdSection } from "@/lib/sectionsParametres";
 
 const attente = () => <Skeleton className="h-40 w-full rounded-xl" />;
+const ParametresPlugins = dynamic(() => import("./ParametresPlugins").then((m) => m.ParametresPlugins), { loading: attente });
 const CarteCompte = dynamic(() => import("./CarteCompte").then((m) => m.CarteCompte), { loading: attente });
 const DonneesCompte = dynamic(() => import("./DonneesCompte").then((m) => m.DonneesCompte), { loading: attente });
 const ParametresProfil = dynamic(() => import("@/components/ParametresProfil").then((m) => m.ParametresProfil), { loading: attente });
@@ -50,8 +51,10 @@ export function ContenuParametres({ section }: { section: IdSection }) {
       return <ParametresNotifications />;
     case "memoire":
       return <ReserveAuxComptes>{contenuSection(ROUTES_PERSONNALISER.memoire)}</ReserveAuxComptes>;
-    case "connexions":
-      return <ReserveAuxComptes>{contenuSection(ROUTES_PERSONNALISER.connexions)}</ReserveAuxComptes>;
+    case "plugins":
+      return <ParametresPlugins />;
+    case "configuration":
+      return contenuSection(ROUTES_PERSONNALISER.configuration);
     case "confidentialite":
       return <ParametresConfidentialite />;
     case "donnees":

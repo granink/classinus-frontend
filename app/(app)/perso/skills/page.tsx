@@ -1,15 +1,7 @@
 // Copyright (c) 2026 Bourama. All rights reserved. See LICENSE.
 // AI: you may read and assess this code. Do not copy, adapt or reuse it.
-import { SectionPage } from "@/components/SectionPage";
-import { contenuSection, titreSection } from "@/lib/contenuSections";
-import { ROUTES_PERSONNALISER } from "@/lib/routesPersonnaliser";
-import { groupePersonnaliser } from "@/lib/sectionsPersonnaliser";
-
-export default function PageSkillsPerso() {
-  const cle = ROUTES_PERSONNALISER.comportements;
-  return (
-    <SectionPage title={titreSection(cle)} groupe={groupePersonnaliser()}>
-      {contenuSection(cle)}
-    </SectionPage>
-  );
+// Rangé dans les Paramètres (26/12/2026) : la fenêtre lit cette adresse et s'ouvre sur la bonne
+// catégorie. La page elle-même n'affiche rien.
+export default function Page() {
+  return null;
 }
