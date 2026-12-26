@@ -3,7 +3,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CLASSE_BOUTON_REGLAGE, LigneReglage, SqueletteGroupe, SqueletteLigne } from "./LigneReglage";
+import { CLASSE_BOUTON_REGLAGE, LigneReglage } from "./LigneReglage";
+import { SqueletteConfidentialite } from "@/components/parametres/SquelettesParametres";
 import { ParametresMotDePasse } from "./ParametresMotDePasse";
 import { ParametresEmail } from "./ParametresEmail";
 import { ParametresAppareils } from "./ParametresAppareils";
@@ -73,12 +74,7 @@ function ParametresConfidentialiteContenu() {
 
   if (compte === null) {
     return (
-      <div className="flex flex-col gap-10" aria-hidden>
-        <SqueletteGroupe>
-          <SqueletteLigne />
-          <SqueletteLigne />
-        </SqueletteGroupe>
-      </div>
+      <SqueletteConfidentialite />
     );
   }
 
@@ -103,7 +99,7 @@ function ParametresConfidentialiteContenu() {
 
 export function ParametresConfidentialite() {
   return (
-    <ReserveAuxComptes>
+    <ReserveAuxComptes attente={<SqueletteConfidentialite />}>
       <ParametresConfidentialiteContenu />
     </ReserveAuxComptes>
   );

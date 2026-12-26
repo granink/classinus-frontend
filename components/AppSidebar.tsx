@@ -8,21 +8,20 @@ import { ROUTES_BIBLIOTHEQUE } from "@/lib/routesBibliotheque";
 import { ROUTES_BUREAU } from "@/lib/routesBureau";
 import { ROUTES_COMMUNAUTE } from "@/lib/routesCommunaute";
 import { PAGES_FILLES_CONCENTRATION, ROUTES_CONCENTRATION } from "@/lib/routesConcentration";
-import { ouvrirParametres } from "@/lib/fenetreParametres";
 import { ROUTES_PERSONNALISER } from "@/lib/routesPersonnaliser";
 import { MASQUAGE } from "@/lib/sectionsMasquees";
 import { useLienDecouvrir } from "@/lib/useLienDecouvrir";
 import { usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { MenuGroupe } from "@/components/MenuGroupeRail";
-import { groupesRailPour, groupeContient, GROUPE_PLUGINS } from "@/lib/groupesRail";
+import { groupesRailPour, groupeContient } from "@/lib/groupesRail";
 import { useModePedagogique } from "@/lib/useMasquage";
 import { Logo } from "@/components/Logo";
+import { IconeCommunaute } from "@/components/icons/IconeCommunaute";
 import {
   UserRound,
   Home,
   Code,
-  Users,
   Library,
   ScrollText,
   Brain,
@@ -141,7 +140,7 @@ export const ONGLETS: {
   routesFilles?: readonly string[];
 }[] = [
   { id: "editeur", href: ROUTES_BUREAU.editeur, label: "Éditeur", Icone: Code },
-  { id: "communaute", href: ROUTES_COMMUNAUTE.accueil, label: "Communauté", Icone: Users },
+  { id: "communaute", href: ROUTES_COMMUNAUTE.accueil, label: "Communauté", Icone: IconeCommunaute as unknown as typeof Code },
   { id: "documents", href: ROUTES_BIBLIOTHEQUE.perso, label: "Bibliothèque", Icone: Library },
   // Texte affiché "Skills" : en interne (route, code, BDD, outils MCP) ça
   // reste "comportement", voir la note dans lib/api.ts.
@@ -303,11 +302,6 @@ export function AppSidebar({
   // effet hors du chat plein écran, sur téléphone et dans une fenêtre étroite.
   const garderLeChatOuvert = useGarderLeChatOuvert();
   function naviguerVersSection(href: string) {
-    // Plugins est une page des Paramètres : sur ordinateur, la fenêtre s'ouvre sur la page en cours.
-    if (estDesktop && href === GROUPE_PLUGINS.href) {
-      ouvrirParametres("plugins");
-      return;
-    }
     garderLeChatOuvert(href);
     router.push(href);
   }

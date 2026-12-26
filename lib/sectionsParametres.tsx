@@ -47,10 +47,8 @@ const SECTION_PAR_ADRESSE: Record<string, IdSection | "liste"> = {
   [ROUTES_PARAMETRES.aPropos]: "aPropos",
   [ROUTES_PARAMETRES.capacitesTelephone]: "telephone",
   [ROUTES_PARAMETRES.accessibilite]: "accessibilite",
-  [ROUTES_PERSONNALISER.comportements]: "plugins",
   [ROUTES_PERSONNALISER.configuration]: "configuration",
   [ROUTES_PERSONNALISER.memoire]: "memoire",
-  [ROUTES_PERSONNALISER.connexions]: "plugins",
 };
 
 /** Catégorie à ouvrir pour une adresse, ou null si ce n'est pas une adresse des Paramètres. */

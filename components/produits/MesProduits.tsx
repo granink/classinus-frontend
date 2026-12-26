@@ -7,6 +7,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
+import { listerMesSites } from "@/lib/apiSites";
+import { produitsHorsSites } from "@/lib/sitesProduits";
 import { domaineDe, listerMesProduits, supprimerProduit, type ProduitPublic } from "@/lib/apiProduits";
 import { clesRequetes } from "@/lib/clesRequetes";
 import { messageErreur } from "@/lib/erreurs";
@@ -37,6 +39,16 @@ export function MesProduits() {
     enabled: !!compte,
     retry: false,
   });
+
+  // Les sites ne sont montrés que dans l'onglet Sites (lib/sitesProduits.ts). Si leur liste ne se lit pas,
+  // on montre tout plutôt que de perdre un produit.
+  const { data: sites, isError: sitesIllisibles } = useQuery({
+    queryKey: clesRequetes.mesSites,
+    queryFn: listerMesSites,
+    enabled: !!compte,
+    retry: false,
+  });
+  const affiches = produits && (sites || sitesIllisibles) ? produitsHorsSites(produits, sites ?? []) : undefined;
 
   if (compte === undefined) return <SkeletonMesProduits />;
 
@@ -115,16 +127,16 @@ export function MesProduits() {
       {message ? <p className="text-sm text-dj-texte">{message}</p> : null}
       {erreur || erreurLecture ? <p className="text-sm text-[var(--dj-erreur)]">{erreur ?? messageErreur(erreurLecture)}</p> : null}
 
-      {produits === undefined && !erreurLecture ? (
+      {affiches === undefined && !erreurLecture ? (
         <SkeletonMesProduits />
-      ) : produits && produits.length === 0 ? (
+      ) : affiches && affiches.length === 0 ? (
         <div className="px-4 py-10 text-center">
           <p className="text-sm font-semibold text-dj-texte">Tu n&apos;as pas encore de produit</p>
           <p className="mt-1 text-sm text-dj-texte-muet">Présente ton site, ton appli ou ta plateforme avec des images et une description.</p>
         </div>
       ) : (
         <ul className="flex flex-col">
-          {(produits ?? []).map((p) => (
+          {(affiches ?? []).map((p) => (
             <li key={p.id} className={LIGNE_TRAIT_LOGO_40}>
               <div className="flex flex-wrap items-center gap-3 px-4 py-4">
                 <VignetteLogoProduit nom={p.nom} logoUrl={p.logo_url} taille={40} />

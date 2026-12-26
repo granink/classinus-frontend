@@ -11,6 +11,7 @@ import { useRetourEtat } from "@/components/RetourEtat";
 import { GroupeParametres } from "@/components/GroupeParametres";
 import { ReglageInterrupteur } from "@/components/ReglageInterrupteur";
 import { SqueletteGroupe, SqueletteLigne } from "./LigneReglage";
+import { SqueletteNotifications } from "@/components/parametres/SquelettesParametres";
 
 // 21/12/2026, demande de Bourama (audit Paramètres, lot E) : des notifications détaillées au lieu d'une seule
 // bascule « Relances ». Les catégories et leur état viennent du serveur (GET /api/mes-notifications, voir
@@ -155,7 +156,7 @@ function ParametresNotificationsContenu() {
 
 export function ParametresNotifications() {
   return (
-    <ReserveAuxComptes>
+    <ReserveAuxComptes attente={<SqueletteNotifications />}>
       <ParametresNotificationsContenu />
     </ReserveAuxComptes>
   );
