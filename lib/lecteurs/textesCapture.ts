@@ -7,8 +7,9 @@ import type { Elargir } from "@/lib/i18n/types";
 const FR = {
   capturer: "Capturer une zone",
   tirer: "Tire un rectangle sur la partie à modifier",
-  selectionner: "Sélectionne le texte à modifier",
-  ajouterPassage: "Ajouter ce passage",
+  selectionner: "Sélectionne les passages à modifier, ils s'ajoutent un par un",
+  voir: (n: number) => `Voir la zone ${n}`,
+  fermerVue: "Revenir à la liste",
   autreZone: "Autre zone",
   consigne: "Que faut-il changer ici ?",
   zone: (n: number) => `Zone ${n}`,
@@ -26,8 +27,9 @@ const FR = {
 const EN: Elargir<typeof FR> = {
   capturer: "Capture an area",
   tirer: "Drag a rectangle over the part to change",
-  selectionner: "Select the text to change",
-  ajouterPassage: "Add this passage",
+  selectionner: "Select the passages to change, they are added one by one",
+  voir: (n: number) => `View area ${n}`,
+  fermerVue: "Back to the list",
   autreZone: "Another area",
   consigne: "What should change here?",
   zone: (n: number) => `Area ${n}`,

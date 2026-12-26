@@ -8,6 +8,7 @@ export type Rectangle = { left: number; top: number; width: number; height: numb
 const ECHELLE = 2;
 // Au delà de ce multiple du rectangle, un bloc est découpé en ses enfants au lieu d'être redessiné en entier.
 const TAILLE_MAX = 2;
+const PIXEL_VIDE = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
 function touche(a: DOMRect, b: Rectangle): boolean {
   return a.width > 0 && a.height > 0 && a.right > b.left && a.left < b.left + b.width && a.bottom > b.top && a.top < b.top + b.height;
@@ -56,13 +57,22 @@ export async function capturerZone(racine: HTMLElement, rect: Rectangle): Promis
     const petit = r.height <= rect.height * TAILLE_MAX && r.width <= rect.width * TAILLE_MAX;
     if (!aDefile(el) && (petit || enfants.length === 0 || aDuTexteDirect(el) || el instanceof SVGElement)) {
       const element = el as HTMLElement;
-      const image = await toCanvas(element, {
-        pixelRatio: ECHELLE,
-        width: element.offsetWidth || r.width,
-        height: element.offsetHeight || r.height,
-        style: { margin: "0", transform: "none", position: "static" },
-      });
-      poser(image, r);
+      try {
+        const image = await toCanvas(element, {
+          pixelRatio: ECHELLE,
+          width: element.offsetWidth || r.width,
+          height: element.offsetHeight || r.height,
+          style: { margin: "0", transform: "none", position: "static" },
+          // Une image refusée par son site ne doit pas faire échouer le reste.
+          imagePlaceholder: PIXEL_VIDE,
+        });
+        poser(image, r);
+      } catch (erreur) {
+        // Un élément qui refuse est découpé ; s'il n'a pas d'enfants, il est seul laissé de côté.
+        console.warn("[capturerZone] élément non dessiné :", el.tagName, erreur);
+        for (const enfant of enfants) await parcourir(enfant);
+        return;
+      }
       const texte = el.textContent?.replace(/\s+/g, " ").trim();
       if (texte) textes.push(texte);
       return;
