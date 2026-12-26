@@ -15,7 +15,7 @@ import { textesCapture } from "@/lib/lecteurs/textesCapture";
 // outil pour tous les lecteurs, à côté des modifications propres à certains. Document visuel : on tire un rectangle,
 // comme une capture d'écran, et l'image part. Document en texte (code, markdown, texte) : on sélectionne le texte.
 
-type Zone = { id: number; texte: string; consigne: string; image?: Blob; vignette?: string; plage?: Range };
+type Zone = { id: number; texte: string; consigne: string; image?: Blob; vignette?: string; plage?: Range; incomplet?: boolean };
 type Point = { x: number; y: number };
 
 const BOUTON =
@@ -126,8 +126,8 @@ export function CaptureZones({ nom, adresse, fichier, texteSeul = false, emplace
     setVise(false);
     setEtat("capture");
     try {
-      const { image, texte } = await capturerZone(source, rect);
-      ajouter({ image, texte, vignette: URL.createObjectURL(image) });
+      const { image, texte, incomplet } = await capturerZone(source, rect);
+      ajouter({ image, texte, incomplet, vignette: URL.createObjectURL(image) });
       setEtat("repos");
     } catch (erreur) {
       console.warn("[CaptureZones] capture impossible :", erreur);
@@ -241,6 +241,7 @@ export function CaptureZones({ nom, adresse, fichier, texteSeul = false, emplace
                 </div>
                 ),
               )}
+              {zones.some((z) => z.incomplet) && <p role="status" className="text-xs text-dj-texte">{t.incomplet}</p>}
               {etat === "capture" && <div className="h-10 animate-pulse rounded-lg bg-dj-surface" />}
               {etat === "echec" && <p role="alert" className="text-xs text-dj-texte">{t.echec}</p>}
               <div className="flex flex-wrap items-center gap-1">
