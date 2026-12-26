@@ -348,6 +348,7 @@ const RUBRIQUES_PAR_PARTIE: Record<keyof typeof MASQUAGE, string[]> = {
   accessibilite: ["accessibilite"],
   rappels: ["rappels"],
   pourquoi_classinus: [],
+  tableau_de_bord: [],
 };
 
 function construireRubriquesAide(masquage: Masquage): RubriqueAide[] {

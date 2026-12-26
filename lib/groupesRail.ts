@@ -18,7 +18,7 @@ import { MASQUAGE, masquageEffectif, type NomSection } from "./sectionsMasquees"
 import type { SectionDeGroupe } from "./groupeSections";
 import { correspondARoute } from "./routesApp";
 
-// Les entrées du menu principal (Éditeur, Communauté, Higgsfield, Bibliothèque). Une
+// Les entrées du menu principal (Communauté, Higgsfield, Bibliothèque, Plugins). Une
 // seule définition, lue par le rail, par ses menus au survol, par le tiroir du
 // chat, par la barre du bas et par les fenêtres flottantes : les sous-sections
 // viennent des mêmes listes que les vraies pages (lib/sections*.tsx), jamais
@@ -47,7 +47,8 @@ export const SECTION_EDITEUR: SectionDeGroupe = {
   Icone: Code,
 };
 
-export const GROUPE_EDITEUR: GroupeRail = {
+// 26/12/2026, demande de Bourama : l'Éditeur n'est plus dans le menu principal, il est dans « Plus ».
+const GROUPE_EDITEUR: GroupeRail = {
   id: "editeur",
   href: SECTION_EDITEUR.href,
   label: SECTION_EDITEUR.label,
@@ -124,7 +125,6 @@ const GROUPE_PARAMETRES: GroupeRail = {
 /** Entrées du menu principal, dans l'ordre : rail, tiroir du chat et barre du bas. */
 function construireGroupesRail(masquage: Readonly<Record<NomSection, boolean>>): GroupeRail[] {
   return [
-    GROUPE_EDITEUR,
     GROUPE_COMMUNAUTE,
     GROUPE_HIGGSFIELD,
     ...(masquage.bureau ? [] : [GROUPE_BUREAU]),

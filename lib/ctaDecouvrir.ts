@@ -50,7 +50,7 @@ const APPLI_PAR_PAGE_DECOUVRIR: Record<string, string> = {
   [ROUTES_DECOUVRIR.bureau.signalements]: ROUTES_BUREAU.signalements,
   // Trouver des PDF : la page parle de la bibliothèque personnelle et du
   // catalogue partagé, une seule section de l'appli.
-  [ROUTES_DECOUVRIR.usages.pdf]: ROUTES_BIBLIOTHEQUE.accueil,
+  [ROUTES_DECOUVRIR.usages.pdf]: ROUTES_BIBLIOTHEQUE.perso,
   // Apprendre à coder : le bouton mène à l'éditeur de code de l'appli.
   [ROUTES_DECOUVRIR.usages.coder]: ROUTES_BUREAU.editeur,
 };

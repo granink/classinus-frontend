@@ -35,15 +35,15 @@ export function ChoixLangueMenu() {
       <div className="flex items-center gap-2.5">
         <Languages size={16} strokeWidth={TRAIT_ICONE_RAIL} className="flex-shrink-0 text-dj-texte-muet" />
         <span className="flex-1 text-sm font-semibold text-dj-texte">Langue</span>
-        <div data-i18n-skip className="flex gap-0.5 rounded-lg bg-dj-surface-haute p-0.5">
+        <div data-i18n-skip className="flex gap-0.5">
           {LANGUES.map((l) => (
             <button
               key={l.id}
               type="button"
               aria-pressed={active === l.id}
               onClick={() => void choisir(l.id)}
-              className={`rounded-md px-2 py-1 text-xs font-semibold transition-colors ${
-                active === l.id ? "bg-dj-texte text-dj-fond" : "text-dj-texte-muet hover:text-dj-texte"
+              className={`rounded-md px-1.5 py-0.5 text-[11px] font-medium transition-colors ${
+                active === l.id ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet hover:text-dj-texte"
               }`}
             >
               {l.nom}

@@ -40,7 +40,7 @@ const ApercuFichierPartage = dynamic(() => import("@/components/ApercuFichierPar
  * discrète (fermable) invite à s'inscrire.
  *
  * Extrait en composant client séparé de sa page (voir
- * app/(app)/perso/bibliotheque/[id]/page.tsx) : sous build:capacitor
+ * app/(app)/bibliotheque/fichiers/[id]/page.tsx) : sous build:capacitor
  * (output: "export"), generateStaticParams ne peut être exporté que
  * depuis un Server Component, jamais depuis un fichier "use client"
  * (même contrainte que app/(app)/bibliotheque/[id]/page.tsx, corrigée

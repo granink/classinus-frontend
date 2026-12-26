@@ -130,15 +130,19 @@ export function PaletteCommandes({
 
   const commandes: Commande[] = useMemo(() => {
     const nav: Commande[] = [
-      {
-        id: "tableau-de-bord",
-        label: "Aller au tableau de bord",
-        Icone: Home,
-        action: () => {
-          garderLeChatOuvert(ROUTES_APP.tableauDeBord);
-          router.push(ROUTES_APP.tableauDeBord);
-        },
-      },
+      ...(MASQUAGE.tableau_de_bord
+        ? []
+        : [
+            {
+              id: "tableau-de-bord",
+              label: "Aller au tableau de bord",
+              Icone: Home,
+              action: () => {
+                garderLeChatOuvert(ROUTES_APP.tableauDeBord);
+                router.push(ROUTES_APP.tableauDeBord);
+              },
+            },
+          ]),
       ...ONGLETS.map((o) => ({
         id: `nav-${o.id}`,
         label: `Aller à ${o.label}`,

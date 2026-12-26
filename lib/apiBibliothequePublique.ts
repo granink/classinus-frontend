@@ -241,7 +241,7 @@ export async function obtenirEntreeBibliothequePublique(entreeId: string) {
 }
 
 // 11/09/2026, demande Bourama : lien de partage direct pour un fichier
-// perso -- lecture seule, pour /perso/bibliotheque/[id]. Voir GET
+// perso -- lecture seule, pour /bibliotheque/fichiers/[id]. Voir GET
 // /api/bibliotheque/{fichier_id}/consultation côté backend.
 export type FichierBibliothequeConsultation = {
   id: string;

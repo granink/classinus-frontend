@@ -70,7 +70,7 @@ function estNonOuvertDansAppli(chemin: string): boolean {
 // sur le site, ces pages renvoient vers l'adresse actuelle (voir
 // lib/ouvertureParUrl.ts). Dans l'appli installée ces pages n'existent pas
 // (export statique), on fait donc la même traduction ici.
-const SEGMENTS_RESERVES = new Set(["perso", "publique", "telephone", "placeholder"]);
+const SEGMENTS_RESERVES = new Set(["fichiers", "creations", "perso", "publique", "telephone", "placeholder"]);
 
 function traduireAncienneAdresse(chemin: string): string | null {
   const m = /^\/(bibliotheque|dossiers|skills)\/([^/]+)$/.exec(chemin);

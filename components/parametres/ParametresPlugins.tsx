@@ -13,7 +13,7 @@ import { ROUTES_PERSONNALISER } from "@/lib/routesPersonnaliser";
 type Onglet = "skills" | "applications";
 
 // 26/12/2026, demande de Bourama : une seule page « Plugins » pour les skills et les applications MCP.
-// L'adresse /perso/appli-mcp ouvre l'onglet des applications (retour d'autorisation d'une application).
+// L'adresse /parametres/plugins/applications ouvre l'onglet des applications (retour d'autorisation d'une application).
 export function ParametresPlugins() {
   const pathname = usePathname();
   const [onglet, setOnglet] = useState<Onglet>(pathname === ROUTES_PERSONNALISER.connexions ? "applications" : "skills");

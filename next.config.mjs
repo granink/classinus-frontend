@@ -109,7 +109,7 @@ const redirectionsWeb =
             { source: "/decouvrir/parametres", destination: "/documentation/parametres", permanent: true },
             { source: "/decouvrir/parametres/profil", destination: "/documentation/profil", permanent: true },
             // 28/10/2026, demande Bourama : la Configuration passe de Bureau à Personnaliser.
-            { source: "/bureau/configuration", destination: "/configuration", permanent: true },
+            { source: "/bureau/configuration", destination: "/parametres/configuration", permanent: true },
             { source: "/decouvrir/bureau/configuration", destination: "/documentation/configuration", permanent: true },
             // 04/12/2026, demande Bourama : la page Découvrir suit l'organisation de la base de connaissance.
             // Les anciennes adresses renvoient vers leur nouveau guide (le référencement est conservé).
@@ -126,20 +126,32 @@ const redirectionsWeb =
             { source: "/decouvrir/produits", destination: "/documentation/produits-publics", permanent: true },
             { source: "/decouvrir/profil", destination: "/documentation/profil", permanent: true },
             { source: "/decouvrir/bureau/editeur", destination: "/documentation/editeur", permanent: true },
-            // 29/11/2026, demande Bourama : nouvelles adresses Perso et Communauté. Les paramètres
-            // (?fichier=, ?dossier=, ?skill=) sont gardés par Next.js. Sans ces lignes,
-            // /bibliotheque/perso serait lu comme un fichier public d'identifiant « perso ».
+            // 26/12/2026, demande Bourama : la section Perso n'existe plus, les adresses suivent les menus
+            // (Bibliothèque et Paramètres). Les paramètres (?fichier=, ?dossier=, ?skill=) sont gardés par
+            // Next.js. Les lignes /bibliotheque/perso évitent que « perso » soit lu comme un fichier public.
             { source: "/bibliotheque/publique", destination: "/communaute/bibliotheque", permanent: true },
             { source: "/skills-publics", destination: "/communaute/skills", permanent: true },
-            { source: "/personnaliser", destination: "/perso", permanent: true },
-            { source: "/personnaliser/:path*", destination: "/perso/:path*", permanent: true },
-            { source: "/comportements", destination: "/perso/skills", permanent: true },
-            { source: "/memoire", destination: "/perso/memoire", permanent: true },
-            { source: "/configuration", destination: "/perso/configuration", permanent: true },
-            { source: "/applications-connectees", destination: "/perso/appli-mcp", permanent: true },
-            { source: "/bibliotheque/perso", destination: "/perso/bibliotheque", permanent: true },
-            { source: "/produits/mes-produits", destination: "/perso/mes-creations?onglet=produits", permanent: true },
-            { source: "/bibliotheque/perso/:id", destination: "/perso/bibliotheque/:id", permanent: true },
+            { source: "/perso", destination: "/bibliotheque/fichiers", permanent: true },
+            { source: "/personnaliser", destination: "/bibliotheque/fichiers", permanent: true },
+            { source: "/perso/bibliotheque", destination: "/bibliotheque/fichiers", permanent: true },
+            { source: "/bibliotheque/perso", destination: "/bibliotheque/fichiers", permanent: true },
+            { source: "/perso/bibliotheque/:id", destination: "/bibliotheque/fichiers/:id", permanent: true },
+            { source: "/bibliotheque/perso/:id", destination: "/bibliotheque/fichiers/:id", permanent: true },
+            { source: "/perso/mes-creations", destination: "/bibliotheque/creations", permanent: true },
+            { source: "/perso/produits", destination: "/bibliotheque/creations?onglet=produits", permanent: true },
+            { source: "/produits/mes-produits", destination: "/bibliotheque/creations?onglet=produits", permanent: true },
+            { source: "/perso/skills", destination: "/parametres/plugins", permanent: true },
+            { source: "/personnaliser/skills", destination: "/parametres/plugins", permanent: true },
+            { source: "/perso/appli-mcp", destination: "/parametres/plugins/applications", permanent: true },
+            { source: "/personnaliser/appli-mcp", destination: "/parametres/plugins/applications", permanent: true },
+            { source: "/perso/memoire", destination: "/parametres/memoire", permanent: true },
+            { source: "/personnaliser/memoire", destination: "/parametres/memoire", permanent: true },
+            { source: "/perso/configuration", destination: "/parametres/configuration", permanent: true },
+            { source: "/personnaliser/configuration", destination: "/parametres/configuration", permanent: true },
+            { source: "/comportements", destination: "/parametres/plugins", permanent: true },
+            { source: "/applications-connectees", destination: "/parametres/plugins/applications", permanent: true },
+            { source: "/memoire", destination: "/parametres/memoire", permanent: true },
+            { source: "/configuration", destination: "/parametres/configuration", permanent: true },
           ];
         },
       };

@@ -4,11 +4,12 @@
 
 import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Home, Plug, Code2, Bell, Share2, Star, Compass, Crown, type LucideIcon } from "lucide-react";
+import { Home, Plug, Code, Code2, Bell, Share2, Star, Compass, Crown, type LucideIcon } from "lucide-react";
 import { NoteAgent } from "@/components/NoteAgent";
 import { CommentairesAgent } from "@/components/CommentairesAgent";
 import { useOuvrirCatalogue } from "@/lib/contexteCatalogue";
 import { LigneSimple, RaccourciRond } from "@/components/mobile/LignesPanneauPlus";
+import { ROUTES_BUREAU } from "@/lib/routesBureau";
 import { ROUTES_APP } from "@/lib/routesApp";
 import { MASQUAGE } from "@/lib/sectionsMasquees";
 import { useLienDecouvrir } from "@/lib/useLienDecouvrir";
@@ -29,7 +30,8 @@ import { useLocale } from "@/lib/i18n/useLocale";
 // MASQUAGE.rappels vaut true. « Pourquoi Classinus ? » est masqué depuis le
 // 05/12/2026 (lib/sectionsMasquees.ts).
 export const SECTIONS_BASE: { icone: LucideIcon; titre: string; libelleCourt: string; href: string }[] = [
-  { icone: Home, titre: "Tableau de bord", libelleCourt: "Tableau de bord", href: ROUTES_APP.tableauDeBord },
+  { icone: Code, titre: "Éditeur", libelleCourt: "Éditeur", href: ROUTES_BUREAU.editeur },
+  ...(MASQUAGE.tableau_de_bord ? [] : [{ icone: Home, titre: "Tableau de bord", libelleCourt: "Tableau de bord", href: ROUTES_APP.tableauDeBord }]),
   { icone: Plug, titre: "Connecter Claude", libelleCourt: "Claude", href: "/connecter-claude" },
   { icone: Code2, titre: "Connecter Thonny", libelleCourt: "Thonny", href: "/connecter-thonny" },
   ...(MASQUAGE.rappels ? [] : [{ icone: Bell, titre: "Rappels", libelleCourt: "Rappels", href: "/rappels" }]),

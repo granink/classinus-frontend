@@ -588,12 +588,12 @@ export function AppSidebar({
   // simples : ce sont des groupes (MenuGroupeRail.tsx) qui ouvrent leurs
   // sous-sections en accordéon quand la barre est dépliée, et dans un panneau au
   // survol quand elle est repliée. "Utiliser Classinus dans Claude" et celui
-  // pour Thonny vivent dans le menu "Plus".
-  const idsPlusFlat: OngletId[] = ["claude", "thonny"];
+  // pour Thonny vivent dans le menu "Plus", avec l'Éditeur.
+  const idsPlusFlat: OngletId[] = ["editeur", "claude", "thonny"];
   const ongletsDansActions = ONGLETS.filter((o) => idsPlusFlat.includes(o.id));
   // 02/12/2026 : le bureau revient dans le menu pour la personne qui a activé son Mode pédagogique.
   const groupesDuRail = groupesRailPour(useModePedagogique());
-  const navComplete = [{ href: ROUTES_APP.tableauDeBord, label: "Tableau de bord", Icone: Home }];
+  const navComplete = MASQUAGE.tableau_de_bord ? [] : [{ href: ROUTES_APP.tableauDeBord, label: "Tableau de bord", Icone: Home }];
 
   // Navigation depuis le "Plus" unifié du tiroir mobile (BlocsMenuPlus
   // + SECTIONS_BASE, voir plus bas) : "Connecter Claude" a un vrai id

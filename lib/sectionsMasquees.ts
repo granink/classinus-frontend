@@ -5,7 +5,7 @@
 // interface : passer une ligne à false réaffiche la partie concernée. Le serveur a le sien,
 // classinus-backend/core/fonctions_desactivees.py : les deux se changent ensemble.
 export const MASQUAGE: Readonly<Record<
-  "bureau" | "codes" | "modes_conversation" | "concentration" | "telephone" | "accessibilite" | "rappels" | "pourquoi_classinus",
+  "bureau" | "codes" | "modes_conversation" | "concentration" | "telephone" | "accessibilite" | "rappels" | "pourquoi_classinus" | "tableau_de_bord",
   boolean
 >> = {
   // Bureau : audit, établissements et signalements. Le système historique Programme
@@ -28,6 +28,8 @@ export const MASQUAGE: Readonly<Record<
   // 05/12/2026 : bouton « Pourquoi Classinus ? ». « Découvrir » a pris sa place. Interface seulement,
   // rien à changer côté serveur.
   pourquoi_classinus: true,
+  // 26/12/2026, demande de Bourama : page Tableau de bord masquée. Interface seulement.
+  tableau_de_bord: true,
 };
 
 export type NomSection = keyof typeof MASQUAGE;
@@ -51,7 +53,7 @@ export function masquageEffectif(modePedagogiqueActif: boolean): Readonly<Record
 
 // Adresses qui n'ont plus d'écran : chacune renvoie ailleurs (voir
 // components/GardeSectionsMasquees.tsx). `avecFilles` couvre aussi les adresses sous celle là.
-// `garderSuite` ajoute à `vers` ce qui suit l'adresse (ex. /bibliotheque/perso/ID donne /perso/bibliotheque/ID).
+// `garderSuite` ajoute à `vers` ce qui suit l'adresse (ex. /bibliotheque/perso/ID donne /bibliotheque/fichiers/ID).
 const RENVOIS: readonly {
   adresse: string;
   avecFilles?: boolean;
@@ -60,23 +62,29 @@ const RENVOIS: readonly {
   /** La partie de l'appli dont le masquage décide : sans elle, le renvoi vaut toujours. */
   partie?: NomSection;
 }[] = [
-  // 29/11/2026, demande de Bourama : nouvelles adresses perso/bibliotheque, communaute/bibliotheque et
-  // communaute/skills. Les anciennes (liens partagés, marque pages, liens reçus) renvoient vers elles.
-  { adresse: "/bibliotheque/perso", avecFilles: true, garderSuite: true, vers: "/perso/bibliotheque" },
-  { adresse: "/personnaliser", vers: "/perso/bibliotheque" },
-  { adresse: "/perso", vers: "/perso/bibliotheque" },
-  { adresse: "/perso/produits", vers: "/perso/mes-creations?onglet=produits" },
-  { adresse: "/produits/mes-produits", vers: "/perso/mes-creations?onglet=produits" },
-  { adresse: "/comportements", vers: "/perso/skills" },
-  { adresse: "/memoire", vers: "/perso/memoire" },
-  { adresse: "/configuration", vers: "/perso/configuration" },
-  { adresse: "/applications-connectees", vers: "/perso/appli-mcp" },
+  // 26/12/2026, demande de Bourama : la section Perso n'existe plus. Ses anciennes adresses, et celles
+  // d'avant elle (liens partagés, marque pages), renvoient vers la Bibliothèque ou les Paramètres.
+  { adresse: "/perso/bibliotheque", avecFilles: true, garderSuite: true, vers: "/bibliotheque/fichiers" },
+  { adresse: "/bibliotheque/perso", avecFilles: true, garderSuite: true, vers: "/bibliotheque/fichiers" },
+  { adresse: "/personnaliser", vers: "/bibliotheque/fichiers" },
+  { adresse: "/perso", vers: "/bibliotheque/fichiers" },
+  { adresse: "/perso/mes-creations", vers: "/bibliotheque/creations" },
+  { adresse: "/perso/produits", vers: "/bibliotheque/creations?onglet=produits" },
+  { adresse: "/produits/mes-produits", vers: "/bibliotheque/creations?onglet=produits" },
+  { adresse: "/perso/skills", vers: "/parametres/plugins" },
+  { adresse: "/comportements", vers: "/parametres/plugins" },
+  { adresse: "/perso/appli-mcp", vers: "/parametres/plugins/applications" },
+  { adresse: "/applications-connectees", vers: "/parametres/plugins/applications" },
+  { adresse: "/perso/memoire", vers: "/parametres/memoire" },
+  { adresse: "/memoire", vers: "/parametres/memoire" },
+  { adresse: "/perso/configuration", vers: "/parametres/configuration" },
+  { adresse: "/configuration", vers: "/parametres/configuration" },
   { adresse: "/bibliotheque/publique", vers: "/communaute/bibliotheque" },
   { adresse: "/skills-publics", vers: "/communaute/skills" },
   // 24/12/2026 : la page est devenue une rubrique.
   { adresse: "/comparer-a-claude", vers: "/comparaison/claude" },
   // La page d'accueil Bibliothèque n'existe plus depuis la nouvelle organisation du menu.
-  { adresse: "/bibliotheque", vers: "/perso/bibliotheque" },
+  { adresse: "/bibliotheque", vers: "/bibliotheque/fichiers" },
   { adresse: "/bureau/editeur", vers: "/editeur" },
   { adresse: "/bureau", vers: "/editeur", partie: "bureau" },
   { adresse: "/bureau/audit", avecFilles: true, vers: "/", partie: "bureau" },
@@ -88,10 +96,11 @@ const RENVOIS: readonly {
   { adresse: "/etablissements", avecFilles: true, vers: "/", partie: "bureau" },
   { adresse: "/signalements", avecFilles: true, vers: "/", partie: "bureau" },
   { adresse: "/controle-session", avecFilles: true, vers: "/", partie: "concentration" },
-  { adresse: "/bibliotheque/telephone", avecFilles: true, vers: "/perso/bibliotheque", partie: "telephone" },
+  { adresse: "/bibliotheque/telephone", avecFilles: true, vers: "/bibliotheque/fichiers", partie: "telephone" },
   { adresse: "/parametres/capacites-telephone", avecFilles: true, vers: "/parametres", partie: "telephone" },
   { adresse: "/parametres/accessibilite", avecFilles: true, vers: "/parametres", partie: "accessibilite" },
   { adresse: "/rappels", avecFilles: true, vers: "/", partie: "rappels" },
+  { adresse: "/tableau-de-bord", vers: "/", partie: "tableau_de_bord" },
 ];
 
 function renvoiPour(pathname: string, masquage: Readonly<Record<NomSection, boolean>>) {

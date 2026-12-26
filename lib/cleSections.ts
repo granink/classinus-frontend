@@ -10,7 +10,7 @@ import { ROUTES_PERSONNALISER } from "./routesPersonnaliser";
 // léger (aucun composant d'écran importé) pour pouvoir être lu partout, y
 // compris par le rail, sans alourdir le chargement de l'appli. Le contenu
 // de chaque sous-section vit dans lib/contenuSections.tsx.
-type RoutesFilles<T extends Record<string, string>> = Exclude<T[keyof T], T["accueil"]>;
+type RoutesFilles<T extends Record<string, string>> = Exclude<T[keyof T], "accueil" extends keyof T ? T["accueil"] : never>;
 
 export type CleSection =
   | RoutesFilles<typeof ROUTES_BUREAU>

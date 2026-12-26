@@ -56,7 +56,7 @@ import {
 import { ContenuOngletBibliotheque } from "./espaceBibliotheque/ContenuOngletBibliotheque";
 
 // `sansOnglets` (19/09/2026, demande Bourama : la Bibliothèque fonctionne
-// comme Personnaliser Clovis) : sur la vraie page /perso/bibliotheque, le
+// comme Personnaliser Clovis) : sur la vraie page /bibliotheque/fichiers, le
 // choix entre Perso, Publique et Dossiers du téléphone se fait désormais
 // par de vraies pages voisines (voir lib/sectionsBibliotheque.tsx), donc
 // la rangée d'onglets interne n'a plus à s'afficher et le composant reste

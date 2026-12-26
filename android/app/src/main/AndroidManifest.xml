@@ -88,7 +88,6 @@
                 <data android:pathPrefix="/news" />
                 <data android:pathPrefix="/parametres" />
                 <data android:pathPrefix="/partage" />
-                <data android:pathPrefix="/perso" />
                 <data android:pathPrefix="/personnaliser" />
                 <data android:pathPrefix="/plus" />
                 <data android:pathPrefix="/produits" />

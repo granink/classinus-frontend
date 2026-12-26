@@ -13,7 +13,8 @@ export const ROUTES_BIBLIOTHEQUE = {
   // 29/11/2026, demande de Bourama : les pages ont changé d'adresse avec les sections Perso et Communauté.
   // Les anciennes adresses (/bibliotheque/perso, /bibliotheque/publique) renvoient ici, voir
   // lib/sectionsMasquees.ts (applis installées) et next.config.mjs (site).
-  perso: "/perso/bibliotheque",
+  perso: "/bibliotheque/fichiers",
+  creations: "/bibliotheque/creations",
   publique: "/communaute/bibliotheque",
   telephone: "/bibliotheque/telephone",
 } as const;
@@ -21,6 +22,7 @@ export const ROUTES_BIBLIOTHEQUE = {
 /** Les pages filles de la Bibliothèque, sans la page d'accueil. */
 export const PAGES_FILLES_BIBLIOTHEQUE: readonly string[] = [
   ROUTES_BIBLIOTHEQUE.perso,
+  ROUTES_BIBLIOTHEQUE.creations,
   ROUTES_BIBLIOTHEQUE.publique,
   ROUTES_BIBLIOTHEQUE.telephone,
 ];
