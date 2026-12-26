@@ -48,6 +48,8 @@ export const clesRequetes = {
   rechercheHistorique: (userId: string, mots: string) => ["compte", "recherche-historique", userId, mots] as const,
   // Étiquettes et pays déjà utilisés par les produits publiés : liste commune à tous.
   filtresProduits: ["produits", "filtres"] as const,
+  // Chartes de marque de la page « Documents », une liste par compte.
+  chartesDocuments: (userId: string) => ["compte", "chartes-documents", userId] as const,
   codes: ["codes"] as const,
   programmeNotions: (codeId: string) => ["programme-notions", "notions", codeId] as const,
   etablissements: ["etablissements"] as const,

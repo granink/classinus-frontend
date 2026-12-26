@@ -581,7 +581,7 @@ export function AppSidebar({
   // sous-sections en accordéon quand la barre est dépliée, et dans un panneau au
   // survol quand elle est repliée. "Utiliser Classinus dans Claude" et celui
   // pour Thonny vivent dans le menu "Plus".
-  const idsPlusFlat: OngletId[] = ["claude", "thonny"];
+  const idsPlusFlat: OngletId[] = ["editeur", "claude", "thonny"];
   const ongletsDansActions = ONGLETS.filter((o) => idsPlusFlat.includes(o.id));
   // 02/12/2026 : le bureau revient dans le menu pour la personne qui a activé son Mode pédagogique.
   const groupesDuRail = groupesRailPour(useModePedagogique());

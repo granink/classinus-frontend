@@ -306,7 +306,7 @@ export function useFournirContexteChat(): ContexteChatValeur {
     messagesEnAttenteRef.current.push({ texte, fichiers });
     setNbMessagesEnAttente(messagesEnAttenteRef.current.length);
   }, []);
-  const prendreMessageEnAttente = useCallback(() => {
+  const prendreMessageEnAttente = useCallback((): { texte: string; fichiers: File[] } | null => {
     const message = messagesEnAttenteRef.current.shift() ?? null;
     setNbMessagesEnAttente(messagesEnAttenteRef.current.length);
     return message;

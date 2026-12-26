@@ -30,6 +30,7 @@ import { lireModeleVitrineChoisi } from "@/lib/modeleVitrineChoisi";
 import { SelecteurModeleHautMemorise } from "./SelecteurModeleHautMemorise";
 import type { FiltresModeles } from "@/lib/filtresModeles";
 import { lireReglagesProchainMessage, consommerReglagesUniquesProchainMessage } from "@/lib/reglagesProchainMessage";
+import { useMessageEnAttenteDuChat } from "@/lib/useMessageEnAttenteDuChat";
 import { BandeauReponseInterrompue } from "./BandeauReponseInterrompue";
 import { BandeauErreurReponse } from "./BandeauErreurReponse";
 import { codeDepuisException, codeErreurValide } from "@/lib/erreurTour";
@@ -1324,7 +1325,6 @@ export function ChatIA({
   const positionVoixRef = useRef(0);
   const voixDirecte = useContext(ContexteVoixDirecte);
   const ctxChatCanal = useContext(ContexteChat);
-  const nbMessagesEnAttenteCanal = ctxChatCanal?.nbMessagesEnAttente ?? 0;
   // Canal en direct, suite (19/09/2026, decision Bourama : "dès que le
   // canal est actif ces outils sont automatiquement envoyés au LLM").
   // Lu directement ici (pas juste sur les messages venus du canal) :
@@ -1332,18 +1332,9 @@ export function ChatIA({
   // outils de clic côté backend (voir api/chat.py, core/main.py:chat()).
   const ctxCanalEnDirect = useContext(ContexteCanalEnDirect);
   const canalEnDirectActif = ctxCanalEnDirect?.actif ?? false;
-  useEffect(() => {
-    if (!ctxChatCanal || nbMessagesEnAttenteCanal === 0) return;
-    if (genEnCours || affichageEnCours || accesBloqueMineur) return;
-    const message = ctxChatCanal.prendreMessageEnAttente();
-    if (message) {
-      // Réglages du prochain message communs avec le canal (03/10/2026, demande Bourama).
-      const reglages = lireReglagesProchainMessage();
-      void envoyerMessage(message.texte, reglages.longueur, message.fichiers, null, [], false, reglages.sansEnseignant);
-      consommerReglagesUniquesProchainMessage();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- envoyerMessage est recréée à chaque rendu, seuls la file et l'état d'occupation du chat doivent déclencher cet envoi.
-  }, [nbMessagesEnAttenteCanal, genEnCours, affichageEnCours, accesBloqueMineur]);
+  useMessageEnAttenteDuChat(genEnCours || affichageEnCours || accesBloqueMineur, (texte, reglages, fichiers) =>
+    envoyerMessage(texte, reglages.longueur, fichiers, null, [], false, reglages.sansEnseignant),
+  );
 
   // Voix en direct (02/10/2026, demande Bourama) : la voix est un
   // interprète. Sa demande part ici comme un vrai message du chat, donc la
