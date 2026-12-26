@@ -141,6 +141,11 @@ function classinusReglerGraphique(options, graphique, theme) {
   }
   if (!graphique["c:legend"]) options.legend = { show: false };
 
+  // Couleur du texte écrite dans le fichier : sans elle, légende et axes restent sombres sur un fond sombre.
+  const teinte = (noeud) => noeud?.["c:txPr"]?.["a:p"]?.["a:pPr"]?.["a:defRPr"]?.["a:solidFill"]?.["a:srgbClr"]?.attrs?.val;
+  const encre = teinte(graphique["c:legend"]) || teinte(liste(graphique["c:plotArea"]?.["c:catAx"])[0]);
+  if (encre && graphique["c:legend"]) options.legend = { ...options.legend, textStyle: { color: "#" + encre } };
+
   const horizontal = val(zone[noms[0]]["c:barDir"]) === "bar";
   const centPourCent = val(zone[noms[0]]["c:grouping"]) === "percentStacked";
   const categories = series.length ? points(series[0].serie["c:cat"]).valeurs : [];
@@ -183,7 +188,7 @@ function classinusReglerGraphique(options, graphique, theme) {
         if (pourcent) parties.push(nombre(ecrit?.formatCode?.includes("%") ? ecrit.formatCode : "0%")(p.percent / 100));
         return parties.join(" ; ");
       };
-      const style = position.startsWith("inside") ? { color: "#fff" } : {};
+      const style = position.startsWith("inside") ? { color: "#fff" } : encre ? { color: "#" + encre } : {};
       // La couleur écrite pour cette valeur passe devant (texte foncé sur une part claire).
       const propre = reglage?.["c:txPr"]?.["a:p"]?.["a:pPr"]?.["a:defRPr"]?.["a:solidFill"]?.["a:srgbClr"]?.attrs?.val;
       if (propre) style.color = "#" + propre;
@@ -230,6 +235,7 @@ function classinusReglerGraphique(options, graphique, theme) {
     borner(axe, modele);
     return axe;
   };
+  if (encre) for (const axe of [options.xAxis, options.yAxis]) if (axe) axe.axisLabel = { ...axe.axisLabel, color: "#" + encre };
   const principal = regler(horizontal ? options.xAxis : options.yAxis, axeValeurs[0]);
   // Graphique combiné avec une seconde échelle : les séries de cette échelle y sont rattachées.
   if (axeValeurs.length > 1 && !horizontal) {
