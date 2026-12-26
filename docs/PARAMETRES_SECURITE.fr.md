@@ -50,4 +50,4 @@ Règles des écrans Paramètres (`/parametres`), modifiées le 20 décembre 2026
 
 - Le profil vient en premier (photo, nom, bio, âge, profil public), puis la page publique et les contacts, puis la section Compte : adresse email (issue de la session de connexion), abonnement (vers `/abonnements`) et déconnexion. Ce sont des lignes à plat, sans carte.
 - Ensuite, en groupes encadrés : Préférences, Notifications, Mémoire, Appli MCP et Confidentialité et sécurité ; Aide et À propos ; Exporter mes données (une seule ligne à nu) ; la zone sensible en dernier. Le groupe téléphone et accessibilité reste à sa place, masqué dans l'appli PC installée.
-- Mémoire et Appli MCP reprennent leur nom et leur icône de `lib/sectionsPersonnaliser.tsx` : ils suivent tout changement fait là bas.
+- Mémoire et Appli MCP reprennent leur nom et leur icône de `lib/sectionsParametres.tsx` : ils suivent tout changement fait là bas.

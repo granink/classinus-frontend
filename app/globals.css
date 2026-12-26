@@ -215,7 +215,7 @@ math-field {
 :root {
   --dj-hamburger-espace: 3.5rem;
 }
-@media (min-width: 768px) {
+@media (min-width: 768px), (hover: hover) and (pointer: fine) {
   :root {
     --dj-hamburger-espace: 0px;
   }
@@ -239,7 +239,7 @@ math-field {
   --dj-voile-opacite: 88%;
   --dj-voile-bas-opacite: 85%;
 }
-@media (min-width: 768px) {
+@media (min-width: 768px), (hover: hover) and (pointer: fine) {
   :root {
     --dj-chat-haut: calc(var(--safe-top) + 2.75rem);
   }
@@ -300,7 +300,7 @@ math-field {
     );
   }
 }
-@media (min-width: 768px) {
+@media (min-width: 768px), (hover: hover) and (pointer: fine) {
   .voile-chat-bas {
     display: none;
   }
@@ -489,7 +489,7 @@ html:has(.dj-coque-appli) body {
 :root {
   --dj-barre-onglets-web: 0px;
 }
-@media (max-width: 767px) {
+@media (max-width: 767px) and (hover: none), (max-width: 767px) and (pointer: coarse), (max-width: 767px) and (pointer: none) {
   :root {
     --dj-barre-onglets-web: calc(4rem + var(--safe-bottom));
   }
@@ -616,7 +616,7 @@ select:focus-visible {
 /* Sur téléphone, pas de barre dans le chat et les panneaux latéraux (02/12/2026,
    demande Bourama). La zone marquée data-dj-sans-barre-mobile, et tout ce qu'elle
    contient, défile sans barre. Sur ordinateur rien ne change. */
-@media (max-width: 767px) {
+@media (max-width: 767px) and (hover: none), (max-width: 767px) and (pointer: coarse), (max-width: 767px) and (pointer: none) {
   [data-dj-sans-barre-mobile],
   [data-dj-sans-barre-mobile] * {
     scrollbar-width: none;
@@ -1374,8 +1374,8 @@ html[data-chat-glisse="true"] .dj-decale-chat {
    16 sp sur Android (Material 3), 16 px sur le web mobile. Un seul coefficient pour tout le téléphone :
    --dj-echelle-texte. Il multiplie les tailles de Tailwind (text-xs à text-xl) et les tailles en pixels
    écrites en dur dans les composants (text-[11px] et autres). Sur ordinateur, rien ne change.
-   Le seuil (767 px) est celui de la classe md: de Tailwind et de useEstDesktop. */
-@media (max-width: 767px) {
+   La règle est celle de max-md: (lib/versionPc.ts). */
+@media (max-width: 767px) and (hover: none), (max-width: 767px) and (pointer: coarse), (max-width: 767px) and (pointer: none) {
   :root {
     --dj-echelle-texte: 1.12;
   }
@@ -1459,7 +1459,7 @@ html[data-chat-glisse="true"] .dj-decale-chat {
 
 /* Réponse sur ordinateur (21/12/2026, demande de Bourama) : le texte s'arrête un peu avant le bord
    (environ 90 %), tout le reste (tableaux, code, schémas...) va jusqu'au bord droit de la question. */
-@media (min-width: 768px) {
+@media (min-width: 768px), (hover: hover) and (pointer: fine) {
   .dj-reponse :is(p, ul, ol, h1, h2, h3, h4, h5, h6, blockquote) {
     max-width: 41.5rem;
   }
@@ -1488,4 +1488,13 @@ html[data-chat-glisse="true"] .dj-decale-chat {
   --dj-choisi: rgba(28, 26, 22, 0.09);
   --dj-choisi-bordure: rgba(28, 26, 22, 0.32);
   color: var(--dj-texte);
+}
+
+/* Zones « Choisir un élément » posées sur les pages d'un aperçu Word : muettes hors du mode, pour que le texte
+   reste sélectionnable (lib/lecteurs/zonesElementsWord.ts). */
+[data-element-word] {
+  pointer-events: none;
+}
+[data-mode-element] [data-element-word] {
+  pointer-events: auto;
 }

@@ -14,7 +14,7 @@ export function EnTetePublic({ actions }: { actions?: ReactNode }) {
       <div className="flex items-center justify-between gap-3">
         <Link href="/" className="flex min-w-0 items-center gap-2.5">
           <Logo taille={28} sansFond alt="Classinus" />
-          <span aria-hidden="true" className="font-display text-base font-bold tracking-tight text-dj-texte max-[380px]:hidden">
+          <span aria-hidden="true" className="font-display text-base font-bold tracking-tight text-dj-texte [@media(max-width:380px)]:hidden">
             Classinus
           </span>
         </Link>

@@ -8,13 +8,14 @@ import { ROUTES_BIBLIOTHEQUE } from "@/lib/routesBibliotheque";
 import { ROUTES_BUREAU } from "@/lib/routesBureau";
 import { ROUTES_COMMUNAUTE } from "@/lib/routesCommunaute";
 import { PAGES_FILLES_CONCENTRATION, ROUTES_CONCENTRATION } from "@/lib/routesConcentration";
+import { ouvrirParametres } from "@/lib/fenetreParametres";
 import { ROUTES_PERSONNALISER } from "@/lib/routesPersonnaliser";
 import { MASQUAGE } from "@/lib/sectionsMasquees";
 import { useLienDecouvrir } from "@/lib/useLienDecouvrir";
 import { usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { MenuGroupe } from "@/components/MenuGroupeRail";
-import { groupesRailPour, groupeContient } from "@/lib/groupesRail";
+import { groupesRailPour, groupeContient, GROUPE_PLUGINS } from "@/lib/groupesRail";
 import { useModePedagogique } from "@/lib/useMasquage";
 import { Logo } from "@/components/Logo";
 import {
@@ -45,6 +46,7 @@ import { MenuProfil } from "@/components/MenuProfil";
 import { NoteAgent } from "@/components/NoteAgent";
 import { CommentairesAgent } from "@/components/CommentairesAgent";
 import { BoutonInstaller } from "@/components/BoutonInstaller";
+import { installerSurPc, useInstallationPc } from "@/lib/installationWeb";
 import { MenuPlusChatFlottant } from "@/components/mobile/MenuPlusChatFlottant";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { useFermetureAuRetour } from "@/lib/contexteRetour";
@@ -287,6 +289,7 @@ export function AppSidebar({
   // Bouton "Télécharger pour PC" de la barre latérale : navigateur sur Windows
   // seulement (voir lib/useProposerTelechargementPc.ts).
   const proposerTelechargementPc = useProposerTelechargementPc();
+  const installationPcPossible = useInstallationPc();
   // 07/09/2026, demande Bourama (chantier "chat plein écran = vraie
   // section" terminé, étape 5) : ex-fermerChatEtNaviguer. Avant, /chat
   // était un calque flottant par-dessus l'app qu'il fallait fermer
@@ -300,6 +303,11 @@ export function AppSidebar({
   // effet hors du chat plein écran, sur téléphone et dans une fenêtre étroite.
   const garderLeChatOuvert = useGarderLeChatOuvert();
   function naviguerVersSection(href: string) {
+    // Plugins est une page des Paramètres : sur ordinateur, la fenêtre s'ouvre sur la page en cours.
+    if (estDesktop && href === GROUPE_PLUGINS.href) {
+      ouvrirParametres("plugins");
+      return;
+    }
     garderLeChatOuvert(href);
     router.push(href);
   }
@@ -904,14 +912,18 @@ export function AppSidebar({
                   </div>
                 </div>
 
-                {/* Visible seulement dans un navigateur sur Windows (voir
-                    lib/useProposerTelechargementPc.ts). */}
-                {proposerTelechargementPc && (
+                {/* 26/12/2026, demande de Bourama : installe Classinus comme le bouton d'installation de Chrome.
+                    Sans proposition du navigateur, sur Windows, le lien mène à la page de téléchargement. */}
+                {(proposerTelechargementPc || installationPcPossible) && (
                   <Link
                     href="/telecharger"
-                    onClick={() => {
+                    onClick={(e) => {
                       marquerActionsSansHistorique();
                       setActionsDeplie(false);
+                      if (installationPcPossible) {
+                        e.preventDefault();
+                        void installerSurPc();
+                      }
                     }}
                     className="group flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
                   >

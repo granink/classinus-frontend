@@ -7,7 +7,7 @@ on:
       - "components/connexions/PanneauFormulaireMcp.tsx"
       - "components/connexions/CarteMcpPersonnalise.tsx"
       - "components/connexions/EspaceConnexions.tsx"
-      - "lib/api.ts"
+      - "lib/api*.ts"
       - "lib/outils.ts"
       - "lib/i18n/interface.ts"
       - "lib/i18n/dictionnaireAnglais.ts"

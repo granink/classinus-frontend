@@ -94,6 +94,7 @@ export const EN_TETE_INTERFACE: Record<string, string> = {
   "Communauté": "Community",
   "Produits": "Products",
   "Appli MCP": "MCP apps",
+  "Plugins": "Plugins",
   "Personnalisés": "Custom",
   "Cette section arrive bientôt": "This section is coming soon",
   "Écris et lance du code, avec tes fichiers sous la main": "Write and run code, with your files at hand",

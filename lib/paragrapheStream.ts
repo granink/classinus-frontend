@@ -62,7 +62,7 @@ export function finSurDeTexte(debut: string, tampon: string): number {
  */
 type EvenementEcriture = { type?: unknown; debut?: unknown; id_appel?: unknown };
 
-export function suiteEcritureImmediate(evenement: EvenementEcriture, file: Array<{ type: string; evenement: EvenementEcriture }>): boolean {
+export function suiteEcritureImmediate(evenement: EvenementEcriture, file: Array<{ type: string; evenement: object }>): boolean {
   if (evenement.type !== "outil_ecriture" || evenement.debut || typeof evenement.id_appel !== "string") return false;
-  return !file.some((e) => e.type === "outil_ecriture" && e.evenement?.id_appel === evenement.id_appel);
+  return !file.some((e) => e.type === "outil_ecriture" && (e.evenement as EvenementEcriture).id_appel === evenement.id_appel);
 }

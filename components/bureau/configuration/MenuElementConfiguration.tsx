@@ -203,6 +203,7 @@ export function MenuElementConfiguration({
       {(porteeOuverte || porteeEnSortie) &&
         createPortal(
           <PanneauFlottant
+            zIndex="z-[95]"
             enSortie={porteeEnSortie}
             onFerme={() => fermerPortee(() => setPorteeOuverte(false))}
             entete={
@@ -259,6 +260,7 @@ export function MenuElementConfiguration({
       {(codesOuvert || codesEnSortie) &&
         createPortal(
           <PanneauFlottant
+            zIndex="z-[95]"
             enSortie={codesEnSortie}
             onFerme={() => fermerCodes(() => setCodesOuvert(false))}
             entete={

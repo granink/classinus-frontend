@@ -7,8 +7,10 @@ on:
       - feat/mcp-complets-depuis-connexions-centralisees
     paths:
       - "components/chat/BarreDeSaisie.tsx"
+      - "components/chat/barreDeSaisie/**"
+      - "tests/lecture-composants.mjs"
       - "components/connexions/EspaceConnexions.tsx"
-      - "lib/api.ts"
+      - "lib/api*.ts"
       - "lib/outils.ts"
       - "app/decouvrir/personnaliser/applications-connectees/page.tsx"
       - "tests/verifier-connexions.mjs"
@@ -19,8 +21,10 @@ on:
       - main
     paths:
       - "components/chat/BarreDeSaisie.tsx"
+      - "components/chat/barreDeSaisie/**"
+      - "tests/lecture-composants.mjs"
       - "components/connexions/EspaceConnexions.tsx"
-      - "lib/api.ts"
+      - "lib/api*.ts"
       - "lib/outils.ts"
       - "app/decouvrir/personnaliser/applications-connectees/page.tsx"
       - "tests/verifier-connexions.mjs"

@@ -3,11 +3,12 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { REQUETE_VERSION_PC } from "@/lib/versionPc";
 
-// Meme seuil que la classe md: de Tailwind (768px) : sert a ne monter que la
+// Meme regle que la classe md: de Tailwind (lib/versionPc.ts) : sert a ne monter que la
 // version du menu qui est reellement visible, au lieu de monter les deux et de
 // masquer l'une par CSS (une instance masquee garde ses ecouteurs actifs).
-const REQUETE_DESKTOP = "(min-width: 768px)";
+const REQUETE_DESKTOP = REQUETE_VERSION_PC;
 
 function abonner(rappel: () => void) {
   const media = window.matchMedia(REQUETE_DESKTOP);

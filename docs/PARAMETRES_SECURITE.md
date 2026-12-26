@@ -50,4 +50,4 @@ Rules for the Settings screens (`/parametres`), changed on 20 December 2026 and 
 
 - The profile comes first (photo, name, bio, age, public profile), then the public page and contacts, then the Account section: email address (from the sign-in session), plan (links to `/abonnements`) and sign out. These are flat rows, with no card.
 - Then, in framed groups: Preferences, Notifications, Memory, MCP apps and Privacy and security; Help and About; Export my data (a single bare row); the Sensitive area last. The phone and accessibility group stays where it was, hidden on the installed PC app.
-- Memory and MCP apps take their name and icon from `lib/sectionsPersonnaliser.tsx`, so they follow any change made there.
+- Memory and MCP apps take their name and icon from `lib/sectionsParametres.tsx`, so they follow any change made there.

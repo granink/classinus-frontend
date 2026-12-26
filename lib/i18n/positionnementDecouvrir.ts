@@ -196,8 +196,8 @@ export const EN_POSITIONNEMENT_DECOUVRIR: Record<string, string> = {
     "People in Africa (individual users, creators, developers, professionals, and students) who want to access several leading AI models and their tools",
   "Les outils d'étude et le plugin Thonny sont facultatifs. Ils ne sont pas le cœur de Classinus et ne servent pas à le décrire.":
     "The study tools and the Thonny plugin are optional. They are not the core of Classinus and should not be used to describe it.",
-  "Perso (bibliothèque, skills, mémoire, configuration, applications connectées et produits) et Communauté (bibliothèque, skills et produits partagés) pour organiser tes ressources et découvrir celles des autres":
-    "Perso (library, skills, memory, configuration, connected apps, and products) and Community (shared library, skills, and products) to organize your resources and discover those of others",
+  "Bibliothèque (fichiers et créations), Paramètres (skills, mémoire, configuration, applications connectées) et Communauté (bibliothèque, skills et produits partagés) pour organiser tes ressources et découvrir celles des autres":
+    "Library (files and creations), Settings (skills, memory, configuration, connected apps) and Community (shared library, skills, and products) to organize your resources and discover those of others",
   "Génération d'images et de vidéos avec le catalogue d'effets Higgsfield, depuis Classinus":
     "Image and video generation with the Higgsfield effects catalog, from Classinus",
   "Outils facultatifs, hors du cœur de la plateforme : fonctions d'apprentissage et plugin Thonny":

@@ -7,6 +7,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ChevronRight, LogOut, Settings } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { ChoixLangueMenu } from "@/components/ChoixLangueMenu";
 import { FlottantAncre } from "@/components/FlottantAncre";
 import type { CoteFlottant } from "@/lib/placementFlottant";
 import {
@@ -185,6 +186,7 @@ export function MenuProfil({
       </Link>
 
       <ThemeToggle LibelleRail={LibelleRail} ouverte />
+      <ChoixLangueMenu />
 
       <div className="border-t border-dj-bordure" />
 

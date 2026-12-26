@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import ts from "typescript";
+import { lireComposant } from "./lecture-composants.mjs";
 
 const lire = (chemin) => readFile(new URL(chemin, import.meta.url), "utf8");
 const source = await lire("../lib/voixBambaraTexte.ts");
@@ -38,7 +39,7 @@ assert.ok(decouperEnMorceaux("x".repeat(130), 50).every((m) => m.length <= 50), 
 
 // Branchement : le client est annoncé au serveur, la question est montée, « autre » garde la voix d'avant.
 const [chat, contexte, global, dialogue, lecteur] = await Promise.all([
-  lire("../components/chat/ChatIA.tsx"),
+  Promise.resolve(lireComposant("components/chat/ChatIA.tsx")),
   lire("../lib/contexteVoixDirecte.tsx"),
   lire("../components/InteractionGlobale.tsx"),
   lire("../components/voix/ChoixLangueVoix.tsx"),

@@ -9,6 +9,7 @@
 // la diapositive : on ne les propose jamais.
 // Word (docx-preview) : le contenu des pages est dans « section.docx > article ». Les en-têtes et pieds de page
 // sont hors de « article » : ils ne sont pas proposés non plus.
+// Word converti par le serveur : voir lib/lecteurs/zonesElementsWord.ts.
 
 import {
   boiteRelative,
@@ -102,6 +103,12 @@ function tableDeNiveauHaut(depart: HTMLElement): HTMLElement {
 }
 
 export function lireElementWord(cible: Element, racine: HTMLElement): ElementLuWord | null {
+  // Pages converties par le serveur : des zones posées sur l'image portent déjà le repère de l'élément.
+  const zone = cible.closest<HTMLElement>("[data-element-word]");
+  if (zone && racine.contains(zone)) {
+    return { choisi: JSON.parse(zone.dataset.elementWord ?? "null") as ElementChoisi, cadre: zone };
+  }
+
   const article = cible.closest<HTMLElement>(CONTENU_WORD);
   if (!article || !racine.contains(article)) return null;
 

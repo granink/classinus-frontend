@@ -4,7 +4,7 @@
 // comptes). Seule source de ces adresses : aucune page ni aucun composant ne les écrit en dur.
 export const ROUTES_PRODUITS = {
   accueil: "/produits",
-  mesProduits: "/perso/produits",
+  mesProduits: "/perso/mes-creations?onglet=produits",
 } as const;
 
 /**

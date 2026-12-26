@@ -10,8 +10,8 @@
 // la relancer depuis nos boutons, SANS jamais appeler preventDefault() (c'est ce qui masquerait son bandeau).
 //
 // L'écoute démarre dès le chargement de ce module (importé par le layout racine) : la proposition n'est envoyée
-// qu'une fois, souvent avant l'ouverture de la barre latérale. Rien ne se passe sur ordinateur, qui garde son propre
-// fonctionnement.
+// qu'une fois, souvent avant l'ouverture de la barre latérale. Sur ordinateur, la proposition est gardée de la même
+// façon (le bandeau du navigateur est alors masqué) pour nos deux boutons d'installation.
 
 import { useSyncExternalStore } from "react";
 import { Capacitor } from "@capacitor/core";
@@ -49,6 +49,7 @@ const ETAT_INITIAL: EtatInstallation = {
 let etat = ETAT_INITIAL;
 let proposition: PropositionInstallation | null = null;
 let demarre = false;
+let propositionPc: PropositionInstallation | null = null;
 const abonnes = new Set<() => void>();
 
 function changer(partiel: Partial<EtatInstallation>) {
@@ -91,7 +92,10 @@ function demarrer() {
   if (demarre || typeof window === "undefined") return;
   demarre = true;
   const plateforme = plateformeActuelle();
-  if (!plateforme) return;
+  if (!plateforme) {
+    if (!Capacitor.isNativePlatform()) ecouterSurPc();
+    return;
+  }
 
   window.addEventListener("beforeinstallprompt", (evenement) => {
     proposition = evenement as PropositionInstallation;
@@ -112,7 +116,35 @@ function demarrer() {
   if (plateforme === "android") void verifierDejaInstalle();
 }
 
+function changerPropositionPc(suivante: PropositionInstallation | null) {
+  propositionPc = suivante;
+  abonnes.forEach((prevenir) => prevenir());
+}
+
+function ecouterSurPc() {
+  if (estOuvertCommeAppli()) return;
+  window.addEventListener("beforeinstallprompt", (evenement) => {
+    evenement.preventDefault();
+    changerPropositionPc(evenement as PropositionInstallation);
+  });
+  window.addEventListener("appinstalled", () => changerPropositionPc(null));
+}
+
 demarrer();
+
+/** Ordinateur : ouvre la fenêtre d'installation du navigateur, quand il la propose. */
+export async function installerSurPc(): Promise<void> {
+  const courante = propositionPc;
+  if (!courante) return;
+  // Une proposition ne sert qu'une fois.
+  changerPropositionPc(null);
+  await courante.prompt();
+}
+
+/** Vrai sur ordinateur tant que le navigateur propose d'installer Classinus. */
+export function useInstallationPc(): boolean {
+  return useSyncExternalStore(sAbonner, () => propositionPc !== null, () => false);
+}
 
 /**
  * Ouvre la fenêtre d'installation du téléphone quand le navigateur la propose, sinon la page des étapes (iPhone,
