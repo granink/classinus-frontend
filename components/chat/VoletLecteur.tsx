@@ -47,6 +47,7 @@ import { TelechargerCopierModal } from "@/components/TelechargerCopierModal";
 import { MenuActionsCarte } from "@/components/MenuActionsCarte";
 import { estFichierMarkdown } from "@/components/VisionneuseBibliotheque";
 import { BoutonCopierLien } from "./BoutonCopierLien";
+import { BoutonChoisirVersion } from "./BoutonChoisirVersion";
 import { ContenuSiteLecteur } from "./ContenuSiteLecteur";
 import { ContenuSkillLecteur } from "./ContenuSkillLecteur";
 import { RenommerSiteLecteur } from "./RenommerSiteLecteur";
@@ -781,6 +782,7 @@ export function VoletLecteur({
             {essentiels}
           </>
         )}
+        {rendu.genre === "fichier" && <BoutonChoisirVersion href={rendu.url} nom={rendu.titre} compact />}
         <button type="button" onClick={fermer} aria-label="Fermer le lecteur" title="Fermer le lecteur" className={classeBouton}>
           <X size={16} />
         </button>

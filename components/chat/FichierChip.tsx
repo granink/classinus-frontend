@@ -9,6 +9,7 @@ import { IconeExcelCarte, IconePowerPointCarte, IconeWordCarte } from "@/compone
 import { useLecteurDisponible } from "@/lib/lecteurLateral";
 import { BlocExpansible } from "./BlocExpansible";
 import { CarteFichierLecteur } from "./CarteFichierLecteur";
+import { BoutonChoisirVersion } from "./BoutonChoisirVersion";
 import { TYPE_MIME_PAR_EXTENSION, contenuLecteurFichier } from "./contenuLecteurFichier";
 import { VisionneuseImage } from "./VisionneuseImage";
 import { TYPES_MIME_OFFICE, estTypeTexteLisible, estFichierMarkdown, ContenuTexte, ContenuMarkdown, ContenuOffice } from "../VisionneuseBibliotheque";
@@ -377,7 +378,17 @@ function hoteDe(href: string): string | null {
 
 // extensionForcee : type connu par un autre moyen que l'adresse (le backend a
 // lu le type réel du fichier, voir LinkPreview.tsx).
-export function FichierChip({ href: hrefEnregistre, nom, extensionForcee }: { href: string; nom: string; extensionForcee?: string }) {
+export function FichierChip(props: { href: string; nom: string; extensionForcee?: string }) {
+  return (
+    <>
+      <CarteDuFichier {...props} />
+      {/* Version au choix d'un document : bouton sous la carte. */}
+      <BoutonChoisirVersion href={props.href} nom={props.nom} />
+    </>
+  );
+}
+
+function CarteDuFichier({ href: hrefEnregistre, nom, extensionForcee }: { href: string; nom: string; extensionForcee?: string }) {
   const href = adresseActuelle(hrefEnregistre);
   const infos = extensionForcee && extensionForcee in EXTENSIONS_FICHIER ? extensionForcee : extensionFichier(href, nom);
   const { icone: Icone, libelle } = infos ? EXTENSIONS_FICHIER[infos] : { icone: File, libelle: "Fichier" };
