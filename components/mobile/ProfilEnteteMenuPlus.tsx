@@ -97,8 +97,6 @@ function Profil({
       enSortieMenu={enSortie}
       pointRouge={misAJourDisponible}
       onNaviguer={onNaviguer}
-      onNaviguerVersParametres={() => {}}
-      onNaviguerVersProfil={() => {}}
       onSeDeconnecter={seDeconnecter}
     />
   );

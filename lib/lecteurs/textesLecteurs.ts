@@ -125,6 +125,7 @@ const TEXTES_FR = {
   elementChoisir: "Choisir un élément",
   elementTerminer: "Terminer",
   elementAide: "Clique sur l’élément à modifier : image, tableau, forme ou paragraphe.",
+  elementAucun: "Aucun élément reconnu sur ces pages. Sélectionne plutôt le texte à modifier.",
   elementAideDeplacer: "Glisse l’élément ou ses poignées pour le déplacer ou l’agrandir.",
   elementGenre: (genre: string) =>
     genre === "image" ? "Image" : genre === "tableau" ? "Tableau" : genre === "forme" ? "Forme" : genre === "paragraphe" ? "Paragraphe" : genre === "texte" ? "Texte" : "Élément",
@@ -266,6 +267,7 @@ const TEXTES_EN: Elargir<typeof TEXTES_FR> = {
   elementChoisir: "Pick an element",
   elementTerminer: "Done",
   elementAide: "Click the element you want to change: picture, table, shape or paragraph.",
+  elementAucun: "No element recognized on these pages. Select the text you want to change instead.",
   elementAideDeplacer: "Drag the element or its handles to move or resize it.",
   elementGenre: (genre: string) =>
     genre === "image" ? "Picture" : genre === "tableau" ? "Table" : genre === "forme" ? "Shape" : genre === "paragraphe" ? "Paragraph" : genre === "texte" ? "Text" : "Element",

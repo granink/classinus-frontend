@@ -10,7 +10,7 @@ import { TRAIT_ICONE_SECTION } from "@/lib/styleLignes";
 // boutons retour de toute l'app). Avant ce composant, deux
 // implémentations différentes coexistaient : ArrowLeft dans l'ancien
 // EspaceParametres.tsx (supprimé le 19/09/2026, voir
-// components/ParametresAccueil.tsx), ChevronLeft dans EspaceDossiers.tsx. Chevron
+// components/FenetreParametres.tsx), ChevronLeft dans EspaceDossiers.tsx. Chevron
 // retenu (déjà majoritaire dans le code, norme iOS pour ce type de
 // retour, plus léger visuellement qu'une flèche pleine) -- un seul
 // composant réutilisé partout plutôt que du code dupliqué, pour que

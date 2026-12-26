@@ -53,7 +53,8 @@ import { useGlissementOuvreMenu } from "@/lib/useGlissementOuvreMenu";
 import { useProposerTelechargementPc } from "@/lib/useProposerTelechargementPc";
 import { ListeHistorique } from "@/components/chat/ListeHistoriqueRecherchable";
 import { ChampRechercheHistorique } from "@/components/chat/RechercheHistorique";
-import { useRechercheHistorique } from "@/lib/rechercheHistorique";
+import { useRechercheHistorique, viderRecherchesHistorique } from "@/lib/rechercheHistorique";
+import { useDeuxEcrans } from "@/lib/useDeuxEcrans";
 import { HistoriqueHorsChat } from "@/components/chat/HistoriqueHorsChat";
 import { HistoriquePleinEcran } from "@/components/chat/HistoriquePleinEcran";
 import { useMiseAJourDisponible } from "@/lib/useMiseAJourDisponible";
@@ -329,8 +330,10 @@ export function AppSidebar({
   // (menu des trois points, renommage, suppression) : la barre ne se replie
   // pas pendant ce temps.
   const [listeHistoriqueOccupee, setListeHistoriqueOccupee] = useState(false);
-  // La barre reste ouverte tant que le champ de recherche de l'historique est ouvert.
-  const rechercheRailOuverte = useRechercheHistorique("rail").ouvert;
+  // La barre reste ouverte tant qu'on écrit dans la recherche de l'historique.
+  const rechercheEnSaisie = useRechercheHistorique("rail").saisie;
+  // Chat à côté ou lecteur ouvert : la barre s'ouvre par-dessus au lieu de pousser.
+  const deuxEcrans = useDeuxEcrans();
   // Pages autres que le chat : l'historique vient du contexte partage (voir HistoriqueHorsChat.tsx).
   const ctxHistorique = useContext(ContexteChat)?.historique ?? [];
   // Historique en plein ecran (01/10/2026), ouvert depuis la fleche du titre Historique.
@@ -352,7 +355,7 @@ export function AppSidebar({
   // Vrai tant que la souris est sur le rail : permet de replier le rail une
   // fois les menus ouverts fermes, si la souris est deja partie.
   const sourisSurRail = useRef(false);
-  const aUnMenuOuvert = actionsDeplie || Boolean(groupeOuvertId) || profilDeplie || listeHistoriqueOccupee || rechercheRailOuverte;
+  const aUnMenuOuvert = actionsDeplie || Boolean(groupeOuvertId) || profilDeplie || listeHistoriqueOccupee || rechercheEnSaisie;
   useEffect(() => {
     if (survolRail && !aUnMenuOuvert && !sourisSurRail.current) setSurvolRail(false);
   }, [survolRail, aUnMenuOuvert]);
@@ -372,7 +375,7 @@ export function AppSidebar({
   // marquerFermetureSansHistorique pour ça). Ce tiroir-ci se ferme aussi
   // suite à une vraie navigation (clic sur un lien, un groupe, "Plus" ou
   // "Paramètres", voir rendreLienOnglet/MenuGroupe/naviguerDepuisPlusMobile/
-  // onNaviguerVersParametres plus bas), donc chacun de ces points
+  // onOuvrirParametres plus bas), donc chacun de ces points
   // d'appel doit marquer la fermeture "sans historique" juste avant,
   // sinon le history.back() déclenché à la fermeture du tiroir annule la
   // navigation qui vient d'avoir lieu.
@@ -392,7 +395,7 @@ export function AppSidebar({
   // annule la navigation qui vient d'avoir lieu, exactement comme avant
   // le premier correctif. Chacun a donc besoin de son propre marqueur,
   // appelé au même endroit que pour le tiroir (voir MenuGroupe
-  // onNaviguer, onNaviguerVersParametres plus bas).
+  // onNaviguer, onOuvrirParametres plus bas).
   // "Plus" (actionsDeplie) n'a plus besoin de ce marqueur ici : depuis
   // le passage à MenuPlusChatFlottant.tsx (même jour), le "Plus" du
   // tiroir mobile ne touche plus jamais actionsDeplie -- ce state ne
@@ -404,7 +407,7 @@ export function AppSidebar({
     () => setActionsDeplie(false)
   );
   const { marquerFermetureSansHistorique: marquerGroupeSansHistorique } = useFermetureAuRetour(groupeOuvertId !== null, () => setGroupeOuvertId(null));
-  const { marquerFermetureSansHistorique: marquerProfilSansHistorique } = useFermetureAuRetour(profilDeplie, () => fermerProfilMenu(() => setProfilDeplie(false)));
+  useFermetureAuRetour(profilDeplie, () => fermerProfilMenu(() => setProfilDeplie(false)));
   useFermetureAuRetour(avisDeplie, () => setAvisDeplie(false));
 
   // Photo + nom affichés en bas de la sidebar (22/08/2026, demande
@@ -512,6 +515,7 @@ export function AppSidebar({
     }
     await supabase.auth.signOut();
     queryClient.clear();
+    viderRecherchesHistorique();
     router.push("/connexion");
   }
 
@@ -665,11 +669,12 @@ export function AppSidebar({
           rail déplié et ses menus (profil, réglages) passaient derrière le
           lecteur (28/11/2026, demande de Bourama). */}
       <div
-        // Cette boite reserve la largeur du rail, replie ou deplie : en s'ouvrant, la
-        // barre pousse vers la droite la page, le lecteur ou le chat, sans rien
-        // recouvrir (05/12/2026, demande Bourama). Ordinateur seulement.
+        // Cette boite reserve la largeur du rail : en s'ouvrant, la barre pousse la page
+        // vers la droite (05/12/2026). Avec deux ecrans (chat a cote ou lecteur ouvert),
+        // la boite reste etroite et la barre s'ouvre par-dessus (25/12/2026, demande
+        // Bourama). Ordinateur seulement.
         data-rail-lateral
-        className={`relative hidden flex-shrink-0 transition-[width] duration-300 ease-out md:block ${railOuvert ? "md:w-72" : "md:w-14"}`}
+        className={`relative hidden flex-shrink-0 transition-[width] duration-300 ease-out md:block ${railOuvert && !deuxEcrans ? "md:w-72" : "md:w-14"}`}
       >
       <div
         ref={asideRef}
@@ -679,11 +684,11 @@ export function AppSidebar({
         }}
         onMouseLeave={() => {
           sourisSurRail.current = false;
-          if (!(actionsDeplie || groupeOuvertId || profilDeplie || listeHistoriqueOccupee || rechercheRailOuverte)) setSurvolRail(false);
+          if (!aUnMenuOuvert) setSurvolRail(false);
         }}
-        className={`absolute inset-y-0 left-0 z-[46] hidden flex-shrink-0 flex-col border-r border-dj-bordure bg-dj-rail px-2 pb-3 pt-[calc(0.125rem_+_var(--safe-top,0px))] transition-[width] duration-300 ease-out [--dj-surface-haute:var(--dj-rail-survol)] [--dj-texte-muet:var(--dj-rail-texte)] md:flex ${
+        className={`absolute inset-y-0 left-0 z-[46] hidden flex-shrink-0 flex-col border-r border-dj-bordure bg-dj-rail px-2 pb-3 pt-[calc(0.125rem_+_var(--safe-top,0px))] transition-[width,box-shadow] duration-300 ease-out [--dj-surface-haute:var(--dj-rail-survol)] [--dj-texte-muet:var(--dj-rail-texte)] md:flex ${
           actionsDeplie || profilDeplie ? "overflow-visible" : "overflow-y-auto overflow-x-hidden"
-        } ${railOuvert ? "md:w-72" : "md:w-14"}`}
+        } ${railOuvert ? "md:w-72" : "md:w-14"} ${railOuvert && deuxEcrans ? "shadow-[0_8px_30px_rgba(0,0,0,0.35)]" : ""}`}
       >
         <div className="relative flex-shrink-0">
         <button
@@ -980,22 +985,6 @@ export function AppSidebar({
             onFermerMenu={() => fermerProfilMenu(() => setProfilDeplie(false))}
             enSortieMenu={profilEnSortie}
             pointRouge={misAJourDisponible}
-            onNaviguerVersParametres={() => {
-              // Même calque profilDeplie que la version mobile (voir
-              // MenuProfil mobile plus bas). Plus de naviguerVersSection
-              // ici (07/09/2026) : la navigation vient désormais du Link
-              // dans MenuProfil, ce callback ne gère plus que l'effet de
-              // bord (fermeture du menu profil).
-              marquerProfilSansHistorique();
-              garderLeChatOuvert("/parametres");
-            }}
-            onNaviguerVersProfil={() => {
-              // Même besoin que onNaviguerVersParametres juste au dessus,
-              // mais vers la section Profil directement (/parametres/profil,
-              // voir lib/sectionsParametres.tsx).
-              marquerProfilSansHistorique();
-              garderLeChatOuvert("/parametres/profil");
-            }}
             onSeDeconnecter={seDeconnecter}
           />
         ) : (
@@ -1201,41 +1190,9 @@ export function AppSidebar({
                 onFermerMenu={() => fermerProfilMenu(() => setProfilDeplie(false))}
                 enSortieMenu={profilEnSortie}
                 pointRouge={misAJourDisponible}
-                onNaviguerVersParametres={() => {
-                  // Le menu profil (profilDeplie) est un calque à part,
-                  // sa fermeture juste en dessous consomme sinon sa
-                  // propre entrée d'historique et annule quand même la
-                  // navigation, même raison que marquerTiroirSansHistorique.
-                  marquerProfilSansHistorique();
+                // La fenêtre des Paramètres s'ouvre sans changer de page : le tiroir se referme normalement.
+                onOuvrirParametres={() => {
                   setProfilDeplie(false);
-                  // 03/09/2026, même correctif que rendreLienOnglet/
-                  // naviguerDepuisPlusMobile plus haut.
-                  marquerTiroirSansHistorique();
-                  fermerTiroirMobile(() => setOuverte(false));
-                  // 04/09/2026 : ce bouton appelait un router.push brut,
-                  // sans jamais fermer le chat plein écran lui même (ni
-                  // marquer son calque, contrairement à tous les autres
-                  // liens du tiroir), la page Paramètres se chargeait
-                  // donc bien derrière, mais restait invisible, cachée
-                  // par le chat toujours affiché par dessus. Corrigé le
-                  // même jour en passant par naviguerVersSection au lieu
-                  // du router.push brut.
-                  // 07/09/2026 : naviguerVersSection (donc le router.push)
-                  // retiré d'ici -- MenuProfil utilise maintenant un vrai
-                  // Link pour "Paramètres" et pour le profil (même
-                  // technique que les autres sections), qui gère la
-                  // navigation lui-même. Les effets de bord ci-dessus
-                  // (fermeture du tiroir/menu, marquage historique)
-                  // restent nécessaires et inchangés, seule la navigation
-                  // en double a été retirée.
-                }}
-                onNaviguerVersProfil={() => {
-                  // Même besoin que onNaviguerVersParametres juste au
-                  // dessus, mais vers la section Profil directement
-                  // (/parametres/profil, voir lib/sectionsParametres.tsx).
-                  marquerProfilSansHistorique();
-                  setProfilDeplie(false);
-                  marquerTiroirSansHistorique();
                   fermerTiroirMobile(() => setOuverte(false));
                 }}
                 onSeDeconnecter={seDeconnecter}

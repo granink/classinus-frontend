@@ -26,6 +26,7 @@ export type Traduire = (cle: string, valeurs?: Record<string, string | number>) 
 // - attente_comp_oui, attente_comp_non et attente_comp_bientot sont les mots affichés ou lus à voix haute ;
 // - une liste de modèles s'écrit « Puissant ({modeles:groupe_2}{vitrine:groupe_2}) » : le serveur remplit le premier
 //   repère, la page remplit le second avec les modèles en vitrine du groupe (lib/modelesVitrine.ts).
+// - {modeles:debloques_groupe_<n>} : les modèles du groupe débloqués pour tout le monde (colonne Free) ;
 // Une ligne qui n'a pas une valeur par palier est ignorée.
 type Ligne = { libelle: string; valeurs: string[] };
 type Section = { id: string; titre: string; lignes: Ligne[] };
@@ -92,7 +93,8 @@ export function TableauComparaison({
           <Check size={18} aria-hidden className="text-dj-texte" />
         </span>
       );
-    if (brut === "non") return <span className="text-dj-texte-muet">{non}</span>;
+    // Vide : un repère de modèles sans aucun nom (plus aucun déblocage), affiché comme « Non ».
+    if (brut === "non" || brut === "") return <span className="text-dj-texte-muet">{non}</span>;
     if (brut === "bientot")
       return (
         <span className="inline-flex items-center gap-1 text-dj-texte-muet">

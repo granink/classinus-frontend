@@ -76,6 +76,8 @@ const redirectionsWeb =
         async redirects() {
           return [
             { source: "/chat", destination: "/", permanent: true },
+            // 24/12/2026, demande Bourama : Comparaison devient une rubrique, une page par IA comparée.
+            { source: "/comparer-a-claude", destination: "/comparaison/claude", permanent: true },
             // 03/12/2026, demande Bourama : Classinus est l'IA, l'article du blog change d'adresse.
             { source: "/blog/le-chat", destination: "/blog/classinus", permanent: true },
             { source: "/decouvrir/accueil", destination: "/decouvrir/usages", permanent: true },

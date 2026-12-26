@@ -1463,3 +1463,29 @@ html[data-chat-glisse="true"] .dj-decale-chat {
 .dj-reponse > :first-child {
   margin-top: 0;
 }
+
+/* Feuille de l'aperçu Excel (25/12/2026) : blanche à texte foncé dans les deux thèmes, comme dans un tableur, pour
+   que les couleurs du fichier se voient telles qu'il les a choisies. Les barres autour suivent le thème. */
+.dj-feuille {
+  color-scheme: light;
+  --dj-fond: #ffffff;
+  --dj-surface: #ffffff;
+  --dj-surface-haute: #f1f1ef;
+  --dj-bordure: rgba(28, 26, 22, 0.1);
+  --dj-bordure-forte: #d4d4d0;
+  --dj-quadrillage: #e3e3e0;
+  --dj-texte: #1c1a16;
+  --dj-texte-muet: #6b675e;
+  --dj-choisi: rgba(28, 26, 22, 0.09);
+  --dj-choisi-bordure: rgba(28, 26, 22, 0.32);
+  color: var(--dj-texte);
+}
+
+/* Zones « Choisir un élément » posées sur les pages d'un aperçu Word : muettes hors du mode, pour que le texte
+   reste sélectionnable (lib/lecteurs/zonesElementsWord.ts). */
+[data-element-word] {
+  pointer-events: none;
+}
+[data-mode-element] [data-element-word] {
+  pointer-events: auto;
+}

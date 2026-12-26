@@ -72,7 +72,6 @@
   "components/mobile/MenuHamburgerNatif.tsx": 2,
   "components/mobile/MenuHamburgerWeb.tsx": 1,
   "components/PaletteCommandes.tsx": 1,
-  "components/ParametresAccueil.tsx": 1,
   "components/ParametresProfil.tsx": 1,
   "components/partage/LecteurYoutubeSite.tsx": 1,
   "components/produits/ChampImagesProduit.tsx": 1,
