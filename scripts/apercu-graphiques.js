@@ -74,6 +74,11 @@ function classinusReglerGraphique(options, graphique, theme) {
   }
   if (!graphique["c:legend"]) options.legend = { show: false };
 
+  // Couleur du texte écrite dans le fichier : sans elle, légende et axes restent sombres sur un fond sombre.
+  const teinte = (noeud) => noeud?.["c:txPr"]?.["a:p"]?.["a:pPr"]?.["a:defRPr"]?.["a:solidFill"]?.["a:srgbClr"]?.attrs?.val;
+  const encre = teinte(graphique["c:legend"]) || teinte(liste(graphique["c:plotArea"]?.["c:catAx"])[0]);
+  if (encre && graphique["c:legend"]) options.legend = { ...options.legend, textStyle: { color: "#" + encre } };
+
   const horizontal = val(zone[noms[0]]["c:barDir"]) === "bar";
   const centPourCent = val(zone[noms[0]]["c:grouping"]) === "percentStacked";
   const categories = series.length ? points(series[0].serie["c:cat"]).valeurs : [];
@@ -116,7 +121,7 @@ function classinusReglerGraphique(options, graphique, theme) {
         if (pourcent) parties.push(nombre(ecrit?.formatCode?.includes("%") ? ecrit.formatCode : "0%")(p.percent / 100));
         return parties.join(" ; ");
       };
-      const style = position.startsWith("inside") ? { color: "#fff" } : {};
+      const style = position.startsWith("inside") ? { color: "#fff" } : encre ? { color: "#" + encre } : {};
       if (vrai({ attrs: { val: reglage?.["c:txPr"]?.["a:p"]?.["a:pPr"]?.["a:defRPr"]?.attrs?.b || "0" } })) style.fontWeight = "bold";
       return { show, position, formatter, ...style };
     };
@@ -155,9 +160,13 @@ function classinusReglerGraphique(options, graphique, theme) {
     const ecrit = modele["c:numFmt"]?.attrs;
     const lie = !ecrit || ecrit.sourceLinked === "1" || ecrit.formatCode === "General";
     const format = !lie ? ecrit.formatCode : centPourCent ? "0%" : points(series[0]?.serie["c:val"]).format;
-    if (format) axe.axisLabel = { formatter: nombre(format) };
+    if (format) axe.axisLabel = { ...axe.axisLabel, formatter: nombre(format) };
+    // Pas écrit dans le fichier : sans lui, l'échelle propose des demi-valeurs qui s'écrivent deux fois.
+    const pas = +val(modele["c:majorUnit"]);
+    if (pas > 0) axe.interval = pas;
     return axe;
   };
+  if (encre) for (const axe of [options.xAxis, options.yAxis]) if (axe) axe.axisLabel = { ...axe.axisLabel, color: "#" + encre };
   const principal = regler(horizontal ? options.xAxis : options.yAxis, axeValeurs[0]);
   // Graphique combiné avec une seconde échelle : les séries de cette échelle y sont rattachées.
   if (axeValeurs.length > 1 && !horizontal) {
