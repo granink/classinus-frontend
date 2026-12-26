@@ -113,7 +113,7 @@ function classinusReglerGraphique(options, graphique, theme) {
       const positions = { r: "right", l: "left", t: "top", b: "bottom", ctr: "inside", inEnd: "inside", inBase: "insideBottom" };
       const empile = /stacked/i.test(val(trace["c:grouping"]) || "");
       const bout = valeur < 0 ? (horizontal ? "left" : "bottom") : horizontal ? "right" : "top";
-      const position = rond ? "inside" : positions[place] || (empile && /bar/.test(nom) ? "inside" : bout);
+      const position = rond ? (place === "outEnd" ? "outside" : "inside") : positions[place] || (empile && /bar/.test(nom) ? "inside" : bout);
       const formatter = (p) => {
         const parties = [];
         const original = valeurs[p.dataIndex];
@@ -122,6 +122,9 @@ function classinusReglerGraphique(options, graphique, theme) {
         return parties.join(" ; ");
       };
       const style = position.startsWith("inside") ? { color: "#fff" } : encre ? { color: "#" + encre } : {};
+      // La couleur écrite pour cette valeur passe devant (texte foncé sur une part claire).
+      const propre = reglage?.["c:txPr"]?.["a:p"]?.["a:pPr"]?.["a:defRPr"]?.["a:solidFill"]?.["a:srgbClr"]?.attrs?.val;
+      if (propre) style.color = "#" + propre;
       if (vrai({ attrs: { val: reglage?.["c:txPr"]?.["a:p"]?.["a:pPr"]?.["a:defRPr"]?.attrs?.b || "0" } })) style.fontWeight = "bold";
       return { show, position, formatter, ...style };
     };
