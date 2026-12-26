@@ -3,7 +3,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CircleAlert, Unplug } from "lucide-react";
+import { CircleAlert, Search } from "lucide-react";
 import { APPLIS_DISPONIBLES } from "@/lib/outils";
 import { statutConnexion, demarrerConnexion, deconnecterApplication } from "@/lib/api";
 import { JETONS, descriptionConnexion } from "@/lib/connexionsApplis";
@@ -11,12 +11,17 @@ import { ErreurApi, messageErreur } from "@/lib/erreurs";
 import { memoriserRetourConnexion, oublierRetourConnexion } from "@/lib/retourApresConnexion";
 import { ROUTES_PERSONNALISER } from "@/lib/routesPersonnaliser";
 import { CTACompteRequis } from "@/components/CTACompteRequis";
+import { RechercheConnexions } from "@/lib/rechercheConnexions";
 import { McpPersonnalises } from "@/components/connexions/McpPersonnalises";
-import { CarteConnexion, type EtatConnexion } from "@/components/connexions/CarteConnexion";
+import { type EtatConnexion } from "@/components/connexions/CarteConnexion";
+import { TuileConnexion } from "@/components/connexions/TuileConnexion";
 import { PanneauConnexion } from "@/components/connexions/PanneauConnexion";
 import { OngletsSegment } from "@/components/OngletsSegment";
 import { ONGLET_MCP_PERSONNALISES, lireOngletMcpDemande } from "@/lib/ongletsMcp";
 import { ReserveAuxComptes } from "@/components/ReserveAuxComptes";
+import { CATEGORIES_CONNEXIONS, categorieConnexion } from "@/lib/categoriesConnexions";
+import { traduireTexteInterface } from "@/lib/i18n/interface";
+import { obtenirLocale } from "@/lib/i18n/locale";
 
 type Ligne = { etat: EtatConnexion; message?: string };
 
@@ -25,16 +30,20 @@ type Ligne = { etat: EtatConnexion; message?: string };
 // Les services Google Workspace en préversion y sont masqués tant que Google n'a pas donné son accord.
 const APPLIS_AFFICHEES = APPLIS_DISPONIBLES.filter((app) => app.visibleDansEspaceConnexions);
 
-// 28/11/2026, demande de Bourama : la section « Appli MCP » est partagée en deux sous onglets,
-// les applications proposées et les serveurs ajoutés par la personne, pour ne plus défiler de
-// l'une à l'autre. Les deux restent montés : changer d'onglet ne recharge rien.
-const ONGLETS = [
-  { valeur: "applications", libelle: "Applications" },
+// Page sur le modèle d'un annuaire de connecteurs (26/12/2026, demande de Bourama) : une recherche,
+// des catégories, puis une grille de tuiles. « Personnalisés » reste une catégorie à part, et le
+// bloc des serveurs ajoutés reste monté : changer de catégorie ne recharge rien.
+const TOUS = "tous";
+const CATEGORIES_AFFICHEES = CATEGORIES_CONNEXIONS.filter((c) => APPLIS_AFFICHEES.some((a) => categorieConnexion(a.nom) === c.valeur));
+const FILTRES = [
+  { valeur: TOUS, libelle: "Tous" },
+  ...CATEGORIES_AFFICHEES.map(({ valeur, libelle }) => ({ valeur, libelle })),
   { valeur: ONGLET_MCP_PERSONNALISES, libelle: "Personnalisés" },
 ];
 
 function EspaceConnexionsContenu() {
-  const [onglet, setOnglet] = useState("applications");
+  const [filtre, setFiltre] = useState(TOUS);
+  const [recherche, setRecherche] = useState("");
   const [lignes, setLignes] = useState<Record<string, Ligne>>({});
   const [enCours, setEnCours] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -63,7 +72,7 @@ function EspaceConnexionsContenu() {
   // Retour d'une autorisation lancée depuis « Personnalisés » : la page rouvre le même onglet.
   useEffect(() => {
     const demande = lireOngletMcpDemande();
-    if (demande) setOnglet(demande);
+    if (demande) setFiltre(demande);
   }, []);
 
   // Les trois actions lèvent leur erreur : le panneau l'affiche, la carte la remonte dans le bandeau.
@@ -102,45 +111,61 @@ function EspaceConnexionsContenu() {
   const appPanneau = APPLIS_AFFICHEES.find((app) => app.nom === panneau);
   const lignePanneau = appPanneau ? lignes[appPanneau.nom] ?? { etat: "chargement" as const } : null;
 
+  // La recherche porte sur le nom et sur la description, dans la langue affichée.
+  const terme = recherche.trim().toLocaleLowerCase();
+  const trouvees = APPLIS_AFFICHEES.filter((app) =>
+    !terme || [app.label, traduireTexteInterface(descriptionConnexion(app.nom), obtenirLocale())].some((t) => t.toLocaleLowerCase().includes(terme)),
+  );
+  const sections = CATEGORIES_AFFICHEES
+    .filter((c) => filtre === TOUS || filtre === c.valeur)
+    .map((c) => ({ ...c, applications: trouvees.filter((a) => categorieConnexion(a.nom) === c.valeur) }))
+    .filter((c) => c.applications.length > 0);
+  const montrerPersonnalises = filtre === TOUS || filtre === ONGLET_MCP_PERSONNALISES;
+  const montrerApplications = filtre !== ONGLET_MCP_PERSONNALISES;
+
   return (
     <section className="flex flex-col gap-4">
-      <OngletsSegment onglets={ONGLETS} valeur={onglet} onChange={setOnglet} ariaLabel="Appli MCP" />
-      <div role="tabpanel" className={onglet === "applications" ? "flex animate-dj-fade-in-rapide flex-col gap-4 motion-reduce:animate-none" : "hidden"}>
-        <p className="max-w-3xl text-sm leading-6 text-dj-texte-muet">
-          Relie les services que tu utilises à Classinus. Chaque connexion est personnelle : les autorisations sont accordées par ton fournisseur et ne doivent pas être partagées avec d’autres comptes.
-        </p>
-        {erreur && <div role="alert" className="flex items-start gap-2 rounded-xl border border-[var(--dj-erreur)]/30 p-3 text-sm text-[var(--dj-erreur)]"><CircleAlert size={17} className="mt-0.5 shrink-0" />{erreur}</div>}
-        <div className="flex flex-col divide-y divide-dj-bordure">
-          {APPLIS_AFFICHEES.map((app) => {
-            const ligne = lignes[app.nom] ?? { etat: "chargement" as const };
-            const connecte = ligne.etat === "connecte";
-            const occupee = enCours === app.nom;
-            return (
-              <CarteConnexion
-                ligne
-                key={app.nom}
-                app={app}
-                description={descriptionConnexion(app.nom)}
-                etat={ligne.etat}
-                onVoirPlus={() => setPanneau(app.nom)}
-                actions={connecte ? (
-                  <button type="button" onClick={() => void depuisCarte(app.nom, () => deconnecter(app.nom))} disabled={!!enCours} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-dj-texte transition-colors hover:bg-dj-surface-haute disabled:opacity-50">
-                    <Unplug size={14} />{occupee ? "Déconnexion…" : "Déconnecter"}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => app.modeConnexion === "jeton" ? setPanneau(app.nom) : ligne.etat === "erreur" ? void recharger() : void depuisCarte(app.nom, () => lancerConnexion(app.nom))}
-                    disabled={!!enCours || ligne.etat === "chargement"}
-                    className="rounded-lg bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
-                  >
-                    {occupee ? "Connexion…" : ligne.etat === "reconnecter" ? "Reconnecter" : ligne.etat === "erreur" && app.modeConnexion !== "jeton" ? "Réessayer le statut" : "Connecter"}
-                  </button>
-                )}
-              />
-            );
-          })}
-        </div>
+      <label className="relative block">
+        <span className="sr-only">Rechercher une appli</span>
+        <Search size={16} aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-dj-texte-muet" />
+        <input
+          type="search"
+          value={recherche}
+          onChange={(e) => setRecherche(e.target.value)}
+          placeholder="Rechercher une appli"
+          className="w-full rounded-cgpt-bouton border border-dj-bordure bg-dj-surface py-2.5 pl-9 pr-3 text-sm text-dj-texte outline-none transition-colors placeholder:text-dj-texte-muet focus:border-dj-bordure-forte"
+        />
+      </label>
+      <OngletsSegment onglets={FILTRES} valeur={filtre} onChange={setFiltre} ariaLabel="Catégories d'applis" />
+      {montrerApplications && (
+        <div key={filtre} className="flex animate-dj-fade-in-rapide flex-col gap-5 motion-reduce:animate-none">
+          <p className="max-w-3xl text-sm leading-6 text-dj-texte-muet">
+            Relie les services que tu utilises à Classinus. Chaque connexion est personnelle : les autorisations sont accordées par ton fournisseur et ne doivent pas être partagées avec d’autres comptes.
+          </p>
+          {erreur && <div role="alert" className="flex items-start gap-2 rounded-xl border border-[var(--dj-erreur)]/30 p-3 text-sm text-[var(--dj-erreur)]"><CircleAlert size={17} className="mt-0.5 shrink-0" />{erreur}</div>}
+          {sections.length === 0 && <p className="text-sm text-dj-texte-muet">Aucune appli proposée ne correspond à ta recherche.</p>}
+          {sections.map((section) => (
+            <div key={section.valeur} className="flex flex-col gap-2">
+              <h2 className="text-sm font-semibold text-dj-texte">{section.libelle}</h2>
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(min(17rem,100%),1fr))] gap-x-4 gap-y-1">
+                {section.applications.map((app) => {
+                  const ligne = lignes[app.nom] ?? { etat: "chargement" as const };
+                  return (
+                    <TuileConnexion
+                      key={app.nom}
+                      app={app}
+                      description={descriptionConnexion(app.nom)}
+                      etat={ligne.etat}
+                      occupee={enCours === app.nom}
+                      desactive={!!enCours}
+                      onOuvrir={() => setPanneau(app.nom)}
+                      onAction={() => app.modeConnexion === "jeton" ? setPanneau(app.nom) : ligne.etat === "erreur" ? void recharger() : void depuisCarte(app.nom, () => lancerConnexion(app.nom))}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         {appPanneau && lignePanneau && (
           <PanneauConnexion
             app={appPanneau}
@@ -154,9 +179,12 @@ function EspaceConnexionsContenu() {
           />
         )}
         <p className="text-xs leading-5 text-dj-texte-muet">Déconnecter Classinus ne révoque pas toujours l’autorisation chez le fournisseur. Pour retirer totalement l’accès, consulte aussi les paramètres de sécurité du service concerné.</p>
-      </div>
-      <div role="tabpanel" className={onglet === ONGLET_MCP_PERSONNALISES ? "animate-dj-fade-in-rapide motion-reduce:animate-none" : "hidden"}>
-        <McpPersonnalises />
+        </div>
+      )}
+      <div className={montrerPersonnalises ? "animate-dj-fade-in-rapide motion-reduce:animate-none" : "hidden"}>
+        <RechercheConnexions.Provider value={terme}>
+          <McpPersonnalises />
+        </RechercheConnexions.Provider>
       </div>
     </section>
   );

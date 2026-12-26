@@ -24,7 +24,7 @@ export function BadgePreversion({ app }: { app: AppliDisponible }) {
   return <span className="shrink-0 rounded-full border border-dj-bordure px-2 py-0.5 text-[10px] text-dj-texte-muet">Préversion développeur</span>;
 }
 
-// Carte de taille fixe : la description est coupée, le panneau « Voir plus » (trois points)
+// Carte proposée dans le chat, de taille fixe : la description est coupée, le panneau « Voir plus » (trois points)
 // montre la carte complète. Toutes les cartes ont donc la même hauteur, avec ou sans jeton.
 export function CarteConnexion({
   app,
@@ -32,7 +32,6 @@ export function CarteConnexion({
   etat,
   actions,
   onVoirPlus,
-  ligne = false,
   className = "",
 }: {
   app: AppliDisponible;
@@ -40,43 +39,9 @@ export function CarteConnexion({
   etat: EtatConnexion;
   actions: ReactNode;
   onVoirPlus: () => void;
-  // Vrai dans les écrans de réglages : une ligne à plat. Faux dans le chat : la carte.
-  ligne?: boolean;
   className?: string;
 }) {
   const Icone = app.Icone;
-  const voirPlus = (
-    <button
-      type="button"
-      onClick={onVoirPlus}
-      aria-label="Voir plus"
-      title="Voir plus"
-      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
-    >
-      <MoreHorizontal size={18} />
-    </button>
-  );
-  if (ligne) {
-    return (
-      <article className={"flex flex-wrap items-center gap-x-3 gap-y-2 py-4 " + className}>
-        <Icone size={20} className="shrink-0 text-dj-texte" />
-        <div className="min-w-0 flex-1 basis-48">
-          <div className="flex items-center gap-2">
-            <h3 className="truncate text-sm text-dj-texte">{app.label}</h3>
-            <BadgePreversion app={app} />
-          </div>
-          <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-dj-texte-muet">{description}</p>
-          <div className="mt-1">
-            <IndicateurEtatConnexion etat={etat} />
-          </div>
-        </div>
-        <div className="ml-auto flex shrink-0 items-center gap-1">
-          {actions}
-          {voirPlus}
-        </div>
-      </article>
-    );
-  }
   return (
     <article className={"flex h-48 flex-col justify-between gap-3 overflow-hidden rounded-2xl border border-dj-bordure bg-dj-surface p-4 " + className}>
       <div className="flex min-h-0 items-start gap-3">
