@@ -1,29 +1,40 @@
-# Settings: Preferences screen
+# Settings: screen layout
 
 [English version] · [Français](PARAMETRES_PREFERENCES.fr.md)
 
-How the Preferences screen (`/parametres/preferences`) is organized, changed on 21 December 2026 (Settings audit, batch B).
+Settings layout, changed on 26 December 2026. Settings is a window (`components/parametres/FenetreParametres.tsx`): categories on the left, content on the right.
 
-Reminders moved to the Notifications screen on 21 December 2026 (see `PARAMETRES_SECURITE.md`).
+## One shape only: flat rows
 
-## Groups
+No card and no frame. Every screen is made of titled sections (`components/GroupeParametres.tsx`) and rows (`components/LigneReglage.tsx`): title and description on the left, control on the right, a thin line between rows. Anything new in Settings uses these components.
 
-The settings are split into titled groups instead of one long column. `components/GroupeParametres.tsx` draws a group: a small uppercase title above rows separated by a thin line.
+- `LigneReglage`: a value, a field, a list, a button.
+- `LigneNavigation`: the whole row is clickable, a button on the right shows it.
+- `ReglageInterrupteur`: a row with a switch.
+- `SqueletteLigne` and `SqueletteGroupe`: the loading state with the same shape.
 
-| Group | Contents |
+## Preferences sections
+
+| Section | Content |
 | --- | --- |
-| Appearance | Theme (three previews), interface language |
-| Classinus | Automatic reader opening, teaching mode, "I am a teacher" (only when Desktop is visible) |
+| Appearance | Theme (list), interface language |
+| Chat | Automatic reader opening |
+| Teaching | Teaching mode, "I am a teacher" (only when the Office is visible) |
 | Code | Error translation language, automatic error translation |
 | This computer | Start with Windows, update, phone relay (installed PC app only) |
 
-The first three come from `components/ParametresPreferences.tsx`. The fourth is added by the page, through `components/GroupeCetOrdinateur.tsx`. It renders nothing, title included, outside the installed PC app.
+The first four come from `components/ParametresPreferences.tsx`, the last one from `components/GroupeCetOrdinateur.tsx`. Outside the installed PC app it shows nothing, title included.
 
-## Components
+## Other categories
 
-- `components/ReglageInterrupteur.tsx`: one two-state row (title, short description, `Interrupteur`, status feedback). Every switch row of the screen uses it.
-- `components/ChoixThemeApercu.tsx`: the theme choice. Each option is a small preview (light, dark, or half and half for System). The preview colors are fixed on purpose, because a "Light" preview must stay light when the app is dark. They are the values of `app/globals.css`, to be updated here if the palette changes. The selected option uses the neutral selected look (`bg-dj-choisi`).
-- `components/GroupeParametres.tsx`: the group title and its rows.
+| Category | Sections |
+| --- | --- |
+| Account | Profile, Public page, Contacts, Account (address, plan, sign out) |
+| Notifications | When Classinus notifies you, Reminders |
+| Privacy and security | Account sign in (the form unfolds under its row), Connected devices |
+| Data | My data, Danger zone |
+| Help and support | Learn more, Get help |
+| About | Legal, Project |
 
 ## Languages
 
@@ -31,5 +42,5 @@ Both language settings use `SelectPersonnalise`. Changing the interface language
 
 ## Skeleton and translations
 
-- `components/ParametresPreferencesSkeleton.tsx` mirrors the three groups. Update it with every change to the screen.
-- Every visible text has its English version in `lib/i18n/interface.ts`, including the texts of the PC cards and their dynamic update messages (regular expressions at the end of the file).
+- `components/ParametresPreferencesSkeleton.tsx` follows the sections. Update it with every change of the screen.
+- Every visible text has its English version (`lib/i18n/`).

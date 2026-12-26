@@ -197,10 +197,10 @@ export function EspaceAccessibilite() {
             <Skeleton className="h-9 flex-1 rounded-lg border border-dj-bordure" />
             <Skeleton className="h-8 w-24 flex-shrink-0 rounded-lg" />
           </div>
-          <div className="overflow-hidden rounded-cgpt-carte border border-dj-bordure bg-dj-surface">
+          <div className="border-y border-dj-bordure">
             <div className="divide-y divide-dj-bordure">
               {["w-40", "w-32", "w-48", "w-36"].map((largeur, i) => (
-                <div key={i} className="flex items-center justify-between gap-3 px-4 py-2.5">
+                <div key={i} className="flex items-center justify-between gap-3 py-3">
                   <Skeleton className={`h-3.5 ${largeur} rounded`} />
                   <Skeleton className="h-[26px] w-[26px] flex-shrink-0 rounded-lg" />
                 </div>
@@ -220,7 +220,7 @@ export function EspaceAccessibilite() {
 
   if (!disponibleSurCeBuild) {
     return (
-      <div className="flex animate-dj-fade-in-rapide flex-col items-center gap-2 rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-6 text-center">
+      <div className="flex animate-dj-fade-in-rapide flex-col items-center gap-2 py-6 text-center">
         <ShieldCheck size={22} className="text-dj-texte-muet" />
         <p className="text-sm text-dj-texte-muet">Cette fonctionnalité n&apos;est pas disponible sur cette version de l&apos;app.</p>
       </div>
@@ -230,7 +230,7 @@ export function EspaceAccessibilite() {
   return (
     <div className="flex animate-dj-fade-in-rapide flex-col gap-4">
       {!serviceActif ? (
-        <div className="flex flex-col gap-3 rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4">
+        <div className="flex flex-col gap-3 border-y border-dj-bordure py-4">
           <div className="flex items-start gap-3">
             <ShieldCheck size={18} className="mt-0.5 flex-shrink-0 text-dj-texte-muet" />
             <div className="flex flex-col gap-0.5">
@@ -281,7 +281,7 @@ export function EspaceAccessibilite() {
                   Ajouter une app
                 </button>
               ) : (
-                <div className="flex flex-col gap-2 rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-2">
+                <div className="flex flex-col gap-2 border-y border-dj-bordure py-2">
                   <div className="flex items-center gap-2">
                     <input
                       autoFocus
@@ -343,10 +343,10 @@ export function EspaceAccessibilite() {
               {appsAutorisees.length === 0 ? (
                 <p className="p-2 text-sm text-dj-texte-muet">Aucune app autorisée pour l&apos;instant.</p>
               ) : (
-                <div className="overflow-hidden rounded-cgpt-carte border border-dj-bordure bg-dj-surface">
+                <div className="border-y border-dj-bordure">
                   <div className="divide-y divide-dj-bordure">
                     {appsAutorisees.map((a) => (
-                      <div key={a.nomPaquet} className="flex items-center justify-between gap-3 px-4 py-2.5">
+                      <div key={a.nomPaquet} className="flex items-center justify-between gap-3 py-3">
                         <div className="flex min-w-0 items-center gap-2.5">
                           {a.icone ? (
                             // eslint-disable-next-line @next/next/no-img-element
@@ -374,10 +374,10 @@ export function EspaceAccessibilite() {
 
           {onglet === "lectures" &&
             (journalLectures === null ? (
-              <div className="overflow-hidden rounded-cgpt-carte border border-dj-bordure bg-dj-surface" aria-hidden>
+              <div className="border-y border-dj-bordure" aria-hidden>
                 <div className="divide-y divide-dj-bordure">
                   {["w-32", "w-40", "w-24", "w-36", "w-28"].map((largeur, i) => (
-                    <div key={i} className="flex items-center gap-3 px-4 py-2.5">
+                    <div key={i} className="flex items-center gap-3 py-3">
                       <Skeleton className="h-[14px] w-[14px] flex-shrink-0 rounded" />
                       <div className="flex min-w-0 flex-1 flex-col gap-1">
                         <Skeleton className={`h-3.5 ${largeur} rounded`} />
@@ -391,10 +391,10 @@ export function EspaceAccessibilite() {
             ) : journalLectures.length === 0 ? (
               <p className="p-2 text-sm text-dj-texte-muet">Aucune lecture récente.</p>
             ) : (
-              <div className="overflow-hidden rounded-cgpt-carte border border-dj-bordure bg-dj-surface">
+              <div className="border-y border-dj-bordure">
                 <div className="divide-y divide-dj-bordure">
                   {journalLectures.map((e, i) => (
-                    <div key={i} className="flex items-center gap-3 px-4 py-2.5">
+                    <div key={i} className="flex items-center gap-3 py-3">
                       {e.icone ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img loading="lazy" decoding="async" src={e.icone} alt="" className="h-[18px] w-[18px] flex-shrink-0 rounded" />
@@ -416,10 +416,10 @@ export function EspaceAccessibilite() {
 
           {onglet === "actions" &&
             (journalActions === null ? (
-              <div className="overflow-hidden rounded-cgpt-carte border border-dj-bordure bg-dj-surface" aria-hidden>
+              <div className="border-y border-dj-bordure" aria-hidden>
                 <div className="divide-y divide-dj-bordure">
                   {["w-36", "w-28", "w-44", "w-32", "w-40"].map((largeur, i) => (
-                    <div key={i} className="flex items-center gap-3 px-4 py-2.5">
+                    <div key={i} className="flex items-center gap-3 py-3">
                       <Skeleton className="h-2 w-2 flex-shrink-0 rounded-full" />
                       <div className="flex min-w-0 flex-1 flex-col gap-1">
                         <Skeleton className={`h-3.5 ${largeur} rounded`} />
@@ -433,10 +433,10 @@ export function EspaceAccessibilite() {
             ) : journalActions.length === 0 ? (
               <p className="p-2 text-sm text-dj-texte-muet">Aucune action récente.</p>
             ) : (
-              <div className="overflow-hidden rounded-cgpt-carte border border-dj-bordure bg-dj-surface">
+              <div className="border-y border-dj-bordure">
                 <div className="divide-y divide-dj-bordure">
                   {journalActions.map((e, i) => (
-                    <div key={i} className="flex items-center gap-3 px-4 py-2.5">
+                    <div key={i} className="flex items-center gap-3 py-3">
                       <span
                         className={`h-2 w-2 flex-shrink-0 rounded-full ${e.succes ? "bg-dj-succes" : "bg-[var(--dj-erreur)]"}`}
                         aria-hidden

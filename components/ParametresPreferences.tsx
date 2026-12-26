@@ -3,7 +3,6 @@
 "use client";
 
 import { useEffect, useContext, useState } from "react";
-import { Monitor, Sun, Moon } from "lucide-react";
 import { lireMonProfil } from "@/lib/apiCompte";
 import { messageErreur, ErreurApi } from "@/lib/erreurs";
 import { useTheme, type ChoixTheme } from "@/lib/useTheme";
@@ -20,11 +19,10 @@ import { ReserveAuxComptes } from "@/components/ReserveAuxComptes";
 import { RetourEtat, useRetourEtat } from "@/components/RetourEtat";
 import { GroupeParametres } from "@/components/GroupeParametres";
 import { ReglageInterrupteur } from "@/components/ReglageInterrupteur";
-import { ChoixThemeApercu } from "@/components/ChoixThemeApercu";
+import { LigneReglage } from "@/components/LigneReglage";
 
 // 19/09/2026, demande Bourama : ancien écran "preferences" d'EspaceParametres.tsx.
 const ORDRE_THEME: ChoixTheme[] = ["systeme", "clair", "sombre"];
-const ICONES_THEME = { systeme: Monitor, clair: Sun, sombre: Moon };
 const LIBELLES_THEME = { systeme: "Système", clair: "Clair", sombre: "Sombre" };
 
 function ParametresPreferencesContenu() {
@@ -176,42 +174,43 @@ function ParametresPreferencesContenu() {
   }
 
   return (
-    <div className="flex flex-col gap-8">
-      {/* Regroupement du 21/12/2026 (audit Paramètres, lot B) : trois groupes avec un titre, au lieu d'une
-          longue colonne de huit réglages. Le groupe « Cet ordinateur » est ajouté par la page, dessous. */}
+    <div className="flex flex-col gap-10">
       <GroupeParametres titre="Apparence">
-        <div className="flex flex-col gap-2 py-4 first:pt-0">
-          <span className="text-sm font-medium text-dj-texte">Thème</span>
-          <ChoixThemeApercu
-            titre="Thème"
-            choix={choixTheme}
-            onChoisir={changerTheme}
-            ordre={ORDRE_THEME}
-            libelles={LIBELLES_THEME}
-            icones={ICONES_THEME}
-          />
-        </div>
-
-        <div className="flex flex-col gap-2 py-4 last:pb-0">
-          <span className="text-sm font-medium text-dj-texte">Langue de l'interface</span>
-          <span className="text-xs text-dj-texte-muet">
-            Langue des menus et des textes de Classinus. Par défaut, celle de ton appareil.
-          </span>
-          <div data-i18n-skip>
+        <LigneReglage
+          titre="Thème"
+          controle={
             <SelectPersonnalise
-              options={[
-                { id: "fr", label: "Français" },
-                { id: "en", label: "English" },
-              ]}
-              valeur={localeActive}
-              onChange={choisirLangueInterface}
+              sansCadre
+              chevronProche
+              options={ORDRE_THEME.map((id) => ({ id, label: LIBELLES_THEME[id] }))}
+              valeur={choixTheme}
+              onChange={(id) => changerTheme(id as ChoixTheme)}
             />
-          </div>
+          }
+        />
+        <LigneReglage
+          titre="Langue de l'interface"
+          description="Langue des menus et des textes de Classinus. Par défaut, celle de ton appareil."
+          controle={
+            <div data-i18n-skip>
+              <SelectPersonnalise
+                sansCadre
+                chevronProche
+                options={[
+                  { id: "fr", label: "Français" },
+                  { id: "en", label: "English" },
+                ]}
+                valeur={localeActive}
+                onChange={choisirLangueInterface}
+              />
+            </div>
+          }
+        >
           <RetourEtat retour={retourLangueInterface.retour} onFin={retourLangueInterface.effacer} />
-        </div>
+        </LigneReglage>
       </GroupeParametres>
 
-      <GroupeParametres titre="Classinus">
+      <GroupeParametres titre="Discussion">
         <ReglageInterrupteur
           titre="Ouverture automatique du lecteur"
           description="À la fin d'une réponse, ouvre à droite le premier fichier qu'elle contient. Ordinateur seulement, réglage propre à cet appareil."
@@ -220,6 +219,9 @@ function ParametresPreferencesContenu() {
           retour={retourOuverture.retour}
           onFinRetour={retourOuverture.effacer}
         />
+      </GroupeParametres>
+
+      <GroupeParametres titre="Pédagogie">
         {/* Mode pédagogique (02/12/2026, demande Bourama) : réglage personnel qui réaffiche le Bureau, les codes
             et les modes du chat, masqués par défaut (lib/sectionsMasquees.ts). Visible par tout le monde. */}
         <ReglageInterrupteur
@@ -246,24 +248,25 @@ function ParametresPreferencesContenu() {
       </GroupeParametres>
 
       <GroupeParametres titre="Code">
-        <div className="flex flex-col gap-2 py-4 first:pt-0">
-          <span className="text-sm font-medium text-dj-texte">Langue de traduction des erreurs</span>
-          <span className="text-xs text-dj-texte-muet">
-            Langue du bouton « Traduire » sous une erreur d'exécution de code. Elle suit la langue de l'interface quand tu la changes.
-          </span>
-          {/* Même sélecteur que la langue de l'interface (les deux réglages de langue avaient deux styles). */}
-          <div data-i18n-skip>
-            <SelectPersonnalise
-              options={LANGUES_TRADUCTION_ERREURS.map((langue) => ({
-                id: langue,
-                label: libelleLangueErreurs(langue, localeActive),
-              }))}
-              valeur={langueCibleErreurs ?? ""}
-              onChange={choisirLangueCibleErreurs}
-            />
-          </div>
+        <LigneReglage
+          titre="Langue de traduction des erreurs"
+          description="Langue du bouton « Traduire » sous une erreur d'exécution de code. Elle suit la langue de l'interface quand tu la changes."
+          champ
+          controle={
+            <div data-i18n-skip>
+              <SelectPersonnalise
+                options={LANGUES_TRADUCTION_ERREURS.map((langue) => ({
+                  id: langue,
+                  label: libelleLangueErreurs(langue, localeActive),
+                }))}
+                valeur={langueCibleErreurs ?? ""}
+                onChange={choisirLangueCibleErreurs}
+              />
+            </div>
+          }
+        >
           <RetourEtat retour={retourLangue.retour} onFin={retourLangue.effacer} />
-        </div>
+        </LigneReglage>
         <ReglageInterrupteur
           titre="Traduction automatique des erreurs"
           description="Traduit dès qu'une erreur apparaît, sans cliquer sur « Traduire »."

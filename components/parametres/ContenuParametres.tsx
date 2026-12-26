@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import dynamic from "next/dynamic";
 import { ReserveAuxComptes } from "@/components/ReserveAuxComptes";
 import { Skeleton } from "@/components/Skeleton";
+import { GroupeParametres } from "@/components/GroupeParametres";
 import { contenuSection } from "@/lib/contenuSections";
 import { ROUTES_PERSONNALISER } from "@/lib/routesPersonnaliser";
 import { MASQUAGE } from "@/lib/sectionsMasquees";
@@ -33,9 +34,9 @@ export function ContenuParametres({ section }: { section: IdSection }) {
     case "compte":
       return (
         <ReserveAuxComptes>
-          <div className="flex flex-col gap-6">
-            <CarteCompte />
+          <div className="flex flex-col gap-10">
             <ParametresProfil />
+            <CarteCompte />
           </div>
         </ReserveAuxComptes>
       );
@@ -68,18 +69,22 @@ export function ContenuParametres({ section }: { section: IdSection }) {
       );
     case "aPropos":
       return (
-        <>
+        <div className="flex flex-col gap-10">
           <ParametresAPropos />
           {MASQUAGE.telephone && !surAppliPc && <MiseAJourCarte seulementDansLAppli />}
-        </>
+        </div>
       );
     case "telephone":
       return (
-        <>
-          <ConnecteurNotionCarte />
-          <MiseAJourCarte />
-          <NomAppareilCarte />
-        </>
+        <div className="flex flex-col gap-10">
+          <GroupeParametres titre="Connecteurs">
+            <ConnecteurNotionCarte />
+          </GroupeParametres>
+          <GroupeParametres titre="Application">
+            <MiseAJourCarte />
+            <NomAppareilCarte />
+          </GroupeParametres>
+        </div>
       );
     case "accessibilite":
       return <EspaceAccessibilite />;

@@ -44,7 +44,7 @@ function LogoServeur({ serveur, teste, autresNoms, cadre, logo }: { serveur: Mcp
   );
 }
 
-// Carte de taille fixe : l'adresse et le texte sont coupés, le panneau « Voir plus » montre tout.
+// Une ligne à plat : l'adresse est coupée, le panneau « Voir plus » montre tout.
 export function CarteMcpPersonnalise({
   serveur,
   autresNoms,
@@ -67,20 +67,19 @@ export function CarteMcpPersonnalise({
 }) {
   const oauthAConnecter = serveur.auth_type === "oauth" && !serveur.connecte;
   return (
-    <li className="animate-dj-fade-in-rapide motion-reduce:animate-none flex h-40 flex-col justify-between gap-3 overflow-hidden rounded-xl border border-dj-bordure p-3 sm:p-4">
-      <div className="flex min-h-0 items-start gap-3">
-        <span className="mt-0.5 flex"><LogoServeur serveur={serveur} teste={teste} autresNoms={autresNoms} cadre="h-9 w-9" logo={22} /></span>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-dj-texte">{serveur.nom}</p>
-          <p className="mt-1 truncate text-xs text-dj-texte-muet">{serveur.url}</p>
-          <p className="mt-1 truncate text-xs text-dj-texte-muet">{ETIQUETTES_AUTH[serveur.auth_type]}</p>
-          <p className="mt-1 truncate text-xs font-medium text-dj-texte-muet">{libelleStatutMcp(serveur, teste)}</p>
-        </div>
-        <button type="button" onClick={onVoirPlus} aria-label="Voir plus" title="Voir plus" className="-mr-1 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte">
-          <MoreHorizontal size={18} />
-        </button>
+    <li className="flex animate-dj-fade-in-rapide flex-wrap items-center gap-x-3 gap-y-2 py-4 motion-reduce:animate-none">
+      <span className="flex">
+        <LogoServeur serveur={serveur} teste={teste} autresNoms={autresNoms} cadre="h-9 w-9" logo={22} />
+      </span>
+      <div className="min-w-0 flex-1 basis-48">
+        <p className="truncate text-sm text-dj-texte">{serveur.nom}</p>
+        <p className="mt-0.5 truncate text-xs text-dj-texte-muet">{serveur.url}</p>
+        <p className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-dj-texte-muet">
+          <span>{ETIQUETTES_AUTH[serveur.auth_type]}</span>
+          <span>{libelleStatutMcp(serveur, teste)}</span>
+        </p>
       </div>
-      <div className="flex justify-end">
+      <div className="ml-auto flex shrink-0 items-center gap-1">
         {oauthAConnecter ? (
           <button type="button" onClick={onConnecterOAuth} disabled={desactive} className={BOUTON_PRINCIPAL}>
             {occupe ? <LoaderCircle size={13} className="animate-spin" /> : <PlugZap size={13} />}{occupe ? "Connexion…" : serveur.a_reconnecter ? "Reconnecter" : "Connecter OAuth"}
@@ -90,6 +89,9 @@ export function CarteMcpPersonnalise({
             {occupe ? <LoaderCircle size={13} className="animate-spin" /> : <RefreshCw size={13} />}Tester les outils
           </button>
         )}
+        <button type="button" onClick={onVoirPlus} aria-label="Voir plus" title="Voir plus" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte">
+          <MoreHorizontal size={18} />
+        </button>
       </div>
     </li>
   );

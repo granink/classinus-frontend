@@ -15,6 +15,7 @@ import { messageErreur } from "@/lib/erreurs";
 import { traduireTexteInterface } from "@/lib/i18n/interface";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { Skeleton } from "@/components/Skeleton";
+import { CLASSE_BOUTON_REGLAGE, LigneReglage } from "@/components/LigneReglage";
 import { IconeFournisseur } from "@/components/chat/IconeFournisseur";
 
 // 27/10/2026, demande Bourama : un bouton par page (Mémoire, Skills, Configuration) et un dans le chat.
@@ -70,9 +71,11 @@ type Props = {
   ouvertParDefaut?: boolean;
   /** Sans bouton de titre : le panneau reste ouvert, le parent le contrôle (bandeau du chat). */
   sansBouton?: boolean;
+  /** Ligne de Paramètres : le titre à gauche, « Importer » à droite. */
+  enLigne?: boolean;
 };
 
-export function ImportDepuisAutreIA({ origine, ouvertParDefaut = false, sansBouton = false }: Props) {
+export function ImportDepuisAutreIA({ origine, ouvertParDefaut = false, sansBouton = false, enLigne = false }: Props) {
   const locale = useLocale();
   const t = useCallback((texte: string) => traduireTexteInterface(texte, locale), [locale]);
   const [ouvert, setOuvert] = useState(ouvertParDefaut);
@@ -208,7 +211,17 @@ export function ImportDepuisAutreIA({ origine, ouvertParDefaut = false, sansBout
 
   return (
     <div className="min-w-0">
-      {!sansBouton && (
+      {enLigne && (
+        <LigneReglage
+          titre={t(TITRES[origine])}
+          controle={
+            <button type="button" aria-expanded={ouvert} onClick={() => setOuvert((v) => !v)} className={CLASSE_BOUTON_REGLAGE}>
+              {t(ouvert ? "Fermer" : "Importer")}
+            </button>
+          }
+        />
+      )}
+      {!sansBouton && !enLigne && (
         <button
           type="button"
           aria-expanded={ouvert}
@@ -220,7 +233,7 @@ export function ImportDepuisAutreIA({ origine, ouvertParDefaut = false, sansBout
       )}
       <div className={`grid transition-[grid-template-rows] duration-300 ease-cgpt-doux ${ouvert ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
         <div className="min-h-0 overflow-hidden">
-          <div className={`${sansBouton ? "" : "mt-3 "}flex flex-col gap-4 rounded-xl border border-dj-bordure bg-dj-surface p-4`}>
+          <div className={`flex flex-col gap-4 ${sansBouton ? "rounded-xl border border-dj-bordure bg-dj-surface p-4" : "mt-3 border-b border-dj-bordure pb-4"}`}>
             {erreur && <p role="alert" className="animate-dj-fade-in-rapide rounded-lg border border-red-500/40 p-3 text-sm text-red-600">{erreur}</p>}
 
             {!importId && !fini && (

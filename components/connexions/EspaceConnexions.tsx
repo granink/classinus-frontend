@@ -110,13 +110,14 @@ function EspaceConnexionsContenu() {
           Relie les services que tu utilises à Classinus. Chaque connexion est personnelle : les autorisations sont accordées par ton fournisseur et ne doivent pas être partagées avec d’autres comptes.
         </p>
         {erreur && <div role="alert" className="flex items-start gap-2 rounded-xl border border-[var(--dj-erreur)]/30 p-3 text-sm text-[var(--dj-erreur)]"><CircleAlert size={17} className="mt-0.5 shrink-0" />{erreur}</div>}
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div className="flex flex-col divide-y divide-dj-bordure">
           {APPLIS_AFFICHEES.map((app) => {
             const ligne = lignes[app.nom] ?? { etat: "chargement" as const };
             const connecte = ligne.etat === "connecte";
             const occupee = enCours === app.nom;
             return (
               <CarteConnexion
+                ligne
                 key={app.nom}
                 app={app}
                 description={descriptionConnexion(app.nom)}

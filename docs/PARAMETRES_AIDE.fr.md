@@ -6,7 +6,7 @@ Organisation des écrans Aide (`/parametres/aide`) et À propos (`/parametres/a-
 
 ## Aide : une porte d'entrée
 
-L'écran n'est plus une liste de rubriques écrites dans le code. Il compte quatre lignes, dans le style de l'accueil des Paramètres (lignes à nu, trait après l'icône) :
+L'écran n'est plus une liste de rubriques écrites dans le code. Il compte quatre lignes à plat, en deux sections (S'informer, Obtenir de l'aide) :
 
 | Ligne | Destination |
 | --- | --- |

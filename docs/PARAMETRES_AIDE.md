@@ -6,7 +6,7 @@ Layout of the Help (`/parametres/aide`) and About (`/parametres/a-propos`) scree
 
 ## Help: a gateway
 
-The screen is no longer a list of topics written in the code. It has four rows, in the style of the Settings home (bare rows, a line after the icon):
+The screen is no longer a list of topics written in the code. It has four flat rows in two sections (Learn more, Get help):
 
 | Row | Destination |
 | --- | --- |

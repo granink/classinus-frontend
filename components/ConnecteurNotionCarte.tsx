@@ -3,9 +3,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Link2, Smartphone } from "lucide-react";
 import { usePluginNatif, messageErreurPlugin } from "@/lib/usePluginNatif";
-import { Skeleton } from "./Skeleton";
+import { CLASSE_BOUTON_REGLAGE, LigneReglage, SqueletteLigne } from "./LigneReglage";
 
 /**
  * Carte autonome pour le plugin natif Connecteurs (Lot 3B Partie 3 mobile,
@@ -97,55 +96,23 @@ export function ConnecteurNotionCarte() {
     }
   }
 
-  if (natif === null || chargement) {
-    return (
-      <div className="flex flex-col gap-2 rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4" aria-hidden>
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Skeleton className="h-[18px] w-[18px] flex-shrink-0 rounded" />
-            <div className="flex flex-col gap-0.5">
-              <Skeleton className="h-3.5 w-14 rounded" />
-              <Skeleton className="h-2.5 w-24 rounded" />
-            </div>
-          </div>
-          <Skeleton className="h-6 w-20 flex-shrink-0 rounded-lg" />
-        </div>
-      </div>
-    );
-  }
+  if (natif === null || chargement) return <SqueletteLigne />;
 
-  if (!natif) {
-    return (
-      <div className="flex animate-dj-fade-in-rapide items-center gap-3 rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4">
-        <Smartphone size={18} className="flex-shrink-0 text-dj-texte-muet" />
-        <span className="text-sm text-dj-texte-muet">Connecteurs disponible uniquement depuis l&apos;app mobile.</span>
-      </div>
-    );
-  }
+  if (!natif) return <LigneReglage titre="Notion" description="Connecteurs disponible uniquement depuis l'app mobile." />;
 
   return (
-    <div className="flex animate-dj-fade-in-rapide flex-col gap-2 rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4">
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <Link2 size={18} className="flex-shrink-0 text-dj-texte-muet" />
-          <div className="flex flex-col gap-0.5">
-            <span className="text-sm font-medium text-dj-texte">Notion</span>
-            <span className="text-xs text-dj-texte-muet">
-              {connecte ? (espace ? `Connecté (${espace})` : "Connecté") : "Non connecté"}
-            </span>
-          </div>
-        </div>
-        {!connecte && (
-          <button
-            onClick={connecter}
-            disabled={enCours}
-            className="flex-shrink-0 rounded-lg bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
-          >
+    <LigneReglage
+      titre="Notion"
+      description={connecte ? (espace ? `Connecté (${espace})` : "Connecté") : "Non connecté"}
+      controle={
+        !connecte && (
+          <button onClick={connecter} disabled={enCours} className={CLASSE_BOUTON_REGLAGE}>
             {enCours ? "Connexion…" : "Connecter"}
           </button>
-        )}
-      </div>
+        )
+      }
+    >
       {erreur && <span className="text-xs text-[var(--dj-erreur)]">{erreur}</span>}
-    </div>
+    </LigneReglage>
   );
 }

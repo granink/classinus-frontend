@@ -3,14 +3,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Power } from "lucide-react";
 import {
   definirDemarrageAutomatique,
   lireDemarrageAutomatique,
   surElectron,
 } from "@/lib/superpositionElectron";
 import { messageErreurPlugin } from "@/lib/usePluginNatif";
-import { Skeleton } from "./Skeleton";
+import { LigneReglage, SqueletteLigne } from "./LigneReglage";
 import { Interrupteur } from "./Interrupteur";
 
 /**
@@ -68,34 +67,19 @@ export function DemarrageAutomatiqueCarte() {
     }
   }
 
-  if (surPc === null) {
-    return (
-      <div className="flex items-center gap-3 rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4" aria-hidden>
-        <Skeleton className="h-[18px] w-[18px] flex-shrink-0 rounded" />
-        <div className="flex flex-col gap-0.5">
-          <Skeleton className="h-3.5 w-48 rounded" />
-          <Skeleton className="h-2.5 w-64 rounded" />
-        </div>
-      </div>
-    );
-  }
+  if (surPc === null) return <SqueletteLigne commande="interrupteur" />;
 
   if (!surPc) return null;
 
   return (
-    <div className="flex animate-dj-fade-in-rapide flex-col gap-2 rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4">
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <Power size={18} className="flex-shrink-0 text-dj-texte-muet" />
-          <div className="flex flex-col gap-0.5">
-            <span className="text-sm font-medium text-dj-texte">Lancer Classinus avec Windows</span>
-            <span className="text-xs text-dj-texte-muet">
-              {disponible
-                ? "Au démarrage du PC, seul le bouton du canal en direct apparaît, sans ouvrir la fenêtre."
-                : "Disponible uniquement dans l'application Classinus installée sous Windows."}
-            </span>
-          </div>
-        </div>
+    <LigneReglage
+      titre="Lancer Classinus avec Windows"
+      description={
+        disponible
+          ? "Au démarrage du PC, seul le bouton du canal en direct apparaît, sans ouvrir la fenêtre."
+          : "Disponible uniquement dans l'application Classinus installée sous Windows."
+      }
+      controle={
         <Interrupteur
           actif={actif}
           onChange={basculer}
@@ -103,8 +87,9 @@ export function DemarrageAutomatiqueCarte() {
           desactive={!disponible}
           enCours={enregistrement}
         />
-      </div>
+      }
+    >
       {erreur && <p className="text-xs text-[var(--dj-erreur)]">{erreur}</p>}
-    </div>
+    </LigneReglage>
   );
 }

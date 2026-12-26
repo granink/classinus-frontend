@@ -5,25 +5,20 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { Crown, LogOut } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { lireMonProfil } from "@/lib/apiCompte";
 import { messageErreur, ErreurApi } from "@/lib/erreurs";
 import { libelleParLangue } from "@/lib/effortModele";
-import { LIGNE_TRAIT_AVATAR_48 } from "@/lib/styleLignes";
-import { Skeleton } from "@/components/Skeleton";
 import { ConfirmationModale } from "@/components/ConfirmationModale";
-import { Liste, LigneLien, LigneAction } from "@/components/parametres/LignesParametres";
+import { GroupeParametres } from "@/components/GroupeParametres";
+import { LigneNavigation, LigneReglage, SqueletteLigne } from "@/components/LigneReglage";
 
 type ProfilMoi = {
-  user_id: string;
-  nom_affiche: string;
-  bio: string;
-  avatar_url: string | null;
   // Nom de l'abonnement par langue (Free, Pro, Max...) : il vient du serveur, qui le lit dans Supabase.
   palier_libelles?: Record<string, string>;
 };
 
+// La section « Compte » : adresse, abonnement et déconnexion. Le profil (photo, nom) est au dessus.
 export function CarteCompte() {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -46,8 +41,8 @@ export function CarteCompte() {
       .finally(() => setChargement(false));
   }, []);
 
-  // L'email vient de la session de connexion : le profil du serveur ne le renvoie pas. Sans lui, la carte
-  // montre simplement le nom seul.
+  // L'email vient de la session de connexion : le profil du serveur ne le renvoie pas. Sans lui, la ligne
+  // n'est pas affichée.
   useEffect(() => {
     let annule = false;
     supabase.auth
@@ -72,59 +67,27 @@ export function CarteCompte() {
     router.push("/connexion");
   }
 
-  const libelleProfil = profil?.nom_affiche || "Mon compte";
   const palier = libelleParLangue(profil?.palier_libelles) || null;
 
   return (
     <>
+      <GroupeParametres titre="Compte">
+        {email && <LigneReglage titre="Adresse email" controle={<span className="break-all text-sm text-dj-texte-muet">{email}</span>} champ />}
+        {chargement ? (
+          <SqueletteLigne />
+        ) : (
+          <LigneNavigation titre="Abonnement" description={palier ?? "Voir les abonnements et changer le tien"} libelle="Gérer" href="/abonnements" />
+        )}
+        <LigneNavigation titre="Se déconnecter" description="Sur cet appareil" libelle="Se déconnecter" onClick={() => setConfirmation(true)} />
+      </GroupeParametres>
       {erreurChargement && <p className="text-sm text-[var(--dj-erreur)]">{erreurChargement}</p>}
-      <Liste enferme>
-        <div className={`flex w-full items-center gap-3 px-4 py-4 ${LIGNE_TRAIT_AVATAR_48}`}>
-          <span className="h-12 w-12 flex-shrink-0 overflow-hidden rounded-full border border-dj-bordure bg-dj-surface-haute">
-            {chargement ? (
-              <Skeleton className="h-full w-full rounded-full" />
-            ) : profil?.avatar_url ? (
-              <img loading="lazy" decoding="async" src={profil.avatar_url} alt="" className="h-full w-full object-cover" />
-            ) : (
-              <span className="flex h-full w-full items-center justify-center text-lg font-bold text-dj-texte-muet">
-                {libelleProfil.trim().charAt(0).toUpperCase()}
-              </span>
-            )}
-          </span>
-          <div className="flex-1 overflow-hidden">
-            {chargement ? (
-              <div className="flex flex-col gap-1.5">
-                <Skeleton className="h-3.5 w-32 rounded" />
-                <Skeleton className="h-2.5 w-40 rounded" />
-              </div>
-            ) : (
-              <div className="animate-dj-fade-in-rapide">
-                <div className="flex items-baseline">
-                  <span className="truncate text-sm font-semibold text-dj-texte">{libelleProfil}</span>
-                  {palier && (
-                    <span className="ml-1.5 flex-shrink-0 text-xs font-medium text-dj-texte-muet">
-                      <span aria-hidden="true">· </span>
-                      {palier}
-                    </span>
-                  )}
-                </div>
-                {email && <div className="truncate text-xs text-dj-texte-muet">{email}</div>}
-              </div>
-            )}
-          </div>
-        </div>
-        <LigneLien icone={Crown} titre="Abonnement" sousTitre="Voir les abonnements et changer le tien" href="/abonnements" />
-        <LigneAction icone={LogOut} titre="Se déconnecter" onClick={() => setConfirmation(true)} />
-      </Liste>
       {confirmation && (
         <ConfirmationModale
-            etapes={[
-              { titre: "Se déconnecter", texte: "Se déconnecter de Classinus ?", libelleConfirmer: "Se déconnecter" },
-            ]}
-            libelleEnCours="Déconnexion…"
-            onConfirmer={seDeconnecter}
-            onFerme={() => setConfirmation(false)}
-          />
+          etapes={[{ titre: "Se déconnecter", texte: "Se déconnecter de Classinus ?", libelleConfirmer: "Se déconnecter" }]}
+          libelleEnCours="Déconnexion…"
+          onConfirmer={seDeconnecter}
+          onFerme={() => setConfirmation(false)}
+        />
       )}
     </>
   );
