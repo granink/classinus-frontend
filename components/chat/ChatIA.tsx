@@ -379,11 +379,11 @@ export function ChatIA({
   useEffect(() => {
     if (!ctxChatCanal || nbMessagesEnAttenteCanal === 0) return;
     if (genEnCours || affichageEnCours || accesBloqueMineur) return;
-    const texte = ctxChatCanal.prendreMessageEnAttente();
-    if (texte) {
+    const message = ctxChatCanal.prendreMessageEnAttente();
+    if (message) {
       // Réglages du prochain message communs avec le canal (03/10/2026, demande Bourama).
       const reglages = lireReglagesProchainMessage();
-      void envoyerMessage(texte, reglages.longueur, [], null, [], false, reglages.sansEnseignant);
+      void envoyerMessage(message.texte, reglages.longueur, message.fichiers, null, [], false, reglages.sansEnseignant);
       consommerReglagesUniquesProchainMessage();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- envoyerMessage est recréée à chaque rendu, seuls la file et l'état d'occupation du chat doivent déclencher cet envoi.

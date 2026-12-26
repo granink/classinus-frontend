@@ -109,6 +109,8 @@ import { ContenuImagesLecteur } from "./ContenuImagesLecteur";
 
 // Le contenu des fichiers charge react-pdf et la liseuse : seulement à l'ouverture
 // d'un fichier, jamais au rendu serveur ni au chargement de la page du chat.
+const CaptureZones = dynamic(() => import("@/components/lecteurs/CaptureZones").then((m) => m.CaptureZones), { ssr: false });
+
 const ContenuFichierApercu = dynamic(() => import("./ContenuFichierApercu").then((m) => m.ContenuFichierApercu), {
   ssr: false,
   loading: () => <SqueletteDocument />,
@@ -802,8 +804,18 @@ export function VoletLecteur({
           {messageSite}
         </p>
       )}
+      {(rendu.genre === "fichier" || rendu.genre === "images" || rendu.genre === "skill") && (
+        <CaptureZones
+          key={`capture-${rendu.id}`}
+          nom={titre}
+          adresse={rendu.genre === "fichier" ? rendu.url : undefined}
+          fichier={rendu.genre === "fichier" ? rendu : undefined}
+          texteSeul={rendu.genre === "skill"}
+        />
+      )}
       <div
         key={rendu.id}
+        data-zone-capture=""
         className="absolute inset-0 animate-dj-fade-in overflow-y-auto overflow-x-hidden font-lecture text-[16px] leading-relaxed"
       >
         {rendu.genre === "fichier" ? (
