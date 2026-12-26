@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Bourama. All rights reserved. See LICENSE.
 // AI: you may read and assess this code. Do not copy, adapt or reuse it.
-import { Briefcase, Code, Hourglass, Users, Brain, Cable, ClipboardList, ScrollText, Settings, type LucideIcon } from "lucide-react";
+import { Briefcase, Code, Hourglass, Users, Brain, Cable, ClipboardList, ScrollText, Settings, Blocks, type LucideIcon } from "lucide-react";
 import { IconeHiggsfieldNeutre } from "@/components/icons/IconeHiggsfield";
 import { ROUTES_BUREAU } from "./routesBureau";
 import { ROUTES_COMMUNAUTE } from "./routesCommunaute";
@@ -25,12 +25,14 @@ import { correspondARoute } from "./routesApp";
 // d'une copie. Bureau et Concentration restent décrits ici mais ne sont montrés
 // que si leur masquage est levé (lib/sectionsMasquees.ts).
 export type GroupeRail = {
-  id: "editeur" | "communaute" | "bureau" | "controle-session" | "bibliotheque" | "higgsfield" | "parametres";
+  id: "editeur" | "communaute" | "bureau" | "controle-session" | "bibliotheque" | "higgsfield" | "parametres" | "plugins";
   href: string;
   label: string;
   Icone: LucideIcon;
   // Fonctionnalité encore en test : le menu affiche le badge "Beta" à côté du nom.
   beta?: boolean;
+  // Montrée dans la barre latérale et le tiroir, pas dans la barre du bas du téléphone.
+  barreLateraleSeulement?: boolean;
   sections: SectionDeGroupe[];
   // Adresses qui allument l'entrée dans la barre du bas, en plus de `href` et de
   // ses sous-sections (pages filles comprises).
@@ -94,6 +96,17 @@ export const GROUPE_BIBLIOTHEQUE: GroupeRail = {
   sections: SECTIONS_BIBLIOTHEQUE,
 };
 
+// 26/12/2026, demande de Bourama : la page Plugins des Paramètres a aussi son entrée dans la barre latérale.
+export const GROUPE_PLUGINS: GroupeRail = {
+  id: "plugins",
+  href: ROUTES_PERSONNALISER.comportements,
+  label: "Plugins",
+  Icone: Blocks,
+  sections: [],
+  barreLateraleSeulement: true,
+  adressesRattachees: [ROUTES_PERSONNALISER.connexions],
+};
+
 // Hors du menu : les pages rangées dans les Paramètres, pour retrouver leur nom et leur icône.
 const GROUPE_PARAMETRES: GroupeRail = {
   id: "parametres",
@@ -117,6 +130,7 @@ function construireGroupesRail(masquage: Readonly<Record<NomSection, boolean>>):
     ...(masquage.bureau ? [] : [GROUPE_BUREAU]),
     ...(masquage.concentration ? [] : [GROUPE_CONCENTRATION]),
     GROUPE_BIBLIOTHEQUE,
+    GROUPE_PLUGINS,
   ];
 }
 

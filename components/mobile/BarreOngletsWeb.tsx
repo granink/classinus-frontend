@@ -61,7 +61,7 @@ export function BarreOngletsWeb() {
       aria-hidden={clavierOuvert}
       data-agent-zone="Barre du bas"
     >
-      {groupesRailPour(modePedagogique).map((o) => {
+      {groupesRailPour(modePedagogique).filter((o) => !o.barreLateraleSeulement).map((o) => {
         const actif = groupeContient(o, pathname);
         return (
           <Link
