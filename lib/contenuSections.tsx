@@ -26,6 +26,7 @@ import { EspaceDossiers } from "@/components/EspaceDossiers";
 import { EspaceControleSession } from "@/components/EspaceControleSession";
 import { EspaceTempsEcran } from "@/components/EspaceTempsEcran";
 import { SkillsIndependants } from "@/components/SkillsIndependants";
+import { SqueletteSkills } from "@/components/SqueletteSkills";
 import { SkillsPublics } from "@/components/SkillsPublics";
 import { MaMemoire } from "@/components/MaMemoire";
 import { EspaceConnexions } from "@/components/connexions/EspaceConnexions";
@@ -123,7 +124,7 @@ const CONTENU_SECTIONS: Record<CleSection, (amorce?: AmorceCatalogue) => ReactNo
   ),
 
   [ROUTES_PERSONNALISER.comportements]: () => (
-    <ReserveAuxComptes>
+    <ReserveAuxComptes attente={<SqueletteSkills />}>
       <SkillsIndependants />
     </ReserveAuxComptes>
   ),

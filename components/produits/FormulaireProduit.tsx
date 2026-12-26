@@ -59,17 +59,20 @@ function adresseComplete(url: string): boolean {
 // qu'elle sera dans la liste. Les erreurs du serveur sont affichées en clair, jamais en JSON brut.
 export function FormulaireProduit({
   produit,
+  depart,
   onTermine,
   onAnnuler,
 }: {
   produit: ProduitPublic | null;
+  // Nom et adresse proposés à une nouvelle fiche (publication d'un site depuis l'onglet Sites).
+  depart?: { nom: string; adresse: string };
   onTermine: (p: ProduitPublic) => void;
   onAnnuler: () => void;
 }) {
-  const [nom, setNom] = useState(produit?.nom ?? "");
+  const [nom, setNom] = useState(produit?.nom ?? depart?.nom.slice(0, LIMITES_PRODUIT.nomMax) ?? "");
   const [accroche, setAccroche] = useState(produit?.accroche ?? "");
   const [type, setType] = useState<TypeProduit>(produit?.type_produit ?? "site");
-  const [adresse, setAdresse] = useState(produit?.url ?? "");
+  const [adresse, setAdresse] = useState(produit?.url ?? depart?.adresse ?? "");
   const [description, setDescription] = useState(produit?.description ?? "");
   const [etiquettes, setEtiquettes] = useState<string[]>(produit?.etiquettes ?? []);
   const [pays, setPays] = useState<string[]>(produit?.pays ?? []);

@@ -34,6 +34,15 @@ const FR = {
   nonLusFiltre: "Non lus",
   aucunNonLu: "Tout est lu. Aucun nouveau message.",
   appeler: "Appeler",
+  publier: "Publier",
+  modifier: "Modifier",
+  voirPage: "Voir la page",
+  publie: "Publié dans Produits",
+  retirer: "Retirer de Produits",
+  supprimerSite: "Supprimer le site",
+  questionRetirer: "Retirer ce site de Produits ? Le site reste en ligne.",
+  questionSupprimer: "Supprimer ce site pour toujours ? Son lien ne marchera plus.",
+  oui: "Oui",
 };
 
 const EN: typeof FR = {
@@ -67,6 +76,15 @@ const EN: typeof FR = {
   nonLusFiltre: "Unread",
   aucunNonLu: "All caught up. No new messages.",
   appeler: "Call",
+  publier: "Publish",
+  modifier: "Edit",
+  voirPage: "View page",
+  publie: "Published in Products",
+  retirer: "Remove from Products",
+  supprimerSite: "Delete site",
+  questionRetirer: "Remove this site from Products? The site stays online.",
+  questionSupprimer: "Delete this site forever? Its link will stop working.",
+  oui: "Yes",
 };
 
 export function textesSites(locale: Locale = obtenirLocale()) {

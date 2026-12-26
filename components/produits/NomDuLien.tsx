@@ -9,7 +9,17 @@ import { messageErreur } from "@/lib/erreurs";
 import { CLASSE_BOUTON_PRIMAIRE, CLASSE_BOUTON_SECONDAIRE, CLASSE_CHAMP } from "@/components/produits/champsProduit";
 
 // Personnaliser le nom d'un lien Classinus (10/12/2026) : /partage/<nom>.
-export function NomDuLien({ partageId, url, onChange }: { partageId: string; url: string; onChange: () => void }) {
+export function NomDuLien({
+  partageId,
+  url,
+  onChange,
+  className = "pb-3 pl-[68px] pr-4",
+}: {
+  partageId: string;
+  url: string;
+  onChange: () => void;
+  className?: string;
+}) {
   const [ouvert, setOuvert] = useState(false);
   const [nom, setNom] = useState("");
   const [envoi, setEnvoi] = useState(false);
@@ -30,7 +40,7 @@ export function NomDuLien({ partageId, url, onChange }: { partageId: string; url
   }
 
   return (
-    <div className="pb-3 pl-[68px] pr-4">
+    <div className={className}>
       {!ouvert ? (
         <button
           type="button"

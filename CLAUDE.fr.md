@@ -215,6 +215,10 @@ Règle du responsable du projet du 8 novembre 2026. Un aperçu doit être un vra
 - L'interrupteur unique est `estGenerationDisponible` dans `lib/higgsfieldGeneration.ts`. Pour ouvrir un autre type d'effet, on le change là, quand Higgsfield sait reproduire cet aperçu fidèlement, jamais dans un seul onglet.
 - Ne jamais faire d'un aperçu une décoration ou une pub : s'il ne peut pas être reproduit sur l'image de la personne, on le marque « Bientôt ».
 
+## Les skeletons suivent toujours les écrans
+
+Ordre du propriétaire du projet du 26 décembre 2026. `tests/verifier-skeletons.mjs` (lancé avant chaque build et par `npm run avant-livraison`) lie chaque gabarit aux écrans qu'il imite : si la mise en page d'un écran change, la livraison est refusée tant que le gabarit n'est pas revu (`--accepter`). Tout nouvel écran avec chargement a son gabarit, ajouté à la liste `MIROIRS`. Un bloc gris unique en guise de chargement est refusé.
+
 ## Le skeleton des Préférences doit toujours correspondre à l'écran des Préférences
 
 Ordre du responsable du projet du 28 novembre 2026. C'est une règle, pas une question.

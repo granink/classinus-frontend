@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { listerSkillsIndependants, obtenirSkillIndependant, enregistrerSkillIndependant, supprimerSkillIndependant, importerSkillZip, publierSkill, retirerSkillPublic, type SkillIndependant } from "@/lib/api";
 import { ecouterDonneesModifiees } from "@/lib/evenementsDonnees";
 import { messageErreur } from "@/lib/erreurs";
-import { Skeleton } from "@/components/Skeleton";
+import { SqueletteListeSkills } from "@/components/SqueletteSkills";
 import { ImportDepuisAutreIA } from "@/components/ImportDepuisAutreIA";
 import { appliquerEntete, lireEntete } from "@/lib/enteteSkill";
 import { ApercuSkillMd, BasculeFormatBrut } from "@/components/ApercuSkillMd";
@@ -197,7 +197,7 @@ export function SkillsIndependants() {
       </header>
       <ImportDepuisAutreIA origine="skills" />
       <div className="flex min-w-0 flex-col" aria-busy={chargementListe}>
-        {chargementListe && [0, 1, 2, 3].map(i => <Skeleton key={i} className="my-1 h-5 w-2/3" />)}
+        {chargementListe && <SqueletteListeSkills />}
         {!chargementListe && liste.length === 0 && <p className="animate-dj-fade-in-rapide text-sm text-dj-texte-muet">Aucun skill pour le moment.</p>}
         {!chargementListe && liste.map(s => <button key={s.id} type="button" disabled={!!ouverture} onClick={() => void ouvrir(s.id)} aria-busy={ouverture === s.id} className={`block w-full animate-dj-fade-in-rapide truncate py-2 text-left text-sm transition-colors hover:text-dj-accent-1-texte disabled:cursor-wait ${s.actif ? "" : "text-dj-texte-muet"}`}>{ouverture === s.id ? <span className="animate-dj-shimmer bg-dj-shimmer-texte bg-[length:200%_100%] bg-clip-text text-transparent">{s.nom}</span> : s.nom}{s.visibilite === "public" && <span className="ml-2 rounded-full border border-dj-bordure px-2 py-0.5 text-[11px] text-dj-texte-muet">Public</span>}</button>)}
       </div>

@@ -5,7 +5,7 @@
 import { Suspense } from "react";
 import dynamic from "next/dynamic";
 import { ReserveAuxComptes } from "@/components/ReserveAuxComptes";
-import { Skeleton } from "@/components/Skeleton";
+import * as S from "@/components/parametres/SquelettesParametres";
 import { GroupeParametres } from "@/components/GroupeParametres";
 import { contenuSection } from "@/lib/contenuSections";
 import { ROUTES_PERSONNALISER } from "@/lib/routesPersonnaliser";
@@ -13,28 +13,27 @@ import { MASQUAGE } from "@/lib/sectionsMasquees";
 import { useSurAppliPc } from "@/lib/useSurAppliPc";
 import type { IdSection } from "@/lib/sectionsParametres";
 
-const attente = () => <Skeleton className="h-40 w-full rounded-xl" />;
-const ParametresPlugins = dynamic(() => import("./ParametresPlugins").then((m) => m.ParametresPlugins), { loading: attente });
-const CarteCompte = dynamic(() => import("./CarteCompte").then((m) => m.CarteCompte), { loading: attente });
-const DonneesCompte = dynamic(() => import("./DonneesCompte").then((m) => m.DonneesCompte), { loading: attente });
-const ParametresProfil = dynamic(() => import("@/components/ParametresProfil").then((m) => m.ParametresProfil), { loading: attente });
-const ParametresPreferences = dynamic(() => import("@/components/ParametresPreferences").then((m) => m.ParametresPreferences), { loading: attente });
-const GroupeCetOrdinateur = dynamic(() => import("@/components/GroupeCetOrdinateur").then((m) => m.GroupeCetOrdinateur), { loading: attente });
-const ParametresNotifications = dynamic(() => import("@/components/ParametresNotifications").then((m) => m.ParametresNotifications), { loading: attente });
-const ParametresConfidentialite = dynamic(() => import("@/components/ParametresConfidentialite").then((m) => m.ParametresConfidentialite), { loading: attente });
-const ParametresAide = dynamic(() => import("@/components/ParametresAide").then((m) => m.ParametresAide), { loading: attente });
-const ParametresAPropos = dynamic(() => import("@/components/ParametresAPropos").then((m) => m.ParametresAPropos), { loading: attente });
-const MiseAJourCarte = dynamic(() => import("@/components/MiseAJourCarte").then((m) => m.MiseAJourCarte), { loading: attente });
-const ConnecteurNotionCarte = dynamic(() => import("@/components/ConnecteurNotionCarte").then((m) => m.ConnecteurNotionCarte), { loading: attente });
-const NomAppareilCarte = dynamic(() => import("@/components/NomAppareilCarte").then((m) => m.NomAppareilCarte), { loading: attente });
-const EspaceAccessibilite = dynamic(() => import("@/components/EspaceAccessibilite").then((m) => m.EspaceAccessibilite), { loading: attente });
+const ParametresPlugins = dynamic(() => import("./ParametresPlugins").then((m) => m.ParametresPlugins), { loading: S.SquelettePlugins });
+const CarteCompte = dynamic(() => import("./CarteCompte").then((m) => m.CarteCompte), { loading: S.SqueletteCarteCompte });
+const DonneesCompte = dynamic(() => import("./DonneesCompte").then((m) => m.DonneesCompte), { loading: S.SqueletteDonnees });
+const ParametresProfil = dynamic(() => import("@/components/ParametresProfil").then((m) => m.ParametresProfil), { loading: S.SqueletteProfil });
+const ParametresPreferences = dynamic(() => import("@/components/ParametresPreferences").then((m) => m.ParametresPreferences), { loading: S.SquelettePreferences });
+const GroupeCetOrdinateur = dynamic(() => import("@/components/GroupeCetOrdinateur").then((m) => m.GroupeCetOrdinateur), { loading: S.SqueletteUneLigne });
+const ParametresNotifications = dynamic(() => import("@/components/ParametresNotifications").then((m) => m.ParametresNotifications), { loading: S.SqueletteNotifications });
+const ParametresConfidentialite = dynamic(() => import("@/components/ParametresConfidentialite").then((m) => m.ParametresConfidentialite), { loading: S.SqueletteConfidentialite });
+const ParametresAide = dynamic(() => import("@/components/ParametresAide").then((m) => m.ParametresAide), { loading: S.SqueletteAide });
+const ParametresAPropos = dynamic(() => import("@/components/ParametresAPropos").then((m) => m.ParametresAPropos), { loading: S.SqueletteAPropos });
+const MiseAJourCarte = dynamic(() => import("@/components/MiseAJourCarte").then((m) => m.MiseAJourCarte), { loading: S.SqueletteUneLigne });
+const ConnecteurNotionCarte = dynamic(() => import("@/components/ConnecteurNotionCarte").then((m) => m.ConnecteurNotionCarte), { loading: S.SqueletteUneLigne });
+const NomAppareilCarte = dynamic(() => import("@/components/NomAppareilCarte").then((m) => m.NomAppareilCarte), { loading: S.SqueletteUneLigne });
+const EspaceAccessibilite = dynamic(() => import("@/components/EspaceAccessibilite").then((m) => m.EspaceAccessibilite), { loading: S.SqueletteTelephone });
 
 export function ContenuParametres({ section }: { section: IdSection }) {
   const surAppliPc = useSurAppliPc();
   switch (section) {
     case "compte":
       return (
-        <ReserveAuxComptes>
+        <ReserveAuxComptes attente={<S.SqueletteCompte />}>
           <div className="flex flex-col gap-10">
             <ParametresProfil />
             <CarteCompte />
@@ -51,7 +50,7 @@ export function ContenuParametres({ section }: { section: IdSection }) {
     case "notifications":
       return <ParametresNotifications />;
     case "memoire":
-      return <ReserveAuxComptes>{contenuSection(ROUTES_PERSONNALISER.memoire)}</ReserveAuxComptes>;
+      return <ReserveAuxComptes attente={<S.SqueletteMemoire />}>{contenuSection(ROUTES_PERSONNALISER.memoire)}</ReserveAuxComptes>;
     case "plugins":
       return <ParametresPlugins />;
     case "configuration":
@@ -60,13 +59,13 @@ export function ContenuParametres({ section }: { section: IdSection }) {
       return <ParametresConfidentialite />;
     case "donnees":
       return (
-        <ReserveAuxComptes>
+        <ReserveAuxComptes attente={<S.SqueletteDonnees />}>
           <DonneesCompte />
         </ReserveAuxComptes>
       );
     case "aide":
       return (
-        <Suspense fallback={null}>
+        <Suspense fallback={<S.SqueletteAide />}>
           <ParametresAide />
         </Suspense>
       );

@@ -229,7 +229,7 @@ const toutesLesRubriques = (masquage: Masquage): RubriqueAide[] => [
     titre: "Créations",
     texteCourt: "Retrouve ici les animations, les fiches et les sites créés avec Classinus, les messages reçus par tes sites et tes produits.",
     texteComplet:
-      "Chaque animation et chaque fiche créée par Classinus dans le chat apparaît ici automatiquement, dans l'onglet qui lui correspond, de la plus récente à la plus ancienne. Quand une réponse a été refaite, seule la version affichée dans le chat est gardée ici. Si tu supprimes une conversation, ses animations et ses fiches disparaissent aussi de cette page. L'onglet Sites liste tes sites publiés et les messages envoyés par leurs formulaires : tu peux répondre, copier ou supprimer chaque message. L'onglet Produits sert à publier ton site, ton appli ou ta plateforme, à le modifier ou à le retirer.",
+      "Chaque animation et chaque fiche créée par Classinus dans le chat apparaît ici automatiquement, dans l'onglet qui lui correspond, de la plus récente à la plus ancienne. Quand une réponse a été refaite, seule la version affichée dans le chat est gardée ici. Si tu supprimes une conversation, ses animations et ses fiches disparaissent aussi de cette page. L'onglet Sites liste tes sites publiés avec leur logo et les messages envoyés par leurs formulaires : tu peux répondre, copier ou supprimer chaque message. C'est là aussi que tu publies un site dans Produits, que tu modifies sa fiche, que tu la retires ou que tu supprimes le site. L'onglet Produits sert à publier ce que tu as hébergé ailleurs (appli, plateforme, site), à le modifier ou à le retirer.",
   },
   {
     id: "bibliotheque-publique",
