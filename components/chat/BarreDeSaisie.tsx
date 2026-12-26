@@ -1,13 +1,25 @@
 "use client";
 
-import { useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import {
   Pin,
   MapPin,
   Sigma,
   Globe,
 } from "lucide-react";
-import { pagesNotion, lignesBaseNotion, creerPageNotion, extraireFormuleImage } from "@/lib/api";
+import {
+  pagesNotion,
+  lignesBaseNotion,
+  creerPageNotion,
+  extraireFormuleImage,
+} from "@/lib/api";
 import { APPLIS_DISPONIBLES, useOutilsRegistre } from "@/lib/outils";
 import { useStatutRechercheApprofondie } from "@/lib/useStatutRechercheApprofondie";
 import { IconeLongueVue } from "@/components/icons/IconeLongueVue";
@@ -19,7 +31,7 @@ import { FenetreTexteColle } from "./FenetreTexteColle";
 import { FenetreMedia } from "./FenetreMedia";
 import { EditeurVideoContextuel } from "./EditeurVideoContextuel";
 import { MenuChoixVideoJointe } from "./MenuChoixVideoJointe";
-import type { ContexteVideoMontage } from "@/lib/videoMontage";
+import { type ContexteVideoMontage } from "@/lib/videoMontage";
 import dynamic from "next/dynamic";
 import { fichiersColles } from "@/lib/collageFichiers";
 import { rendreFormuleKatex, useBibliothequesBarre } from "@/lib/bibliothequesDifferees";
@@ -36,7 +48,7 @@ import { useReglagesPedagogiques } from "./barre/useReglagesPedagogiques";
 import { type EntreeMenuPlus } from "./barre/MenuPlus";
 import { BandeauAccesBloque } from "./barre/BandeauAccesBloque";
 import { useModeActif } from "./barre/useModeActif";
-import type { LongueurReponse, ModeleDisponible } from "./barre/reglagesReponse";
+import { type LongueurReponse, type ModeleDisponible } from "./barre/reglagesReponse";
 import { useReglagesProchainMessage } from "@/lib/useReglagesProchainMessage";
 import { definirEffortProchainMessage, definirSansEnseignantProchainMessage } from "@/lib/reglagesProchainMessage";
 import { lireModeleVitrineChoisi } from "@/lib/modeleVitrineChoisi";
@@ -44,7 +56,15 @@ import { ContexteChat } from "@/lib/contexteChat";
 import { detecterLangageCode, type TexteColle } from "@/lib/texteColle";
 import { segmenterTexteAvecFormules } from "@/lib/segmenterFormules";
 import { ContexteVoixDirecte } from "@/lib/contexteVoixDirecte";
-import { abonnerContexteAjoute, definirModeleQuestion, lireContexteAjoute, lireModeleQuestion, viderContexteAjoute, type ElementContexte, type ModeleQuestion } from "@/lib/contexteAjoute";
+import {
+  abonnerContexteAjoute,
+  definirModeleQuestion,
+  lireContexteAjoute,
+  lireModeleQuestion,
+  viderContexteAjoute,
+  type ElementContexte,
+  type ModeleQuestion,
+} from "@/lib/contexteAjoute";
 import { type ReglageJoint } from "./contexte/ContexteDansBarre";
 import { PanneauSaisie } from "./contexte/PanneauSaisie";
 import { useSaisieContexte } from "./contexte/useSaisieContexte";
@@ -56,6 +76,10 @@ import { ZoneSaisieMessage } from "./barreDeSaisie/ZoneSaisieMessage";
 import { ZoneSaisieSecondaire } from "./barreDeSaisie/ZoneSaisieSecondaire";
 import { SaisiePleinEcran } from "./barreDeSaisie/SaisiePleinEcran";
 import { useSelecteurNotion } from "./barreDeSaisie/useSelecteurNotion";
+import { type LocalisationJointe, EditeurFormule } from "./barreDeSaisieOutils";
+
+export { EditeurFormule, segmenterTexteAvecLiens } from "./barreDeSaisieOutils";
+export type { LocalisationJointe } from "./barreDeSaisieOutils";
 
 // EditeurMathsRiche (tiptap + mathlive) et EditeurFormule (mathlive) ne
 // montent que quand leur modale respective s'ouvre (voir
@@ -68,54 +92,10 @@ import { useSelecteurNotion } from "./barreDeSaisie/useSelecteurNotion";
 const EditeurMathsRiche = dynamic(() => import("./EditeurMathsRiche").then((m) => m.EditeurMathsRiche), {
   ssr: false,
 });
-export const EditeurFormule = dynamic(() => import("./EditeurFormule").then((m) => m.EditeurFormule), {
-  ssr: false,
-});
 
 // Les types de réponse et d'effort vivent dans barre/reglagesReponse.ts.
 export type { LongueurReponse } from "./barre/reglagesReponse";
-export type LocalisationJointe = { latitude: number; longitude: number } | null;
 
-// Listes OUTILS_DISPONIBLES / ONGLETS_OUTILS / APPLIS_DISPONIBLES
-// extraites dans lib/outils.ts le 01/08 (Bourama : "est-ce que ça
-// varie en fonction de quel outil est ajouté ou enlevé" -- source
-// unique désormais, ne plus les redéfinir ici).
-
-const REGEX_URL = /(https?:\/\/[^\s]+)/g;
-
-// Découpe le texte en segments {texte, lien} pour le calque de
-// superposition -- coloration/soulignement des liens PENDANT la frappe
-// (avant envoi), demande explicite de Bourama (2026-07-23) : un
-// <textarea> natif ne peut pas colorer une sous-partie de son propre
-// texte, donc on superpose un calque en lecture seule qui, lui, peut
-// styler chaque morceau, pendant que le vrai <textarea> (texte rendu
-// invisible via text-transparent) reste en dessous pour la saisie/le
-// curseur/la sélection réels. Voir le rendu plus bas pour la
-// synchronisation de défilement entre les deux calques.
-export function segmenterTexteAvecLiens(texte: string): { texte: string; lien: boolean }[] {
-  const segments: { texte: string; lien: boolean }[] = [];
-  let dernierIndex = 0;
-  for (const trouve of texte.matchAll(REGEX_URL)) {
-    const index = trouve.index ?? 0;
-    if (index > dernierIndex) segments.push({ texte: texte.slice(dernierIndex, index), lien: false });
-    segments.push({ texte: trouve[0], lien: true });
-    dernierIndex = index + trouve[0].length;
-  }
-  if (dernierIndex < texte.length) segments.push({ texte: texte.slice(dernierIndex), lien: false });
-  return segments;
-}
-
-// Aperçu formules (2026-07-27, demande de Bourama : le champ de saisie
-// reste un <textarea> brut -- LaTeX visible tel quel ($...$) pendant la
-// frappe -- mais un aperçu séparé au-dessus affiche le même texte avec
-// les formules rendues via KaTeX, mis à jour en direct à chaque frappe.
-// Alternative volontairement plus légère qu'un vrai éditeur riche
-// (contenteditable) : celui-ci demanderait de refaire toute la gestion
-// du curseur/de la sélection déjà en place (insertion à la position du
-// curseur, sélection -> "Expliquer", détection de collage, etc.) --
-// voir échange avec Bourama à ce sujet. Le découpage en texte et formules
-// (lib/segmenterFormules.ts) passe par le même lecteur Markdown que les
-// messages du chat : un montant ("3 Md$") n'y devient jamais une formule.
 
 export function BarreDeSaisie({
   onEnvoyer,

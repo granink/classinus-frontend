@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { activerConversationContexte } from "@/lib/contexteAjoute";
 import { modeleReponseDuModeleReel } from "@/lib/modeleReponse";
 import Image from "next/image";
@@ -13,7 +20,7 @@ import { useNotificationsPush } from "@/lib/useNotificationsPush";
 import { BulleMessage, MessageAffiche } from "./BulleMessage";
 import { ContexteSourcesConversation, useSourcesConversation } from "./ContexteSourcesConversation";
 import { useOuvertureAutoReponse } from "./useOuvertureAutoReponse";
-import type { OutilEnCours } from "./OutilResultatBulle";
+import { type OutilEnCours } from "./OutilResultatBulle";
 import { BarreDeSaisieMemorisee } from "./BarreDeSaisieMemorisee";
 import { useFonctionStable } from "@/lib/useFonctionStable";
 import { PopupFeedback } from "./PopupFeedback";
@@ -23,7 +30,7 @@ import { BoutonRepriseAgent } from "./BoutonRepriseAgent";
 import { mettreAJourSourceTache, retirerSourceTache } from "@/lib/tacheCanal";
 import { choisirModele, useModeleActif } from "@/lib/modeleActif";
 import { SelecteurModeleHautMemorise } from "./SelecteurModeleHautMemorise";
-import type { FiltresModeles } from "@/lib/filtresModeles";
+import { type FiltresModeles } from "@/lib/filtresModeles";
 import { lireReglagesProchainMessage, consommerReglagesUniquesProchainMessage } from "@/lib/reglagesProchainMessage";
 import { BandeauReponseInterrompue } from "./BandeauReponseInterrompue";
 import { BandeauErreurReponse } from "./BandeauErreurReponse";
@@ -41,49 +48,10 @@ import { EVENEMENT_FIN_REVELATION, EVENEMENT_REPRISE_SUIVI, revelationActive } f
 import { BoutonAllerEnBas } from "./BoutonAllerEnBas";
 import { useQuestionEnHaut } from "./useQuestionEnHaut";
 import { useContenuSousLEcran } from "./useContenuSousLEcran";
-import type { ModeleDisponible } from "./barre/reglagesReponse";
+import { type ModeleDisponible } from "./barre/reglagesReponse";
 import { useFluxChat } from "./chatIA/useFluxChat";
 import { useEnvoiMessagesChat } from "./chatIA/useEnvoiMessagesChat";
-import type { EvenementOutilEnAttente } from "./chatIA/evenementsFluxChat";
-
-// Lecture à voix haute par paragraphes pendant que la réponse s'écrit : un
-// paragraphe n'est confié à la voix qu'une fois qu'au moins ce nombre de
-// caractères attend d'être lu, pour éviter une suite de tout petits morceaux
-// (titres, phrases d'une ligne) qui hacheraient la voix.
-export const CARACTERES_MIN_PARAGRAPHE_VOIX = 200;
-
-// Temps laissé au serveur pour renvoyer l'état de reprise après un clic sur Arrêter.
-export const DELAI_ATTENTE_ARRET_MS = 2500;
-
-// Délai entre deux affichages de paragraphe, et délai de vérification quand le
-// paragraphe en cours n'est pas encore complet.
-export const DELAI_PARAGRAPHE_MS = 16;
-
-// L'aperçu interne (VisionneurPositionGlobal) n'est plus monté ici depuis
-// le 20/09/2026 : il vit dans le layout racine (VisionneurGlobalRacine.tsx)
-// pour marcher sur toutes les pages.
-
-// Page de chat qui remplace chat.py (Streamlit). Consomme la
-// nouvelle route /api/chat (api/chat.py) en streaming, au lieu d'appeler
-// chat() directement en process comme le faisait Streamlit.
-//
-// conversationId/messagesInitiaux contrôlés par le parent depuis le
-// 2026-07-16 (ajout de la sidebar façon Streamlit, voir SidebarChat.tsx) :
-// permet de recharger un ancien fil (Historique) ou d'en démarrer un
-// nouveau en remontant simplement ce composant (key={conversationId} côté
-// parent), sans changer sa logique interne d'envoi/streaming.
-// Vrai quand personne ne regarde l'écran : onglet masqué, ou fenêtre de
-// l'appli PC passée derrière une autre application. Dans ce cas le navigateur
-// ralentit fortement les minuteries, donc l'écriture mot par mot ne doit pas
-// être utilisée : le texte et les outils s'affichent tout de suite, dans
-// l'ordre exact où ils arrivent (20/11/2026, demande Bourama : les outils
-// partaient à la fin de la réponse quand il était dans une autre fenêtre).
-export function ecranCache(): boolean {
-  if (typeof document === "undefined") return false;
-  if (document.visibilityState !== "visible") return true;
-  const capacitor = (window as unknown as { Capacitor?: { getPlatform?: () => string } }).Capacitor;
-  return capacitor?.getPlatform?.() === "electron" && !document.hasFocus();
-}
+import { type EvenementOutilEnAttente } from "./chatIA/evenementsFluxChat";
 
 export function ChatIA({
   agentId,
