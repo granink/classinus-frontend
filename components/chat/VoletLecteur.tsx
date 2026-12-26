@@ -204,6 +204,7 @@ export function VoletLecteur({
   const [ecranComplet, setEcranComplet] = useState(false);
   // Emplacement des outils des aperçus dans l'en-tête (voir ContexteEnteteLecteur.tsx).
   const [emplacementOutils, setEmplacementOutils] = useState<HTMLElement | null>(null);
+  const [emplacementCapture, setEmplacementCapture] = useState<HTMLDivElement | null>(null);
   const enteteLecteur = useMemo(() => ({ emplacement: emplacementOutils }), [emplacementOutils]);
   const textes = textesLecteurs(useLocale());
   // Outils secondaires (zoom, Formaté, Brut, Copier...) : en ligne quand le lecteur est large, dans un menu
@@ -782,6 +783,7 @@ export function VoletLecteur({
             {essentiels}
           </>
         )}
+        <div ref={setEmplacementCapture} className="flex shrink-0 empty:hidden" />
         {rendu.genre === "fichier" && <BoutonChoisirVersion href={rendu.url} nom={rendu.titre} compact />}
         <button type="button" onClick={fermer} aria-label="Fermer le lecteur" title="Fermer le lecteur" className={classeBouton}>
           <X size={16} />
@@ -813,6 +815,7 @@ export function VoletLecteur({
           adresse={rendu.genre === "fichier" ? rendu.url : undefined}
           fichier={rendu.genre === "fichier" ? rendu : undefined}
           texteSeul={rendu.genre === "skill"}
+          emplacement={emplacementCapture}
         />
       )}
       <div
