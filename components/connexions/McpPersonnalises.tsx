@@ -3,7 +3,8 @@
 "use client";
 
 import { useContext, useCallback, useEffect, useState } from "react";
-import { ChevronDown, CircleAlert, Plus, RefreshCw, Sparkles } from "lucide-react";
+import { createPortal } from "react-dom";
+import { ChevronDown, CircleAlert, RefreshCw } from "lucide-react";
 import {
   demarrerConnexionMcpPersonnalise,
   definirMcpPersonnaliseActif,
@@ -24,10 +25,11 @@ import { traduireTexteInterface } from "@/lib/i18n/interface";
 import { CTACompteRequis } from "@/components/CTACompteRequis";
 import { CarteMcpPersonnalise, PanneauMcpPersonnalise, type ResultatTestMcp } from "@/components/connexions/CarteMcpPersonnalise";
 import { PanneauFormulaireMcp, type ValeursMcp } from "@/components/connexions/PanneauFormulaireMcp";
+import { MenuAjouterMcp } from "@/components/connexions/MenuAjouterMcp";
 import { Skeleton } from "@/components/Skeleton";
 import { clesRequetes } from "@/lib/clesRequetes";
 import { lireViaCache } from "@/lib/lecturesPartagees";
-import { RechercheConnexions } from "@/lib/rechercheConnexions";
+import { EmplacementAjout, RechercheConnexions } from "@/lib/rechercheConnexions";
 
 // Message prérempli envoyé au chat par le bouton « Le faire avec Classinus » (traduit à l'envoi).
 const TEXTE_DEMANDE_IA = "Je veux connecter un nouvel outil à Classinus avec un serveur MCP. Demande-moi lequel, puis cherche son serveur officiel et propose-le moi.";
@@ -35,6 +37,7 @@ const TEXTE_DEMANDE_IA = "Je veux connecter un nouvel outil à Classinus avec un
 // `serveurSeul` : seulement le panneau de ce serveur (celui des trois points), ouvert depuis le chat.
 export function McpPersonnalises({ serveurSeul, onFermer }: { serveurSeul?: string; onFermer?: () => void } = {}) {
   const recherche = useContext(RechercheConnexions);
+  const emplacement = useContext(EmplacementAjout);
   const ouvrirChatAvecTexte = useOuvrirChatAvecTexte();
   const [serveurs, setServeurs] = useState<McpPersonnalise[]>([]);
   // Panneau du formulaire : "nouveau" pour un ajout, l'identifiant du serveur pour une modification.
@@ -238,25 +241,18 @@ export function McpPersonnalises({ serveurSeul, onFermer }: { serveurSeul?: stri
 
   return (
     <section aria-labelledby="titre-mcp-personnalises" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-start gap-3">
-        <div className="min-w-0 flex-1 basis-[12rem]">
+      {emplacement && createPortal(
+        <MenuAjouterMcp
+          desactive={!!enCours}
+          onAjouter={() => { setErreur(null); setMessage(null); setFormulaire("nouveau"); }}
+          // 27/10/2026, demande de Bourama : l'IA cherche le serveur officiel de l'outil et le propose dans une carte du chat.
+          onAvecClassinus={() => ouvrirChatAvecTexte(traduireTexteInterface(TEXTE_DEMANDE_IA, obtenirLocale()))}
+        />,
+        emplacement,
+      )}
+      <div>
           <h2 id="titre-mcp-personnalises" className="font-display text-base font-semibold text-dj-texte">Serveurs MCP personnalisés</h2>
           <p className="mt-1 text-sm leading-6 text-dj-texte-muet">Ajoute les serveurs MCP distants que tu souhaites utiliser dans l’assistant Classinus. Chaque connexion reste liée à ton compte.</p>
-        </div>
-        <div className="flex w-full shrink-0 flex-wrap gap-2 sm:w-auto sm:flex-col sm:items-stretch">
-          <button type="button" onClick={() => { setErreur(null); setMessage(null); setFormulaire("nouveau"); }} disabled={!!enCours} className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-dj-accent-1 px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50">
-            <Plus size={14} />Ajouter un serveur
-          </button>
-          {/* 27/10/2026, demande de Bourama : l'IA cherche le serveur officiel de l'outil et le propose dans une carte du chat. */}
-          <button
-            type="button"
-            onClick={() => ouvrirChatAvecTexte(traduireTexteInterface(TEXTE_DEMANDE_IA, obtenirLocale()))}
-            disabled={!!enCours}
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-dj-texte transition-colors hover:bg-dj-surface-haute disabled:opacity-50"
-          >
-            <Sparkles size={14} />Le faire avec Classinus
-          </button>
-        </div>
       </div>
 
       {/* 02/12/2026, demande de Bourama : le grand texte de la page était trop long. Une seule ligne reste visible,
@@ -309,7 +305,7 @@ export function McpPersonnalises({ serveurSeul, onFermer }: { serveurSeul?: stri
             ))}
           </ul>
         ) : serveurs.length === 0 ? (
-          <p className="py-3 text-sm text-dj-texte-muet">Aucun serveur MCP personnalisé. Utilise « Ajouter un serveur » pour commencer.</p>
+          <p className="py-3 text-sm text-dj-texte-muet">Aucun serveur MCP personnalisé. Utilise « Ajouter » pour commencer.</p>
         ) : serveursTrouves.length === 0 ? (
           <p className="py-3 text-sm text-dj-texte-muet">Aucun de tes serveurs ne correspond à ta recherche.</p>
         ) : (

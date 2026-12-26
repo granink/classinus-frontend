@@ -108,7 +108,7 @@ export function PanneauConnexion({
               <p className="text-xs leading-5 text-dj-texte-muet">
                 Crée-en une dans <a href={parametresJeton.lien} target="_blank" rel="noreferrer" className="underline">{parametresJeton.libelleLien}</a>. Elle sera stockée côté serveur pour ton compte Classinus.
               </p>
-              <button type="submit" disabled={enCours || !jeton.trim()} className={BOUTON_PRINCIPAL + " mt-1 self-stretch sm:self-start"}>
+              <button type="submit" disabled={enCours || !jeton.trim()} className={BOUTON_PRINCIPAL + " mt-1 self-start"}>
                 {enCours ? <LoaderCircle size={15} className="animate-spin" /> : <PlugZap size={15} />}{enCours ? "Connexion…" : "Valider"}
               </button>
             </form>

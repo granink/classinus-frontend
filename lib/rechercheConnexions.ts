@@ -6,3 +6,6 @@ import { createContext } from "react";
 
 // Texte cherché en haut de la page des connexions, déjà en minuscules.
 export const RechercheConnexions = createContext("");
+
+// Emplacement du bouton « Ajouter », à côté de la recherche. La liste des serveurs le remplit.
+export const EmplacementAjout = createContext<HTMLElement | null>(null);

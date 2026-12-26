@@ -11,7 +11,7 @@ import { ErreurApi, messageErreur } from "@/lib/erreurs";
 import { memoriserRetourConnexion, oublierRetourConnexion } from "@/lib/retourApresConnexion";
 import { ROUTES_PERSONNALISER } from "@/lib/routesPersonnaliser";
 import { CTACompteRequis } from "@/components/CTACompteRequis";
-import { RechercheConnexions } from "@/lib/rechercheConnexions";
+import { EmplacementAjout, RechercheConnexions } from "@/lib/rechercheConnexions";
 import { McpPersonnalises } from "@/components/connexions/McpPersonnalises";
 import { type EtatConnexion } from "@/components/connexions/CarteConnexion";
 import { TuileConnexion } from "@/components/connexions/TuileConnexion";
@@ -44,6 +44,7 @@ const FILTRES = [
 function EspaceConnexionsContenu() {
   const [filtre, setFiltre] = useState(TOUS);
   const [recherche, setRecherche] = useState("");
+  const [emplacementAjout, setEmplacementAjout] = useState<HTMLDivElement | null>(null);
   const [lignes, setLignes] = useState<Record<string, Ligne>>({});
   const [enCours, setEnCours] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -125,7 +126,8 @@ function EspaceConnexionsContenu() {
 
   return (
     <section className="flex flex-col gap-4">
-      <label className="relative block">
+      <div className="flex items-center gap-2">
+      <label className="relative block min-w-0 flex-1">
         <span className="sr-only">Rechercher une appli</span>
         <Search size={16} aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-dj-texte-muet" />
         <input
@@ -136,6 +138,8 @@ function EspaceConnexionsContenu() {
           className="w-full rounded-cgpt-bouton border border-dj-bordure bg-dj-surface py-2.5 pl-9 pr-3 text-sm text-dj-texte outline-none transition-colors placeholder:text-dj-texte-muet focus:border-dj-bordure-forte"
         />
       </label>
+        <div ref={setEmplacementAjout} />
+      </div>
       <OngletsSegment onglets={FILTRES} valeur={filtre} onChange={setFiltre} ariaLabel="Catégories d'applis" />
       {montrerApplications && (
         <div key={filtre} className="flex animate-dj-fade-in-rapide flex-col gap-5 motion-reduce:animate-none">
@@ -183,7 +187,9 @@ function EspaceConnexionsContenu() {
       )}
       <div className={montrerPersonnalises ? "animate-dj-fade-in-rapide motion-reduce:animate-none" : "hidden"}>
         <RechercheConnexions.Provider value={terme}>
-          <McpPersonnalises />
+          <EmplacementAjout.Provider value={emplacementAjout}>
+            <McpPersonnalises />
+          </EmplacementAjout.Provider>
         </RechercheConnexions.Provider>
       </div>
     </section>
