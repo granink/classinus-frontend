@@ -3,7 +3,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Activity, Power } from "lucide-react";
+import { Power } from "lucide-react";
 import {
   arreterRelaisPc,
   demarrerRelaisPc,
@@ -14,7 +14,7 @@ import {
   type EtatRelaisPc,
 } from "@/lib/relaisPc";
 import { messageErreurPlugin } from "@/lib/usePluginNatif";
-import { Skeleton } from "./Skeleton";
+import { CLASSE_BOUTON_REGLAGE, LigneReglage, SqueletteLigne } from "./LigneReglage";
 
 /**
  * Créé le 28/10/2026, demande Bourama : relais téléphone embarqué dans
@@ -115,17 +115,7 @@ export function RelaisPcCarte() {
     }
   }, []);
 
-  if (surPc === null) {
-    return (
-      <div className="flex items-center gap-3 rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4" aria-hidden>
-        <Skeleton className="h-[18px] w-[18px] flex-shrink-0 rounded" />
-        <div className="flex flex-col gap-0.5">
-          <Skeleton className="h-3.5 w-48 rounded" />
-          <Skeleton className="h-2.5 w-64 rounded" />
-        </div>
-      </div>
-    );
-  }
+  if (surPc === null) return <SqueletteLigne />;
 
   if (!surPc) return null;
 
@@ -133,48 +123,31 @@ export function RelaisPcCarte() {
   const peutArreter = etat !== null && (etat.etat === "demarrage" || etat.etat === "enmarche");
 
   return (
-    <div className="flex animate-dj-fade-in-rapide flex-col gap-2 rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 sm:flex-nowrap sm:gap-4">
-        <div className="flex min-w-0 items-center gap-3">
-          <Activity size={18} className="flex-shrink-0 text-dj-texte-muet" />
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="text-sm font-medium text-dj-texte">Relais téléphone</span>
-            <span className="text-xs text-dj-texte-muet" aria-live="polite">
-              {etat ? texteEtat(etat) : "Lecture de l'état..."}
-            </span>
-          </div>
-        </div>
-        <div className="flex flex-shrink-0 items-center gap-2">
+    <LigneReglage
+      titre="Relais téléphone"
+      description={<span aria-live="polite">{etat ? texteEtat(etat) : "Lecture de l'état..."}</span>}
+      controle={
+        <>
           {etat?.etat === "enmarche" && etat.urlSante && (
-            <button
-              onClick={ouvrirPageSante}
-              className="rounded-lg px-3 py-1.5 text-xs font-bold text-dj-texte transition-colors hover:bg-dj-bordure"
-            >
+            <button onClick={ouvrirPageSante} className={CLASSE_BOUTON_REGLAGE}>
               Page de santé
             </button>
           )}
           {peutLancer ? (
-            <button
-              onClick={demarrer}
-              disabled={action === "demarrage"}
-              className="flex items-center gap-1.5 rounded-lg bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
-            >
-              <Power size={12} />
+            <button onClick={demarrer} disabled={action === "demarrage"} className={CLASSE_BOUTON_REGLAGE}>
+              <Power size={14} />
               {action === "demarrage" ? "Lancement..." : "Lancer"}
             </button>
           ) : peutArreter ? (
-            <button
-              onClick={arreter}
-              disabled={action === "arret"}
-              className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold text-dj-texte transition-colors hover:bg-dj-bordure disabled:opacity-50"
-            >
-              <Power size={12} />
+            <button onClick={arreter} disabled={action === "arret"} className={CLASSE_BOUTON_REGLAGE}>
+              <Power size={14} />
               {action === "arret" ? "Arrêt..." : "Arrêter"}
             </button>
           ) : null}
-        </div>
-      </div>
+        </>
+      }
+    >
       {erreur && <p className="text-xs text-[var(--dj-erreur)]">{erreur}</p>}
-    </div>
+    </LigneReglage>
   );
 }

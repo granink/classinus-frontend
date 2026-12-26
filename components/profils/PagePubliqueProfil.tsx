@@ -5,6 +5,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, ExternalLink } from "lucide-react";
 import { IconeGithub } from "@/components/icons/IconeGithub";
+import { GroupeParametres } from "@/components/GroupeParametres";
+import { CLASSE_BOUTON_REGLAGE, CLASSE_CHAMP_REGLAGE as CHAMP, LigneReglage } from "@/components/LigneReglage";
 import { demarrerConnexion, enregistrerMonProfil, statutConnexion } from "@/lib/api";
 import { ajouterGithubAuProfil, retirerGithubDuProfil } from "@/lib/apiProfilsPublics";
 import { ErreurApi, messageErreur } from "@/lib/erreurs";
@@ -26,9 +28,6 @@ type Props = {
   githubLogin: string | null;
   onGithub: (login: string | null) => void;
 };
-
-const CHAMP =
-  "w-full rounded-lg border border-dj-bordure bg-dj-surface-haute px-3 py-2 text-sm text-dj-texte outline-none transition-colors focus:border-dj-bordure-forte";
 
 // 02/12/2026, demande de Bourama : le champ LinkedIn est prérempli. Coller une adresse qui commence par https://
 // la garde telle quelle ; sinon ce qui est tapé se range derrière le début de l'adresse LinkedIn.
@@ -157,139 +156,127 @@ export function PagePubliqueProfil({ slug, profilPublic, contacts, githubLogin, 
   }
 
   return (
-    <div className="flex flex-col gap-4 border-t border-dj-bordure pt-4">
-      <div className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-dj-texte">Ta page publique</span>
-        {profilPublic && slug ? (
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-dj-bordure bg-dj-surface-haute px-3 py-2 animate-dj-fade-in-rapide">
-            <a
-              href={adresseProfil(slug)}
-              className="min-w-0 truncate text-sm text-dj-texte underline-offset-2 hover:underline"
-            >
-              {SITE_SANS_PROTOCOLE}/{slug}
-            </a>
-            <span className="flex flex-shrink-0 items-center gap-1">
-              <button
-                type="button"
-                onClick={copierAdresse}
-                aria-label="Copier l'adresse de ma page"
-                className="rounded-md p-1.5 text-dj-texte-muet transition-colors hover:text-dj-texte"
-              >
-                {copie ? <Check size={16} /> : <Copy size={16} />}
-              </button>
-              <a
-                href={adresseProfil(slug)}
-                aria-label="Ouvrir ma page"
-                className="rounded-md p-1.5 text-dj-texte-muet transition-colors hover:text-dj-texte"
-              >
-                <ExternalLink size={16} />
+    <>
+      <GroupeParametres titre="Page publique">
+        <LigneReglage
+          titre="Ta page publique"
+          description={
+            profilPublic && slug ? (
+              <a href={adresseProfil(slug)} className="break-all underline-offset-2 hover:underline">
+                {SITE_SANS_PROTOCOLE}/{slug}
               </a>
-            </span>
-          </div>
-        ) : (
-          <p className="text-xs leading-relaxed text-dj-texte-muet">
-            Rends ton profil public pour avoir ta page : {SITE_SANS_PROTOCOLE}/ton-nom. L'adresse suit ton nom affiché, et
-            si tu le changes, l'ancienne adresse renvoie vers la nouvelle.
-          </p>
-        )}
-      </div>
+            ) : (
+              <>
+                Rends ton profil public pour avoir ta page : {SITE_SANS_PROTOCOLE}/ton-nom. L'adresse suit ton nom affiché, et
+                si tu le changes, l'ancienne adresse renvoie vers la nouvelle.
+              </>
+            )
+          }
+          controle={
+            profilPublic &&
+            slug && (
+              <>
+                <button type="button" onClick={copierAdresse} aria-label="Copier l'adresse de ma page" className={CLASSE_BOUTON_REGLAGE}>
+                  {copie ? <Check size={16} /> : <Copy size={16} />}
+                </button>
+                <a href={adresseProfil(slug)} aria-label="Ouvrir ma page" className={CLASSE_BOUTON_REGLAGE}>
+                  <ExternalLink size={16} />
+                </a>
+              </>
+            )
+          }
+        />
+        <LigneReglage
+          titre="GitHub"
+          description={
+            <>
+              {githubLogin && <span className="block text-dj-texte">@{githubLogin}</span>}
+              Ton compte GitHub s'ajoute à ton profil et se connecte aussi comme application. Le retirer d'ici ne déconnecte
+              pas l'application.
+            </>
+          }
+          controle={
+            githubLogin ? (
+              <button type="button" onClick={retirerGithub} disabled={githubOccupe} className={CLASSE_BOUTON_REGLAGE}>
+                Retirer
+              </button>
+            ) : (
+              <button type="button" onClick={ajouterGithub} disabled={githubOccupe} className={CLASSE_BOUTON_REGLAGE}>
+                <IconeGithub size={16} className={githubOccupe ? "animate-pulse" : ""} />
+                {githubOccupe ? "Connexion…" : "Se connecter avec GitHub"}
+              </button>
+            )
+          }
+        >
+          {erreurGithub && <p className="text-sm text-[var(--dj-erreur)]">{erreurGithub}</p>}
+        </LigneReglage>
+      </GroupeParametres>
 
-      <div className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-dj-texte">GitHub</span>
-        {githubLogin ? (
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-dj-bordure bg-dj-surface-haute px-3 py-2 animate-dj-fade-in-rapide">
-            <span className="inline-flex min-w-0 items-center gap-2 text-sm text-dj-texte">
-              <IconeGithub size={16} className="flex-shrink-0" />
-              <span className="truncate">@{githubLogin}</span>
-            </span>
-            <button
-              type="button"
-              onClick={retirerGithub}
-              disabled={githubOccupe}
-              className="flex-shrink-0 text-sm text-dj-texte-muet underline-offset-2 transition-colors hover:text-dj-texte hover:underline disabled:opacity-50"
-            >
-              Retirer
-            </button>
-          </div>
-        ) : (
+      <GroupeParametres
+        titre="Contacts"
+        description="Tout est facultatif. Ce que tu remplis est visible par tout le monde sur ta page publique, seulement si ton profil est public. Laisse vide ce que tu ne veux pas montrer."
+      >
+        <LigneReglage
+          titre="LinkedIn"
+          htmlFor="profil-linkedin"
+          champ
+          controle={
+            <input
+              id="profil-linkedin"
+              type="text"
+              inputMode="url"
+              value={linkedin}
+              onChange={(e) => setLinkedin(e.target.value === "" ? DEBUT_LINKEDIN : adresseLinkedinSaisie(e.target.value))}
+              placeholder="https://www.linkedin.com/in/ton-nom"
+              className={CHAMP}
+            />
+          }
+        />
+        <LigneReglage
+          titre="WhatsApp"
+          htmlFor="profil-whatsapp"
+          champ
+          controle={
+            <input
+              id="profil-whatsapp"
+              type="tel"
+              inputMode="tel"
+              value={whatsapp}
+              onChange={(e) => setWhatsapp(e.target.value)}
+              placeholder="+216 20 123 456"
+              className={CHAMP}
+            />
+          }
+        />
+        <LigneReglage
+          titre="Email de contact"
+          htmlFor="profil-email"
+          champ
+          controle={
+            <input
+              id="profil-email"
+              type="email"
+              inputMode="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="toi@exemple.com"
+              className={CHAMP}
+            />
+          }
+        />
+        <div className="flex flex-wrap items-center justify-end gap-3 py-4">
+          {messageContacts && <span className="text-sm text-dj-texte-muet animate-dj-fade-in-rapide">{messageContacts}</span>}
+          {erreurContacts && <p className="text-sm text-[var(--dj-erreur)]">{erreurContacts}</p>}
           <button
             type="button"
-            onClick={ajouterGithub}
-            disabled={githubOccupe}
-            className="inline-flex w-fit items-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface-haute px-3 py-2 text-sm font-medium text-dj-texte transition-colors hover:border-dj-bordure-forte disabled:opacity-50"
+            onClick={enregistrerContacts}
+            disabled={enregistrement}
+            className="rounded-cgpt-bouton bg-dj-accent-1 px-5 py-2 text-sm font-bold text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
           >
-            <IconeGithub size={16} className={githubOccupe ? "animate-pulse" : ""} />
-            {githubOccupe ? "Connexion…" : "Se connecter avec GitHub"}
+            {enregistrement ? "Enregistrement…" : "Enregistrer mes contacts"}
           </button>
-        )}
-        <p className="text-xs leading-relaxed text-dj-texte-muet">
-          Ton compte GitHub s'ajoute à ton profil et se connecte aussi comme application. Le retirer d'ici ne déconnecte
-          pas l'application.
-        </p>
-        {erreurGithub && <p className="text-sm text-[var(--dj-erreur)]">{erreurGithub}</p>}
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="profil-linkedin" className="text-sm font-medium text-dj-texte">
-          LinkedIn
-        </label>
-        <input
-          id="profil-linkedin"
-          type="text"
-          inputMode="url"
-          value={linkedin}
-          onChange={(e) => setLinkedin(e.target.value === "" ? DEBUT_LINKEDIN : adresseLinkedinSaisie(e.target.value))}
-          placeholder="https://www.linkedin.com/in/ton-nom"
-          className={CHAMP}
-        />
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="profil-whatsapp" className="text-sm font-medium text-dj-texte">
-          WhatsApp
-        </label>
-        <input
-          id="profil-whatsapp"
-          type="tel"
-          inputMode="tel"
-          value={whatsapp}
-          onChange={(e) => setWhatsapp(e.target.value)}
-          placeholder="+216 20 123 456"
-          className={CHAMP}
-        />
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="profil-email" className="text-sm font-medium text-dj-texte">
-          Email de contact
-        </label>
-        <input
-          id="profil-email"
-          type="email"
-          inputMode="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="toi@exemple.com"
-          className={CHAMP}
-        />
-        <p className="text-xs leading-relaxed text-dj-texte-muet">
-          Tout est facultatif. Ce que tu remplis est visible par tout le monde sur ta page publique, seulement si ton
-          profil est public. Laisse vide ce que tu ne veux pas montrer.
-        </p>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={enregistrerContacts}
-          disabled={enregistrement}
-          className="rounded-cgpt-bouton bg-dj-accent-1 px-5 py-2 text-sm font-bold text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
-        >
-          {enregistrement ? "Enregistrement…" : "Enregistrer mes contacts"}
-        </button>
-        {messageContacts && <span className="text-sm text-dj-texte-muet animate-dj-fade-in-rapide">{messageContacts}</span>}
-      </div>
-      {erreurContacts && <p className="text-sm text-[var(--dj-erreur)]">{erreurContacts}</p>}
-    </div>
+        </div>
+      </GroupeParametres>
+    </>
   );
 }

@@ -3,7 +3,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ChevronDown, CircleAlert, Plus, RefreshCw, Server, Sparkles } from "lucide-react";
+import { ChevronDown, CircleAlert, Plus, RefreshCw, Sparkles } from "lucide-react";
 import {
   demarrerConnexionMcpPersonnalise,
   definirMcpPersonnaliseActif,
@@ -236,9 +236,6 @@ export function McpPersonnalises({ serveurSeul, onFermer }: { serveurSeul?: stri
   return (
     <section aria-labelledby="titre-mcp-personnalises" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-dj-bordure bg-dj-surface-haute text-dj-texte">
-          <Server size={19} />
-        </span>
         <div className="min-w-0 flex-1 basis-[12rem]">
           <h2 id="titre-mcp-personnalises" className="font-display text-base font-semibold text-dj-texte">Serveurs MCP personnalisés</h2>
           <p className="mt-1 text-sm leading-6 text-dj-texte-muet">Ajoute les serveurs MCP distants que tu souhaites utiliser dans l’assistant Classinus. Chaque connexion reste liée à ton compte.</p>
@@ -261,7 +258,7 @@ export function McpPersonnalises({ serveurSeul, onFermer }: { serveurSeul?: stri
 
       {/* 02/12/2026, demande de Bourama : le grand texte de la page était trop long. Une seule ligne reste visible,
           le reste (authentification, OAuth, limites) se déplie au clic. */}
-      <div role="note" className="flex flex-col gap-2 rounded-xl border border-dj-bordure bg-dj-surface-haute px-3 py-2.5">
+      <div role="note" className="flex flex-col gap-2 border-y border-dj-bordure py-3">
         <button
           type="button"
           onClick={() => setDetailsOuverts((ouvert) => !ouvert)}
@@ -296,25 +293,22 @@ export function McpPersonnalises({ serveurSeul, onFermer }: { serveurSeul?: stri
           </button>
         </div>
         {chargement ? (
-          <ul aria-busy="true" aria-label="Chargement des serveurs" className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <ul aria-busy="true" aria-label="Chargement des serveurs" className="flex flex-col divide-y divide-dj-bordure">
             {[0, 1].map((i) => (
-              <li key={i} className="flex h-40 flex-col justify-between rounded-xl border border-dj-bordure p-3 sm:p-4">
-                <div className="flex items-start gap-3">
-                  <Skeleton className="h-9 w-9 shrink-0 rounded-xl" />
-                  <div className="flex min-w-0 flex-1 flex-col gap-2">
-                    <Skeleton className="h-4 w-1/3 rounded-md" />
-                    <Skeleton className="h-3 w-3/4 rounded-md" />
-                    <Skeleton className="h-3 w-1/4 rounded-md" />
-                  </div>
+              <li key={i} className="flex items-center gap-3 py-4">
+                <Skeleton className="h-9 w-9 shrink-0 rounded-xl" />
+                <div className="flex min-w-0 flex-1 flex-col gap-2">
+                  <Skeleton className="h-4 w-1/3 rounded-md" />
+                  <Skeleton className="h-3 w-3/4 rounded-md" />
                 </div>
-                <Skeleton className="ml-auto h-8 w-28 rounded-lg" />
+                <Skeleton className="h-8 w-28 rounded-lg" />
               </li>
             ))}
           </ul>
         ) : serveurs.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-dj-bordure p-3 text-sm text-dj-texte-muet">Aucun serveur MCP personnalisé. Utilise « Ajouter un serveur » pour commencer.</p>
+          <p className="py-3 text-sm text-dj-texte-muet">Aucun serveur MCP personnalisé. Utilise « Ajouter un serveur » pour commencer.</p>
         ) : (
-          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <ul className="flex flex-col divide-y divide-dj-bordure">
             {serveurs.map((serveur) => (
               <CarteMcpPersonnalise
                 key={serveur.id}

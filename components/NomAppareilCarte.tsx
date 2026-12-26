@@ -3,9 +3,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Smartphone, Pencil, Check, X } from "lucide-react";
+import { Pencil, Check, X } from "lucide-react";
 import { usePluginNatif, messageErreurPlugin } from "@/lib/usePluginNatif";
-import { Skeleton } from "./Skeleton";
+import { CLASSE_BOUTON_REGLAGE, CLASSE_CHAMP_REGLAGE, LigneReglage, SqueletteLigne } from "./LigneReglage";
 
 /**
  * Créé le 04/09/2026, Bourama : correction du bug "deux téléphones du
@@ -70,52 +70,25 @@ export function NomAppareilCarte() {
     }
   }
 
-  if (natif === null || chargement) {
-    return (
-      <div className="flex flex-col gap-2 rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4" aria-hidden>
-        <div className="flex items-center gap-3">
-          <Skeleton className="h-[18px] w-[18px] flex-shrink-0 rounded" />
-          <div className="flex flex-col gap-0.5">
-            <Skeleton className="h-3.5 w-24 rounded" />
-            <Skeleton className="h-2.5 w-32 rounded" />
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (natif === null || chargement) return <SqueletteLigne />;
 
   if (!natif) {
-    return (
-      <div className="flex animate-dj-fade-in-rapide items-center gap-3 rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4">
-        <Smartphone size={18} className="flex-shrink-0 text-dj-texte-muet" />
-        <span className="text-sm text-dj-texte-muet">Nom de l&apos;appareil disponible uniquement depuis l&apos;app mobile.</span>
-      </div>
-    );
+    return <LigneReglage titre="Nom de cet appareil" description="Nom de l'appareil disponible uniquement depuis l'app mobile." />;
   }
 
   return (
-    <div className="flex animate-dj-fade-in-rapide flex-col gap-2 rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4">
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <Smartphone size={18} className="flex-shrink-0 text-dj-texte-muet" />
-          <div className="flex flex-col gap-0.5">
-            <span className="text-sm font-medium text-dj-texte">Nom de cet appareil</span>
-            <span className="text-xs text-dj-texte-muet">
-              Utile seulement si tu as désigné le même dossier sur plusieurs téléphones
-            </span>
-          </div>
-        </div>
-        {!enEdition && (
-          <button
-            onClick={ouvrirEdition}
-            className="flex flex-shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-dj-texte transition-colors hover:bg-dj-surface-haute"
-          >
-            <Pencil size={13} />
-            {infos?.nomPersonnalise ? infos.appareilNom : infos?.appareilNom ?? "Renommer"}
+    <LigneReglage
+      titre="Nom de cet appareil"
+      description="Utile seulement si tu as désigné le même dossier sur plusieurs téléphones"
+      controle={
+        !enEdition && (
+          <button onClick={ouvrirEdition} className={CLASSE_BOUTON_REGLAGE}>
+            <Pencil size={14} />
+            {infos?.appareilNom ?? "Renommer"}
           </button>
-        )}
-      </div>
-
+        )
+      }
+    >
       {enEdition && (
         <div className="flex items-center gap-2">
           <input
@@ -124,7 +97,7 @@ export function NomAppareilCarte() {
             onChange={(e) => setValeurSaisie(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && enregistrer()}
             placeholder="Ex. Mon Android, iPhone d'Amadou"
-            className="flex-1 rounded-lg border border-dj-bordure bg-transparent px-3 py-1.5 text-sm text-dj-texte outline-none focus:border-dj-bordure-forte"
+            className={CLASSE_CHAMP_REGLAGE}
           />
           <button
             onClick={enregistrer}
@@ -143,6 +116,6 @@ export function NomAppareilCarte() {
       )}
 
       {erreur && <p className="text-xs text-[var(--dj-erreur)]">{erreur}</p>}
-    </div>
+    </LigneReglage>
   );
 }

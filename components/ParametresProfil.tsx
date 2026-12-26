@@ -3,16 +3,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Camera } from "lucide-react";
 import { appelerApiFichier, enregistrerMonProfil } from "@/lib/api";
 import { lireMonProfil, obtenirMonStatut } from "@/lib/apiCompte";
 import { messageErreur, ErreurApi } from "@/lib/erreurs";
-import { Skeleton } from "./Skeleton";
+import { CLASSE_BOUTON_REGLAGE, CLASSE_CHAMP_REGLAGE, LigneReglage, SqueletteGroupe, SqueletteLigne } from "./LigneReglage";
 import { CTACompteRequis } from "./CTACompteRequis";
 import { PagePubliqueProfil } from "./profils/PagePubliqueProfil";
 import { ReserveAuxComptes } from "@/components/ReserveAuxComptes";
 import { ConfirmationModale } from "@/components/ConfirmationModale";
 import { Interrupteur } from "@/components/Interrupteur";
+import { GroupeParametres } from "@/components/GroupeParametres";
+import { SelectPersonnalise } from "@/components/SelectPersonnalise";
 import { RetourEtat, useRetourEtat } from "@/components/RetourEtat";
 
 // 19/09/2026, demande Bourama : ancien écran "profil" d'EspaceParametres.tsx
@@ -180,13 +181,14 @@ function ParametresProfilContenu() {
 
   if (chargement) {
     return (
-      <div className="flex flex-col gap-4" aria-hidden>
-        <div className="flex items-center gap-4">
-          <Skeleton className="h-16 w-16 flex-shrink-0 rounded-full" />
-          <Skeleton className="h-3.5 w-28 rounded" />
-        </div>
-        <Skeleton className="h-9 w-full rounded-lg" />
-        <Skeleton className="h-20 w-full rounded-lg" />
+      <div aria-hidden>
+        <SqueletteGroupe>
+          <SqueletteLigne lignesDeTexte={0} />
+          <SqueletteLigne lignesDeTexte={0} commande="champ" />
+          <SqueletteLigne commande="champ" />
+          <SqueletteLigne lignesDeTexte={2} commande="liste" />
+          <SqueletteLigne lignesDeTexte={2} commande="interrupteur" />
+        </SqueletteGroupe>
       </div>
     );
   }
@@ -198,144 +200,115 @@ function ParametresProfilContenu() {
   const libelleProfil = nomAffiche || "Mon compte";
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-4">
-        <button
-          type="button"
-          onClick={() => inputFichierRef.current?.click()}
-          disabled={uploadEnCours}
-          aria-label="Changer la photo de profil"
-          className="group relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-full border border-dj-bordure bg-dj-surface-haute disabled:opacity-60"
+    <div className="flex flex-col gap-10">
+      <GroupeParametres titre="Profil">
+        <LigneReglage
+          titre="Photo de profil"
+          controle={
+            <>
+              <span className="h-10 w-10 flex-shrink-0 overflow-hidden rounded-full bg-dj-surface-haute">
+                {profil?.avatar_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img loading="lazy" decoding="async" src={profil.avatar_url} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  <span className="flex h-full w-full items-center justify-center text-base font-bold text-dj-texte-muet">
+                    {libelleProfil.trim().charAt(0).toUpperCase()}
+                  </span>
+                )}
+              </span>
+              <button type="button" onClick={() => inputFichierRef.current?.click()} disabled={uploadEnCours} className={CLASSE_BOUTON_REGLAGE}>
+                {uploadEnCours ? "Envoi…" : "Changer la photo"}
+              </button>
+              <input
+                ref={inputFichierRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="hidden"
+                onChange={(e) => {
+                  const fichier = e.target.files?.[0];
+                  if (fichier) changerAvatar(fichier);
+                  e.target.value = "";
+                }}
+              />
+            </>
+          }
         >
-          {profil?.avatar_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img loading="lazy" decoding="async" src={profil.avatar_url} alt="" className="h-full w-full object-cover" />
-          ) : (
-            <span className="flex h-full w-full items-center justify-center text-lg font-bold text-dj-texte-muet">
-              {libelleProfil.trim().charAt(0).toUpperCase()}
-            </span>
-          )}
-          <span className="absolute inset-0 flex items-center justify-center bg-black/0 text-white opacity-0 transition-all group-hover:bg-black/40 group-hover:opacity-100">
-            <Camera size={18} className={uploadEnCours ? "animate-pulse" : ""} />
-          </span>
-        </button>
-        <input
-          ref={inputFichierRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          className="hidden"
-          onChange={(e) => {
-            const fichier = e.target.files?.[0];
-            if (fichier) changerAvatar(fichier);
-            e.target.value = "";
-          }}
+          {erreurAvatar && <p className="text-sm text-[var(--dj-erreur)]">{erreurAvatar}</p>}
+        </LigneReglage>
+        <LigneReglage
+          titre="Nom affiché"
+          htmlFor="nom-affiche"
+          champ
+          controle={
+            <input
+              id="nom-affiche"
+              type="text"
+              value={nomAffiche}
+              onChange={(e) => setNomAffiche(e.target.value)}
+              placeholder="Ton nom"
+              className={CLASSE_CHAMP_REGLAGE}
+            />
+          }
         />
-        <button
-          type="button"
-          onClick={() => inputFichierRef.current?.click()}
-          disabled={uploadEnCours}
-          className="text-sm font-medium text-dj-texte-muet hover:text-dj-texte hover:underline disabled:opacity-50"
-        >
-          {uploadEnCours ? "Envoi…" : "Changer la photo"}
-        </button>
-      </div>
-      {erreurAvatar && <p className="text-sm text-[var(--dj-erreur)]">{erreurAvatar}</p>}
-
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="nom-affiche" className="text-sm font-medium text-dj-texte">
-          Nom affiché
-        </label>
-        <input
-          id="nom-affiche"
-          type="text"
-          value={nomAffiche}
-          onChange={(e) => setNomAffiche(e.target.value)}
-          placeholder="Ton nom"
-          className="w-full rounded-lg border border-dj-bordure bg-dj-surface-haute px-3 py-2 text-sm text-dj-texte outline-none focus:border-dj-bordure-forte"
+        <LigneReglage titre="Bio" htmlFor="bio">
+          <textarea
+            id="bio"
+            value={bio}
+            onChange={(e) => setBio(e.target.value)}
+            rows={3}
+            placeholder="Quelques mots sur toi (optionnel)."
+            className={`resize-y ${CLASSE_CHAMP_REGLAGE}`}
+          />
+        </LigneReglage>
+        <LigneReglage
+          titre="Âge"
+          description="Sert uniquement à adapter la protection prévue pour les mineurs (mode unique par conversation, accès réservé aux codes reçus d'un professeur ou établissement). Jamais affiché publiquement."
+          champ
+          controle={
+            <SelectPersonnalise
+              options={[
+                { id: "majeur", label: "J'ai 18 ans ou plus" },
+                { id: "mineur", label: "J'ai moins de 18 ans" },
+              ]}
+              valeur={estMajeur === null ? "" : estMajeur ? "majeur" : "mineur"}
+              onChange={(id) => {
+                if (!enregistrementProfil) setEstMajeur(id === "majeur");
+              }}
+            />
+          }
         />
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="bio" className="text-sm font-medium text-dj-texte">
-          Bio
-        </label>
-        <textarea
-          id="bio"
-          value={bio}
-          onChange={(e) => setBio(e.target.value)}
-          rows={3}
-          placeholder="Quelques mots sur toi (optionnel)."
-          className="w-full resize-y rounded-lg border border-dj-bordure bg-dj-surface-haute px-3 py-2 text-sm text-dj-texte outline-none focus:border-dj-bordure-forte"
-        />
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-dj-texte">Âge</span>
-        <p className="text-xs leading-relaxed text-dj-texte-muet">
-          Sert uniquement à adapter la protection prévue pour les mineurs (mode unique par conversation, accès réservé
-          aux codes reçus d'un professeur ou établissement). Jamais affiché publiquement.
-        </p>
-        <div className="mt-1 flex gap-2">
-          <button
-            type="button"
-            onClick={() => setEstMajeur(true)}
-            disabled={enregistrementProfil}
-            className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium transition-colors disabled:opacity-60 ${
-              estMajeur === true
-                ? "border-dj-choisi-bordure bg-dj-choisi text-dj-texte"
-                : "border-dj-bordure bg-dj-surface-haute text-dj-texte-muet hover:bg-dj-surface"
-            }`}
-          >
-            J'ai 18 ans ou plus
-          </button>
-          <button
-            type="button"
-            onClick={() => setEstMajeur(false)}
-            disabled={enregistrementProfil}
-            className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium transition-colors disabled:opacity-60 ${
-              estMajeur === false
-                ? "border-dj-choisi-bordure bg-dj-choisi text-dj-texte"
-                : "border-dj-bordure bg-dj-surface-haute text-dj-texte-muet hover:bg-dj-surface"
-            }`}
-          >
-            J'ai moins de 18 ans
-          </button>
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between gap-4 border-t border-dj-bordure pt-4">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium text-dj-texte">Profil public</span>
-          <span className="text-xs text-dj-texte-muet">
-            Ta photo, ton nom et ta bio deviennent visibles sur les fichiers, dossiers et skills que tu publies.
-            Obligatoire pour pouvoir commenter. Sans ça, tu restes anonyme sur la bibliothèque publique.
-          </span>
-        </div>
-        <Interrupteur
-          actif={profilPublicActif}
-          onChange={() => {
-            setProfilPublicActif(!profilPublicActif);
-            retourProfilPublic.effacer();
-          }}
+        <LigneReglage
           titre="Profil public"
-          desactive={enregistrementProfil}
-        />
-      </div>
-      <RetourEtat retour={retourProfilPublic.retour} onFin={retourProfilPublic.effacer} />
-
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          onClick={enregistrerProfil}
-          disabled={enregistrementProfil || !modifie}
-          className="rounded-cgpt-bouton bg-dj-accent-1 px-5 py-2 text-sm font-bold text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
+          description="Ta photo, ton nom et ta bio deviennent visibles sur les fichiers, dossiers et skills que tu publies. Obligatoire pour pouvoir commenter. Sans ça, tu restes anonyme sur la bibliothèque publique."
+          controle={
+            <Interrupteur
+              actif={profilPublicActif}
+              onChange={() => {
+                setProfilPublicActif(!profilPublicActif);
+                retourProfilPublic.effacer();
+              }}
+              titre="Profil public"
+              desactive={enregistrementProfil}
+            />
+          }
         >
-          {enregistrementProfil ? "Enregistrement…" : "Enregistrer"}
-        </button>
-        {modifie && !enregistrementProfil && (
-          <span className="animate-dj-fade-in-rapide text-sm text-dj-texte-muet">Modifications non enregistrées</span>
-        )}
-        <RetourEtat retour={retourProfil.retour} onFin={retourProfil.effacer} />
-      </div>
+          <RetourEtat retour={retourProfilPublic.retour} onFin={retourProfilPublic.effacer} />
+        </LigneReglage>
+
+        <div className="flex flex-wrap items-center justify-end gap-3 py-4">
+          {modifie && !enregistrementProfil && (
+            <span className="animate-dj-fade-in-rapide text-sm text-dj-texte-muet">Modifications non enregistrées</span>
+          )}
+          <RetourEtat retour={retourProfil.retour} onFin={retourProfil.effacer} />
+          <button
+            onClick={enregistrerProfil}
+            disabled={enregistrementProfil || !modifie}
+            className="rounded-cgpt-bouton bg-dj-accent-1 px-5 py-2 text-sm font-bold text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
+          >
+            {enregistrementProfil ? "Enregistrement…" : "Enregistrer"}
+          </button>
+        </div>
+      </GroupeParametres>
 
       <PagePubliqueProfil
         slug={slug}

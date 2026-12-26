@@ -3,6 +3,7 @@
 "use client";
 
 import { Interrupteur } from "./Interrupteur";
+import { LigneReglage } from "./LigneReglage";
 import { RetourEtat, type RetourEtatValeur } from "./RetourEtat";
 
 // 21/12/2026, demande de Bourama (audit Paramètres, lot B) : une ligne de réglage à deux positions
@@ -28,15 +29,12 @@ export function ReglageInterrupteur({
   onFinRetour: () => void;
 }) {
   return (
-    <div className="flex flex-col gap-1.5 py-4 first:pt-0 last:pb-0">
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="text-sm font-medium text-dj-texte">{titre}</span>
-          <span className="text-xs text-dj-texte-muet">{description}</span>
-        </div>
-        <Interrupteur actif={actif} onChange={onChange} titre={titre} desactive={desactive} enCours={enCours} />
-      </div>
+    <LigneReglage
+      titre={titre}
+      description={description}
+      controle={<Interrupteur actif={actif} onChange={onChange} titre={titre} desactive={desactive} enCours={enCours} />}
+    >
       <RetourEtat retour={retour} onFin={onFinRetour} />
-    </div>
+    </LigneReglage>
   );
 }

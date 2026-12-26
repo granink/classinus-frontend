@@ -81,7 +81,7 @@ function MaMemoireContenu() {
 
   return (
     <div className="flex flex-col gap-4">
-      <ImportDepuisAutreIA origine="memoire" />
+      <ImportDepuisAutreIA origine="memoire" enLigne />
 
       {chargement && <SqueletteListeMemoire />}
 

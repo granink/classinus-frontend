@@ -10,7 +10,7 @@ import { ReserveAuxComptes } from "@/components/ReserveAuxComptes";
 import { useRetourEtat } from "@/components/RetourEtat";
 import { GroupeParametres } from "@/components/GroupeParametres";
 import { ReglageInterrupteur } from "@/components/ReglageInterrupteur";
-import { Skeleton } from "./Skeleton";
+import { SqueletteGroupe, SqueletteLigne } from "./LigneReglage";
 
 // 21/12/2026, demande de Bourama (audit Paramètres, lot E) : des notifications détaillées au lieu d'une seule
 // bascule « Relances ». Les catégories et leur état viennent du serveur (GET /api/mes-notifications, voir
@@ -113,16 +113,15 @@ function ParametresNotificationsContenu() {
 
   if (categories === null || relances === null) {
     return (
-      <div className="flex flex-col gap-5" aria-hidden>
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="flex items-center justify-between gap-4">
-            <div className="flex flex-col gap-1.5">
-              <Skeleton className="h-3.5 w-40 rounded" />
-              <Skeleton className="h-3 w-64 max-w-full rounded" />
-            </div>
-            <Skeleton className="h-6 w-11 rounded-full" />
-          </div>
-        ))}
+      <div className="flex flex-col gap-10" aria-hidden>
+        <SqueletteGroupe>
+          {[0, 1, 2].map((i) => (
+            <SqueletteLigne key={i} commande="interrupteur" />
+          ))}
+        </SqueletteGroupe>
+        <SqueletteGroupe>
+          <SqueletteLigne commande="interrupteur" />
+        </SqueletteGroupe>
       </div>
     );
   }
@@ -130,7 +129,7 @@ function ParametresNotificationsContenu() {
   const connues = Object.keys(categories).filter((nom) => TEXTES_CATEGORIES[nom]);
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-10">
       <GroupeParametres titre="Quand Classinus te prévient" description="Ces notifications arrivent sur les appareils où tu les as autorisées.">
         {connues.map((nom) => (
           <LigneCategorie

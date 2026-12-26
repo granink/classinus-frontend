@@ -5,14 +5,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { Download, Eraser, Trash2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { supprimerMonCompte, exporterMesDonnees, appelerApi } from "@/lib/api";
 import { clesRequetes } from "@/lib/clesRequetes";
 import { MOT_CONFIRMATION_OUBLI } from "@/lib/confirmationOubliMemoire";
 import { ConfirmationModale } from "@/components/ConfirmationModale";
 import { RetourEtat, useRetourEtat } from "@/components/RetourEtat";
-import { Liste, LigneAction } from "@/components/parametres/LignesParametres";
+import { GroupeParametres } from "@/components/GroupeParametres";
+import { LigneNavigation } from "@/components/LigneReglage";
 
 // Les trois actions sur les données passent par ConfirmationModale ; l'effacement de la mémoire et la
 // suppression du compte demandent deux confirmations (la question, puis la saisie d'un mot).
@@ -45,43 +45,34 @@ export function DonneesCompte() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <Liste>
-        <LigneAction
-          icone={Download}
+    <div className="flex flex-col gap-10">
+      <GroupeParametres titre="Mes données">
+        <LigneNavigation
           titre="Exporter mes données"
-          sousTitre="Télécharger une copie de tout ce que Classinus sait sur toi"
+          description="Télécharger une copie de tout ce que Classinus sait sur toi"
+          libelle="Exporter"
           onClick={() => setConfirmation("export")}
         />
-      </Liste>
+      </GroupeParametres>
 
-      {/* Zone sensible (20/12/2026) : les deux actions définitives sont à part, en bas, sous leur propre titre,
-          loin des lignes du quotidien. La déconnexion n'en fait pas partie : elle ne détruit rien, elle est dans la carte compte. */}
-      <div className="mt-4 flex flex-col gap-2">
-        <div className="px-1">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--dj-erreur)]">Zone sensible</h3>
-          <p className="mt-0.5 text-xs text-dj-texte-muet">Ces actions sont définitives.</p>
-        </div>
-        <Liste enferme>
-          <LigneAction
-            icone={Eraser}
-            titre="Effacer toute ma mémoire"
-            sousTitre="Classinus oublie tout ce qu'il a retenu de toi"
-            onClick={() => setConfirmation("memoire")}
-            danger
-          />
-          <LigneAction
-            icone={Trash2}
-            titre="Supprimer mon compte"
-            sousTitre="Supprime ton profil, tes IA et tout ce qui t'appartient sur Classinus"
-            onClick={() => setConfirmation("compte")}
-            danger
-          />
-        </Liste>
-        <div className="px-1">
-          <RetourEtat retour={retourMemoire.retour} onFin={retourMemoire.effacer} />
-        </div>
-      </div>
+      {/* Zone sensible (20/12/2026) : les deux actions définitives sont à part, sous leur propre titre. */}
+      <GroupeParametres titre="Zone sensible" description="Ces actions sont définitives.">
+        <LigneNavigation
+          titre="Effacer toute ma mémoire"
+          description="Classinus oublie tout ce qu'il a retenu de toi"
+          libelle="Effacer"
+          onClick={() => setConfirmation("memoire")}
+          danger
+        />
+        <LigneNavigation
+          titre="Supprimer mon compte"
+          description="Supprime ton profil, tes IA et tout ce qui t'appartient sur Classinus"
+          libelle="Supprimer"
+          onClick={() => setConfirmation("compte")}
+          danger
+        />
+      </GroupeParametres>
+      <RetourEtat retour={retourMemoire.retour} onFin={retourMemoire.effacer} />
 
       {confirmation === "export" && (
         <ConfirmationModale

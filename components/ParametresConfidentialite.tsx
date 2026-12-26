@@ -3,7 +3,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Skeleton } from "./Skeleton";
+import { CLASSE_BOUTON_REGLAGE, LigneReglage, SqueletteGroupe, SqueletteLigne } from "./LigneReglage";
 import { ParametresMotDePasse } from "./ParametresMotDePasse";
 import { ParametresEmail } from "./ParametresEmail";
 import { ParametresAppareils } from "./ParametresAppareils";
@@ -17,6 +17,24 @@ import { supabase } from "@/lib/supabase";
 // 21/12/2026, demande de Bourama (audit Paramètres, lot E) : l'écran porte trois groupes : le mot de passe
 // (ParametresMotDePasse), l'adresse email (ParametresEmail) et les appareils connectés (ParametresAppareils).
 // L'identité du compte est lue une seule fois ici et passée aux deux premiers.
+
+// Un formulaire rangé derrière le bouton de sa ligne : il se déplie sous elle.
+function LigneDepliable({ titre, description, children }: { titre: string; description: string; children: React.ReactNode }) {
+  const [ouvert, setOuvert] = useState(false);
+  return (
+    <LigneReglage
+      titre={titre}
+      description={description}
+      controle={
+        <button type="button" aria-expanded={ouvert} onClick={() => setOuvert((v) => !v)} className={CLASSE_BOUTON_REGLAGE}>
+          {ouvert ? "Fermer" : "Modifier"}
+        </button>
+      }
+    >
+      {ouvert && <div className="max-w-md animate-dj-fade-in-rapide pt-2">{children}</div>}
+    </LigneReglage>
+  );
+}
 
 function ParametresConfidentialiteContenu() {
   const [compte, setCompte] = useState<CompteSecurite | null>(null);
@@ -55,32 +73,30 @@ function ParametresConfidentialiteContenu() {
 
   if (compte === null) {
     return (
-      <div className="flex flex-col gap-3" aria-hidden>
-        <Skeleton className="h-4 w-56 rounded" />
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="flex flex-col gap-1.5">
-            <Skeleton className="h-3.5 w-32 rounded" />
-            <Skeleton className="h-10 w-full rounded-lg" />
-          </div>
-        ))}
-        <Skeleton className="h-9 w-48 rounded-cgpt-bouton" />
+      <div className="flex flex-col gap-10" aria-hidden>
+        <SqueletteGroupe>
+          <SqueletteLigne />
+          <SqueletteLigne />
+        </SqueletteGroupe>
       </div>
     );
   }
 
+  const email = compte.identifiant && "email" in compte.identifiant ? compte.identifiant.email : null;
+
   return (
-    <div className="flex flex-col gap-8">
-      <GroupeParametres titre="Mot de passe" lignes={false}>
-        <ParametresMotDePasse compte={compte} />
+    <div className="flex flex-col gap-10">
+      <GroupeParametres titre="Connexion au compte">
+        <LigneDepliable titre="Mot de passe" description="Change le mot de passe de ton compte.">
+          <ParametresMotDePasse compte={compte} />
+        </LigneDepliable>
+        {email && (
+          <LigneDepliable titre="Adresse email" description={email}>
+            <ParametresEmail compte={compte} />
+          </LigneDepliable>
+        )}
       </GroupeParametres>
-      {compte.identifiant && "email" in compte.identifiant && (
-        <GroupeParametres titre="Adresse email" lignes={false}>
-          <ParametresEmail compte={compte} />
-        </GroupeParametres>
-      )}
-      <GroupeParametres titre="Appareils connectés" lignes={false}>
-        <ParametresAppareils />
-      </GroupeParametres>
+      <ParametresAppareils />
     </div>
   );
 }

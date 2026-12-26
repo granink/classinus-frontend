@@ -3,7 +3,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Download, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import {
   ecouterMiseAJourPc,
   installerMiseAJourPc,
@@ -13,7 +13,7 @@ import {
   type EtatMiseAJourPc,
 } from "@/lib/miseAJourPcElectron";
 import { messageErreurPlugin } from "@/lib/usePluginNatif";
-import { Skeleton } from "./Skeleton";
+import { CLASSE_BOUTON_REGLAGE, LigneReglage, SqueletteLigne } from "./LigneReglage";
 
 /**
  * Créé le 19/10/2026, demande Bourama : mise à jour automatique de l'appli PC.
@@ -111,17 +111,7 @@ export function MiseAJourPcCarte() {
     }
   }, []);
 
-  if (surPc === null) {
-    return (
-      <div className="flex items-center gap-3 rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4" aria-hidden>
-        <Skeleton className="h-[18px] w-[18px] flex-shrink-0 rounded" />
-        <div className="flex flex-col gap-0.5">
-          <Skeleton className="h-3.5 w-48 rounded" />
-          <Skeleton className="h-2.5 w-64 rounded" />
-        </div>
-      </div>
-    );
-  }
+  if (surPc === null) return <SqueletteLigne />;
 
   if (!surPc) return null;
 
@@ -129,38 +119,22 @@ export function MiseAJourPcCarte() {
   const progression = etat?.etat === "telechargement" ? etat.progression : null;
 
   return (
-    <div className="flex animate-dj-fade-in-rapide flex-col gap-2 rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 sm:flex-nowrap sm:gap-4">
-        <div className="flex min-w-0 items-center gap-3">
-          <Download size={18} className="flex-shrink-0 text-dj-texte-muet" />
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="text-sm font-medium text-dj-texte">
-              Mise à jour de Classinus{etat ? ` (version ${etat.versionActuelle})` : ""}
-            </span>
-            <span className="text-xs text-dj-texte-muet" aria-live="polite">
-              {etat ? texteEtat(etat) : "Lecture de l'état..."}
-            </span>
-          </div>
-        </div>
-        {etat?.etat === "prete" ? (
-          <button
-            onClick={installer}
-            disabled={action === "installation"}
-            className="flex-shrink-0 rounded-lg bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
-          >
+    <LigneReglage
+      titre={`Mise à jour de Classinus${etat ? ` (version ${etat.versionActuelle})` : ""}`}
+      description={<span aria-live="polite">{etat ? texteEtat(etat) : "Lecture de l'état..."}</span>}
+      controle={
+        etat?.etat === "prete" ? (
+          <button onClick={installer} disabled={action === "installation"} className={CLASSE_BOUTON_REGLAGE}>
             {action === "installation" ? "Redémarrage..." : "Redémarrer pour installer"}
           </button>
         ) : peutVerifier ? (
-          <button
-            onClick={verifier}
-            disabled={action === "verification"}
-            className="flex flex-shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold text-dj-texte transition-colors hover:bg-dj-bordure disabled:opacity-50"
-          >
-            <RefreshCw size={12} className={action === "verification" ? "animate-spin" : ""} />
+          <button onClick={verifier} disabled={action === "verification"} className={CLASSE_BOUTON_REGLAGE}>
+            <RefreshCw size={14} className={action === "verification" ? "animate-spin" : ""} />
             Vérifier
           </button>
-        ) : null}
-      </div>
+        ) : null
+      }
+    >
       {progression !== null && (
         <div
           role="progressbar"
@@ -174,6 +148,6 @@ export function MiseAJourPcCarte() {
         </div>
       )}
       {erreur && <p className="text-xs text-[var(--dj-erreur)]">{erreur}</p>}
-    </div>
+    </LigneReglage>
   );
 }

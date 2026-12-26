@@ -23,10 +23,6 @@ export const LIGNE_TRAIT_ICONE_16 =
 export const LIGNE_TRAIT_ICONE_28 =
   "relative after:absolute after:bottom-0 after:left-[52px] after:right-0 after:h-px after:bg-dj-bordure last:after:hidden";
 
-/** Ligne avec un avatar de 48 px et un espace de 12 px avant le texte (carte compte de Paramètres). */
-export const LIGNE_TRAIT_AVATAR_48 =
-  "relative after:absolute after:bottom-0 after:left-[76px] after:right-0 after:h-px after:bg-dj-bordure last:after:hidden";
-
 /** Ligne avec un logo de 40 px et un espace de 12 px avant le texte (liste des produits publics). */
 export const LIGNE_TRAIT_LOGO_40 =
   "relative after:absolute after:bottom-0 after:left-[68px] after:right-0 after:h-px after:bg-dj-bordure last:after:hidden";

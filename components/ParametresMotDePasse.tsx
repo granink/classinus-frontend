@@ -69,7 +69,6 @@ export function ParametresMotDePasse({ compte }: { compte: CompteSecurite }) {
 
   return (
     <form onSubmit={changerMotDePasse} className="flex flex-col gap-3">
-      <p className="text-sm text-dj-texte-muet">Change le mot de passe de ton compte.</p>
       {verifierActuel ? (
         <ChampMotDePasse
           id="mdp-actuel"

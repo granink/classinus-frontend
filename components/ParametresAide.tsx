@@ -3,57 +3,25 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { BookOpen, Flag, MessageCircle, Sparkles, type LucideIcon } from "lucide-react";
 import { trouverRubriqueAide } from "@/lib/aideSections";
 import { useModePedagogique } from "@/lib/useMasquage";
 import { ROUTES_APP } from "@/lib/routesApp";
 import { ROUTES_PUBLICATIONS } from "@/lib/routesBlog";
 import { ROUTES_DOCUMENTATION } from "@/lib/routesDocumentation";
-import { LIGNE_TRAIT_ICONE_18, TRAIT_ICONE_SECTION } from "@/lib/styleLignes";
+import { GroupeParametres } from "@/components/GroupeParametres";
+import { LigneNavigation } from "@/components/LigneReglage";
 import { ReserveAuxComptes } from "@/components/ReserveAuxComptes";
 import { SignalerProblemeModale } from "@/components/SignalerProblemeModale";
 
 // 21/12/2026, demande de Bourama (audit Paramètres, lot D) : l'écran Aide n'est plus une liste de rubriques écrites
 // dans le code, mais une porte d'entrée vers la Documentation (qui s'écrit depuis /admin/blog), vers les news, vers
-// le chat et vers « Signaler un problème ». Les lignes reprennent le style de l'accueil des Paramètres : à nu, avec
-// un trait qui commence après l'icône.
+// le chat et vers « Signaler un problème ». Ses lignes sont celles de tous les écrans
+// de Paramètres (LigneReglage).
 //
 // Le lien « En savoir plus » d'une bulle « i » (BoutonInfoSection) pointe vers /parametres/aide?aide=<id> quand la
 // rubrique n'a pas de page de documentation (lienDecouvrir) : dans ce cas seulement, le texte de la rubrique
 // s'affiche en tête de l'écran, pour que le lien mène toujours quelque part.
-
-function LigneLien({ icone: Icone, titre, sousTitre, href }: { icone: LucideIcon; titre: string; sousTitre: string; href: string }) {
-  return (
-    <Link
-      href={href}
-      className={`flex w-full items-center gap-3 px-4 py-4 text-left transition-colors hover:bg-dj-surface-haute ${LIGNE_TRAIT_ICONE_18}`}
-    >
-      <Icone size={18} strokeWidth={TRAIT_ICONE_SECTION} className="flex-shrink-0 text-dj-texte-muet" />
-      <div className="flex-1 overflow-hidden">
-        <div className="truncate text-sm font-semibold text-dj-texte">{titre}</div>
-        <div className="truncate text-xs text-dj-texte-muet">{sousTitre}</div>
-      </div>
-    </Link>
-  );
-}
-
-function LigneAction({ icone: Icone, titre, sousTitre, onClick }: { icone: LucideIcon; titre: string; sousTitre: string; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`flex w-full items-center gap-3 px-4 py-4 text-left transition-colors hover:bg-dj-surface-haute ${LIGNE_TRAIT_ICONE_18}`}
-    >
-      <Icone size={18} strokeWidth={TRAIT_ICONE_SECTION} className="flex-shrink-0 text-dj-texte-muet" />
-      <div className="flex-1 overflow-hidden">
-        <div className="truncate text-sm font-semibold text-dj-texte">{titre}</div>
-        <div className="truncate text-xs text-dj-texte-muet">{sousTitre}</div>
-      </div>
-    </button>
-  );
-}
 
 export function ParametresAide() {
   const searchParams = useSearchParams();
@@ -71,37 +39,30 @@ export function ParametresAide() {
   }, [rubriqueAffichee]);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-10">
       {rubriqueAffichee && (
-        <section className="animate-dj-fade-in-rapide rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4">
-          <h3 className="text-sm font-semibold text-dj-texte">{rubriqueAffichee.titre}</h3>
+        <section className="animate-dj-fade-in-rapide border-b border-dj-bordure pb-4">
+          <h3 className="text-base font-semibold text-dj-texte">{rubriqueAffichee.titre}</h3>
           <p className="mt-2 text-sm leading-relaxed text-dj-texte-muet">{rubriqueAffichee.texteComplet}</p>
         </section>
       )}
 
-      <div className="flex flex-col">
-        <LigneLien
-          icone={BookOpen}
-          titre="Documentation"
-          sousTitre="Le guide de chaque fonction de Classinus"
-          href={ROUTES_DOCUMENTATION.accueil}
-        />
-        <LigneLien icone={Sparkles} titre="Quoi de neuf" sousTitre="Les nouveautés de Classinus" href={ROUTES_PUBLICATIONS.news} />
-        <LigneLien
-          icone={MessageCircle}
-          titre="Poser une question à Classinus"
-          sousTitre="Ouvre le chat et écris ta question"
-          href={ROUTES_APP.chat}
-        />
+      <GroupeParametres titre="S'informer">
+        <LigneNavigation titre="Documentation" description="Le guide de chaque fonction de Classinus" href={ROUTES_DOCUMENTATION.accueil} />
+        <LigneNavigation titre="Quoi de neuf" description="Les nouveautés de Classinus" href={ROUTES_PUBLICATIONS.news} />
+      </GroupeParametres>
+
+      <GroupeParametres titre="Obtenir de l'aide">
+        <LigneNavigation titre="Poser une question à Classinus" description="Ouvre le chat et écris ta question" href={ROUTES_APP.chat} />
         <ReserveAuxComptes>
-          <LigneAction
-            icone={Flag}
+          <LigneNavigation
             titre="Signaler un problème"
-            sousTitre="Dis ce qui ne marche pas, l'équipe le lit"
+            description="Dis ce qui ne marche pas, l'équipe le lit"
+            libelle="Signaler"
             onClick={() => setProblemeOuvert(true)}
           />
         </ReserveAuxComptes>
-      </div>
+      </GroupeParametres>
 
       {problemeOuvert && <SignalerProblemeModale onFerme={() => setProblemeOuvert(false)} />}
     </div>

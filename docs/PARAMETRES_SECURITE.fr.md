@@ -8,7 +8,7 @@ Règles des écrans Paramètres (`/parametres`), modifiées le 20 décembre 2026
 
 - L'export, la déconnexion, l'effacement de la mémoire et la suppression du compte n'utilisent jamais `window.confirm` ni `window.prompt`. Elles ouvrent `components/ConfirmationModale.tsx`, qui suit le thème, s'anime à l'ouverture et à la fermeture, se ferme avec Échap et garde son message d'erreur dans la fenêtre.
 - Une confirmation peut avoir plusieurs étapes. L'effacement de la mémoire et la suppression du compte en ont deux : la question, puis la saisie d'un mot (`OUBLIER`, `SUPPRIMER`). Seule la dernière étape lance l'action.
-- Les deux actions définitives sont dans un bloc « Zone sensible » à part, en bas de l'accueil. La déconnexion n'en fait pas partie.
+- Les deux actions définitives sont dans la section « Zone sensible » de la catégorie Données. La déconnexion n'en fait pas partie.
 - `lib/confirmationOubliMemoire.ts` utilise encore les fenêtres du navigateur pour l'oubli d'un seul fichier de l'écran Ma mémoire. Pas encore migré.
 
 ## Sauvegarde du profil
@@ -32,7 +32,7 @@ Règles des écrans Paramètres (`/parametres`), modifiées le 20 décembre 2026
 ## Appareils connectés
 
 - `components/ParametresAppareils.tsx` liste les sessions du compte (`GET /api/mes-sessions`) et en déconnecte une (`DELETE /api/mes-sessions/{id}`). Le navigateur ne peut pas lire les sessions de Supabase : deux fonctions SQL réservées au serveur le font (`migrations/2026_12_21_securite_sessions_notifications.sql` dans le backend). L'adresse IP n'est jamais renvoyée ni affichée.
-- L'appareil en cours ne peut pas être déconnecté depuis la liste (le serveur le refuse) : utiliser « Se déconnecter » sur l'accueil.
+- L'appareil en cours ne peut pas être déconnecté depuis la liste (le serveur le refuse) : utiliser « Se déconnecter » dans la catégorie Compte.
 - « Se déconnecter partout » appelle Supabase directement avec la portée `global`, puis revient à la page de connexion. Les jetons d'accès déjà émis peuvent rester valables un court moment ; le serveur refuse une session qui n'existe plus.
 
 ## Notifications
@@ -46,8 +46,8 @@ Règles des écrans Paramètres (`/parametres`), modifiées le 20 décembre 2026
 - Les confirmations et erreurs d'un réglage passent par `components/RetourEtat.tsx` et son hook `useRetourEtat`. Un message de succès s'efface seul après quelques secondes. Une erreur reste affichée jusqu'à la prochaine action.
 - Dans le Profil, modifier un champ efface le retour de la sauvegarde précédente.
 
-## Disposition de l'accueil
+## Disposition de la catégorie Compte
 
-- La carte compte vient en premier : photo, nom suivi du nom de l'abonnement, email, puis la ligne Abonnement (vers `/abonnements`) et Se déconnecter. L'email vient de la session de connexion, le nom de l'abonnement du profil.
+- Le profil vient en premier (photo, nom, bio, âge, profil public), puis la page publique et les contacts, puis la section Compte : adresse email (issue de la session de connexion), abonnement (vers `/abonnements`) et déconnexion. Ce sont des lignes à plat, sans carte.
 - Ensuite, en groupes encadrés : Préférences, Notifications, Mémoire, Appli MCP et Confidentialité et sécurité ; Aide et À propos ; Exporter mes données (une seule ligne à nu) ; la zone sensible en dernier. Le groupe téléphone et accessibilité reste à sa place, masqué dans l'appli PC installée.
 - Mémoire et Appli MCP reprennent leur nom et leur icône de `lib/sectionsParametres.tsx` : ils suivent tout changement fait là bas.
