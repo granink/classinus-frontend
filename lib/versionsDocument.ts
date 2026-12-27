@@ -6,12 +6,13 @@ import { useSyncExternalStore } from "react";
 
 // Versions au choix d'un document (26/12/2026). Le serveur termine chaque lien d'un lot par
 // #version-N-lot-X (core/versions_documents.py) : c'est ce qui affiche le bouton de choix.
+// Le suffixe -fini marque un document complet : aucun bouton de choix.
 
-export type VersionDocument = { numero: number; lot: string };
+export type VersionDocument = { numero: number; lot: string; fini: boolean };
 
 export function versionDeLien(href: string | null | undefined): VersionDocument | null {
-  const trouve = (href ?? "").match(/#version-(\d+)-lot-([0-9a-f]+)$/);
-  return trouve ? { numero: Number(trouve[1]), lot: trouve[2] } : null;
+  const trouve = (href ?? "").match(/#version-(\d+)-lot-([0-9a-f]+)(-fini)?$/);
+  return trouve ? { numero: Number(trouve[1]), lot: trouve[2], fini: !!trouve[3] } : null;
 }
 
 const CLE = "classinus_versions_choisies";
