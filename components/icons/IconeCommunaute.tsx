@@ -3,7 +3,7 @@
 import { forwardRef } from "react";
 import type { LucideProps } from "lucide-react";
 
-// Communauté (26/12/2026, demande de Bourama) : trois silhouettes, les deux de derrière ont un fond.
+// Communauté (26/12/2026, demande de Bourama) : trois silhouettes, toutes au trait, sans fond (27/12/2026).
 // Même contrat que les icônes lucide, dans la couleur du texte.
 export const IconeCommunaute = forwardRef<SVGSVGElement, LucideProps>(
   ({ size = 24, color = "currentColor", strokeWidth = 2, className, ...reste }, ref) => (
@@ -22,13 +22,11 @@ export const IconeCommunaute = forwardRef<SVGSVGElement, LucideProps>(
       aria-hidden="true"
       {...reste}
     >
-      {/* Les deux de derrière : pleines. */}
-      <g fill={color} stroke="none">
-        <circle cx="5" cy="7" r="3" />
-        <circle cx="19" cy="7" r="3" />
-        <path d="M.75 17.5V16a4.25 4.25 0 0 1 4.25-4.25c.9 0 1.73.28 2.42.76A7.3 7.3 0 0 0 4.6 17.5Z" />
-        <path d="M23.25 17.5V16A4.25 4.25 0 0 0 19 11.75c-.9 0-1.73.28-2.42.76a7.3 7.3 0 0 1 2.82 4.99Z" />
-      </g>
+      {/* Les deux de derrière : au trait, ouvertes du côté de celle de devant. */}
+      <circle cx="5" cy="7" r="2.5" />
+      <circle cx="19" cy="7" r="2.5" />
+      <path d="M1.5 17v-1a4 4 0 0 1 5.75-3.6" />
+      <path d="M22.5 17v-1a4 4 0 0 0-5.75-3.6" />
       {/* Celle de devant : au trait. */}
       <circle cx="12" cy="10" r="3.25" />
       <path d="M6.5 20.5v-.75a5.5 5.5 0 0 1 11 0v.75" />
