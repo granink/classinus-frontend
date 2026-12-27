@@ -208,13 +208,13 @@ export const RACCOURCIS_CHAT: readonly RaccourciChat[] = [
     couleur: "#EC4899",
     avecLogosApplis: true,
     prompt:
-      "Je veux connecter une application à Classinus avec un MCP (un serveur qui permet à l'IA d'utiliser un service pour moi).\n\n" +
+      "Je veux connecter une application à Classinus avec un MCP (un connecteur qui permet à l'IA d'utiliser un service pour moi).\n\n" +
       "Commence par me poser en une seule fois les questions utiles :\n" +
-      "1. Le service à connecter (GitHub, Notion, Vercel, Railway, Supabase, un autre service, ou un serveur MCP à moi)\n" +
-      "2. Si c'est un serveur à moi : son adresse et sa méthode de connexion (autorisation en ligne ou jeton)\n" +
+      "1. Le service à connecter (GitHub, Notion, Vercel, Railway, Supabase, un autre service, ou un connecteur à moi)\n" +
+      "2. Si c'est un connecteur à moi : son adresse et sa méthode de connexion (autorisation en ligne ou jeton)\n" +
       "3. Ce que je veux pouvoir faire avec une fois connecté\n" +
       "4. Si Classinus doit seulement consulter mes données ou aussi pouvoir les modifier\n\n" +
-      "Quand j'ai répondu, cherche le serveur officiel du service, propose-moi la connexion et guide-moi pas à pas, une étape à la " +
+      "Quand j'ai répondu, cherche le connecteur officiel du service, propose-moi la connexion et guide-moi pas à pas, une étape à la " +
       "fois, en m'indiquant où cliquer dans Classinus. Si une autorisation en ligne existe, utilise-la plutôt qu'un jeton, et ne me " +
       "demande jamais de coller un mot de passe ou un jeton dans la conversation : dis-moi dans quel champ de Classinus le saisir. " +
       "Recommande le minimum de droits nécessaires (lecture seule si cela suffit).\n\n" +
@@ -222,8 +222,8 @@ export const RACCOURCIS_CHAT: readonly RaccourciChat[] = [
     promptEn:
       "I want to connect an application to Classinus with an MCP (a server that lets the AI use a service for me).\n\n" +
       "Start by asking me, all at once, the useful questions:\n" +
-      "1. The service to connect (GitHub, Notion, Vercel, Railway, Supabase, another service, or an MCP server of my own)\n" +
-      "2. If it is my own server: its address and its sign-in method (online authorization or token)\n" +
+      "1. The service to connect (GitHub, Notion, Vercel, Railway, Supabase, another service, or a connector of my own)\n" +
+      "2. If it is my own connector: its address and its sign-in method (online authorization or token)\n" +
       "3. What I want to be able to do with it once connected\n" +
       "4. Whether Classinus should only read my data or also be allowed to change it\n\n" +
       "Once I have answered, look for the service's official server, offer me the connection and guide me step by step, one step at a " +

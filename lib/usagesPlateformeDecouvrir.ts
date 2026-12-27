@@ -71,13 +71,13 @@ export const USAGES_PLATEFORME_DECOUVRIR: UsageDecouvrir[] = [
     slug: "connecteurs",
     href: ROUTES_DECOUVRIR.usages.connecteurs,
     titreCarte: "Connecter tes applications et tes outils",
-    resumeCarte: "Relie Classinus à tes applications, à tes propres serveurs MCP ou à Claude, avec des autorisations que tu gères.",
-    titrePage: "Connecter des applications et des serveurs MCP à Classinus",
+    resumeCarte: "Relie Classinus à tes applications, à tes propres connecteurs ou à Claude, avec des autorisations que tu gères.",
+    titrePage: "Connecter des applications et des connecteurs à Classinus",
     titreH1: "Connecter tes applications et tes outils à Classinus",
     description:
-      "Relie Classinus à des applications et des services, ajoute tes propres serveurs MCP ou utilise Classinus depuis Claude, avec des autorisations gérées depuis ton compte.",
+      "Relie Classinus à des applications et des services, ajoute tes propres connecteurs ou utilise Classinus depuis Claude, avec des autorisations gérées depuis ton compte.",
     introduction:
-      "Une IA est plus utile quand elle peut travailler avec tes outils. Classinus propose des connecteurs vers des applications et des services, accepte tes propres serveurs MCP et peut aussi être utilisé depuis Claude. Tu gères les autorisations depuis ton compte.",
+      "Une IA est plus utile quand elle peut travailler avec tes outils. Classinus propose des connecteurs vers des applications et des services, accepte tes propres connecteurs et peut aussi être utilisé depuis Claude. Tu gères les autorisations depuis ton compte.",
     points: [
       {
         titre: "Connecter les applications proposées",
@@ -89,31 +89,31 @@ export const USAGES_PLATEFORME_DECOUVRIR: UsageDecouvrir[] = [
         },
       },
       {
-        titre: "Ajouter tes propres serveurs MCP",
+        titre: "Ajouter tes propres connecteurs",
         texte:
-          "Si tu disposes d'un serveur MCP avec une adresse HTTPS publique, tu peux l'ajouter pour que Classinus travaille avec tes propres outils et services, avec ou sans authentification (jeton Bearer ou OAuth). Tu peux aussi demander à Classinus de chercher le serveur d'un service : rien n'est ajouté sans ton accord.",
+          "Si tu disposes d'un connecteur avec une adresse HTTPS publique, tu peux l'ajouter pour que Classinus travaille avec tes propres outils et services, avec ou sans authentification (jeton Bearer ou OAuth). Tu peux aussi demander à Classinus de chercher le connecteur d'un service : rien n'est ajouté sans ton accord.",
       },
       {
         titre: "Utiliser Classinus depuis Claude",
-        texte: "Dans Claude, ajoute un connecteur personnalisé nommé Classinus avec l'adresse du serveur MCP indiquée dans le guide, puis autorise l'accès à ton compte. Tu peux ensuite confier des tâches à Classinus depuis une conversation Claude.",
+        texte: "Dans Claude, ajoute un connecteur personnalisé nommé Classinus avec l'adresse du connecteur indiquée dans le guide, puis autorise l'accès à ton compte. Tu peux ensuite confier des tâches à Classinus depuis une conversation Claude.",
         lien: { href: "/connecter-claude", libelle: "Voir le guide de connexion" },
       },
       {
         titre: "Agir sur des services compatibles",
         texte:
-          "Avec Classinus, certains outils peuvent agir sur des services compatibles, comme GitHub, Notion ou Google Drive, après configuration et autorisation. Pour un serveur personnalisé, Classinus demande ta confirmation avant d'exécuter un outil ; tu peux autoriser d'un coup les outils non sensibles en lecture seule, mais les actions sensibles demandent toujours ton accord.",
+          "Avec Classinus, certains outils peuvent agir sur des services compatibles, comme GitHub, Notion ou Google Drive, après configuration et autorisation. Pour un connecteur personnalisé, Classinus demande ta confirmation avant d'exécuter un outil ; tu peux autoriser d'un coup les outils non sensibles en lecture seule, mais les actions sensibles demandent toujours ton accord.",
       },
     ],
     questions: [
       {
         question: "Que peut-on connecter à Classinus ?",
         reponse:
-          "Classinus propose des connecteurs vers des applications et des services, comme GitHub, Notion, Higgsfield, Vercel, Railway, Supabase ou Render. Cette liste n'est pas exhaustive : tu peux aussi ajouter tes propres serveurs MCP. La liste exacte des connecteurs disponibles est indiquée dans l'application.",
+          "Classinus propose des connecteurs vers des applications et des services, comme GitHub, Notion, Higgsfield, Vercel, Railway, Supabase ou Render. Cette liste n'est pas exhaustive : tu peux aussi ajouter tes propres connecteurs. La liste exacte des connecteurs disponibles est indiquée dans l'application.",
       },
       {
         question: "Qu'est-ce que MCP ?",
         reponse:
-          "MCP est le sigle de Model Context Protocol, un protocole qui permet à une IA de se connecter à des outils et à des services. Dans Classinus, tu peux ajouter tes propres serveurs MCP depuis la page Applications connectées.",
+          "MCP est le sigle de Model Context Protocol, un protocole qui permet à une IA de se connecter à des outils et à des services. Dans Classinus, tu peux ajouter tes propres connecteurs depuis la page Applications connectées.",
       },
       {
         question: "Puis-je utiliser Classinus depuis Claude ?",

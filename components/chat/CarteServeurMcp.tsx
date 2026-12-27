@@ -56,7 +56,7 @@ function memeAdresse(a: string, b: string): boolean {
 function messagePourReprendre(nom: string, locale: "fr" | "en"): string {
   return locale === "en"
     ? `I added the ${nom} server. Use it for my request.`
-    : `J'ai ajouté le serveur ${nom}. Utilise-le pour ma demande.`;
+    : `J'ai ajouté le connecteur ${nom}. Utilise-le pour ma demande.`;
 }
 
 export function CarteServeurMcp({ code, onUtiliser }: { code: string; onUtiliser?: (texte: string) => void }) {
@@ -160,7 +160,7 @@ export function CarteServeurMcp({ code, onUtiliser }: { code: string; onUtiliser
     acces === "none" ? t("Accès libre, aucun jeton à copier.")
       : acces === "oauth" ? t("Tu autorises l'accès sur le site de l'outil, sans rien copier.")
       : acces === "bearer" ? t("Un jeton d'accès te sera demandé.")
-      : t("Je n'ai pas pu confirmer comment se connecter à ce serveur.");
+      : t("Je n'ai pas pu confirmer comment se connecter à ce connecteur.");
 
   return (
     <article className="my-3 w-full max-w-md animate-dj-fade-up rounded-2xl border border-dj-bordure bg-dj-surface p-4">
@@ -180,14 +180,14 @@ export function CarteServeurMcp({ code, onUtiliser }: { code: string; onUtiliser
 
       <div key={phase.nom} role="status" aria-live="polite" className="mt-3 flex animate-dj-fade-in-rapide flex-col gap-3 motion-reduce:animate-none">
         {phase.nom === "verification" && (
-          <div aria-busy="true" aria-label={t("Vérification du serveur")} className="flex flex-col gap-2">
+          <div aria-busy="true" aria-label={t("Vérification du connecteur")} className="flex flex-col gap-2">
             <Skeleton className="h-3.5 w-11/12 rounded" />
             <Skeleton className="h-3.5 w-2/3 rounded" />
             <Skeleton className="mt-1 h-8 w-32 rounded-lg" />
           </div>
         )}
 
-        {phase.nom === "sans_compte" && <CTACompteRequis texte={t("Connecte-toi ou crée un compte pour ajouter un serveur MCP.")} />}
+        {phase.nom === "sans_compte" && <CTACompteRequis texte={t("Connecte-toi ou crée un compte pour ajouter un connecteur.")} />}
 
         {phase.nom === "indisponible" && (
           <>
@@ -200,7 +200,7 @@ export function CarteServeurMcp({ code, onUtiliser }: { code: string; onUtiliser
           <>
             <p className="flex items-start gap-2 text-sm leading-6 text-dj-texte-muet">
               <TriangleAlert size={16} className="mt-1 shrink-0" />
-              {phase.refus ?? t("Je n'ai rien trouvé de fiable sur le site officiel pour ce serveur.")}
+              {phase.refus ?? t("Je n'ai rien trouvé de fiable sur le site officiel pour ce connecteur.")}
             </p>
             <div><button type="button" onClick={() => setPhase({ nom: "formulaire", sondage: null })} className={BOUTON_PRINCIPAL}>{t("Je le fais moi même")}</button></div>
           </>
@@ -209,7 +209,7 @@ export function CarteServeurMcp({ code, onUtiliser }: { code: string; onUtiliser
         {phase.nom === "pret" && (
           <>
             {!phase.sondage.joignable ? (
-              <p className="flex items-start gap-2 text-sm leading-6 text-dj-texte-muet"><TriangleAlert size={16} className="mt-1 shrink-0" />{t("Ce serveur ne répond pas pour l'instant.")}</p>
+              <p className="flex items-start gap-2 text-sm leading-6 text-dj-texte-muet"><TriangleAlert size={16} className="mt-1 shrink-0" />{t("Ce connecteur ne répond pas pour l'instant.")}</p>
             ) : (
               <>
                 <p className="flex items-start gap-2 text-sm leading-6 text-dj-texte-muet">
@@ -278,10 +278,10 @@ export function CarteServeurMcp({ code, onUtiliser }: { code: string; onUtiliser
               <p className="flex items-start gap-2 text-sm leading-6 text-dj-texte-muet">
                 {aAutoriser || !serveur.actif ? <CircleAlert size={16} className="mt-1 shrink-0" /> : <Check size={16} className="mt-1 shrink-0 text-emerald-500" />}
                 {!serveur.actif
-                  ? t("Ce serveur est dans tes connexions mais désactivé. Active-le depuis l'écran Connexions.")
+                  ? t("Ce connecteur est dans tes connexions mais désactivé. Active-le depuis l'écran Connexions.")
                   : aAutoriser
-                    ? (dejaLa ? t("Ce serveur est déjà dans tes connexions. Il reste à autoriser l'accès sur le site de l'outil.") : t("Serveur ajouté. Il reste à autoriser l'accès sur le site de l'outil."))
-                    : (dejaLa ? t("Ce serveur est déjà connecté. Ses outils sont disponibles.") : t("Serveur ajouté. Ses outils sont disponibles."))}
+                    ? (dejaLa ? t("Ce connecteur est déjà dans tes connexions. Il reste à autoriser l'accès sur le site de l'outil.") : t("Connecteur ajouté. Il reste à autoriser l'accès sur le site de l'outil."))
+                    : (dejaLa ? t("Ce connecteur est déjà connecté. Ses outils sont disponibles.") : t("Connecteur ajouté. Ses outils sont disponibles."))}
               </p>
               {erreurAction && (
                 <div role="alert" className="flex items-start gap-2 rounded-xl border border-[var(--dj-erreur)]/30 p-3 text-sm text-[var(--dj-erreur)]">

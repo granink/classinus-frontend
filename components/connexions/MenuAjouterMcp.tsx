@@ -53,7 +53,7 @@ export function MenuAjouterMcp({ desactive, onAjouter, onAvecClassinus }: { desa
           className="w-60 max-w-[90vw] animate-dj-fade-in-rapide rounded-cgpt-bouton border border-dj-bordure bg-dj-surface p-1 shadow-xl motion-reduce:animate-none"
         >
           <button type="button" role="menuitem" onClick={() => choisir(onAjouter)} className={CHOIX}>
-            <Server size={15} />Ajouter un serveur MCP
+            <Server size={15} />Ajouter un connecteur
           </button>
           <button type="button" role="menuitem" onClick={() => choisir(onAvecClassinus)} className={CHOIX}>
             <Sparkles size={15} />Le faire avec Classinus

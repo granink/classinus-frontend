@@ -18,7 +18,7 @@ const TEXTES_FR = {
   erreurIncomplet: "Le téléchargement s'est interrompu avant la fin. Réessaie.",
   erreurIntrouvable: "Ce fichier est introuvable ou n'est plus disponible.",
   erreurAcces: "Tu n'as pas accès à ce fichier.",
-  erreurServeur: "Le serveur ne répond pas pour le moment. Réessaie dans un instant.",
+  erreurServeur: "Le connecteur ne répond pas pour le moment. Réessaie dans un instant.",
   erreurUrlVide: "Ce fichier n'a pas d'adresse de téléchargement.",
 } as const;
 
@@ -35,7 +35,7 @@ const TEXTES_EN: Elargir<typeof TEXTES_FR> = {
   erreurIncomplet: "The download stopped before it finished. Try again.",
   erreurIntrouvable: "This file cannot be found or is no longer available.",
   erreurAcces: "You do not have access to this file.",
-  erreurServeur: "The server is not responding right now. Try again shortly.",
+  erreurServeur: "The connector is not responding right now. Try again shortly.",
   erreurUrlVide: "This file has no download address.",
 };
 

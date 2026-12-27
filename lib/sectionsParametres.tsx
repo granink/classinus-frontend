@@ -28,7 +28,7 @@ export const SECTIONS_PARAMETRES: SectionParametres[] = [
   { id: "notifications", label: "Notifications", motsCles: [], Icone: Bell },
   { id: "confidentialite", label: "Confidentialité et sécurité", motsCles: ["Mot de passe", "Adresse email", "Appareils connectés"], Icone: Lock },
   { id: "donnees", label: "Données", motsCles: ["Exporter mes données", "Effacer toute ma mémoire", "Supprimer mon compte"], Icone: Database },
-  { id: "plugins", label: "Plugins", motsCles: ["Skills", "Appli MCP", "Applications connectées"], Icone: Blocks, groupe: "Personnaliser" },
+  { id: "plugins", label: "Plugins", motsCles: ["Skills", "Connecteurs", "Applications connectées"], Icone: Blocks, groupe: "Personnaliser" },
   { id: "configuration", label: "Configuration", motsCles: ["Procédures", "Règles", "Styles"], Icone: ClipboardList, groupe: "Personnaliser" },
   { id: "memoire", label: "Mémoire", motsCles: [], Icone: Brain, groupe: "Personnaliser" },
   { id: "aide", label: "Aide et support", motsCles: ["Documentation", "Signaler un problème"], Icone: HelpCircle },

@@ -57,7 +57,7 @@ export function FormulaireServeurMcpCarte({
     e.preventDefault();
     if (enCours) return;
     setErreur(null);
-    if (!nom.trim()) { setErreur(t("Saisis un nom pour ce serveur.")); return; }
+    if (!nom.trim()) { setErreur(t("Saisis un nom pour ce connecteur.")); return; }
     if (!adresseSaisie) { setErreur(t("Saisis une URL HTTPS valide.")); return; }
     if (authType === "bearer" && !jeton.trim()) { setErreur(t("Un jeton est nécessaire pour ce mode d'authentification.")); return; }
     setEnCours(true);
@@ -74,11 +74,11 @@ export function FormulaireServeurMcpCarte({
   return (
     <form onSubmit={(e) => void envoyer(e)} className="flex flex-col gap-3">
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={idNom} className="text-sm font-semibold text-dj-texte">{t("Nom du serveur")}</label>
+        <label htmlFor={idNom} className="text-sm font-semibold text-dj-texte">{t("Nom du connecteur")}</label>
         <input id={idNom} value={nom} onChange={(e) => setNom(e.target.value)} maxLength={80} required className={CHAMP} />
       </div>
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={idUrl} className="text-sm font-semibold text-dj-texte">{t("URL HTTPS du serveur MCP")}</label>
+        <label htmlFor={idUrl} className="text-sm font-semibold text-dj-texte">{t("URL HTTPS du connecteur")}</label>
         <input id={idUrl} type="url" inputMode="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://mcp.exemple.com/mcp" maxLength={2048} required className={CHAMP} />
       </div>
       <div className="flex flex-col gap-1.5">
@@ -117,7 +117,7 @@ export function FormulaireServeurMcpCarte({
       )}
       <div className="flex flex-wrap items-center gap-2">
         <button type="submit" disabled={enCours} className={BOUTON_PRINCIPAL}>
-          {enCours ? <LoaderCircle size={13} className="animate-spin" /> : <Plus size={13} />}{enCours ? t("Ajout…") : t("Ajouter le serveur")}
+          {enCours ? <LoaderCircle size={13} className="animate-spin" /> : <Plus size={13} />}{enCours ? t("Ajout…") : t("Ajouter le connecteur")}
         </button>
         <button type="button" onClick={onRetour} disabled={enCours} className={BOUTON_SECONDAIRE}>{t("Retour")}</button>
       </div>

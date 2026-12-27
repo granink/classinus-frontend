@@ -32,7 +32,7 @@ import { lireViaCache } from "@/lib/lecturesPartagees";
 import { EmplacementAjout, EmplacementTuiles, RechercheConnexions, SignalNombreTuiles } from "@/lib/rechercheConnexions";
 
 // Message prérempli envoyé au chat par le bouton « Le faire avec Classinus » (traduit à l'envoi).
-const TEXTE_DEMANDE_IA = "Je veux connecter un nouvel outil à Classinus avec un serveur MCP. Demande-moi lequel, puis cherche son serveur officiel et propose-le moi.";
+const TEXTE_DEMANDE_IA = "Je veux connecter un nouvel outil à Classinus avec un connecteur. Demande-moi lequel, puis cherche son connecteur officiel et propose-le moi.";
 
 // `serveurSeul` : seulement le panneau de ce serveur (celui des trois points), ouvert depuis le chat.
 export function McpPersonnalises({ serveurSeul, onFermer }: { serveurSeul?: string; onFermer?: () => void } = {}) {
@@ -97,8 +97,8 @@ export function McpPersonnalises({ serveurSeul, onFermer }: { serveurSeul?: stri
     invaliderRegistreOutils();
     await recharger();
     setMessage(valeurs.authType === "oauth"
-      ? "Serveur enregistré. Lance sa connexion OAuth pour autoriser Classinus."
-      : "Serveur enregistré et connexion testée. Classinus peut maintenant utiliser ses outils dans Classinus, avec ta confirmation avant chaque exécution.");
+      ? "Connecteur enregistré. Lance sa connexion OAuth pour autoriser Classinus."
+      : "Connecteur enregistré et connexion testée. Classinus peut maintenant utiliser ses outils dans Classinus, avec ta confirmation avant chaque exécution.");
   }
 
   async function basculerActif(serveur: McpPersonnalise) {
@@ -110,8 +110,8 @@ export function McpPersonnalises({ serveurSeul, onFermer }: { serveurSeul?: stri
       invaliderRegistreOutils();
       await recharger();
       setMessage(serveur.actif
-        ? "Serveur désactivé. Ses outils ne seront plus proposés à Classinus."
-        : "Serveur activé.");
+        ? "Connecteur désactivé. Ses outils ne seront plus proposés à Classinus."
+        : "Connecteur activé.");
     } catch (e) {
       gererErreur(e);
     } finally {
@@ -174,7 +174,7 @@ export function McpPersonnalises({ serveurSeul, onFermer }: { serveurSeul?: stri
   }
 
   async function supprimer(serveur: McpPersonnalise) {
-    const question = traduireTexteInterface("Supprimer ce serveur MCP et les identifiants enregistrés dans Classinus ?", obtenirLocale());
+    const question = traduireTexteInterface("Supprimer ce connecteur et les identifiants enregistrés dans Classinus ?", obtenirLocale());
     if (!window.confirm("« " + serveur.nom + " »\n" + question)) return;
     setErreur(null);
     setMessage(null);
@@ -188,7 +188,7 @@ export function McpPersonnalises({ serveurSeul, onFermer }: { serveurSeul?: stri
       });
       invaliderRegistreOutils();
       await recharger();
-      setMessage("Serveur supprimé.");
+      setMessage("Connecteur supprimé.");
       setDetailId(null);
     } catch (e) {
       gererErreur(e);
@@ -207,7 +207,7 @@ export function McpPersonnalises({ serveurSeul, onFermer }: { serveurSeul?: stri
   useEffect(() => { signalerNombre(nombreTuiles); }, [signalerNombre, nombreTuiles]);
 
   if (sansCompte && !serveurSeul) {
-    return <CTACompteRequis texte="Connecte-toi ou crée un compte pour gérer tes serveurs MCP personnalisés." />;
+    return <CTACompteRequis texte="Connecte-toi ou crée un compte pour gérer tes connecteurs personnalisés." />;
   }
 
   const serveurDetail = serveurs.find((s) => s.id === detailId) ?? null;

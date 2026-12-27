@@ -294,7 +294,7 @@ export function PermissionsOutils({ groupe }: { groupe: string }) {
               </>
             )}
             {categorie.outils.length === 0 && (
-              <p className="text-xs text-dj-texte-muet">{t("Aucun outil de ce type pour le moment. Ouvre le panneau après avoir testé le serveur pour les voir.")}</p>
+              <p className="text-xs text-dj-texte-muet">{t("Aucun outil de ce type pour le moment. Ouvre le panneau après avoir testé le connecteur pour les voir.")}</p>
             )}
           </section>
         );

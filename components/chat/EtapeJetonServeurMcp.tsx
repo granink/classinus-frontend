@@ -88,12 +88,12 @@ export function ChampJetonServeurMcp({
         className={CHAMP}
       />
       <p className="text-xs leading-5 text-dj-texte-muet">
-        {t("L'IA ne lit pas ce que tu colles ici et ne le voit jamais. Le jeton est gardé côté serveur pour ton compte et sert seulement à te connecter à ce serveur.")}
+        {t("L'IA ne lit pas ce que tu colles ici et ne le voit jamais. Le jeton est gardé côté serveur pour ton compte et sert seulement à te connecter à ce connecteur.")}
       </p>
       {!serveurOfficiel && (
         <p className="flex items-start gap-2 text-xs leading-5 text-dj-texte-muet">
           <TriangleAlert size={14} className="mt-0.5 shrink-0" />
-          <span>{t("Ton jeton sera envoyé à ce serveur, qui n'est pas confirmé comme le site officiel. Ne le colle que si tu fais confiance à ce site.")}{domaine ? ` (${domaine})` : ""}</span>
+          <span>{t("Ton jeton sera envoyé à ce connecteur, qui n'est pas confirmé comme le site officiel. Ne le colle que si tu fais confiance à ce site.")}{domaine ? ` (${domaine})` : ""}</span>
         </p>
       )}
     </div>
@@ -140,7 +140,7 @@ export function EtapeJetonServeurMcp({
 
   return (
     <form onSubmit={(e) => void envoyer(e)} className="flex flex-col gap-3">
-      <p className="text-sm font-semibold text-dj-texte">{t("Ce serveur demande un jeton d'accès.")}</p>
+      <p className="text-sm font-semibold text-dj-texte">{t("Ce connecteur demande un jeton d'accès.")}</p>
       <GuideJetonServeurMcp jeton={jeton} lienOfficiel={lienOfficiel} />
       <ChampJetonServeurMcp valeur={valeur} onChange={setValeur} serveurOfficiel={serveurOfficiel} domaine={domaine} />
       {erreur && (

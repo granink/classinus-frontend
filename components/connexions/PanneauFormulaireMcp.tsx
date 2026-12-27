@@ -37,7 +37,7 @@ export function PanneauFormulaireMcp({
     e.preventDefault();
     setErreur(null);
     if (!nom.trim()) {
-      setErreur("Saisis un nom pour ce serveur.");
+      setErreur("Saisis un nom pour ce connecteur.");
       return;
     }
     let adresse: URL;
@@ -68,7 +68,7 @@ export function PanneauFormulaireMcp({
         <form onSubmit={(e) => void envoyer(e, fermer)} className="flex flex-col gap-4">
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">
-              <h4 id="panneau-formulaire-mcp" className="text-base font-semibold text-dj-texte">{serveur ? "Modifier le serveur" : "Ajouter un serveur MCP"}</h4>
+              <h4 id="panneau-formulaire-mcp" className="text-base font-semibold text-dj-texte">{serveur ? "Modifier le connecteur" : "Ajouter un connecteur"}</h4>
               {serveur && <p className="mt-1 break-all text-xs text-dj-texte-muet">{serveur.url + " · " + ETIQUETTES_AUTH[serveur.auth_type] + " · " + libelleStatutMcp(serveur, false)}</p>}
             </div>
             <button type="button" onClick={fermer} aria-label="Fermer" title="Fermer" className="-mr-1 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte">
@@ -77,11 +77,11 @@ export function PanneauFormulaireMcp({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="mcp-personnalise-nom" className="text-sm font-medium text-dj-texte">Nom du serveur</label>
-            <input id="mcp-personnalise-nom" value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Ex. : Mon serveur MCP" maxLength={80} required className={CHAMP} />
+            <label htmlFor="mcp-personnalise-nom" className="text-sm font-medium text-dj-texte">Nom du connecteur</label>
+            <input id="mcp-personnalise-nom" value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Ex. : Mon connecteur" maxLength={80} required className={CHAMP} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="mcp-personnalise-url" className="text-sm font-medium text-dj-texte">URL HTTPS du serveur MCP</label>
+            <label htmlFor="mcp-personnalise-url" className="text-sm font-medium text-dj-texte">URL HTTPS du connecteur</label>
             <input id="mcp-personnalise-url" type="url" inputMode="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://mcp.exemple.com/mcp" maxLength={2048} required className={CHAMP} />
           </div>
           <div className="flex flex-col gap-1.5">
@@ -109,7 +109,7 @@ export function PanneauFormulaireMcp({
 
           <button type="submit" disabled={enCours} className="inline-flex items-center justify-center gap-2 rounded-xl bg-dj-accent-1 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50">
             {enCours ? <LoaderCircle size={16} className="animate-spin" /> : <Plus size={16} />}
-            {serveur ? "Enregistrer les modifications" : "Ajouter le serveur"}
+            {serveur ? "Enregistrer les modifications" : "Ajouter le connecteur"}
           </button>
         </form>
       )}

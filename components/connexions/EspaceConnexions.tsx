@@ -174,7 +174,7 @@ function EspaceConnexionsContenu() {
               </div>
             </div>
           ))}
-          {filtre === ONGLET_MCP_PERSONNALISES && nombreTuiles === 0 && <p className="text-sm text-dj-texte-muet">{terme ? "Aucun de tes serveurs ne correspond à ta recherche." : "Aucun serveur MCP personnalisé. Utilise « Ajouter » pour commencer."}</p>}
+          {filtre === ONGLET_MCP_PERSONNALISES && nombreTuiles === 0 && <p className="text-sm text-dj-texte-muet">{terme ? "Aucun de tes connecteurs ne correspond à ta recherche." : "Aucun connecteur personnalisé. Utilise « Ajouter » pour commencer."}</p>}
         {appPanneau && lignePanneau && (
           <PanneauConnexion
             app={appPanneau}

@@ -102,7 +102,7 @@ export function ConfirmationOutil({
               <CaseACocher checked={autoriserServeur} onChange={setAutoriserServeur} disabled={enAttente} className="mt-0.5" />
               <span className="min-w-0">
                 {t("Toujours autoriser tous les outils non sensibles de")}{" "}
-                <span className="font-semibold">{serveurNonSensibles || t("ce serveur")}</span>
+                <span className="font-semibold">{serveurNonSensibles || t("ce connecteur")}</span>
                 <span className="block text-dj-texte-muet">{t("Les outils qui modifient ou suppriment des données te redemanderont toujours.")}</span>
               </span>
             </label>

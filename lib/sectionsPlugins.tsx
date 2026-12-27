@@ -10,7 +10,7 @@ export const ACCUEIL_PLUGINS = "/parametres/plugins/accueil";
 
 export const SECTIONS_PLUGINS: SectionDeGroupe[] = [
   { href: ROUTES_PERSONNALISER.comportements, label: "Skills", description: "Des instructions personnalisées que Classinus suit", Icone: ScrollText },
-  { href: ROUTES_PERSONNALISER.connexions, label: "Appli MCP", description: "Relie tes applications et tes serveurs MCP à Classinus", Icone: Cable },
+  { href: ROUTES_PERSONNALISER.connexions, label: "Connecteurs", description: "Relie tes applications et tes connecteurs à Classinus", Icone: Cable },
 ];
 
 export function groupePlugins() {

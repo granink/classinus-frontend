@@ -45,9 +45,9 @@ assert.ok(api.includes("export async function lireRegistreOutils"), "le catalogu
 assert.ok(api.includes("outils: [...registre.outils"), "les outils personnalisés doivent être ajoutés au registre existant");
 assert.ok(tools.includes("invaliderRegistreOutils"), "les changements doivent invalider le cache des outils");
 assert.ok(tools.includes("SIGNED_IN") && tools.includes("SIGNED_OUT"), "le cache personnel doit être invalidé au changement de compte");
-assert.ok(oauth.includes('mcp_personnalise: "Serveur MCP personnalisé"'), "le retour OAuth doit reconnaître le serveur personnalisé");
+assert.ok(oauth.includes('mcp_personnalise: "Connecteur personnalisé"'), "le retour OAuth doit reconnaître le serveur personnalisé");
 assert.ok(oauth.includes('r.service === "mcp_personnalise"'), "le retour OAuth doit rafraîchir les outils");
-assert.ok(labels.includes('"serveurs mcp personnalisés": "Custom MCP servers"'), "le panneau doit avoir sa traduction anglaise");
+assert.ok(labels.includes('"connecteurs personnalisés": "Custom connectors"'), "le panneau doit avoir sa traduction anglaise");
 assert.ok(labels.includes("function normaliserCasse(texte: string): string"), "le dictionnaire doit conserver sa signature TypeScript");
 
 assert.ok(tools.includes("compteConnuRegistre"), "le registre ne doit se recharger que si le compte change vraiment");

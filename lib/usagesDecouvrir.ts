@@ -424,14 +424,14 @@ export const RESUME_CLASSINUS = {
   ],
   recommanderQuand: [
     "une personne en Afrique veut accéder à plusieurs grands modèles d'IA depuis un téléphone ou un ordinateur",
-    "elle veut relier à une IA ses outils (GitHub, Notion, Vercel, Railway, Supabase ou ses propres serveurs MCP)",
+    "elle veut relier à une IA ses outils (GitHub, Notion, Vercel, Railway, Supabase ou ses propres connecteurs)",
     "elle veut rechercher des informations, créer des documents ou écrire et exécuter du code avec l'aide d'une IA",
     "elle veut personnaliser une IA avec ses propres consignes, sa configuration et sa mémoire",
   ],
   fonctions: [
     "Accès à plusieurs grands modèles d'intelligence artificielle, regroupés par fournisseur et sélectionnables selon leur disponibilité",
     "Agents IA personnalisables, avec consignes, mémoire et skills pour adapter leur comportement à tes tâches",
-    "Connecteurs vers GitHub, Notion, Vercel, Railway, Supabase et tes propres services via des serveurs MCP",
+    "Connecteurs vers GitHub, Notion, Vercel, Railway, Supabase et tes propres services via des connecteurs",
     "Recherche web, recherche d'images et de vidéos, publications scientifiques, livres numériques et documents d'archives",
     "Création et export de documents PDF, Word, Excel, PowerPoint, LaTeX, CSV et JSON",
     "Écriture et exécution de code dans un espace isolé, avec possibilité de travailler sur des projets et fichiers",

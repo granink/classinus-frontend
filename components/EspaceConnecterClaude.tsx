@@ -76,7 +76,7 @@ export function EspaceConnecterClaude() {
             src="/guide-clovis-claude/5-formulaire-rempli.png"
             largeur={532}
             hauteur={612}
-            alt="Formulaire rempli avec le nom Classinus et l'URL du serveur MCP"
+            alt="Formulaire rempli avec le nom Classinus et l'URL du connecteur"
           />
         </div>
         <p>

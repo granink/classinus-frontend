@@ -210,7 +210,7 @@ const PARTIES: PartieComparaison[] = [
   ]),
   partie("connexions", t("Connexions", "Connections"), Plug, "core/mcp_tools.py, core/registre_outils.py, core/autorisation_serveur_mcp.py", [
     ligne(t("Connecter des applications", "Connect apps"), OUI, t("Oui, avec un large annuaire", "Yes, with a large directory")),
-    ligne(t("Ajouter son propre serveur MCP", "Add your own MCP server"), OUI, t("Oui, un seul avec le compte gratuit", "Yes, only one on the free plan")),
+    ligne(t("Ajouter son propre connecteur", "Add your own connector"), OUI, t("Oui, un seul avec le compte gratuit", "Yes, only one on the free plan")),
     ligne(t("Tâches programmées qui se lancent seules", "Scheduled tasks that run on their own"), t("Non", "No"), t("Oui, avec un abonnement payant", "Yes, with a paid plan")),
   ]),
   partie("personnalisation", t("Personnalisation", "Personalization"), SlidersHorizontal, "core/memoire_eleve.py, core/outils_skills.py, core/reglages_agent.py, core/import_depuis_autre_ia.py", [
@@ -236,7 +236,7 @@ const PARTIES: PartieComparaison[] = [
     ligne(t("Le partager par un lien", "Share it with a link"), OUI, t("Oui, avec des limites selon l'abonnement", "Yes, with limits depending on the plan")),
     ligne(t("Vérifier la page sur téléphone et ordinateur avant de donner le lien", "Check the page on phone and computer before giving the link"), OUI, t("Pas de fonction annoncée", "No announced feature")),
     ligne(t("Recevoir les messages d'un formulaire du site", "Receive messages from a form on the site"), OUI, t("Pas de formulaire dédié annoncé", "No dedicated form announced")),
-    ligne(t("Mettre en ligne une application avec son propre serveur", "Put online an app with its own server"), t("Pas directement : par GitHub et un hébergeur", "Not directly: through GitHub and a host"), t("Pas directement : par un connecteur ou Claude Code", "Not directly: through a connector or Claude Code")),
+    ligne(t("Mettre en ligne une application avec son propre serveur", "Put online an app with its own connector"), t("Pas directement : par GitHub et un hébergeur", "Not directly: through GitHub and a host"), t("Pas directement : par un connecteur ou Claude Code", "Not directly: through a connector or Claude Code")),
   ], { nom: "Claude Docs, artifacts", url: PAGES_CLAUDE }),
   partie("publier", t("Publier", "Publishing"), Send, "core/profils_publics.py, core/produits_publics.py, core/catalogue_public_publication.py", [
     ligne(t("Page de profil publique", "Public profile page"), OUI, t("Oui, en bêta, avec un abonnement payant et selon la région", "Yes, in beta, with a paid plan and depending on the region")),

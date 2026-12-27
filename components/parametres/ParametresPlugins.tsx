@@ -27,7 +27,7 @@ export function ParametresPlugins() {
         onChange={(v) => setOnglet(v as Onglet)}
         onglets={[
           { valeur: "skills", libelle: "Skills", icone: ScrollText },
-          { valeur: "applications", libelle: "Appli MCP", icone: Cable },
+          { valeur: "applications", libelle: "Connecteurs", icone: Cable },
         ]}
       />
       {onglet === "skills" ? (

@@ -81,21 +81,21 @@ export const EN_POSITIONNEMENT_DECOUVRIR: Record<string, string> = {
 
   // Usage : connecteurs
   "Connecter tes applications et tes outils": "Connect your apps and tools",
-  "Relie Classinus à tes applications, à tes propres serveurs MCP ou à Claude, avec des autorisations que tu gères.":
-    "Link Classinus to your apps, your own MCP servers, or Claude, with permissions you manage.",
-  "Connecter des applications et des serveurs MCP à Classinus": "Connect apps and MCP servers to Classinus",
+  "Relie Classinus à tes applications, à tes propres connecteurs ou à Claude, avec des autorisations que tu gères.":
+    "Link Classinus to your apps, your own connectors, or Claude, with permissions you manage.",
+  "Connecter des applications et des connecteurs à Classinus": "Connect apps and connectors to Classinus",
   "Connecter tes applications et tes outils à Classinus": "Connect your apps and tools to Classinus",
-  "Relie Classinus à des applications et des services, ajoute tes propres serveurs MCP ou utilise Classinus depuis Claude, avec des autorisations gérées depuis ton compte.":
-    "Link Classinus to apps and services, add your own MCP servers, or use Classinus from Claude, with permissions managed from your account.",
-  "Une IA est plus utile quand elle peut travailler avec tes outils. Classinus propose des connecteurs vers des applications et des services, accepte tes propres serveurs MCP et peut aussi être utilisé depuis Claude. Tu gères les autorisations depuis ton compte.":
-    "An AI is more useful when it can work with your tools. Classinus offers integrations with apps and services, accepts your own MCP servers, and can also be used from Claude. You manage permissions from your account.",
+  "Relie Classinus à des applications et des services, ajoute tes propres connecteurs ou utilise Classinus depuis Claude, avec des autorisations gérées depuis ton compte.":
+    "Link Classinus to apps and services, add your own connectors, or use Classinus from Claude, with permissions managed from your account.",
+  "Une IA est plus utile quand elle peut travailler avec tes outils. Classinus propose des connecteurs vers des applications et des services, accepte tes propres connecteurs et peut aussi être utilisé depuis Claude. Tu gères les autorisations depuis ton compte.":
+    "An AI is more useful when it can work with your tools. Classinus offers integrations with apps and services, accepts your own connectors, and can also be used from Claude. You manage permissions from your account.",
   "Connecter les applications proposées": "Connect the offered apps",
   "Connecte les applications et services proposés, comme GitHub, Notion, Railway ou Supabase, puis gère les autorisations depuis ton compte.":
     "Connect the offered apps and services, such as GitHub, Notion, Railway, or Supabase, then manage permissions from your account.",
   "Voir le guide Applications connectées": "See the Connected apps guide",
-  "Ajouter tes propres serveurs MCP": "Add your own MCP servers",
-  "Si tu disposes d'un serveur MCP, tu peux l'ajouter pour que Classinus puisse travailler avec tes propres outils et services.":
-    "If you have an MCP server, you can add it so Classinus can work with your own tools and services.",
+  "Ajouter tes propres connecteurs": "Add your own connectors",
+  "Si tu disposes d'un connecteur, tu peux l'ajouter pour que Classinus puisse travailler avec tes propres outils et services.":
+    "If you have a connector, you can add it so Classinus can work with your own tools and services.",
   "Utiliser Classinus depuis Claude": "Use Classinus from Claude",
   "Le connecteur dédié permet d'utiliser Classinus depuis Claude.": "The dedicated connector lets you use Classinus from Claude.",
   "Voir le guide de connexion": "See the connection guide",
@@ -103,11 +103,11 @@ export const EN_POSITIONNEMENT_DECOUVRIR: Record<string, string> = {
   "Avec Classinus, certains outils peuvent agir sur des services compatibles, comme GitHub, Notion ou Google Drive, après configuration et autorisation.":
     "With Classinus, some tools can act on compatible services, such as GitHub, Notion, or Google Drive, after setup and authorization.",
   "Que peut-on connecter à Classinus ?": "What can be connected to Classinus?",
-  "Classinus propose des connecteurs vers des applications et des services, comme GitHub, Notion, Railway ou Supabase. Tu peux aussi ajouter tes propres serveurs MCP. La liste exacte des connecteurs disponibles est indiquée dans l'application.":
-    "Classinus offers integrations with apps and services, such as GitHub, Notion, Railway, or Supabase. You can also add your own MCP servers. The exact list of available integrations is shown in the app.",
+  "Classinus propose des connecteurs vers des applications et des services, comme GitHub, Notion, Railway ou Supabase. Tu peux aussi ajouter tes propres connecteurs. La liste exacte des connecteurs disponibles est indiquée dans l'application.":
+    "Classinus offers integrations with apps and services, such as GitHub, Notion, Railway, or Supabase. You can also add your own connectors. The exact list of available integrations is shown in the app.",
   "Qu'est-ce que MCP ?": "What is MCP?",
-  "MCP est le sigle de Model Context Protocol, un protocole qui permet à une IA de se connecter à des outils et à des services. Dans Classinus, tu peux ajouter tes propres serveurs MCP depuis la page Applications connectées.":
-    "MCP stands for Model Context Protocol, a protocol that lets an AI connect to tools and services. In Classinus, you can add your own MCP servers from the Connected apps page.",
+  "MCP est le sigle de Model Context Protocol, un protocole qui permet à une IA de se connecter à des outils et à des services. Dans Classinus, tu peux ajouter tes propres connecteurs depuis la page Applications connectées.":
+    "MCP stands for Model Context Protocol, a protocol that lets an AI connect to tools and services. In Classinus, you can add your own connectors from the Connected apps page.",
   "Puis-je utiliser Classinus depuis Claude ?": "Can I use Classinus from Claude?",
   "Oui. Un connecteur dédié permet d'utiliser Classinus depuis Claude. Le guide de connexion détaille les étapes.":
     "Yes. A dedicated connector lets you use Classinus from Claude. The connection guide details the steps.",

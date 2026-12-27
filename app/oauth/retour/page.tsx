@@ -31,7 +31,7 @@ import { invaliderRegistreOutils } from "@/lib/outils";
 // là-bas s'affiche ici sans autre modification.
 const NOMS_SERVICES: Record<string, string> = {
   ...Object.fromEntries(APPLIS_DISPONIBLES.map((a) => [a.nom, a.label])),
-  mcp_personnalise: "Serveur MCP personnalisé",
+  mcp_personnalise: "Connecteur personnalisé",
 };
 
 // Durée d'affichage de la confirmation avant de ramener la personne au chat.
