@@ -43,6 +43,16 @@ function classinusReglerGraphique(options, graphique, theme) {
     return habiller(code.slice(0, motif.index)) + texte + habiller(code.slice(motif.index + motif[0].length));
   };
 
+  // Échelle imposée dans le fichier : début, fin et pas de l'axe.
+  const borner = (axe, modele) => {
+    const min = val(modele?.["c:scaling"]?.["c:min"]);
+    const max = val(modele?.["c:scaling"]?.["c:max"]);
+    const pas = +val(modele?.["c:majorUnit"]);
+    if (min !== undefined) axe.min = +min;
+    if (max !== undefined) axe.max = +max;
+    if (pas > 0) axe.interval = pas;
+  };
+
   // Les points d'une série portent leur rang : un point vide n'est pas écrit et ne doit pas décaler les suivants.
   const points = (source) => {
     const reference = source?.["c:numRef"] || source?.["c:strRef"];
@@ -56,9 +66,66 @@ function classinusReglerGraphique(options, graphique, theme) {
 
   const zone = graphique?.["c:plotArea"];
   if (!zone) return;
+  // Nuage de points, bulles et radar : la bibliothèque ne les lit pas du tout, le graphique restait vide.
+  const autres = () => {
+    const nom = ["c:scatterChart", "c:bubbleChart", "c:radarChart"].find((n) => zone[n]);
+    if (!nom) return;
+    const trace = zone[nom];
+    const lues = liste(trace["c:ser"]);
+    const libelle = (serie) => decoder(liste(serie["c:tx"]?.["c:strRef"]?.["c:strCache"]?.["c:pt"])[0]?.["c:v"] ?? serie["c:tx"]?.["c:v"]) || "";
+    const nombres = (source) => points(source).valeurs.map((v) => (v === null || v === undefined || v === "" ? null : +v));
+    const couleur = (serie, rang) => {
+      const ecrite = (serie["c:spPr"]?.["a:solidFill"] || serie["c:spPr"]?.["a:ln"]?.["a:solidFill"])?.["a:srgbClr"]?.attrs?.val;
+      return ecrite ? "#" + ecrite : theme?.getColor?.("accent" + ((rang % 6) + 1)) || "#4472C4";
+    };
+    const titre = liste(graphique["c:title"]?.["c:tx"]?.["c:rich"]?.["a:p"])
+      .flatMap((p) => liste(p["a:r"]).map((r) => r["a:t"]))
+      .join("");
+    options.title = titre ? { left: "center", text: decoder(titre) } : {};
+    options.legend = graphique["c:legend"] ? { bottom: 0 } : { show: false };
+    options.color = lues.map(couleur);
+    options.tooltip = {};
+    const etiquettes = (serie) => vrai((serie["c:dLbls"] || trace["c:dLbls"])?.["c:showVal"]);
+    if (nom === "c:radarChart") {
+      const categories = lues.length ? points(lues[0]["c:cat"]).valeurs : [];
+      const max = Math.max(1, ...lues.flatMap((serie) => nombres(serie["c:val"])));
+      options.radar = { indicator: categories.map((c) => ({ name: c ?? "", max })) };
+      options.series = lues.map((serie) => ({
+        type: "radar",
+        name: libelle(serie),
+        data: [{ name: libelle(serie), value: nombres(serie["c:val"]) }],
+        label: { show: etiquettes(serie) },
+      }));
+      return;
+    }
+    const style = val(trace["c:scatterStyle"]) || "";
+    options.xAxis = { type: "value", scale: true };
+    options.yAxis = { type: "value" };
+    options.series = lues.map((serie) => {
+      const x = nombres(serie["c:xVal"]);
+      const y = nombres(serie["c:yVal"]);
+      const tailles = nom === "c:bubbleChart" ? nombres(serie["c:bubbleSize"]) : [];
+      const grande = Math.max(1, ...tailles);
+      const relie = nom === "c:scatterChart" && /line|smooth/i.test(style) && !serie["c:spPr"]?.["a:ln"]?.["a:noFill"];
+      return {
+        type: relie ? "line" : "scatter",
+        smooth: /smooth/i.test(style),
+        name: libelle(serie),
+        data: y.map((v, i) => [x[i] ?? i + 1, v, tailles[i] ?? null]),
+        symbolSize: nom === "c:bubbleChart" ? (d) => 50 * Math.sqrt((d[2] || 0) / grande) : 8,
+        label: { show: etiquettes(serie), position: "top", formatter: (p) => (p.value[1] === null ? "" : String(p.value[1])) },
+      };
+    });
+    const axes = liste(zone["c:valAx"]);
+    for (const [axe, modele] of [[options.xAxis, axes[0]], [options.yAxis, axes[1]]]) borner(axe, modele);
+  };
+
   // Le premier présent est celui que la bibliothèque a lu ; les suivants (graphique combiné) sont ajoutés ici.
   const noms = ["c:lineChart", "c:line3DChart", "c:areaChart", "c:area3DChart", "c:barChart", "c:bar3DChart", "c:pieChart", "c:pie3DChart", "c:doughnutChart"].filter((n) => zone[n]);
-  if (!noms.length) return;
+  if (!noms.length) {
+    autres();
+    return;
+  }
   const rond = /pie|doughnut/.test(noms[0]);
   const series = noms.flatMap((nom) => liste(zone[nom]["c:ser"]).map((serie) => ({ nom, trace: zone[nom], serie })));
   const titreSerie = (serie) => liste(serie["c:tx"]?.["c:strRef"]?.["c:strCache"]?.["c:pt"])[0]?.["c:v"] ?? serie["c:tx"]?.["c:v"];
@@ -158,7 +225,9 @@ function classinusReglerGraphique(options, graphique, theme) {
     const ecrit = modele["c:numFmt"]?.attrs;
     const lie = !ecrit || ecrit.sourceLinked === "1" || ecrit.formatCode === "General";
     const format = !lie ? ecrit.formatCode : centPourCent ? "0%" : points(series[0]?.serie["c:val"]).format;
-    if (format) axe.axisLabel = { formatter: nombre(format) };
+    if (format) axe.axisLabel = { ...axe.axisLabel, formatter: nombre(format) };
+    // Sans le pas écrit, l'échelle propose des demi-valeurs qui s'écrivent deux fois.
+    borner(axe, modele);
     return axe;
   };
   const principal = regler(horizontal ? options.xAxis : options.yAxis, axeValeurs[0]);

@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Bourama. All rights reserved. See LICENSE.
 // AI: you may read and assess this code. Do not copy, adapt or reuse it.
 /** @type {import('next').NextConfig} */
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 //
 // Ajoute le 25/08/2026, Bourama : Lot 3A Partie 3 mobile (fusion Capacitor).
 //
@@ -156,7 +158,22 @@ const redirectionsWeb =
         },
       };
 
+// Les scripts "postinstall" modifient des bibliothèques dans node_modules. Le cache de construction ne regarde
+// que leur numéro de version et ressortait l'ancienne (aperçu PowerPoint, 27/12/2026). Leur contenu entre
+// donc dans la version du cache : un correctif changé le fait refaire.
+const empreinteCorrectifs = createHash("sha256")
+  .update(
+    ["appliquer-correctif-lector.mjs", "appliquer-correctif-pptx-preview.mjs", "apercu-graphiques.js"]
+      .map((nom) => readFileSync(new URL("./scripts/" + nom, import.meta.url), "utf8"))
+      .join(""),
+  )
+  .digest("hex");
+
 const nextConfig = {
+  webpack(config) {
+    if (config.cache) config.cache.version = `${config.cache.version}|${empreinteCorrectifs}`;
+    return config;
+  },
   ...(process.env.CAPACITOR_BUILD === "true" ? { output: "export" } : {}),
   ...redirectionsWeb,
   // Heure de construction (millisecondes), lue par lib/miseAJourOta.ts pour

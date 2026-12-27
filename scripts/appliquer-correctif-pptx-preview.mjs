@@ -30,8 +30,14 @@ const REPERE_FIN = /this\.parseDoughnutChart\([\w$.]+\([\w$]+,\["c:doughnutChart
 
 function corrigerGraphiques(texte, nom) {
   if (texte.includes("classinusReglerGraphique")) {
-    console.log("correctif pptx-preview : " + nom + " : graphiques deja faits.");
-    return texte;
+    // Vercel garde node_modules d'une mise en ligne à l'autre : le code ajouté peut dater. On le remplace.
+    const debut = texte.indexOf("\n;" + REGLAGES.split("\n")[0]);
+    if (debut < 0) {
+      console.error("correctif pptx-preview : " + nom + " : ancien code des graphiques introuvable.");
+      process.exit(1);
+    }
+    console.log("correctif pptx-preview : " + nom + " : graphiques mis a jour.");
+    return texte.slice(0, debut) + "\n;" + REGLAGES;
   }
   const graphique = texte.match(REPERE_GRAPHIQUE)?.[1];
   if (!graphique || !REPERE_FIN.test(texte) || !texte.includes('"图表标题"')) {
