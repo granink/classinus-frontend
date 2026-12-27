@@ -427,9 +427,53 @@ export const RUNTIME_ANIMATION = String.raw`
     else { document.body.classList.add('echec'); $('an-squelette').classList.add('fini'); }
   }
 
+  // Un modèle déclare souvent ses éléments AVEC var à l'intérieur de installer : animer ne les voit alors
+  // pas et l'animation échoue. installer est réécrit pour publier ces variables une fois terminé. Au moindre
+  // échec de la réécriture, la fonction d'origine est utilisée telle quelle.
+  var publies = {};
+  window.__animPublier = function (nom, valeur) {
+    if (publies[nom] || window[nom] === undefined) { publies[nom] = true; window[nom] = valeur; }
+  };
+  function avecVariablesPubliees(fn) {
+    var source = String(fn);
+    var noms = {};
+    var declaration = /\b(?:var|let|const)\s+([^;\n]+)/g;
+    var trouve;
+    while ((trouve = declaration.exec(source))) {
+      (trouve[1].match(/[A-Za-z_$][\w$]*/g) || []).forEach(function (n) { noms[n] = true; });
+    }
+    var fin = source.lastIndexOf('}');
+    var ajout = Object.keys(noms).map(function (n) {
+      return 'try{if(typeof ' + n + '!=="undefined"){window.__animPublier("' + n + '",' + n + ');}}catch(e){console.debug(e);}';
+    }).join('');
+    if (!ajout || fin < 0) { return fn; }
+    try {
+      return (0, eval)('(' + source.slice(0, fin) + '\n;' + ajout + source.slice(fin) + ')');
+    } catch (e) {
+      console.debug('animation : installer gardé tel quel', e);
+      return fn;
+    }
+  }
+
+  function installerScene() {
+    var fn = etat.installeur;
+    if (!fn) { return; }
+    var reecrit = avecVariablesPubliees(fn);
+    var partiesAvant = etat.parties.length;
+    try {
+      reecrit(etat.S);
+    } catch (e) {
+      // La copie réécrite perd les variables locales qui entouraient installer : on repart de zéro avec l'originale.
+      if (reecrit === fn || !(e instanceof ReferenceError) || etat.mode === '3d') { throw e; }
+      etat.parties.length = partiesAvant;
+      etat.S.racine.textContent = '';
+      fn(etat.S);
+    }
+  }
+
   function lancer() {
     try {
-      if (etat.installeur) { etat.installeur(etat.S); }
+      installerScene();
     } catch (e) {
       echec(e && e.message ? e.message : String(e));
       return;
