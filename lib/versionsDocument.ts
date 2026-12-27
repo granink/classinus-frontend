@@ -7,16 +7,20 @@ import { useSyncExternalStore } from "react";
 // Versions au choix d'un document (26/12/2026). Le serveur termine chaque lien d'un lot par
 // #version-N-lot-X (core/versions_documents.py) : c'est ce qui affiche le bouton de choix.
 // Le suffixe -suite marque une longue présentation : sa suite attend le bouton « Continuer ».
+// Le suffixe -fini marque un document complet : aucun bouton de choix.
 
-export type VersionDocument = { numero: number; lot: string; suite: boolean };
+export type VersionDocument = { numero: number; lot: string; suite: boolean; fini: boolean };
 
 /** Couleur retenue pour la version choisie d'un lot (présentations). `url` vaut null pour la couleur d'origine. */
 export type CouleurRetenue = { origine: string; url: string | null };
 
 export function versionDeLien(href: string | null | undefined): VersionDocument | null {
-  const trouve = (href ?? "").match(/#version-(\d+)-lot-([0-9a-f]+)(-suite)?$/);
-  return trouve ? { numero: Number(trouve[1]), lot: trouve[2], suite: !!trouve[3] } : null;
+  const trouve = (href ?? "").match(/#version-(\d+)-lot-([0-9a-f]+)(-suite|-fini)?$/);
+  return trouve ? { numero: Number(trouve[1]), lot: trouve[2], suite: trouve[3] === "-suite", fini: trouve[3] === "-fini" } : null;
 }
+
+/** Sous quelle clé la couleur est retenue : par fichier pour un document complet, par lot sinon. */
+export const cleCouleur = (version: VersionDocument) => (version.fini ? `${version.lot}-${version.numero}` : version.lot);
 
 export function sansAncre(href: string): string {
   return href.split("#")[0];
@@ -88,6 +92,6 @@ export const useSuiteDemandee = suites.utiliser;
 export function useHrefColore(href: string): string {
   const version = versionDeLien(href);
   const choisie = useVersionChoisie(version?.lot ?? "");
-  const couleur = useCouleurRetenue(version?.lot ?? "");
-  return version && choisie === version.numero && couleur?.url ? avecAncreDe(couleur.url, href) : href;
+  const couleur = useCouleurRetenue(version ? cleCouleur(version) : "");
+  return version && (version.fini || choisie === version.numero) && couleur?.url ? avecAncreDe(couleur.url, href) : href;
 }
