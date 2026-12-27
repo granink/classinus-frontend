@@ -83,8 +83,6 @@ const RENVOIS: readonly {
   { adresse: "/skills-publics", vers: "/communaute/skills" },
   // 24/12/2026 : la page est devenue une rubrique.
   { adresse: "/comparer-a-claude", vers: "/comparaison/claude" },
-  // La page d'accueil Bibliothèque n'existe plus depuis la nouvelle organisation du menu.
-  { adresse: "/bibliotheque", vers: "/bibliotheque/fichiers" },
   { adresse: "/bureau/editeur", vers: "/editeur" },
   { adresse: "/bureau", vers: "/editeur", partie: "bureau" },
   { adresse: "/bureau/audit", avecFilles: true, vers: "/", partie: "bureau" },

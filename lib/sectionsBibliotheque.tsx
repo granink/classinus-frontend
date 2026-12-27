@@ -38,5 +38,5 @@ export const SECTIONS_BIBLIOTHEQUE: SectionDeGroupe[] = [
 
 // Valeur à passer au prop `groupe` de SectionPage sur chaque page fille.
 export function groupeBibliotheque() {
-  return construireGroupe("Bibliothèque", ROUTES_BIBLIOTHEQUE.perso, SECTIONS_BIBLIOTHEQUE);
+  return construireGroupe("Bibliothèque", ROUTES_BIBLIOTHEQUE.accueil, SECTIONS_BIBLIOTHEQUE);
 }

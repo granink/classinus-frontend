@@ -7,7 +7,7 @@ import { ROUTES_BUREAU } from "./routesBureau";
 import { ROUTES_COMMUNAUTE } from "./routesCommunaute";
 import { ROUTES_CONCENTRATION } from "./routesConcentration";
 import { ROUTES_PERSONNALISER } from "./routesPersonnaliser";
-import { SECTIONS_PLUGINS } from "./sectionsPlugins";
+import { ACCUEIL_PLUGINS, SECTIONS_PLUGINS } from "./sectionsPlugins";
 import { SECTIONS_BUREAU, sectionsBureauVisibles } from "./sectionsBureau";
 import { SECTIONS_COMMUNAUTE } from "./sectionsCommunaute";
 import { SECTIONS_CONCENTRATION } from "./sectionsConcentration";
@@ -93,7 +93,7 @@ export const GROUPE_HIGGSFIELD: GroupeRail = {
 
 export const GROUPE_BIBLIOTHEQUE: GroupeRail = {
   id: "bibliotheque",
-  href: ROUTES_BIBLIOTHEQUE.perso,
+  href: ROUTES_BIBLIOTHEQUE.accueil,
   label: "Bibliothèque",
   Icone: ICONE_BIBLIOTHEQUE,
   sections: SECTIONS_BIBLIOTHEQUE,
@@ -102,7 +102,7 @@ export const GROUPE_BIBLIOTHEQUE: GroupeRail = {
 // 26/12/2026, demande de Bourama : Plugins est une vraie page, comme la Bibliothèque (lib/sectionsPlugins.tsx).
 export const GROUPE_PLUGINS: GroupeRail = {
   id: "plugins",
-  href: ROUTES_PERSONNALISER.comportements,
+  href: ACCUEIL_PLUGINS,
   label: "Plugins",
   Icone: Blocks,
   sections: SECTIONS_PLUGINS,

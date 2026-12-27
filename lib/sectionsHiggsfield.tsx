@@ -6,7 +6,7 @@ import { construireGroupe, type SectionDeGroupe } from "./groupeSections";
 
 export const SECTIONS_HIGGSFIELD: SectionDeGroupe[] = [
   {
-    href: ROUTES_HIGGSFIELD.accueil,
+    href: ROUTES_HIGGSFIELD.catalogue,
     label: "Catalogue Higgsfield",
     description: "Tous les effets Higgsfield : clique et génère depuis Classinus",
     Icone: LayoutGrid,
