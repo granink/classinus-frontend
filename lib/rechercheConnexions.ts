@@ -9,3 +9,8 @@ export const RechercheConnexions = createContext("");
 
 // Emplacement du bouton « Ajouter », à côté de la recherche. La liste des serveurs le remplit.
 export const EmplacementAjout = createContext<HTMLElement | null>(null);
+
+// 27/12/2026, demande de Bourama : les connecteurs ajoutés par la personne sont des tuiles de la même grille que
+// les autres. La page fournit l'emplacement, la liste les y place et annonce combien elle en montre.
+export const EmplacementTuiles = createContext<HTMLElement | null>(null);
+export const SignalNombreTuiles = createContext<(nombre: number) => void>(() => undefined);

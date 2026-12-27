@@ -11,7 +11,7 @@ import { ErreurApi, messageErreur } from "@/lib/erreurs";
 import { memoriserRetourConnexion, oublierRetourConnexion } from "@/lib/retourApresConnexion";
 import { ROUTES_PERSONNALISER } from "@/lib/routesPersonnaliser";
 import { CTACompteRequis } from "@/components/CTACompteRequis";
-import { EmplacementAjout, RechercheConnexions } from "@/lib/rechercheConnexions";
+import { EmplacementAjout, EmplacementTuiles, RechercheConnexions, SignalNombreTuiles } from "@/lib/rechercheConnexions";
 import { McpPersonnalises } from "@/components/connexions/McpPersonnalises";
 import { type EtatConnexion } from "@/components/connexions/CarteConnexion";
 import { TuileConnexion } from "@/components/connexions/TuileConnexion";
@@ -45,6 +45,8 @@ function EspaceConnexionsContenu() {
   const [filtre, setFiltre] = useState(TOUS);
   const [recherche, setRecherche] = useState("");
   const [emplacementAjout, setEmplacementAjout] = useState<HTMLDivElement | null>(null);
+  const [grilleTuiles, setGrilleTuiles] = useState<HTMLDivElement | null>(null);
+  const [nombreTuiles, setNombreTuiles] = useState(0);
   const [lignes, setLignes] = useState<Record<string, Ligne>>({});
   const [enCours, setEnCours] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -120,9 +122,11 @@ function EspaceConnexionsContenu() {
   const sections = CATEGORIES_AFFICHEES
     .filter((c) => filtre === TOUS || filtre === c.valeur)
     .map((c) => ({ ...c, applications: trouvees.filter((a) => categorieConnexion(a.nom) === c.valeur) }))
-    .filter((c) => c.applications.length > 0);
-  const montrerPersonnalises = filtre === TOUS || filtre === ONGLET_MCP_PERSONNALISES;
-  const montrerApplications = filtre !== ONGLET_MCP_PERSONNALISES;
+    .filter((c) => c.applications.length > 0 || (c.valeur === "autres" && filtre === TOUS && nombreTuiles > 0));
+  // 27/12/2026, demande de Bourama : les connecteurs ajoutés par la personne sont rangés avec les autres
+  // (catégorie « Autres »), sans bloc à part. Le filtre « Personnalisés » les montre seuls.
+  if (filtre === ONGLET_MCP_PERSONNALISES) sections.push({ valeur: "autres", libelle: "Personnalisés", applis: [], applications: [] });
+  else if (filtre === TOUS && nombreTuiles > 0 && !sections.some((c) => c.valeur === "autres")) sections.push({ valeur: "autres", libelle: "Autres", applis: [], applications: [] });
 
   return (
     <section className="flex flex-col gap-4">
@@ -141,7 +145,6 @@ function EspaceConnexionsContenu() {
         <div ref={setEmplacementAjout} />
       </div>
       <OngletsSegment onglets={FILTRES} valeur={filtre} onChange={setFiltre} ariaLabel="Catégories d'applis" />
-      {montrerApplications && (
         <div key={filtre} className="flex animate-dj-fade-in-rapide flex-col gap-5 motion-reduce:animate-none">
           <p className="max-w-3xl text-sm leading-6 text-dj-texte-muet">
             Relie les services que tu utilises à Classinus. Chaque connexion est personnelle : les autorisations sont accordées par ton fournisseur et ne doivent pas être partagées avec d’autres comptes.
@@ -167,9 +170,11 @@ function EspaceConnexionsContenu() {
                     />
                   );
                 })}
+                {section.valeur === "autres" && <div ref={setGrilleTuiles} className="contents" />}
               </div>
             </div>
           ))}
+          {filtre === ONGLET_MCP_PERSONNALISES && nombreTuiles === 0 && <p className="text-sm text-dj-texte-muet">{terme ? "Aucun de tes serveurs ne correspond à ta recherche." : "Aucun serveur MCP personnalisé. Utilise « Ajouter » pour commencer."}</p>}
         {appPanneau && lignePanneau && (
           <PanneauConnexion
             app={appPanneau}
@@ -184,14 +189,15 @@ function EspaceConnexionsContenu() {
         )}
         <p className="text-xs leading-5 text-dj-texte-muet">Déconnecter Classinus ne révoque pas toujours l’autorisation chez le fournisseur. Pour retirer totalement l’accès, consulte aussi les paramètres de sécurité du service concerné.</p>
         </div>
-      )}
-      <div className={montrerPersonnalises ? "animate-dj-fade-in-rapide motion-reduce:animate-none" : "hidden"}>
-        <RechercheConnexions.Provider value={terme}>
-          <EmplacementAjout.Provider value={emplacementAjout}>
-            <McpPersonnalises />
-          </EmplacementAjout.Provider>
-        </RechercheConnexions.Provider>
-      </div>
+      <RechercheConnexions.Provider value={terme}>
+        <EmplacementAjout.Provider value={emplacementAjout}>
+          <EmplacementTuiles.Provider value={grilleTuiles}>
+            <SignalNombreTuiles.Provider value={setNombreTuiles}>
+              <McpPersonnalises />
+            </SignalNombreTuiles.Provider>
+          </EmplacementTuiles.Provider>
+        </EmplacementAjout.Provider>
+      </RechercheConnexions.Provider>
     </section>
   );
 }

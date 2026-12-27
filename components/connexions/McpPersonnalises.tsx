@@ -4,7 +4,7 @@
 
 import { useContext, useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown, CircleAlert, RefreshCw } from "lucide-react";
+import { CircleAlert } from "lucide-react";
 import {
   demarrerConnexionMcpPersonnalise,
   definirMcpPersonnaliseActif,
@@ -29,7 +29,7 @@ import { MenuAjouterMcp } from "@/components/connexions/MenuAjouterMcp";
 import { Skeleton } from "@/components/Skeleton";
 import { clesRequetes } from "@/lib/clesRequetes";
 import { lireViaCache } from "@/lib/lecturesPartagees";
-import { EmplacementAjout, RechercheConnexions } from "@/lib/rechercheConnexions";
+import { EmplacementAjout, EmplacementTuiles, RechercheConnexions, SignalNombreTuiles } from "@/lib/rechercheConnexions";
 
 // Message prérempli envoyé au chat par le bouton « Le faire avec Classinus » (traduit à l'envoi).
 const TEXTE_DEMANDE_IA = "Je veux connecter un nouvel outil à Classinus avec un serveur MCP. Demande-moi lequel, puis cherche son serveur officiel et propose-le moi.";
@@ -38,6 +38,8 @@ const TEXTE_DEMANDE_IA = "Je veux connecter un nouvel outil à Classinus avec un
 export function McpPersonnalises({ serveurSeul, onFermer }: { serveurSeul?: string; onFermer?: () => void } = {}) {
   const recherche = useContext(RechercheConnexions);
   const emplacement = useContext(EmplacementAjout);
+  const grille = useContext(EmplacementTuiles);
+  const signalerNombre = useContext(SignalNombreTuiles);
   const ouvrirChatAvecTexte = useOuvrirChatAvecTexte();
   const [serveurs, setServeurs] = useState<McpPersonnalise[]>([]);
   // Panneau du formulaire : "nouveau" pour un ajout, l'identifiant du serveur pour une modification.
@@ -49,7 +51,6 @@ export function McpPersonnalises({ serveurSeul, onFermer }: { serveurSeul?: stri
   const [message, setMessage] = useState<string | null>(null);
   const [sansCompte, setSansCompte] = useState(false);
   const [tests, setTests] = useState<Record<string, ResultatTestMcp>>({});
-  const [detailsOuverts, setDetailsOuverts] = useState(false);
 
   const gererErreur = useCallback((e: unknown) => {
     if (e instanceof ErreurApi && e.statusCode === 401) setSansCompte(true);
@@ -201,6 +202,10 @@ export function McpPersonnalises({ serveurSeul, onFermer }: { serveurSeul?: stri
     if (panneauSeulFerme) onFermer?.();
   }, [panneauSeulFerme, onFermer]);
 
+  // Pendant le chargement, deux tuiles d'attente occupent la grille.
+  const nombreTuiles = chargement ? 2 : serveurs.filter((s) => s.nom.toLocaleLowerCase().includes(recherche)).length;
+  useEffect(() => { signalerNombre(nombreTuiles); }, [signalerNombre, nombreTuiles]);
+
   if (sansCompte && !serveurSeul) {
     return <CTACompteRequis texte="Connecte-toi ou crée un compte pour gérer tes serveurs MCP personnalisés." />;
   }
@@ -239,8 +244,32 @@ export function McpPersonnalises({ serveurSeul, onFermer }: { serveurSeul?: stri
   );
   if (serveurSeul) return panneaux;
 
+  const tuiles = chargement
+    ? [0, 1].map((i) => (
+        <div key={i} aria-busy="true" className="flex items-center gap-3 p-2">
+          <Skeleton className="h-11 w-11 shrink-0 rounded-xl" />
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <Skeleton className="h-4 w-1/3 rounded-md" />
+            <Skeleton className="h-3 w-3/4 rounded-md" />
+          </div>
+          <Skeleton className="h-8 w-20 rounded-full" />
+        </div>
+      ))
+    : serveursTrouves.map((serveur) => (
+        <CarteMcpPersonnalise
+          key={serveur.id}
+          serveur={serveur}
+          autresNoms={nomsAutres(serveur)}
+          occupe={enCours === serveur.id}
+          desactive={!!enCours}
+          onVoirPlus={() => { setErreur(null); setMessage(null); setDetailId(serveur.id); }}
+          onActiver={() => void basculerActif(serveur)}
+          onConnecterOAuth={() => void connecterOAuth(serveur)}
+        />
+      ));
+
   return (
-    <section aria-labelledby="titre-mcp-personnalises" className="flex flex-col gap-4">
+    <>
       {emplacement && createPortal(
         <MenuAjouterMcp
           desactive={!!enCours}
@@ -250,85 +279,12 @@ export function McpPersonnalises({ serveurSeul, onFermer }: { serveurSeul?: stri
         />,
         emplacement,
       )}
-      <div>
-          <h2 id="titre-mcp-personnalises" className="font-display text-base font-semibold text-dj-texte">Serveurs MCP personnalisés</h2>
-          <p className="mt-1 text-sm leading-6 text-dj-texte-muet">Ajoute les serveurs MCP distants que tu souhaites utiliser dans l’assistant Classinus. Chaque connexion reste liée à ton compte.</p>
-      </div>
-
-      {/* 02/12/2026, demande de Bourama : le grand texte de la page était trop long. Une seule ligne reste visible,
-          le reste (authentification, OAuth, limites) se déplie au clic. */}
-      <div role="note" className="flex flex-col gap-2 border-y border-dj-bordure py-3">
-        <button
-          type="button"
-          onClick={() => setDetailsOuverts((ouvert) => !ouvert)}
-          aria-expanded={detailsOuverts}
-          className="flex w-full items-center gap-2 text-left text-sm text-dj-texte-muet"
-        >
-          <CircleAlert size={16} className="shrink-0" />
-          <span className="min-w-0 flex-1">Les jetons restent côté serveur et chaque outil demande ta confirmation.</span>
-          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-dj-texte">
-            {detailsOuverts ? "Masquer" : "En savoir plus"}
-            <ChevronDown size={14} className={`transition-transform ${detailsOuverts ? "rotate-180" : ""}`} />
-          </span>
-        </button>
-        {detailsOuverts && (
-          <div className="animate-dj-fade-in-rapide motion-reduce:animate-none flex flex-col gap-1.5 border-t border-dj-bordure pt-2 text-sm leading-6 text-dj-texte-muet">
-            <p className="font-semibold text-dj-texte">Authentification et sécurité</p>
-            <p>Les URL doivent être publiques et utiliser HTTPS. Les jetons sont conservés côté serveur et ne sont pas renvoyés à l’interface. Les outils ajoutés sont confirmés avant chaque exécution.</p>
-            <p>OAuth fonctionne si le serveur annonce les métadonnées MCP/OAuth et permet l’enregistrement dynamique du client. Pour un serveur qui fournit un jeton statique, choisis « Jeton Bearer ».</p>
-            <p className="text-xs leading-5">Limite : 1000 serveurs par compte et 50 outils découverts au maximum par serveur. Classinus utilise ces outils dans Classinus et demande une confirmation avant chaque exécution.</p>
-          </div>
-        )}
-      </div>
+      {grille && createPortal(tuiles, grille)}
 
       {!panneauOuvert && erreur && <div role="alert" className="animate-dj-fade-in-rapide motion-reduce:animate-none flex items-start gap-2 rounded-xl border border-[var(--dj-erreur)]/30 p-3 text-sm text-[var(--dj-erreur)]"><CircleAlert size={17} className="mt-0.5 shrink-0" />{erreur}</div>}
       {!panneauOuvert && message && <p role="status" className="animate-dj-fade-in-rapide motion-reduce:animate-none rounded-xl border border-dj-bordure p-3 text-sm text-dj-texte">{message}</p>}
 
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-3">
-          <h3 className="text-sm font-semibold text-dj-texte">Tes serveurs MCP</h3>
-          <button type="button" onClick={() => void recharger()} disabled={chargement || !!enCours} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-dj-texte transition-colors hover:bg-dj-surface-haute disabled:opacity-50">
-            <RefreshCw size={13} className={chargement ? "animate-spin" : ""} />Actualiser
-          </button>
-        </div>
-        {chargement ? (
-          <ul aria-busy="true" aria-label="Chargement des serveurs" className="flex flex-col divide-y divide-dj-bordure">
-            {[0, 1].map((i) => (
-              <li key={i} className="flex items-center gap-3 py-4">
-                <Skeleton className="h-9 w-9 shrink-0 rounded-xl" />
-                <div className="flex min-w-0 flex-1 flex-col gap-2">
-                  <Skeleton className="h-4 w-1/3 rounded-md" />
-                  <Skeleton className="h-3 w-3/4 rounded-md" />
-                </div>
-                <Skeleton className="h-8 w-28 rounded-lg" />
-              </li>
-            ))}
-          </ul>
-        ) : serveurs.length === 0 ? (
-          <p className="py-3 text-sm text-dj-texte-muet">Aucun serveur MCP personnalisé. Utilise « Ajouter » pour commencer.</p>
-        ) : serveursTrouves.length === 0 ? (
-          <p className="py-3 text-sm text-dj-texte-muet">Aucun de tes serveurs ne correspond à ta recherche.</p>
-        ) : (
-          <ul className="flex flex-col divide-y divide-dj-bordure">
-            {serveursTrouves.map((serveur) => (
-              <CarteMcpPersonnalise
-                key={serveur.id}
-                serveur={serveur}
-                autresNoms={nomsAutres(serveur)}
-                teste={!!tests[serveur.id]}
-                occupe={enCours === serveur.id}
-                desactive={!!enCours}
-                onVoirPlus={() => { setErreur(null); setMessage(null); setDetailId(serveur.id); }}
-                onTester={() => void tester(serveur)}
-                onConnecterOAuth={() => void connecterOAuth(serveur)}
-              />
-            ))}
-          </ul>
-        )}
-      </div>
-
       {panneaux}
-
-    </section>
+    </>
   );
 }
