@@ -12,13 +12,13 @@ import { changerAdresseFichier } from "@/lib/lecteurLateral";
 import { adresseActuelle } from "@/lib/originesFiables";
 import {
   avecAncreDe,
+  couleursDeLien,
   retenirCouleur,
   sansAncre,
   cleCouleur,
   useCouleurRetenue,
   useVersionChoisie,
   versionDeLien,
-  type VersionDocument,
 } from "@/lib/versionsDocument";
 
 // Voir la version choisie d'une présentation en plusieurs couleurs (26/12/2026, demande de Bourama). Des pastilles
@@ -91,9 +91,9 @@ function Pastille({ couleurs, nom, choisie, occupee, desactivee, surChoisir }: {
   );
 }
 
-function Barre({ id, url, nom, version }: { id: string; url: string; nom: string; version: VersionDocument }) {
+function Barre({ id, url, nom, lot }: { id: string; url: string; nom: string; lot: string }) {
   const textes = useLocale() === "en" ? TEXTES.en : TEXTES.fr;
-  const couleur = useCouleurRetenue(cleCouleur(version));
+  const couleur = useCouleurRetenue(lot);
   const origine = couleur?.origine ?? sansAncre(url);
   const [etat, setEtat] = useState<EtatCouleurs | null>(null);
   const [ouverte, setOuverte] = useState(couleur !== null);
@@ -131,7 +131,7 @@ function Barre({ id, url, nom, version }: { id: string; url: string; nom: string
   if (!etat?.disponible) return null;
 
   const afficher = (nouvelle: string | null) => {
-    retenirCouleur(cleCouleur(version), { origine, url: nouvelle });
+    retenirCouleur(lot, { origine, url: nouvelle });
     changerAdresseFichier(id, adresseActuelle(avecAncreDe(nouvelle ?? origine, url)));
   };
 
@@ -219,13 +219,22 @@ function Barre({ id, url, nom, version }: { id: string; url: string; nom: string
 export function BarreCouleurs({ id, url, nom }: { id: string; url: string; nom: string }) {
   const version = versionDeLien(url);
   const choisie = useVersionChoisie(version?.lot ?? "");
+  const seul = couleursDeLien(url);
+  // Suite complète ou copie modifiée hors lot : les couleurs seules, sans bouton de choix.
+  if (seul) {
+    return (
+      <div className="flex shrink-0 animate-dj-fade-in items-center border-b border-dj-bordure px-3 py-1.5">
+        <Barre key={seul} id={id} url={url} nom={nom} lot={seul} />
+      </div>
+    );
+  }
   if (!version || (!version.fini && choisie !== null && choisie !== version.numero)) return null;
   const avecCouleurs = (version.fini || choisie === version.numero) && sansAncre(url).toLowerCase().endsWith(".pptx");
   // Document complet sans couleurs à proposer : aucune ligne sous l'en-tête.
   if (version.fini && !avecCouleurs) return null;
   return (
     <div className="flex shrink-0 animate-dj-fade-in items-center justify-between gap-2 border-b border-dj-bordure px-3 py-1.5">
-      {avecCouleurs ? <Barre key={cleCouleur(version)} id={id} url={url} nom={nom} version={version} /> : <span />}
+      {avecCouleurs ? <Barre key={cleCouleur(version)} id={id} url={url} nom={nom} lot={cleCouleur(version)} /> : <span />}
       <BoutonChoisirVersion href={url} nom={nom} compact />
     </div>
   );

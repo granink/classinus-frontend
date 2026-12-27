@@ -22,6 +22,11 @@ export function versionDeLien(href: string | null | undefined): VersionDocument 
 /** Sous quelle clé la couleur est retenue : par fichier pour un document complet, par lot sinon. */
 export const cleCouleur = (version: VersionDocument) => (version.fini ? `${version.lot}-${version.numero}` : version.lot);
 
+/** Lot d'un fichier qui propose des couleurs sans être une version au choix (#couleurs-lot-X). */
+export function couleursDeLien(href: string | null | undefined): string | null {
+  return (href ?? "").match(/#couleurs-lot-([0-9a-f]+)$/)?.[1] ?? null;
+}
+
 export function sansAncre(href: string): string {
   return href.split("#")[0];
 }
@@ -91,7 +96,9 @@ export const useSuiteDemandee = suites.utiliser;
 /** L'adresse à lire pour ce lien : celle de la couleur retenue si c'est la version choisie. */
 export function useHrefColore(href: string): string {
   const version = versionDeLien(href);
+  const seul = couleursDeLien(href);
   const choisie = useVersionChoisie(version?.lot ?? "");
-  const couleur = useCouleurRetenue(version ? cleCouleur(version) : "");
-  return version && (version.fini || choisie === version.numero) && couleur?.url ? avecAncreDe(couleur.url, href) : href;
+  const couleur = useCouleurRetenue(version ? cleCouleur(version) : (seul ?? ""));
+  const retenue = seul !== null || (version !== null && (version.fini || choisie === version.numero));
+  return retenue && couleur?.url ? avecAncreDe(couleur.url, href) : href;
 }
