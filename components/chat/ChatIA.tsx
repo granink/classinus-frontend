@@ -357,7 +357,7 @@ export function ChatIA({
     }, 35);
   }
 
-  // Au montage et à chaque nouveau titreAccueil (nouvelle heure) : animé la
+  // Au montage et à chaque nouveau titreAccueil (prénom lu, langue changée) : animé la
   // première fois seulement, voir jouerRevelationTitre.
   useEffect(() => {
     jouerRevelationTitre();

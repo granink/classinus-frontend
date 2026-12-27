@@ -4,7 +4,7 @@
 
 import { useLocale } from "@/lib/i18n/useLocale";
 import { traduireTexteInterface } from "@/lib/i18n/interface";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { MessageSquare, Library, type LucideIcon } from "lucide-react";
 import { TeteOiseau } from "@/components/chat/TeteOiseau";
@@ -13,7 +13,7 @@ import { clesRequetes } from "@/lib/clesRequetes";
 import { lireViaCache } from "@/lib/lecturesPartagees";
 import { dateRelative } from "@/lib/dateRelative";
 import { useOuvrirChat, useOuvrirConversation } from "@/lib/contexteChat";
-import { texteAccueilTableauDeBordSelonHeure } from "@/lib/salutations";
+import { useTitreAccueil } from "@/lib/useTitreAccueil";
 import { Logo } from "@/components/Logo";
 import { Skeleton } from "@/components/Skeleton";
 import { TRAIT_ICONE_SECTION } from "@/lib/styleLignes";
@@ -71,14 +71,13 @@ export function EcranAccueil() {
   // section "activité récente" ci-dessous gère déjà le cas invité
   // (catch silencieux -- section ignorée plutôt qu'erreur).
 
-  // Titre d'accueil variable selon l'heure + révélation lettre par lettre
+  // Titre d'accueil (avec le prénom si connecté) + révélation lettre par lettre
   // (18/08/2026, demande Bourama : "on fait pareil" que le chat, voir
   // ChatFlottant.tsx/ChatIA.tsx -- même fonction partagée, voir
-  // lib/salutations.ts). Le texte de l'heure est figé au montage de la
-  // page (pas de mise à jour live tant que l'onglet reste ouvert).
+  // lib/useTitreAccueil.ts).
   const locale = useLocale();
   const t = (texte: string) => traduireTexteInterface(texte, locale);
-  const titreAccueilEcran = useMemo(() => texteAccueilTableauDeBordSelonHeure(locale), [locale]);
+  const titreAccueilEcran = useTitreAccueil(locale);
   const [titreRevele, setTitreRevele] = useState("");
   useEffect(() => {
     setTitreRevele("");

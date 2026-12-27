@@ -20,7 +20,7 @@ import { ListeHistorique } from "@/components/chat/ListeHistorique";
 import { useFermetureAuRetour } from "@/lib/contexteRetour";
 import { useFenetreDeplacable, POIGNEES_REDIMENSIONNEMENT } from "@/lib/useFenetreDeplacable";
 import { TAILLE_MIN } from "@/lib/contexteFenetres";
-import { texteAccueilSelonHeure } from "@/lib/salutations";
+import { useTitreAccueil } from "@/lib/useTitreAccueil";
 import { reinitialiserRevelationTitreAccueil } from "@/lib/revelationTitreAccueil";
 import { Skeleton } from "@/components/Skeleton";
 import { ROUTES_APP, estPageChat } from "@/lib/routesApp";
@@ -109,6 +109,7 @@ export function ChatFlottant({
   natif?: boolean;
 }) {
   const locale = useLocale();
+  const titreAccueil = useTitreAccueil(locale);
   const [compteRequis, setCompteRequis] = useState(false);
   const [historiqueOuvert, setHistoriqueOuvert] = useState(false);
   // Fondu de fermeture (18/08/2026, demande Bourama : "le popup disparaît
@@ -759,7 +760,7 @@ export function ChatFlottant({
               key={cle}
               agentId={agent.id}
               nomAgent="Classinus"
-              titreAccueil={texteAccueilSelonHeure(locale)}
+              titreAccueil={titreAccueil}
               sousTitreAccueil={SOUS_TITRE_ACCUEIL_CLOVIS}
               iconePersonnalisee={<Logo taille={40} sansFond />}
               conversationId={cle}
