@@ -10,4 +10,4 @@
 ## Reste
 
 - Bourama vérifie sur le site.
-- Sur staging seulement, pas sur main : texte des graphiques lisible sur fond sombre (d381ba05) et police du thème (4fc526cd).
+- Texte des graphiques sur fond sombre et police du thème : sur main aussi.
