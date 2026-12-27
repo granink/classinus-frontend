@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react";
 import { ouvrirDansLecteur, useDeuxColonnes, useOuvertureAuto } from "@/lib/lecteurLateral";
 import type { MessageAffiche } from "./BulleMessage";
 import { premierContenuReponse } from "./premierContenuReponse";
+import { completerMarques } from "@/lib/versionsDocument";
+import { resultatsDuMessage } from "./resultatsDuMessage";
 
 // Ouverture automatique du lecteur (demande de Bourama, 28/11/2026) : dès qu'une
 // réponse vient de se terminer, le premier fichier qu'elle contient (document, code,
@@ -33,7 +35,7 @@ export function useOuvertureAutoReponse(occupe: boolean, messages: MessageAffich
     const dernier = liste[liste.length - 1];
     if (!dernier || dernier.role !== "assistant" || dernier.automatique || dernier.interrompue) return;
 
-    const contenu = premierContenuReponse(dernier.content);
+    const contenu = premierContenuReponse(completerMarques(dernier.content, resultatsDuMessage(dernier)));
     if (contenu) ouvrirDansLecteur(contenu);
   }, [occupe]);
 }

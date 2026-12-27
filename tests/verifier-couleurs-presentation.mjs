@@ -1,7 +1,7 @@
 // Plusieurs couleurs d'une présentation (26/12/2026) : marque des liens, et défauts d'affichage corrigés alors.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { avecAncreDe, couleursDeLien, sansAncre, versionDeLien } from "../lib/versionsDocument.ts";
+import { avecAncreDe, couleursDeLien, sansAncre, versionDeLien, completerMarques } from "../lib/versionsDocument.ts";
 
 const lien = "https://api.test/documents/a.pptx#version-2-lot-ab12cd34-suite";
 assert.deepEqual(versionDeLien(lien), { numero: 2, lot: "ab12cd34", suite: true, fini: false });
@@ -18,5 +18,12 @@ assert.ok(!lire("components/chat/VoletLecteur.tsx").includes("@[34rem]"));
 
 assert.equal(couleursDeLien("https://api.test/documents/a.pptx#couleurs-lot-ab12"), "ab12");
 assert.equal(couleursDeLien(lien), null);
+
+// Marques perdues par le modèle : reprises des résultats d'outils, sans toucher aux autres adresses.
+const nu = sansAncre(lien);
+const outils = [`Document généré : ${lien} (aperçu : https://api.test/a_apercu.pdf)`];
+assert.equal(completerMarques(`[v2](${nu}) puis ${nu}.`, outils), `[v2](${lien}) puis ${lien}.`);
+assert.equal(completerMarques(`[v2](${lien})`, outils), `[v2](${lien})`);
+assert.equal(completerMarques(`${nu}?x=1 ${nu}.bak`, outils), `${nu}?x=1 ${nu}.bak`);
 
 console.log("Couleurs des présentations : OK");
