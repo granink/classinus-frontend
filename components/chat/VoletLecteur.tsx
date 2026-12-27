@@ -47,7 +47,7 @@ import { TelechargerCopierModal } from "@/components/TelechargerCopierModal";
 import { MenuActionsCarte } from "@/components/MenuActionsCarte";
 import { estFichierMarkdown } from "@/components/VisionneuseBibliotheque";
 import { BoutonCopierLien } from "./BoutonCopierLien";
-import { BoutonChoisirVersion } from "./BoutonChoisirVersion";
+import { BarreCouleurs } from "./BarreCouleurs";
 import { ContenuSiteLecteur } from "./ContenuSiteLecteur";
 import { ContenuSkillLecteur } from "./ContenuSkillLecteur";
 import { RenommerSiteLecteur } from "./RenommerSiteLecteur";
@@ -646,7 +646,7 @@ export function VoletLecteur({
           </button>
         )}
         {avecCopierLien && <BoutonCopierLien href={rendu.url} variante="texte" />}
-      {boutonEtirement("@[34rem]:hidden")}
+      {boutonEtirement("@[48rem]:hidden")}
     </>
   );
 
@@ -691,7 +691,7 @@ export function VoletLecteur({
           </button>
         )}
         {actionsEntete && actionsEntete.length > 0 && <MenuActionsCarte ariaLabel="Actions" actions={actionsEntete} />}
-      {boutonEtirement("hidden @[34rem]:flex")}
+      {boutonEtirement("hidden @[48rem]:flex")}
         {deuxColonnes && (
           <button
             type="button"
@@ -718,7 +718,7 @@ export function VoletLecteur({
       aria-label={textes.plusOutils}
       aria-expanded={menuOutils}
       title={textes.plusOutils}
-      className={`${classeBouton} ${menuOutils ? "text-dj-texte" : ""} ${surcouche ? "" : "@[34rem]:hidden"}`}
+      className={`${classeBouton} ${menuOutils ? "text-dj-texte" : ""} ${surcouche ? "" : "@[48rem]:hidden"}`}
     >
       <MoreHorizontal size={16} />
     </button>
@@ -727,7 +727,7 @@ export function VoletLecteur({
   const aEssentiels = rendu.genre === "site" || !!fichierAPartager || !!cibleTelechargement || (actionsEntete?.length ?? 0) > 0;
   const barreBasVisible = surcouche && (aEssentiels || aOutilsSecondaires);
 
-  const classeMenuEntete = `${menuOutils ? "flex animate-dj-fade-in-rapide" : "hidden"} absolute right-2 top-full z-30 mt-1 max-w-[calc(100%-1rem)] flex-wrap items-center gap-1 rounded-xl border border-dj-bordure bg-dj-surface p-1.5 shadow-lg @[34rem]:static @[34rem]:mt-0 @[34rem]:flex @[34rem]:max-w-none @[34rem]:flex-nowrap @[34rem]:gap-2 @[34rem]:animate-none @[34rem]:border-0 @[34rem]:bg-transparent @[34rem]:p-0 @[34rem]:shadow-none`;
+  const classeMenuEntete = `${menuOutils ? "flex animate-dj-fade-in-rapide" : "hidden"} absolute right-2 top-full z-30 mt-1 max-w-[calc(100%-1rem)] flex-wrap items-center gap-1 rounded-xl border border-dj-bordure bg-dj-surface p-1.5 shadow-lg @[48rem]:static @[48rem]:mt-0 @[48rem]:flex @[48rem]:max-w-none @[48rem]:flex-nowrap @[48rem]:gap-2 @[48rem]:animate-none @[48rem]:border-0 @[48rem]:bg-transparent @[48rem]:p-0 @[48rem]:shadow-none`;
   const classeFeuilleOutils = `${menuOutils ? "flex animate-dj-feuille-bas" : "hidden"} fixed inset-x-0 bottom-[calc(3.5rem+var(--safe-bottom,0px))] z-[170] flex-wrap items-center justify-center gap-1 rounded-t-2xl border border-b-0 border-dj-bordure bg-dj-surface p-3 shadow-lg`;
 
   // Les barres fixes ne peuvent pas vivre dans l'en-tête (conteneur de requêtes : il enferme les éléments fixes).
@@ -748,6 +748,7 @@ export function VoletLecteur({
   // "@container" : la largeur de l'en-tête (donc du lecteur, pas de l'écran) pilote le texte du bouton
   // « Ouvrir avec » (BoutonOuvrirAvec.tsx), qui ne garde que son icône quand le lecteur est étroit.
   const entete = (
+    <>
     <div
       className={
         enteteAligne
@@ -784,12 +785,13 @@ export function VoletLecteur({
           </>
         )}
         <div ref={setEmplacementCapture} className="flex shrink-0 empty:hidden" />
-        {rendu.genre === "fichier" && <BoutonChoisirVersion href={rendu.url} nom={rendu.titre} compact />}
         <button type="button" onClick={fermer} aria-label="Fermer le lecteur" title="Fermer le lecteur" className={classeBouton}>
           <X size={16} />
         </button>
       </div>
     </div>
+    {rendu.genre === "fichier" && <BarreCouleurs id={rendu.id} url={rendu.url} nom={rendu.titre} />}
+    </>
   );
 
   const corps = (

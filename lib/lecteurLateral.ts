@@ -194,6 +194,13 @@ export function allerALImage(index: number) {
   changer({ contenu: { ...courant, index } });
 }
 
+/** Le même contenu sur un autre fichier (autre couleur d'une présentation) : il reste ouvert, l'aperçu se recharge. */
+export function changerAdresseFichier(id: string, url: string) {
+  const courant = etat.contenu;
+  if (courant?.genre !== "fichier" || courant.id !== id || courant.url === url) return;
+  changer({ contenu: { ...courant, url } });
+}
+
 export function fermerLecteur() {
   if (etat.contenu !== null) remplacerContenu(null);
 }

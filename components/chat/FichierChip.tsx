@@ -10,6 +10,7 @@ import { useLecteurDisponible } from "@/lib/lecteurLateral";
 import { BlocExpansible } from "./BlocExpansible";
 import { CarteFichierLecteur } from "./CarteFichierLecteur";
 import { BoutonChoisirVersion } from "./BoutonChoisirVersion";
+import { useHrefColore } from "@/lib/versionsDocument";
 import { TYPE_MIME_PAR_EXTENSION, contenuLecteurFichier } from "./contenuLecteurFichier";
 import { VisionneuseImage } from "./VisionneuseImage";
 import { TYPES_MIME_OFFICE, estTypeTexteLisible, estFichierMarkdown, ContenuTexte, ContenuMarkdown, ContenuOffice } from "../VisionneuseBibliotheque";
@@ -389,7 +390,8 @@ export function FichierChip(props: { href: string; nom: string; extensionForcee?
 }
 
 function CarteDuFichier({ href: hrefEnregistre, nom, extensionForcee }: { href: string; nom: string; extensionForcee?: string }) {
-  const href = adresseActuelle(hrefEnregistre);
+  // Version choisie et recolorée : la carte, son téléchargement et son partage suivent la couleur retenue.
+  const href = adresseActuelle(useHrefColore(hrefEnregistre));
   const infos = extensionForcee && extensionForcee in EXTENSIONS_FICHIER ? extensionForcee : extensionFichier(href, nom);
   const { icone: Icone, libelle } = infos ? EXTENSIONS_FICHIER[infos] : { icone: File, libelle: "Fichier" };
 
@@ -469,7 +471,7 @@ function CarteDuFichier({ href: hrefEnregistre, nom, extensionForcee }: { href: 
   // n'existe pas (chat flottant sur une autre page, fenêtre de superposition).
   if (lecteurAuVolet && infos) {
     const contenuVolet = contenuLecteurFichier({
-      href,
+      href: adresseActuelle(hrefEnregistre),
       url: relais.href,
       nom,
       infos,

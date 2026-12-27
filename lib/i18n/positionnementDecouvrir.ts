@@ -121,6 +121,9 @@ export const EN_POSITIONNEMENT_DECOUVRIR: Record<string, string> = {
   "Un rapport, un tableau, une présentation ou un fichier de données : décris ce que tu veux obtenir et Classinus peut produire le document dans le format adapté, selon les outils disponibles. Relis toujours le résultat avant de le partager.":
     "A report, a spreadsheet, a presentation, or a data file: describe what you want and Classinus can produce the document in a suitable format, depending on the available tools. Always review the result before sharing it.",
   "Choisir le bon format": "Choose the right format",
+  "Essayer d'autres couleurs": "Try other colors",
+  "Quand Classinus propose plusieurs versions d'une présentation, choisis celle qui te plaît : dans le lecteur, des pastilles montrent la même présentation en d'autres couleurs. Tu peux aussi en demander de nouvelles.":
+    "When Classinus offers several versions of a presentation, pick the one you like: in the reader, color swatches show the same presentation in other colors. You can also ask for new ones.",
   "Classinus peut créer et exporter des documents PDF, Word, Excel, PowerPoint, LaTeX, CSV et JSON, selon ta demande et les outils disponibles.":
     "Classinus can create and export PDF, Word, Excel, PowerPoint, LaTeX, CSV, and JSON documents, depending on your request and the available tools.",
   "Partir de tes contenus": "Start from your own content",

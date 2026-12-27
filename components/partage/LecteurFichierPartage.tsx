@@ -160,14 +160,14 @@ export function LecteurFichierPartage({ code, titre }: { code: string; titre: st
       aria-label={textes.plusOutils}
       aria-expanded={menuOutils}
       title={textes.plusOutils}
-      className={`${classeBouton} ${menuOutils ? "text-dj-texte" : ""} ${telephone ? "" : "@[34rem]:hidden"}`}
+      className={`${classeBouton} ${menuOutils ? "text-dj-texte" : ""} ${telephone ? "" : "@[48rem]:hidden"}`}
     >
       <MoreHorizontal size={16} />
     </button>
   );
 
   const barreBasVisible = telephone;
-  const classeMenuEntete = `${menuOutils ? "flex animate-dj-fade-in-rapide" : "hidden"} absolute right-2 top-full z-30 mt-1 max-w-[calc(100%-1rem)] flex-wrap items-center gap-1 rounded-xl border border-dj-bordure bg-dj-surface p-1.5 shadow-lg @[34rem]:static @[34rem]:mt-0 @[34rem]:flex @[34rem]:max-w-none @[34rem]:flex-nowrap @[34rem]:gap-2 @[34rem]:animate-none @[34rem]:border-0 @[34rem]:bg-transparent @[34rem]:p-0 @[34rem]:shadow-none`;
+  const classeMenuEntete = `${menuOutils ? "flex animate-dj-fade-in-rapide" : "hidden"} absolute right-2 top-full z-30 mt-1 max-w-[calc(100%-1rem)] flex-wrap items-center gap-1 rounded-xl border border-dj-bordure bg-dj-surface p-1.5 shadow-lg @[48rem]:static @[48rem]:mt-0 @[48rem]:flex @[48rem]:max-w-none @[48rem]:flex-nowrap @[48rem]:gap-2 @[48rem]:animate-none @[48rem]:border-0 @[48rem]:bg-transparent @[48rem]:p-0 @[48rem]:shadow-none`;
   const classeFeuilleOutils = `${menuOutils ? "flex animate-dj-feuille-bas" : "hidden"} fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom,0px))] z-20 flex-wrap items-center justify-center gap-1 rounded-t-2xl border border-b-0 border-dj-bordure bg-dj-surface p-3 shadow-lg`;
 
   return (
