@@ -45,8 +45,8 @@ function Bouton({ version, nom, compact }: { version: VersionDocument; nom: stri
   );
 }
 
-/** Rien si le lien n'est pas une version au choix. */
+/** Rien si le lien n'est pas une version au choix, ou si le document est déjà complet. */
 export function BoutonChoisirVersion({ href, nom, compact = false }: { href: string; nom: string; compact?: boolean }) {
   const version = versionDeLien(href);
-  return version ? <Bouton version={version} nom={nom} compact={compact} /> : null;
+  return version && !version.fini ? <Bouton version={version} nom={nom} compact={compact} /> : null;
 }
