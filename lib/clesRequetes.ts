@@ -34,6 +34,8 @@ export const clesRequetes = {
   contexteRessources: (serveurId: string) => ["contexte-chat", "ressources", serveurId] as const,
   // Prompts (modèles de consigne) d'un connecteur ou d'une application, onglet Prompts (11/12/2026).
   contextePrompts: (serveurId: string) => ["contexte-chat", "prompts", serveurId] as const,
+  // Phrases d'accueil, lues dans Supabase (lib/phraseAccueilChoisie.ts).
+  phrasesAccueil: ["phrases-accueil"] as const,
   // Profil et statut du compte (lus par une dizaine d'écrans à l'ouverture) : une entrée par personne connectée.
   monProfil: (userId: string) => ["compte", "profil", userId] as const,
   monStatut: (userId: string) => ["compte", "statut", userId] as const,
