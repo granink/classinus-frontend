@@ -13,6 +13,7 @@ import { adresseActuelle } from "@/lib/originesFiables";
 import {
   avecAncreDe,
   couleursDeLien,
+  presentationSansMarque,
   retenirCouleur,
   sansAncre,
   cleCouleur,
@@ -91,7 +92,7 @@ function Pastille({ couleurs, nom, choisie, occupee, desactivee, surChoisir }: {
   );
 }
 
-function Barre({ id, url, nom, lot }: { id: string; url: string; nom: string; lot: string }) {
+function Barre({ id, url, nom, lot, encadree = false }: { id: string; url: string; nom: string; lot: string; encadree?: boolean }) {
   const textes = useLocale() === "en" ? TEXTES.en : TEXTES.fr;
   const couleur = useCouleurRetenue(lot);
   const origine = couleur?.origine ?? sansAncre(url);
@@ -155,8 +156,9 @@ function Barre({ id, url, nom, lot }: { id: string; url: string; nom: string; lo
   const affichee = sansAncre(url);
   const message = enCours !== null ? textes.fabrication : attendues !== null ? textes.attente : echec ? textes.erreur : null;
 
+  // Encadrée ici : sans couleurs disponibles, aucune ligne vide sous l'en-tête.
   return (
-    <div className="min-w-0 animate-dj-fade-in">
+    <div className={encadree ? "min-w-0 shrink-0 animate-dj-fade-in border-b border-dj-bordure px-3 py-1.5" : "min-w-0 animate-dj-fade-in"}>
       {!ouverte ? (
         <button
           type="button"
@@ -228,6 +230,9 @@ export function BarreCouleurs({ id, url, nom }: { id: string; url: string; nom: 
       </div>
     );
   }
+  // Lien recopié sans sa marque : l'identifiant du lecteur garde l'adresse d'origine après un changement de couleur.
+  const origine = presentationSansMarque(id.replace(/^fichier:/, ""));
+  if (!version && origine) return <Barre key={origine} id={id} url={url} nom={nom} lot={origine} encadree />;
   if (!version || (!version.fini && choisie !== null && choisie !== version.numero)) return null;
   const avecCouleurs = (version.fini || choisie === version.numero) && sansAncre(url).toLowerCase().endsWith(".pptx");
   // Document complet sans couleurs à proposer : aucune ligne sous l'en-tête.

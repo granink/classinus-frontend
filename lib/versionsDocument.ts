@@ -31,6 +31,11 @@ export function sansAncre(href: string): string {
   return href.split("#")[0];
 }
 
+/** Un .pptx sans marque : le modèle recopie souvent le lien sans son ancre. Le serveur dit ensuite s'il a des couleurs. */
+export function presentationSansMarque(href: string): string | null {
+  return !href.includes("#") && href.split("?")[0].toLowerCase().endsWith(".pptx") ? href : null;
+}
+
 /** Le même lien sur un autre fichier : la marque de version reste, le bouton de choix aussi. */
 export function avecAncreDe(url: string, href: string): string {
   const position = href.indexOf("#");
@@ -96,7 +101,7 @@ export const useSuiteDemandee = suites.utiliser;
 /** L'adresse à lire pour ce lien : celle de la couleur retenue si c'est la version choisie. */
 export function useHrefColore(href: string): string {
   const version = versionDeLien(href);
-  const seul = couleursDeLien(href);
+  const seul = couleursDeLien(href) ?? presentationSansMarque(href);
   const choisie = useVersionChoisie(version?.lot ?? "");
   const couleur = useCouleurRetenue(version ? cleCouleur(version) : (seul ?? ""));
   const retenue = seul !== null || (version !== null && (version.fini || choisie === version.numero));
