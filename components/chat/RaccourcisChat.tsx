@@ -21,9 +21,9 @@ import { routeComparaison } from "@/lib/comparaisons";
 // connectées, tirés au hasard à chaque ouverture de l'écran.
 // Deux formes, un seul composant :
 // - "bureau" (PC) : petits boutons arrondis sans cadre (icône + nom) sous la barre de
-//   saisie. Chaque bouton garde la largeur de son contenu (aucun libellé coupé) et
-//   s'allonge pour remplir sa ligne jusqu'aux bords de la barre. Fenêtre étroite :
-//   ils passent à la ligne au lieu de dépasser (27/12/2026).
+//   saisie. Chaque bouton garde la largeur de son contenu (aucun libellé coupé). À
+//   pleine largeur de la barre seulement, ils s'allongent pour toucher ses bords.
+//   Plus étroit : ils passent à la ligne, centrés, sans jamais s'étirer (28/12/2026).
 // - "mobile" : icône et nom, sans cadre, avec le même fond gris neutre que sur PC
 //   (15/12/2026, demande de Bourama), empilés l'un sous l'autre et placés AU-DESSUS de
 //   la barre de saisie (qui reste collée en bas, avec le clavier). Sur PC, aucun cadre
@@ -100,13 +100,14 @@ export function RaccourcisChat({ variante, onChoisir, visible = true }: Props) {
   if (variante === "bureau") {
     return (
       <>
-      <nav aria-label={en ? "Shortcuts" : "Raccourcis"} className="mt-3 hidden w-full flex-wrap gap-1.5 md:flex">
+      <div className="@container w-full">
+      <nav aria-label={en ? "Shortcuts" : "Raccourcis"} className="mt-3 hidden w-full flex-wrap justify-center gap-1.5 md:flex">
         {RACCOURCIS_CHAT.map((r) => (
           <button
             key={r.id}
             type="button"
             onClick={() => onChoisir(en ? r.promptEn : r.prompt)}
-            className="inline-flex flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-dj-surface-haute px-2.5 py-1.5 text-xs text-dj-texte-muet transition-colors hover:text-dj-texte"
+            className="inline-flex flex-none @[36rem]:flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-dj-surface-haute px-2.5 py-1.5 text-xs text-dj-texte-muet transition-colors hover:text-dj-texte"
           >
             {r.logos ? (
               <LogosFixes logos={r.logos} taille={14} ecart="gap-0.5" />
@@ -119,6 +120,7 @@ export function RaccourcisChat({ variante, onChoisir, visible = true }: Props) {
           </button>
         ))}
       </nav>
+      </div>
       <Link
         href={routeComparaison("claude")}
         className="mt-1.5 hidden items-center gap-1.5 self-center rounded-xl bg-dj-surface-haute px-2.5 py-1.5 text-xs text-dj-texte-muet transition-colors hover:text-dj-texte md:inline-flex"
