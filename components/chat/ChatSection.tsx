@@ -15,7 +15,7 @@ import { Logo } from "@/components/Logo";
 import { ContexteChat, type FilConversation } from "@/lib/contexteChat";
 import { useFenetres } from "@/lib/contexteFenetres";
 import { useOuvrirCatalogue } from "@/lib/contexteCatalogue";
-import { texteAccueilSelonHeure } from "@/lib/salutations";
+import { useTitreAccueil } from "@/lib/useTitreAccueil";
 import { Skeleton } from "@/components/Skeleton";
 import { VoletLecteur } from "./VoletLecteur";
 import { fermerLecteur } from "@/lib/lecteurLateral";
@@ -48,6 +48,7 @@ const SOUS_TITRE_ACCUEIL_CLOVIS = "L'IA et tes outils, réunis dans un même esp
 
 export function ChatSection() {
   const locale = useLocale();
+  const titreAccueil = useTitreAccueil(locale);
   const [connecte, setConnecte] = useState(false);
   // Détection natif : une seule source de vérité dans l'app (calculée
   // dans AppShell.tsx, voir son commentaire "data-natif" et celui de
@@ -303,7 +304,7 @@ export function ChatSection() {
                   key={cle}
                   agentId={agent.id}
                   nomAgent="Classinus"
-                  titreAccueil={texteAccueilSelonHeure(locale)}
+                  titreAccueil={titreAccueil}
                   sousTitreAccueil={SOUS_TITRE_ACCUEIL_CLOVIS}
                   iconePersonnalisee={<Logo taille={40} sansFond />}
                   conversationId={cle}
