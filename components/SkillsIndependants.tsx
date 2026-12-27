@@ -46,6 +46,7 @@ export function SkillsIndependants() {
   // La page montre d'abord la liste des skills ; un clic sur un skill (ou Nouveau skill) ouvre l'éditeur.
   const [vue, setVue] = useState<"liste" | "editeur">("liste");
   const [zipEnCours, setZipEnCours] = useState(false);
+  const [avancementZips, setAvancementZips] = useState("");
   const champZip = useRef<HTMLInputElement>(null);
   const enregistre = useRef(empreinte("", "", true, fichiersInitiaux()));
   const modifie = empreinte(nom, description, actif, fichiers) !== enregistre.current;
@@ -121,15 +122,23 @@ export function SkillsIndependants() {
     void charger();
   }
 
-  async function envoyerZip(fichier: File | undefined) {
-    if (!fichier || zipEnCours) return;
+  // Un ou plusieurs zips (27/12/2026, demande de Bourama), envoyés l'un après l'autre. Un zip refusé n'arrête
+  // pas les suivants. Avec un seul zip réussi, son skill s'ouvre comme avant.
+  async function envoyerZips(fichiers: File[]) {
+    if (!fichiers.length || zipEnCours) return;
     setZipEnCours(true); setErreur("");
-    try {
-      const cree = await importerSkillZip(fichier);
-      await charger();
-      await ouvrir(cree.id);
-    } catch (e) { setErreur(messageErreur(e)); }
-    finally { setZipEnCours(false); if (champZip.current) champZip.current.value = ""; }
+    const echecs: string[] = [];
+    let dernierCree: string | null = null;
+    for (const [rang, fichier] of fichiers.entries()) {
+      if (fichiers.length > 1) setAvancementZips(`${rang + 1}/${fichiers.length}`);
+      try { dernierCree = (await importerSkillZip(fichier)).id; }
+      catch (e) { echecs.push(fichiers.length > 1 ? `${fichier.name} : ${messageErreur(e)}` : messageErreur(e)); }
+    }
+    await charger();
+    if (fichiers.length === 1 && dernierCree) await ouvrir(dernierCree);
+    if (echecs.length) setErreur(echecs.join("\n"));
+    setZipEnCours(false); setAvancementZips("");
+    if (champZip.current) champZip.current.value = "";
   }
 
   async function sauver() {
@@ -182,17 +191,17 @@ export function SkillsIndependants() {
   const champ = "rounded border border-dj-bordure bg-transparent p-2 transition-colors focus:border-dj-bordure-forte focus:outline-none";
   const bouton = "rounded-lg px-3 py-2 text-sm transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-50";
   return <section className="flex min-w-0 flex-col gap-4">
-    {erreur && <p role="alert" className="animate-dj-fade-in-rapide rounded-lg border border-red-500/40 p-3 text-sm text-red-600">{erreur}</p>}
+    {erreur && <p role="alert" className="animate-dj-fade-in-rapide whitespace-pre-line rounded-lg border border-red-500/40 p-3 text-sm text-red-600">{erreur}</p>}
     {vue === "liste" ? <div key="liste" className="flex min-w-0 animate-dj-fade-in-rapide flex-col gap-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold">Skills et fichiers</h2>
-          <p className="text-sm text-dj-texte-muet">Crée des skills avec leurs fichiers et leurs dossiers, ou envoie-les dans un zip.</p>
+          <p className="text-sm text-dj-texte-muet">Crée des skills avec leurs fichiers et leurs dossiers, ou envoie-les dans un ou plusieurs zips.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <input ref={champZip} type="file" accept=".zip,application/zip,application/x-zip-compressed" className="hidden" onChange={e => void envoyerZip(e.target.files?.[0])} />
-          <button type="button" disabled={zipEnCours} onClick={() => champZip.current?.click()} className={`${bouton}`}>{zipEnCours ? "Envoi du zip…" : "Envoyer un zip"}</button>
-          <button type="button" onClick={nouveau} className={`bg-dj-accent-1 font-semibold text-white hover:bg-dj-accent-2 ${bouton}`}>Nouveau skill</button>
+          <input ref={champZip} type="file" multiple accept=".zip,application/zip,application/x-zip-compressed" className="hidden" onChange={e => void envoyerZips(Array.from(e.target.files ?? []))} />
+          <button type="button" disabled={zipEnCours} onClick={() => champZip.current?.click()} className={`border border-dj-bordure hover:border-dj-bordure-forte ${bouton}`}>{zipEnCours ? "Envoi du zip…" : "Envoyer des zips"}{avancementZips && <span className="ml-1 tabular-nums">{avancementZips}</span>}</button>
+          <button type="button" onClick={nouveau} className={`border border-dj-bordure hover:border-dj-bordure-forte ${bouton}`}>Nouveau skill</button>
         </div>
       </header>
       <ImportDepuisAutreIA origine="skills" />
