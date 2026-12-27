@@ -8,10 +8,26 @@ import type { Locale } from "@/lib/i18n/locale";
 import { NOMBRE_PHRASES_ACCUEIL, phraseAccueil, prenomDepuisNom } from "@/lib/salutations";
 import { supabase } from "@/lib/supabase";
 
-// La phrase est tirée une seule fois par chargement de page : la même partout, et elle ne change
-// pas d'un rendu à l'autre (sinon l'animation du titre repartirait).
+// Une phrase par chargement de page, la même partout (sinon l'animation du titre repartirait).
+// La liste défile dans l'ordre à partir d'un point tiré au hasard : aucune phrase ne revient avant
+// que toutes les autres soient passées.
+const CLE_PHRASE = "classinus_phrase_accueil";
 let indiceTire: number | null = null;
-const lireIndice = () => (indiceTire ??= Math.floor(Math.random() * NOMBRE_PHRASES_ACCUEIL));
+
+function lireIndice(): number {
+  if (indiceTire !== null) return indiceTire;
+  let indice = Math.floor(Math.random() * NOMBRE_PHRASES_ACCUEIL);
+  try {
+    const dernier = localStorage.getItem(CLE_PHRASE);
+    if (dernier !== null && Number.isInteger(Number(dernier))) indice = (Number(dernier) + 1) % NOMBRE_PHRASES_ACCUEIL;
+    localStorage.setItem(CLE_PHRASE, String(indice));
+  } catch (erreur) {
+    console.debug("useTitreAccueil : phrase précédente illisible", erreur);
+  }
+  indiceTire = indice;
+  return indice;
+}
+
 const sansAbonnement = () => () => {};
 
 // Prénom gardé sur l'appareil, par compte, pour l'afficher tout de suite à la prochaine ouverture.
