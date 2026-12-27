@@ -15,6 +15,30 @@ export function versionDeLien(href: string | null | undefined): VersionDocument 
   return trouve ? { numero: Number(trouve[1]), lot: trouve[2], fini: !!trouve[3] } : null;
 }
 
+export function sansAncre(href: string): string {
+  return href.split("#")[0];
+}
+
+const LIEN_MARQUE = /https?:\/\/[^\s)"'<>\]]+#(?:version-\d+-lot-[0-9a-f]+(?:-suite|-fini)?|couleurs-lot-[0-9a-f]+)/g;
+
+/**
+ * Remet au texte d'une réponse les marques que le modèle a perdues en recopiant les liens (27/12/2026).
+ * Les liens marqués viennent des résultats d'outils du même message.
+ */
+export function completerMarques(texte: string, resultats: (string | undefined)[]): string {
+  const marques = new Map<string, string>();
+  for (const resultat of resultats) {
+    for (const [lien] of (resultat ?? "").matchAll(LIEN_MARQUE)) marques.set(sansAncre(lien), lien);
+  }
+  let complet = texte;
+  for (const [nu, marque] of marques) {
+    // Seulement le lien entier sans marque : ni déjà marqué, ni début d'une adresse plus longue.
+    const motif = new RegExp(`${nu.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w#?/%-]|\\.\\w)`, "g");
+    complet = complet.replace(motif, () => marque);
+  }
+  return complet;
+}
+
 const CLE = "classinus_versions_choisies";
 const abonnes = new Set<() => void>();
 let choix: Record<string, number> | null = null;

@@ -56,6 +56,8 @@ import { COMPOSANTS_MARKDOWN, ContexteRenduBulle, type EtatRenduBulle } from "./
 import { ContexteSourcesConversation, sourcesPourMarqueurs } from "./ContexteSourcesConversation";
 import { besoinGreffonsRehype, useGreffonsRehypeMessage } from "./pluginsRehypeMessage";
 import { normaliserCitations } from "./citations";
+import { completerMarques } from "@/lib/versionsDocument";
+import { resultatsDuMessage } from "./resultatsDuMessage";
 import { Skeleton } from "../Skeleton";
 import { type MessageAffiche, type SegmentMessage } from "./typesMessage";
 import {
@@ -246,6 +248,13 @@ function BulleMessageInterne({
     () => sourcesPourMarqueurs(sourcesAplaties, sourcesConversation),
     [sourcesAplaties, sourcesConversation],
   );
+  // Marques des liens perdues par le modèle (choix de version, couleurs), reprises des résultats d'outils.
+  const { segments: segmentsDuMessage } = message;
+  const resultats = useMemo(
+    () => resultatsDuMessage({ segments: segmentsDuMessage, outilsResultats }),
+    [segmentsDuMessage, outilsResultats],
+  );
+  const avecMarques = (texte: string) => completerMarques(texte, resultats);
   const numerosConnus = useMemo(() => new Set(sourcesDesMarqueurs.map((s) => s.numero)), [sourcesDesMarqueurs]);
   const [texteEdition, setTexteEdition] = useState(message.content);
   // 24/09/2026 (bug remonté par Bourama : le champ "Modifier le message" restait
@@ -712,7 +721,7 @@ function BulleMessageInterne({
                         elements.push(
                           <div key={i}>
                             {rendreMarkdown(
-                              normaliserCitations(normaliserLatex(segment.texte), numerosConnus),
+                              normaliserCitations(normaliserLatex(avecMarques(segment.texte)), numerosConnus),
                               !!estEnCoursDeGeneration && i === segments.length - 1,
                             )}
                           </div>,
@@ -813,7 +822,7 @@ function BulleMessageInterne({
                   })()}
                 </div>
               ) : (
-                rendreMarkdown(normaliserCitations(normaliserLatex(message.content), numerosConnus), !!estEnCoursDeGeneration)
+                rendreMarkdown(normaliserCitations(normaliserLatex(avecMarques(message.content)), numerosConnus), !!estEnCoursDeGeneration)
               )}
             </div>
             {modeQuestionsGroupees && !estEnCoursDeGeneration && !questionDejaRepondue && !reponsesGroupeesEnvoyees && (
