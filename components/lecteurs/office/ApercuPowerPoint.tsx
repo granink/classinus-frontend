@@ -7,7 +7,6 @@ import { Skeleton } from "@/components/Skeleton";
 import { useFermetureAuRetour } from "@/lib/contexteRetour";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { documentModifiable } from "@/lib/lecteurs/documentModifiable";
-import { policeApercuPptx } from "@/lib/lecteurs/policesPptx";
 import { masquerPucesDeSelection } from "@/lib/lecteurs/pucesDiapositive";
 import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
 import { estDansFenetreSuperposition } from "@/lib/superpositionElectron";
@@ -121,7 +120,6 @@ export function ApercuPowerPoint({ tampon, nomFichier, typeMime, adresse, surErr
       .then(async ({ init }) => {
         const instance = init(conteneur, { width: LARGEUR_DIAPOSITIVE, mode: "list" });
         previewer = instance;
-        conteneur.style.fontFamily = await policeApercuPptx(tampon);
         await instance.preview(tampon);
         if (annule) return;
         if (instance.slideCount < 1) {

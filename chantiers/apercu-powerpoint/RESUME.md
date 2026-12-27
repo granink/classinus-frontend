@@ -10,4 +10,5 @@
 ## Reste
 
 - Bourama vérifie sur le site.
-- Texte des graphiques sur fond sombre et police du thème : sur main aussi.
+- Texte des graphiques sur fond sombre : sur main aussi.
+- Police du thème (4fc526cd) : retirée le 27 décembre, elle changeait l'allure du texte du lecteur. Ne pas la remettre sans accord.
