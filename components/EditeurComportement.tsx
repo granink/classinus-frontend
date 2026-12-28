@@ -493,7 +493,6 @@ export function EditeurComportement({
                   ref={inputImportDossierRef}
                   type="file"
                   className="hidden"
-                  // @ts-expect-error -- webkitdirectory n'est pas dans le typage React standard, mais bien supporté par les navigateurs
                   webkitdirectory=""
                   onChange={(e) => {
                     const fichiers = e.target.files;

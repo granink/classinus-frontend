@@ -10,7 +10,8 @@
 // - se rattacher au même tour (GET /api/chat/flux/{tour_id}?depuis=N) et reprendre exactement
 //   après le dernier événement reçu, sans doublon ni trou.
 //
-// Aucune dépendance sur le reste de l'application : l'ouverture de la connexion (jeton, langue,
+// Aucune dépendance d'exécution sur le reste de l'application (seul le type des événements est importé, et il
+// disparaît à la compilation) : l'ouverture de la connexion (jeton, langue,
 // adresse du serveur) est fournie par l'appelant, voir lib/api.ts.
 
 /**
@@ -18,6 +19,8 @@
  * chat est retiré). Distincte d'un arrêt voulu par la personne : le travail continue sur le
  * serveur et l'appelant ne doit afficher ni erreur ni « réponse interrompue ».
  */
+import type { EvenementFluxChat } from "@/components/chat/chatIA/evenementsFluxChat";
+
 export const RAISON_DEMONTAGE = "demontage";
 
 // Pauses entre deux tentatives de reconnexion, en millisecondes. La dernière valeur se répète.
@@ -91,7 +94,7 @@ export function reconnexionFluxEnCours(): boolean {
  */
 export async function lireFluxSse(
   reponse: Response,
-  surEvenement: (evenement: any) => void,
+  surEvenement: (evenement: EvenementFluxChat) => void,
   signal: AbortSignal | undefined,
   compteur: CompteurFlux,
   tolererCoupure: boolean,
@@ -206,7 +209,7 @@ export interface OptionsReprise {
   compteur: CompteurFlux;
   // Ouvre GET /api/chat/flux/{tour_id}?depuis={depuis} (jeton et langue frais à chaque appel).
   ouvrirFlux: (depuis: number, signal?: AbortSignal) => Promise<Response>;
-  surEvenement: (evenement: any) => void;
+  surEvenement: (evenement: EvenementFluxChat) => void;
   signal?: AbortSignal;
   // Ce qui a coupé la première lecture, relancé tel quel si la reconnexion échoue pour de bon.
   erreurInitiale?: unknown;

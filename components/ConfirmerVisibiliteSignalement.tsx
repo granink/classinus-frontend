@@ -34,7 +34,7 @@ export function ConfirmerVisibiliteSignalement({ signalementId }: { signalementI
       .catch(() => setSignalement(null));
   }, [signalementId]);
 
-  const champsDemandes = signalement ? CHAMPS.filter((c) => (signalement as any)[`demande_prof_${c.id}`]) : [];
+  const champsDemandes = signalement ? CHAMPS.filter((c) => signalement[`demande_prof_${c.id}` as const]) : [];
 
   async function confirmer() {
     if (!signalement) return;

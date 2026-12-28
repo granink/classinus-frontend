@@ -326,7 +326,6 @@ export function ContenuOngletBibliotheque({ actionsPourFichier, badgeInfoId, bas
         id="ajout-fab-dossier"
         type="file"
         multiple
-        // @ts-expect-error -- webkitdirectory n'est pas dans le typage React standard, mais bien supporté par les navigateurs (PC + mobile web, pas l'app native)
         webkitdirectory=""
         className="hidden"
         onChange={(e) => {

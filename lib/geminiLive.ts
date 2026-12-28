@@ -7,6 +7,19 @@ import { appelerApiStream } from "./api";
 import { ajouterTourDirect, lireEtatConversation, type IdMessage } from "./conversationPartagee";
 import { messageErreur } from "./erreurs";
 
+// Les seuls champs d'un message de Gemini Live que ce fichier lit. Google en envoie d'autres, sans effet ici.
+type MessageGeminiLive = {
+  setupComplete?: unknown;
+  toolCall?: { functionCalls?: { id: string; name: string; args?: Record<string, unknown> }[] };
+  serverContent?: {
+    modelTurn?: { parts?: { inlineData?: { data?: string } }[] };
+    outputTranscription?: { text?: unknown };
+    inputTranscription?: { text?: unknown };
+    interrupted?: boolean;
+    turnComplete?: boolean;
+  };
+};
+
 // Le modèle vocal, l'adresse de connexion, les consignes, la phrase d'accueil et la
 // description de l'outil ne sont plus écrits ici : ils viennent du serveur avec le
 // jeton (voir core/gemini_live_config.py côté backend), pour pouvoir les changer
@@ -466,7 +479,7 @@ export async function ouvrirGeminiLive(options: OptionsGeminiLive): Promise<Sess
   };
 
   websocket.onmessage = async (event) => {
-    let message: any;
+    let message: MessageGeminiLive;
     try {
       // Google peut envoyer ses messages en binaire (Blob) : on les convertit en texte avant de les lire.
       const brut = event.data instanceof Blob ? await event.data.text() : event.data;

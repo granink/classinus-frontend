@@ -124,7 +124,7 @@ export function ListeCorrectionsProf() {
   }
 
   async function demanderCeQuiManque(s: SignalementPedagogique) {
-    const manquants = CHAMPS.filter((c) => !(s as any)[`visible_${c.id}`]).map((c) => c.id);
+    const manquants = CHAMPS.filter((c) => !s[`visible_${c.id}` as const]).map((c) => c.id);
     if (manquants.length === 0) return;
     setErreur(null);
     try {
@@ -232,8 +232,8 @@ export function ListeCorrectionsProf() {
         )}
 
         {signalements?.map((s, i) => {
-          const manquants = CHAMPS.filter((c) => !(s as any)[`visible_${c.id}`]);
-          const demandeEnCours = manquants.some((c) => (s as any)[`demande_prof_${c.id}`]);
+          const manquants = CHAMPS.filter((c) => !s[`visible_${c.id}` as const]);
+          const demandeEnCours = manquants.some((c) => s[`demande_prof_${c.id}` as const]);
           const ouvert = deplies.has(s.id);
           const apercu = s.visible_question ? (s.question_texte || "-") : "Question non partagée par l'élève";
           return (
