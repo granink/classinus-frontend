@@ -9,6 +9,7 @@ import { IconeExcelCarte, IconePowerPointCarte, IconeWordCarte } from "@/compone
 import { useLecteurDisponible } from "@/lib/lecteurLateral";
 import { BlocExpansible } from "./BlocExpansible";
 import { CarteFichierLecteur } from "./CarteFichierLecteur";
+import { CarteDocument } from "./CarteDocument";
 import { BoutonChoisirVersion } from "./BoutonChoisirVersion";
 import { versionDeLien } from "@/lib/versionsDocument";
 import { ContexteCartesVersions } from "./contexteCartesVersions";
@@ -472,6 +473,14 @@ function CarteDuFichier({ href: hrefEnregistre, nom, extensionForcee }: { href: 
   // le fichier dans le lecteur à côté de la conversation (VoletLecteur.tsx). Les
   // blocs dépliables ci-dessous restent le comportement partout où ce lecteur
   // n'existe pas (chat flottant sur une autre page, fenêtre de superposition).
+  // 28/12/2026, demande de Bourama : un classeur de Classinus s'affiche aussi en carte.
+  if (lecteurAuVolet && origineFiable && infos === "xlsx") {
+    return (
+      <div className="my-2 flex w-60">
+        <CarteDocument href={hrefEnregistre} nom={nom} infos={infos} libelle={libelle} icone={Icone} />
+      </div>
+    );
+  }
   if (lecteurAuVolet && infos) {
     const contenuVolet = contenuLecteurFichier({
       href,
