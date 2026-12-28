@@ -203,6 +203,8 @@ export const EXTENSIONS_FICHIER: Record<string, { icone: typeof File; libelle: s
   gitignore: { icone: FileCode, libelle: "Gitignore" },
 };
 
+const EXTENSIONS_EN_CARTE = new Set(["pdf", "docx", "xlsx", "pptx", "md"]);
+
 export const EXTENSIONS_IMAGE = new Set(["png", "jpg", "jpeg", "webp", "gif", "bmp", "avif"]);
 
 // Types que l'import dans la bibliothèque personnelle accepte (backend,
@@ -473,8 +475,9 @@ function CarteDuFichier({ href: hrefEnregistre, nom, extensionForcee }: { href: 
   // le fichier dans le lecteur à côté de la conversation (VoletLecteur.tsx). Les
   // blocs dépliables ci-dessous restent le comportement partout où ce lecteur
   // n'existe pas (chat flottant sur une autre page, fenêtre de superposition).
-  // 28/12/2026, demande de Bourama : un classeur de Classinus s'affiche aussi en carte.
-  if (lecteurAuVolet && origineFiable && infos === "xlsx") {
+  // 28/12/2026, demande de Bourama : un document de Classinus (PDF, Word, Excel, PowerPoint, Markdown), même
+  // seul, s'affiche dans la même carte que les versions.
+  if (lecteurAuVolet && origineFiable && infos && EXTENSIONS_EN_CARTE.has(infos) && href.includes("documents/")) {
     return (
       <div className="my-2 flex w-60">
         <CarteDocument href={hrefEnregistre} nom={nom} infos={infos} libelle={libelle} icone={Icone} />
