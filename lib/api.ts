@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import type { EvenementFluxChat } from "@/components/chat/chatIA/evenementsFluxChat";
 import { obtenirOrigineAppareil } from "./origineAppareil";
 import { obtenirLocale } from "./i18n/locale";
 import {
@@ -34,7 +35,7 @@ export * from "./apiBlogAdmin";
 export async function appelerApiStream(
   chemin: string,
   corps: unknown,
-  surEvenement: (evenement: any) => void,
+  surEvenement: (evenement: EvenementFluxChat) => void,
   signal?: AbortSignal
 ) {
   try {
@@ -50,7 +51,7 @@ export async function appelerApiStream(
 async function appelerApiStreamInterne(
   chemin: string,
   corps: unknown,
-  surEvenement: (evenement: any) => void,
+  surEvenement: (evenement: EvenementFluxChat) => void,
   signal?: AbortSignal
 ) {
   const {
@@ -144,7 +145,7 @@ export async function lireEtatTourEnCours(conversationId: string): Promise<EtatT
  */
 export async function suivreTourEnCours(
   idTour: string,
-  surEvenement: (evenement: any) => void,
+  surEvenement: (evenement: EvenementFluxChat) => void,
   signal?: AbortSignal
 ): Promise<void> {
   try {

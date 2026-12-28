@@ -28,7 +28,7 @@
  * parle -- limite connue, assumée pour cette première version.
  */
 
-import { useEditor, EditorContent } from "@tiptap/react";
+import { useEditor, EditorContent, type JSONContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useRef, useState } from "react";
 import { X, Sigma, Mic, Square, Check } from "lucide-react";
@@ -40,9 +40,9 @@ import { PanneauFlottant } from "@/components/PanneauFlottant";
 
 /** Sérialise le document TipTap en `texte $latex$ texte...` -- l'inverse
  * de ce que segmenterTexteAvecFormules (BarreDeSaisie.tsx) sait lire. */
-function serialiserDocument(doc: any): string {
+function serialiserDocument(doc: JSONContent): string {
   let resultat = "";
-  function parcourir(noeud: any) {
+  function parcourir(noeud: JSONContent) {
     if (noeud.type === "text") {
       resultat += noeud.text ?? "";
     } else if (noeud.type === "maths") {
@@ -132,7 +132,7 @@ export function EditeurMathsRiche({
 
   function inserer() {
     if (!editor) return;
-    const texte = serialiserDocument(editor.getJSON() as any);
+    const texte = serialiserDocument(editor.getJSON());
     if (texte) onInserer(texte);
     else onFermer();
   }

@@ -139,7 +139,6 @@ export function OngletDossiersPublics({ analytiqueCatalogue, attacheEnCours, bas
             ref={inputDossierRef}
             type="file"
             className="hidden"
-            // @ts-expect-error -- webkitdirectory n'est pas dans le typage React standard, mais bien supporté par les navigateurs (PC + mobile web, pas l'app native)
             webkitdirectory=""
             onChange={(e) => {
               const fichiers = e.target.files;
