@@ -199,7 +199,10 @@ function LigneEntree({ entree, actif, saisie, index }: { entree: EntreePanneau; 
           <span className={entree.verrouille ? "text-dj-texte" : ""}>
             <IconeFournisseur distributeur={entree.distributeur} />
           </span>
-          <span className="min-w-0 flex-1 truncate">{entree.label}</span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate">{entree.label}</span>
+            {entree.note && <span className="block text-[11px] leading-tight text-dj-texte-muet">{entree.note}</span>}
+          </span>
           {entree.verrouille && entree.badge && (
             <span
               title={entree.libelleVerrou || undefined}
