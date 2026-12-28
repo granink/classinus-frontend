@@ -57,6 +57,9 @@ import { ContexteSourcesConversation, sourcesPourMarqueurs } from "./ContexteSou
 import { besoinGreffonsRehype, useGreffonsRehypeMessage } from "./pluginsRehypeMessage";
 import { normaliserCitations } from "./citations";
 import { completerMarques } from "@/lib/versionsDocument";
+import { lotsDuTexte } from "@/lib/cartesVersions";
+import { CartesVersions } from "./CartesVersions";
+import { ContexteCartesVersions } from "./contexteCartesVersions";
 import { resultatsDuMessage } from "./resultatsDuMessage";
 import { Skeleton } from "../Skeleton";
 import { type MessageAffiche, type SegmentMessage } from "./typesMessage";
@@ -255,6 +258,18 @@ function BulleMessageInterne({
     [segmentsDuMessage, outilsResultats],
   );
   const avecMarques = (texte: string) => completerMarques(texte, resultats);
+  // Versions au choix d'un document : montrées en cartes côte à côte une fois la réponse écrite.
+  const lotsVersions =
+    message.role === "user" || travailEnCours
+      ? []
+      : lotsDuTexte(
+          avecMarques(
+            segmentsDuMessage?.length
+              ? segmentsDuMessage.map((segment) => (segment.type === "texte" ? segment.texte : "")).join("\n")
+              : message.content,
+          ),
+        );
+  const lotsEnCartes = new Set(lotsVersions.map((l) => l.lot));
   const numerosConnus = useMemo(() => new Set(sourcesDesMarqueurs.map((s) => s.numero)), [sourcesDesMarqueurs]);
   const [texteEdition, setTexteEdition] = useState(message.content);
   // 24/09/2026 (bug remonté par Bourama : le champ "Modifier le message" restait
@@ -669,6 +684,7 @@ function BulleMessageInterne({
                 Streamlit (bloc HTML brut qui empêchait toute transformation
                 Markdown). Couleur des liens fixée sur l'accent de la charte,
                 jamais bleu. */}
+            <ContexteCartesVersions.Provider value={lotsEnCartes}>
             <div
               ref={conteneurRef}
               onMouseUp={gererFinSelection}
@@ -825,6 +841,8 @@ function BulleMessageInterne({
                 rendreMarkdown(normaliserCitations(normaliserLatex(avecMarques(message.content)), numerosConnus), !!estEnCoursDeGeneration)
               )}
             </div>
+            </ContexteCartesVersions.Provider>
+            <CartesVersions lots={lotsVersions} />
             {modeQuestionsGroupees && !estEnCoursDeGeneration && !questionDejaRepondue && !reponsesGroupeesEnvoyees && (
               <button
                 type="button"
