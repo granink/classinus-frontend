@@ -11,7 +11,7 @@ import { lireCarte, type CarteVersion } from "@/lib/cartesVersions";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { ouvrirDansLecteur, useLecteurDisponible } from "@/lib/lecteurLateral";
 import { adresseActuelle } from "@/lib/originesFiables";
-import { useHrefColore, versionDeLien } from "@/lib/versionsDocument";
+import { versionDeLien } from "@/lib/versionsDocument";
 import { BoutonChoisirVersion } from "./BoutonChoisirVersion";
 import { contenuLecteurFichier } from "./contenuLecteurFichier";
 
@@ -27,7 +27,7 @@ export function CarteDocument({ href: hrefEcrit, nom, infos, libelle, icone: Ico
   const textes = locale === "en" ? TEXTES.en : TEXTES.fr;
   const [carte, setCarte] = useState<CarteVersion | null>(null);
   const lecteurDisponible = useLecteurDisponible();
-  const href = adresseActuelle(useHrefColore(hrefEcrit));
+  const href = adresseActuelle(hrefEcrit);
 
   useEffect(() => {
     let actif = true;
@@ -53,8 +53,8 @@ export function CarteDocument({ href: hrefEcrit, nom, infos, libelle, icone: Ico
   }
 
   return (
-    <div className="flex w-full flex-1 flex-col rounded-xl border border-dj-bordure p-2.5">
-      <button type="button" onClick={ouvrir} aria-label={`${textes.ouvrir} ${nom}`} className="block w-full overflow-hidden rounded-lg border border-dj-bordure">
+    <div className="flex w-full flex-1 flex-col overflow-hidden rounded-xl border border-dj-bordure">
+      <button type="button" onClick={ouvrir} aria-label={`${textes.ouvrir} ${nom}`} className="block w-full border-b border-dj-bordure">
         {carte?.image ? (
           <img src={carte.image} alt="" loading="lazy" className="aspect-[1200/630] w-full animate-dj-fade-in object-cover" />
         ) : (
@@ -63,12 +63,11 @@ export function CarteDocument({ href: hrefEcrit, nom, infos, libelle, icone: Ico
           </span>
         )}
       </button>
-      <p className="mt-2 flex items-center gap-1.5 text-[13px] font-medium text-dj-texte">
-        <Icone size={14} className="shrink-0" />
-        <span className="truncate">{nom}</span>
-      </p>
-      <p className="mb-2 mt-0.5 flex-1 text-[12px] leading-snug text-dj-texte-muet">{description}</p>
-      <BoutonChoisirVersion href={hrefEcrit} nom={nom} />
+      <div className="flex flex-1 flex-col p-3 [&>div]:mb-0">
+        <p className="truncate text-[13px] font-medium text-dj-texte">{nom}</p>
+        <p className="mb-2 mt-0.5 flex-1 text-[12px] leading-snug text-dj-texte-muet">{description}</p>
+        <BoutonChoisirVersion href={hrefEcrit} nom={nom} />
+      </div>
     </div>
   );
 }
