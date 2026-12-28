@@ -119,15 +119,17 @@ export function RaccourcisChat({ variante, onChoisir, visible = true }: Props) {
             {en ? r.labelEn : r.label}
           </button>
         ))}
+        {/* Pleine largeur : « Comparer à Claude » garde sa ligne. Plus étroit : il suit les autres boutons. */}
+        <span aria-hidden className="hidden h-0 basis-full @[36rem]:block" />
+        <Link
+          href={routeComparaison("claude")}
+          className="inline-flex flex-none items-center gap-1.5 @[36rem]:-mt-1.5 rounded-xl bg-dj-surface-haute px-2.5 py-1.5 text-xs text-dj-texte-muet transition-colors hover:text-dj-texte"
+        >
+          <IconeFournisseur distributeur="claude" taille={14} />
+          {en ? "Compare with Claude" : "Comparer à Claude"}
+        </Link>
       </nav>
       </div>
-      <Link
-        href={routeComparaison("claude")}
-        className="mt-1.5 hidden items-center gap-1.5 self-center rounded-xl bg-dj-surface-haute px-2.5 py-1.5 text-xs text-dj-texte-muet transition-colors hover:text-dj-texte md:inline-flex"
-      >
-        <IconeFournisseur distributeur="claude" taille={14} />
-        {en ? "Compare with Claude" : "Comparer à Claude"}
-      </Link>
       </>
     );
   }
