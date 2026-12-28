@@ -35,7 +35,7 @@ export function OuvrirAvecApercu({
       ? createPortal(
           <>
             {info && <span className="px-1 text-[11px] text-dj-texte-muet">{info}</span>}
-            {aUneApplication && <BoutonOuvrirAvec enEntete nomFichier={nomFichier} typeMime={typeMime} adresse={adresse} />}
+            {aUneApplication && <BoutonOuvrirAvec enMenu nomFichier={nomFichier} typeMime={typeMime} adresse={adresse} />}
           </>,
           entete.menu,
         )

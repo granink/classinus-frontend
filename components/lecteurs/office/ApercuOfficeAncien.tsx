@@ -14,14 +14,17 @@ import { Skeleton } from "@/components/Skeleton";
 
 export function ApercuOfficeAncien({ adresse, titre, typeMime }: { adresse: string; titre: string; typeMime?: string | null }) {
   const [charge, setCharge] = useState(false);
-  // Dans le lecteur à côté du chat : le bouton « Ouvrir avec » va dans son en-tête, pas dans une seconde barre.
+  // Dans le lecteur à côté du chat : le bouton « Ouvrir avec » va dans son panneau (ordinateur) ou son en-tête.
   const entete = useContext(ContexteEnteteLecteur);
   const urlVisionneuse = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(adresse)}`;
   return (
     <div className="flex h-full min-h-0 flex-col">
       {entete ? (
         entete.emplacement &&
-        createPortal(<BoutonOuvrirAvec enEntete nomFichier={titre} typeMime={typeMime} adresse={adresse} />, entete.emplacement)
+        createPortal(
+          <BoutonOuvrirAvec enEntete enMenu={!!entete.menu} nomFichier={titre} typeMime={typeMime} adresse={adresse} />,
+          entete.menu ?? entete.emplacement,
+        )
       ) : (
         <div className="flex shrink-0 justify-end border-b border-dj-bordure bg-dj-surface px-3 py-2">
           <BoutonOuvrirAvec nomFichier={titre} typeMime={typeMime} adresse={adresse} />

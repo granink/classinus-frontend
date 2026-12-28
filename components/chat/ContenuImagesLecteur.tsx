@@ -90,7 +90,7 @@ export function ContenuImagesLecteur({
         <button
           type="button"
           onClick={() => setZoom(1)}
-          className="min-w-[3.25rem] rounded-lg px-1 text-center text-xs tabular-nums text-dj-texte-muet transition-colors hover:text-dj-texte"
+          className="min-w-[3.25rem] shrink-0 whitespace-nowrap rounded-lg px-1 text-center text-xs tabular-nums text-dj-texte-muet transition-colors hover:text-dj-texte"
         >
           {Math.round(zoom * 100)} %
         </button>

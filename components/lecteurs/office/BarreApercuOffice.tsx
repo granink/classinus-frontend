@@ -42,7 +42,7 @@ export function BarreApercuOffice(props: Props) {
     return entete.emplacement ? (
       <>
         {createPortal(<OutilsEntete {...props} avecOuvrirAvec={!entete.menu} />, entete.emplacement)}
-        {entete.menu && createPortal(<BoutonOuvrirAvec enEntete nomFichier={props.nomFichier} typeMime={props.typeMime} adresse={props.adresse} />, entete.menu)}
+        {entete.menu && createPortal(<BoutonOuvrirAvec enMenu nomFichier={props.nomFichier} typeMime={props.typeMime} adresse={props.adresse} />, entete.menu)}
       </>
     ) : null;
   }
@@ -80,7 +80,7 @@ function OutilsEntete({ info, zoom, onZoomAvant, onZoomArriere, onAjuster, zoomM
       <button type="button" onClick={onZoomArriere} disabled={zoom <= zoomMin} aria-label={t.zoomArriere} title={`${t.zoomArriere} (${pourcentage})`} className={CLASSE_BOUTON_ENTETE}>
         <Minus size={16} />
       </button>
-      <span className="hidden w-9 text-center text-xs tabular-nums text-dj-texte-muet sm:inline">{pourcentage}</span>
+      <span className="hidden min-w-[2.75rem] shrink-0 whitespace-nowrap text-center text-xs tabular-nums text-dj-texte-muet sm:inline">{pourcentage}</span>
       <button type="button" onClick={onZoomAvant} disabled={zoom >= ZOOM_MAX} aria-label={t.zoomAvant} title={`${t.zoomAvant} (${pourcentage})`} className={CLASSE_BOUTON_ENTETE}>
         <Plus size={16} />
       </button>
