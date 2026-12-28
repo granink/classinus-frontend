@@ -4,6 +4,7 @@
 
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Download, File as IconeFichier, Folder, Loader2 } from "lucide-react";
+import { BarreDansEntete } from "@/components/lecteurs/BarreDansEntete";
 import { colorierCode } from "@/components/chat/FichierCode";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { extensionDeLien, langageDeCode } from "@/lib/langagesCode";
@@ -62,11 +63,11 @@ function FichierDeLArchive({ entree, onRetour }: { entree: EntreeArchive; onReto
   const bouton = "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte";
   return (
     <div className="flex min-h-0 flex-1 flex-col animate-dj-fade-in-rapide">
-      <div className="flex shrink-0 items-center gap-2 border-b border-dj-bordure px-2 py-1">
+      <BarreDansEntete classeBarre="flex shrink-0 items-center gap-2 border-b border-dj-bordure px-2 py-1">
         <button type="button" onClick={onRetour} aria-label={t.retourArchive} title={t.retourArchive} className={bouton}>
           <ChevronLeft size={16} />
         </button>
-        <span className="min-w-0 flex-1 truncate text-xs text-dj-texte">{entree.chemin}</span>
+        <span className="min-w-0 max-w-[12rem] flex-1 truncate text-xs text-dj-texte">{entree.chemin}</span>
         <button
           type="button"
           onClick={() => void entree.lire().then((blob) => telechargerContenuLocal(nom, blob)).catch(() => setContenu({ genre: "erreur" }))}
@@ -76,7 +77,7 @@ function FichierDeLArchive({ entree, onRetour }: { entree: EntreeArchive; onReto
         >
           <Download size={15} />
         </button>
-      </div>
+      </BarreDansEntete>
       <div className="min-h-0 flex-1 overflow-auto p-3">
         {!contenu && <Loader2 size={20} className="mx-auto mt-6 animate-spin text-dj-texte-muet" />}
         {contenu?.genre === "texte" && (

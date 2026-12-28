@@ -12,6 +12,7 @@ import {
   ArrowRightToLine,
   ArrowUpToLine,
   Check,
+  ChevronDown,
   Code2,
   Copy,
   Eye,
@@ -205,10 +206,10 @@ export function VoletLecteur({
   // Emplacement des outils des aperçus dans l'en-tête (voir ContexteEnteteLecteur.tsx).
   const [emplacementOutils, setEmplacementOutils] = useState<HTMLElement | null>(null);
   const [emplacementCapture, setEmplacementCapture] = useState<HTMLDivElement | null>(null);
-  const enteteLecteur = useMemo(() => ({ emplacement: emplacementOutils }), [emplacementOutils]);
+  const [emplacementMenu, setEmplacementMenu] = useState<HTMLElement | null>(null);
   const textes = textesLecteurs(useLocale());
   // Outils secondaires (zoom, Formaté, Brut, Copier...) : en ligne quand le lecteur est large, dans un menu
-  // « ⋯ » quand il est étroit (sur téléphone : feuille qui monte au dessus de la barre du bas).
+  // à chevron (sur téléphone : feuille qui monte au dessus de la barre du bas).
   const [menuOutils, setMenuOutils] = useState(false);
   const [groupeSecondaire, setGroupeSecondaire] = useState<HTMLDivElement | null>(null);
   const [aOutilsSecondaires, setAOutilsSecondaires] = useState(false);
@@ -226,6 +227,18 @@ export function VoletLecteur({
   const [actualisationSite, setActualisationSite] = useState(0);
   const textesSite = textesLecteurSite(useLocale());
   const racineRef = useRef<HTMLElement | null>(null);
+  // Nombre de boutons rangés dans le menu : un seul s'affiche directement, le chevron n'apparaît qu'à partir de deux.
+  const [nombreAuMenu, setNombreAuMenu] = useState(0);
+  useEffect(() => {
+    if (!emplacementMenu?.parentElement?.parentElement) return;
+    const menu = emplacementMenu.parentElement.parentElement;
+    const compter = () => setNombreAuMenu(menu.querySelectorAll("button, a").length);
+    compter();
+    const observateur = new MutationObserver(compter);
+    observateur.observe(menu, { childList: true, subtree: true });
+    return () => observateur.disconnect();
+  }, [emplacementMenu]);
+  const enMenu = nombreAuMenu > 1;
   const largeurRef = useRef(largeur);
   largeurRef.current = largeur;
   const etirementRef = useRef(false);
@@ -312,6 +325,10 @@ export function VoletLecteur({
   // n'en est pas un : la même colonne, déjà chargée, est seulement posée en position fixe sur toute la fenêtre
   // (voir `styleEcranComplet`), donc le fichier ne se recharge pas et son défilement et son zoom restent.
   const surcouche = !deuxColonnes;
+  const enteteLecteur = useMemo(
+    () => ({ emplacement: emplacementOutils, menu: emplacementMenu, unique: !surcouche }),
+    [emplacementOutils, emplacementMenu, surcouche],
+  );
   const enEcranComplet = ecranComplet && deuxColonnes;
   const styleEcranComplet: React.CSSProperties = {
     position: "fixed",
@@ -483,7 +500,8 @@ export function VoletLecteur({
   useEffect(() => {
     if (!menuOutils) return;
     function surAppui(e: PointerEvent) {
-      if (e.target instanceof Element && e.target.closest("[data-menu-outils]")) return;
+      // Les listes ouvertes depuis le menu (« Ouvrir avec »...) sont posées dans le corps de la page.
+      if (e.target instanceof Element && e.target.closest('[data-menu-outils], [role="menu"], [role="dialog"][data-contenant-flottant]')) return;
       setMenuOutils(false);
     }
     function surTouche(e: KeyboardEvent) {
@@ -580,17 +598,15 @@ export function VoletLecteur({
   const avecCopierLien =
     rendu.genre === "fichier" && !rendu.telechargeable && rendu.typeMime !== "text/uri-list" && !!(rendu.typeMime || rendu.positionType);
 
-  // Sur une page de l'app (28/11/2026, demande de Bourama), le lecteur prend la
+  // Sur ordinateur, partout (28/12/2026, demande de Bourama), comme sur les pages quand le lecteur prend la
   // place de la page : son en-tête a la même hauteur et le même trait du bas que
   // l'en-tête des pages (EnTeteApp.tsx) et que celui du chat collé à droite
   // (ChatFlottant.tsx), pour que les trois lignes se prolongent.
-  const enteteAligne = surPage && !surcouche;
+  const enteteAligne = !surcouche;
 
-  // Outils du lecteur (19/12/2026, demande de Bourama) : trop de boutons alignés se serraient ou sortaient du cadre.
-  // Les essentiels (agrandir, partager, télécharger, fermer) restent toujours visibles. Le reste (zoom, Formaté,
-  // Brut, Copier) est en ligne quand le lecteur est large, et passe dans un menu « ⋯ » quand il est étroit. Le choix
-  // suit la largeur du lecteur (conteneur de l'en-tête), pas celle de l'écran. Sur téléphone, les essentiels sont
-  // dans une barre fixe en bas, et le menu devient une feuille qui monte au dessus d'elle.
+  // Outils du lecteur (28/12/2026, demande de Bourama : une seule barre, peu de boutons). Sur ordinateur, restent
+  // visibles les outils de l'aperçu (zoom, pages), Télécharger, Plein écran, le chevron et Fermer ; tout le reste est
+  // dans le menu à chevron. Sur téléphone, les essentiels sont dans une barre fixe en bas et le reste dans une feuille.
   const boutonEtirement = (classe: string) =>
     deuxColonnes && peutEtirer && !ecranComplet ? (
           <button
@@ -608,10 +624,8 @@ export function VoletLecteur({
           </button>
         ) : null;
 
-  const secondaires = (
+  const outilsTexte = (
     <>
-      {/* Outils de l'aperçu ouvert (zoom, Ouvrir avec) : posés ici par l'aperçu lui même. */}
-      <div ref={setEmplacementOutils} className="flex items-center gap-1 empty:hidden" />
         {estMarkdown(rendu) && (
           <>
             <button
@@ -646,11 +660,10 @@ export function VoletLecteur({
           </button>
         )}
         {avecCopierLien && <BoutonCopierLien href={rendu.url} variante="texte" />}
-      {boutonEtirement("@[34rem]:hidden")}
     </>
   );
 
-  const essentiels = (
+  const boutonsSite = (
     <>
         {/* Site publié : Copier le lien et Partager toujours sous le doigt, y compris sur téléphone. */}
         {rendu.genre === "site" && (
@@ -667,6 +680,11 @@ export function VoletLecteur({
             </button>
           </>
         )}
+    </>
+  );
+
+  const boutonPartager = (
+    <>
         {fichierAPartager && (
           <BoutonPartagerVisuel
             partage={partageFichier}
@@ -675,6 +693,11 @@ export function VoletLecteur({
             libelle={textesPartage.partagerFichierLibelle}
           />
         )}
+    </>
+  );
+
+  const boutonTelecharger = (
+    <>
         {cibleTelechargement && (
           <button
             type="button"
@@ -690,8 +713,11 @@ export function VoletLecteur({
             <IconeTelechargement href={cibleTelechargement.url} size={16} />
           </button>
         )}
-        {actionsEntete && actionsEntete.length > 0 && <MenuActionsCarte ariaLabel="Actions" actions={actionsEntete} />}
-      {boutonEtirement("hidden @[34rem]:flex")}
+    </>
+  );
+
+  const boutonEcranComplet = (
+    <>
         {deuxColonnes && (
           <button
             type="button"
@@ -710,6 +736,26 @@ export function VoletLecteur({
     </>
   );
 
+  // Téléphone : la feuille des outils et la barre du bas, inchangées.
+  const secondaires = (
+    <>
+      <div ref={setEmplacementOutils} className="flex items-center gap-1 empty:hidden" />
+      {outilsTexte}
+      {boutonEtirement("@[34rem]:hidden")}
+    </>
+  );
+
+  const essentiels = (
+    <>
+      {boutonsSite}
+      {boutonPartager}
+      {boutonTelecharger}
+      {actionsEntete && actionsEntete.length > 0 && <MenuActionsCarte ariaLabel="Actions" actions={actionsEntete} />}
+      {boutonEtirement("hidden @[34rem]:flex")}
+      {boutonEcranComplet}
+    </>
+  );
+
   const boutonPlus = (
     <button
       type="button"
@@ -718,7 +764,7 @@ export function VoletLecteur({
       aria-label={textes.plusOutils}
       aria-expanded={menuOutils}
       title={textes.plusOutils}
-      className={`${classeBouton} ${menuOutils ? "text-dj-texte" : ""} ${surcouche ? "" : "@[34rem]:hidden"}`}
+      className={`${classeBouton} ${menuOutils ? "text-dj-texte" : ""}`}
     >
       <MoreHorizontal size={16} />
     </button>
@@ -727,7 +773,6 @@ export function VoletLecteur({
   const aEssentiels = rendu.genre === "site" || !!fichierAPartager || !!cibleTelechargement || (actionsEntete?.length ?? 0) > 0;
   const barreBasVisible = surcouche && (aEssentiels || aOutilsSecondaires);
 
-  const classeMenuEntete = `${menuOutils ? "flex animate-dj-fade-in-rapide" : "hidden"} absolute right-2 top-full z-30 mt-1 max-w-[calc(100%-1rem)] flex-wrap items-center gap-1 rounded-xl border border-dj-bordure bg-dj-surface p-1.5 shadow-lg @[34rem]:static @[34rem]:mt-0 @[34rem]:flex @[34rem]:max-w-none @[34rem]:flex-nowrap @[34rem]:gap-2 @[34rem]:animate-none @[34rem]:border-0 @[34rem]:bg-transparent @[34rem]:p-0 @[34rem]:shadow-none`;
   const classeFeuilleOutils = `${menuOutils ? "flex animate-dj-feuille-bas" : "hidden"} fixed inset-x-0 bottom-[calc(3.5rem+var(--safe-bottom,0px))] z-[170] flex-wrap items-center justify-center gap-1 rounded-t-2xl border border-b-0 border-dj-bordure bg-dj-surface p-3 shadow-lg`;
 
   // Les barres fixes ne peuvent pas vivre dans l'en-tête (conteneur de requêtes : il enferme les éléments fixes).
@@ -774,17 +819,65 @@ export function VoletLecteur({
         {sousTitre && <p className="truncate text-[11px] text-dj-texte-muet">{sousTitre}</p>}
       </div>
       <div className="flex shrink-0 items-center gap-2">
-        {!surcouche && (
+        {surcouche ? (
           <>
-            <div ref={setGroupeSecondaire} data-menu-outils="" className={classeMenuEntete}>
-              {secondaires}
+            <div ref={setEmplacementCapture} className="flex shrink-0 empty:hidden" />
+            {rendu.genre === "fichier" && <BoutonChoisirVersion href={rendu.url} nom={rendu.titre} compact />}
+          </>
+        ) : (
+          <>
+            {/* Outils de l'aperçu (zoom, pages) : posés ici par l'aperçu lui même. */}
+            <div ref={setEmplacementOutils} className="flex items-center gap-1 empty:hidden" />
+            {boutonTelecharger}
+            {boutonEcranComplet}
+            {enMenu && (
+              <button
+                type="button"
+                data-menu-outils=""
+                onClick={() => setMenuOutils((ouvert) => !ouvert)}
+                aria-label={textes.plusOutils}
+                aria-expanded={menuOutils}
+                title={textes.plusOutils}
+                className={`${classeBouton} ${menuOutils ? "text-dj-texte" : ""}`}
+              >
+                <ChevronDown size={16} className={`transition-transform duration-200 ${menuOutils ? "rotate-180" : ""}`} />
+              </button>
+            )}
+            {/* Toujours monté (les aperçus y posent leurs boutons) : menu sous le chevron, ou bouton seul dans la barre. */}
+            <div
+              data-menu-outils=""
+              className={
+                enMenu
+                  ? `${menuOutils ? "flex animate-dj-fade-in-rapide" : "hidden"} absolute right-2 top-full z-30 mt-1 w-max min-w-[9rem] max-w-64 flex-col gap-1 rounded-xl border border-dj-bordure bg-dj-surface p-1.5 shadow-lg`
+                  : "flex items-center empty:hidden"
+              }
+            >
+              <div className="flex flex-wrap items-center gap-1 empty:hidden">
+                {boutonsSite}
+                {boutonPartager}
+                {outilsTexte}
+                <div ref={setEmplacementMenu} className="contents" />
+                <div ref={setEmplacementCapture} className="contents" />
+                {boutonEtirement("")}
+              </div>
+              {rendu.genre === "fichier" && <BoutonChoisirVersion href={rendu.url} nom={rendu.titre} compact />}
+              {actionsEntete?.map((action) => (
+                <button
+                  key={action.cle}
+                  type="button"
+                  onClick={() => {
+                    setMenuOutils(false);
+                    action.onClick();
+                  }}
+                  className={`flex items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition-colors hover:bg-dj-surface-haute ${action.destructif ? "text-red-500" : "text-dj-texte"}`}
+                >
+                  {action.icone}
+                  {action.label}
+                </button>
+              ))}
             </div>
-            {aOutilsSecondaires && boutonPlus}
-            {essentiels}
           </>
         )}
-        <div ref={setEmplacementCapture} className="flex shrink-0 empty:hidden" />
-        {rendu.genre === "fichier" && <BoutonChoisirVersion href={rendu.url} nom={rendu.titre} compact />}
         <button type="button" onClick={fermer} aria-label="Fermer le lecteur" title="Fermer le lecteur" className={classeBouton}>
           <X size={16} />
         </button>

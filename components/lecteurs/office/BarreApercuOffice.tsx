@@ -39,7 +39,12 @@ export function BarreApercuOffice(props: Props) {
   const entete = useContext(ContexteEnteteLecteur);
   if (entete) {
     // Dans le lecteur : rien tant que l'en-tête n'est pas monté, puis les outils dans l'en-tête.
-    return entete.emplacement ? createPortal(<OutilsEntete {...props} />, entete.emplacement) : null;
+    return entete.emplacement ? (
+      <>
+        {createPortal(<OutilsEntete {...props} avecOuvrirAvec={!entete.menu} />, entete.emplacement)}
+        {entete.menu && createPortal(<BoutonOuvrirAvec enEntete nomFichier={props.nomFichier} typeMime={props.typeMime} adresse={props.adresse} />, entete.menu)}
+      </>
+    ) : null;
   }
   return <BarreSeule {...props} />;
 }
@@ -66,7 +71,7 @@ function BarreSeule({ info, zoom, onZoomAvant, onZoomArriere, onAjuster, zoomMin
   );
 }
 
-function OutilsEntete({ info, zoom, onZoomAvant, onZoomArriere, onAjuster, zoomMin = ZOOM_MIN, nomFichier, typeMime, adresse }: Props) {
+function OutilsEntete({ info, zoom, onZoomAvant, onZoomArriere, onAjuster, zoomMin = ZOOM_MIN, nomFichier, typeMime, adresse, avecOuvrirAvec }: Props & { avecOuvrirAvec: boolean }) {
   const t = textesLecteurs(useLocale());
   const pourcentage = `${Math.round(zoom * 100)} %`;
   return (
@@ -82,7 +87,7 @@ function OutilsEntete({ info, zoom, onZoomAvant, onZoomArriere, onAjuster, zoomM
       <button type="button" onClick={onAjuster} aria-label={t.ajusterLargeur} title={t.ajusterLargeur} className={CLASSE_BOUTON_ENTETE}>
         <Maximize size={15} />
       </button>
-      <BoutonOuvrirAvec enEntete nomFichier={nomFichier} typeMime={typeMime} adresse={adresse} />
+      {avecOuvrirAvec && <BoutonOuvrirAvec enEntete nomFichier={nomFichier} typeMime={typeMime} adresse={adresse} />}
     </>
   );
 }

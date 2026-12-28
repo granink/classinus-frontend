@@ -3,7 +3,7 @@
 "use client";
 
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Check, MoreVertical, X } from "lucide-react";
+import { Check, ChevronDown, X } from "lucide-react";
 import { ContexteChat, type FilConversation } from "@/lib/contexteChat";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { useLocale } from "@/lib/i18n/useLocale";
@@ -16,7 +16,7 @@ import { HAUTEUR_MENU_PX, LARGEUR_MENU_PX, LONGUEUR_MAX_TITRE, MenuFil } from ".
 // messages. Maintenant le chat a sa vraie ligne, comme toutes les autres pages
 // (même hauteur, même trait du bas que EnTeteApp.tsx), et les messages commencent
 // en dessous. Dans cette ligne :
-// - à gauche, le titre de la conversation ouverte avec ses trois points (le même
+// - à gauche, le titre de la conversation ouverte avec son chevron (le même
 //   menu que dans l'historique : Épingler, Renommer, Supprimer) ;
 // - au centre, l'emplacement du bouton du modèle (ChatIA.tsx y affiche son bouton
 //   par un portail, comme dans le chat collé) ;
@@ -159,7 +159,7 @@ export function EnTeteChatPleinEcran({
               menu || confirmation ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet"
             }`}
           >
-            <MoreVertical size={16} strokeWidth={2.25} />
+            <ChevronDown size={16} strokeWidth={2.25} />
           </button>
         </div>
       )}

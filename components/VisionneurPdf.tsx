@@ -20,6 +20,7 @@ import { RotateCw, ZoomIn as IconZoomIn, ZoomOut as IconZoomOut } from "lucide-r
 import { AnimatePresence } from "framer-motion";
 import { Skeleton } from "./Skeleton";
 import { AvisPdfLent } from "./AvisPdfLent";
+import { BarreDansEntete } from "@/components/lecteurs/BarreDansEntete";
 import { telecharger } from "@/lib/telecharger";
 import { IconeTelechargement, LibelleTelechargement, MessageEchecTelechargement } from "@/components/EtatTelechargement";
 
@@ -354,7 +355,7 @@ function VisionneurPdfCharge({
         <PageALaDemande />
       </Pages>
 
-      <div className="flex items-center justify-center gap-2 border-t border-dj-bordure px-3 py-2 text-xs text-dj-texte-muet">
+      <BarreDansEntete classeBarre="flex items-center justify-center gap-2 border-t border-dj-bordure px-3 py-2 text-xs text-dj-texte-muet">
         <ZoomOut
           className="flex items-center gap-1 rounded-full border border-dj-bordure p-1.5 transition-colors hover:text-dj-texte"
           aria-label="Zoom arrière"
@@ -371,7 +372,7 @@ function VisionneurPdfCharge({
         >
           <IconZoomIn size={14} />
         </ZoomIn>
-      </div>
+      </BarreDansEntete>
     </Root>
     <AnimatePresence>
       {lent && (

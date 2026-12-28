@@ -29,7 +29,19 @@ export function OuvrirAvecApercu({
   const aUneApplication = editeurPourFichier(nomFichier, typeMime) !== null;
 
   const bouton = <BoutonOuvrirAvec nomFichier={nomFichier} typeMime={typeMime} adresse={adresse} />;
-  // Dans le lecteur à côté du chat : la ligne d'information reste en haut de l'aperçu, le bouton monte dans l'en-tête.
+  // Ordinateur : aucune ligne sous l'en-tête, le bouton et l'information vont dans le menu à chevron.
+  if (entete?.unique) {
+    return entete.menu
+      ? createPortal(
+          <>
+            {info && <span className="px-1 text-[11px] text-dj-texte-muet">{info}</span>}
+            {aUneApplication && <BoutonOuvrirAvec enEntete nomFichier={nomFichier} typeMime={typeMime} adresse={adresse} />}
+          </>,
+          entete.menu,
+        )
+      : null;
+  }
+  // Téléphone : la ligne d'information reste en haut de l'aperçu, le bouton monte dans l'en-tête.
   return (
     <>
       {entete && aUneApplication && entete.emplacement &&

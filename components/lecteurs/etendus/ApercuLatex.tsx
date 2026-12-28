@@ -4,6 +4,7 @@
 
 import { useMemo, useState } from "react";
 import { useCodeColorie } from "@/components/chat/FichierCode";
+import { BarreDansEntete } from "@/components/lecteurs/BarreDansEntete";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { lireTexte } from "@/lib/lecteurs/lireTexte";
 import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
@@ -28,7 +29,7 @@ export function ApercuLatex({ href, titre }: ProprietesApercu) {
   const source = echec || vue === "source";
   return (
     <div className="flex min-h-0 flex-1 flex-col animate-dj-fade-in-rapide">
-      <div className="flex shrink-0 items-center gap-1 border-b border-dj-bordure px-3 py-1.5">
+      <BarreDansEntete classeBarre="flex shrink-0 items-center gap-1 border-b border-dj-bordure px-3 py-1.5">
         {echec ? (
           <span className="text-xs text-dj-texte-muet">{t.latexNonCompile}</span>
         ) : (
@@ -38,7 +39,7 @@ export function ApercuLatex({ href, titre }: ProprietesApercu) {
             </button>
           ))
         )}
-      </div>
+      </BarreDansEntete>
       {source ? (
         <div className="min-h-0 flex-1 overflow-auto p-3">
           <pre className="whitespace-pre-wrap break-words rounded-lg bg-[var(--dj-fond)] px-4 py-3 font-code text-[13px] leading-relaxed">

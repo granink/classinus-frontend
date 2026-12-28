@@ -232,6 +232,9 @@ export function ChatSection() {
         />
 
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <div className="flex min-h-0 flex-1">
+            {/* 28/12/2026 : la ligne du titre reste dans la colonne du chat, le lecteur monte jusqu'en haut. */}
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           {estDesktop && (
             <EnTeteChatPleinEcran
               fil={filActif}
@@ -241,7 +244,6 @@ export function ChatSection() {
               }}
             />
           )}
-          <div className="flex min-h-0 flex-1">
             <div
               onMouseDownCapture={fermerFenetresAuClic}
               // Telephone : un glissement vers la droite sur cette zone ouvre le menu.
@@ -326,6 +328,7 @@ export function ChatSection() {
                   emplacementModele={estDesktop ? emplacementModele : null}
                 />
               )}
+            </div>
             </div>
 
             {/* Lecteur à côté du chat (27/11/2026) : s'ouvre quand on clique un fichier,

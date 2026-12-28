@@ -11,6 +11,12 @@ import { createContext } from "react";
 // `emplacement` reste nul le temps que l'en-tête se monte : l'aperçu n'affiche alors rien, pour ne pas faire
 // clignoter une barre qui disparaîtrait aussitôt.
 
-export type EnteteLecteur = { emplacement: HTMLElement | null };
+export type EnteteLecteur = {
+  emplacement: HTMLElement | null;
+  /** Ordinateur : une seule barre. Les aperçus n'en dessinent aucune autre (voir BarreDansEntete.tsx). */
+  unique?: boolean;
+  /** Menu à chevron de l'en-tête, pour les outils secondaires. */
+  menu?: HTMLElement | null;
+};
 
 export const ContexteEnteteLecteur = createContext<EnteteLecteur | null>(null);
