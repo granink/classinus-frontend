@@ -51,6 +51,8 @@ type ModeleDisponible = {
   libelles_bientot?: Record<string, string>;
   groupe?: number | null;
   libelles_badge?: Record<string, string>;
+  // Mention affichée sous le nom (28/12/2026), par langue, vide sans texte.
+  libelles_note?: Record<string, string>;
   // Spécialités du modèle (07/12/2026), plusieurs possibles, vides tant que le classement n'est pas fait (Supabase, modeles_llm.specialites).
   specialites?: string[];
   rangs_specialites?: Record<string, number>;
@@ -235,7 +237,7 @@ export function SelecteurModeleHaut({
 
   function ligneDisponible(m: ModeleDisponible) {
     return (
-      <OptionModele key={m.modele_id} actif={!vitrineChoisie && modeleSelectionne === m.modele_id} distributeur={m.distributeur} onClick={() => choisir(m.modele_id)}>
+      <OptionModele key={m.modele_id} actif={!vitrineChoisie && modeleSelectionne === m.modele_id} distributeur={m.distributeur} onClick={() => choisir(m.modele_id)} note={libelleParLangue(m.libelles_note)}>
         {m.label}
       </OptionModele>
     );
@@ -434,6 +436,7 @@ function OptionModele({
   inerte = false,
   libelleVerrou = "",
   badge = "",
+  note = "",
   distributeur,
   onClick,
   children,
@@ -448,6 +451,7 @@ function OptionModele({
   libelleVerrou?: string;
   // Badge Max des modèles frontière, à droite à la place du verrou ; vide sans badge.
   badge?: string;
+  note?: string;
   distributeur: string | null;
   onClick: () => void;
   children: string;
@@ -469,7 +473,10 @@ function OptionModele({
       <span className={verrouille ? "text-dj-texte" : ""}>
         <IconeFournisseur distributeur={distributeur} />
       </span>
-      <span className="min-w-0 flex-1 truncate">{children}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate">{children}</span>
+        {note && <span className="block text-[11px] leading-tight text-dj-texte-muet">{note}</span>}
+      </span>
       {/* Le badge (Max) prend la place du verrou, sur la ligne grisée ; sans badge, c'est le verrou. */}
       {verrouille && badge && (
         <span
