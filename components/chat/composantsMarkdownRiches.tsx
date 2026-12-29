@@ -18,6 +18,7 @@
 // de l'application et ne change jamais. Les valeurs qui varient passent par
 // des contextes : un contexte qui change remet à jour les composants sans
 // jamais les démonter.
+import { langageEffectif } from "@/lib/langageBloc";
 import { CLASSE_RANGEE_FICHIERS } from "@/lib/remarkRangeesFichiers";
 import { useLecteurDisponible } from "@/lib/lecteurLateral";
 import {
@@ -116,8 +117,9 @@ function PreMarkdownBrut({ children }: { children?: ReactNode }) {
   if (!isValidElement(enfant)) return <pre>{children}</pre>;
 
   const props = enfant.props as { className?: string; children?: ReactNode };
-  const langage = (props.className || "").replace("language-", "").trim();
+  const etiquette = (props.className || "").replace("language-", "").trim();
   const code = texteBrut(props.children).replace(/\n$/, "");
+  const langage = langageEffectif(etiquette, code);
 
   switch (langage) {
     case "mermaid":

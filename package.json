@@ -6,6 +6,7 @@
     "dev": "next dev",
     "prebuild": "node tests/verifier-regles.mjs && node tests/verifier-composants-natifs.mjs && node tests/verifier-couleurs-theme.mjs && node tests/verifier-skeletons.mjs",
     "test:bibliotheques-differees": "node tests/verifier-bibliotheques-differees.mjs",
+    "test:latex": "node tests/verifier-latex.mjs",
     "test:collage-fichiers": "node --experimental-strip-types tests/verifier-collage-fichiers.mjs",
     "test:barre-laterale": "node tests/verifier-barre-laterale.mjs",
     "test:regles": "node tests/verifier-regles.mjs",

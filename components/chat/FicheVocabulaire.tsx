@@ -4,6 +4,7 @@
 
 import { Languages } from "lucide-react";
 import type { FicheVocabulaireData } from "./FicheRevision";
+import { TexteFormules } from "./TexteFormules";
 
 // Sous-composant de FicheRevision.tsx (voir ce fichier pour le contexte
 // général, le schéma JSON complet et ce qui est hors scope). Affiche une
@@ -20,8 +21,8 @@ export function FicheVocabulaire({ fiche }: { fiche: FicheVocabulaireData }) {
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {fiche.termes.map((terme, index) => (
           <div key={index} className="rounded-cgpt-carte border border-dj-bordure bg-dj-surface-haute p-3">
-            <p className="text-sm font-semibold text-dj-texte">{terme.terme}</p>
-            <p className="mt-1 text-xs text-dj-texte-muet">{terme.definition}</p>
+            <p className="text-sm font-semibold text-dj-texte"><TexteFormules texte={terme.terme} /></p>
+            <p className="mt-1 text-xs text-dj-texte-muet"><TexteFormules texte={terme.definition} /></p>
             {terme.exemple && <p className="mt-1.5 text-xs italic text-dj-texte-muet">« {terme.exemple} »</p>}
           </div>
         ))}

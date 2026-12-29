@@ -15,6 +15,7 @@ import { MESSAGES } from "@/lib/erreurs";
 import { obtenirLocale } from "@/lib/i18n/locale";
 import { TEXTES_QUESTION } from "@/lib/textesQuestionRiche";
 import { useLocale } from "@/lib/i18n/useLocale";
+import { TexteFormules } from "./TexteFormules";
 
 // Rend un bloc ```question du markdown -- même famille que ```qcm
 // (QCMInteractif.tsx) et ```fiche (FicheRevision.tsx). Ajouté le
@@ -187,7 +188,7 @@ export function QuestionInteractive({
 
   return (
     <div className="my-3 flex animate-dj-fade-in flex-col rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4">
-      <p className="text-sm font-semibold text-dj-texte">{donnee.question}</p>
+      <p className="text-sm font-semibold text-dj-texte"><TexteFormules texte={donnee.question} /></p>
 
       {donnee.type === "multi_champs" ? (
         <QuestionMultiChamps

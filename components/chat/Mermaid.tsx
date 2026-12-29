@@ -24,6 +24,7 @@ import {
   variantHorizontale,
   type TailleSvg,
 } from "@/lib/diagrammeLisible";
+import { formulesPourMermaid } from "@/lib/formulesMermaid";
 
 let compteurMermaid = 0;
 
@@ -103,6 +104,8 @@ function initialiserMermaid(mermaid: MoteurMermaid, famille: string) {
     // render() réussit quand même, avec son propre dessin d'erreur générique.
     // Avec cette option, render() lève une vraie exception.
     suppressErrorRendering: true,
+    // Formules "$$...$$" des libellés dessinées avec KaTeX sur tous les navigateurs.
+    forceLegacyMathML: true,
     themeVariables: {
       background: v("--dj-surface"),
       primaryColor: v("--dj-surface-haute"),
@@ -121,7 +124,7 @@ function initialiserMermaid(mermaid: MoteurMermaid, famille: string) {
 }
 
 async function dessiner(mermaid: MoteurMermaid, definition: string): Promise<Rendu> {
-  const { svg } = await mermaid.render(`mermaid-${++compteurMermaid}`, definition);
+  const { svg } = await mermaid.render(`mermaid-${++compteurMermaid}`, formulesPourMermaid(definition));
   return { svg, taille: lireTailleSvg(svg), depart: positionDepart(definition) };
 }
 

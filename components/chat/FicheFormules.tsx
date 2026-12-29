@@ -5,6 +5,7 @@
 import { Sigma } from "lucide-react";
 import { katexDiffere } from "@/lib/bibliothequesDifferees";
 import type { FicheFormulesData } from "./FicheRevision";
+import { TexteFormules } from "./TexteFormules";
 
 // Sous-composant de FicheRevision.tsx (voir ce fichier pour le contexte
 // général, le schéma JSON complet et ce qui est hors scope). Affiche une
@@ -62,12 +63,12 @@ export function FicheFormules({ fiche }: { fiche: FicheFormulesData }) {
       <div className="flex flex-col gap-2">
         {fiche.items.map((item, index) => (
           <div key={index} className="rounded-cgpt-carte border border-dj-bordure bg-dj-surface-haute p-3">
-            <p className="text-xs font-medium text-dj-texte-muet">{item.nom}</p>
+            <p className="text-xs font-medium text-dj-texte-muet"><TexteFormules texte={item.nom} /></p>
             <div
               className="mt-1 max-w-full text-center text-sm text-dj-texte"
               dangerouslySetInnerHTML={{ __html: rendreExpressionKatex(katex, item.expression) }}
             />
-            {item.description && <p className="mt-1.5 text-xs text-dj-texte-muet">{item.description}</p>}
+            {item.description && <p className="mt-1.5 text-xs text-dj-texte-muet"><TexteFormules texte={item.description} /></p>}
           </div>
         ))}
       </div>

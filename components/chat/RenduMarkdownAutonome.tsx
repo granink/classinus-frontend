@@ -20,6 +20,7 @@
 // modifié (seul un `export` a été ajouté sur ses utilitaires) pour ne
 // jamais risquer une régression dans le chat.
 
+import { langageEffectif } from "@/lib/langageBloc";
 import { isValidElement, memo, useMemo, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import dynamic from "next/dynamic";
@@ -75,8 +76,9 @@ function creerComposants({ conversationId, sources, onRepondreQuestion, question
     if (!isValidElement(enfant)) return <pre>{children}</pre>;
 
     const props = enfant.props as { className?: string; children?: ReactNode };
-    const langage = (props.className || "").replace("language-", "").trim();
+    const etiquette = (props.className || "").replace("language-", "").trim();
     const code = texteBrut(props.children).replace(/\n$/, "");
+    const langage = langageEffectif(etiquette, code);
 
     switch (langage) {
       case "mermaid":

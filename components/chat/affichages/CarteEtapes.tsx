@@ -4,6 +4,7 @@
 
 import { analyserEtapes, type EtapesDonnees } from "@/lib/affichagesRiches";
 import { AffichageRiche, creerMemoireAffichage, nomFichierImage, useTextesAffichages } from "./AffichageRiche";
+import { TexteFormules } from "../TexteFormules";
 
 // Bloc ```etapes : une marche à suivre numérotée (installer, configurer, réparer...). Chaque étape a
 // un titre court et, au besoin, une explication. Format dans lib/affichagesRiches.ts.
@@ -32,9 +33,9 @@ function ContenuEtapes({ donnees }: { donnees: EtapesDonnees }) {
               <div className={`min-w-0 flex-1 ${derniere ? "" : "pb-4"}`}>
                 <p className="break-words pt-0.5 text-sm font-semibold">
                   <span className="sr-only">{t.etapeNumero(i + 1)} : </span>
-                  {e.titre}
+                  <TexteFormules texte={e.titre} />
                 </p>
-                {e.description && <p className="mt-0.5 break-words text-sm text-dj-texte-muet">{e.description}</p>}
+                {e.description && <p className="mt-0.5 break-words text-sm text-dj-texte-muet"><TexteFormules texte={e.description} /></p>}
               </div>
             </li>
           );

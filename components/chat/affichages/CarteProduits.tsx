@@ -5,6 +5,7 @@
 import { Check, ExternalLink, Minus, X } from "lucide-react";
 import { analyserProduits, type ProduitsDonnees, type ValeurAttribut } from "@/lib/affichagesRiches";
 import { AffichageRiche, creerMemoireAffichage, nomFichierImage, useTextesAffichages } from "./AffichageRiche";
+import { TexteFormules } from "../TexteFormules";
 
 // Bloc ```produits : 2 à 4 produits côte à côte, avec des lignes d'attributs alignées (un oui/non
 // s'affiche en coche ou en croix). Pas de défilement horizontal : colonnes de largeur égale, le texte
@@ -48,7 +49,7 @@ function ContenuProduits({ donnees }: { donnees: ProduitsDonnees }) {
                 )}
                 <span className="block break-words font-semibold">{p.nom}</span>
                 {p.prix && <span className="mt-0.5 block font-medium tabular-nums">{p.prix}</span>}
-                {p.resume && <span className="mt-0.5 block break-words text-[11px] text-dj-texte-muet">{p.resume}</span>}
+                {p.resume && <span className="mt-0.5 block break-words text-[11px] text-dj-texte-muet"><TexteFormules texte={p.resume} /></span>}
                 {p.lien && (
                   <a
                     href={p.lien}

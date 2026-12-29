@@ -3,7 +3,8 @@
 import { defaultUrlTransform } from "react-markdown";
 import { type PluggableList } from "unified";
 import remarkGfm from "remark-gfm";
-import { PLUGINS_FORMULES, normaliserDelimiteursLatex } from "@/lib/formulesDollar";
+import { PLUGINS_FORMULES } from "@/lib/formulesDollar";
+import { reparerLatex } from "@/lib/reparerLatex";
 import { remarkDomainesNus } from "@/lib/remarkDomainesNus";
 import { remarkRangeesMedias } from "@/lib/remarkRangeesMedias";
 import { remarkRangeesFichiers } from "@/lib/remarkRangeesFichiers";
@@ -66,7 +67,7 @@ export function nettoyerMarkdownPourLecture(source: string): string {
 // qui sépare un montant d'une formule vit dans le lecteur Markdown (PLUGINS_FORMULES,
 // lib/formulesDollar.ts) ; cette fonction ne convertit plus que les délimiteurs explicites.
 export function normaliserLatex(texte: string): string {
-  return normaliserDelimiteursLatex(texte);
+  return reparerLatex(texte);
 }
 
 // 03/11/2026, demande Bourama : pendant la génération, un lien Markdown encore en train

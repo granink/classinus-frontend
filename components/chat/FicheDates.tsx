@@ -4,6 +4,7 @@
 
 import { CalendarDays } from "lucide-react";
 import type { FicheDatesData } from "./FicheRevision";
+import { TexteFormules } from "./TexteFormules";
 
 // Sous-composant de FicheRevision.tsx (voir ce fichier pour le contexte
 // général, le schéma JSON complet et ce qui est hors scope). Affiche une
@@ -26,9 +27,9 @@ export function FicheDates({ fiche }: { fiche: FicheDatesData }) {
             )}
             <span className="relative z-10 mt-1 h-3.5 w-3.5 shrink-0 rounded-full border-2 border-dj-accent-1 bg-dj-surface" />
             <div>
-              <p className="text-xs font-semibold text-dj-accent-1-texte">{evt.date}</p>
-              <p className="mt-0.5 text-sm text-dj-texte">{evt.texte}</p>
-              {evt.description && <p className="mt-1 text-xs text-dj-texte-muet">{evt.description}</p>}
+              <p className="text-xs font-semibold text-dj-accent-1-texte"><TexteFormules texte={evt.date} /></p>
+              <p className="mt-0.5 text-sm text-dj-texte"><TexteFormules texte={evt.texte} /></p>
+              {evt.description && <p className="mt-1 text-xs text-dj-texte-muet"><TexteFormules texte={evt.description} /></p>}
             </div>
           </div>
         ))}

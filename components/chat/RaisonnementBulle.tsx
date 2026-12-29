@@ -7,6 +7,7 @@ import { useLocale } from "@/lib/i18n/useLocale";
 import { useState, useEffect, useRef } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { IconeReflexion } from "./IconeReflexion";
+import { TexteReflexion } from "./TexteReflexion";
 import { BoutonReplierReflexion, revenirAuTitre } from "./BoutonReplierReflexion";
 
 // Affiche le raisonnement interne du modèle : consomme les événements SSE
@@ -108,9 +109,7 @@ export function RaisonnementBulle({
         }`}
       >
         <div className="overflow-hidden">
-          <div className="mt-1.5 whitespace-pre-wrap border-l-2 border-dj-bordure pb-9 pl-3 text-[13px] italic leading-relaxed text-dj-texte-muet">
-            {texte}
-          </div>
+          <TexteReflexion texte={texte} ouvert={ouvert} className="mt-1.5 border-l-2 border-dj-bordure pb-9 pl-3" />
         </div>
       </div>
       {ouvert && <BoutonReplierReflexion onReplier={replierEtRevenirEnHaut} />}

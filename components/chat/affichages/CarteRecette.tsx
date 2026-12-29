@@ -14,6 +14,7 @@ import {
   type RecetteDonnees,
 } from "@/lib/affichagesRiches";
 import { AffichageRiche, creerMemoireAffichage, nomFichierImage, useTextesAffichages } from "./AffichageRiche";
+import { TexteFormules } from "../TexteFormules";
 
 // Bloc ```recette : ingrédients et étapes, avec un réglage des portions qui recalcule les quantités.
 // Les quantités écrites en lettres ("une pincée") ne changent pas. Format dans lib/affichagesRiches.ts.
@@ -27,7 +28,7 @@ function ContenuRecette({ donnees }: { donnees: RecetteDonnees }) {
   return (
     <div className="p-4">
       <p className="text-base font-semibold">{donnees.titre}</p>
-      {donnees.description && <p className="mt-1 text-sm text-dj-texte-muet">{donnees.description}</p>}
+      {donnees.description && <p className="mt-1 text-sm text-dj-texte-muet"><TexteFormules texte={donnees.description} /></p>}
 
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="flex items-center gap-2 rounded-full border border-dj-bordure bg-dj-surface-haute py-1 pl-3 pr-1 text-sm">
@@ -73,7 +74,7 @@ function ContenuRecette({ donnees }: { donnees: RecetteDonnees }) {
                   <span className="min-w-[4.5rem] shrink-0 font-medium tabular-nums">
                     {q !== undefined && formaterQuantite(q, locale)} {ing.unite}
                   </span>
-                  <span className="min-w-0 break-words">{ing.nom}</span>
+                  <span className="min-w-0 break-words"><TexteFormules texte={ing.nom} /></span>
                 </li>
               );
             })}
@@ -87,7 +88,7 @@ function ContenuRecette({ donnees }: { donnees: RecetteDonnees }) {
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-dj-surface-haute text-xs font-semibold tabular-nums">
                   {i + 1}
                 </span>
-                <span className="min-w-0 break-words pt-0.5">{etape}</span>
+                <span className="min-w-0 break-words pt-0.5"><TexteFormules texte={etape} /></span>
               </li>
             ))}
           </ol>
@@ -96,7 +97,7 @@ function ContenuRecette({ donnees }: { donnees: RecetteDonnees }) {
 
       {donnees.notes && (
         <div className="mt-4 rounded-xl border border-dj-bordure bg-dj-surface-haute px-3 py-2 text-xs text-dj-texte-muet">
-          <span className="font-semibold text-dj-texte">{t.recetteNotes}</span> {donnees.notes}
+          <span className="font-semibold text-dj-texte">{t.recetteNotes}</span> <TexteFormules texte={donnees.notes} />
         </div>
       )}
     </div>

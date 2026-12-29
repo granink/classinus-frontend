@@ -7,6 +7,7 @@ import { Table2 } from "lucide-react";
 import type { FicheTableauComparatifData } from "./FicheRevision";
 import { classeTailleTableau } from "@/lib/lisibilite";
 import { useTableLargeur } from "@/lib/useTableLargeur";
+import { TexteFormules } from "./TexteFormules";
 
 // Sous-composant de FicheRevision.tsx (voir ce fichier pour le contexte
 // général, le schéma JSON complet et ce qui est hors scope). Affiche un
@@ -59,7 +60,7 @@ export function FicheTableauComparatif({ fiche }: { fiche: FicheTableauComparati
               <th className="font-semibold text-dj-texte">{titreLabel}</th>
               {colonnes.map((colonne, index) => (
                 <th key={index} className="font-semibold text-dj-texte">
-                  {colonne}
+                  <TexteFormules texte={colonne} />
                 </th>
               ))}
             </tr>
@@ -67,10 +68,10 @@ export function FicheTableauComparatif({ fiche }: { fiche: FicheTableauComparati
           <tbody>
             {fiche.lignes.map((ligne, index) => (
               <tr key={index}>
-                <td className="font-medium text-dj-texte">{ligne.label}</td>
+                <td className="font-medium text-dj-texte"><TexteFormules texte={ligne.label} /></td>
                 {ligne.valeurs.map((valeur, i) => (
                   <td key={i} className="text-dj-texte-muet">
-                    {valeur}
+                    <TexteFormules texte={valeur} />
                   </td>
                 ))}
               </tr>

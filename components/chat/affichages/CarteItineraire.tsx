@@ -6,6 +6,7 @@ import { useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { analyserItineraire, type ItineraireDonnees } from "@/lib/affichagesRiches";
 import { AffichageRiche, creerMemoireAffichage, nomFichierImage, useTextesAffichages } from "./AffichageRiche";
+import { TexteFormules } from "../TexteFormules";
 
 // Bloc ```itineraire : un parcours jour par jour, chaque jour avec ses étapes dans l'ordre.
 // Un seul jour : pas d'onglets. Plusieurs jours : un onglet par jour (les onglets passent à la ligne,
@@ -60,7 +61,7 @@ function ContenuItineraire({ donnees }: { donnees: ItineraireDonnees }) {
               </div>
               <div className={`min-w-0 flex-1 ${derniere ? "" : "pb-4"}`}>
                 <p className="break-words text-sm font-medium">
-                  {e.nom}
+                  <TexteFormules texte={e.nom} />
                   {e.lien && (
                     <a
                       href={e.lien}
@@ -74,7 +75,7 @@ function ContenuItineraire({ donnees }: { donnees: ItineraireDonnees }) {
                     </a>
                   )}
                 </p>
-                {e.description && <p className="mt-0.5 break-words text-xs text-dj-texte-muet">{e.description}</p>}
+                {e.description && <p className="mt-0.5 break-words text-xs text-dj-texte-muet"><TexteFormules texte={e.description} /></p>}
               </div>
             </li>
           );
