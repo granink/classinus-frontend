@@ -51,6 +51,8 @@ import { SignatureModele, type ModeleReponse } from "./SignatureModele";
 import { SuggestionsSuivi } from "./SuggestionsSuivi";
 import { extraireSuggestionsSuivi, retirerBlocSuivi } from "@/lib/suggestionsSuivi";
 import { OutilResultatBulle, OutilEnCours } from "./OutilResultatBulle";
+import { CarteDocumentLong } from "./CarteDocumentLong";
+import { identifiantsDocumentsLongs } from "@/lib/documentsLongs";
 import { ouvrirPosition } from "./visionneurPositionEvenement";
 import { COMPOSANTS_MARKDOWN, ContexteRenduBulle, type EtatRenduBulle } from "./composantsMarkdownRiches";
 import { ContexteSourcesConversation, sourcesPourMarqueurs } from "./ContexteSourcesConversation";
@@ -255,6 +257,13 @@ function BulleMessageInterne({
     [segmentsDuMessage, outilsResultats],
   );
   const avecMarques = (texte: string) => completerMarques(texte, resultats);
+  const documentsLongs = useMemo(
+    () => identifiantsDocumentsLongs([
+      ...(segmentsDuMessage ?? []).flatMap((segment) => (segment.type === "outil" ? [segment] : [])),
+      ...(outilsResultats ?? []),
+    ]),
+    [segmentsDuMessage, outilsResultats],
+  );
   const numerosConnus = useMemo(() => new Set(sourcesDesMarqueurs.map((s) => s.numero)), [sourcesDesMarqueurs]);
   const [texteEdition, setTexteEdition] = useState(message.content);
   // 24/09/2026 (bug remonté par Bourama : le champ "Modifier le message" restait
@@ -859,6 +868,7 @@ function BulleMessageInterne({
       {!estUtilisateur && !enTimeline && outilsResultats && outilsResultats.length > 0 && (
         <OutilResultatBulle resultats={outilsResultats} texteMessage={message.content} reponseTerminee={!estEnCoursDeGeneration} />
       )}
+      {!estUtilisateur && documentsLongs.map((id) => <CarteDocumentLong key={id} id={id} />)}
       {/* Bloc "Fichier(s) généré(s)" retiré (04/09/2026, demande Bourama) :
           ne reste plus que le lien que le modèle écrit lui-même dans sa
           réponse (rendu ci-dessus par le composant `a` custom, qui bascule
