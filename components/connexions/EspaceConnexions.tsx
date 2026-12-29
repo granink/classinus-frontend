@@ -13,6 +13,7 @@ import { ROUTES_PERSONNALISER } from "@/lib/routesPersonnaliser";
 import { CTACompteRequis } from "@/components/CTACompteRequis";
 import { EmplacementAjout, EmplacementTuiles, RechercheConnexions, SignalNombreTuiles } from "@/lib/rechercheConnexions";
 import { McpPersonnalises } from "@/components/connexions/McpPersonnalises";
+import { ConnecteursAjoutes } from "@/components/connexions/ConnecteursAjoutes";
 import { type EtatConnexion } from "@/components/connexions/CarteConnexion";
 import { TuileConnexion } from "@/components/connexions/TuileConnexion";
 import { PanneauConnexion } from "@/components/connexions/PanneauConnexion";
@@ -47,6 +48,8 @@ function EspaceConnexionsContenu() {
   const [emplacementAjout, setEmplacementAjout] = useState<HTMLDivElement | null>(null);
   const [grilleTuiles, setGrilleTuiles] = useState<HTMLDivElement | null>(null);
   const [nombreTuiles, setNombreTuiles] = useState(0);
+  const [nombreProposes, setNombreProposes] = useState(0);
+  const [versionPerso, setVersionPerso] = useState(0);
   const [lignes, setLignes] = useState<Record<string, Ligne>>({});
   const [enCours, setEnCours] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -122,11 +125,11 @@ function EspaceConnexionsContenu() {
   const sections = CATEGORIES_AFFICHEES
     .filter((c) => filtre === TOUS || filtre === c.valeur)
     .map((c) => ({ ...c, applications: trouvees.filter((a) => categorieConnexion(a.nom) === c.valeur) }))
-    .filter((c) => c.applications.length > 0 || (c.valeur === "autres" && filtre === TOUS && nombreTuiles > 0));
+    .filter((c) => c.applications.length > 0 || (c.valeur === "autres" && filtre === TOUS && nombreTuiles + nombreProposes > 0));
   // 27/12/2026, demande de Bourama : les connecteurs ajoutés par la personne sont rangés avec les autres
   // (catégorie « Autres »), sans bloc à part. Le filtre « Personnalisés » les montre seuls.
   if (filtre === ONGLET_MCP_PERSONNALISES) sections.push({ valeur: "autres", libelle: "Personnalisés", applis: [], applications: [] });
-  else if (filtre === TOUS && nombreTuiles > 0 && !sections.some((c) => c.valeur === "autres")) sections.push({ valeur: "autres", libelle: "Autres", applis: [], applications: [] });
+  else if (filtre === TOUS && nombreTuiles + nombreProposes > 0 && !sections.some((c) => c.valeur === "autres")) sections.push({ valeur: "autres", libelle: "Autres", applis: [], applications: [] });
 
   return (
     <section className="flex flex-col gap-4">
@@ -193,7 +196,8 @@ function EspaceConnexionsContenu() {
         <EmplacementAjout.Provider value={emplacementAjout}>
           <EmplacementTuiles.Provider value={grilleTuiles}>
             <SignalNombreTuiles.Provider value={setNombreTuiles}>
-              <McpPersonnalises />
+              <McpPersonnalises key={versionPerso} />
+              {filtre !== ONGLET_MCP_PERSONNALISES && <ConnecteursAjoutes signalerNombre={setNombreProposes} onAjoute={() => setVersionPerso((v) => v + 1)} />}
             </SignalNombreTuiles.Provider>
           </EmplacementTuiles.Provider>
         </EmplacementAjout.Provider>
