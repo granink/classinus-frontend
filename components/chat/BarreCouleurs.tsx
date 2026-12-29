@@ -92,12 +92,12 @@ function Pastille({ couleurs, nom, choisie, occupee, desactivee, surChoisir }: {
   );
 }
 
-function Barre({ id, url, nom, lot, encadree = false }: { id: string; url: string; nom: string; lot: string; encadree?: boolean }) {
+function Barre({ id, url, nom, lot, encadree = false, depliee = false }: { id: string; url: string; nom: string; lot: string; encadree?: boolean; depliee?: boolean }) {
   const textes = useLocale() === "en" ? TEXTES.en : TEXTES.fr;
   const couleur = useCouleurRetenue(lot);
   const origine = couleur?.origine ?? sansAncre(url);
   const [etat, setEtat] = useState<EtatCouleurs | null>(null);
-  const [ouverte, setOuverte] = useState(couleur !== null);
+  const [ouverte, setOuverte] = useState(depliee || couleur !== null);
   const [enCours, setEnCours] = useState<number | null>(null);
   const [echec, setEchec] = useState(false);
   // Nombre de palettes au moment de la demande, tant qu'on attend les nouvelles.
@@ -226,7 +226,7 @@ export function BarreCouleurs({ id, url, nom }: { id: string; url: string; nom: 
   if (seul) {
     return (
       <div className="flex shrink-0 animate-dj-fade-in items-center border-b border-dj-bordure px-3 py-1.5">
-        <Barre key={seul} id={id} url={url} nom={nom} lot={seul} />
+        <Barre key={seul} id={id} url={url} nom={nom} lot={seul} depliee />
       </div>
     );
   }
