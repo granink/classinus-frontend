@@ -196,7 +196,7 @@ function EspaceConnexionsContenu() {
         <EmplacementAjout.Provider value={emplacementAjout}>
           <EmplacementTuiles.Provider value={grilleTuiles}>
             <SignalNombreTuiles.Provider value={setNombreTuiles}>
-              <McpPersonnalises key={versionPerso} />
+              <div key={versionPerso} className="contents"><McpPersonnalises /></div>
               {filtre !== ONGLET_MCP_PERSONNALISES && <ConnecteursAjoutes signalerNombre={setNombreProposes} onAjoute={() => setVersionPerso((v) => v + 1)} />}
             </SignalNombreTuiles.Provider>
           </EmplacementTuiles.Provider>

@@ -1009,4 +1009,12 @@ export const EN_INTERFACE_3: Record<string, string> = {
   "Ton compte se connecte avec Google : aucun mot de passe actuel n'est demandé.": "Your account signs in with Google: no current password is requested.",
   "Les deux mots de passe ne correspondent pas.": "The two passwords do not match.",
   "Ton profil n'est plus visible publiquement.": "Your profile is no longer publicly visible.",
+  ", puis ajoute dans Coolify :": ", then add in Coolify:",
+  "Adresse du connecteur (https://…)": "Connector address (https://…)",
+  "avec l’adresse de retour": "with the return address",
+  "Connecteurs proposés à tous (administrateur)": "Connectors offered to everyone (administrator)",
+  "Crée une application chez": "Create an app at",
+  "Ajouter pour tous": "Add for everyone",
+  "Pas encore disponible": "Not available yet",
+  "Bientôt": "Soon",
 };
