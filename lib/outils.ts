@@ -515,7 +515,7 @@ export const APPLIS_DISPONIBLES: AppliDisponible[] = [
 
 
 // Adresse du serveur MCP que Classinus expose pour Claude (guide /connecter-claude).
-export const URL_MCP_CLASSINUS_CLAUDE = "https://api.classinus.com/mcp/espace";
+export const URL_MCP_CLASSINUS_CLAUDE = "https://mcp.classinus.com/mcp";
 
 // Services du menu Applications du chat qui se connectent par OAuth avec le même
 // parcours générique (statut, connexion, déconnexion). GitHub, Notion et Drive ont leur
