@@ -228,7 +228,8 @@ export function ChatFlottant({
     return () => {
       annule = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- une seule fois au montage, comme le chargement du profil dans AppSidebar.tsx.
+    // Une seule fois au montage, comme le chargement du profil dans AppSidebar.tsx.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [estDesktop]);
 
   // Sauvegarde (07/09/2026) : SEULEMENT au relâchement du glissement/
@@ -308,7 +309,8 @@ export function ChatFlottant({
     setTexteInitialConversation(demandePrefill);
     nouvelleConversation();
     ctxChat?.setDemandePrefill(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- nouvelleConversation recréée à chaque rendu (pas dans useCallback), la comparer romprait l'effet ; seul demandePrefill doit déclencher ce passage.
+    // NouvelleConversation recréée à chaque rendu (pas dans useCallback), la comparer romprait l'effet ; seul demandePrefill doit déclencher ce passage.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demandePrefill]);
 
   // Guide de decouverte, etape 4 (16/09/2026, demande Bourama) -- meme
@@ -326,7 +328,8 @@ export function ChatFlottant({
     setHistoriqueOuvert(false);
     setTexteInitialConversation(demandeGuide.texte);
     ctxChat?.setDemandeGuide(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- seul demandeGuide doit déclencher ce passage, même logique que l'effet demandePrefill ci-dessus.
+    // Seul demandeGuide doit déclencher ce passage, même logique que l'effet demandePrefill ci-dessus.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demandeGuide]);
 
   // 07/09/2026, bug signalé Bourama : cliquer sur une conversation
@@ -347,7 +350,8 @@ export function ChatFlottant({
       derniere_activite: "",
     });
     ctxChat?.setDemandeOuvrirConversation(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- selectionnerConversation recréée à chaque rendu (pas dans useCallback) ; seuls demandeOuvrirConversation et agent doivent déclencher ce passage.
+    // SelectionnerConversation recréée à chaque rendu (pas dans useCallback) ; seuls demandeOuvrirConversation et agent doivent déclencher ce passage.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demandeOuvrirConversation, agent]);
 
   const fermerAvecFondu = ctxChat?.fermerAvecFondu ?? (() => setEtat("fermee"));

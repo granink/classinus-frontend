@@ -108,7 +108,8 @@ function MenuHamburgerWebInterne({ connecte }: { connecte: boolean }) {
     } else if (monte) {
       demarrerFermeture(() => setMonte(false));
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- ne doit réagir qu'au paramètre d'URL, pas à monte/demarrerFermeture (référence stable de toute façon)
+    // Ne doit réagir qu'au paramètre d'URL, pas à monte/demarrerFermeture (référence stable de toute façon).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ouvert]);
 
   function ouvrirMenu() {

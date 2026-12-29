@@ -71,7 +71,8 @@ export function ChampTelephone({
     }
     document.addEventListener("mousedown", surClicExterieur);
     return () => document.removeEventListener("mousedown", surClicExterieur);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- fermer est stable via demarrerFermeture, l'état ouvert est lu via ouvertRef
+    // Fermer est stable via demarrerFermeture, l'état ouvert est lu via ouvertRef.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const [recherche, setRecherche] = useState("");

@@ -76,7 +76,8 @@ export function SelectPersonnalise({
     }
     document.addEventListener("mousedown", surClicExterieur);
     return () => document.removeEventListener("mousedown", surClicExterieur);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- fermer recrée une fonction stable via demarrerFermeture (useCallback), l'état ouvert est lu via ouvertRef
+    // Fermer recrée une fonction stable via demarrerFermeture (useCallback), l'état ouvert est lu via ouvertRef.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function tronquer(texte: string) {

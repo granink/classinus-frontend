@@ -148,7 +148,8 @@ export function VisionneuseImage({
     }
     window.addEventListener("keydown", surTouche);
     return () => window.removeEventListener("keydown", surTouche);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- fermer recrée une fonction stable via demarrerFermeture (useCallback) + onFermer du parent
+    // Fermer recrée une fonction stable via demarrerFermeture (useCallback) + onFermer du parent.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onFermer]);
 
   if (!monte) return null;

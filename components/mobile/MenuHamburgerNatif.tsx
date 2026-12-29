@@ -113,7 +113,8 @@ function MenuHamburgerNatifInterne({ connecte }: { connecte: boolean }) {
     } else if (monte) {
       demarrerFermeture(() => setMonte(false));
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- ne doit réagir qu'au paramètre d'URL, pas à monte/demarrerFermeture (référence stable de toute façon)
+    // Ne doit réagir qu'au paramètre d'URL, pas à monte/demarrerFermeture (référence stable de toute façon).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ouvert]);
 
   function fermerMenu() {
@@ -130,7 +131,8 @@ function MenuHamburgerNatifInterne({ connecte }: { connecte: boolean }) {
       ctx.remonterAuSommet(id, fermerMenu);
     }
     return () => ctx.depiler(id, false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- fermerMenu a une référence stable (router.back() seul), pas besoin de le lister
+    // FermerMenu a une référence stable (router.back() seul), pas besoin de le lister.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ctx, id, ouvert]);
 
   function ouvrirMenu() {

@@ -159,7 +159,8 @@ export function ControlesInteractionCanal({
     setLectureDessinEnCours(false);
     piecesJointes.vider();
     reinitialiserCrayon();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- vider est stable (useCallback sans dépendance).
+    // Vider est stable (useCallback sans dépendance).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [actif, annuler]);
 
   useEffect(() => {
@@ -196,7 +197,8 @@ export function ControlesInteractionCanal({
       if (!panneauOuvert) panneauOuvertParCrayon.current = true;
       setPanneauOuvert(true);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- seulement à la fin d'un trait.
+    // Seulement à la fin d'un trait.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [crayon.dessine, crayon.traits.length]);
 
   // Auto-agrandissement (19/09/2026, bug signalé Bourama : "il reste

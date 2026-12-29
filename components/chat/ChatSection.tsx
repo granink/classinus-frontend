@@ -131,7 +131,8 @@ export function ChatSection() {
       derniere_activite: "",
     });
     ctxChat?.setDemandeOuvrirConversation(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- selectionnerConversation recréée à chaque rendu (pas dans useCallback) ; seuls demandeOuvrirConversation et agent doivent déclencher ce passage.
+    // SelectionnerConversation recréée à chaque rendu (pas dans useCallback) ; seuls demandeOuvrirConversation et agent doivent déclencher ce passage.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demandeOuvrirConversation, agent]);
 
   // 27/11/2026 : le fichier ouvert à côté du chat appartient à la conversation

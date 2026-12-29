@@ -78,7 +78,8 @@ export function MenuSignalementCorrection({
     }
     document.addEventListener("mousedown", onClicExterieur);
     return () => document.removeEventListener("mousedown", onClicExterieur);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- fermer recrée une fonction stable via demarrerFermeture (useCallback)
+    // Fermer recrée une fonction stable via demarrerFermeture (useCallback).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ouvert]);
 
   // Confirmation brève (check vert) puis disparition, même esprit que

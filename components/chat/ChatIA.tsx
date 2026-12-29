@@ -386,7 +386,8 @@ export function ChatIA({
       void envoyerMessage(message.texte, reglages.longueur, message.fichiers, null, [], false, reglages.sansEnseignant);
       consommerReglagesUniquesProchainMessage();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- envoyerMessage est recréée à chaque rendu, seuls la file et l'état d'occupation du chat doivent déclencher cet envoi.
+    // EnvoyerMessage est recréée à chaque rendu, seuls la file et l'état d'occupation du chat doivent déclencher cet envoi.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nbMessagesEnAttenteCanal, genEnCours, affichageEnCours, accesBloqueMineur]);
 
   // Voix en direct (02/10/2026, demande Bourama) : la voix est un
@@ -432,7 +433,8 @@ export function ChatIA({
         clientTourRef.current = null;
         texteTourVoixRef.current = "";
       });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- envoyerMessage est recréée à chaque rendu, seuls la file et l'état d'occupation du chat doivent déclencher cet envoi.
+    // EnvoyerMessage est recréée à chaque rendu, seuls la file et l'état d'occupation du chat doivent déclencher cet envoi.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nbDemandesVoix, genEnCours, affichageEnCours, accesBloqueMineur]);
 
   // Minuteurs (20/09/2026, demande Bourama). Tant que ce chat est monté, il
@@ -453,7 +455,8 @@ export function ChatIA({
     if (genEnCours || affichageEnCours || accesBloqueMineur) return;
     const fin = ctxMinuteurs.prendreFinEnAttente();
     if (fin) void envoyerMessage(texteMessageAutomatique(fin), "neutre", [], null, [], false, false, true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- envoyerMessage est recréée à chaque rendu, seuls la file et l'état d'occupation du chat doivent déclencher cet envoi.
+    // EnvoyerMessage est recréée à chaque rendu, seuls la file et l'état d'occupation du chat doivent déclencher cet envoi.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nbFinsMinuteurs, genEnCours, affichageEnCours, accesBloqueMineur]);
 
   envoyerChoixRef.current = (texte: string) => {

@@ -454,7 +454,8 @@ export function useFournirCanalEnDirect(): ValeurCanalEnDirect {
       epingleJusqua.current = 0;
       setDernierTexte(null);
     }, duree);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- les durées sont des constantes du hook.
+    // Les durées sont des constantes du hook.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [annulerMasquageReponse]);
 
   const dureeReponse = (texte: string) =>
@@ -474,7 +475,8 @@ export function useFournirCanalEnDirect(): ValeurCanalEnDirect {
       setReponseVisible(true);
       programmerMasquageReponse(dureeReponse(complete.texte));
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- dureeReponse ne dépend que de constantes du hook.
+    // DureeReponse ne dépend que de constantes du hook.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [programmerMasquageReponse]
   );
 
@@ -491,13 +493,15 @@ export function useFournirCanalEnDirect(): ValeurCanalEnDirect {
     setDernierTexte(null);
     setReponseVisible(true);
     programmerMasquageReponse(dureeReponse(reponse.texte));
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- dureeReponse ne dépend que de constantes du hook.
+    // DureeReponse ne dépend que de constantes du hook.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [annulerMasquageReponse, programmerMasquageReponse]);
 
   const suspendreMasquageReponse = useCallback(() => annulerMasquageReponse(), [annulerMasquageReponse]);
   const reprendreMasquageReponse = useCallback(() => {
     if (reponseVisibleRef.current) programmerMasquageReponse(DUREE_REPONSE_APRES_SURVOL_MS);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- constante du hook.
+    // Constante du hook.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [programmerMasquageReponse]);
 
   const ajouterEntreeJournal = useCallback((description: string, statut: StatutEntreeJournal = "en_cours"): string => {
