@@ -19,7 +19,7 @@ import "./polices-lecture.css";
 // EditeurMathsRiche.tsx) : dans djiguigne-frontend ce CSS est scopé à la
 // seule route /agent/[id]/chat (audit vitesse du 01/08, voir globals.css).
 // Ici l'app entière EST le chat (pas de vitrine/blog à alléger), donc pas
-// besoin de ce découpage par route — chargé une fois au niveau racine.
+// besoin de ce découpage par route, chargé une fois au niveau racine.
 import "katex/dist/katex.min.css";
 import "mathlive/fonts.css";
 import { Suspense } from "react";
@@ -42,8 +42,8 @@ import { DonneesStructurees } from "@/components/DonneesStructurees";
 import { donneesApplication, donneesOrganisation } from "@/lib/donneesApplication";
 import { RESUME_CLASSINUS } from "@/lib/usagesDecouvrir";
 
-// CORRECTIF (17/08) -- Bourama a demandé de sortir de la charte
-// Djiguignè (jugée trop générique "IA" -- palette + paire de polices
+// CORRECTIF (17/08), Bourama a demandé de sortir de la charte
+// Djiguignè (jugée trop générique "IA", palette + paire de polices
 // Bricolage Grotesque/Inter, devenue elle-même un choix par défaut des
 // produits IA/SaaS actuels) au profit d'une identité propre à Classinus :
 // Inter (texte courant, remplace Work Sans le 29/10/2026 sur demande de
@@ -51,7 +51,7 @@ import { RESUME_CLASSINUS } from "@/lib/usagesDecouvrir";
 // garde Bricolage Grotesque/Inter, ce fichier n'est donc plus dérivé à
 // l'identique de son homologue.
 //
-// CORRECTIF (27/08) -- Space Grotesk (titres/UI) remplacé par Fraunces
+// CORRECTIF (27/08), Space Grotesk (titres/UI) remplacé par Fraunces
 // (serif éditoriale, dans l'esprit de la police maison de Perplexity)
 // sur demande explicite de Bourama. Portée : titres/UI (font-display)
 // uniquement. Le texte courant est en Inter.
@@ -61,7 +61,7 @@ import { RESUME_CLASSINUS } from "@/lib/usagesDecouvrir";
 // Volontairement ABSENT ici : SessionSyncVitrine (synchronisation de
 // session avec djiguigne-ai.vercel.app). Classinus ne doit jamais
 // laisser transparaître l'existence de l'écosystème Djiguignè (brief
-// section 1) — inclure ce composant romprait ce principe dès le layout
+// section 1), inclure ce composant romprait ce principe dès le layout
 // racine, avant même la moindre page.
 export const viewport: Viewport = {
   width: "device-width",
@@ -71,9 +71,9 @@ export const viewport: Viewport = {
 };
 
 // Police serif éditoriale pour le corps des réponses de l'IA uniquement
-// (09/08, demande Bourama : "façon Claude" pour le texte des réponses --
+// (09/08, demande Bourama : "façon Claude" pour le texte des réponses,
 // pas pour les titres, qui restent en display, juste agrandis). Distincte
-// de la police display (Newsreader depuis le 13/12) -- reste Source Serif 4,
+// de la police display (Newsreader depuis le 13/12), reste Source Serif 4,
 // partagée avec djiguigne-frontend pour ce seul élément.
 
 export const metadata: Metadata = {
@@ -98,17 +98,17 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Classinus" },
   // Correctif (02/09/2026) : Next.js (appleWebApp ci-dessus) ne génère
   // que la balise préfixée "apple-", dépréciée par Chrome/Android au
-  // profit du nom standard sans préfixe -- averti en console. On garde
+  // profit du nom standard sans préfixe, averti en console. On garde
   // la balise "apple-" (nécessaire pour Safari iOS) et on ajoute la
   // nouvelle en plus (nécessaire pour Chrome/Android), aucune des deux
   // n'étant redondante selon le navigateur.
   other: { "mobile-web-app-capable": "yes" },
-  // Aperçu de lien (WhatsApp, Messenger, iMessage, etc.) -- ajouté le 24/08
+  // Aperçu de lien (WhatsApp, Messenger, iMessage, etc.), ajouté le 24/08
   // (demande Bourama : le lien de l'appli n'affichait aucun aperçu, faute de
   // ces métadonnées). L'image elle-même vient de app/opengraph-image.png,
   // convention native du App Router (Next.js génère automatiquement les
   // balises <meta property="og:image">/<meta name="twitter:image"> à partir
-  // de ce fichier, URL absolue calculée via metadataBase ci-dessus -- aucune
+  // de ce fichier, URL absolue calculée via metadataBase ci-dessus, aucune
   // URL en dur ici).
   openGraph: {
     title: "Classinus",
@@ -126,7 +126,7 @@ export const metadata: Metadata = {
   // (12/08) : désormais générées automatiquement par Next.js depuis
   // app/icon.png et app/apple-icon.png (convention native du App
   // Router, aucune config ici nécessaire). Avant ça, ni djiguigne-
-  // frontend ni ce dépôt n'avaient de vrai favicon -- seule l'icône
+  // frontend ni ce dépôt n'avaient de vrai favicon, seule l'icône
   // PWA (manifest) était branchée, ce qui laissait un onglet
   // navigateur sans icône. La ligne `icons: { apple: ... }` qui
   // pointait vers icone-192.png est retirée : app/apple-icon.png fait
@@ -150,7 +150,7 @@ export default function RacineLayout({
       translate="no"
       // suppressHydrationWarning : le script ci-dessous modifie l'attribut
       // data-theme de <html> AVANT l'hydratation React (lecture directe du
-      // DOM, hors du cycle React) -- sans ça, React comparerait le HTML
+      // DOM, hors du cycle React), sans ça, React comparerait le HTML
       // envoyé par le serveur (sans data-theme) à celui du navigateur
       // (avec data-theme posé par le script) et log un avertissement
       // d'hydratation à chaque chargement, alors que c'est volontaire.
@@ -172,7 +172,7 @@ export default function RacineLayout({
             de façon SYNCHRONE avant le premier rendu de <body>, sinon
             l'utilisateur voit une fraction de seconde du thème par défaut
             (clair, valeurs de base de :root) avant que React ne se monte
-            et applique le bon thème -- particulièrement visible en sombre
+            et applique le bon thème, particulièrement visible en sombre
             (flash blanc). Lecture directe de localStorage + matchMedia,
             volontairement hors de React (trop tôt dans le cycle de vie
             pour qu'un hook s'en charge). Doit rester IDENTIQUE à la
@@ -188,7 +188,7 @@ export default function RacineLayout({
             HTML. La politique de sécurité par défaut de
             @capawesome/capacitor-electron (script-src 'self', sans
             'unsafe-inline') bloque silencieusement tout script en ligne
-            en production Electron -- ce script ne s'exécutait donc
+            en production Electron, ce script ne s'exécutait donc
             jamais dans l'appli PC. Un fichier de même origine passe cette
             politique ; le comportement (synchrone, avant le premier
             rendu de <body>) reste identique, un <script src> sans
@@ -208,17 +208,17 @@ export default function RacineLayout({
         />
       </head>
       <body className="min-h-screen bg-dj-fond font-sans text-dj-texte antialiased">
-        {/* Écran d'ouverture (25/08, demande Bourama) -- voir
+        {/* Écran d'ouverture (25/08, demande Bourama), voir
             SplashOuverture.tsx pour le pourquoi du composant serveur.
             Le script qui suit fait disparaître #clovis-splash une fois
             SA CHORÉGRAPHIE COMPLÈTE terminée (~2,6s : entrée du
             logo + mot) ET que l'app signale qu'elle est prête (événement
             "clovis:pret", déclenché par SplashPret.tsx plus bas une fois
-            React monté) -- les deux conditions, pas juste la première
+            React monté), les deux conditions, pas juste la première
             arrivée, sinon l'animation serait coupée en plein milieu sur
             un hydratation rapide (28/08, Bourama : "ça doit se montrer
             obligatoirement"). Filet de sécurité à 6s si le signal
-            "prêt" tarde trop (connexion lente) -- ne doit jamais
+            "prêt" tarde trop (connexion lente), ne doit jamais
             bloquer indéfiniment l'accès à l'appli (standards-dev #9).
             L'attente de 2,6s est ignorée pour prefers-reduced-motion :
             les animations CSS y sont déjà quasi instantanées (règle

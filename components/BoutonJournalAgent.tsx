@@ -11,7 +11,7 @@
 //
 // Positionné fixed bottom-right (le haut de l'écran est déjà pris par
 // BoutonNotifications en top-right et le hamburger en top-left, voir
-// leurs commentaires respectifs) -- reste visible même quand aucune
+// leurs commentaires respectifs), reste visible même quand aucune
 // action n'a encore eu lieu (journal vide affiché comme tel), pour
 // rester repérable une fois qu'il y a quelque chose à voir.
 //

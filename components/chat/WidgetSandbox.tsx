@@ -24,9 +24,9 @@ import {
   type EnregistrementEnCours,
 } from "@/lib/enregistrerVideo";
 
-// Bloc ```html ou ```widget du markdown -- le modèle peut générer un
+// Bloc ```html ou ```widget du markdown, le modèle peut générer un
 // mini-outil autonome (calculateur, formulaire, mini-jeu) en HTML/CSS/JS
-// complet. Se déroule dans le fil au clic (voir BlocExpansible.tsx) --
+// complet. Se déroule dans le fil au clic (voir BlocExpansible.tsx),
 // plus de panneau latéral ni d'ouverture automatique, retirés à la
 // demande de Bourama (2026-07-20) : retour au comportement replié/
 // déroulé dans le fil, avec un vrai plein écran (pas de division
@@ -121,7 +121,7 @@ export function construireDocumentWidget(code: string, theme: ThemeIframe, { aPl
       // échoue en silence : le clic ne fait rien, aucun indice pour
       // diagnostiquer. Trouvé sur plusieurs widgets réels (2026-07-20)
       // où "rien ne se passe" cachait des causes différentes à chaque
-      // fois -- ce bandeau rend l'erreur visible directement.
+      // fois, ce bandeau rend l'erreur visible directement.
       (function () {
         var conteneur = document.getElementById('dj-erreur-widget');
         function afficher(texte) {
@@ -225,7 +225,7 @@ function demanderInfosWidget(iframe: HTMLIFrameElement): Promise<{ interactif: b
 // code n'est pas fini") : contrairement à QCMInteractif.tsx/
 // CarteMessage.tsx/GraphiqueDonnees.tsx/SchemaGeometrique.tsx, ce
 // composant construisait et injectait un nouveau `srcDoc` dans l'iframe
-// à CHAQUE rendu -- or changer `srcDoc` recharge entièrement le document
+// à CHAQUE rendu, or changer `srcDoc` recharge entièrement le document
 // de l'iframe, même sans démontage React. Tant que le bloc ```widget/
 // ```html n'était pas fini de streamer, `code` grandissait caractère par
 // caractère, donc l'iframe rechargeait à chaque caractère. Même principe

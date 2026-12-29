@@ -8,7 +8,7 @@
 // Amplitude <= 10 : boutons individuels (plus rapide à taper, un seul
 // geste). Amplitude > 10 (ex. note sur 20 ou 100) : curseur natif, des
 // dizaines de boutons ne tiendraient pas et casseraient le responsive
-// mobile -- voir /mnt/skills/plugins/djiguigne-frontend-standards.
+// mobile, voir /mnt/skills/plugins/djiguigne-frontend-standards.
 export function ChampEchelle({
   min,
   max,

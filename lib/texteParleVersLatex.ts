@@ -5,7 +5,7 @@
  *
  * Contexte (01/08, demande Bourama) : la dictée vocale existante
  * (BarreDeSaisie.tsx:demarrerDictee, api/uploads.py:uploader_audio_chat)
- * renvoie du texte brut transcrit par lot -- "x au carré plus deux" reste
+ * renvoie du texte brut transcrit par lot, "x au carré plus deux" reste
  * "x au carré plus deux", jamais converti en maths. Cette fonction est la
  * "étape 1" retenue plutôt qu'un vrai streaming ASR live (voir échange du
  * 01/08) : on part d'une transcription déjà obtenue et on la fait passer
@@ -13,11 +13,11 @@
  * de l'éditeur riche (EditeurMathsRiche.tsx).
  *
  * Approche : à base de règles (pas de LLM ici, pour rester rapide/gratuit
- * et déterministe) -- une passe de remplacements de motifs, du plus
+ * et déterministe), une passe de remplacements de motifs, du plus
  * spécifique au plus général pour éviter qu'un remplacement générique
  * (ex. "sur" -> fraction) ne mange un motif plus précis plus loin dans la
  * phrase. Couverture volontairement partielle : opérations courantes de
- * lycée/prépa (élève cible de Djiguignè AI), pas un parseur exhaustif --
+ * lycée/prépa (élève cible de Djiguignè AI), pas un parseur exhaustif,
  * ce qui n'est pas reconnu reste en texte tel quel plutôt que de produire
  * un LaTeX faux.
  *
@@ -30,7 +30,7 @@
 type Regle = { motif: RegExp; remplacement: string | ((...groupes: string[]) => string) };
 
 // Nombres écrits en toutes lettres les plus courants en contexte maths
-// (jusqu'à 20 + dizaines rondes) -- une dictée d'exercice scolaire tombe
+// (jusqu'à 20 + dizaines rondes), une dictée d'exercice scolaire tombe
 // presque toujours dans cette plage pour les exposants/indices/bornes.
 const NOMBRES_LETTRES: Record<string, string> = {
   zéro: "0", un: "1", une: "1", deux: "2", trois: "3", quatre: "4", cinq: "5",

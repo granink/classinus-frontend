@@ -12,7 +12,7 @@ import {
 // Créé le 09/09/2026, demande Bourama : les dossiers de la bibliothèque
 // publique (+ la liste de ceux déjà attachés à la bibliothèque perso,
 // pour les badges Attaché/Détaché) doivent être chargés dès l'ouverture
-// de l'app, en arrière-plan -- pour que BibliothequePublique.tsx les
+// de l'app, en arrière-plan, pour que BibliothequePublique.tsx les
 // affiche instantanément à l'ouverture de la section au lieu d'attendre
 // son propre montage. Même principe que ContexteChat/ContexteFenetres
 // (lib/contexteChat.tsx) : AppShell est seul fournisseur, monté une
@@ -21,14 +21,14 @@ import {
 // AppShell déclenche rafraichirDossiers()/rafraichirDossiersAttaches()
 // dès que la session est confirmée (voir AppShell.tsx). BibliothequePublique.tsx
 // les rappelle en silence à chaque montage de la section pour rester à
-// jour (confirmé par Bourama, 09/09/2026) -- le préchargement s'affiche
+// jour (confirmé par Bourama, 09/09/2026), le préchargement s'affiche
 // instantanément, la version à jour le remplace en douceur si elle
 // diffère, jamais de nouveau skeleton pour cette seconde requête.
 type ContexteDossiersCataloguePublicValeur = {
   dossiers: DossierCataloguePublic[] | undefined;
   // 17/09/2026, demande Bourama (étoiles) : exposé pour permettre une
   // mise à jour locale optimiste (ex: clic étoile) sans réappeler le
-  // serveur -- même principe que setDossiersAttachesIds déjà exposé.
+  // serveur, même principe que setDossiersAttachesIds déjà exposé.
   setDossiers: Dispatch<SetStateAction<DossierCataloguePublic[] | undefined>>;
   dossiersAttachesIds: Set<string>;
   setDossiersAttachesIds: Dispatch<SetStateAction<Set<string>>>;
@@ -47,7 +47,7 @@ export function useFournirDossiersCataloguePublic() {
       .then(setDossiers)
       // Un rafraîchissement silencieux qui échoue (déjà ouvert, session
       // qui vient d'expirer, etc.) ne doit jamais effacer un
-      // préchargement déjà réussi -- seul le tout premier chargement
+      // préchargement déjà réussi, seul le tout premier chargement
       // retombe sur [] pour sortir de l'état "undefined" (skeleton).
       .catch(() => setDossiers((precedent) => precedent ?? []));
   }, []);

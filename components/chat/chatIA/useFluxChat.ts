@@ -63,7 +63,7 @@ export function useFluxChat({ agentId, arretDemandeeRef, attentesFinFluxRef, ava
 
   // Timeline en direct (05/09/2026, demande Bourama) : construit
   // MessageAffiche.segments au fil des événements SSE, EN PLUS des champs
-  // existants (content/raisonnement/outilsResultats), sans y toucher --
+  // existants (content/raisonnement/outilsResultats), sans y toucher,
   // l'historique rechargé continue de dépendre uniquement de ces derniers.
   // "raisonnement"/"texte" fusionnent dans le dernier segment s'il est de
   // même nature (plusieurs événements consécutifs = un seul bloc visuel) ;
@@ -211,12 +211,12 @@ export function useFluxChat({ agentId, arretDemandeeRef, attentesFinFluxRef, ava
   // s'empiler dessus.
   //
   // repliEnAttenteRef reste vrai entre l'événement "reponse_annulee" et
-  // le TOUT PREMIER événement "reponse"/"raisonnement" qui suit -- c'est
+  // le TOUT PREMIER événement "reponse"/"raisonnement" qui suit, c'est
   // cet événement suivant (pas un délai arbitraire) qui vide vraiment le
   // contenu, juste avant d'appliquer son propre texte. Volontairement
   // pas de setTimeout ici : un délai fixe pourrait effacer du texte déjà
   // légitimement arrivé du modèle suivant si celui-ci se met à répondre
-  // avant l'expiration du délai (l'inférence peut démarrer très vite) --
+  // avant l'expiration du délai (l'inférence peut démarrer très vite),
   // se caler sur l'événement réel élimine ce risque de course.
   // enRepli, lui, passe à true immédiatement pour lancer l'animation de
   // repli (voir BulleMessage.tsx) : le contenu (donc invisible pendant
@@ -241,7 +241,7 @@ export function useFluxChat({ agentId, arretDemandeeRef, attentesFinFluxRef, ava
   }, []);
 
   // Applique réellement un événement outil (statut / statut_termine /
-  // outil_resultat / sources / images) -- code IDENTIQUE à ce qui existait
+  // outil_resultat / sources / images), code IDENTIQUE à ce qui existait
   // avant le correctif du 09/09/2026, juste extrait ici pour pouvoir être
   // appelé soit tout de suite (texte pas en cours d'affichage), soit plus
   // tard via viderFileOutilsEnAttente() (texte encore en cours).
@@ -312,9 +312,9 @@ export function useFluxChat({ agentId, arretDemandeeRef, attentesFinFluxRef, ava
       setStatuts((prec) => {
         const copie = [...prec];
         // Corrélation par id_appel (fiable même si plusieurs outils
-        // finissent dans le désordre) -- repli sur "le dernier en_cours"
+        // finissent dans le désordre), repli sur "le dernier en_cours"
         // uniquement si aucun id n'est fourni des deux côtés (chemins
-        // anciens/rares, toujours séquentiels -- voir le commentaire sur
+        // anciens/rares, toujours séquentiels, voir le commentaire sur
         // le state `statuts` plus haut).
         const iParId = evenement.id_appel
           ? copie.findIndex((s) => s.id === evenement.id_appel && s.etat === "en_cours")
@@ -436,7 +436,7 @@ export function useFluxChat({ agentId, arretDemandeeRef, attentesFinFluxRef, ava
     } else if (item.type === "outil_resultat") {
       emettreDonneesModifieesPourOutil(evenement.nom_outil);
       // Retire l'entrée "en_cours" correspondante dès que le vrai résultat
-      // arrive (15/09/2026, demande Bourama) -- filet de sécurité : si
+      // arrive (15/09/2026, demande Bourama), filet de sécurité : si
       // "statut_termine" pour ce même id n'arrivait pas ou arrivait après
       // (ordre non garanti en vrai parallèle, voir core/execution_outils.py),
       // l'entrée resterait sinon affichée "en cours" indéfiniment à côté
@@ -507,13 +507,13 @@ export function useFluxChat({ agentId, arretDemandeeRef, attentesFinFluxRef, ava
       }
     } else if (item.type === "raisonnement") {
       // Correctif 12/09/2026 (Bourama : une ligne de raisonnement pouvait
-      // couper la réponse en plein centre) -- même cause que le correctif
+      // couper la réponse en plein centre), même cause que le correctif
       // du 09/09 sur statut/outil_resultat/etc juste au-dessus : un
       // raisonnement qui arrive (2e round d'outils, cascade de modèles...)
       // pendant que le texte d'un round précédent est encore en train de
       // s'afficher mot par mot. Cette application réelle est désormais
       // appelée soit tout de suite, soit via viderFileOutilsEnAttente(),
-      // selon traiterEvenement() -- logique interne inchangée.
+      // selon traiterEvenement(), logique interne inchangée.
       if (genEnCoursRef.current) setRaisonnementEnCours(true);
       const premierApresRepli = repliEnAttenteRef.current;
       if (premierApresRepli) repliEnAttenteRef.current = false;
@@ -537,7 +537,7 @@ export function useFluxChat({ agentId, arretDemandeeRef, attentesFinFluxRef, ava
   // texte était encore en cours d'affichage (voir fileOutilsEnAttenteRef).
   // Règle demandée par Bourama : un "statut" (bulle "en cours") ne doit
   // JAMAIS s'afficher si l'outil qu'il annonce a déjà fini d'être exécuté
-  // au moment où le texte rattrape son retard -- dans ce cas on saute
+  // au moment où le texte rattrape son retard, dans ce cas on saute
   // direct au badge final (outil_resultat), sans montrer le spinner ni la
   // coche verte. S'il reste des outils encore en cours à ce moment-là
   // (aucun outil_resultat ne les a résolus dans cette file), leur statut
@@ -545,7 +545,7 @@ export function useFluxChat({ agentId, arretDemandeeRef, attentesFinFluxRef, ava
   //
   // Les événements SSE ne portant pas d'identifiant d'appel, on associe
   // les N premiers "statut"/"statut_termine" (dans l'ordre d'arrivée) aux
-  // N "outil_resultat" présents dans cette même file -- la meilleure
+  // N "outil_resultat" présents dans cette même file, la meilleure
   // approximation possible avec les informations disponibles.
   function viderFileOutilsEnAttente(toutDAuCoup = false) {
     const file = fileOutilsEnAttenteRef.current;
@@ -594,7 +594,7 @@ export function useFluxChat({ agentId, arretDemandeeRef, attentesFinFluxRef, ava
   }
 
   // Partagé entre l'envoi normal (envoyerMessage) et la reprise après
-  // confirmation (repriseApresConfirmation) -- même flux d'événements SSE
+  // confirmation (repriseApresConfirmation), même flux d'événements SSE
   // dans les deux cas (voir core/main.py:chat(), docstring).
   // Voix en direct : la voix n'attend plus la fin de la réponse écrite pour
   // commencer à lire. Dès qu'un saut de paragraphe est reçu (jamais à
@@ -711,13 +711,13 @@ export function useFluxChat({ agentId, arretDemandeeRef, attentesFinFluxRef, ava
       // Le texte de la réponse arrive : la phase "outils" est terminée,
       // on efface les indicateurs de statut plutôt que de les laisser
       // traîner sous la réponse qui commence à s'afficher. Le raisonnement
-      // (s'il y en a eu) se fige/replie ici plutôt que d'être effacé --
+      // (s'il y en a eu) se fige/replie ici plutôt que d'être effacé,
       // voir RaisonnementBulle.tsx.
       setStatuts([]);
       setRaisonnementEnCours(false);
       // Relais de cascade juste avant (voir "reponse_annulee" plus haut) :
       // ce texte est le premier du modèle qui prend le relais, et lui
-      // n'a émis aucun raisonnement avant -- on vide donc ici le contenu
+      // n'a émis aucun raisonnement avant, on vide donc ici le contenu
       // ET le raisonnement du modèle précédent (retiré), et on referme
       // le repli visuel juste avant que ce nouveau texte ne commence à
       // s'écrire.
@@ -765,12 +765,12 @@ export function useFluxChat({ agentId, arretDemandeeRef, attentesFinFluxRef, ava
       // texte est encore en train de s'afficher coupait la phrase en
       // cours) : tant que le buffer de texte n'est pas complètement
       // révélé à l'écran (tickerActifRef), ces événements sont mis en
-      // attente -- voir viderFileOutilsEnAttente(), appelée dès que
+      // attente, voir viderFileOutilsEnAttente(), appelée dès que
       // l'affichage du texte rattrape son retard. Sinon (aucun texte en
       // cours de révélation), comportement inchangé : application immédiate.
       // "raisonnement" ajouté le 12/09/2026 (même cause : un raisonnement
       // qui arrive pendant qu'un texte précédent s'affiche encore coupait
-      // la réponse en plein centre) -- voir appliquerEvenementOutil.
+      // la réponse en plein centre), voir appliquerEvenementOutil.
       if (tickerActifRef.current) {
         fileOutilsEnAttenteRef.current.push({ type: evenement.type, evenement });
       } else {
@@ -779,7 +779,7 @@ export function useFluxChat({ agentId, arretDemandeeRef, attentesFinFluxRef, ava
     } else if (evenement.type === "fichiers_generes") {
       // Bloc "Fichier(s) généré(s)" retiré (04/09/2026, demande Bourama) :
       // évènement toujours émis côté backend mais volontairement ignoré
-      // ici -- seul le lien que le modèle écrit lui-même dans sa réponse
+      // ici, seul le lien que le modèle écrit lui-même dans sa réponse
       // (rendu par BulleMessage.tsx) est affiché désormais.
     } else if (evenement.type === "confirmation_requise") {
       setConfirmation({
@@ -812,7 +812,7 @@ export function useFluxChat({ agentId, arretDemandeeRef, attentesFinFluxRef, ava
     } else if (evenement.type === "limite_outils_atteinte" || evenement.type === "repetition_detectee") {
       // Ajouté 02/09/2026 (voir core/main.py:_agent_groq, docstring de
       // chat()) : le texte expliquant la situation a déjà été streamé
-      // dans CE message via les événements "reponse" juste avant --
+      // dans CE message via les événements "reponse" juste avant,
       // on y attache juste l'état de reprise pour afficher le bon
       // bouton (voir BoutonRepriseAgent).
       majMessages((prec) => {
@@ -831,7 +831,7 @@ export function useFluxChat({ agentId, arretDemandeeRef, attentesFinFluxRef, ava
 
   // Ajouté 02/09/2026 : reprend un tour arrêté sur limite_outils_atteinte
   // ou repetition_detectee (bouton sous le message concerné). Contrairement
-  // à repriseApresConfirmation, aucun outil en attente à finir/annuler --
+  // à repriseApresConfirmation, aucun outil en attente à finir/annuler,
   // on relance directement l'agent avec un budget neuf ; messages_agent
   // (côté backend) garde déjà tous les résultats d'outils obtenus jusque-là,
   // donc rien n'est perdu ni rejoué. La continuation s'affiche comme un
@@ -840,7 +840,7 @@ export function useFluxChat({ agentId, arretDemandeeRef, attentesFinFluxRef, ava
   //
   // `messageUtilisateur` optionnel (correction 02/09/2026, signalée par
   // Bourama) : le bouton "Continuer" n'est qu'un raccourci pour éviter de
-  // taper ce mot -- si l'utilisateur tape autre chose à la place (un
+  // taper ce mot, si l'utilisateur tape autre chose à la place (un
   // ajustement, "j'arrête"...) PENDANT que ce bouton est affiché, CE texte
   // doit passer par ce même chemin (voir envoyerMessage plus bas, qui
   // redirige ici s'il détecte un état de reprise en attente), pour que le
@@ -864,7 +864,7 @@ export function useFluxChat({ agentId, arretDemandeeRef, attentesFinFluxRef, ava
       return;
     }
 
-    // L'état devient obsolète dès qu'on l'utilise -- évite un double-clic
+    // L'état devient obsolète dès qu'on l'utilise, évite un double-clic
     // (ou un double-envoi) qui relancerait deux fois le même état.
     majMessages((prec) => {
       const copie = [...prec];
@@ -917,7 +917,7 @@ export function useFluxChat({ agentId, arretDemandeeRef, attentesFinFluxRef, ava
         // erreur, pour que son bandeau propose Continuer avec ce même contexte.
         // Exception (même jour, conversation bloquée sur « modifie ton message ») : quand le
         // serveur refuse la demande elle-même (code "requete" : 400/413/422), renvoyer cet
-        // état à l'identique échouera toujours -- le restaurer faisait boucler Continuer et
+        // état à l'identique échouera toujours, le restaurer faisait boucler Continuer et
         // chaque nouveau message tapé (détourné ici par envoyerMessage) sur la même erreur,
         // indéfiniment. Dans ce seul cas, on ne le restaure pas : le prochain message part
         // en envoi normal, avec l'historique affiché.

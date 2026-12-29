@@ -62,7 +62,7 @@ export async function lireContenuLegal(cle: "cgu" | "copyright" | "confidentiali
   return resultat as ContenuLegal;
 }
 
-// 26/08/2026, Bourama : Partie 3 mobile, temps d'écran -- contrat déjà en
+// 26/08/2026, Bourama : Partie 3 mobile, temps d'écran, contrat déjà en
 // place côté backend (api/appareils_mobiles.py, core/usage_appareil_mobile.py).
 // Le plugin natif TempsEcranPlugin.kt ne renvoie que les chiffres bruts, ces
 // deux fonctions font le pont avec le backend (aucun client HTTP dupliqué
@@ -81,7 +81,7 @@ export async function obtenirUsage(jours = 7) {
 }
 
 // 02/09/2026, Bourama : centre de notifications (bouton cloche, header,
-// web + mobile). Voir api/notifications.py côté backend -- ne couvre
+// web + mobile). Voir api/notifications.py côté backend, ne couvre
 // que les 4 nouveaux types Classinus (rappel_echu, action_ia_terminee,
 // document_recu_code, message_systeme), pas les anciens types de la
 // table (follow/comment/rating/...), laissés de côté pour l'instant.
@@ -92,7 +92,7 @@ export type NotificationClovis = {
   // pédagogique") : voir core/notifications.py. "nouvelle_version_disponible"
   // ajouté 09/09/2026 (voir core/notifications_push.py::notifier_nouvelle_version_disponible).
   // "demande_confirmation_dossier_public" / "demande_dossier_public_traitee"
-  // ajoutés 09/09/2026 (voir core/dossiers_catalogue_public.py) -- omis par
+  // ajoutés 09/09/2026 (voir core/dossiers_catalogue_public.py), omis par
   // erreur à l'écriture, ajoutés en vérifiant tout avant de dire "c'est
   // fait" à Bourama.
   type:
@@ -153,7 +153,7 @@ export async function obtenirAuditCorrections() {
 }
 
 // Audit complet d'un code (20/09/2026, demande Bourama) : voir
-// api/audit_complet_bureau.py. Phase 1 -- les points qui demandent un
+// api/audit_complet_bureau.py. Phase 1, les points qui demandent un
 // nouveau suivi (temps d'utilisation, niveau étudiant, notions
 // demandées/temps par notion) ne sont pas encore construits.
 export type HeuresPointe = {

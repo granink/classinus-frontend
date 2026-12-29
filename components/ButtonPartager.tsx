@@ -15,20 +15,20 @@ import {
 /**
  * 11/09/2026, demande Bourama : bouton "Partager" commun, réutilisé
  * partout où un élément (skill perso/publique, document perso/publique,
- * dossier/sous-dossier) a désormais son propre lien direct -- un clic
+ * dossier/sous-dossier) a désormais son propre lien direct, un clic
  * copie/partage directement le lien, pas de menu ni d'étape
  * intermédiaire ("tous vrai bouton le fait déjà"). Même pattern que
  * AppSidebar.tsx::partager (navigator.share natif si dispo, sinon
  * copie presse-papier avec confirmation "Copié !").
  *
  * Reste séparé du système de codes de partage existant (MesCodes.tsx,
- * EspaceEntrerCode.tsx) -- volontairement inchangé.
+ * EspaceEntrerCode.tsx), volontairement inchangé.
  *
  * 13/09/2026, `partagerOuCopierLien` ci-dessous : même comportement que
  * `partager` un peu plus bas (chantier "un seul bouton par carte",
  * demande Bourama), utilisée par MenuActionsCarte pour l'action
  * "Partager" des menus de cartes (bibliothèque perso/publique).
- * Volontairement dupliquée plutôt qu'appelée par `partager` -- délégué
+ * Volontairement dupliquée plutôt qu'appelée par `partager`, délégué
  * à travers un helper faisait perdre à TypeScript la trace de l'appel
  * réel à `navigator.share(...)` dans le bloc `if`, et casse le build
  * Vercel (TS2774 : "This condition will always return true [...] Did
@@ -39,7 +39,7 @@ import {
  * 18/09/2026, `compterPartage` (optionnel, sur les deux fonctions
  * ci-dessous) : chantier "profil contributeur bibliotheque publique",
  * demande Bourama ("ces boutons ne servent qu'à partager rien d'autre,
- * donc il doit les compter rien d'autre") -- incrémente partages_count
+ * donc il doit les compter rien d'autre"), incrémente partages_count
  * pour un élément du catalogue PUBLIC uniquement (jamais pour la
  * bibliothèque perso, qui n'a pas ce compteur). Fire-and-forget : ne
  * doit jamais retarder ni faire échouer le partage lui-même.

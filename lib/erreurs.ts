@@ -3,7 +3,7 @@
 /**
  * Traduction des erreurs API par code stable (voir
  * djiguigne-backend/core/erreurs.py:MESSAGES_FR pour la source de vérité
- * côté backend -- les codes doivent rester synchronisés des deux côtés).
+ * côté backend, les codes doivent rester synchronisés des deux côtés).
  *
  * La locale courante est choisie dans lib/i18n/locale.ts. Les deux dictionnaires
  * gardent les mêmes codes pour assurer un comportement cohérent en français
@@ -282,7 +282,7 @@ export const MESSAGES: Record<Locale, Record<string, string>> = {
     VIDEO_ILLISIBLE_REESSAIE_AVEC_UN_AUTRE: "Vidéo illisible, réessaie avec un autre fichier.",
     VIDEO_TROP_LONGUE: "Vidéo trop longue ({duree}s, {maximum}s max).",
     VIDEO_TROP_LOURDE_40_MO_MAX: "Vidéo trop lourde (40 Mo max).",
-    // Structure des notions et avancement (Partie 1/2, 06/09/2026) --
+    // Structure des notions et avancement (Partie 1/2, 06/09/2026),
     // préfixe NOTION_PROGRAMME_ pour ne jamais se confondre avec les
     // codes NOTION_... de l'intégration Notion (voir core/erreurs.py).
     NOTION_PROGRAMME_CODE_INTROUVABLE: "Ce code de partage est introuvable.",

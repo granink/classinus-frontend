@@ -41,7 +41,7 @@ export type ValeurCurseurVirtuel = {
   // Correctif (19/09/2026, decision Bourama : "c'est la souris du LLM
   // donc il doit toujours être visible dès les premières réponses") :
   // vrai pendant qu'une trajectoire (deplacerVers) est réellement en
-  // cours -- le curseur n'est déplaçable à la main par l'étudiant QUE
+  // cours, le curseur n'est déplaçable à la main par l'étudiant QUE
   // quand c'est faux (voir components/CurseurVirtuelAgent.tsx, drag).
   enAction: boolean;
   // Change la forme du curseur indépendamment d'un déplacement, par
@@ -59,7 +59,7 @@ export type ValeurCurseurVirtuel = {
   ) => Promise<void>;
   masquer: () => void;
   // Ajouté le 19/09/2026 (decision Bourama) : affiche le curseur sans
-  // déclencher de trajectoire -- utilisé dès que le canal en direct
+  // déclencher de trajectoire, utilisé dès que le canal en direct
   // s'active (voir InteractionGlobale.tsx), pour que le curseur soit visible dès
   // la première réponse, pas seulement au moment d'un premier clic.
   afficher: () => void;
@@ -79,7 +79,7 @@ export function useCurseurVirtuelAgent(): ValeurCurseurVirtuel {
 
 // Pont vers lib/canalAgentApplicatif.ts (chantiers C et F), qui n'est
 // pas un composant React et ne peut donc pas appeler
-// useCurseurVirtuelAgent() directement -- même principe que
+// useCurseurVirtuelAgent() directement, même principe que
 // enregistrerCanalEnDirect dans lib/contexteCanalEnDirect.tsx.
 // InteractionGlobale.tsx enregistre la vraie fonction dès que le Provider est
 // monté.
@@ -91,7 +91,7 @@ export function enregistrerDeplacementCurseur(fn: ValeurCurseurVirtuel["deplacer
 
 /**
  * Si aucun Provider n'est encore monté (cas très rare), résout
- * immédiatement sans animer -- l'absence de curseur visible ne doit
+ * immédiatement sans animer, l'absence de curseur visible ne doit
  * jamais bloquer l'exécution réelle de l'action.
  */
 export function deplacerCurseurDepuisAgent(

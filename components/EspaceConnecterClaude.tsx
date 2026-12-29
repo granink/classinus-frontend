@@ -11,16 +11,16 @@ import { Capture, EtapeGuide } from "./GuideEtapes";
 // Guide "Utiliser Classinus dans Claude" (18/08, demande Bourama).
 //
 // v2 (18/08, même jour) : Bourama a fourni ses propres captures d'écran
-// du vrai flux Claude -- remplace les mockups SVG dessinés à la main de
+// du vrai flux Claude, remplace les mockups SVG dessinés à la main de
 // la v1 (jugés "inutiles"). Les images viennent de
 // /public/guide-clovis-claude/, numérotées dans l'ordre réel du parcours
-// qu'il a suivi et capturé (2 captures vides fournies par Bourama --
-// écrans de transition sans contenu -- écartées, pas de trou dans la
+// qu'il a suivi et capturé (2 captures vides fournies par Bourama,
+// écrans de transition sans contenu, écartées, pas de trou dans la
 // numérotation ni doublon inventé).
 //
 export function EspaceConnecterClaude() {
   // Description fixe remplacée par le bouton "i" du titre de page (voir
-  // lib/aideSections.tsx, rubrique "connecter-claude") -- correctif
+  // lib/aideSections.tsx, rubrique "connecter-claude"), correctif
   // 02/09/2026, suite audit Bourama.
   useInfoSection("connecter-claude");
 
@@ -133,7 +133,7 @@ function UrlACopier() {
       setCopie(true);
       setTimeout(() => setCopie(false), 2000);
     } catch (erreurIgnoree) {
-      console.debug("EspaceConnecterClaude : erreur ignorée", erreurIgnoree); // Pas grave si le presse-papier échoue -- l'URL reste affichée à
+      console.debug("EspaceConnecterClaude : erreur ignorée", erreurIgnoree); // Pas grave si le presse-papier échoue, l'URL reste affichée à
       // l'écran, copiable à la main.
     }
   }

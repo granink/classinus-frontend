@@ -10,14 +10,14 @@ import { incrementerCtaCatalogue, type TypeElementCataloguePublic } from "@/lib/
  * 17/09/2026, demande Bourama : bouton "avec l'IA" commun, réutilisé
  * partout où un élément (fichier, dossier, skill, notion,
  * établissement...) peut être ouvert directement dans une conversation
- * avec Classinus -- un clic ouvre le chat sur une NOUVELLE conversation
+ * avec Classinus, un clic ouvre le chat sur une NOUVELLE conversation
  * préremplie avec `texte` (même mécanisme que "discuter d'un
  * signalement", voir useOuvrirChatAvecTexte, lib/contexteChat.tsx).
  * Même pattern visuel que ButtonPartager (components/ButtonPartager.tsx)
  * pour que les deux boutons s'alignent naturellement côte à côte.
  *
  * 18/09/2026, `compterCta` (optionnel) : chantier "profil contributeur
- * bibliotheque publique", étape 12 -- incrémente cta_count pour un
+ * bibliotheque publique", étape 12, incrémente cta_count pour un
  * élément du catalogue PUBLIC uniquement (fichier/dossier/skill, voir
  * TypeElementCataloguePublic ; jamais pour la bibliothèque perso, les
  * notions ou les établissements, qui n'ont pas ce compteur côté

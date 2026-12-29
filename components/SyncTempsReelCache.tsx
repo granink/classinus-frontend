@@ -12,7 +12,7 @@ import type { NotificationClovis } from "@/lib/api";
 // Créé le 17/09/2026, chantier persistance/cache (demande Bourama) :
 // avant ce composant, le canal WebSocket temps réel (lib/canalTempsReel.ts)
 // ne servait qu'à alimenter la cloche de notifications (BoutonNotifications.tsx)
-// -- une notification "document_recu_code" arrivait bien en direct, mais
+// une notification "document_recu_code" arrivait bien en direct, mais
 // rien ne prévenait la Bibliothèque que sa liste de fichiers était
 // périmée : il fallait changer de section ou recharger la page pour
 // forcer un nouveau fetch.
@@ -49,7 +49,7 @@ export function SyncTempsReelCache({ connecte }: { connecte: boolean }) {
   // existait déjà pour rafraîchir "Mes comportements" quand l'IA modifie un
   // comportement depuis le chat, mais seulement si cette section était
   // déjà montée (voir sa propre note). Monté ici en permanence (AppShell),
-  // ça invalide le cache même si l'utilisateur n'est pas sur la section --
+  // ça invalide le cache même si l'utilisateur n'est pas sur la section,
   // en y revenant, la donnée est déjà à jour, sans nouveau fetch.
   // AGENT_ID "clovis" en dur : c'est la seule valeur utilisée partout dans
   // l'app pour "Mes comportements" (voir MesComportements.tsx, MesCodes.tsx).

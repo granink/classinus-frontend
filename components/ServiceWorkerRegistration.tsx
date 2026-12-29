@@ -5,7 +5,7 @@
 import { useEffect } from "react";
 
 // Porté de djiguigne-frontend (09/08, Bourama). Monté une fois dans
-// app/layout.tsx -- voir public/sw.js pour ce que ce service worker gère.
+// app/layout.tsx, voir public/sw.js pour ce que ce service worker gère.
 export function ServiceWorkerRegistration() {
   useEffect(() => {
     if ("serviceWorker" in navigator) {

@@ -6,10 +6,10 @@ import { ReactNode, useEffect } from "react";
 import { useFermetureAuRetour } from "@/lib/contexteRetour";
 
 // Panneau flottant (20/08/2026, demande Bourama : "il y a plein de plein
-// écran qui sont comme ça, des carrés, des trucs plats -- change") :
+// écran qui sont comme ça, des carrés, des trucs plats, change") :
 // remplace le pattern `fixed inset-0 bg-dj-fond` (aplat édge-à-édge, sans
 // coins ni profondeur) par le vrai langage "carte modale" déjà établi
-// ailleurs dans l'app (voir CompteRequisModal.tsx) -- fond assombri en
+// ailleurs dans l'app (voir CompteRequisModal.tsx), fond assombri en
 // retrait, carte flottante à coins légèrement irréguliers
 // (rounded-cgpt-carte), ombre, animation cgpt-entree-modal. Composant
 // partagé plutôt que dupliqué à chaque écran, pour que toute future
@@ -29,11 +29,11 @@ export function PanneauFlottant({
   // ~180ms où ce panneau doit encore être monté pour jouer son
   // animation de sortie, alors que la condition d'affichage "réelle"
   // côté appelant est déjà retombée à false. onFerme, lui, reste la
-  // fonction de fermeture RÉELLE (celle qui finit par démonter) --
+  // fonction de fermeture RÉELLE (celle qui finit par démonter),
   // c'est au hook, pas à ce composant, de décider quand l'appeler.
   enSortie = false,
   // 03/09/2026, correctif bug "clique Accueil/Paramètres/Rappels/Connecter
-  // Claude dans le menu Plus, ça ne va nulle part" -- ce panneau
+  // Claude dans le menu Plus, ça ne va nulle part", ce panneau
   // s'enregistrait TOUJOURS lui-même dans la pile de contexteRetour.tsx
   // (juste en dessous, `useFermetureAuRetour`), y compris pour
   // MenuHamburgerWeb.tsx (qui explicitement n'en a pas besoin, voir son
@@ -41,7 +41,7 @@ export function PanneauFlottant({
   // manuelle dans la même pile, via remonterAuSommet/depiler). Dans les
   // deux cas la fermeture par navigation (router.push/replace vers la
   // page cible) déclenchait, au démontage de ce panneau, un
-  // `ctx.depiler(id, true)` par défaut -- donc un `history.back()` en
+  // `ctx.depiler(id, true)` par défaut, donc un `history.back()` en
   // plus, qui annulait la navigation qui venait tout juste d'avoir lieu.
   // `gererRetour = false` permet à un appelant qui gère déjà lui-même
   // (ou n'a besoin d'aucune) inscription dans cette pile de désactiver
@@ -53,7 +53,7 @@ export function PanneauFlottant({
   gererRetour = true,
   // 03/09/2026, ajouté pour MenuPlusChatFlottant.tsx (même besoin et
   // même convention que le prop zIndex de CompteRequisModal.tsx) : z-50
-  // par défaut, inchangé pour les appelants existants -- un appelant qui
+  // par défaut, inchangé pour les appelants existants, un appelant qui
   // doit flotter par-dessus le chat plein écran (z-[110], voir
   // ChatFlottant.tsx) passe explicitement une valeur plus haute.
   zIndex = "z-50",
@@ -84,7 +84,7 @@ export function PanneauFlottant({
   pleineMobile?: boolean;
 }) {
   // Bouton retour matériel Android / popstate web mobile (31/08/2026,
-  // suite de lib/contexteRetour.tsx -- même raisonnement que
+  // suite de lib/contexteRetour.tsx, même raisonnement que
   // MenuHamburgerNatif.tsx et PaletteCommandes.tsx) : couvre en un seul
   // endroit les 8 popups qui passent par ce wrapper (MesComportements,
   // EspaceDossiers, BlocExpansible, BarreDeSaisie, EditeurMathsRiche,

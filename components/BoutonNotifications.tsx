@@ -33,7 +33,7 @@ import { useVersionInstallee, versionEstPlusRecente } from "@/lib/versionInstall
 // Chargement au montage (GET /api/notifications) + mise à jour en
 // direct via le canal WebSocket partagé (lib/canalTempsReel.ts,
 // ecouterNotifications) quand une notification arrive pendant que
-// l'app est ouverte -- voir core/canal_temps_reel.py::notifier_utilisateur
+// l'app est ouverte, voir core/canal_temps_reel.py::notifier_utilisateur
 // côté backend.
 export function BoutonNotifications({ connecte }: { connecte: boolean }) {
   const [toutesNotifications, setNotifications] = useState<NotificationClovis[]>([]);
@@ -112,7 +112,7 @@ export function BoutonNotifications({ connecte }: { connecte: boolean }) {
     }
     // 09/09/2026, demande Bourama : "nouvelle_version_disponible" porte un
     // lien de TÉLÉCHARGEMENT direct (l'APK sur GitHub), pas une route
-    // interne de l'app -- router.push casserait dessus (voir le bouton
+    // interne de l'app, router.push casserait dessus (voir le bouton
     // dédié plus bas dans le rendu, même logique d'ouverture).
     if (n.type === "nouvelle_version_disponible") {
       if (n.lien) traiterLienSortant(n.lien, { titre: n.titre });
@@ -170,7 +170,7 @@ export function BoutonNotifications({ connecte }: { connecte: boolean }) {
               notifications.map((n) =>
                 n.type === "nouvelle_version_disponible" ? (
                   // 09/09/2026, demande Bourama : "un CTA au lieu d'une
-                  // simple info" -- vrai bouton "Télécharger" au lieu du
+                  // simple info", vrai bouton "Télécharger" au lieu du
                   // texte cliquable des autres types.
                   <div
                     key={n.id}

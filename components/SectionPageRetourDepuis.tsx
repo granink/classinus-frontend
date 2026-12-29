@@ -9,7 +9,7 @@ import { SectionPage } from "@/components/SectionPage";
 // ramenait toujours à la bibliothèque de l'appli au lieu du dossier
 // parcouru pour y arriver) : lit ?depuis= (posé par le lien de
 // app/(app)/dossiers/[id]/page.tsx) côté client via useSearchParams,
-// jamais via le prop searchParams du Server Component -- testé et
+// jamais via le prop searchParams du Server Component, testé et
 // confirmé le jour même que lire searchParams côté serveur sur cette
 // route casse le build export statique mobile (build:capacitor,
 // CAPACITOR_BUILD=true), même avec l'id "placeholder" jamais réellement

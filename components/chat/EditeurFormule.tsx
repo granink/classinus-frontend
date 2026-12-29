@@ -10,28 +10,28 @@ import type { MathfieldElement } from "mathlive";
 
 // Éditeur de formule inline (2026-07-25, demande de Bourama : un deuxième
 // mode de saisie où on CLIQUE des symboles au lieu de taper du LaTeX à la
-// main, avec un rendu qui se construit en direct -- pas juste du texte
+// main, avec un rendu qui se construit en direct, pas juste du texte
 // brut qui ne devient une vraie formule qu'une fois le message envoyé.
 //
 // 2026-07-27 : n'est plus un popup flottant (retour Bourama : "plus de
-// popup") -- rendu directement en ligne sous le champ de saisie
+// popup"), rendu directement en ligne sous le champ de saisie
 // (BarreDeSaisie.tsx), toujours visible/masqué via un seul bouton dans
 // la barre d'outils plutôt qu'une bulle qui s'ouvre par-dessus tout.
 //
 // 2026-07-27 (suite) : "les symboles s'insèrent automatiquement, pas de
-// bouton insérer/effacer" -- chaque frappe (champ MathLive, palette,
+// bouton insérer/effacer", chaque frappe (champ MathLive, palette,
 // champ chimie) notifie immédiatement le parent via `onChangeLive`, qui
 // remplace en direct la portion du texte de la barre de saisie
-// correspondant à cette formule -- plus de bouton "Insérer" à cliquer une
+// correspondant à cette formule, plus de bouton "Insérer" à cliquer une
 // fois la formule terminée. `onChangerOnglet` prévient le parent quand on
 // bascule Maths<->Chimie, pour qu'il arrête de suivre l'ancienne portion
 // (elle reste telle quelle dans le texte, mais la frappe suivante dans
 // l'autre onglet doit démarrer une formule NEUVE, pas continuer à
 // réécrire par-dessus la précédente).
 //
-// Maths : MathLive (<math-field>), web component fait pour ça --
+// Maths : MathLive (<math-field>), web component fait pour ça,
 // rendu live pendant la construction, insertion de symboles au clic via
-// `.insert()`. Chimie : pas d'équivalent MathLive -- palette maison +
+// `.insert()`. Chimie : pas d'équivalent MathLive, palette maison +
 // aperçu KaTeX/mhchem (`\ce{...}`, extension chargée ci-dessus), syntaxe
 // différente du LaTeX maths (voir explication donnée à Bourama).
 
@@ -68,14 +68,14 @@ export function EditeurFormule({
   valeurInitiale,
 }: {
   /** Appelé à chaque frappe avec le texte final ($...$ ou $\ce{...}$),
-   * ou "" si le champ est vide -- le parent remplace/insère en direct
+   * ou "" si le champ est vide, le parent remplace/insère en direct
    * dans la barre de saisie, sans étape "Insérer" séparée. */
   onChangeLive: (texteAffiche: string) => void;
-  /** Prévient le parent qu'on change d'onglet (Maths<->Chimie) -- il doit
+  /** Prévient le parent qu'on change d'onglet (Maths<->Chimie), il doit
    * arrêter de suivre la portion précédente comme "en cours d'édition". */
   onChangerOnglet: () => void;
   onFermer: () => void;
-  /** Pré-remplit le champ maths -- utilisé par l'OCR formule (image ->
+  /** Pré-remplit le champ maths, utilisé par l'OCR formule (image ->
    * LaTeX via Gemini, voir BarreDeSaisie.tsx:extraireFormuleDeImage) pour
    * une relecture/correction avant insertion, plutôt qu'une insertion
    * directe sans passage par l'éditeur (une transcription OCR peut se
@@ -88,7 +88,7 @@ export function EditeurFormule({
   const [valeurChimie, setValeurChimie] = useState("");
   const inputChimieRef = useRef<HTMLInputElement>(null);
   // "mathlive" définit un custom element (<math-field>) en touchant des
-  // API navigateur au chargement -- importé dynamiquement ici plutôt
+  // API navigateur au chargement, importé dynamiquement ici plutôt
   // qu'en haut du fichier pour ne jamais s'exécuter côté serveur (Next.js
   // fait quand même tourner le code des modules "use client" importés
   // statiquement au moment du rendu serveur, même si le composant lui-même
@@ -110,9 +110,9 @@ export function EditeurFormule({
 
   // Pré-remplissage (OCR formule) : ne peut se faire qu'une fois le
   // custom element <math-field> réellement enregistré par le navigateur
-  // (mathliveInstalle) -- avant ça, `.value = ...` sur un élément non
+  // (mathliveInstalle), avant ça, `.value = ...` sur un élément non
   // encore upgradé n'aurait aucun effet. `.value = ...` par API ne
-  // déclenche pas d'événement input -- notification manuelle nécessaire
+  // déclenche pas d'événement input, notification manuelle nécessaire
   // pour que le parent insère bien ce pré-remplissage tout de suite (plus
   // de bouton "Insérer" pour le faire après coup).
   useEffect(() => {
@@ -123,14 +123,14 @@ export function EditeurFormule({
   }, [mathliveInstalle]);
 
   // Correctif (2026-07-31, demande Bourama : "rien ne se passe" au clic
-  // sur le bouton clavier) -- en lisant le code source de MathLive : la
+  // sur le bouton clavier), en lisant le code source de MathLive : la
   // redirection du panneau vers un <div> à nous (ci-dessous, tentative du
   // 2026-07-25) désactive silencieusement toute la logique interne de
-  // dimensionnement automatique de la lib -- celle-ci ne calcule/applique
+  // dimensionnement automatique de la lib, celle-ci ne calcule/applique
   // une hauteur RÉELLE que lorsque le clavier reste dans son emplacement
   // d'origine (`container === document.body`, vérifié explicitement dans
   // sa fonction show()). Avec un conteneur perso, cette vérification
-  // échoue et rien n'est jamais dimensionné ni affiché -- ce n'est pas un
+  // échoue et rien n'est jamais dimensionné ni affiché, ce n'est pas un
   // problème de timing ou de CSS de notre côté, c'est la lib elle-même
   // qui coupe court. On revient donc à son comportement natif (panneau
   // ancré en bas de l'écran, plein format, exactement comme un clavier
@@ -139,7 +139,7 @@ export function EditeurFormule({
 
   // Correctif (2026-07-31, demande Bourama) : le clavier virtuel de
   // MathLive (voir plus haut) s'affiche maintenant ancré tout en bas de
-  // l'écran, par-dessus le reste de la page -- sur PC surtout, où le
+  // l'écran, par-dessus le reste de la page, sur PC surtout, où le
   // champ de formule peut être plus haut dans la page, rien ne le
   // remonte automatiquement : il peut rester caché derrière le clavier
   // qui vient de s'ouvrir par-dessus. Dès que le clavier devient visible
@@ -157,7 +157,7 @@ export function EditeurFormule({
   }, [mathliveInstalle]);
 
   // Correctif (2026-07-31, demande Bourama) : jusqu'ici, seul un nouveau
-  // clic sur le bouton clavier le refermait -- un clic n'importe où
+  // clic sur le bouton clavier le refermait, un clic n'importe où
   // ailleurs sur la page devait aussi le faire disparaître (comportement
   // attendu d'un vrai clavier). On ignore les clics à l'intérieur du
   // panneau du clavier lui-même (".ML__keyboard", injecté dans <body>,
@@ -166,9 +166,9 @@ export function EditeurFormule({
   // pas fermer le clavier qu'on est justement en train d'utiliser).
   //
   // Correctif (2026-07-31, demande Bourama : "sa disparition qui est
-  // brute") -- vérifié dans le code source MathLive : sa fonction hide()
+  // brute"), vérifié dans le code source MathLive : sa fonction hide()
   // supprime le panneau du DOM instantanément, sans aucune transition
-  // (contrairement à l'ouverture, qui elle est animée -- voir
+  // (contrairement à l'ouverture, qui elle est animée, voir
   // `.animate` dans le CSS de la lib). On ne peut pas se contenter de
   // retirer sa classe "is-visible" nous-mêmes pour profiter de sa
   // transition CSS : cette transition n'existe QUE quand "is-visible" ET
@@ -210,7 +210,7 @@ export function EditeurFormule({
   }, [mathliveInstalle]);
 
   // Le panneau du clavier virtuel de MathLive est injecté au niveau de
-  // <body>, pas dans le shadow DOM du <math-field> -- son thème se règle
+  // <body>, pas dans le shadow DOM du <math-field>, son thème se règle
   // donc là, pas sur le champ lui-même. Retiré au démontage pour ne pas
   // laisser un attribut global qui ne concerne que cet éditeur.
   useEffect(() => {
@@ -253,7 +253,7 @@ export function EditeurFormule({
   }
 
   // Le clavier virtuel de MathLive ne se referme pas tout seul quand ce
-  // panneau se ferme (X) -- fermeture explicite via l'API globale, sinon
+  // panneau se ferme (X), fermeture explicite via l'API globale, sinon
   // il reste ouvert à l'écran sans plus aucun moyen de le fermer une fois
   // le panneau lui-même disparu.
   useEffect(() => {

@@ -11,7 +11,7 @@ import { messageErreur } from "@/lib/erreurs";
 
 // Créé le 09/09/2026, demande Bourama ("confirmation contributeurs") :
 // même modale réutilisée pour déplacer un FICHIER ou un SOUS-DOSSIER
-// vers un autre dossier -- seul `dossiers` (déjà filtré par l'appelant,
+// vers un autre dossier, seul `dossiers` (déjà filtré par l'appelant,
 // voir BibliothequePublique.tsx) change entre les deux usages. Chemin
 // complet affiché pour chaque dossier (ex. "Mali › Lycée › Terminale")
 // pour ne pas confondre deux dossiers de même nom à des endroits
@@ -38,7 +38,7 @@ export function DeplacerVersModal({
 }: {
   titre: string;
   dossiers: DossierCataloguePublic[];
-  // Dossier dans lequel se trouve déjà le fichier/sous-dossier -- exclu
+  // Dossier dans lequel se trouve déjà le fichier/sous-dossier, exclu
   // de la liste (ça n'aurait aucun sens de le "déplacer" vers lui-même).
   destinationActuelleId: string | null;
   onChoisir: (dossierDestinationId: string) => Promise<void>;

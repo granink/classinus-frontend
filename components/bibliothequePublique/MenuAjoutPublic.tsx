@@ -63,7 +63,7 @@ export function MenuAjoutPublic({ idsElementsAffiches, inputDossierRef, inputFic
           </button>
           {/* 03/09/2026, demande Bourama : "Importer un dossier" (jusque-là
               dans un bouton texte séparé de l'onglet Dossiers) fusionné ici
-              -- un seul "+" flottant pour toute la bibliothèque publique. */}
+, un seul "+" flottant pour toute la bibliothèque publique. */}
           <button
             onClick={() => {
               setOngletBiblioPublique("dossiers");

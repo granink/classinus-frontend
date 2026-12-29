@@ -41,7 +41,7 @@ export type PublicationEtablissement = {
   created_at: string;
 };
 
-/** Section publique -- parcourable sans compte (voir lister_etablissements_publics). */
+/** Section publique, parcourable sans compte (voir lister_etablissements_publics). */
 export async function listerEtablissementsPublics() {
   return appelerApi("/api/etablissements") as Promise<Etablissement[]>;
 }
@@ -56,14 +56,14 @@ export async function listerMesRattachementsEtablissements() {
   return appelerApi("/api/etablissements/mes/rattachements") as Promise<RattachementEtablissement[]>;
 }
 
-/** Action "Suivre" -- immédiate, jamais de validation requise. */
+/** Action "Suivre", immédiate, jamais de validation requise. */
 export async function suivreEtablissement(etablissementId: string) {
   return appelerApi(`/api/etablissements/${etablissementId}/suivre`, {
     method: "POST",
   }) as Promise<RattachementEtablissement>;
 }
 
-/** Action "Se connecter" -- part en demande_en_attente, doit être validée
+/** Action "Se connecter", part en demande_en_attente, doit être validée
  * par l'établissement avant de devenir un vrai rattachement (accepte). */
 export async function demanderConnexionEtablissement(etablissementId: string) {
   return appelerApi(`/api/etablissements/${etablissementId}/connecter`, {
@@ -71,7 +71,7 @@ export async function demanderConnexionEtablissement(etablissementId: string) {
   }) as Promise<RattachementEtablissement>;
 }
 
-/** Publications validées de cet établissement -- publiques pour tout le
+/** Publications validées de cet établissement, publiques pour tout le
  * monde, privées en plus si mon rattachement est "accepte" (le backend
  * filtre déjà selon le token envoyé, rien à décider ici). */
 export async function listerPublicationsEtablissement(etablissementId: string) {
@@ -81,7 +81,7 @@ export async function listerPublicationsEtablissement(etablissementId: string) {
 // Corrections pédagogiques élève -> prof (Partie 4/5, chantier
 // "confiance pédagogique", 06/09/2026). Voir
 // api/signalements_pedagogiques.py côté backend pour le contrat complet
-// -- refonte du 10/09/2026 : plus de type A/B, plus de comportement
+// refonte du 10/09/2026 : plus de type A/B, plus de comportement
 // généré, visibilité choisie par l'élève, rattachement matière/notion.
 export type StatutSignalement = "nouveau" | "discute";
 

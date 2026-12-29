@@ -38,7 +38,7 @@ export function BarreSelectionPublique({ attacherSelection, dossierCourantId, en
           onFermer={selectionMultiple.desactiver}
           actions={(() => {
             // 12/09/2026, demande Bourama : classement explicite par
-            // composition -- que des fichiers -> toutes les actions
+            // composition, que des fichiers -> toutes les actions
             // fichier ; que des dossiers -> toutes les actions dossier ;
             // mélange -> seulement les actions communes aux deux
             // (Partager, Déplacer si on est dans un dossier, Supprimer).
@@ -67,7 +67,7 @@ export function BarreSelectionPublique({ attacherSelection, dossierCourantId, en
             }
             // Déplacer : toujours possible pour des dossiers ; pour des
             // fichiers (seuls ou mélangés à des dossiers), seulement
-            // depuis l'intérieur d'un dossier -- même contrainte que le
+            // depuis l'intérieur d'un dossier, même contrainte que le
             // bouton "Déplacer" à l'unité sur une carte fichier.
             if (queDesDossiers || dossierCourantId) {
               liste.push({ cle: "deplacer", label: "Déplacer", icone: <Move size={14} />, onClick: () => setCibleGroupeOuverte(true) });

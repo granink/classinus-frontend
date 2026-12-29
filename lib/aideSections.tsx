@@ -11,7 +11,7 @@ type Masquage = Readonly<Record<NomSection, boolean>>;
 // c'est pas la norme mobile, trouve où ça doit aller").
 //
 // Norme trouvée (Android Developers / Material Design, guide "Settings") :
-// pas de paragraphe permanent sous un titre d'écran -- si une explication
+// pas de paragraphe permanent sous un titre d'écran, si une explication
 // plus longue est nécessaire, elle va sur un second écran, accessible
 // depuis un point d'entrée dédié. Motif exact retenu (eBay/Balsamiq,
 // "infotip") : petit bouton "i" à côté du titre, qui ouvre une bulle
@@ -39,7 +39,7 @@ export type RubriqueAide = {
   /** Chantier SEO/AEO de Classinus (26/09/2026). Quand une page publique
    * de présentation /decouvrir/... existe pour cette rubrique, le lien
    * "En savoir plus" de la bulle (BoutonInfoSection.tsx) pointe vers
-   * elle plutôt que vers /parametres/aide -- ce champ n'est renseigné
+   * elle plutôt que vers /parametres/aide, ce champ n'est renseigné
    * que pour ces rubriques là, les autres gardent le comportement
    * d'avant sans rien changer. */
   lienDecouvrir?: string;
@@ -76,7 +76,7 @@ const toutesLesRubriques = (masquage: Masquage): RubriqueAide[] => [
     // 20/09/2026, demande Bourama : tableau de bord par code, phase 1
     // (voir components/AuditComplet.tsx). Les points qui demandent un
     // nouveau suivi (temps d'utilisation, niveau des élèves, notions
-    // les plus demandées) ne sont pas encore là -- à ne pas décrire ici
+    // les plus demandées) ne sont pas encore là, à ne pas décrire ici
     // tant qu'ils ne sont pas construits.
     id: "audit-complet-code",
     titre: "Audit complet",
@@ -212,7 +212,7 @@ const toutesLesRubriques = (masquage: Masquage): RubriqueAide[] => [
       "Un élève a signalé un problème sur une réponse de Classinus. Clique sur « Discuter » pour ouvrir une conversation avec Classinus et échanger sur ce cas, à ton rythme, rien n'est automatique, rien n'est traité sans toi.",
     lienDecouvrir: ROUTES_DECOUVRIR.bureau.signalements,
   },
-  // Les 6 rubriques suivantes ajoutées le 02/09/2026 -- écrans oubliés du
+  // Les 6 rubriques suivantes ajoutées le 02/09/2026, écrans oubliés du
   // premier passage du 01/09 (signalé par Bourama), textes repris tels
   // quels des paragraphes fixes qu'ils remplacent, sans reformulation.
   {

@@ -7,7 +7,7 @@
 // A/D (déclaration manuelle via lib/actionsApplicatives.ts) par un scan
 // générique et automatique du DOM. Décision (17/09/2026) : câbler
 // chaque élément à la main ne passe pas à l'échelle vu la fréquence des
-// changements d'interface -- ce fichier détecte automatiquement ce qui
+// changements d'interface, ce fichier détecte automatiquement ce qui
 // est cliquable à l'écran, sans jamais qu'une description soit écrite
 // à la main quelque part dans un composant.
 //
@@ -30,7 +30,7 @@ export type ElementInteractifDetecte = {
   description: string;
   // Champ `sensible` retiré (19/09/2026, décision Bourama) : plus de
   // confirmation nulle part dans ce chantier, la notion de sensibilité
-  // n'a donc plus d'effet -- voir lib/canalAgentApplicatif.ts.
+  // n'a donc plus d'effet, voir lib/canalAgentApplicatif.ts.
   continuerEnArrierePlan: false;
 };
 
@@ -96,7 +96,7 @@ function reagitAuClicSansRole(element: HTMLElement): boolean {
 const NOM_ATTRIBUT = "data-agent-id";
 const PREFIXE_ID = "el";
 
-// Mémorise l'id déjà attribué à chaque élément d'un scan à l'autre --
+// Mémorise l'id déjà attribué à chaque élément d'un scan à l'autre,
 // voir le commentaire de scannerElementsInteractifs plus bas. WeakMap
 // pour ne jamais retenir un élément détaché du DOM (garbage collecté
 // normalement une fois le noeud vraiment retiré).
@@ -194,16 +194,16 @@ export function decrirePourIA(element: HTMLElement, cacheZones?: CacheZones): st
 /**
  * Scanne le DOM actuel et renvoie la liste des éléments réellement
  * visibles, actifs et potentiellement cliquables à cet instant précis
- * -- la liste est toujours recalculée au moment de l'appel (même
+ * la liste est toujours recalculée au moment de l'appel (même
  * principe que l'ancien obtenirActionsDisponibles), mais l'attribut
  * data-agent-id assigné à chaque élément retenu est désormais STABLE
- * par élément (mémorisé dans idsConnus, un WeakMap<élément, id>) --
+ * par élément (mémorisé dans idsConnus, un WeakMap<élément, id>),
  * réutilisé tel quel tant que c'est le même noeud DOM, jamais
  * recalculé depuis sa position dans la liste. Correctif du 19/09/2026
  * (Bourama, bug "tous les boutons du rail répondent élément disparu") :
  * avant, l'id d'un élément dépendait de sa position parmi TOUS les
  * éléments détectés sur la page (compteur reparti de zéro à chaque
- * scan) -- un simple bouton qui apparaissait/disparaissait ailleurs
+ * scan), un simple bouton qui apparaissait/disparaissait ailleurs
  * (ex: dans le chat, en streaming) décalait la position, donc l'id, de
  * tous les éléments suivants, y compris ceux du rail jamais vraiment
  * remontés par React. L'id que Clovis recevait devenait alors

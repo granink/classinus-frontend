@@ -12,7 +12,7 @@
 //
 // Correctif (19/09/2026, décision Bourama : "le canal n'envoie rien dans
 // le chat [au sens où il ouvre le chat]") : ce repli n'ouvre plus JAMAIS
-// le chat lui même -- avant, il forçait `ctx.setEtat("mini")`, ce qui
+// le chat lui même, avant, il forçait `ctx.setEtat("mini")`, ce qui
 // faisait surgir le popup de chat à l'écran juste parce qu'un message
 // tapé dans le canal n'avait pas pu être lu par un tour en cours. Le
 // canal reste indépendant du chat visuellement : si le chat est déjà

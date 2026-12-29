@@ -21,13 +21,13 @@ import { SelectPersonnalise } from "@/components/SelectPersonnalise";
 type MethodeAuth = "email" | "telephone";
 
 // Refonte du 09/08 (demande explicite Bourama : plus de rôle
-// enseignant/étudiant/établissement pour Classinus -- "tu as une IA
+// enseignant/étudiant/établissement pour Classinus, "tu as une IA
 // normale, tu es normal, tant que tu n'entres pas un code"). Avant :
 // cet écran attribuait silencieusement un rôle "etudiant" à la création
 // du compte (creerEtudiantAutonome). Maintenant : aucun rôle à
 // attribuer, juste le compte Supabase + le nom enregistré sur le
 // profil (mettreAJourMonProfil, endpoint générique déjà partagé, voir
-// api/profiles.py:mettre_a_jour_mon_profil) -- puis droit au chat avec
+// api/profiles.py:mettre_a_jour_mon_profil), puis droit au chat avec
 // Classinus.
 //
 // Garde-fou (10/08, Atik) : app/page.tsx ne redirige plus jamais ici un
@@ -89,10 +89,10 @@ export default function PageInscription() {
       return;
     }
 
-    // Enregistrement du nom sur le profil -- aucune étape visible, aucun
+    // Enregistrement du nom sur le profil, aucune étape visible, aucun
     // rôle attribué. Si le compte existait déjà (repli "compte existant
     // -> connexion" de inscrireOuConnecter) et avait déjà un nom, ce
-    // PATCH l'écrase avec celui tapé ici -- comportement volontairement
+    // PATCH l'écrase avec celui tapé ici, comportement volontairement
     // simple, pas de cas particulier à gérer contrairement à l'ancien
     // ROLE_DEJA_CHOISI (qui n'existe plus, il n'y a plus de rôle).
     try {

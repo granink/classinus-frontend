@@ -3,7 +3,7 @@
 import { textesQuestion } from "@/lib/textesQuestionRiche";
 
 // Types, validation et formatage partagés pour le bloc ```question du
-// markdown -- même famille que ```qcm (QCMInteractif.tsx) et ```fiche
+// markdown, même famille que ```qcm (QCMInteractif.tsx) et ```fiche
 // (FicheRevision.tsx). Ajouté le 15/09/2026 (demande Bourama, chantier
 // "question riche dans le chat", Lot 2 des specs indépendantes).
 //
@@ -23,7 +23,7 @@ import { textesQuestion } from "@/lib/textesQuestionRiche";
 // volontairement pas un placeholder différent par type, pour rester
 // simple à générer côté prompt et limiter le risque d'erreur de Classinus.
 // Si absent, invalide, ou sans {reponse} : filet de sécurité, voir
-// formaterReponseChamp plus bas -- jamais de crash, jamais de message vide.
+// formaterReponseChamp plus bas, jamais de crash, jamais de message vide.
 export type QuestionChoixUnique = {
   question: string;
   type: "choix_unique";
@@ -93,7 +93,7 @@ export type QuestionMultiChampsData = {
 
 export type QuestionRiche = ChampSimple | QuestionMultiChampsData;
 
-// État local d'édition d'un champ, une variante par type -- toujours
+// État local d'édition d'un champ, une variante par type, toujours
 // initialisé "vide" (aucune présélection) pour forcer un choix explicite
 // de l'étudiant, y compris sur classement où l'ordre affiché par défaut
 // suit l'ordre du JSON tant qu'il n'est pas modifié.
@@ -159,7 +159,7 @@ export function valeurComplete(champ: ChampSimple, valeur: ValeurChamp): boolean
 }
 
 // Vérifie la structure minimale d'un champ (au moins 2 choix, min < max,
-// au moins un élément à classer...) -- même esprit que les gardes de
+// au moins un élément à classer...), même esprit que les gardes de
 // QCMInteractif.tsx/FicheRevision.tsx. Renvoie un message d'erreur, ou
 // null si le champ est valide.
 export function erreurStructure(champ: ChampSimple): string | null {
@@ -195,7 +195,7 @@ function formaterHeureCourte(hhmm: string): string {
 }
 
 // Valeur brute formatée d'un champ (ex. "Maths, Physique", "7 (Excellent)",
-// "1. Suites, 2. Limites") -- jamais envoyée telle quelle à l'étudiant,
+// "1. Suites, 2. Limites"), jamais envoyée telle quelle à l'étudiant,
 // sert seulement de matière première à formaterReponseChamp/
 // formaterReponseChampImbrique ci-dessous (habillage gabarit_reponse ou
 // filet de sécurité).
@@ -248,7 +248,7 @@ function valeurBrute(champ: ChampSimple, valeur: ValeurChamp): string {
 
 // Insère la valeur brute dans le gabarit écrit par Classinus. Renvoie null
 // (jamais une chaîne vide ou bizarre) si le gabarit est inutilisable, pour
-// déclencher le filet de sécurité chez l'appelant -- gabarit absent, pas
+// déclencher le filet de sécurité chez l'appelant, gabarit absent, pas
 // une chaîne, ou sans le placeholder {reponse}.
 function remplirGabarit(gabarit: unknown, brute: string): string | null {
   if (typeof gabarit !== "string" || !gabarit.includes("{reponse}")) return null;
@@ -266,7 +266,7 @@ function citationComplement(complement: string): string {
 }
 
 // Transforme la valeur d'édition d'un champ en texte final, prêt à être
-// envoyé comme un message normal de l'étudiant (usage standalone -- voir
+// envoyé comme un message normal de l'étudiant (usage standalone, voir
 // ChampStandalone.tsx). Priorité au gabarit_reponse écrit par Classinus ;
 // filet de sécurité générique sinon ("Réponse : ..."). Le complément éventuel
 // suit dans un paragraphe à part.

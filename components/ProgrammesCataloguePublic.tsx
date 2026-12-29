@@ -39,7 +39,7 @@ import { CaseACocher } from "./CaseACocher";
  * espace gatées par un compte.
  *
  * Publier une entrée fige le Programme ENTIER d'un code (jamais une
- * branche partielle) au moment de la publication -- décision Bourama
+ * branche partielle) au moment de la publication, décision Bourama
  * du 22/09 : aucun lien gardé avec le code source après ça, ni après
  * une copie vers l'espace d'un autre prof.
  */
@@ -78,7 +78,7 @@ function aplatirSousChapitrePublic(noeud: NoeudNotionPublique, chemin: string[] 
   return resultat;
 }
 
-/** Pastille de règle de comportement -- lecture seule, mêmes libellés que
+/** Pastille de règle de comportement, lecture seule, mêmes libellés que
  * le Programme normal (LIBELLES_REGLE, importé de ProgrammeNotions.tsx). */
 function BadgeRegleApercu({ regle }: { regle: RegleComportementNotion }) {
   return (
@@ -88,7 +88,7 @@ function BadgeRegleApercu({ regle }: { regle: RegleComportementNotion }) {
   );
 }
 
-/** Consigne IA affichée directement à la place de la notion concernée --
+/** Consigne IA affichée directement à la place de la notion concernée,
  * dans le Programme normal elle n'apparaît que dans le panneau d'édition,
  * mais l'aperçu du catalogue public est en lecture seule, il n'y a pas de
  * panneau à ouvrir : elle doit donc être visible en ligne. */
@@ -96,7 +96,7 @@ function ConsigneApercu({ texte }: { texte: string }) {
   return <p className="rounded-md bg-dj-surface-haute px-2 py-1 text-[11px] italic text-dj-texte-muet">{texte}</p>;
 }
 
-/** En-tête de groupe (Matière ou Chapitre) -- même structure visuelle que
+/** En-tête de groupe (Matière ou Chapitre), même structure visuelle que
  * EnteteGroupe dans ProgrammeNotions.tsx (bandeau/liseré coloré, chevron
  * de dépliage, nom), sans les boutons d'édition/ajout puisque l'aperçu
  * est en lecture seule. */
@@ -131,7 +131,7 @@ function EnteteGroupeApercu({
   );
 }
 
-/** Ligne à plat (Partie/Notion/plus profond) -- même fil d'ancêtres en
+/** Ligne à plat (Partie/Notion/plus profond), même fil d'ancêtres en
  * petit au-dessus du nom que LigneAplatie dans ProgrammeNotions.tsx, sans
  * pastille de statut (absente côté catalogue public) ; règle et consigne
  * affichées à la place de la notion quand elles existent. */

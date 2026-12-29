@@ -24,10 +24,11 @@
 // R4  Tout texte visible existe en anglais comme en français : contrôlé par tests/verifier-i18n.mjs
 //     (npm run test:i18n), que `npm run avant-livraison` lance aussi.
 // R5  Aucun tiret double ("--" entouré d'espaces) ni tiret long ou demi cadratin dans un texte
-//     visible par l'utilisateur (texte affiché, message, libellé), car c'est un signe reconnaissable
-//     d'un texte écrit par une IA. Les commentaires ne sont pas concernés, et un "--" qui sert au
-//     fonctionnement (option de ligne de commande, variable CSS) reste permis. Le nombre par
-//     fichier ne peut que baisser.
+//     visible par l'utilisateur (texte affiché, message, libellé), ni dans un commentaire (le
+//     compilateur Kotlin refuse le "--" et le code doit pouvoir y passer un jour). C'est aussi un
+//     signe reconnaissable d'un texte écrit par une IA. Un "--" qui sert au fonctionnement
+//     (option de ligne de commande, variable CSS) reste permis. Le nombre par fichier ne peut
+//     que baisser.
 // R9  Une erreur n'est jamais avalée en silence : un bloc catch ne reste jamais vide (un commentaire
 //     seul ne compte pas), et .catch(() => null), .catch(() => []), .catch(() => {}) sont refusés.
 //     On journalise (console.debug, console.warn, console.error), on relance, ou on s'en sert. Les
@@ -211,7 +212,7 @@ for (const { rel, texte } of sources) {
     + compter(sansCom, /\.catch\(\s*\(?\s*\w*\s*\)?\s*=>\s*(?:\{\s*\}|null|undefined|\[\]|void 0)\s*\)/g);
   if (avalees) violationsNulles.push(`R9 ${rel} : ${avalees} erreur(s) avalée(s) en silence. Journalise avec console.debug, relance l'erreur ou sers-toi d'elle.`);
 
-  const tirets = compter(sansCommentaires(texte), /(?<=\s)--(?=\s)|[\u2014\u2013]/g);
+  const tirets = compter(texte, /(?<=\s)--(?=\s)|[\u2014\u2013]/g);
   if (tirets) mesures.R5[rel] = tirets;
 
   const nomsIcones = new Set([...texte.matchAll(/import\s*\{([^}]*)\}\s*from\s*["'](?:lucide-react|@\/components\/icons\/[^"']+)["']/g)]
@@ -251,7 +252,7 @@ for (const [nom, fichiers] of appelsDirects) {
 const CONSEILS = {
   R2: 'Ce fichier est atteignable au démarrage : charge-le avec next/dynamic (et un squelette), ou charge la bibliothèque avec import() au moment du besoin.',
   R3: 'Ajoute loading="lazy" (ou loading="eager" si l\'image est visible dès l\'ouverture).',
-    R5: 'Dans un texte visible, remplace par une virgule, un point, deux points ou une parenthèse.',
+    R5: 'Dans un texte visible ou un commentaire, remplace par une virgule, un point, deux points ou une parenthèse.',
   R6: 'Déplace une partie dans un autre fichier (composant, hook, logique) au lieu de faire grossir celui-ci.',
   R7: 'Type correctement au lieu de désactiver le contrôle.',
   R13: 'Une icône n\'est jamais en couleur : utilise text-dj-texte ou text-dj-texte-muet, ou laisse-la hériter.',

@@ -4,7 +4,7 @@
 
 // Créé le 19/09/2026, Bourama : chantier "canal en direct" (voir
 // plan-canal-agent-applicatif-v1.md), chantier I. État global du canal
-// en direct de l'agent applicatif -- monté une seule fois au niveau
+// en direct de l'agent applicatif, monté une seule fois au niveau
 // du layout racine (voir InteractionGlobale.tsx), au dessus du router, jamais
 // démonté en changeant de section. Même séparation état/rendu que le
 // reste du chantier agent applicatif (ContexteCurseurVirtuel) :
@@ -16,13 +16,13 @@
 // - actif : le canal en direct est-il activé pour cette session
 //   (chantier L, bouton d'activation) ;
 // - dernierTexte : le texte que Clovis a le plus récemment à dire à
-//   l'user (chantier J, bulle qui suit le curseur) -- null quand il
+//   l'user (chantier J, bulle qui suit le curseur), null quand il
 //   n'y a rien à afficher, la bulle reste alors fermée ;
 // - journal : historique des actions/outils exécutés pendant la
 //   session en cours (chantier K, bouton dédié).
 //
 // Décision Bourama (19/09/2026) : pas de persistance à travers un
-// rechargement complet de page pour la v1 -- tout ce state repart de
+// rechargement complet de page pour la v1, tout ce state repart de
 // zéro à chaque ouverture de l'app, cohérent avec le reste du
 // chantier.
 
@@ -112,7 +112,7 @@ export type ValeurCanalEnDirect = {
   // conversationId optionnel (chantier "demo + guide visuel", 20/09/2026,
   // demande Bourama) : permet a un appelant de CHOISIR l'id AVANT
   // d'activer le canal, meme besoin et meme raison que demandeGuide dans
-  // lib/contexteChat.tsx -- pour pouvoir activer le mode decouverte cote
+  // lib/contexteChat.tsx, pour pouvoir activer le mode decouverte cote
   // serveur (PUT .../guide-actif) avec ce meme id avant le tout premier
   // message. Undefined (usage normal, bouton canal en direct) : id
   // genere ici comme avant, comportement inchange.
@@ -183,7 +183,7 @@ export function useCanalEnDirect(): ValeurCanalEnDirect {
 }
 
 // Pont vers les modules hors React (lib/canalAgentApplicatif.ts et,
-// chantier P) -- même principe que
+// chantier P), même principe que
 // enregistrerDeplacementCurseur dans lib/contexteCurseurVirtuel.tsx.
 // InteractionGlobale.tsx enregistre la vraie valeur dès que le Provider est monté.
 let canalGlobal: ValeurCanalEnDirect | null = null;
@@ -215,7 +215,7 @@ export function ecouterActivationCanal(ecouteur: (actif: boolean) => void): () =
 
 /**
  * Si aucun Provider n'est encore monté (cas très rare), no-op silencieux
- * plutôt que de faire planter l'appelant -- même défaut prudent que les
+ * plutôt que de faire planter l'appelant, même défaut prudent que les
  * autres ponts de ce chantier.
  */
 export function pousserJournalDepuisAgent(description: string, statut?: StatutEntreeJournal): string | null {
@@ -277,7 +277,7 @@ export function afficherReponseDepuisAgent(reponse: Omit<ReponseCanal, "id">) {
  * savoir sur quelle conversation envoyer un message déclenché par le
  * canal, sans faire dépendre lib/canalAgentApplicatif.ts (module hors
  * React) de useContext. null si le canal n'a jamais été activé cette
- * session -- l'appelant doit alors renoncer plutôt que d'inventer un id.
+ * session, l'appelant doit alors renoncer plutôt que d'inventer un id.
  */
 export function obtenirConversationIdCanal(): string | null {
   return canalGlobal?.conversationId ?? null;
@@ -326,7 +326,7 @@ export function useFournirCanalEnDirect(): ValeurCanalEnDirect {
   // changement de journal.
   const journalRef = useRef<EntreeJournalCanal[]>([]);
   // Délai avant effacement automatique du texte affiché : la bulle
-  // (chantier J) n'est pas persistante par nature -- personne ne
+  // (chantier J) n'est pas persistante par nature, personne ne
   // l'appelle explicitement pour la refermer, donc c'est ici que ça se
   // passe. Un nouveau texte reporte le délai plutôt que de s'ajouter au
   // précédent.
@@ -385,7 +385,7 @@ export function useFournirCanalEnDirect(): ValeurCanalEnDirect {
     setActif(true);
     conversationImposeeRef.current = conversationId !== undefined;
     // Nouvelle conversation propre à chaque activation (voir le
-    // commentaire du type ValeurCanalEnDirect plus haut) -- jamais
+    // commentaire du type ValeurCanalEnDirect plus haut), jamais
     // réutilisée d'une activation à l'autre, cohérent avec la décision
     // "pas de persistance à travers un rechargement" déjà prise pour le
     // reste de cet état. conversationId fourni par l'appelant (chantier

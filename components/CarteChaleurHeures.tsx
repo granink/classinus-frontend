@@ -5,7 +5,7 @@
 import type { HeuresPointe } from "@/lib/api";
 
 // Grille de chaleur jour x heure (20/09/2026, demande Bourama), façon
-// carte de contributions -- une case par heure de la journée (0-23),
+// carte de contributions, une case par heure de la journée (0-23),
 // une ligne par jour de la semaine. L'intensité de couleur est relative
 // au maximum de LA GRILLE ENTIÈRE, pas ligne par ligne, pour que les
 // jours se comparent visuellement entre eux (sinon un jour avec 1 seul

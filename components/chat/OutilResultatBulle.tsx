@@ -23,12 +23,12 @@ import { imagesNonPlacees, videosNonPlacees } from "./mediasNonPlaces";
 import { WidgetsMcpUi } from "./WidgetMcpUi";
 import type { RessourceUi } from "@/lib/mcpUi";
 
-// Un outil encore en train de s'exécuter (15/09/2026, demande Bourama --
-// chantier "ligne connectrice") -- `id` correspond à id_appel émis par le
+// Un outil encore en train de s'exécuter (15/09/2026, demande Bourama,
+// chantier "ligne connectrice"), `id` correspond à id_appel émis par le
 // backend (execution_outils.py:_traiter_appels, appel["id"], le
 // tool_call_id) : nécessaire pour recoller le bon "en cours" au bon
 // "terminé" quand PLUSIEURS outils tournent vraiment en parallèle et
-// finissent dans le désordre (voir ChatIA.tsx) -- se fier à "le dernier
+// finissent dans le désordre (voir ChatIA.tsx), se fier à "le dernier
 // en cours de la liste" ne suffit plus dans ce cas. `nomOutil` permet de
 // retrouver la même icône que l'outil aura une fois terminé, pour que la
 // transition en_cours -> terminé ne change pas d'icône sous les yeux.
@@ -47,16 +47,16 @@ import type { RessourceUi } from "@/lib/mcpUi";
 export type OutilEnCours = { id: string; nomOutil?: string; nomLisible?: string; action?: string; domaines?: string[]; langage?: string; texte: string; etat?: "en_cours" | "termine"; requete?: string; ecriture?: boolean };
 
 // Affiche, pour CHAQUE outil utilisé, ce qu'il a concrètement exécuté /
-// retourné -- dans sa propre section, avec l'icône de cet outil précis,
+// retourné, dans sa propre section, avec l'icône de cet outil précis,
 // dans l'ORDRE CHRONOLOGIQUE réel des appels (26/07, retour Bourama :
-// avant, tout était regroupé par catégorie -- tout le raisonnement, PUIS
+// avant, tout était regroupé par catégorie, tout le raisonnement, PUIS
 // tous les résultats d'outils, PUIS toutes les sources en bloc à la fin
-// -- ça ne reflétait pas l'ordre réel "lit un fichier -> résultat ->
+// ça ne reflétait pas l'ordre réel "lit un fichier -> résultat ->
 // recherche -> résultat -> sources -> génère un PDF -> résultat"). Les
 // sources d'une recherche sont donc attachées à SON entrée précise, pas
 // à un tableau global : voir ChatIA.tsx, l'événement "sources" est
 // rattaché au DERNIER élément de outilsResultats plutôt qu'à un champ
-// séparé du message -- fiable car le backend émet toujours
+// séparé du message, fiable car le backend émet toujours
 // outil_resultat puis sources pour un même appel, sans rien d'autre
 // entre les deux (voir core/main.py:_traiter_appels).
 //
@@ -65,21 +65,21 @@ export type OutilEnCours = { id: string; nomOutil?: string; nomLisible?: string;
 // par l'outil, pas ce que le modèle en a compris ou raconté.
 //
 // Icône reprise du registre vivant chargé depuis le backend (2026-08-15,
-// voir lib/outils.ts:useOutilsRegistre -- avant : liste statique
+// voir lib/outils.ts:useOutilsRegistre, avant : liste statique
 // OUTILS_DISPONIBLES, incomplète pour ~40 outils internes qui tombaient
-// donc sur ce repli générique) -- repli Wrench conservé pour tout outil
+// donc sur ce repli générique), repli Wrench conservé pour tout outil
 // malgré tout absent du registre (cas réseau en échec ET liste de
 // secours elle-même incomplète, très rare).
 //
 // Fermé par défaut (26/07, retour Bourama : "il s'affiche
 // automatiquement" n'était pas voulu) + glissement fluide à
 // l'ouverture/fermeture (astuce grid-template-rows 0fr/1fr, même
-// principe que RaisonnementBulle.tsx -- avant, c'était un
+// principe que RaisonnementBulle.tsx, avant, c'était un
 // affichage/masquage brut, sans transition).
 //
 // Menu "Sources" indépendant (31/07, demande Bourama) : avant, les
 // sources n'étaient visibles qu'en dépliant le résultat brut complet de
-// l'outil (JSON/texte technique) -- pas pratique pour juste vérifier
+// l'outil (JSON/texte technique), pas pratique pour juste vérifier
 // d'où vient une réponse. Bouton dédié, son propre état ouvert/fermé,
 // visible directement à côté du résultat de l'outil plutôt que niché
 // dedans.
@@ -201,7 +201,7 @@ export function OutilResultatBulle({
   reponseTerminee?: boolean;
   // Outils encore en train de s'exécuter, à afficher DANS la même colonne
   // icône/ligne que les outils déjà terminés (15/09/2026, demande
-  // Bourama) -- peu importe le mélange (que des en cours, que des
+  // Bourama), peu importe le mélange (que des en cours, que des
   // terminés, ou les deux), reliés par la même ligne connectrice. Voir
   // OutilEnCours plus haut.
   enCours?: OutilEnCours[];
@@ -211,7 +211,7 @@ export function OutilResultatBulle({
   // ligne de résumé au participe passé (voir lib/resumeOutils.ts) au lieu d'une ligne par outil. Sans effet
   // si un seul outil au total (affichage simple inchangé). Depuis le
   // 15/09/2026, s'applique aussi à un fil rechargé depuis l'historique
-  // QUAND message.segments est présent (voir BulleMessage.tsx) -- seul un
+  // QUAND message.segments est présent (voir BulleMessage.tsx), seul un
   // message antérieur à ce chantier (pas de rétro-remplissage) retombe
   // encore sur l'ancien affichage groupé, qui ne passe jamais cette prop.
   groupe?: boolean;
@@ -234,7 +234,7 @@ export function OutilResultatBulle({
 
   // Rangées unifiées, terminés puis en cours (ordre d'arrivée réel : un
   // outil encore en cours est forcément plus récent que tout outil déjà
-  // terminé dans le même lot) -- une seule séquence, pour que la colonne
+  // terminé dans le même lot), une seule séquence, pour que la colonne
   // icône/ligne de gauche soit continue quel que soit le mélange d'états.
   //
   // Clé stable par outil (18/09/2026) : `o-<id_appel>` pour le résultat ET
@@ -455,7 +455,7 @@ export function OutilResultatBulle({
   });
 
   // Galeries des outils du groupe, rendues hors du bloc repliable
-  // juste en dessous (voir le commentaire dans LigneOutil, 17/09) -- toujours
+  // juste en dessous (voir le commentaire dans LigneOutil, 17/09), toujours
   // visibles, peu importe que le groupe soit ouvert, fermé, ou déjà
   // replié automatiquement.
   // Toutes les images de la réponse dans UNE seule galerie : une galerie par résultat d'outil

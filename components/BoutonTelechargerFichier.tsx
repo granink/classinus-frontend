@@ -14,7 +14,7 @@ import {
 
 // Créé le 12/09/2026, demande Bourama : le vrai téléchargement système
 // (lib/telecharger.ts) a besoin d'un onClick, donc d'un composant client
-// -- extrait à part pour rester utilisable depuis une page Server
+// extrait à part pour rester utilisable depuis une page Server
 // Component (ex. app/(app)/bibliotheque/[id]/page.tsx, volontairement
 // pas "use client" pour le SEO) sans convertir toute la page.
 //

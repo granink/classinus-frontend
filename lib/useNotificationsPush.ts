@@ -10,12 +10,12 @@ import { messageErreur } from "./erreurs";
 // CORRIGÉ le 24/07/2026 (Bourama : "quand tu envoies un premier message
 // ça marche, dans mon profil ça marche, le problème vient du bouton").
 // Cause réelle : chaque composant (cloche, profil, ChatIA) appelait
-// useNotificationsPush() avec son PROPRE useState local -- 3 mémoires
+// useNotificationsPush() avec son PROPRE useState local, 3 mémoires
 // indépendantes qui ne se parlent jamais. Résultat : s'abonner via le
 // chat ne prévenait jamais la cloche, qui restait affichée avec un
 // état périmé. Cliquer dessus semblait "ne rien faire" (en réalité :
 // la permission était déjà accordée ailleurs, donc le navigateur ne
-// redemande rien -- comportement normal -- mais la cloche ne se
+// redemande rien, comportement normal, mais la cloche ne se
 // mettait jamais à jour pour le refléter).
 //
 // Fix : un seul état partagé (module-level), tous les composants qui
@@ -144,7 +144,7 @@ async function desactiverPartage() {
 
 export function useNotificationsPush() {
   // Chaque composant garde un useState local, mais UNIQUEMENT pour
-  // déclencher son propre re-render -- la valeur vient toujours du
+  // déclencher son propre re-render, la valeur vient toujours du
   // store partagé ci-dessus, jamais d'un état indépendant.
   const [, forceRerender] = useState(0);
 
@@ -171,7 +171,7 @@ export function useNotificationsPush() {
 }
 
 // Déclenchement automatique sur la toute première action réelle (envoi
-// de message, création d'IA...) -- demande explicite de Bourama
+// de message, création d'IA...), demande explicite de Bourama
 // (2026-07-22) : "dès que tu ouvre, permission demandé ... comme
 // utiliser une ia, ou appui sur créer son IA". Un seul essai automatique
 // EVER par appareil (pas par session) : redemander à chaque message si
@@ -188,7 +188,7 @@ export function proposerNotificationsPushUneFois(activer: () => Promise<boolean>
   // du NAVIGATEUR (Web Push API), pensé pour le site dans un onglet Chrome.
   // L'app installée (WebView Capacitor) a son propre canal séparé et déjà
   // câblé pour les notifications natives (Firebase, voir
-  // ClovisFirebaseMessagingService.kt côté Android) -- ce système web n'a
+  // ClovisFirebaseMessagingService.kt côté Android), ce système web n'a
   // rien à faire là. Or la WebView Capacitor ne fournit pas l'objet
   // `Notification` du navigateur : la ligne plus bas y accédait sans
   // protection, plantait silencieusement (aucun catch, appelée sans await

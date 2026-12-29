@@ -81,7 +81,7 @@ export function ChatIA({
   agentId: string;
   nomAgent: string;
   // Nouveau système d'icône (2026-08-05) : remplace l'ancien cas
-  // particulier AGENTS_SANS_IMAGE_VITRINE/IconeMatrix -- voir usage plus
+  // particulier AGENTS_SANS_IMAGE_VITRINE/IconeMatrix, voir usage plus
   // bas, écran d'accueil du chat.
   iconeUrl?: string | null;
   titreAccueil?: string;
@@ -97,7 +97,7 @@ export function ChatIA({
   // Corrige un bug signalé par Bourama le 18/09/2026 : passer du popup
   // mini au plein écran (vraie route /chat, voir ChatSection.tsx) démonte
   // ce composant puis en remonte un autre, tous deux initialisés à partir
-  // de messagesInitiaux -- sans ce callback, la conversation en cours
+  // de messagesInitiaux, sans ce callback, la conversation en cours
   // (messages envoyés depuis le dernier chargement de messagesInitiaux)
   // n'était jamais reportée dans le contexte partagé, donc le nouveau
   // montage repartait avec une conversation vide. Reporte le tableau
@@ -121,14 +121,14 @@ export function ChatIA({
   modelesReserveAbonnement?: { modele_id: string; label: string; distributeur: string; libelles_reserve_abonnement?: Record<string, string>; libelles_bientot?: Record<string, string>; groupe?: number | null; libelles_badge?: Record<string, string>; specialites?: string[] }[];
   // Catalogue des filtres du panneau des modèles (07/12/2026, voir lib/filtresModeles.ts) : absent ou vide, aucun filtre n'est affiché.
   filtresModeles?: FiltresModeles | null;
-  // Agent "Classinus" / contenu dynamique par matière (06/08/2026) -- voir
+  // Agent "Classinus" / contenu dynamique par matière (06/08/2026), voir
   // core/contenu_dynamique_matiere.py. Passé jusqu'à BarreDeSaisie pour
   // afficher le bouton "Sans enseignant" (forcer le prompt généraliste
   // pour un message précis, sans passer par le routeur de matière).
   boutonSansEnseignant?: boolean;
   // Mode invité (09/08, demande Bourama : inscription demandée seulement
   // au 5ème message) : appelé juste avant le tout premier appel réseau
-  // d'un envoi. Retourne false pour bloquer -- rien n'est envoyé, aucun
+  // d'un envoi. Retourne false pour bloquer, rien n'est envoyé, aucun
   // message n'est ajouté à l'écran (le parent, page.tsx, ouvre alors
   // CompteRequisModal à la place). Retourne true pour laisser passer,
   // comme si la prop n'existait pas.
@@ -136,22 +136,22 @@ export function ChatIA({
   // Écran de démarrage : remplace iconeUrl/IconeGenerique par cet
   // élément quand fourni (09/08, demande Bourama : sur Classinus, l'IA
   // "étudiant autonome" ne doit montrer ni le nom technique de l'agent
-  // réel -- déjà géré via nomAgent -- ni son icône réelle, remplacée ici
+  // réel, déjà géré via nomAgent, ni son icône réelle, remplacée ici
   // par le logo Classinus).
   iconePersonnalisee?: React.ReactNode;
-  // Outils autorisés pour cet agent (14/08, demande Bourama) -- chargés
+  // Outils autorisés pour cet agent (14/08, demande Bourama), chargés
   // par le parent (page.tsx) EN MÊME TEMPS que le détail de l'agent,
   // pendant l'écran de chargement plein écran, et simplement transmis
   // ici jusqu'à BarreDeSaisie. `null` tant que le chargement initial
-  // n'est pas terminé -- mais dans ce cas ChatIA elle-même n'est pas
+  // n'est pas terminé, mais dans ce cas ChatIA elle-même n'est pas
   // encore montée (page.tsx n'affiche le chat qu'une fois etat==="pret"),
   // donc en pratique cette prop est toujours déjà résolue ici.
   outilsActifsAgent?: { outils: string[]; actions_locales: string[] } | null;
   // Pour relancer l'animation du titre d'accueil à l'entrée en plein
-  // écran (18/08/2026, demande Bourama) -- voir l'effet dédié plus bas.
+  // écran (18/08/2026, demande Bourama), voir l'effet dédié plus bas.
   pleinEcran?: boolean;
   // Appli installée (Capacitor.isNativePlatform(), calculé une fois dans
-  // AppShell.tsx et redescendu via ChatFlottant.tsx) -- transmis à
+  // AppShell.tsx et redescendu via ChatFlottant.tsx), transmis à
   // /api/chat pour forcer gerer_dossier_telephone + explorer_dossier
   // côté backend (04/09/2026, demande Bourama). Jamais recalculé ici :
   // une seule source de vérité pour cette détection dans l'app.
@@ -184,13 +184,13 @@ export function ChatIA({
   const [messages, setMessages] = useState<MessageAffiche[]>(messagesInitiaux);
   const sourcesConversation = useSourcesConversation(messages);
   // Correctif mobile (2026-07-30, demande Bourama) : aucun scroll auto
-  // n'existait avant -- sur desktop le "scroll anchoring" natif du
+  // n'existait avant, sur desktop le "scroll anchoring" natif du
   // navigateur masquait le problème la plupart du temps, mais sur mobile
   // (redimensionnement du viewport visible à l'ouverture du clavier +
   // barre de saisie qui grandit sur plusieurs lignes) ça ne suffit plus :
   // le bas de la conversation (donc la barre de saisie et le début de la
   // réponse en cours) reste hors champ. `collePresBasRef` retient si
-  // l'utilisateur était déjà proche du bas AVANT le changement -- on ne
+  // l'utilisateur était déjà proche du bas AVANT le changement, on ne
   // force le scroll que dans ce cas, jamais s'il a remonté lire l'historique.
   const conteneurMessagesRef = useRef<HTMLDivElement>(null);
   const finDesMessagesRef = useRef<HTMLDivElement>(null);
@@ -230,14 +230,14 @@ export function ChatIA({
   const [sauvegardeRecue, setSauvegardeRecue] = useState(false);
   // Étendu (15/09/2026, chantier "ligne connectrice", demande Bourama) :
   // `id`/`nomOutil` viennent de id_appel/nom_outil, ajoutés côté backend
-  // sur l'événement "statut" (execution_outils.py:_traiter_appels) --
+  // sur l'événement "statut" (execution_outils.py:_traiter_appels),
   // sans eux, on ne pouvait recoller un "statut_termine" qu'au DERNIER
   // "en_cours" de la liste (voir appliquerEvenementOutil ci-dessous),
   // ce qui donne le mauvais résultat dès que plusieurs outils tournent
   // vraiment en parallèle et finissent dans le désordre (voir
   // core/execution_outils.py, ThreadPoolExecutor + as_completed). Un
   // statut sans id (chemins plus anciens/rares : lecture d'image,
-  // "niveau2" dans main.py -- toujours un seul à la fois, jamais de
+  // "niveau2" dans main.py, toujours un seul à la fois, jamais de
   // vrai parallélisme) garde l'ancien comportement par repli.
   const [statuts, setStatuts] = useState<{ id?: string; nomOutil?: string; nomLisible?: string; action?: string; domaines?: string[]; langage?: string; texte: string; etat: EtatStatut; libelleIa?: boolean; requete?: string; ecriture?: boolean }[]>([]);
   // Ajouté (18/09/2026, demande Bourama : statut d'outil incohérent) :
@@ -276,15 +276,15 @@ export function ChatIA({
   // phrase en cours d'affichage) : les événements outils (statut/
   // statut_termine/outil_resultat/sources/images) qui arrivent PENDANT
   // que du texte est encore en train de s'afficher (tickerActifRef vrai)
-  // sont mis en attente ici au lieu d'être appliqués tout de suite --
+  // sont mis en attente ici au lieu d'être appliqués tout de suite,
   // voir viderFileOutilsEnAttente(), appelée dès que le buffer de texte
   // se vide (tickAffichage).
   const fileOutilsEnAttenteRef = useRef<EvenementOutilEnAttente[]>([]);
-  // Raisonnement interne du modèle (24/07, voir RaisonnementBulle.tsx) --
+  // Raisonnement interne du modèle (24/07, voir RaisonnementBulle.tsx),
   // enCours est un flag transitoire (vrai seulement pendant que LE
   // dernier message est en train de réfléchir) ; le texte lui-même est
   // stocké directement sur le message concerné (message.raisonnement,
-  // voir MessageAffiche dans BulleMessage.tsx) depuis le 26/07 -- corrige
+  // voir MessageAffiche dans BulleMessage.tsx) depuis le 26/07, corrige
   // un bug où raisonnement/sources disparaissaient dès la question
   // suivante (ils ne vivaient qu'un state séparé rattaché au "dernier"
   // message, jamais persistés sur le message lui-même).
@@ -757,10 +757,10 @@ export function ChatIA({
   }, [pleinEcran, aucunMessage]);
 
   // Écran de démarrage centré (09/08, demande Bourama : "exact au
-  // démarrage" par rapport à Claude -- pas le thème de couleurs, la
-  // mise en page). Tant qu'il n'y a aucun message -- que ce soit au tout
+  // démarrage" par rapport à Claude, pas le thème de couleurs, la
+  // mise en page). Tant qu'il n'y a aucun message, que ce soit au tout
   // premier chargement OU après un clic sur "Nouvelle conversation"
-  // (messages.length repasse à 0 côté parent, voir page.tsx) -- le titre
+  // (messages.length repasse à 0 côté parent, voir page.tsx), le titre
   // d'accueil et la barre de saisie sont centrés verticalement au milieu
   // de l'écran, comme sur claude.ai, plutôt qu'affichés en haut d'une
   // zone de messages vide avec la barre de saisie plaquée en bas. Dès
@@ -896,11 +896,11 @@ export function ChatIA({
   }
 
   // Scission (15/09/2026, chantier "ligne connectrice", demande Bourama) :
-  // les statuts qui portent un id_appel (la grande majorité -- tout appel
+  // les statuts qui portent un id_appel (la grande majorité, tout appel
   // passé par execution_outils.py) sont désormais rattachés au message
   // assistant concerné, DANS sa timeline, reliés par la même ligne
   // connectrice que les outils déjà terminés. Les statuts SANS id (chemins
-  // anciens/rares : lecture d'image, "niveau2" dans main.py -- toujours un
+  // anciens/rares : lecture d'image, "niveau2" dans main.py, toujours un
   // seul à la fois) gardent l'ancien affichage flottant en bas de la
   // liste, inchangé.
   // Étendu (18/09/2026, demande Bourama : statut d'outil incohérent) :
@@ -1038,7 +1038,7 @@ export function ChatIA({
                 // choisie part donc comme un vrai message utilisateur.
                 // questionDejaRepondue se base sur la POSITION dans
                 // messages (le message juste après est déjà un message
-                // utilisateur), pas sur le contenu du texte -- évite de
+                // utilisateur), pas sur le contenu du texte, évite de
                 // confondre deux questions au texte proche, et corrige le
                 // défaut de QCMInteractif.tsx qui redevenait cliquable à
                 // chaque rechargement.
@@ -1061,7 +1061,7 @@ export function ChatIA({
               // bas dans la liste (retour Bourama 24/07 : trop loin du
               // message, le raisonnement semblait "disparaître" une fois
               // replié en bas). enAttente : rien reçu encore (ni statut, ni
-              // raisonnement, ni texte) -- disparaît dès le premier des
+              // raisonnement, ni texte), disparaît dès le premier des
               // trois.
               enAttente={
                 estDernier &&
@@ -1212,13 +1212,13 @@ export function ChatIA({
 
       {/* pb via var(--safe-bottom) (2026-07-30, durci tâche 4 le
           30/08/2026) : marge pour la barre d'accueil iOS (encoche du bas)
-          en plus du pb-6 existant -- s'additionne, ne le remplace pas
+          en plus du pb-6 existant, s'additionne, ne le remplace pas
           (viewport-fit=cover posé dans app/layout.tsx rend cette variable
           non nulle sur iPhone, et sur Android via l'injection Capacitor,
           voir app/globals.css).
           Correctif (05/09/2026, Bourama : "l'appli deborde en haut et en
           bas") : l'ajout de --cap-native-navigation-bottom (26/08/2026)
-          partait d'une hypothèse fausse -- la barre d'onglets native
+          partait d'une hypothèse fausse, la barre d'onglets native
           (supprimée depuis, le 13/10/2026) était en fait masquée dès que le chat
           passe en plein écran (hidden: etatChat === "plein_ecran"), donc
           rien à réserver pour elle ici, et cette variable y valait de

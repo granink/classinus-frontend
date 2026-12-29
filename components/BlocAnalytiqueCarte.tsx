@@ -9,7 +9,7 @@ import type { CompteursCatalogue } from "@/lib/api";
  * 18/09/2026, chantier "profil contributeur bibliotheque publique",
  * étape 9 : ligne compacte partages/étoiles/enregistrements/CTA sur
  * chaque carte de BibliothequePublique.tsx. Purement informatif (pas
- * cliquable) -- l'étoile INTERACTIVE reste BoutonEtoile.tsx, affichée
+ * cliquable), l'étoile INTERACTIVE reste BoutonEtoile.tsx, affichée
  * séparément sur la carte ; le total ici est juste rappelé pour la
  * cohérence du bloc. `compteurs` undefined pendant le chargement du lot
  * (voir analytiqueCatalogueEnLot) : rien n'est affiché plutôt qu'un 0

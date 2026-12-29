@@ -68,28 +68,28 @@ import { lireRegistreOutils } from "@/lib/api";
 import { supabase } from "@/lib/supabase";
 
 // Extrait de components/chat/BarreDeSaisie.tsx le 01/08 (Bourama : "est-ce
-// que ça varie en fonction de quel outil est ajouté ou enlevé" --
+// que ça varie en fonction de quel outil est ajouté ou enlevé",
 // app/dashboard/applications/page.tsx dupliquait cette liste à la main,
 // donc désynchronisée dès qu'un outil/appli est ajouté ou enlevé ici).
 // Source UNIQUE désormais pour BarreDeSaisie.tsx, BulleMessage.tsx,
-// OutilResultatBulle.tsx et app/dashboard/applications/page.tsx -- ne
+// OutilResultatBulle.tsx et app/dashboard/applications/page.tsx, ne
 // jamais redéfinir ces listes ailleurs, toujours importer d'ici.
 //
 // Classement en onglets (2026-07-28, demande Bourama) :
 // - "generer" -> Générer
 // - "rechercher" -> Rechercher / Explorer
-// - "action_app" -> Action dans l'app -- outils qui passent par un service
+// - "action_app" -> Action dans l'app, outils qui passent par un service
 //   tiers CONNECTÉ (GitHub, Notion) ; le champ `appli` (nom d'une entrée
 //   de APPLIS_DISPONIBLES) les regroupe sous l'icône+nom de leur appli
 //   dans cet onglet, en accordéon.
-// - "utilitaires" -> Utilitaires -- tout le reste, y compris les 4
+// - "utilitaires" -> Utilitaires, tout le reste, y compris les 4
 //   anciennes icônes autonomes (préfixe "ui_", voir plus bas)
 export type OngletOutil = "generer" | "rechercher" | "action_app" | "utilitaires";
 
 // onglet optionnel (17/08, demande Bourama) : un outil peut n'appartenir
 // à AUCUN menu (ex. outils d'édition de programme, appelés par le modèle
 // en autonomie) tout en gardant son icône/label ici pour la bulle
-// "résultat d'outil" (OutilResultatBulle.tsx) -- absent/null plutôt
+// "résultat d'outil" (OutilResultatBulle.tsx), absent/null plutôt
 // qu'une valeur "utilitaires" par défaut qui les rendrait cliquables à
 // tort.
 export type OutilAffichage = { nom: string; label: string; Icone: typeof Search; onglet?: OngletOutil | null; appli?: string };
@@ -98,13 +98,13 @@ export type OutilAffichage = { nom: string; label: string; Icone: typeof Search;
 // pendant la réponse du serveur, et ne pèse jamais dans le premier chargement du chat.
 type CatalogueIcones = Record<string, typeof Search>;
 
-// Résolution icône (2026-08-15) -- le backend (core/registre_outils.py:
+// Résolution icône (2026-08-15), le backend (core/registre_outils.py:
 // REGISTRE_AFFICHAGE_OUTILS) envoie un nom d'export lucide-react en
 // chaîne (ex. "FileText"). "notion-logo" est le seul cas spécial (pas un
 // export lucide-react, voir IconeNotion.tsx). Wrench en tout dernier
 // repli si jamais le backend référence un nom introuvable dans la
 // version de lucide-react installée ici (désynchronisation possible,
-// mais rare -- vérifié à la main lors de l'ajout d'un outil).
+// mais rare, vérifié à la main lors de l'ajout d'un outil).
 function resoudreIcone(nomIcone: string, icones: CatalogueIcones): typeof Search {
   if (nomIcone === "notion-logo") return IconeNotion;
   if (nomIcone === "github-logo") return IconeGithub;
@@ -213,7 +213,7 @@ async function chargerRegistreOutilsAvecRepli(): Promise<RegistreOutils> {
  * Source vivante des outils (nom, label, icône, onglet, appli), chargée
  * une seule fois depuis le backend (core/registre_outils.py) et partagée
  * entre tous les composants qui l'appellent (BarreDeSaisie.tsx,
- * OutilResultatBulle.tsx) -- `promesseRegistre` ci-dessus est un cache
+ * OutilResultatBulle.tsx), `promesseRegistre` ci-dessus est un cache
  * au niveau du module, pas par composant : un seul appel réseau pour
  * toute la session, quel que soit le nombre de composants qui utilisent
  * ce hook. Ajouter un outil = une seule ligne dans le registre backend,
@@ -354,7 +354,7 @@ export const OUTILS_DISPONIBLES: { nom: string; label: string; Icone: typeof Sea
   // gerer_document_bibliotheque (2026-08-01, nouvelle section "Mon espace" ->
   // Bibliothèque ; consolidé le 26/08, ex consulter_bibliotheque + 11
   // autres outils fusionnés en un seul avec un paramètre `action`, voir
-  // serveur_mcp_generation.py côté backend) -- contrairement à tous les
+  // serveur_mcp_generation.py côté backend), contrairement à tous les
   // autres outils de ce fichier, toujours autorisé pour n'importe quel
   // agent dès qu'un utilisateur est connecté (voir core/mcp_tools.py côté
   // backend, PAS configurable par le créateur d'agent) : la bibliothèque
@@ -363,12 +363,12 @@ export const OUTILS_DISPONIBLES: { nom: string; label: string; Icone: typeof Sea
   // gerer_fichier_conversation (14/09/2026) volontairement absent d'ici :
   // pas cliquable manuellement, son icône/label vient du registre vivant
   // chargé depuis le backend (voir OutilResultatBulle.tsx, useOutilsRegistre),
-  // comme tout autre outil onglet=None -- OUTILS_DISPONIBLES est réservé
+  // comme tout autre outil onglet=None, OUTILS_DISPONIBLES est réservé
   // aux outils déclenchables à la main dans BarreDeSaisie.
 
   { nom: "gerer_depot_github", label: "Dépôt GitHub", Icone: IconeGithub, onglet: "action_app", appli: "github" },
   // Notion activé à 100% côté backend (01/08, demande Bourama, voir
-  // registre_outils.py) -- une icône PAR outil désormais (01/08, demande
+  // registre_outils.py), une icône PAR outil désormais (01/08, demande
   // Bourama : "regarde comment pour github ça fonctionne"), même
   // granularité 1:1 que les 3 entrées GitHub ci-dessus, plutôt qu'un
   // point d'entrée unique. Sans ça, le bouton Outils ne pouvait jamais
@@ -398,12 +398,12 @@ export const OUTILS_DISPONIBLES: { nom: string; label: string; Icone: typeof Sea
 
   { nom: "planifier_rappel", label: "Planifier un rappel", Icone: Bell, onglet: "utilitaires" },
   // Actions locales (2026-07-28, refonte barre de saisie demandée par
-  // Bourama) -- ces 4 entrées ne sont PAS des outils envoyés au backend
+  // Bourama), ces 4 entrées ne sont PAS des outils envoyés au backend
   // pour le tool-calling du modèle (contrairement à tout ce qui précède
   // dans cette liste) : ce sont d'anciennes icônes autonomes de la barre
   // (localisation, éditeur formule, recherche web forcée, dessin) qui
   // rejoignent désormais la même liste "Outils" pour libérer de la place.
-  // Préfixe "ui_" utilisé comme marqueur de traitement spécial -- voir
+  // Préfixe "ui_" utilisé comme marqueur de traitement spécial, voir
   // estOutilActif/executerActionOutil dans BarreDeSaisie.tsx, qui
   // interceptent ce préfixe pour un traitement local (dessin, formule...)
   // au lieu d'un vrai appel outil backend.
@@ -411,7 +411,7 @@ export const OUTILS_DISPONIBLES: { nom: string; label: string; Icone: typeof Sea
   { nom: "ui_formule", label: "Insérer une formule / réaction chimique", Icone: Sigma, onglet: "utilitaires" },
   // Éditeur riche à part (01/08, demande Bourama : "un vrai éditeur latex
   // live, comme barre de saisie à part, pas touche au clavier existant")
-  // -- distinct de ui_formule ci-dessus (popup une seule formule) : un
+  // distinct de ui_formule ci-dessus (popup une seule formule) : un
   // vrai document TipTap mélangeant texte et plusieurs formules live à la
   // suite, voir components/chat/EditeurMathsRiche.tsx.
   { nom: "ui_editeur_maths", label: "Éditeur maths live (texte + formules)", Icone: Calculator, onglet: "utilitaires" },
@@ -430,7 +430,7 @@ export const OUTILS_DISPONIBLES: { nom: string; label: string; Icone: typeof Sea
 ];
 
 // "utilitaires" retiré de cette liste le 01/08 (demande Bourama : "les
-// utilitaires seront un autre bouton à part, plus dans outils") -- ces 9
+// utilitaires seront un autre bouton à part, plus dans outils"), ces 9
 // entrées (onglet: "utilitaires" dans OUTILS_DISPONIBLES ci-dessus)
 // n'apparaissent donc plus comme onglet du menu Outils, mais sont
 // rendues par leur propre bouton dédié dans BarreDeSaisie.tsx (filtre
@@ -448,14 +448,14 @@ export const OUTILS_DISPONIBLES: { nom: string; label: string; Icone: typeof Sea
 // bouton flottant, interrupteur). Voir CLAUDE.md. Le routeur automatique choisit
 // les outils, le registre ci-dessus sert seulement à les nommer et les afficher.
 
-// Liste "Appli" (2026-07-28) -- pendant symétrique à OUTILS_DISPONIBLES,
+// Liste "Appli" (2026-07-28), pendant symétrique à OUTILS_DISPONIBLES,
 // mais réservée à ce qui nécessite une connexion/authentification
 // utilisateur (OAuth, session tierce...). Notion ajouté le 01/08 (deuxième
-// entrée) -- la structure était déjà prête à en accueillir d'autres sans
+// entrée), la structure était déjà prête à en accueillir d'autres sans
 // retoucher la logique des raccourcis récents de BarreDeSaisie.tsx. Sert
 // aussi de source pour les en-têtes de groupe (icône + nom) de l'onglet
 // "Action dans l'app" ci-dessus, via le champ `appli` des entrées de
-// OUTILS_DISPONIBLES -- et pour app/dashboard/applications/page.tsx (liste
+// OUTILS_DISPONIBLES, et pour app/dashboard/applications/page.tsx (liste
 // des applis connectables).
 // La visibilité d'une appli dans chaque zone est déclarée ici une seule fois.
 export type AppliDisponible = {
@@ -479,11 +479,11 @@ const AFFICHER_GOOGLE_WORKSPACE_APERCU = false;
 export const APPLIS_DISPONIBLES: AppliDisponible[] = [
   { nom: "github", label: "GitHub", Icone: IconeGithub, visibleDansBoutonApplications: true, visibleDansEspaceConnexions: true },
   // BookOpen (icône générique) remplacée par le vrai logo Notion (01/08,
-  // demande Bourama) -- même logique que Github juste au-dessus : le
+  // demande Bourama), même logique que Github juste au-dessus : le
   // trait suit la couleur du bouton (text-dj-accent-1 / text-dj-texte-muet),
   // jamais une couleur de marque figée. Voir components/icons/IconeNotion.tsx.
   { nom: "notion", label: "Notion", Icone: IconeNotion, visibleDansBoutonApplications: true, visibleDansEspaceConnexions: true },
-  // Ajouté 01/09 (demande Bourama) -- icône générique HardDrive plutôt
+  // Ajouté 01/09 (demande Bourama), icône générique HardDrive plutôt
   // qu'un logo Drive redessiné à la main (pas de moyen de vérifier
   // visuellement un tracé SVG avant mise en prod) : à remplacer par un
   // vrai logo (même logique que IconeNotion.tsx) si besoin plus tard.

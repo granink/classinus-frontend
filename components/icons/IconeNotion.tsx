@@ -4,18 +4,18 @@ import { forwardRef } from "react";
 import type { LucideProps } from "lucide-react";
 
 // Vrai logo Notion (tracé officiel du logomark "N", source Simple Icons
-// -- simpleicons.org, licence CC0-1.0, même bibliothèque de logos de
+// simpleicons.org, licence CC0-1.0, même bibliothèque de logos de
 // marque qu'utilisent la plupart des apps pour afficher un connecteur
 // tiers reconnaissable, y compris Claude). Remplace le 19/09/2026
 // (demande explicite de Bourama, capture à l'appui : le contour redessiné
 // précédent ne ressemblait pas au vrai logo de l'appli Notion) le contour
-// façon tabler-icons utilisé avant -- lui-même déjà un remplacement de
+// façon tabler-icons utilisé avant, lui-même déjà un remplacement de
 // l'icône lucide-react générique "BookOpen" (lucide-react n'inclut aucun
 // logo de marque pour Notion, contrairement à Github, disponible
 // nativement).
 //
 // fill="currentColor" (tracé plein, pas un contour) : le logo Notion
-// officiel est un aplat, pas un trait -- inchangé par rapport à l'ancien
+// officiel est un aplat, pas un trait, inchangé par rapport à l'ancien
 // composant sur le principe qui compte : jamais de couleur de marque figée
 // (noir Notion), la couleur suit toujours le bouton qui l'entoure
 // (text-dj-texte / text-dj-texte-muet), exactement comme <Github /> juste

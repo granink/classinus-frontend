@@ -13,7 +13,7 @@ import {
 
 // 21/08/2026, demande Bourama : "un bibliothèque publique dans la
 // section bibliothèque, tout le monde peut y ajouter des documents,
-// juste en le décrivant et en donnant un nom" -- CORRECTION le même
+// juste en le décrivant et en donnant un nom", CORRECTION le même
 // jour (malentendu de ma part) : nom + description accompagnent un VRAI
 // fichier uploadé, ils ne le remplacent pas. Catalogue distinct de la
 // bibliothèque personnelle (voir docstring backend), mais upload réel
@@ -48,7 +48,7 @@ export type EntreeBibliothequePublique = {
   est_a_moi?: boolean;
   // 17/09/2026, demande Bourama : étoiles façon GitHub sur le catalogue
   // public (fichiers/dossiers/skills), voir basculerEtoileCatalogue
-  // plus bas -- une étoile par personne, seul le total compte.
+  // plus bas, une étoile par personne, seul le total compte.
   etoiles_count?: number;
   mon_etoile?: boolean;
   // 18/09/2026, chantier "profil contributeur bibliotheque publique",
@@ -59,7 +59,7 @@ export type EntreeBibliothequePublique = {
 };
 
 // 03/09/2026, demande Bourama : filtres pays/niveau/catégorie en plus de
-// la recherche texte -- voir GET /api/bibliotheque-publique côté backend.
+// la recherche texte, voir GET /api/bibliotheque-publique côté backend.
 // 04/09/2026 : + dossierId/decalage/limite pour le scroll infini (plus
 // de plafond fixe côté serveur, qui cachait les fichiers les plus
 // anciens dès que le catalogue dépassait 200 entrées).
@@ -90,14 +90,14 @@ export type FiltresPublicationBibliothequePublique = {
 };
 
 // 17/09/2026, demande Bourama : étoiles façon GitHub sur le catalogue
-// public -- une seule route pour les 3 types d'éléments (fichier/
+// public, une seule route pour les 3 types d'éléments (fichier/
 // dossier/skill), voir POST /api/etoiles-catalogue-public/basculer
 // côté backend. Toggle : ajoute l'étoile de cet utilisateur si elle
 // n'y est pas encore, la retire sinon.
 // 18/09/2026, étape 13 : "clovis" ajouté pour les avis sur Classinus
 // lui-même (commentaires + étoiles UNIQUEMENT, voir
 // core/etoiles_catalogue_public.py et
-// core/commentaires_catalogue_public.py -- pas de CTA/partages pour ce
+// core/commentaires_catalogue_public.py, pas de CTA/partages pour ce
 // type, hors scope de l'étape 13, core/compteurs_catalogue_public.py
 // n'a pas été touché).
 // 29/11/2026 : "produit" ajouté pour les produits publics (étoile, commentaires, partages), voir components/produits/.
@@ -114,7 +114,7 @@ export async function basculerEtoileCatalogue(typeElement: TypeElementCatalogueP
 // 18/09/2026, chantier "profil contributeur bibliotheque publique",
 // étapes 6/7/9 : compteurs bruts (partages, CTA) et lecture agrégée en
 // lot pour l'analytique affichée sur chaque carte. Best-effort côté
-// appelant -- ces deux incréments ne doivent jamais faire échouer
+// appelant, ces deux incréments ne doivent jamais faire échouer
 // l'action utilisateur (partager/discuter avec l'IA), voir usages dans
 // ButtonPartager.tsx et BoutonAvecIA.tsx.
 export async function incrementerCtaCatalogue(typeElement: TypeElementCataloguePublic, elementId: string) {
@@ -141,7 +141,7 @@ export type CompteursCatalogue = {
 };
 
 // Un seul appel pour toute une page de cartes (note performance étape
-// 7 du chantier) -- jamais un appel par carte. La clé de retour est
+// 7 du chantier), jamais un appel par carte. La clé de retour est
 // "type_element:id", voir core/analytique_catalogue_public.py.
 export async function analytiqueCatalogueEnLot(elements: { typeElement: TypeElementCataloguePublic; id: string }[]) {
   if (elements.length === 0) return {} as Record<string, CompteursCatalogue>;
@@ -154,7 +154,7 @@ export async function analytiqueCatalogueEnLot(elements: { typeElement: TypeElem
 
 // 18/09/2026, même chantier, étapes 4/8 : profil public d'un
 // contributeur (bio/nom/photo), vide si la personne n'a pas activé son
-// profil public -- voir GET /api/profiles/{user_id} côté backend
+// profil public, voir GET /api/profiles/{user_id} côté backend
 // (réutilise l'endpoint existant de "Mon espace", pas de nouvelle
 // route). Le popup (étape 8) n'affiche que les 4 champs ci-dessous.
 export type ProfilPublicContributeur = {
@@ -231,7 +231,7 @@ export async function listerBibliothequePublique(q?: string, filtres?: FiltresBi
 
 // 10/09/2026, chantier "Classinus ouvert" (demande Bourama : chaque PDF de
 // la bibliothèque publique retrouvable par son nom et téléchargeable via
-// un lien propre) -- détail d'une seule entrée, pour /bibliotheque/[id]
+// un lien propre), détail d'une seule entrée, pour /bibliotheque/[id]
 // (page publique, y compris generateMetadata côté serveur). Lance une
 // ErreurApi(404) si l'entrée n'existe pas ou n'est plus publiée, voir
 // GET /api/bibliotheque-publique/{entree_id} côté backend.
@@ -241,7 +241,7 @@ export async function obtenirEntreeBibliothequePublique(entreeId: string) {
 }
 
 // 11/09/2026, demande Bourama : lien de partage direct pour un fichier
-// perso -- lecture seule, pour /bibliotheque/fichiers/[id]. Voir GET
+// perso, lecture seule, pour /bibliotheque/fichiers/[id]. Voir GET
 // /api/bibliotheque/{fichier_id}/consultation côté backend.
 export type FichierBibliothequeConsultation = {
   id: string;
@@ -259,7 +259,7 @@ export async function obtenirFichierBibliothequeConsultation(fichierId: string) 
 
 // 03/09/2026, demande Bourama : valeurs déjà connues de pays/niveau/
 // catégorie, pour peupler les suggestions du formulaire de publication
-// ET les menus des filtres de recherche -- voir GET
+// ET les menus des filtres de recherche, voir GET
 // /api/bibliotheque-publique/listes côté backend.
 export type ListesFiltresBibliothequePublique = {
   pays: string[];
@@ -317,7 +317,7 @@ export async function ajouterABibliothequePublique(
 }
 
 // 28/08/2026, demande Bourama : "le bouton + doit être comme en privé"
-// -- parité texte/lien avec ajouterTexteBibliothequePersonnelle /
+// parité texte/lien avec ajouterTexteBibliothequePersonnelle /
 // ajouterLienBibliothequePersonnelle.
 export async function ajouterLienBibliothequePublique(
   url: string,
@@ -374,7 +374,7 @@ export type DossierCataloguePublic = {
   created_at: string;
   fichier_ids: string[];
   // 03/09/2026, demande Bourama : mêmes 3 filtres que pour un fichier.
-  // 13/09/2026, demande Bourama : un dossier (uniquement -- un fichier
+  // 13/09/2026, demande Bourama : un dossier (uniquement, un fichier
   // garde une seule valeur, type FiltresBibliothequePublique inchangé)
   // accepte désormais plusieurs valeurs par filtre.
   pays?: string[] | null;
@@ -391,7 +391,7 @@ export type DossierCataloguePublic = {
   // 13/09/2026 (suite), demande Bourama : pour chaque filtre, quelles
   // valeurs (parmi celles ci-dessus) descendent automatiquement à TOUS
   // les descendants (sous-dossiers et/ou fichiers, à n'importe quelle
-  // profondeur, en plus des valeurs propres du descendant -- jamais de
+  // profondeur, en plus des valeurs propres du descendant, jamais de
   // remplacement).
   pays_heritage_sous_dossiers?: string[] | null;
   pays_heritage_fichiers?: string[] | null;
@@ -417,7 +417,7 @@ export type DossierCataloguePublic = {
 
 // 13/09/2026, demande Bourama : filtres d'un DOSSIER (uniquement),
 // chacun avec plusieurs valeurs possibles + un réglage d'héritage par
-// valeur (descend aux sous-dossiers et/ou aux fichiers) -- distinct de
+// valeur (descend aux sous-dossiers et/ou aux fichiers), distinct de
 // FiltresBibliothequePublique (fichiers + recherche), qui reste à une
 // seule valeur par filtre, sans héritage.
 export type ValeursFiltreDossier = {
@@ -458,7 +458,7 @@ export async function listerDossiersCataloguePublic(options?: RequestInit) {
   return appelerApi("/api/bibliotheque-publique/dossiers", options) as Promise<DossierCataloguePublic[]>;
 }
 
-// 10/09/2026, chantier "Classinus ouvert" -- détail public d'un seul dossier
+// 10/09/2026, chantier "Classinus ouvert", détail public d'un seul dossier
 // (aucune auth requise, contrairement à listerDossiersCataloguePublic
 // ci-dessus), pour /dossiers/[id] (page publique, generateMetadata côté
 // serveur). Lance une ErreurApi(404) si le dossier n'existe pas, voir
@@ -487,7 +487,7 @@ export async function obtenirContenuDossierCataloguePublic(dossierId: string) {
 }
 
 // 11/09/2026, demande Bourama : lien de partage direct pour un dossier
-// perso -- lecture seule, pour /dossiers/perso/[id]. Voir GET
+// perso, lecture seule, pour /dossiers/perso/[id]. Voir GET
 // /api/bibliotheque/dossiers/{dossier_id}/consultation côté backend.
 export type SousDossierBibliothequeConsultation = {
   id: string;
@@ -543,7 +543,7 @@ export async function creerDossierCataloguePublic(
 }
 
 // 20/09/2026, demande Bourama : la description rejoint le nom dans
-// cette même route PATCH (voir api/dossiers_catalogue_public.py) --
+// cette même route PATCH (voir api/dossiers_catalogue_public.py),
 // paramètre optionnel pour ne pas casser les appels existants qui ne
 // passaient que le nom.
 export async function renommerDossierCataloguePublic(dossierId: string, nom: string, description?: string) {
@@ -554,7 +554,7 @@ export async function renommerDossierCataloguePublic(dossierId: string, nom: str
 }
 
 // 13/09/2026, demande Bourama : les filtres d'un dossier n'étaient
-// modifiables nulle part jusqu'ici -- réservé au créateur du dossier
+// modifiables nulle part jusqu'ici, réservé au créateur du dossier
 // côté backend (même règle que renommer ci-dessus).
 export async function modifierFiltresDossierCataloguePublic(dossierId: string, filtres: FiltresDossierCataloguePublic) {
   return appelerApi(`/api/bibliotheque-publique/dossiers/${dossierId}/filtres`, {
@@ -581,7 +581,7 @@ export async function modifierFiltresDossierCataloguePublic(dossierId: string, f
 
 // 09/09/2026, demande Bourama ("confirmation contributeurs") : pour un
 // sous-dossier à contribution libre (dossier_parent_id non nul) qu'on
-// n'a pas créé, supprimer/déplacer ne s'exécute plus tout de suite --
+// n'a pas créé, supprimer/déplacer ne s'exécute plus tout de suite,
 // le backend renvoie la demande créée (202, bloquée) au lieu de null
 // (204, exécuté). Le dossier racine, lui, reste immédiat pour son
 // créateur (comportement inchangé).
@@ -624,9 +624,9 @@ export async function refuserDemandeCataloguePublic(demandeId: string) {
 }
 
 // Attachement d'un dossier du catalogue public à la bibliothèque perso
-// (02/09/2026, demande Bourama -- backend déjà en place depuis cette
+// (02/09/2026, demande Bourama, backend déjà en place depuis cette
 // date, core/dossiers_publics_attaches.py, mais jamais relié à aucun
-// bouton côté écran jusqu'ici -- oubli identifié le 08/09/2026).
+// bouton côté écran jusqu'ici, oubli identifié le 08/09/2026).
 // Copie réelle + synchronisation continue : tout nouveau fichier rangé
 // dans le dossier public d'origine par n'importe qui apparaît
 // automatiquement dans le dossier miroir de la bibliothèque perso.
@@ -715,7 +715,7 @@ export async function reessayerVectorisationBibliothequePublique(entreeId: strin
  * (28/08/2026, demande Bourama). Même pattern que
  * ajouterFichiersBibliothequePersonnelle : boucle séquentielle, pas
  * d'endpoint bulk dédié côté backend. Chaque fichier reçoit son nom
- * (sans extension) comme nom de document, sans description -- voir
+ * (sans extension) comme nom de document, sans description, voir
  * BibliothequePublique.tsx pour la raison (choix de Bourama : dans ce
  * cas précis, pas de description). Si un fichier échoue, les autres
  * continuent quand même ; l'appelant reçoit la liste des erreurs (vide
@@ -723,7 +723,7 @@ export async function reessayerVectorisationBibliothequePublique(entreeId: strin
  *
  * CORRECTIF 12/09/2026 (bug remonté par Bourama) : contrairement au cas
  * fichier unique juste au-dessus, cette fonction ne recevait jamais
- * dossierId -- un upload multiple depuis l'intérieur d'un dossier
+ * dossierId, un upload multiple depuis l'intérieur d'un dossier
  * finissait donc toujours "libre" dans le catalogue général, jamais
  * rangé dans le dossier ouvert. Voir aussi BibliothequePublique.tsx.
  */
@@ -751,7 +751,7 @@ export async function ajouterFichiersABibliothequePublique(
 
 // Copie un fichier de la bibliothèque publique vers la bibliothèque
 // personnelle de l'utilisateur connecté (25/08, demande Bourama).
-// appelerApi lève déjà une ErreurApi (statusCode 401) si pas connecté --
+// appelerApi lève déjà une ErreurApi (statusCode 401) si pas connecté,
 // même pattern de gestion que ajouterABibliothequePublique.
 export async function copierVersBibliothequePersonnelle(entreeId: string) {
   return appelerApi(`/api/bibliotheque/copier-depuis-publique/${entreeId}`, { method: "POST" });
@@ -765,12 +765,12 @@ export async function ajouterFichierExterneABibliotheque(url: string, titre?: st
 }
 
 // 13/09/2026, demande Bourama : dans le chat, une carte fichier
-// (components/chat/FichierChip.tsx) ne reçoit qu'un lien -- cette fonction
+// (components/chat/FichierChip.tsx) ne reçoit qu'un lien, cette fonction
 // retrouve l'entrée de bibliothèque publique correspondante (id) à partir
 // de cette URL, pour proposer "Ajouter à ma bibliothèque" en plus du
 // téléchargement réel. Renvoie null (pas d'erreur) si l'URL ne correspond
 // à aucune entrée publiée, cas normal la plupart du temps (fichier généré
-// par l'IA, pas issu de la bibliothèque) -- voir lib/useEntreePubliqueParUrl.ts.
+// par l'IA, pas issu de la bibliothèque), voir lib/useEntreePubliqueParUrl.ts.
 export async function entreePubliqueParUrl(url: string): Promise<{ id: string } | null> {
   try {
     return (await appelerApi(`/api/bibliotheque-publique/par-url?url=${encodeURIComponent(url)}`)) as { id: string };
@@ -782,7 +782,7 @@ export async function entreePubliqueParUrl(url: string): Promise<{ id: string } 
 
 /**
  * Upload de PLUSIEURS fichiers d'un coup vers la bibliothèque personnelle
- * (2026-08-01, demande Bourama : "plusieurs upload à la fois") -- simple
+ * (2026-08-01, demande Bourama : "plusieurs upload à la fois"), simple
  * boucle séquentielle sur ajouterFichierBibliothequePersonnelle (pas de
  * endpoint bulk dédié côté backend, inutile pour ce volume). Si un
  * fichier échoue, les autres continuent quand même ; l'appelant reçoit

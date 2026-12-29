@@ -17,7 +17,7 @@ export async function uploaderZipFichierChat(fichier: File) {
 }
 
 /**
- * Upload d'une image jointe à un message de chat -- voir
+ * Upload d'une image jointe à un message de chat, voir
  * components/chat/ChatIA.tsx:envoyerMessage côté appelant. Réutilise
  * appelerApiFichier (même mécanique FormData) sur le nouvel endpoint dédié
  * au chat. Renvoie l'URL publique à passer dans `image_url` du payload
@@ -30,10 +30,10 @@ export async function uploaderImageChat(fichier: File) {
 
 /**
  * Extraction texte d'un document (PDF/Word/Excel) joint à un message de
- * chat -- voir api/uploads.py:uploader_document_chat. Le fichier original
+ * chat, voir api/uploads.py:uploader_document_chat. Le fichier original
  * est stocké (url) et, pour Word/Excel, converti en PDF pour aperçu
  * visuel (url_apercu, peut être null si CloudConvert indisponible/pas
- * configuré -- voir core/conversion_pdf.py côté backend). Le texte extrait
+ * configuré, voir core/conversion_pdf.py côté backend). Le texte extrait
  * est injecté directement dans le message avant envoi à /api/chat.
  */
 export async function uploaderDocumentChat(fichier: File) {
@@ -141,7 +141,7 @@ export async function uploaderVideoEspace(fichier: File, conversationId: string)
 }
 
 /**
- * OCR ciblé formule (2026-07-26, priorité maths de Bourama) -- voir
+ * OCR ciblé formule (2026-07-26, priorité maths de Bourama), voir
  * api/uploads.py:extraire_formule. Contrairement à uploaderImageChat,
  * cette image ne rejoint jamais la conversation : elle sert uniquement
  * à extraire le LaTeX, ouvert ensuite dans EditeurFormule.tsx (éditable

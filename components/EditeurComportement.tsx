@@ -43,10 +43,10 @@ function extraireCorpsSkill(skillMd: string): string {
 /**
  * 12/09/2026, chantier "Mes codes = un vrai éditeur" (demande Bourama) :
  * extrait du panneau plein écran qui vivait à l'intérieur de
- * MesComportements.tsx -- même contenu, même comportement, mais séparé
+ * MesComportements.tsx, même contenu, même comportement, mais séparé
  * pour être monté ailleurs (Mes codes) sans dupliquer toute cette
  * logique. C'est l'appelant qui décide de l'habillage (PanneauFlottant
- * en plein écran comme avant, ou panneau nu dans une vue divisée) --
+ * en plein écran comme avant, ou panneau nu dans une vue divisée),
  * ce composant ne rend que l'en-tête + le contenu du panneau.
  *
  * `comportement` = null signifie "création" (même sémantique que l'ancien
@@ -76,18 +76,18 @@ export function EditeurComportement({
   onModifie: (c: Comportement) => void;
   onSupprime: (id: string) => void;
   /** Passé par l'appelant s'il veut désactiver la fermeture pendant une
-   * animation/action qui lui est propre -- combiné en interne avec les
+   * animation/action qui lui est propre, combiné en interne avec les
    * actions en cours de CE composant. */
   boutonFermerDesactive?: boolean;
   /** Prévient l'appelant qu'une action (enregistrement/suppression/etc.)
    * est en cours, pour qu'il puisse lui aussi désactiver sa propre
-   * fermeture (clic sur le fond, Echap -- voir PanneauFlottant.tsx),
+   * fermeture (clic sur le fond, Echap, voir PanneauFlottant.tsx),
    * comme avant l'extraction de ce composant. */
   onActionEnCoursChange?: (enCours: boolean) => void;
   /** 28/09/2026, demande Bourama, onglet "Configuration" de Bureau :
    * fixé par l'appelant (un des 4 onglets Procédure/Règle/Comportement/
    * Style, voir ConfigurationBureau.tsx), jamais proposé comme un choix
-   * à l'utilisateur -- aucun champ, aucun sélecteur dans ce composant.
+   * à l'utilisateur, aucun champ, aucun sélecteur dans ce composant.
    * Passé de la même façon en création ET en édition par
    * ConfigurationCategorie.tsx (la catégorie ne change jamais après la
    * création, mais sert ici uniquement à savoir s'il faut afficher le
@@ -98,7 +98,7 @@ export function EditeurComportement({
    * du champ optionnel "quand l'utiliser", affiché SEULEMENT si
    * categoriePreset est fourni. Passés en props (au lieu d'un texte en
    * dur ici) pour que ConfigurationBureau.tsx les tire de la fondation
-   * de traduction (lib/i18n/textesConfiguration.ts) -- ce composant
+   * de traduction (lib/i18n/textesConfiguration.ts), ce composant
    * reste générique, réutilisé aussi par les skills classiques qui,
    * eux, n'ont pas ce champ. */
   libelleQuandUtiliser?: string;
@@ -115,7 +115,7 @@ export function EditeurComportement({
   /** 29/09/2026, demande Bourama ("là bas on ne doit rien voir de
    * skill, pas de texte") : icône + mot générique affichés à la place
    * de "skill" partout où ce composant est ouvert pour une des 4
-   * catégories de Configuration -- jamais le mot "skill" à l'écran dans
+   * catégories de Configuration, jamais le mot "skill" à l'écran dans
    * ce contexte, aucune exception. Absent -> comportement inchangé
    * ("skill" comme aujourd'hui, pour un skill classique). */
   IconeCategorie?: LucideIcon;
@@ -130,7 +130,7 @@ export function EditeurComportement({
   const [nomAuto, setNomAuto] = useState(estCreation);
   // 29/09/2026, demande Bourama : champ optionnel "quand l'utiliser",
   // seulement pour les 4 catégories de Configuration (categoriePreset).
-  // En édition, pré-rempli avec la description actuelle -- c'est la
+  // En édition, pré-rempli avec la description actuelle, c'est la
   // seule valeur disponible côté serveur, rien n'y distingue une
   // description tapée à la main d'une description auto-générée.
   const [quandUtiliserOuvert, setQuandUtiliserOuvert] = useState(comportement?.description || "");
@@ -139,7 +139,7 @@ export function EditeurComportement({
   const [erreurOuvert, setErreurOuvert] = useState<string | null>(null);
 
   // 22/08/2026 (comportement conservé) : ouverture directe sur l'onglet
-  // "skill" + sous-vue "Aperçu" pour un skill existant -- pas le texte
+  // "skill" + sous-vue "Aperçu" pour un skill existant, pas le texte
   // brut ni le code en premier.
   const [onglet, setOnglet] = useState<"texte" | "skill" | "codes">(estCreation ? "texte" : "skill");
   const [skillOuvert, setSkillOuvert] = useState("");

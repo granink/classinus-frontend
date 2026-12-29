@@ -8,7 +8,7 @@ import { Check } from "lucide-react";
 // demande Bourama : "les cases à cocher non plus n'ont pas été traitées,
 // elles utilisent celui du nav [navigateur/OS]"). Même logique que
 // SelectPersonnalise.tsx pour les <select> : le rendu natif d'une case à
-// cocher est dessiné par l'OS/le navigateur, pas stylable en CSS -- ce
+// cocher est dessiné par l'OS/le navigateur, pas stylable en CSS, ce
 // composant en est le remplacement direct, entièrement dans notre
 // contrôle visuel, sur web comme en natif (Capacitor).
 //

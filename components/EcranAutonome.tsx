@@ -4,7 +4,7 @@
 
 /**
  * Correctif du 31/08/2026 (Bourama : bug remonté sur Connexion/Inscription,
- * étendu après audit à TOUS les écrans hors AppShell.tsx -- "cherche bien
+ * étendu après audit à TOUS les écrans hors AppShell.tsx, "cherche bien
  * y en a tant d'autre").
  *
  * Toutes les pages qui passent par AppShell.tsx reçoivent automatiquement
@@ -12,7 +12,7 @@
  * de statut / la barre système du téléphone (voir <main> dans AppShell.tsx).
  * Mais 5 écrans sont volontairement en dehors d'AppShell (pas de nav dessus
  * : connexion, inscription, cgu, copyright, consentement OAuth) et n'ont
- * donc jamais reçu ce traitement -- sur l'appli native (edge-to-edge
+ * donc jamais reçu ce traitement, sur l'appli native (edge-to-edge
  * obligatoire dès Android 15/API 35, cible actuelle API 36), la barre
  * système du bas notamment pouvait recouvrir du texte et des boutons.
  *
@@ -24,12 +24,12 @@
  * Correctif (05/09/2026, Bourama : "l'appli deborde en haut et en bas") :
  * natif et web utilisent maintenant tous les deux --safe-top/--safe-bottom
  * (encoche/île dynamique ou barre système/de gestes), plus de branche
- * séparée --cap-native-navigation-top/bottom -- cette variable vaut
+ * séparée --cap-native-navigation-top/bottom, cette variable vaut
  * toujours 0px sur ces écrans (aucune barre d'onglets native ici pour la
  * justifier, voir explication complète dans app/globals.css), la branche
  * natif ne réservait donc jamais rien.
  *
- * `natif` reste `false` par défaut le temps que Capacitor réponde --
+ * `natif` reste `false` par défaut le temps que Capacitor réponde,
  * comme AppShell.tsx, pour ne pas faire clignoter la mise en page web au
  * tout premier rendu dans l'appli.
  */

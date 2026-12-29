@@ -9,11 +9,11 @@ import "leaflet/dist/leaflet.css";
 import { MESSAGES } from "@/lib/erreurs";
 import { obtenirLocale } from "@/lib/i18n/locale";
 
-// Rend un bloc ```carte du markdown -- convention : JSON
+// Rend un bloc ```carte du markdown, convention : JSON
 //   { "lat": number, "lng": number, "label"?: string }
 //
 // CORRECTIF 2026-09-26 (demande Bourama) : avant, pas de tuiles
-// cartographiques interactives ici -- ca avait ete laisse de cote car ca
+// cartographiques interactives ici, ca avait ete laisse de cote car ca
 // semblait demander une cle API (Mapbox/Google Maps JS) avec facturation
 // potentielle. En fait pas necessaire : tuiles OpenStreetMap (gratuites,
 // libres, attribution obligatoire seulement) via `leaflet` en import
@@ -32,7 +32,7 @@ export function CarteMessage({ code }: { code: string }) {
   // train d'arriver pendant le streaming) affichait "Localisation du
   // lieu..." pour toujours, sans jamais de message d'erreur. On attend
   // desormais que le texte arrete de changer pendant 500ms avant de
-  // tenter le parsing -- un echec a ce moment-la est une vraie erreur.
+  // tenter le parsing, un echec a ce moment-la est une vraie erreur.
   useEffect(() => {
     const delai = setTimeout(() => {
       try {
@@ -60,7 +60,7 @@ export function CarteMessage({ code }: { code: string }) {
 
       // Icones par defaut de Leaflet servies depuis un CDN plutot que via
       // les assets webpack (resout systematiquement de travers dans les
-      // projets Next.js) -- import dynamique, donc jamais execute cote
+      // projets Next.js), import dynamique, donc jamais execute cote
       // serveur.
       L.Icon.Default.mergeOptions({
         iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",

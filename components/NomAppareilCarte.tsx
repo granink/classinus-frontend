@@ -12,7 +12,7 @@ import { CLASSE_BOUTON_REGLAGE, CLASSE_CHAMP_REGLAGE, LigneReglage, SqueletteLig
  * même compte se mélangent" (voir clovis-backend/migrations/
  * 2026_09_04_appareil_id_ciblage.sql). Affiche le libellé actuel de CET
  * appareil (modèle du téléphone par défaut, voir IdentifiantAppareil.kt/
- * .swift) et permet à l'étudiant de le personnaliser -- utile seulement
+ * .swift) et permet à l'étudiant de le personnaliser, utile seulement
  * s'il a désigné un dossier du même nom sur plusieurs de ses téléphones,
  * l'agent lui indique alors quel libellé utiliser pour lever
  * l'ambiguïté (voir gerer_dossier_telephone côté clovis-backend).

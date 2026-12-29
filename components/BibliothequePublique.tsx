@@ -89,7 +89,7 @@ import { useActionsCataloguePublic } from "./bibliothequePublique/useActionsCata
 // peut y ajouter des documents, juste en le décrivant et en donnant un
 // nom"). CORRECTION le même jour (malentendu de ma part sur cette
 // phrase) : "nom" et "description" accompagnent un VRAI fichier
-// uploadé -- ce n'est pas un catalogue de simples liens/notes. Voir
+// uploadé, ce n'est pas un catalogue de simples liens/notes. Voir
 // api/bibliotheque_publique.py côté backend.
 //
 // REFONTE 28/08/2026 (demande Bourama : "le bouton + doit être comme
@@ -98,7 +98,7 @@ import { useActionsCataloguePublic } from "./bibliothequePublique/useActionsCata
 // Nouveau dossier), même principe que EspaceBibliotheque.tsx. Dossiers
 // du catalogue public : statut "contribution_libre" (tout le monde
 // peut y ranger un document) ou "privee" (seul le créateur), choisi à
-// la création -- voir core/dossiers_catalogue_public.py.
+// la création, voir core/dossiers_catalogue_public.py.
 //
 // Multi-fichiers (28/08/2026 bis, demande Bourama : "on ne peut pas
 // ajouter plusieurs fichiers en un coup") : input file `multiple`.
@@ -113,12 +113,12 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   // 19/09/2026, correctif Bourama ("le skeleton se recharge à chaque
   // fois") : charger() (plus bas) remettait TOUJOURS `liste` à undefined
   // avant de refaire la requête, y compris en rouvrant un dossier déjà
-  // visité dans la session -- le skeleton réapparaissait donc à chaque
+  // visité dans la session, le skeleton réapparaissait donc à chaque
   // navigation, jamais seulement au tout premier chargement. Ce cache
   // garde le dernier résultat par combinaison exacte (dossier + filtres +
   // recherche, voir cleListeCourante) : s'il existe déjà, il s'affiche
   // tout de suite (aucun skeleton), pendant qu'une requête fraîche part
-  // quand même en arrière-plan pour rester à jour -- même principe que le
+  // quand même en arrière-plan pour rester à jour, même principe que le
   // "rafraîchissement silencieux, jamais de nouveau skeleton" déjà en
   // place juste au-dessus pour les dossiers (lib/contexteDossiersCatalogue
   // Public.tsx). Vidé nulle part explicitement : vit seulement pour la
@@ -126,7 +126,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   const cacheListeRef = useRef<Map<string, EntreeBibliothequePublique[]>>(new Map());
   // 09/09/2026 : dossiers + dossiers attachés viennent désormais d'un
   // contexte partagé, préchargé dès l'ouverture de l'app par AppShell.tsx
-  // (voir lib/contexteDossiersCataloguePublic.tsx) -- ce composant n'en
+  // (voir lib/contexteDossiersCataloguePublic.tsx), ce composant n'en
   // est plus seul propriétaire, il ne fait plus que les lire et déclencher
   // un rafraîchissement (silencieux, jamais de nouveau skeleton) à son
   // propre montage et après ses propres actions.
@@ -140,7 +140,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   const [attacheEnCours, setAttacheEnCours] = useState<string | null>(null);
   // Navigation par dossier avec fil d'ariane (corrigé 01/09/2026, bug
   // signalé par Bourama : "dans ses dossier on ne peut ajouter des
-  // dossier donc pas d'arborescence") -- avant ce correctif un seul
+  // dossier donc pas d'arborescence"), avant ce correctif un seul
   // niveau de dossier était possible : aucun moyen de créer un
   // sous-dossier depuis l'intérieur d'un dossier, et ses éventuels
   // sous-dossiers n'étaient de toute façon jamais affichés. Repris du
@@ -189,7 +189,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   const [compteRequisPourCopie, setCompteRequisPourCopie] = useState(false);
   const { exiger, fenetre } = useCompteRequis();
   // 13/09/2026, demande Bourama : "Copier dans ma bibliothèque" et
-  // "Télécharger" avaient la même icône -- remplacés par un bouton
+  // "Télécharger" avaient la même icône, remplacés par un bouton
   // unique (TelechargerCopierModal). entreeModalTelechargement porte
   // l'entrée ciblée depuis la carte d'un fichier ; modalMultiOuverte
   // couvre la barre de sélection multiple (entreesSelectionnees déjà
@@ -227,7 +227,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   const [creationDossierOuverte, setCreationDossierOuverte] = useState(false);
   const [nouveauNomDossier, setNouveauNomDossier] = useState("");
   // 13/09/2026, demande Bourama : les 5 filtres d'un dossier n'étaient
-  // modifiables nulle part -- panneau d'édition dédié, ouvert pour un
+  // modifiables nulle part, panneau d'édition dédié, ouvert pour un
   // seul dossier à la fois, pré-rempli avec ses valeurs et réglages
   // d'héritage actuels (voir filtresDossierDepuis dans lib/api.ts).
   const [dossierEditionFiltres, setDossierEditionFiltres] = useState<DossierCataloguePublic | null>(null);
@@ -257,19 +257,19 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   }
 
   // 08/09/2026, demande Bourama : les dossiers (et sous-dossiers) suivent
-  // la même logique que les fichiers -- description optionnelle en plus
+  // la même logique que les fichiers, description optionnelle en plus
   // du nom.
   const [nouvelleDescriptionDossier, setNouvelleDescriptionDossier] = useState("");
   const [nouveauStatutDossier, setNouveauStatutDossier] = useState<"contribution_libre" | "privee">("contribution_libre");
 
   // 03/09/2026, demande Bourama : 3 filtres cochables au moment de
-  // publier (fichier, lien, texte, dossier -- pas pour l'ajout multi-
+  // publier (fichier, lien, texte, dossier, pas pour l'ajout multi-
   // fichiers ni l'import d'un dossier entier, "pas la peine, on
   // trouvera un moyen de filtrer plus tard"). Champs optionnels,
   // partagés par les 3 modales de publication (une seule ouverte à la
   // fois, même principe que nom/description). Valeur libre : si elle
   // n'existe pas encore dans la liste, le serveur l'ajoute tout seul
-  // (voir core/listes_bibliotheque_publique.py) -- pas de bouton
+  // (voir core/listes_bibliotheque_publique.py), pas de bouton
   // "Autre" séparé, on tape simplement une nouvelle valeur.
   // 15/09/2026, demande Bourama : un fichier peut désormais recevoir
   // plusieurs valeurs par filtre, même principe que les dossiers depuis
@@ -293,7 +293,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   function chargerListesFiltres() {
     listerListesFiltresBibliothequePublique()
       .then(setListesFiltres)
-      .catch((erreurIgnoree) => { console.debug("BibliothequePublique : erreur ignorée", erreurIgnoree); }); // simple suggestions/menus -- un échec ici ne doit jamais bloquer la publication ou la recherche
+      .catch((erreurIgnoree) => { console.debug("BibliothequePublique : erreur ignorée", erreurIgnoree); }); // simple suggestions/menus, un échec ici ne doit jamais bloquer la publication ou la recherche
   }
 
   function reinitialiserChampsFiltragePublication() {
@@ -331,7 +331,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   }
 
   // 29/08/2026, demande Bourama : upload d'un dossier entier (comme en
-  // privé, voir envoyerDossierDirect dans EspaceBibliotheque.tsx) --
+  // privé, voir envoyerDossierDirect dans EspaceBibliotheque.tsx),
   // arborescence exacte recréée via webkitRelativePath, un segment de
   // chemin = un dossier créé une seule fois. Différence avec le privé :
   // les dossiers publics ont un statut (libre/privée), donc on le
@@ -345,31 +345,31 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   // le filtre de statut et la liste des dossiers ne s'affichent que
   // dans l'onglet "Dossiers". Le parcours (entrer dans un dossier, en
   // créer) reste inchangé une fois dedans.
-  // 08/09/2026, demande Bourama : onglets inversés -- les dossiers sont
+  // 08/09/2026, demande Bourama : onglets inversés, les dossiers sont
   // présentés en premier (bouton affiché avant "Tous" plus bas, et
   // onglet actif par défaut à l'ouverture de la bibliothèque publique).
   const [ongletBiblioPublique, setOngletBiblioPublique] = useState<"tous" | "dossiers">("dossiers");
   const [filtreStatutDossier, setFiltreStatutDossier] = useState<"tous" | "contribution_libre" | "privee">("tous");
 
   // 29/08/2026, demande Bourama : même mécanisme que EspaceBibliotheque.tsx
-  // -- voir ses commentaires détaillés pour le raisonnement complet
+  // voir ses commentaires détaillés pour le raisonnement complet
   // (lotVectorisation ne suit que CE qui a été ajouté pendant cette
   // session, pas tout le catalogue public).
   const [lotVectorisation, setLotVectorisation] = useState<{ total: number; enAttente: Set<string> } | null>(null);
   const [badgeInfoId, setBadgeInfoId] = useState<string | null>(null);
-  // 03/09/2026, bouton "Réessayer" -- voir EspaceBibliotheque.tsx pour le
+  // 03/09/2026, bouton "Réessayer", voir EspaceBibliotheque.tsx pour le
   // même mécanisme et son raisonnement détaillé.
   const [reessaiEnCoursId, setReessaiEnCoursId] = useState<string | null>(null);
 
   // 29/08/2026 bis, demande Bourama : progression réelle de l'ENVOI
   // lui-même (stockage), distincte de la vectorisation qui vient après
-  // -- voir EspaceBibliotheque.tsx pour le même mécanisme et son
+  // voir EspaceBibliotheque.tsx pour le même mécanisme et son
   // raisonnement détaillé.
   const [progressionEnvoi, setProgressionEnvoi] = useState<{ total: number; envoyes: number } | null>(null);
 
   // 04/09/2026, demande Bourama : scroll infini façon réseau social
   // (charge les premiers, puis charge la suite quand le scroll y
-  // arrive, ou quand on cherche/filtre) -- remplace l'ancien plafond
+  // arrive, ou quand on cherche/filtre), remplace l'ancien plafond
   // fixe côté serveur (limit(200)) qui cachait silencieusement les
   // fichiers les plus anciens dès que le catalogue dépassait 200
   // entrées (592 fichiers publiés au moment du diagnostic, seuls les
@@ -386,13 +386,13 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   // remonté par Bourama, 08/09/2026 : changer vite de dossier public
   // pouvait faire réapparaître le contenu d'un dossier précédent si sa
   // requête, partie avant, répondait après celle du dossier ouvert
-  // ensuite -- aucune des fonctions ci-dessous n'ignorait une réponse
+  // ensuite, aucune des fonctions ci-dessous n'ignorait une réponse
   // devenue obsolète). Un seul compteur pour les trois: charger,
   // chargerPlus et rafraichirStatuts se disputent le même `liste`.
   const requeteListeRef = useRef(0);
 
   // Recharge depuis le début (recherche/filtre/dossier changé, ou ajout/
-  // suppression d'une entrée) -- réinitialise la pagination.
+  // suppression d'une entrée), réinitialise la pagination.
   function cleListeCourante(q?: string) {
     return JSON.stringify({
       q: q ?? "",
@@ -409,7 +409,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
     const idAppel = ++requeteListeRef.current;
     // Correctif 19/09/2026 (voir cacheListeRef plus haut) : un résultat
     // déjà en cache pour cette combinaison exacte s'affiche tout de
-    // suite, sans passer par le skeleton -- la requête fraîche plus bas
+    // suite, sans passer par le skeleton, la requête fraîche plus bas
     // s'exécute quand même, pour ne jamais rester sur une version
     // périmée.
     const cle = cleListeCourante(q);
@@ -450,7 +450,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   }
 
   // Charge le lot suivant quand la sentinelle en bas de liste devient
-  // visible -- ajoute à la liste déjà affichée, ne réinitialise rien.
+  // visible, ajoute à la liste déjà affichée, ne réinitialise rien.
   function chargerPlus() {
     if (chargementPage || !plusDeResultats) return;
     const idAppel = requeteListeRef.current;
@@ -500,7 +500,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
       .catch((erreurIgnoree) => { console.debug("BibliothequePublique : erreur ignorée", erreurIgnoree); });
   }
 
-  // 09/09/2026 : ces deux fonctions ne font plus leur propre fetch --
+  // 09/09/2026 : ces deux fonctions ne font plus leur propre fetch,
   // elles délèguent au contexte partagé (lib/contexteDossiersCatalogue
   // Public.tsx), déjà préchargé par AppShell.tsx dès l'ouverture de
   // l'app. Gardées sous ces noms pour ne rien changer aux appels
@@ -514,14 +514,14 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   // ce fichier") : cet effet de montage appelait charger() en plus de
   // l'effet debounce juste en dessous, qui se déclenche AUSSI au
   // montage (dossierCourantId etc. changent de "rien" à leur valeur
-  // initiale) -- deux requêtes de liste partaient donc à chaque
+  // initiale), deux requêtes de liste partaient donc à chaque
   // ouverture de l'écran, la seconde effaçant puis remplaçant le
   // résultat déjà affiché par la première 250ms plus tard. Cet effet ne
   // s'occupe plus que des dossiers/filtres, qui n'ont pas ce doublon.
   // 09/09/2026 : chargerDossiers()/chargerDossiersAttaches() ici ne
   // sont donc plus le PREMIER chargement (déjà fait par AppShell à
   // l'ouverture de l'app) mais un rafraîchissement silencieux à
-  // l'ouverture de cette section -- demande confirmée par Bourama : le
+  // l'ouverture de cette section, demande confirmée par Bourama : le
   // préchargement s'affiche instantanément, la version à jour le
   // remplace en douceur si elle diffère.
   useEffect(() => {
@@ -531,9 +531,9 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   }, []);
 
   // 03/09/2026 : recharge aussi quand un des 3 filtres serveur change,
-  // pas seulement la recherche texte -- même debounce (évite une
+  // pas seulement la recherche texte, même debounce (évite une
   // requête à chaque frappe si jamais recherche change en même temps).
-  // 04/09/2026 : + dossierCourantId -- depuis le passage au chargement
+  // 04/09/2026 : + dossierCourantId, depuis le passage au chargement
   // par lots côté serveur, entrer/sortir d'un dossier doit relancer une
   // vraie requête (avant, le contenu d'un dossier était juste filtré
   // depuis la liste déjà en mémoire, donc pas besoin de recharger).
@@ -544,7 +544,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   }, [recherche, filtrePays, filtreNiveau, filtreCategorie, filtreClasse, filtreSpecialite, dossierCourantId]);
 
   // 16/09/2026, demande Bourama : compte de contenu du dossier ouvert
-  // (fichiers/liens/sous-dossiers), affiché dans le fil d'ariane -- une
+  // (fichiers/liens/sous-dossiers), affiché dans le fil d'ariane, une
   // requête dédiée par dossier ouvert (voir compter_contenu_dossier côté
   // backend), remis à zéro à la racine ou en sortant du dossier.
   useEffect(() => {
@@ -620,7 +620,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
       // étape 8 : ouvre le profil du contributeur (voir ProfilPublicModal.tsx).
       // 19/09/2026 (correctif, demande Bourama) : regroupe aussi les 4
       // analytiques (plus affichées directement sur la carte) et les
-      // commentaires (SectionCommentairesCatalogue, étape 10) -- toujours
+      // commentaires (SectionCommentairesCatalogue, étape 10), toujours
       // affiché désormais (plus conditionné à ajoute_par/compteurs) car les
       // commentaires restent consultables même sans contributeur connu ou
       // avant que le lot d'analytiques ait chargé.
@@ -691,18 +691,18 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   }
 
   // Sous-dossiers du niveau actuellement affiché (racine si
-  // dossierCourantId est null) -- corrigé 01/09/2026, remplace
+  // dossierCourantId est null), corrigé 01/09/2026, remplace
   // l'ancien "dossiersRacine" qui ne regardait jamais que le niveau 0
   // et empêchait donc toute arborescence.
   // 08/09/2026, demande Bourama : les dossiers filtrables par pays/
   // niveau/catégorie/classe/spécialité, même principe que les fichiers
-  // (mêmes états filtrePays/filtreNiveau/etc, filtrage côté app -- la
+  // (mêmes états filtrePays/filtreNiveau/etc, filtrage côté app, la
   // liste des dossiers est déjà chargée intégralement, pas de scroll
   // infini côté dossiers contrairement aux fichiers).
   // 13/09/2026, demande Bourama (héritage des filtres) : un dossier
   // "voit" aussi les valeurs que ses ancêtres font descendre à leurs
   // sous-dossiers (à n'importe quelle profondeur, en plus de ses
-  // propres valeurs) -- calculé ici côté app puisque la liste complète
+  // propres valeurs), calculé ici côté app puisque la liste complète
   // des dossiers est déjà chargée intégralement (pas de pagination).
   const dossiersParId = new Map((dossiers ?? []).map((d) => [d.id, d]));
   function valeursEffectivesDossier(d: DossierCataloguePublic, cle: "pays" | "niveau" | "categorie" | "classe" | "specialite"): string[] {
@@ -732,7 +732,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
       return d.nom.toLowerCase().includes(terme) || (d.description ?? "").toLowerCase().includes(terme);
     })
     // 13/09/2026 : un dossier peut désormais avoir plusieurs valeurs par
-    // filtre -- on garde le choix d'UNE seule valeur à la fois côté
+    // filtre, on garde le choix d'UNE seule valeur à la fois côté
     // recherche (inchangé), mais on vérifie qu'elle fait partie de la
     // liste du dossier (ou héritée d'un ancêtre) au lieu d'une égalité
     // stricte.
@@ -744,16 +744,16 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   const dossierActuel = dossierCourantId ? (dossiers ?? []).find((d) => d.id === dossierCourantId) : null;
   // 04/09/2026 : le filtrage par dossier se fait désormais côté serveur
   // (voir charger()/chargerPlus(), paramètre dossier_id) pour que le
-  // scroll infini fonctionne aussi à l'intérieur d'un dossier -- `liste`
+  // scroll infini fonctionne aussi à l'intérieur d'un dossier, `liste`
   // contient déjà exactement le bon sous-ensemble, plus besoin de le
   // refiltrer ici avec dossierActuel.fichier_ids.
   // 03/09/2026, demande Bourama : filtre par type appliqué côté app
-  // (comme en privé), sur "Tous" ET à l'intérieur d'un dossier ouvert --
+  // (comme en privé), sur "Tous" ET à l'intérieur d'un dossier ouvert,
   // pays/niveau/catégorie sont déjà filtrés côté serveur (voir charger()).
   const listeAffichee = liste?.filter((e) => filtreType === "tous" || typeDe(e) === filtreType);
   // 08/09/2026 : vrai quand une liste de FICHIERS est affichée à l'écran
   // (onglet "Tous", ou à l'intérieur d'un dossier ouvert où fichiers ET
-  // sous-dossiers apparaissent ensemble) -- sert à savoir si le filtre
+  // sous-dossiers apparaissent ensemble), sert à savoir si le filtre
   // "Type" (qui n'a pas de sens pour un dossier) doit apparaître dans le
   // panneau.
   const listeFichiersVisible = ongletBiblioPublique === "tous" || !!dossierCourantId;
@@ -782,7 +782,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   }, [idsAnalytiqueCatalogue]);
 
   // 12/09/2026, demande Bourama : sélection multiple, même principe que
-  // EspaceBibliotheque.tsx -- idsElementsAffiches reflète ce qui est
+  // EspaceBibliotheque.tsx, idsElementsAffiches reflète ce qui est
   // réellement visible (donc après filtre/recherche), condition pour que
   // "Tout sélectionner" et la sélection par plage (Shift) restent justes.
   const idsElementsAffiches = [
@@ -802,7 +802,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   // Description fixe (+ rappel légal CGU/copyright) remplacée par le
   // bouton "i" du titre de page (géré par le parent EspaceBibliotheque.tsx
   // selon l'onglet ouvert, voir lib/aideSections.tsx, rubrique
-  // "bibliotheque-publique") -- correctif 02/09/2026, suite audit
+  // "bibliotheque-publique"), correctif 02/09/2026, suite audit
   // Bourama. Texte et liens repris tels quels, aucune reformulation du
   // rappel légal.
   const { creerDossier, basculerAttache, supprimerDossier, copierIdVersBiblioPerso, supprimer, supprimerSelection, partagerSelection, copierSelectionVersBiblioPerso, attacherSelection, telechargerSelection, retirerDuDossierSelection, cibleGroupeOuverte, setCibleGroupeOuverte, deplacerSelectionVers } = useActionsCataloguePublic({ charger, chargerDossiers, chargerListesFiltres, dossierCourantId, dossiersAttachesIds, entreesSelectionnees, exiger, filtresDossierCreation, idsDossiersSelectionnes, nouveauNomDossier, nouveauStatutDossier, nouvelleDescriptionDossier, pileDossiers, recherche, reinitialiserFiltresDossier, selectionMultiple, setAttacheEnCours, setCompteRequisPourCopie, setCreationDossierOuverte, setDossiersAttachesIds, setMessageDemandeEnvoyee, setNouveauNomDossier, setNouvelleDescriptionDossier, setPileDossiers, signalerPublicationCatalogue, sousDossiersAffiches });
@@ -867,7 +867,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
       )}
 
       <div className="flex items-center justify-between gap-2 text-xs">
-        {/* 08/09/2026, demande Bourama : dossiers présentés en premier -- onglet avant "Tous". */}
+        {/* 08/09/2026, demande Bourama : dossiers présentés en premier, onglet avant "Tous". */}
         <div className="flex items-center gap-1">
           <button
             onClick={() => setOngletBiblioPublique("dossiers")}
@@ -891,7 +891,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
         </div>
         {/* 08/09/2026, demande Bourama : le bouton Filtre est désormais
             toujours visible (avant, absent sur l'écran racine de l'onglet
-            Dossiers) -- il filtre soit les fichiers (Tous / dans un
+            Dossiers), il filtre soit les fichiers (Tous / dans un
             dossier ouvert), soit les dossiers eux-mêmes par pays/niveau/
             catégorie/classe/spécialité (racine de l'onglet Dossiers), les
             deux listes utilisant les mêmes champs, comme demandé. */}
@@ -914,7 +914,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
         </button>
       </div>
 
-      {/* Étiquettes des filtres actifs (03/09/2026) -- "filter feedback
+      {/* Étiquettes des filtres actifs (03/09/2026), "filter feedback
           bar", chaque filtre reste visible et retirable individuellement
           sans rouvrir le panneau. */}
       {nombreFiltresActifs > 0 && (
@@ -1143,9 +1143,9 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
 
       {/* 28/08/2026, refonte "Ajouter" (demande Bourama : "le bouton +
           doit être comme en privé") : bouton flottant unique, même
-          principe que EspaceBibliotheque.tsx -- Fichier(s) / Texte /
+          principe que EspaceBibliotheque.tsx, Fichier(s) / Texte /
           Lien. MISE À JOUR (29/08/2026) : "Nouveau dossier" ajouté ici
-          aussi, en plus du bouton déjà présent dans l'onglet Dossiers --
+          aussi, en plus du bouton déjà présent dans l'onglet Dossiers,
           ouvre directement cet onglet avec le formulaire de création
           prêt, à la racine. */}
       <input
@@ -1165,11 +1165,11 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
       )}
 
       {/* Popup de progression de l'ENVOI (stockage) lui-même, distinct de
-          l'indexation plus bas -- 29/08/2026 ter, demande Bourama :
+          l'indexation plus bas, 29/08/2026 ter, demande Bourama :
           "flottant pour pouvoir faire autre chose en attendant". Tourne
           dans l'onglet du navigateur (pas côté serveur comme
           l'indexation) : fermer l'app interromprait les fichiers pas
-          encore envoyés, d'où l'avertissement -- mais on peut naviguer
+          encore envoyés, d'où l'avertissement, mais on peut naviguer
           ailleurs dans l'app pendant ce temps, le popup reste visible. */}
       {(envoi || uploadDossierEnCours) && progressionEnvoi && progressionEnvoi.total > 1 && (
         <div className="fixed bottom-[calc(8.25rem+var(--dj-barre-onglets-web,0px))] right-[calc(1.25rem+var(--dj-chat-lateral,0px))] dj-decale-chat z-40 flex flex-col gap-1 rounded-cgpt-bouton border border-dj-bordure bg-dj-surface px-3 py-2 text-xs text-dj-texte shadow-xl animate-dj-fade-in-rapide">
@@ -1183,7 +1183,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
         </div>
       )}
 
-      {/* Popup de vectorisation en arrière-plan (29/08/2026) -- voir
+      {/* Popup de vectorisation en arrière-plan (29/08/2026), voir
           EspaceBibliotheque.tsx pour le raisonnement complet, même
           mécanisme ici. Décalé au-dessus du popup d'envoi ci-dessus
           s'ils sont visibles en même temps. */}

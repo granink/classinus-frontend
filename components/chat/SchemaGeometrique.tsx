@@ -8,7 +8,7 @@ import { telechargerImage } from "@/lib/telechargerImageGraphique";
 import { MESSAGES } from "@/lib/erreurs";
 import { obtenirLocale } from "@/lib/i18n/locale";
 
-// Rend un bloc ```geometrie du markdown -- même famille que ```chart
+// Rend un bloc ```geometrie du markdown, même famille que ```chart
 // (GraphiqueDonnees.tsx) et ```carte (CarteMessage.tsx), ajouté le 27/07
 // spécifiquement pour un usage maths : contrairement à la génération
 // d'image IA (Pollinations/Together, section Sortie), ce composant
@@ -30,7 +30,7 @@ import { obtenirLocale } from "@/lib/i18n/locale";
 //     ]
 //   }
 // Tous les éléments référencent des points par leur "id" (défini une
-// seule fois dans "points") plutôt que de répéter des coordonnées --
+// seule fois dans "points") plutôt que de répéter des coordonnées,
 // plus simple à écrire pour le modèle et plus lisible. Bornes du repère
 // calculées automatiquement à partir de tous les points (+ marge),
 // jamais besoin de les fournir à la main.
@@ -65,11 +65,11 @@ type Schema = {
 
 const COULEUR_TRAIT = "var(--dj-texte)";
 const COULEUR_TRAIT_2 = "var(--dj-texte-muet)";
-// CORRECTIF (17/08, v2) -- toutes ces couleurs suivent désormais les
+// CORRECTIF (17/08, v2), toutes ces couleurs suivent désormais les
 // variables CSS double-thème. Avant (thème sombre unique), COULEUR_TEXTE
 // et COULEUR_GRILLE/AXE étaient calibrées en dur pour un fond TOUJOURS
 // sombre (bg-dj-surface). Depuis le passage au double thème,
-// bg-dj-surface devient blanc en thème clair -- un texte/grille clairs
+// bg-dj-surface devient blanc en thème clair, un texte/grille clairs
 // codés en dur y seraient devenus quasi invisibles (clair sur clair).
 const COULEUR_TEXTE = "var(--dj-texte)";
 const COULEUR_GRILLE = "var(--dj-bordure)";
@@ -87,7 +87,7 @@ export function SchemaGeometrique({ code }: { code: string }) {
   // encore en train d'arriver pendant le streaming) affichait
   // "Construction du schéma..." pour toujours, sans jamais de message
   // d'erreur. On attend désormais que le texte arrête de changer pendant
-  // 500ms avant de tenter le parsing -- un échec à ce moment-là est une
+  // 500ms avant de tenter le parsing, un échec à ce moment-là est une
   // vraie erreur, pas un JSON encore incomplet.
   useEffect(() => {
     const delai = setTimeout(() => {
@@ -140,7 +140,7 @@ export function SchemaGeometrique({ code }: { code: string }) {
     // CORRECTIF 2026-07-31 (audit UX) : sans la vérification de rayon,
     // un cercle mal formé (rayon manquant/non numérique) donnait
     // `c.x - undefined` = NaN, qui contaminait xMin/xMax/yMin/yMax via
-    // Math.min/Math.max (NaN se propage) -- résultat : TOUT le schéma
+    // Math.min/Math.max (NaN se propage), résultat : TOUT le schéma
     // disparaissait (coordonnées SVG invalides pour chaque élément), pas
     // seulement le cercle fautif.
     if (el.type === "cercle" && typeof el.rayon === "number" && Number.isFinite(el.rayon) && el.rayon > 0) {
@@ -173,7 +173,7 @@ export function SchemaGeometrique({ code }: { code: string }) {
   const echelleX = largeurSvg / (xMax - xMin);
   const echelleY = hauteurSvg / (yMax - yMin);
   const echelle = Math.min(echelleX, echelleY);
-  // Recentre pour garder les proportions (échelle identique en x et y --
+  // Recentre pour garder les proportions (échelle identique en x et y,
   // indispensable en géométrie, sinon un cercle devient une ellipse et
   // un angle droit ne parait plus droit).
   const largeurUtile = (xMax - xMin) * echelle;
@@ -307,7 +307,7 @@ export function SchemaGeometrique({ code }: { code: string }) {
             // CORRECTIF 2026-07-30 (audit sécurité/UX) : sans le
             // Array.isArray, un "points" mal formé (le modèle a oublié le
             // champ, ou donné autre chose qu'un tableau) faisait planter
-            // TOUT le rendu du schéma -- contrairement aux autres types
+            // TOUT le rendu du schéma, contrairement aux autres types
             // d'éléments (segment/cercle/vecteur/angle), déjà protégés par
             // un simple "if (!p1 || !p2) return null".
             if (!Array.isArray(el.points)) return null;
@@ -329,10 +329,10 @@ export function SchemaGeometrique({ code }: { code: string }) {
             const c = parId.get(el.centre);
             // CORRECTIF 2026-07-31 (audit UX, même famille que le fix
             // "polygone" ci-dessus) : un rayon manquant/invalide donnait
-            // `r={NaN}` -- un attribut SVG invalide, silencieusement
+            // `r={NaN}`, un attribut SVG invalide, silencieusement
             // ignoré par le navigateur. Résultat : le cercle disparaît
             // sans aucune erreur, alors que le reste du schéma s'affiche
-            // normalement -- plus sournois qu'un plantage complet,
+            // normalement, plus sournois qu'un plantage complet,
             // puisque rien ne signale qu'un élément manque.
             if (!c || typeof el.rayon !== "number" || !Number.isFinite(el.rayon) || el.rayon <= 0) return null;
             const [cx, cy] = versSvg(c.x, c.y);

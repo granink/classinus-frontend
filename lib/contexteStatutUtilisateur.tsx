@@ -10,7 +10,7 @@
 //     est_professeur est à false (ils ne lisaient pas ce réglage) ;
 //  2) chaque composant qui avait besoin de savoir (BureauAccueil,
 //     ParametresPreferences) rappelait GET /moi/statut lui-même à
-//     chaque montage -- un aller-retour réseau à chaque clic/écran pour
+//     chaque montage, un aller-retour réseau à chaque clic/écran pour
 //     une valeur qui ne change presque jamais. "on le vérifie une fois
 //     en arrière-plan quand il ouvre l'appli [...] on garde ça, point."
 //
@@ -39,7 +39,7 @@ export type ValeurStatutUtilisateur = {
   /** Enregistre la réponse (optimiste, revient en arrière si l'écriture échoue). */
   definirEstProfesseur: (valeur: boolean) => Promise<void>;
   // 27/09/2026, chantier "traduction erreurs execution" : même
-  // convention que estProfesseur ci-dessus -- null = jamais répondu
+  // convention que estProfesseur ci-dessus, null = jamais répondu
   // (question posée au premier clic sur "Traduire", voir
   // SortieExecutionCode.tsx).
   /** null = jamais choisi de langue cible pour la traduction des erreurs. */
@@ -89,17 +89,17 @@ export function useFournirStatutUtilisateur(): ValeurStatutUtilisateur {
   // `connecte` calculé séparément par AppShell.tsx (lui-même déterminé de
   // façon async par supabase.auth.getSession(), voir plus haut dans ce
   // fichier). `connecte` vaut `false` à la fois "pas encore vérifié" et
-  // "vraiment pas de compte" -- ambiguïté déjà présente ailleurs dans
+  // "vraiment pas de compte", ambiguïté déjà présente ailleurs dans
   // AppShell (ex. le flag `natif`), tolérée là où elle ne cause qu'un
   // flash discret. Ici elle causait : chargement passait à false une
   // première fois pendant que connecte valait encore faussement false
   // (branche "pas de compte"), PUIS connecte devenait vrai un instant
-  // après -- une fenêtre où estProfesseur valait encore null (vraie
+  // après, une fenêtre où estProfesseur valait encore null (vraie
   // lecture pas encore relancée) s'ouvrait, affichant la question "Es-tu
   // prof ?" par erreur avant de se corriger. Vérifié en base : la
   // réponse était bien enregistrée (false), seul l'affichage clignotait.
   //
-  // Correctif : un seul appel, indépendant de `connecte` externe --
+  // Correctif : un seul appel, indépendant de `connecte` externe,
   // GET /moi/statut échoue de lui-même (401) pour un visiteur sans
   // compte (voir le catch ci-dessous), pas besoin de le deviner avant.
   useEffect(() => {
@@ -131,7 +131,7 @@ export function useFournirStatutUtilisateur(): ValeurStatutUtilisateur {
       .catch((erreurIgnoree) => {
         console.debug("contexteStatutUtilisateur : erreur ignorée", erreurIgnoree); // Visiteur sans compte (401) ou lecture en échec : reste sur
         // connecte=false, estProfesseur=null (traité comme "tout
-        // afficher", jamais bloquant -- voir BureauAccueil.tsx et
+        // afficher", jamais bloquant, voir BureauAccueil.tsx et
         // SectionPageBureau.tsx).
       })
       .finally(() => {

@@ -33,7 +33,7 @@ const ApercuFichierPartage = dynamic(() => import("@/components/ApercuFichierPar
  *
  * 17/09/2026, changement d'avis de Bourama : compte non obligatoire pour
  * consulter (l'ancien blocage dur via CTACompteRequis contredisait la
- * demande initiale, mal comprise comme "obligation" -- voir
+ * demande initiale, mal comprise comme "obligation", voir
  * api/bibliotheque_utilisateur.py::consulter côté backend, passé à
  * utilisateur_optionnel). Même traitement que la bibliothèque publique :
  * le document reste visible sans compte, seule une SuggestionCompte
@@ -99,7 +99,7 @@ export function ConsultationFichierBibliothequePerso({ id }: { id: string }) {
   }
 
   // 17/09/2026, demande Bourama : même bug que côté public
-  // (app/(app)/bibliotheque/[id]/page.tsx) -- un lien partagé (seul ou
+  // (app/(app)/bibliotheque/[id]/page.tsx), un lien partagé (seul ou
   // via un dossier) s'affichait comme un fichier générique.
   const estLien = fichier.type_mime === "text/uri-list";
 

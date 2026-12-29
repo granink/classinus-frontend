@@ -21,12 +21,12 @@ import { useLocale } from "@/lib/i18n/useLocale";
 //
 // CORRECTIF (29/08, audit boutons retour) : ces pages sont AUSSI
 // ouvertes depuis Paramètres -> À propos (router.push("/cgu"), voir
-// ParametresAPropos.tsx) par un utilisateur connecté -- avant ce
+// ParametresAPropos.tsx) par un utilisateur connecté, avant ce
 // correctif, seul le logo (-> accueil) permettait de "revenir", ce qui
 // faisait perdre tout chemin retour vers Paramètres. router.back()
 // choisi plutôt qu'un href fixe vers /parametres : cette page est
 // atteignable aussi bien depuis l'app (Paramètres) que depuis
-// l'extérieur (lien direct, site vitrine) -- router.back() ramène
+// l'extérieur (lien direct, site vitrine), router.back() ramène
 // correctement dans les deux cas vers l'écran d'origine, sans supposer
 // lequel des deux c'est.
 export function PageContenuLegal({ cle }: { cle: "cgu" | "copyright" | "confidentialite" }) {

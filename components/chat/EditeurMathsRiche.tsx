@@ -6,26 +6,26 @@
  * Éditeur riche "texte + maths live", à part du composer principal
  * (01/08, demande Bourama : "un éditeur de latex live, un vrai, comme
  * barre de saisie à part, pas touche au clavier existant" + dictée maths
- * en parallèle, "le C" -- option retenue plutôt que le composeur segmenté
+ * en parallèle, "le C", option retenue plutôt que le composeur segmenté
  * "option B", voir échange du 01/08 pour la comparaison).
  *
  * TipTap (ProseMirror) + StarterKit pour le texte, plus le noeud custom
  * `maths` (MathNode.tsx, un `<math-field>` MathLive live par formule).
  * Un seul point de sortie : `onInserer(texteSerialise)`, appelé au clic
- * sur "Insérer dans le message" -- le document est alors aplati en
+ * sur "Insérer dans le message", le document est alors aplati en
  * `texte $latex$ texte $latex$...`, le même format `$...$` que le
  * composer principal sait déjà afficher (segmenterTexteAvecFormules dans
  * BarreDeSaisie.tsx) et que le backend attend déjà pour le rendu KaTeX
- * des réponses. Rien d'autre n'est partagé avec le composer existant --
+ * des réponses. Rien d'autre n'est partagé avec le composer existant,
  * ce fichier ne connaît même pas son état interne.
  *
  * Dictée maths (01/08) : "étape 1" retenue plutôt qu'un vrai streaming
- * ASR live (voir échange du 01/08) -- réutilise le MÊME enregistrement
+ * ASR live (voir échange du 01/08), réutilise le MÊME enregistrement
  * par lot que la dictée classique (transcrireAudioChat, déjà en place,
  * non modifié), mais fait passer le résultat dans
  * texteParleVersLatex.ts avant de l'insérer, DANS une formule live
  * plutôt qu'en texte brut. Pas de vrai live pendant que la personne
- * parle -- limite connue, assumée pour cette première version.
+ * parle, limite connue, assumée pour cette première version.
  */
 
 import { useEditor, EditorContent, type JSONContent } from "@tiptap/react";
@@ -38,7 +38,7 @@ import { messageErreur } from "@/lib/erreurs";
 import { texteParleVersLatex } from "@/lib/texteParleVersLatex";
 import { PanneauFlottant } from "@/components/PanneauFlottant";
 
-/** Sérialise le document TipTap en `texte $latex$ texte...` -- l'inverse
+/** Sérialise le document TipTap en `texte $latex$ texte...`, l'inverse
  * de ce que segmenterTexteAvecFormules (BarreDeSaisie.tsx) sait lire. */
 function serialiserDocument(doc: JSONContent): string {
   let resultat = "";
@@ -66,7 +66,7 @@ export function EditeurMathsRiche({
 }: {
   onFermer: () => void;
   onInserer: (texte: string) => void;
-  // 18/08/2026, voir lib/useFermetureAnimee.ts -- le hook vit dans le
+  // 18/08/2026, voir lib/useFermetureAnimee.ts, le hook vit dans le
   // parent (BarreDeSaisie.tsx), pas ici, car onInserer y ferme aussi
   // directement (3e chemin de fermeture en plus de onFermer/X) : une
   // seule source de vérité pour "est-on en train de fermer", au niveau
@@ -106,7 +106,7 @@ export function EditeurMathsRiche({
           const fichierAudio = new File([blob], "dictee-maths.webm", { type: blob.type });
           const { texte: transcrit } = await transcrireAudioChat(fichierAudio);
           const latex = texteParleVersLatex(transcrit);
-          // Insère directement une formule LIVE avec le LaTeX déduit --
+          // Insère directement une formule LIVE avec le LaTeX déduit,
           // pas du texte brut : la personne retrouve tout de suite un
           // <math-field> éditable/corrigeable, pas une phrase à retaper.
           editor?.chain().focus().insertContent({ type: "maths", attrs: { latex } }).run();

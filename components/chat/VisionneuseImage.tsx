@@ -232,7 +232,7 @@ export function VisionneuseImage({
         className={`relative flex items-center justify-center ${zoome ? "cursor-grab active:cursor-grabbing" : ""}`}
       >
         <AnimatePresence initial={false} custom={reglage} mode="popLayout">
-          {/* eslint-disable-next-line @next/next/no-img-element -- source dynamique, pas un asset local optimisable */}
+          {/* eslint-disable-next-line @next/next/no-img-element, source dynamique, pas un asset local optimisable */}
           <motion.img
             key={courante.src}
             src={courante.src}
@@ -287,7 +287,7 @@ function LegendeImage({ src, alt, source }: { src: string; alt?: string; source?
           className="mx-auto flex max-w-full items-center justify-center gap-2 text-xs text-white/80 no-underline hover:text-white"
         >
           {!logoEnErreur && (
-            // eslint-disable-next-line @next/next/no-img-element -- logo du site, adresse externe
+            // eslint-disable-next-line @next/next/no-img-element, logo du site, adresse externe
             <img loading="lazy" decoding="async"
               src={`https://www.google.com/s2/favicons?sz=32&domain=${domaine}`}
               alt=""

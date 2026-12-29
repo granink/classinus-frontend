@@ -13,7 +13,7 @@ export type FichierBiblio = {
   statut_vectorisation?: string;
   // 02/09/2026, demande Bourama : distinguer d'où vient chaque fichier
   // (voir core/bibliotheque_fichiers.py::enregistrer_fichier pour les
-  // valeurs possibles côté backend) -- absent ou "bibliotheque" = ajout
+  // valeurs possibles côté backend), absent ou "bibliotheque" = ajout
   // direct privé.
   origine?: string;
 };
@@ -42,7 +42,7 @@ export function typeDe(f: FichierBiblio): SousOngletBiblio {
 // 02/09/2026, demande Bourama : les anciens sous-onglets par type
 // (SOUS_ONGLETS ci-dessus) passent dans un bouton Filtre (voir plus
 // bas), et c'est l'ORIGINE du fichier qui devient les onglets
-// principaux de la vue Perso -- "chat" mis à part (jamais montré ici,
+// principaux de la vue Perso, "chat" mis à part (jamais montré ici,
 // voir lister_fichiers/exclut_origine côté backend), les 4 autres
 // origines existantes ("bibliotheque" par défaut = ajout direct privé,
 // "publique", "code_partage") plus "ia_generee" forment ces 5 onglets.

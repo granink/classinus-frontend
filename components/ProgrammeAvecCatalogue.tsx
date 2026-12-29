@@ -11,7 +11,7 @@ import { ProgrammeNotions } from "@/components/ProgrammeNotions";
 import { ProgrammesCataloguePublic } from "@/components/ProgrammesCataloguePublic";
 
 // 22/09/2026, demande Bourama : "un moyen de partager et de trouver des
-// programmes publics" -- même principe que MesComportements.tsx (onglet
+// programmes publics", même principe que MesComportements.tsx (onglet
 // "Mes comportements" / "Public"), transposé au Programme. `codes`
 // partage sa clé de cache React Query avec ProgrammeNotions.tsx et
 // MesCodes.tsx (clesRequetes.codes), pas de requête en double.

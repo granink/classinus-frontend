@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { entreePubliqueParUrl } from "./api";
 
 // 13/09/2026, demande Bourama : dans le chat, une carte fichier ne reçoit
-// qu'un lien (href) -- ce hook vérifie si ce lien correspond à une entrée
+// qu'un lien (href), ce hook vérifie si ce lien correspond à une entrée
 // de la bibliothèque publique, pour proposer "Ajouter à ma bibliothèque"
 // en plus du téléchargement réel (voir components/chat/FichierChip.tsx).
 // `actif` évite l'appel réseau pour un lien qui n'est de toute façon pas

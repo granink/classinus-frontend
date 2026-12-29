@@ -10,22 +10,22 @@ import { ROUTES_PERSONNALISER } from "@/lib/routesPersonnaliser";
 // Fenêtres flottantes de sections par-dessus le chat plein écran
 // (22/08/2026, demande explicite Bourama : "je veux que quand on
 // clique, eux s'affichent en fenêtre flottante, sans fermer le chat...
-// que le clic sur une section l'affiche par-dessus le chat en popup" --
+// que le clic sur une section l'affiche par-dessus le chat en popup",
 // remplace le comportement précédent qui fermait le chat plein écran au
 // clic sur une section). L'URL ne bouge PAS (décision explicite Bourama)
-// -- ces fenêtres n'existent que tant qu'elles sont ouvertes, jamais
+// ces fenêtres n'existent que tant qu'elles sont ouvertes, jamais
 // restaurées après un rafraîchissement de page. Plusieurs peuvent être
 // ouvertes en même temps, empilées (z croissant), déplaçables ET
 // redimensionnables (voir components/chat/FenetresSections.tsx).
 //
 // 22/08/2026, 3 précisions Bourama :
 // 1. Cliquer sur une section DÉJÀ ouverte remonte sa fenêtre existante
-//    au premier plan au lieu d'en ouvrir une seconde en double -- voir
+//    au premier plan au lieu d'en ouvrir une seconde en double, voir
 //    `ouvrir` ci-dessous.
-// 2. Redimensionnables par les bords/coins -- voir `width`/`height` +
+// 2. Redimensionnables par les bords/coins, voir `width`/`height` +
 //    `redimensionner`.
 // 3. Cliquer dans l'interface du CHAT (en dessous des fenêtres) ferme
-//    TOUTES les fenêtres d'un coup -- voir `fermerToutes`, appelé
+//    TOUTES les fenêtres d'un coup, voir `fermerToutes`, appelé
 //    depuis ChatFlottant.tsx.
 
 // Ce que peut ouvrir une fenêtre flottante : une sous-section (mêmes adresses
@@ -60,7 +60,7 @@ export const ContexteFenetres = createContext<ContexteFenetresValeur | null>(nul
 const PAS_CASCADE = 32;
 const POSITION_BASE = { x: 80, y: 70 };
 
-// "bibliotheque" occupe tout l'espace disponible sur sa vraie page --
+// "bibliotheque" occupe tout l'espace disponible sur sa vraie page,
 // une fenêtre plus large lui va mieux. Source unique (réutilisée par
 // FenetresSections.tsx pour le rendu).
 export const ONGLETS_LARGES = new Set<CleFenetre>([
@@ -91,12 +91,12 @@ function idFenetre(): string {
 export function useFournirFenetres(): ContexteFenetresValeur {
   const [fenetres, setFenetres] = useState<FenetreSection[]>([]);
   // Compteur de z monotone (jamais réutilisé) plutôt qu'un simple index
-  // de tableau -- sinon "monter au premier plan" devrait réordonner tout
+  // de tableau, sinon "monter au premier plan" devrait réordonner tout
   // le tableau à chaque clic, ce qui perturberait le rendu/les refs des
   // fenêtres déjà ouvertes pour rien.
   const prochainZ = useRef(1);
   // Compte les fenêtres déjà ouvertes depuis le montage (pas la longueur
-  // du tableau courant, qui redescend quand on en ferme) -- garantit que
+  // du tableau courant, qui redescend quand on en ferme), garantit que
   // la cascade continue de progresser même après avoir fermé/rouvert.
   const nbOuvertures = useRef(0);
 
@@ -116,12 +116,12 @@ export function useFournirFenetres(): ContexteFenetresValeur {
       // d'ouverture étaient toujours fixes (480x560 ou 760x640, position
       // 80/70 + cascade), sans tenir compte de la largeur d'écran. Sur
       // téléphone (~375-414px de large), la fenêtre démarrait déjà en
-      // grande partie hors écran dès l'ouverture, avant tout glissement --
+      // grande partie hors écran dès l'ouverture, avant tout glissement,
       // gênant depuis que le glissement/redimensionnement tactile marche
       // (26/08/2026). Ici : la taille est plafonnée à l'espace réellement
       // disponible (avec 24px de marge, jamais sous TAILLE_MIN), et la
       // position de départ (cascade classique sur grand écran) est ramenée
-      // dans l'écran si besoin -- mêmes bornes que le glissement à la main
+      // dans l'écran si besoin, mêmes bornes que le glissement à la main
       // (voir components/chat/FenetresSections.tsx).
       const largeurEcran = window.innerWidth;
       const hauteurEcran = window.innerHeight;
@@ -175,7 +175,7 @@ export function useFournirFenetres(): ContexteFenetresValeur {
   // 07/09/2026, même correctif préventif que useFournirContexteRetour
   // (lib/contexteRetour.tsx) : cet objet était recréé à chaque re-rendu
   // d'AppShell.tsx (qui fournit ce contexte), même quand rien ici n'avait
-  // réellement changé -- toutes les fonctions ci-dessus sont déjà stables
+  // réellement changé, toutes les fonctions ci-dessus sont déjà stables
   // (useCallback à deps vides), seule `fenetres` change vraiment. Mémoiser
   // évite que du code dépendant de l'identité de cet objet (dans un
   // useEffect par exemple) se redéclenche pour une mauvaise raison, comme

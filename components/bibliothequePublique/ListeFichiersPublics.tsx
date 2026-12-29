@@ -38,7 +38,7 @@ export function ListeFichiersPublics({ actionsPourEntree, badgeInfoId, chargemen
         <>
           {/* Skeleton précis (30/08, suite audit) : icône plate 16px + 2
               lignes (titre + sous-titre, contrairement au privé qui n'en
-              a qu'une -- ici la description est un vrai second élément
+              a qu'une, ici la description est un vrai second élément
               visuel), 2 boutons d'action à droite (signaler + retirer,
               toujours présents ; copier/statut sont conditionnels donc
               pas représentés ici). 5 lignes pour remplir l'espace au lieu
@@ -188,7 +188,7 @@ export function ListeFichiersPublics({ actionsPourEntree, badgeInfoId, chargemen
               useEffect IntersectionObserver plus haut). 04/09/2026,
               demande Bourama : le rond qui tourne (Loader2) remplacé par
               le même skeleton précis que le chargement initial (icône
-              16px + titre/sous-titre + 2 boutons d'action) -- juste 2
+              16px + titre/sous-titre + 2 boutons d'action), juste 2
               lignes au lieu de 5, pour rester léger vu que c'est un lot
               suivant et pas le premier affichage. */}
           {listeAffichee && listeAffichee.length > 0 && plusDeResultats && (

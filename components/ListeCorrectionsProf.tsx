@@ -50,10 +50,10 @@ const CHAMPS: { id: "question" | "reponse" | "conversation"; label: string }[] =
 ];
 
 /**
- * "Signalements" (Bureau) -- refonte du 10/09/2026, demande Bourama :
+ * "Signalements" (Bureau), refonte du 10/09/2026, demande Bourama :
  * plus de type A/B, plus de génération automatique de comportement/skill,
  * plus de bouton "actif". Le traitement se fait en discutant librement
- * avec Classinus dans une conversation dédiée (voir core/outils_signalements.py) --
+ * avec Classinus dans une conversation dédiée (voir core/outils_signalements.py),
  * ce composant ne fait qu'ouvrir cette conversation avec l'id du
  * signalement en clair dans le message, le modèle le reprend ensuite tel
  * quel comme paramètre de ses outils (voir docstring de consulter_signalement).
@@ -95,7 +95,7 @@ export function ListeCorrectionsProf() {
   const [sansCompte, setSansCompte] = useState(false);
   const [rattachementOuvertPour, setRattachementOuvertPour] = useState<string | null>(null);
   // `codes` partage sa clé de cache avec MesCodes.tsx/ProgrammeNotions.tsx
-  // (même appel listerMesCodes) -- déjà chargé si l'une de ces sections a
+  // (même appel listerMesCodes), déjà chargé si l'une de ces sections a
   // été visitée. `notionsParCode` reste un état local, mais alimenté via
   // queryClient.fetchQuery (clesRequetes.programmeNotions, même clé que
   // ProgrammeNotions.tsx) : si le programme de ce code a déjà été
@@ -114,7 +114,7 @@ export function ListeCorrectionsProf() {
   function discuter(s: SignalementPedagogique) {
     // L'id est repris tel quel par le modèle comme paramètre de
     // consulter_signalement/enregistrer_note_signalement (voir
-    // core/outils_signalements.py) -- c'est bien le prof qui déclenche,
+    // core/outils_signalements.py), c'est bien le prof qui déclenche,
     // Classinus n'agit jamais de son propre chef sur un signalement.
     ouvrirChatAvecTexte(
       `Je veux discuter du signalement pédagogique id ${s.id}. ` +

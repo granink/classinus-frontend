@@ -55,7 +55,7 @@ export function CurseurVirtuelAgent() {
           // Correctif (19/09/2026, decision Bourama : "l'user doit
           // pouvoir la déplacer si elle n'est pas utilisée") : glissable
           // uniquement pendant qu'aucune trajectoire n'est en cours
-          // (enAction, voir lib/contexteCurseurVirtuel.tsx) -- pendant
+          // (enAction, voir lib/contexteCurseurVirtuel.tsx), pendant
           // une action réelle, le curseur reste purement décoratif
           // (pointerEvents "none"), pour ne jamais interférer avec le
           // clic que Clovis est en train d'exécuter.

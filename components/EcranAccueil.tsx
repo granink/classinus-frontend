@@ -23,13 +23,13 @@ import { BoutonsCompteVisiteur } from "@/components/BoutonsCompteVisiteur";
 import { ROUTES_BIBLIOTHEQUE } from "@/lib/routesBibliotheque";
 
 // Écran d'accueil réel de l'app (16/08/2026, demande Bourama : "faut une
-// vraie écran d'accueil pour l'app, pas un lieu dans l'app" -- avant
+// vraie écran d'accueil pour l'app, pas un lieu dans l'app", avant
 // cette page, "/" redirigeait simplement vers une section interne, qui
 // n'a jamais été conçue pour être un accueil). Combine, comme demandé
 // ("les deux, à voir ensemble") :
 // - un écran de bienvenue (message + accès rapide au chat)
 // - un tableau de bord (raccourcis vers chaque section + activité
-//   récente RÉELLE -- pas d'échéances, aucune donnée de date limite
+//   récente RÉELLE, pas d'échéances, aucune donnée de date limite
 //   n'existe dans le modèle actuel, voir échange avec Bourama)
 
 type ActiviteItem = {
@@ -41,7 +41,7 @@ type ActiviteItem = {
   href: string;
   // Bug signalé Bourama (07/09/2026) : cliquer sur une conversation
   // récente ouvrait le chat mais ne chargeait jamais cette conversation
-  // précise -- il manquait son conversation_id pour pouvoir la
+  // précise, il manquait son conversation_id pour pouvoir la
   // sélectionner (voir useOuvrirConversation, lib/contexteChat.tsx).
   // Seules les entrées type "conversation" le renseignent ; null est une
   // vraie valeur (conversation "legacy" sans conversation_id), d'où le
@@ -64,16 +64,16 @@ export function EcranAccueil() {
   const [activite, setActivite] = useState<ActiviteItem[] | null>(null);
 
   // 31/08/2026, demande Bourama : redirection bloquante vers
-  // "/inscription" si pas de session -- décision propre à cet écran,
+  // "/inscription" si pas de session, décision propre à cet écran,
   // distincte de la garde globale ajoutée le 19/09 dans AppShell.tsx
   // (retirée le 22/09). Retirée à son tour le 22/09/2026 (demande
   // Bourama) : l'accueil s'affiche désormais aussi sans compte, la
   // section "activité récente" ci-dessous gère déjà le cas invité
-  // (catch silencieux -- section ignorée plutôt qu'erreur).
+  // (catch silencieux, section ignorée plutôt qu'erreur).
 
   // Titre d'accueil (avec le prénom si connecté) + révélation lettre par lettre
   // (18/08/2026, demande Bourama : "on fait pareil" que le chat, voir
-  // ChatFlottant.tsx/ChatIA.tsx -- même fonction partagée, voir
+  // ChatFlottant.tsx/ChatIA.tsx, même fonction partagée, voir
   // lib/useTitreAccueil.ts).
   const locale = useLocale();
   const t = (texte: string) => traduireTexteInterface(texte, locale);
@@ -96,7 +96,7 @@ export function EcranAccueil() {
     async function charger() {
       const items: ActiviteItem[] = [];
 
-      // Conversations récentes -- même endpoint que ChatFlottant.tsx.
+      // Conversations récentes, même endpoint que ChatFlottant.tsx.
       try {
         // 01/10/2026 : premiere page seulement (20 plus recentes + epingles),
         // plus la liste complete de toutes les conversations.
@@ -116,7 +116,7 @@ export function EcranAccueil() {
           });
         }
       } catch (erreurIgnoree) {
-        console.debug("EcranAccueil : erreur ignorée", erreurIgnoree); // Visiteur sans compte ou erreur réseau -- section ignorée, pas
+        console.debug("EcranAccueil : erreur ignorée", erreurIgnoree); // Visiteur sans compte ou erreur réseau, section ignorée, pas
         // d'erreur bloquante pour un simple résumé.
       }
 
@@ -150,7 +150,7 @@ export function EcranAccueil() {
   }, []);
 
   // Tant que la session n'est pas confirmée, rien de l'accueil n'est
-  // rendu (ni le contenu, ni un skeleton) -- soit la redirection vers
+  // rendu (ni le contenu, ni un skeleton), soit la redirection vers
   // /inscription est déjà en cours (invité), soit ça tranche en un
   // instant (session déjà en cache côté supabase-js), pas besoin d'un
   // état de chargement visible ici contrairement à app/(app)/inscription/page.tsx
@@ -242,7 +242,7 @@ export function EcranAccueil() {
             cadre (juste hover:bg-dj-surface), icône plate 16px (pas de
             rond), une seule ligne de nom + une date courte à droite,
             hauteur naturelle (px-3 py-2.5) plutôt qu'un h-12 fixe qui ne
-            correspondait à rien de réel. 5 lignes plutôt que 3 -- le vrai
+            correspondait à rien de réel. 5 lignes plutôt que 3, le vrai
             contenu va jusqu'à 8 éléments (items.slice(0, 8)). */}
         {activite === null && (
           <div className="flex flex-col gap-1" aria-hidden>

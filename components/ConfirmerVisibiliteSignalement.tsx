@@ -18,7 +18,7 @@ const CHAMPS: { id: "question" | "reponse" | "conversation"; label: string }[] =
  * Ton prof a demandé à voir un ou plusieurs éléments d'un signalement
  * que tu n'avais pas partagés au départ (refonte du 10/09/2026, voir
  * core/signalements.py::demander_visibilite). Tu coches oui/non par
- * élément, sans rien ressaisir -- un refus n'efface que la demande, ce
+ * élément, sans rien ressaisir, un refus n'efface que la demande, ce
  * que tu ne veux pas partager ne devient jamais visible.
  */
 export function ConfirmerVisibiliteSignalement({ signalementId }: { signalementId: string }) {

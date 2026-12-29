@@ -11,7 +11,7 @@ export const EditeurFormule = dynamic(() => import("./EditeurFormule").then((m) 
 export type LocalisationJointe = { latitude: number; longitude: number } | null;
 
 // Découpe le texte en segments {texte, lien} pour le calque de
-// superposition -- coloration/soulignement des liens PENDANT la frappe
+// superposition, coloration/soulignement des liens PENDANT la frappe
 // (avant envoi), demande explicite de Bourama (2026-07-23) : un
 // <textarea> natif ne peut pas colorer une sous-partie de son propre
 // texte, donc on superpose un calque en lecture seule qui, lui, peut

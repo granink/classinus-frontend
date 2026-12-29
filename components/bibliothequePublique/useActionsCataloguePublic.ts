@@ -52,11 +52,11 @@ type ProprietesActionsCataloguePublic = {
 
 export function useActionsCataloguePublic({ charger, chargerDossiers, chargerListesFiltres, dossierCourantId, dossiersAttachesIds, entreesSelectionnees, exiger, filtresDossierCreation, idsDossiersSelectionnes, nouveauNomDossier, nouveauStatutDossier, nouvelleDescriptionDossier, pileDossiers, recherche, reinitialiserFiltresDossier, selectionMultiple, setAttacheEnCours, setCompteRequisPourCopie, setCreationDossierOuverte, setDossiersAttachesIds, setMessageDemandeEnvoyee, setNouveauNomDossier, setNouvelleDescriptionDossier, setPileDossiers, signalerPublicationCatalogue, sousDossiersAffiches }: ProprietesActionsCataloguePublic) {
   async function creerDossier() {
-    // Nom optionnel (28/08, demande Bourama) -- l'API se rabat sur
+    // Nom optionnel (28/08, demande Bourama), l'API se rabat sur
     // "Nouveau dossier" si vide. dossierCourantId comme parent
     // (corrigé 01/09/2026) : avant ce correctif, un dossier créé
     // depuis l'intérieur d'un autre dossier atterrissait toujours à la
-    // racine -- aucune arborescence possible.
+    // racine, aucune arborescence possible.
     try {
       await creerDossierCataloguePublic(
         nouveauNomDossier.trim(),
@@ -81,7 +81,7 @@ export function useActionsCataloguePublic({ charger, chargerDossiers, chargerLis
   // déjà construite côté serveur le 02/09) : attacher = copie réelle du
   // dossier dans la bibliothèque perso, synchronisée en continu (tout
   // nouveau fichier rangé plus tard dans ce dossier public apparaît
-  // automatiquement chez toi) -- voir core/dossiers_publics_attaches.py.
+  // automatiquement chez toi), voir core/dossiers_publics_attaches.py.
   // Détacher n'arrête que la synchronisation future, la copie déjà faite
   // reste dans ta bibliothèque perso.
   async function basculerAttache(d: DossierCataloguePublic) {
@@ -112,14 +112,14 @@ export function useActionsCataloguePublic({ charger, chargerDossiers, chargerLis
       const resultat = await supprimerDossierCataloguePublic(d.id);
       if (resultat) {
         // 09/09/2026 : réponse non nulle = demande créée, bloquée tant
-        // que le créateur du sous-dossier n'a pas confirmé -- rien n'a
+        // que le créateur du sous-dossier n'a pas confirmé, rien n'a
         // réellement été supprimé, on ne touche pas au fil d'ariane.
         setMessageDemandeEnvoyee("Demande envoyée : en attente de confirmation du créateur du sous-dossier.");
         return;
       }
       // Si le dossier supprimé est sur le fil d'ariane actuel (on est
       // dedans, ou dans un de ses sous-dossiers), on remonte jusqu'à
-      // son parent -- même logique que EspaceBibliotheque.tsx.
+      // son parent, même logique que EspaceBibliotheque.tsx.
       if (pileDossiers.some((p) => p.id === d.id)) {
         setPileDossiers((p) => p.slice(0, p.findIndex((x) => x.id === d.id)));
       }
@@ -130,7 +130,7 @@ export function useActionsCataloguePublic({ charger, chargerDossiers, chargerLis
   }
 
   // 25/08, Bourama : "rendre les fichiers de la bibliothèque publique
-  // uploadables/copiables vers ta bibliothèque privée" -- utilisée
+  // uploadables/copiables vers ta bibliothèque privée", utilisée
   // désormais uniquement via copierIdVersBiblioPerso ci-dessous
   // (13/09/2026, remplacée par TelechargerCopierModal partout où elle
   // était appelée directement).
@@ -283,7 +283,7 @@ export function useActionsCataloguePublic({ charger, chargerDossiers, chargerLis
 
   // 12/09/2026, "Déplacer" en groupe : commun aux fichiers ET aux
   // dossiers (une seule destination choisie, appliquée à tout ce qui est
-  // coché) -- le système de confirmation par créateur (09/09/2026)
+  // coché), le système de confirmation par créateur (09/09/2026)
   // fonctionne item par item, donc s'agrège proprement en comptant les
   // demandes envoyées, comme pour Supprimer.
   const [cibleGroupeOuverte, setCibleGroupeOuverte] = useState(false);

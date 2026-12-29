@@ -16,7 +16,7 @@ export type ChoixSignalement = {
 
 /**
  * Signalement pédagogique élève -> prof (refonte du 10/09/2026, demande
- * Bourama -- remplace le choix type A/B par un seul type de signalement).
+ * Bourama, remplace le choix type A/B par un seul type de signalement).
  * Bouton compact (icône drapeau) qui déplie un formulaire court au tap :
  * l'élève choisit ce qu'il partage (question/réponse/conversation) et
  * peut décrire librement le problème observé, en option. Visuellement
@@ -40,7 +40,7 @@ export function MenuSignalementCorrection({
   const { enSortie, demarrerFermeture } = useFermetureAnimee();
   const fermer = () => demarrerFermeture(() => setOuvert(false));
 
-  // Hauteur approximative du popup -- sert uniquement à décider du sens
+  // Hauteur approximative du popup, sert uniquement à décider du sens
   // d'ouverture avant le premier rendu réel, voir ouvrir() ci-dessous.
   const HAUTEUR_POPUP_ESTIMEE = 260;
 

@@ -48,7 +48,7 @@ export function useDemandesEtVectorisationPublique({ charger, dossierCourantId, 
     });
   }
 
-  // Pendant de EspaceBibliotheque.tsx:reessayerVectorisation -- voir sa
+  // Pendant de EspaceBibliotheque.tsx:reessayerVectorisation, voir sa
   // docstring pour le raisonnement détaillé (mise à jour optimiste +
   // raccrochage au popup de progression).
   async function reessayerVectorisation(entree: EntreeBibliothequePublique) {
@@ -71,7 +71,7 @@ export function useDemandesEtVectorisationPublique({ charger, dossierCourantId, 
 
   // 09/09/2026, demande Bourama ("confirmation contributeurs") : mes
   // demandes en attente (dossiers/fichiers dont je suis le créateur
-  // concerné) -- chargées au montage, et ouvertes directement si on
+  // concerné), chargées au montage, et ouvertes directement si on
   // arrive depuis la notification (lien "?demandes=1").
   async function rafraichirDemandes() {
     try {
@@ -115,7 +115,7 @@ export function useDemandesEtVectorisationPublique({ charger, dossierCourantId, 
     }
   }
 
-  // Retirer un fichier du dossier actuellement ouvert -- immédiat si
+  // Retirer un fichier du dossier actuellement ouvert, immédiat si
   // j'en suis le créateur, sinon transformé en demande bloquée côté
   // serveur (réponse non nulle = en attente, voir lib/api.ts).
   async function retirerDuDossier(entree: EntreeBibliothequePublique) {

@@ -3,7 +3,7 @@
 // 07/09/2026, extrait de components/chat/FenetresSections.tsx (demande
 // Bourama : le popup mini du chat doit être déplaçable/redimensionnable
 // par tous les bords/coins, "comme les fenêtres de section"). Logique
-// remontée ici, à l'identique, pour être réutilisée par les deux --
+// remontée ici, à l'identique, pour être réutilisée par les deux,
 // FenetresSections.tsx a été réécrit pour s'appuyer sur ce hook au lieu
 // de sa propre copie locale, comportement inchangé (voir son propre
 // commentaire).
@@ -16,7 +16,7 @@
 // plus du tout") : les côtés (n/s/e/w) n'avaient que 6px de zone
 // cliquable (w-1.5/h-1.5) contre 12px pour les angles (h-3/w-3), et se
 // chevauchaient en plus avec la zone des angles (insets à 8px = top-2/
-// bottom-2 alors que les angles occupent les 12 premiers pixels) -- dans
+// bottom-2 alors que les angles occupent les 12 premiers pixels), dans
 // cette zone de chevauchement, l'angle passait toujours devant (rendu
 // après dans le tableau ci-dessous), le côté y devenait donc
 // impossible à attraper. Ici : côtés élargis à 10px (w-2.5/h-2.5) ET
@@ -55,13 +55,13 @@ export function useFenetreDeplacable({
   hauteurMin: number;
   deplacer: (x: number, y: number) => void;
   redimensionner: (patch: RectanglePatch) => void;
-  // Optionnel (FenetresSections.tsx : monterAuPremierPlan) -- appelé au
+  // Optionnel (FenetresSections.tsx : monterAuPremierPlan), appelé au
   // tout début d'un glissement OU d'un redimensionnement, avant tout
   // calcul. Sans utilité pour une fenêtre unique (le popup mini du chat
   // n'a rien à remonter au-dessus).
   surDebutGeste?: () => void;
   // Optionnel (07/09/2026, popup mini du chat : sauvegarde de la
-  // position/taille sur le profil) -- appelé UNE SEULE FOIS à la fin du
+  // position/taille sur le profil), appelé UNE SEULE FOIS à la fin du
   // geste (relâchement), avec le rectangle final calculé directement à
   // partir des valeurs de départ + du dernier déplacement (fermeture
   // JS, PAS l'état React `x`/`y`/`width`/`height` reçus en props

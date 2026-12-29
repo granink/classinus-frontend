@@ -5,12 +5,12 @@
 // Chantier agent applicatif, chantier C, partie frontend. Canal SEPARE
 // de lib/canalTempsReel.ts (decision 0.1). Meme cycle de vie
 // (ouverture/fermeture liee a visibilitychange), mais aucune logique de
-// dossier ici -- uniquement la reception d'une demande d'execution
+// dossier ici, uniquement la reception d'une demande d'execution
 // d'action et la reponse.
 //
 // Rappel important (decision Bourama) : la demande est DIFFUSEE a
 // TOUTES les connexions actives du compte cote backend (voir
-// core/canal_agent_applicatif.py) -- si l'action `action_id` n'est pas
+// core/canal_agent_applicatif.py), si l'action `action_id` n'est pas
 // montee ICI, on repond {"ignore": true} pour laisser une chance a une
 // AUTRE connexion du meme compte (autre onglet/appareil) de repondre
 // reellement, plutot que de faire echouer la demande a tort.
@@ -18,7 +18,7 @@
 // Ajout chantier D (16/09/2026) : poussee continue de l'etat des
 // actions disponibles, dans l'autre sens (frontend -> backend), sur ce
 // meme canal separe. Envoyee une fois a l'ouverture du canal, puis a
-// chaque changement detecte du DOM -- un court debounce evite une
+// chaque changement detecte du DOM, un court debounce evite une
 // rafale de messages quand plusieurs elements se (dé)montent dans le
 // meme cycle de rendu.
 //
@@ -26,14 +26,14 @@
 // l'ancien systeme de declaration manuelle (chantiers A/D d'origine,
 // fichiers supprimes depuis) est remplace
 // par un scan generique et automatique du DOM
-// (lib/scanElementsInteractifs.ts) -- plus aucune description ecrite a
+// (lib/scanElementsInteractifs.ts), plus aucune description ecrite a
 // la main dans un composant. Le declenchement du rescan, auparavant lie
 // a un evenement emis par une declaration manuelle, est desormais un
-// MutationObserver generique sur le document -- coherent avec le
+// MutationObserver generique sur le document, coherent avec le
 // principe "rien a decrire, rien a cabler a la main".
 //
 // Ajout chantier F (16/09/2026), fusionne ici le 17/09/2026 : meme
-// canal, mode "clic par identifiant genere" -- l'element cible est
+// canal, mode "clic par identifiant genere", l'element cible est
 // resolu par son attribut data-agent-id (pose par le scan), jamais
 // invente ni devine par le modele. Deplace aussi le curseur virtuel
 // (chantier B) avant le clic reel, via le pont
@@ -41,13 +41,13 @@
 //
 // Retrait de la confirmation (19/09/2026, decision Bourama) : plus
 // aucune fenetre de validation avant execution, quel que soit le mode
-// (scan ou clic generique) -- l'IA agit directement. Chantier H
+// (scan ou clic generique), l'IA agit directement. Chantier H
 // (bouton "toujours autoriser") annule en consequence, devenu sans
 // objet. Chaque execution est desormais journalisee et sa description
 // poussee vers la bulle de dialogue via lib/contexteCanalEnDirect.tsx
 // (chantier I).
 //
-// Ajout chantier G (16/09/2026, demande Bourama) : mode guidage --
+// Ajout chantier G (16/09/2026, demande Bourama) : mode guidage,
 // troisieme forme de message recue, {"id", "montrer_action_id"} :
 // deplace uniquement le curseur vers l'element cible, sans jamais
 // l'executer.
@@ -212,7 +212,7 @@ const AGENT_ID_CANAL = "clovis";
 /**
  * Déclenche un VRAI tour de Clovis (19/09/2026, décision Bourama : "il
  * doit pouvoir lui même via le chat écrire et s'envoyer un message... et
- * faire comme si de rien n'était") -- même route HTTP (/api/chat), même
+ * faire comme si de rien n'était"), même route HTTP (/api/chat), même
  * pipeline, même sauvegarde en base (core/persistance_echanges.py) que
  * le chat normal, sur la conversation partagée (celle du chat affiché, sinon
  * celle du canal, voir lib/conversationPartagee.ts), avec canal_en_direct=true pour que
@@ -220,13 +220,13 @@ const AGENT_ID_CANAL = "clovis";
  *
  * Jamais de composant de chat monté ni ouvert pour ça : appelerApiStream
  * est une fonction pure, aucun rendu associé. La réponse finale du
- * modèle est affichée dans la bulle (chantier J), en rendu complet de chat -- tout ce que le
+ * modèle est affichée dans la bulle (chantier J), en rendu complet de chat, tout ce que le
  * modèle dit en cours de route via dire_a_l_etudiant arrive déjà par un
  * autre canal (WebSocket canal_agent_applicatif, indépendant de cet
  * appel HTTP), voir traiterTexteClovis plus haut dans ce fichier.
  *
  * Renvoie false si aucune conversation n'existe encore (canal
- * jamais activé cette session) ou si l'appel échoue -- l'appelant garde
+ * jamais activé cette session) ou si l'appel échoue, l'appelant garde
  * alors le message plutôt que de le perdre (voir envoyerViaRepli).
  */
 // Même consigne que le bouton Continuer du chat (ChatIA.tsx, continuerApresInterruption).
@@ -320,7 +320,7 @@ async function envoyerTourCanalDirect(texte: string, options?: { automatique?: b
     if (idJournal) mettreAJourJournalDepuisAgent(idJournal, "succes");
     // Filet de sécurité : si Clovis n'a rien dit via dire_a_l_etudiant
     // pendant le tour, sa réponse finale s'affiche quand même dans la
-    // bulle -- jamais un tour silencieux du point de vue de l'étudiant.
+    // bulle, jamais un tour silencieux du point de vue de l'étudiant.
     if (reponseAccumulee.trim()) afficherReponseDepuisAgent({ texte: reponseAccumulee.trim(), sources, images });
     return true;
   } catch (e) {
@@ -373,7 +373,7 @@ function envoyerViaRepli(texte: string) {
     return;
   }
   // Priorité (19/09/2026, décision Bourama) : un vrai tour indépendant
-  // sur la conversation du canal, sans jamais ouvrir le chat -- le repli
+  // sur la conversation du canal, sans jamais ouvrir le chat, le repli
   // vers le chat (components/PontMessageCanalVersChat.tsx) ne reste que
   // pour le cas où le canal n'a jamais été activé cette session (aucune
   // conversation dédiée) ou pour l'échec réseau, jamais le chemin normal.
@@ -488,7 +488,7 @@ function envoyerEtatActions() {
 
 /**
  * Chantier C, revise (17/09/2026) pour le scan generique, puis a
- * nouveau (19/09/2026, decision Bourama) : plus aucune confirmation --
+ * nouveau (19/09/2026, decision Bourama) : plus aucune confirmation,
  * l'IA execute directement, sans jamais attendre de validation de
  * l'etudiant. `actionId` est un identifiant genere par le scan
  * (attribut data-agent-id), pas un identifiant declare a la main.
@@ -499,7 +499,7 @@ async function traiterDemandeAction(id: string, actionId: string) {
   const element = resoudreElementParAgentId(actionId);
 
   // Pas montee ICI (autre onglet/appareil, ou element deja disparu) :
-  // "ignore", jamais une erreur -- laisse la vraie connexion repondre.
+  // "ignore", jamais une erreur, laisse la vraie connexion repondre.
   // Exception : monte ici mais recouvert par une popup, vraie erreur.
   if (!element) {
     const brut = document.querySelector(`[${ATTRIBUT_AGENT_ID}="${CSS.escape(actionId)}"]`);
@@ -523,7 +523,7 @@ async function traiterDemandeAction(id: string, actionId: string) {
     element.scrollIntoView({ block: "center", inline: "center", behavior: "auto" });
     await deplacerCurseurDepuisAgent(element, { cliquer: true, forme: "main" });
 
-    // Toute derniere verification, juste avant le clic physique -- on
+    // Toute derniere verification, juste avant le clic physique, on
     // re-resout l'element par son data-agent-id plutot que de verifier
     // l'ancien objet DOM : React peut l'avoir remplace par un nouveau
     // noeud, identique visuellement et sous le meme data-agent-id,
@@ -708,7 +708,7 @@ async function traiterDemandeClicGenerique(id: string, selecteur: string, descri
   const element = resoudreElementCliquable(selecteur);
 
   // Introuvable OU trouvé mais indisponible ICI : "ignore" dans les
-  // deux cas -- laisse une chance à une autre connexion du même compte
+  // deux cas, laisse une chance à une autre connexion du même compte
   // (même principe que traiterDemandeAction), plutôt que de conclure à
   // tort que l'élément n'existe nulle part.
   if (!element) {
@@ -723,7 +723,7 @@ async function traiterDemandeClicGenerique(id: string, selecteur: string, descri
     element.scrollIntoView({ block: "center", inline: "center", behavior: "auto" });
     await deplacerCurseurDepuisAgent(element, { cliquer: true, forme: "main" });
 
-    // Toute dernière vérification, juste avant le clic physique -- on
+    // Toute dernière vérification, juste avant le clic physique, on
     // re-résout l'élément par son sélecteur CSS plutôt que de vérifier
     // l'ancien objet DOM (même raison que traiterDemandeAction : React
     // peut avoir remplacé le nœud entre-temps).

@@ -10,7 +10,7 @@ import type { FiltresDossierCataloguePublic, ValeursFiltreDossier, ListesFiltres
 
 // Créé le 13/09/2026, demande Bourama : les 5 filtres d'un dossier du
 // catalogue public (pays, niveau, catégorie, classe, spécialité)
-// n'étaient modifiables nulle part après sa création -- cette modale le
+// n'étaient modifiables nulle part après sa création, cette modale le
 // permet, réservée au créateur du dossier (403 côté backend sinon).
 // Concerne UNIQUEMENT les dossiers : un fichier garde une seule valeur
 // par filtre, formulaire inchangé (ChampsFiltragePublication dans
@@ -18,7 +18,7 @@ import type { FiltresDossierCataloguePublic, ValeursFiltreDossier, ListesFiltres
 //
 // 13/09/2026 (suite) : + réglage d'héritage par valeur (descend
 // automatiquement aux sous-dossiers et/ou aux fichiers, à n'importe
-// quelle profondeur, en plus des valeurs propres du descendant --
+// quelle profondeur, en plus des valeurs propres du descendant,
 // jamais de remplacement). Même composant ChampMultiValeurs que celui
 // de BibliothequePublique.tsx (dupliqué ici pour rester un fichier
 // autonome, même pattern que les autres modales du dossier).

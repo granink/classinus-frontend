@@ -10,7 +10,7 @@ export type LigneSortie = { flux: "stdout" | "stderr"; texte: string };
 // Détecte les appels input(...) du code, dans l'ordre, avec leur texte
 // d'invite s'il est écrit en dur (24/09/2026). Ne comprend que les appels
 // simples avec un texte entre guillemets ; une invite construite (variable,
-// f-string avec une variable...) reçoit une étiquette générique -- ça reste
+// f-string avec une variable...) reçoit une étiquette générique, ça reste
 // suffisant pour demander les valeurs à l'avance sur un téléphone qui ne
 // sait pas mettre le code en pause (voir lancerPython/jspiDisponible).
 function detecterInvitesInput(code: string): string[] {
@@ -27,12 +27,12 @@ function detecterInvitesInput(code: string): string[] {
 // sys.argv[1] plantait direct avec IndexError, il n'y a pas de vraie
 // ligne de commande ici donc sys.argv est toujours vide). Contrairement
 // à input(), une lecture de sys.argv ne peut pas être interceptée en
-// cours d'exécution pour mettre le code en pause -- ces valeurs sont
+// cours d'exécution pour mettre le code en pause, ces valeurs sont
 // donc TOUJOURS demandées avant de lancer, même sur un téléphone
 // compatible JSPI (voir jspiDisponible). Ne comprend que les index
 // littéraux (sys.argv[1], sys.argv[2]...) ; un index calculé (variable,
 // boucle) n'est pas détecté et gardera son comportement actuel
-// (IndexError si la valeur manque) -- même limite assumée que pour
+// (IndexError si la valeur manque), même limite assumée que pour
 // detecterInvitesInput ci-dessus.
 function detecterNombreArgv(code: string): number {
   if (!/\bsys\s*\.\s*argv\b/.test(code)) return 0;
@@ -56,7 +56,7 @@ export function useExecutionPython(code: string) {
   // Non nul pendant la phase "avant" (téléphone incapable de mettre le code
   // en pause, et/ou le code lit sys.argv) : les invites détectées, en
   // attente des réponses de l'étudiant. Les `nombreArgv` premières sont
-  // pour sys.argv, le reste (s'il y en a) pour input() -- voir
+  // pour sys.argv, le reste (s'il y en a) pour input(), voir
   // lancerAvecValeursPrealables, qui les sépare avant de lancer.
   const [invitesPrealables, setInvitesPrealables] = useState<string[] | null>(null);
   const nombreArgvRef = useRef(0);
@@ -102,7 +102,7 @@ export function useExecutionPython(code: string) {
 
   // Appelé une fois que l'étudiant a rempli le petit formulaire de valeurs
   // (sys.argv et/ou input() sur un téléphone incapable de mettre le code
-  // en pause) -- les `nombreArgvRef.current` premières valeurs sont pour
+  // en pause), les `nombreArgvRef.current` premières valeurs sont pour
   // sys.argv, le reste pour input().
   const lancerAvecValeursPrealables = useCallback(
     (valeurs: string[]) => {

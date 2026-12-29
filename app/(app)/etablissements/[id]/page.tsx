@@ -10,13 +10,13 @@ import { ROUTES_BUREAU } from "@/lib/routesBureau";
 // Chantier "Classinus ouvert" (10/09/2026, Lot C) : cette route dynamique
 // existait déjà, mais sans generateMetadata (titre/description invisibles
 // pour Google et les partages de lien) ni generateStaticParams. Le
-// contenu affiché à l'écran (EtablissementDetail) reste inchangé --
-// client component, son propre fetch, son propre skeleton -- seule cette
+// contenu affiché à l'écran (EtablissementDetail) reste inchangé,
+// client component, son propre fetch, son propre skeleton, seule cette
 // enveloppe devient un Server Component pour fournir les métadonnées.
 //
 // generateStaticParams renvoie un id factice ("placeholder"), jamais un
 // tableau vide : requis par Next.js pour toute route dynamique sous
-// `output: "export"` (build:capacitor) -- absent jusqu'ici, ce qui
+// `output: "export"` (build:capacitor), absent jusqu'ici, ce qui
 // pouvait déjà faire échouer `npm run build:capacitor` sur cette page
 // précise (signalé lors du Lot A, corrigé ici). Un tableau vide, lui,
 // fait aussi échouer le build à cause d'un bug Next.js toujours ouvert

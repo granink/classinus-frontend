@@ -11,7 +11,7 @@ import { construireGroupe } from "@/lib/groupeSections";
 
 // 26/09/2026, demande Bourama : les 6 pages filles de Bureau appelaient
 // toutes `groupe={groupeBureau()}` directement (fonction pure, appelée
-// dans le Server Component de chaque page) -- ça listait toujours les 6
+// dans le Server Component de chaque page), ça listait toujours les 6
 // sections dans le menu des pages voisines (desktop) ET dans les
 // pastilles mobile (OngletsLiens, voir SectionPage.tsx), même quand
 // est_professeur est à false. Bug remonté par Bourama (capture d'écran,
@@ -20,9 +20,9 @@ import { construireGroupe } from "@/lib/groupeSections";
 //
 // Correctif : ce petit wrapper Client Component remplace `groupeBureau()`
 // dans les 6 pages. Il lit ContexteStatutUtilisateur (un seul fetch pour
-// toute l'appli, voir ce fichier -- pas un nouvel appel réseau par page)
+// toute l'appli, voir ce fichier, pas un nouvel appel réseau par page)
 // et construit le groupe filtré ici, côté client, où l'info est
-// disponible -- une page.tsx (Server Component) ne peut pas savoir ça.
+// disponible, une page.tsx (Server Component) ne peut pas savoir ça.
 
 export function SectionPageBureau({ title, children }: { title: string; children: React.ReactNode }) {
   const { estProfesseur } = useContext(ContexteStatutUtilisateur);

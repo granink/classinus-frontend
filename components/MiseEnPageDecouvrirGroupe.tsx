@@ -25,7 +25,7 @@ import type { CarteDecouvrir } from "@/lib/sectionsDecouvrir";
 // `depuis` (optionnel) : chemin de l'écran de l'appli d'où on vient, à
 // reporter sur chaque lien interne pour que le bouton retour du layout
 // (app/decouvrir/layout.tsx) sache toujours y revenir, même après avoir
-// visité plusieurs soeurs -- voir lib/depuisDecouvrir.ts. Composant lui
+// visité plusieurs soeurs, voir lib/depuisDecouvrir.ts. Composant lui
 // même sans useSearchParams (pour rester utilisable tel quel comme
 // contenu de repli d'un <Suspense>, voir ConDepuisDecouvrir.tsx) : c'est
 // l'appelant qui fournit `depuis` en prop, déjà lu ailleurs.

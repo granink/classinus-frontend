@@ -7,7 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 
 // 31/08/2026, demande Bourama : "le bouton retour du téléphone, toute
 // l'appli est comptée comme un tout, donc peu importe où t'es le bouton
-// retour ferme l'appli" -- vrai sur le natif Android ET le web mobile
+// retour ferme l'appli", vrai sur le natif Android ET le web mobile
 // Android, aucune des deux plateformes n'avait de gestion du bouton
 // retour (ni @capacitor/app installé côté natif, ni popstate côté web) :
 // une popup de section, le tiroir "Plus", le chat plein écran ou une
@@ -18,8 +18,8 @@ import { usePathname, useRouter } from "next/navigation";
 // sous-menu, tiroir mobile, chat plein écran/mini, modale globale).
 // Chaque calque s'enregistre à l'ouverture (empiler) et se désenregistre
 // à la fermeture (depiler) via useFermetureAuRetour ci-dessous. Un seul
-// point d'entrée -- l'événement natif `backButton` (@capacitor/app) et un
-// fallback `popstate` pour le web -- dépile TOUJOURS le calque du dessus
+// point d'entrée, l'événement natif `backButton` (@capacitor/app) et un
+// fallback `popstate` pour le web, dépile TOUJOURS le calque du dessus
 // au lieu de laisser l'appli se fermer, et seulement quand la pile est
 // vide, le comportement normal reprend (retour réel / l'appli se
 // minimise sur natif, comme n'importe quelle appli Android standard).
@@ -35,13 +35,13 @@ const DELAI_SECOURS_RETOUR_MS = 500;
 type ContexteRetourValeur = {
   empiler: (id: string, fermer: () => void) => void;
   // Réordonne un calque déjà présent au sommet de la pile SANS toucher à
-  // l'historique du navigateur -- utilisé quand une fenêtre déjà ouverte
+  // l'historique du navigateur, utilisé quand une fenêtre déjà ouverte
   // est simplement remise au premier plan (voir FenetresSections.tsx),
   // pour que le retour ferme bien la fenêtre visuellement au-dessus, pas
   // la première ouverte.
   remonterAuSommet: (id: string, fermer: () => void) => void;
   // 03/09/2026, correctif bug "clique un lien du menu Plus, ça revient
-  // en arrière" -- depiler prend maintenant `consommer` (true par
+  // en arrière", depiler prend maintenant `consommer` (true par
   // défaut) : à false, retire le calque de la pile sans jamais appeler
   // history.back(). Nécessaire quand un calque se ferme tout seul PARCE
   // QU'une vraie navigation vient d'avoir lieu (ex: MenuHamburgerWeb/
@@ -59,8 +59,8 @@ export const ContexteRetour = createContext<ContexteRetourValeur | null>(null);
 export function useFournirContexteRetour(): ContexteRetourValeur {
   const pile = useRef<Calque[]>([]);
   // Empêche le handler popstate de réagir à un `history.back()` que NOUS
-  // avons déclenché nous-mêmes (fermeture via bouton explicite -- voir
-  // depiler ci-dessous) -- sans ça, ce back() programmatique serait
+  // avons déclenché nous-mêmes (fermeture via bouton explicite, voir
+  // depiler ci-dessous), sans ça, ce back() programmatique serait
   // interprété comme une pression du bouton retour et fermerait un
   // second calque en plus de celui déjà fermé.
   const ignorerProchainPopstate = useRef(false);
@@ -69,7 +69,7 @@ export function useFournirContexteRetour(): ContexteRetourValeur {
   // retour ferme l'appli peu importe où on est ou d'où on vient") : le
   // bouton matériel natif (backButton, plus bas) ne dépilait QUE les
   // calques (popup/tiroir/modale) et minimisait direct dès qu'aucun
-  // calque n'était ouvert -- une vraie navigation de page en page
+  // calque n'était ouvert, une vraie navigation de page en page
   // (Bureau -> Bibliothèque -> un fichier, etc.) n'avait jamais la
   // moindre chance d'être "remontée" par le bouton retour sur natif,
   // contrairement au web où le geste retour déclenche le popstate natif
@@ -167,7 +167,7 @@ export function useFournirContexteRetour(): ContexteRetourValeur {
     entreesEnAttente.current = entreesEnAttente.current.filter((x) => x !== id);
     // 27/09/2026, retour de test Bourama ("Ouvrir dans l'éditeur" depuis
     // le chat : arrive dans l'éditeur puis revient au chat, seulement la
-    // première fois -- un calque ouvert dans le chat se fermait à cause de
+    // première fois, un calque ouvert dans le chat se fermait à cause de
     // la navigation et son history.back() annulait celle-ci). Règle
     // générale : si la page a changé depuis l'ouverture du calque, son
     // entrée d'historique n'a plus rien à consommer, on n'appelle pas
@@ -176,7 +176,7 @@ export function useFournirContexteRetour(): ContexteRetourValeur {
       return;
     }
     // Ne consomme une entrée d'historique que si ce calque en avait
-    // vraiment une à consommer (existait dans la pile) -- une fermeture
+    // vraiment une à consommer (existait dans la pile), une fermeture
     // déjà déclenchée par le handler popstate ci-dessous a déjà retiré
     // l'entrée correspondante de `pile.current` avant d'appeler
     // `fermer()` : cet appel-ci (déclenché par le composant qui réagit à
@@ -185,7 +185,7 @@ export function useFournirContexteRetour(): ContexteRetourValeur {
     //
     // `consommer=false` (03/09/2026) : le calque se ferme parce qu'une
     // vraie navigation vient d'avoir lieu (pas un clic explicite sur
-    // fermer/à-côté) -- appeler history.back() ici annulerait cette
+    // fermer/à-côté), appeler history.back() ici annulerait cette
     // navigation au lieu de nettoyer l'entrée devenue inutile.
     if (existait && aUneEntree && consommer && typeof window !== "undefined") {
       ignorerProchainPopstate.current = true;
@@ -218,7 +218,7 @@ export function useFournirContexteRetour(): ContexteRetourValeur {
   }, [viderEntreesEnAttente, arreterMinuterieSecours]);
 
   // Natif (Capacitor) : le bouton matériel Android est indépendant de
-  // l'historique de la WebView -- géré séparément via @capacitor/app.
+  // l'historique de la WebView, géré séparément via @capacitor/app.
   // Import dynamique (même convention que AppShell.tsx pour
   // @capacitor/core) : évite de casser l'export statique web si le
   // module n'est pas résolu au build, et évite tout effet sur le web.
@@ -245,7 +245,7 @@ export function useFournirContexteRetour(): ContexteRetourValeur {
         }
         // Rien d'ouvert et plus aucune page à remonter (on est sur la
         // toute première page de cette session) : comportement natif
-        // normal -- minimise l'appli (convention Android standard)
+        // normal, minimise l'appli (convention Android standard)
         // plutôt que de la tuer.
         App.minimizeApp();
       });
@@ -271,9 +271,9 @@ export function useFournirContexteRetour(): ContexteRetourValeur {
   // arrive AVANT que le fondu de fermeture du popup mini (200ms) soit
   // terminé quand on navigue via son bouton "Plein écran". Comme
   // useFermetureAuRetour (plus bas dans ce fichier) redéclenche son
-  // effet chaque fois que cet objet change d'identité -- et que cet
+  // effet chaque fois que cet objet change d'identité, et que cet
   // effet remet consommerHistoriqueRef.current à true dès qu'il se
-  // redéclenche pendant que le calque est encore actif -- le signal posé
+  // redéclenche pendant que le calque est encore actif, le signal posé
   // par marquerFermetureSansHistorique() (juste avant la navigation)
   // était effacé avant que la fermeture réelle du popup mini (200ms
   // plus tard) ait pu le lire, et cette fermeture consommait alors une
@@ -285,7 +285,7 @@ export function useFournirContexteRetour(): ContexteRetourValeur {
 }
 
 // Hook générique pour un calque simple (sous-menu, tiroir, modale) piloté
-// par un seul booléen -- s'enregistre quand `actif` devient vrai, se
+// par un seul booléen, s'enregistre quand `actif` devient vrai, se
 // désenregistre quand il redevient faux ou au démontage. `fermer` peut
 // changer de référence à chaque rendu (closure sur du state à jour) : on
 // la lit via une ref pour ne jamais avoir à réenregistrer le calque juste
@@ -296,7 +296,7 @@ export function useFermetureAuRetour(actif: boolean, fermer: () => void) {
   const fermerRef = useRef(fermer);
   fermerRef.current = fermer;
   // 03/09/2026, correctif bug "clique un lien du menu Plus, ça revient
-  // en arrière" -- à true par défaut : la prochaine fermeture consomme
+  // en arrière", à true par défaut : la prochaine fermeture consomme
   // normalement l'entrée d'historique (comportement inchangé pour tous
   // les appelants existants). marquerFermetureSansHistorique() (retourné
   // ci-dessous) le passe à false juste avant une fermeture déclenchée

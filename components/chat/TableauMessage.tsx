@@ -8,13 +8,13 @@ import { classeTailleTableau } from "@/lib/lisibilite";
 import { useTableLargeur } from "@/lib/useTableLargeur";
 
 // Remplace le <table> par défaut de ReactMarkdown (issu de remarkGfm) pour
-// permettre le tri par colonne -- seul point du bloc "Tableaux de
+// permettre le tri par colonne, seul point du bloc "Tableaux de
 // données" qui manquait (le rendu markdown simple existait déjà).
 //
 // Approche : on ne réécrit pas le parsing, on lit la structure déjà
 // produite par react-markdown (thead > tr > th, tbody > tr > td) via
 // Children, et on ne fait le tri QUE sur le texte visible de chaque
-// cellule -- pas de re-parsing du markdown source, pas de dépendance à un
+// cellule, pas de re-parsing du markdown source, pas de dépendance à un
 // format de données particulier. Si la structure ne correspond pas à ce
 // qui est attendu (cas rare), on retombe sur un rendu <table> normal
 // plutôt que de planter.

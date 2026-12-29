@@ -4,7 +4,7 @@
 
 // Sous-composant de QuestionInteractive.tsx (date), réutilisé tel quel
 // par QuestionMultiChamps.tsx pour un champ imbriqué. Types natifs du
-// navigateur (date/time/datetime-local) -- pas de librairie de
+// navigateur (date/time/datetime-local), pas de librairie de
 // calendrier dans le projet, et ces types natifs gèrent déjà mobile/pc
 // correctement (clavier adapté, sélecteur natif).
 export function ChampDate({

@@ -7,7 +7,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { Copy, Check } from "lucide-react";
 
 // Créé le 08/09/2026, demande Bourama : sur Mac et Linux, la page /telecharger
-// n'a rien à installer -- ce bloc donne un moyen d'atteindre la page depuis un
+// n'a rien à installer, ce bloc donne un moyen d'atteindre la page depuis un
 // téléphone, où Classinus s'installe. Les trois façons
 // (scanner, cliquer, copier) cohabitent volontairement plutôt qu'une
 // seule : selon le contexte (téléphone posé à côté ou besoin de

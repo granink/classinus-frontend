@@ -22,10 +22,10 @@ import { CompteRequisModal } from "./CompteRequisModal";
 
 /**
  * Créé le 06/09/2026, frontend de la Partie 9 ("fondations système
- * établissement" -- voir core/etablissements.py côté clovis-backend, commit
+ * établissement", voir core/etablissements.py côté clovis-backend, commit
  * 75cc87f). Section publique (n'importe qui peut parcourir, même sans
  * compte, comme BibliothequePublique.tsx) : liste des établissements
- * actifs, avec pour chacun deux actions bien différenciées --
+ * actifs, avec pour chacun deux actions bien différenciées,
  *
  * - "Suivre" : immédiate, aucune validation. Contenu public + notifs sur
  *   le contenu public uniquement.
@@ -34,7 +34,7 @@ import { CompteRequisModal } from "./CompteRequisModal";
  *   contenu privé en plus).
  *
  * Parcourir ne demande pas de compte ; seules ces deux actions le
- * demandent -- gate par action (compteRequisPour), pas par page entière,
+ * demandent, gate par action (compteRequisPour), pas par page entière,
  * même principe que BibliothequePublique.tsx.
  */
 // 19/09/2026, demande Bourama : Bureau fonctionne comme Personnaliser
@@ -59,7 +59,7 @@ export function EspaceEtablissements() {
   });
   const { data: mesRattachements = [] } = useQuery({
     queryKey: clesRequetes.etablissementsMesRattachements,
-    // Ne demande rien si pas connecté -- simplement aucun badge affiché,
+    // Ne demande rien si pas connecté, simplement aucun badge affiché,
     // la liste publique reste consultable (401 silencieux, pas une
     // vraie erreur pour un visiteur).
     queryFn: () => listerMesRattachementsEtablissements().catch(() => [] as RattachementEtablissement[]),
@@ -171,7 +171,7 @@ export function EspaceEtablissements() {
  * immédiate), "Se connecter" en bouton plein accent (action qui engage
  * une vraie demande de rattachement). Une fois un état atteint, le
  * bouton correspondant devient un badge non cliquable plutôt que de
- * disparaître -- l'utilisateur voit toujours où il en est. */
+ * disparaître, l'utilisateur voit toujours où il en est. */
 function BoutonsRattachement({
   etat,
   enCours,

@@ -23,7 +23,7 @@ import { lireViaCache, oublierLecture } from "@/lib/lecturesPartagees";
 
 /** Créé le 06/09/2026, Partie 9 (frontend) : profil d'un établissement +
  * ses publications validées (publiques pour tout le monde, privées en
- * plus si mon rattachement est "accepte" -- le filtrage est déjà fait
+ * plus si mon rattachement est "accepte", le filtrage est déjà fait
  * côté backend selon le token envoyé, ce composant affiche simplement ce
  * qui revient). Réutilise les mêmes deux actions différenciées que
  * EspaceEtablissements.tsx (liste), pour pouvoir suivre/se connecter

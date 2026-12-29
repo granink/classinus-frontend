@@ -12,7 +12,7 @@ import { type EntreeBibliothequePublique, type DossierCataloguePublic, type Dema
 
 // 09/09/2026, demande Bourama ("confirmation contributeurs") : décrit
 // CE qu'on est en train de déplacer, le temps que la modale de choix de
-// destination soit ouverte -- soit un fichier (dans le dossier
+// destination soit ouverte, soit un fichier (dans le dossier
 // actuellement ouvert), soit un sous-dossier (dans son propre parent).
 export type CibleDeplacement =
   | { type: "fichier"; entree: EntreeBibliothequePublique; dossierSourceId: string }
@@ -42,7 +42,7 @@ export function iconePourType(typeMime: string | null) {
 }
 
 // 03/09/2026, demande Bourama : "on a un filtre par type on va ajouter
-// un filtre par pays, niveau et catégorie" -- le filtre par type
+// un filtre par pays, niveau et catégorie", le filtre par type
 // n'existait en réalité que dans EspaceBibliotheque.tsx (bibliothèque
 // PRIVÉE), jamais ici. Repris tel quel (mêmes catégories, même logique
 // de détection par type_mime) pour que le comportement soit identique

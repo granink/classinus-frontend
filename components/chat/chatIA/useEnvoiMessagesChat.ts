@@ -96,7 +96,7 @@ export function useEnvoiMessagesChat({ activerNotificationsPush, agentId, arrete
   ) {
     // Doit être le tout premier test de la fonction : si le parent
     // bloque (limite invité atteinte), on sort avant de toucher à quoi
-    // que ce soit -- pas de message ajouté, pas d'appel réseau, pas de
+    // que ce soit, pas de message ajouté, pas d'appel réseau, pas de
     // proposition de notifications push.
     // Modèle en vitrine choisi en haut (17/12/2026) : aucune question ne part (lib/modeleVitrineChoisi.ts).
     if (!automatique && lireModeleVitrineChoisi()) {
@@ -113,7 +113,7 @@ export function useEnvoiMessagesChat({ activerNotificationsPush, agentId, arrete
     // un message texte à la place de cliquer dessus, ce message doit
     // repartir dans le MÊME contexte complet (tous les résultats d'outils
     // déjà obtenus), pas sur une conversation vierge reconstruite depuis
-    // l'historique affiché -- c'est au modèle de décider quoi en faire
+    // l'historique affiché, c'est au modèle de décider quoi en faire
     // (continuer, s'arrêter, s'ajuster). Limité au cas simple (texte
     // seul, sans fichier joint) : reprendreAgent ne gère pas encore
     // l'upload de fichiers sur ce chemin, voir sa docstring.
@@ -125,7 +125,7 @@ export function useEnvoiMessagesChat({ activerNotificationsPush, agentId, arrete
 
     // Demande de Bourama (2026-07-22) : proposer l'activation des
     // notifications push dès la première vraie action (envoyer un
-    // message = utiliser l'IA), pas au chargement de la page -- voir
+    // message = utiliser l'IA), pas au chargement de la page, voir
     // proposerNotificationsPushUneFois pour le garde-fou "une seule
     // fois par appareil, jamais si déjà répondu avant".
     if (!automatique) proposerNotificationsPushUneFois(activerNotificationsPush);
@@ -162,11 +162,11 @@ export function useEnvoiMessagesChat({ activerNotificationsPush, agentId, arrete
           : questionRenvoyee?.piecesJointes ?? null,
     };
     // Ajouté 15/09/2026 (demande Bourama) : avant, seul le texte final
-    // (role/content) partait au backend -- tout résultat d'outil obtenu à
+    // (role/content) partait au backend, tout résultat d'outil obtenu à
     // un tour précédent (bibliothèque, skill, recherche web...) restait
     // affiché à l'écran mais devenait invisible pour le modèle dès le
     // message suivant. `outilsResultats` porte déjà cette donnée (en
-    // direct ET rechargé depuis meta.outils, voir BulleMessage.tsx) --
+    // direct ET rechargé depuis meta.outils, voir BulleMessage.tsx),
     // simplifié ici aux seuls champs utiles au modèle (nomOutil/
     // nomLisible/resultat, sans sources/images qui ne servent qu'à
     // l'affichage). Voir core/historique_outils.py côté backend pour la
@@ -200,7 +200,7 @@ export function useEnvoiMessagesChat({ activerNotificationsPush, agentId, arrete
 
     // Si on arrive ici, soit il n'y avait pas d'état de reprise en
     // attente, soit on est dans le cas de secours (fichier joint,
-    // intercepté plus haut) qui bypass le contexte enrichi -- dans les
+    // intercepté plus haut) qui bypass le contexte enrichi, dans les
     // deux cas, on nettoie les éventuels vieux boutons Continuer/Réessayer
     // restants pour ne pas laisser un bouton obsolète affiché.
     // Versions navigables (20/09/2026) : parent_id du NOUVEAU tour = id du
@@ -224,15 +224,15 @@ export function useEnvoiMessagesChat({ activerNotificationsPush, agentId, arrete
     setConfirmation(null);
 
     // Upload/traitement des fichiers AVANT le message texte, EN PARALLÈLE
-    // (17/08, demande Bourama : "permet l'upload de plusieurs fichiers" --
+    // (17/08, demande Bourama : "permet l'upload de plusieurs fichiers",
     // jusque-là un seul fichier possible par message) :
     // - image -> /api/chat a besoin de l'URL finale dans image_url/
     //   image_urls (voir api/chat.py + core/main.py:chat(), branche
-    //   image_url -- routage direct vers Gemini, seul modèle multimodal
+    //   image_url, routage direct vers Gemini, seul modèle multimodal
     //   de la cascade).
     // - PDF/Word/Excel -> texte extrait côté backend (voir
     //   api/uploads.py:uploader_document_chat) et injecté APRÈS le texte
-    //   de l'étudiant, jamais à la place -- le cascade Groq habituel le
+    //   de l'étudiant, jamais à la place, le cascade Groq habituel le
     //   traite comme du texte normal, aucun changement de modèle requis.
     // - vidéo et audio (26/10/2026) -> pas lus à l'envoi : seul un bloc avec
     //   leurs informations et leur lien réel est ajouté, le modèle décide de
@@ -241,7 +241,7 @@ export function useEnvoiMessagesChat({ activerNotificationsPush, agentId, arrete
     //
     // Chaque fichier est indépendant (Promise.allSettled, pas Promise.all) :
     // demande explicite de Bourama, "les autres partent, erreur juste pour
-    // celui qui échoue" -- un PDF scanné sans texte, par exemple, ne doit
+    // celui qui échoue", un PDF scanné sans texte, par exemple, ne doit
     // plus faire échouer tout le message si une image valide l'accompagne.
     const imageUrls: string[] = [];
     let texteEnrichi = texte + textesColles.map((contenu) => `\n\n[Texte collé joint]\n${contenu}`).join("");
@@ -269,7 +269,7 @@ export function useEnvoiMessagesChat({ activerNotificationsPush, agentId, arrete
 
       if (echecs.length) {
         // Marque en erreur, dans la bulle utilisateur déjà affichée, juste
-        // les pièces jointes qui ont échoué -- les autres gardent leur
+        // les pièces jointes qui ont échoué, les autres gardent leur
         // aperçu normal, rien n'est retiré silencieusement.
         majMessages((prec) =>
           prec.map((m) =>
@@ -289,7 +289,7 @@ export function useEnvoiMessagesChat({ activerNotificationsPush, agentId, arrete
 
       if (echecs.length === fichiers.length && !texte.trim() && textesColles.length === 0) {
         // Cas limite : absolument aucun fichier n'a pu être traité, et pas
-        // de texte à côté pour porter le message quand même -- rien
+        // de texte à côté pour porter le message quand même, rien
         // d'utile à envoyer au modèle.
         majMessages((prec) => {
           const copie = [...prec];
@@ -350,11 +350,11 @@ export function useEnvoiMessagesChat({ activerNotificationsPush, agentId, arrete
           contexte_video: contexteVideo ?? null,
           ...(contexteEffectif.length > 0 ? { contexte_ajoute: versPayloadContexte(contexteEffectif) } : {}),
           localisation,
-          // Fuseau du navigateur, pas une valeur figée côté code -- voir
+          // Fuseau du navigateur, pas une valeur figée côté code, voir
           // core/main.py:chat(), paramètre fuseau_horaire.
           fuseau_horaire: Intl.DateTimeFormat().resolvedOptions().timeZone,
           // outil_force / ignorer_suggestion_outils : toujours []/false
-          // pour clovis (2026-08-20, nettoyage) -- le menu manuel Outils
+          // pour clovis (2026-08-20, nettoyage), le menu manuel Outils
           // et le bouton "Aucun" ont été retirés du frontend (morts
           // depuis le kill-switch AFFICHER_BOUTON_OUTILS du 13/08 et le
           // passage de l'agent clovis en routeur_outils_auto=true côté
@@ -363,7 +363,7 @@ export function useEnvoiMessagesChat({ activerNotificationsPush, agentId, arrete
           // agents (ex. nucleos) qui utilisent un autre frontend.
           outil_force: [],
           ignorer_suggestion_outils: false,
-          // Bouton "Sans enseignant" (06/08/2026, demande Bourama) --
+          // Bouton "Sans enseignant" (06/08/2026, demande Bourama),
           // uniquement pour les agents à contenu dynamique par matière
           // (Classinus) : force le prompt généraliste pour CE message
           // précis, sans passer par le routeur de matière ni utiliser le
@@ -375,9 +375,9 @@ export function useEnvoiMessagesChat({ activerNotificationsPush, agentId, arrete
           recherche_forcee: rechercheForcee,
           // Recherche approfondie (17/12/2026) : le serveur vérifie le quota du mois avant de lancer le tour.
           recherche_approfondie: approfondieEffective || undefined,
-          // Appli installée (04/09/2026) -- voir prop `natif` ci-dessus.
+          // Appli installée (04/09/2026), voir prop `natif` ci-dessus.
           natif,
-          // Canal en direct (19/09/2026) -- voir ctxCanalEnDirect
+          // Canal en direct (19/09/2026), voir ctxCanalEnDirect
           // ci-dessus : force les outils de clic côté backend tant que
           // le canal est actif, sur ce message comme sur tous les
           // autres pendant ce temps.
@@ -390,7 +390,7 @@ export function useEnvoiMessagesChat({ activerNotificationsPush, agentId, arrete
           // Minuteurs du chat (20/09/2026) : voir le paramètre `automatique`
           // de envoyerMessage, et message_automatique dans api/chat.py.
           message_automatique: automatique,
-          // Selecteur de modele premium (02/08/2026) -- null tant que
+          // Selecteur de modele premium (02/08/2026), null tant que
           // l'agent n'a rien debloque ou que l'utilisateur n'a pas
           // change le defaut, voir modeleSelectionne plus haut. Revalide
           // cote backend avant d'etre honore (api/chat.py:_resoudre_modele_force).
@@ -432,7 +432,7 @@ export function useEnvoiMessagesChat({ activerNotificationsPush, agentId, arrete
       // Correctif 12/09/2026 (voir appliquerEvenementOutil, cas
       // "raisonnement") : si le tout dernier événement de la génération
       // était un raisonnement mis en file (texte précédent encore en
-      // cours d'affichage), rien d'autre ne remet ce flag à false --
+      // cours d'affichage), rien d'autre ne remet ce flag à false,
       // sans ce filet, la bulle resterait bloquée sur "en train de
       // réfléchir" indéfiniment.
       setRaisonnementEnCours(false);
@@ -724,7 +724,7 @@ export function useEnvoiMessagesChat({ activerNotificationsPush, agentId, arrete
 
   function expliquerSelection(texteSelectionne: string) {
     // Signal non textuel (sélection de souris/tactile dans une réponse
-    // assistant) converti en message texte classique -- pas de nouveau
+    // assistant) converti en message texte classique, pas de nouveau
     // champ backend, juste un prompt construit côté frontend.
     envoyerMessage(`Peux-tu expliquer ce passage : "${texteSelectionne}"`, lireReglagesProchainMessage().longueur, []);
   }

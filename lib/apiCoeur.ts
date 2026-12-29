@@ -12,7 +12,7 @@ import { oublierLecture } from "./lecturesPartagees";
 // URL du backend FastAPI (voir api/main.py). En local pendant le dev :
 // http://localhost:8000. Une fois déployé sur Railway : l'URL publique de
 // ce service (pas encore un domaine définitif tant que djiguigne.com n'est
-// pas branché — voir RAILWAY_DEPLOY.md du dépôt djiguigne-backend).
+// pas branché, voir RAILWAY_DEPLOY.md du dépôt djiguigne-backend).
 export const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 if (!API_URL) {
@@ -80,7 +80,7 @@ export async function construireErreurApi(reponse: Response, chemin: string): Pr
 
   if (Array.isArray(detail) && detail.length > 0) {
     // Erreur de validation automatique de FastAPI/pydantic (422), jamais
-    // écrite pour un humain -- on ne montre pas sa structure technique.
+    // écrite pour un humain, on ne montre pas sa structure technique.
     return new ErreurApi(reponse.status, "La requête envoyée est invalide.", "REQUETE_INVALIDE");
   }
 

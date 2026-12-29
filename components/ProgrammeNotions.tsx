@@ -44,23 +44,23 @@ import { BoutonAvecIA } from "./BoutonAvecIA";
 
 /**
  * "Programme" (06/09/2026, Partie 2 du chantier "confiance pédagogique"
- * -- voir clovis-plan-travail-10-parties.md et
+ * voir clovis-plan-travail-10-parties.md et
  * clovis-confiance-pedagogique.md Point 1). Structure de notions à
  * enseigner pour un code de partage donné, avec un statut d'avancement
  * par notion (à venir / en cours / acquis).
  *
  * 08/09/2026, refonte visuelle complète demandée par Bourama : la liste
  * plate à cliquer-pour-déplier ("on ne comprend rien") devient un
- * regroupement à 2 niveaux -- Matière (bandeau coloré) puis Chapitre
+ * regroupement à 2 niveaux, Matière (bandeau coloré) puis Chapitre
  * (sous-groupe), chacun dépliable/repliable, avec tout le reste
- * (Partie/Notion/plus profond si besoin, l'arborescence reste libre --
+ * (Partie/Notion/plus profond si besoin, l'arborescence reste libre,
  * voir docstring backend core/programme_notions.py) affiché À PLAT en
  * dessous, sans autre clic pour dérouler : chaque ligne montre le fil
  * d'ancêtres intermédiaires en petit au-dessus de son nom, et une
  * pastille de statut colorée cliquable. Cliquer une ligne (hors
  * pastille) ouvre un panneau d'édition unique (nom, statut, règle
  * bloquer/contourner/signaler, consigne texte libre pour l'IA,
- * réordonner/fusionner/supprimer/ajouter) -- toutes les actions
+ * réordonner/fusionner/supprimer/ajouter), toutes les actions
  * autrefois éparpillées en icônes sur chaque ligne sont regroupées là,
  * pour que la liste elle-même reste lisible d'un coup d'oeil.
  *
@@ -96,7 +96,7 @@ const OPTIONS_REGLE: OptionMenu[] = [
   { id: "signaler", label: "Signaler" },
 ];
 
-/** 5 teintes cyclées par index de matière -- voir app/globals.css pour
+/** 5 teintes cyclées par index de matière, voir app/globals.css pour
  * la justification de cette dérogation scopée à "usage mesuré des
  * couleurs" (la couleur EST l'information ici, pas de la décoration). */
 export const COULEURS_MATIERE = [1, 2, 3, 4, 5].map((n) => ({
@@ -105,7 +105,7 @@ export const COULEURS_MATIERE = [1, 2, 3, 4, 5].map((n) => ({
 }));
 
 /**
- * Pastille de statut colorée -- remplace l'ancienne case à cocher 4x4
+ * Pastille de statut colorée, remplace l'ancienne case à cocher 4x4
  * (trop discrète pour porter, à elle seule, la lisibilité visuelle
  * demandée). Mêmes 3 états, même cycle au clic, mais en pilule colorée
  * pour se voir au premier coup d'oeil dans une liste dense.
@@ -152,7 +152,7 @@ function construireArbre(notions: Notion[]): NoeudNotion[] {
 }
 
 /** Aplati l'arbre en options pour le sélecteur de cible de fusion, avec
- * indentation visuelle selon la profondeur -- exclut idExclu (et tous
+ * indentation visuelle selon la profondeur, exclut idExclu (et tous
  * ses descendants, une fusion ne doit jamais créer de cycle, déjà
  * vérifié côté backend mais évite ici de proposer un choix qui
  * échouerait de toute façon). */
@@ -184,7 +184,7 @@ function optionsPourFusion(racines: NoeudNotion[], idExclu: string): OptionMenu[
 }
 
 /** Aplatit tout ce qu'il y a sous un chapitre (Partie, Notion, et plus
- * profond si le prof a réorganisé librement -- l'arborescence reste
+ * profond si le prof a réorganisé librement, l'arborescence reste
  * libre côté backend) en une simple liste ordonnée, avec le fil des
  * noms d'ancêtres intermédiaires (entre le chapitre et le noeud, les
  * deux exclus) pour affichage en petit au-dessus du nom. */
@@ -201,7 +201,7 @@ function aplatirSousChapitre(noeud: NoeudNotion, chemin: string[] = []): LigneAp
 
 export function ProgrammeNotions() {
   // 17/09/2026 (chantier persistance/cache) : `codes` partage sa clé de
-  // cache avec MesCodes.tsx (même appel listerMesCodes) -- pas de
+  // cache avec MesCodes.tsx (même appel listerMesCodes), pas de
   // requête en double si les deux sections ont déjà été visitées.
   // `notions` dépend de codeId : une clé par code (clesRequetes.
   // programmeNotions), React Query gère seul le changement de clé au
@@ -239,7 +239,7 @@ export function ProgrammeNotions() {
     enabled: !!codeId,
   });
 
-  // Lignes en cours de disparition animée (voir supprimer() plus bas) --
+  // Lignes en cours de disparition animée (voir supprimer() plus bas),
   // gardées dans `notions` avec opacity-0/scale réduite le temps de
   // l'animation, puis réellement retirées de l'état.
   const [idsEnSortie, setIdsEnSortie] = useState<Set<string>>(new Set());
@@ -249,7 +249,7 @@ export function ProgrammeNotions() {
 
   const [ouverts, setOuverts] = useState<Set<string>>(new Set()); // matières/chapitres dépliés
 
-  // Panneau d'édition unique (nom, statut, règle, consigne, actions) --
+  // Panneau d'édition unique (nom, statut, règle, consigne, actions),
   // remplace l'ancien état d'édition inline dispersé sur chaque ligne.
   const [notionEnEditionId, setNotionEnEditionId] = useState<string | null>(null);
   const [formNom, setFormNom] = useState("");
@@ -269,7 +269,7 @@ export function ProgrammeNotions() {
   // Chargement initial (codes ET notions) désormais entièrement porté par
   // les deux useQuery plus haut. charger() garde ce nom pour ne pas
   // toucher ses nombreux points d'appel plus bas (ajout, réordonnancement,
-  // fusion, suppression, génération...) -- elle invalide la clé de cache
+  // fusion, suppression, génération...), elle invalide la clé de cache
   // des notions du code courant au lieu de reguêter et réécrire l'état.
   function charger() {
     if (!codeId) return;
@@ -360,7 +360,7 @@ export function ProgrammeNotions() {
     if (!codeId) return;
     const codeIdActuel = codeId;
     // Disparition animée (règle transversale du dépôt : pas de
-    // disparition brute) -- la ligne (et ses éventuels descendants,
+    // disparition brute), la ligne (et ses éventuels descendants,
     // supprimés en cascade côté backend) reste montée avec une classe de
     // sortie le temps de l'animation, puis retirée réellement.
     const idsDescendants = new Set<string>([notionId]);
@@ -543,7 +543,7 @@ export function ProgrammeNotions() {
     );
   }
 
-  /** En-tête de groupe partagé par Matière et Chapitre -- seule la
+  /** En-tête de groupe partagé par Matière et Chapitre, seule la
    * couleur (bandeau plein pour Matière, simple liseré pour Chapitre)
    * change, voir GroupeMatiere/GroupeChapitre plus bas. */
   function EnteteGroupe({
@@ -957,7 +957,7 @@ export function ProgrammeNotions() {
 }
 
 /** Affichage en lecture seule de l'arbre proposé par la génération,
- * avant application -- pas d'édition ici (le prof édite en éditant
+ * avant application, pas d'édition ici (le prof édite en éditant
  * chaque notion normalement une fois créée, voir docstring de
  * api/programme_notions.py::generer côté backend). */
 function ArbrePropose({ noeuds, profondeur }: { noeuds: NotionProposee[]; profondeur: number }) {

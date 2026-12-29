@@ -11,13 +11,13 @@ const PREFIXE_CLE = "dj_profil_public_propose_";
 /**
  * 18/09/2026, chantier "profil contributeur bibliotheque publique",
  * étape 11 : à appeler juste après le succès d'un premier ajout au
- * catalogue public (fichier, dossier ou skill -- voir
+ * catalogue public (fichier, dossier ou skill, voir
  * ajouterABibliothequePublique / ajouterLienBibliothequePublique /
  * ajouterTexteBibliothequePublique / creerDossierCataloguePublic dans
  * lib/api.ts, et publierComportement). Propose d'activer le profil
  * public si ce n'est pas déjà fait, une seule fois par personne :
  * qu'elle accepte ou décline, elle n'est plus jamais redemandée (drapeau
- * localStorage, même principe que lib/useTheme.ts -- côté backend,
+ * localStorage, même principe que lib/useTheme.ts, côté backend,
  * profil_public reste un simple booléen, pas de tri-état "jamais
  * défini" à interroger, voir migrations/2026_09_18_profil_public.sql).
  */

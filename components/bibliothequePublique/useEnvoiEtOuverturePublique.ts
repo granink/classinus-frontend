@@ -137,7 +137,7 @@ export function useEnvoiEtOuverturePublique({ champCategorie, champClasse, champ
   }
 
   // Nom optionnel (28/08, demande Bourama : "nom et description
-  // optionnels même pour dossier") -- l'API se rabat sur le nom du
+  // optionnels même pour dossier"), l'API se rabat sur le nom du
   // fichier si vide. Cas multi-fichiers : pas de nom/description
   // saisis, chacun garde son nom de fichier (voir lib/api.ts).
   async function ajouterFichier() {
@@ -148,7 +148,7 @@ export function useEnvoiEtOuverturePublique({ champCategorie, champClasse, champ
     if (fichiers.length > 1) setProgressionEnvoi({ total: fichiers.length, envoyes: 0 });
     try {
       if (fichiers.length === 1) {
-        // pays/niveau/catégorie seulement pour un fichier unique -- pas
+        // pays/niveau/catégorie seulement pour un fichier unique, pas
         // pour le cas multi juste en dessous (demande Bourama : "pas la
         // peine, on trouvera un moyen de filtrer plus tard").
         const ligne = await ajouterABibliothequePublique(fichiers[0], nom, description, dossierCourantId || undefined, {

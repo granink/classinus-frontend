@@ -12,7 +12,7 @@ import { detecterAppareil, type AppareilTelechargement } from "@/lib/telechargem
 // Créé le 30/08/2026, audit navigation web mobile vs natif, étape 4.
 // Complété le 08/09/2026, demande Bourama : sur PC, /telecharger n'offre
 // plus de bouton "Télécharger l'APK" direct (voir cette page) mais un QR
-// à scanner -- le CTA "Télécharger l'app" y menait tel quel serait
+// à scanner, le CTA "Télécharger l'app" y menait tel quel serait
 // trompeur (on ne télécharge rien en cliquant depuis un PC). Détection
 // légère (même pattern que BoutonFlottantTelecharger.tsx) juste pour ce
 // texte, le lien pointe dans les deux cas vers /telecharger qui gère la
@@ -20,7 +20,7 @@ import { detecterAppareil, type AppareilTelechargement } from "@/lib/telechargem
 //
 // Complété une seconde fois le même jour : /telecharger distingue
 // maintenant aussi iOS (pas d'APK, parcours PWA "Partager > Sur l'écran
-// d'accueil", voir cette page) -- "Télécharger l'app" y était tout aussi
+// d'accueil", voir cette page), "Télécharger l'app" y était tout aussi
 // trompeur sur iPhone que sur PC. Trois textes désormais, pas deux.
 //
 // Message uniforme pour les écrans qui dépendent d'un plugin natif sans

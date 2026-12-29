@@ -24,7 +24,7 @@ import { ROUTES_APP, estPageChat } from "@/lib/routesApp";
 // portait avant la tâche 1 (l'ancienne barre d'onglets native, supprimée le 13/10/2026) : Connecter
 // Claude, Bureau, Paramètres, Partager, Avis sur Classinus, Pourquoi Classinus.
 // Personnaliser Classinus n'est PAS repris ici, il est resté dans la barre
-// du bas (tâche 1) -- exigence explicite du document de tâche.
+// du bas (tâche 1), exigence explicite du document de tâche.
 //
 // Contenu et comportement 100% repris de BlocsMenuPlus (voir
 // components/EspacePlus.tsx), pas dupliqué : seule la porte d'entrée
@@ -59,7 +59,7 @@ import { ROUTES_APP, estPageChat } from "@/lib/routesApp";
 // plutôt que de tomber sur une pile vide et minimiser l'appli. On
 // utilise volontairement `remonterAuSommet` (pas `empiler`) : cette
 // fonction se contente de mettre à jour la pile côté JS, sans jamais
-// poser sa propre entrée brute dans window.history -- l'entrée
+// poser sa propre entrée brute dans window.history, l'entrée
 // d'historique réelle reste uniquement celle posée par router.push,
 // jamais dupliquée. `depiler(id, false)` au nettoyage : jamais de
 // history.back() automatique déclenché par ce nettoyage, seul un vrai
@@ -77,7 +77,7 @@ function IconeEscalier() {
 
 // Corrige l'échec de build Vercel du 03/09/2026 : `useSearchParams` (voir
 // plus bas) exige d'être entouré d'un `<Suspense>` dès que le composant
-// est monté sur toute l'appli sans page dédiée -- sinon Next ne peut
+// est monté sur toute l'appli sans page dédiée, sinon Next ne peut
 // pas produire les pages statiques (export utilisé pour le build
 // Capacitor). Wrapper sans logique propre, juste pour isoler ce
 // pré-requis technique ; toute la logique reste dans la fonction
@@ -178,7 +178,7 @@ function MenuHamburgerNatifInterne({ connecte }: { connecte: boolean }) {
           // Correctif 05/09/2026 (Bourama : "l'appli deborde en haut et en
           // bas") : n'utilise plus --cap-native-navigation-top, verifie
           // toujours a 0px dans ce projet (voir explication complete dans
-          // app/globals.css) -- --safe-top seul, comme MenuHamburgerWeb.tsx
+          // app/globals.css), `--safe-top` seul, comme MenuHamburgerWeb.tsx
           // et le bouton equivalent de AppSidebar.tsx (chat plein ecran).
           className="group fixed left-1 top-[calc(0.375rem+var(--safe-top))] z-40 flex h-11 w-11 items-center justify-center text-dj-texte"
         >

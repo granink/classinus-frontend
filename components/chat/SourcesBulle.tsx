@@ -8,7 +8,7 @@ import { ouvrirPosition } from "./visionneurPositionEvenement";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { BulleSurvol } from "@/components/BulleSurvol";
 
-// Rendu "bête" d'une liste de puces de sources cliquables -- PLUS de
+// Rendu "bête" d'une liste de puces de sources cliquables, PLUS de
 // toggle propre depuis le 26/07 (retour Bourama : les sources d'une
 // recherche doivent apparaître directement à la suite du résultat de
 // CET outil précis, à l'intérieur de sa propre bulle repliable
@@ -74,18 +74,18 @@ function detailSource(source: Source): string | undefined {
 }
 
 // Deuxième puce cliquable, distincte de la source (26/08, demande
-// Bourama : deux popups séparées -- l'une ouvre le document, l'autre
+// Bourama : deux popups séparées, l'une ouvre le document, l'autre
 // montre directement le paragraphe/passage exact utilisé). Un clic
 // ouvre un petit popover avec l'extrait ; le lien "Ouvrir à cet endroit"
 // N'EST PLUS un <a target="_blank"> vers `url_extrait` (26/08, retour
 // Bourama : ça sort de l'app et le fragment #page=/#t= est ignoré par
-// le lecteur externe qui prend la main) -- ouvre désormais le
+// le lecteur externe qui prend la main), ouvre désormais le
 // visionneur EN APP (VisionneurPositionGlobal.tsx), qui affiche
 // vraiment la bonne page/le bon instant.
 function ExtraitPuce({ source }: { source: Source }) {
   const [ouvert, setOuvert] = useState(false);
   // 01/09/2026 (Bourama : "plein de boutons qui se ferment et s'ouvrent
-  // brut") : ce popover n'avait aucune animation, ni entrée ni sortie --
+  // brut") : ce popover n'avait aucune animation, ni entrée ni sortie,
   // aligné ici sur le même mécanisme que les autres popovers du chat
   // (voir lib/useFermetureAnimee.ts).
   const { enSortie, demarrerFermeture } = useFermetureAnimee();
@@ -142,7 +142,7 @@ export function SourcesBulle({ sources }: { sources?: Source[] }) {
       {sources.map((source, index) => {
         // Deuxième puce affichée seulement quand un extrait précis existe
         // ET pointe vers un endroit différent de la source elle-même
-        // (sinon -- image, note, lien -- un seul clic suffit, voir
+        // (sinon, image, note, lien, un seul clic suffit, voir
         // formater_source_bibliotheque côté backend).
         const aUnParagrapheDistinct =
           !!source.extrait && !!source.url_extrait && source.url_extrait !== source.url;
@@ -151,7 +151,7 @@ export function SourcesBulle({ sources }: { sources?: Source[] }) {
           <div key={source.url + index} className="flex items-center gap-1">
             {/* CORRECTIF 2026-08-27 (demande Bourama : "que tout reste en
                 popup interne, meme les sites") : toujours un <button> qui
-                ouvre le visionneur en app -- plus jamais de <a
+                ouvre le visionneur en app, plus jamais de <a
                 target="_blank"> qui sortirait directement de l'app au
                 clic. Le visionneur (VisionneurPositionGlobal.tsx) choisit
                 lui-même l'aperçu adapté (document bibliothèque quel que

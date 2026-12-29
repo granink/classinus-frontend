@@ -6,7 +6,7 @@
 // l'appli" (voir docs/specs/plan-canal-en-direct-pc.md), Lot R.
 //
 // Chargee UNIQUEMENT par la fenetre de superposition Electron (voir
-// electron/main.ts) -- jamais visitee en navigation normale (pas de lien
+// electron/main.ts), jamais visitee en navigation normale (pas de lien
 // vers cette route dans l'app). Hors du groupe (app)/ a dessein : ne doit
 // JAMAIS monter AppShell (auth, vraie connexion WebSocket, nav...), voir
 // le plan, point 2.
@@ -16,7 +16,7 @@
 // monte lui meme ControlesInteractionCanal, et dans son groupe de boutons le
 // BoutonJournalAgent).
 // Pour cela, cette page fournit ses PROPRES valeurs de
-// ContexteCurseurVirtuel/ContexteCanalEnDirect -- pas les vraies
+// ContexteCurseurVirtuel/ContexteCanalEnDirect, pas les vraies
 // (useFournirCurseurVirtuel/useFournirCanalEnDirect, reservees a la
 // fenetre principale, voir components/AppShell.tsx), mais un miroir
 // alimente par les instantanes recus via lib/superpositionElectron.ts.
@@ -293,7 +293,7 @@ export default function PageAgentSuperposition() {
     forme: curseurAffichage.forme,
     enAction: curseurAffichage.enAction,
     // Jamais appelés par CurseurVirtuelAgent.tsx (vérifié, il ne fait que
-    // lire x/y/echelle/visible/forme/enAction) -- le glisser lui même
+    // lire x/y/echelle/visible/forme/enAction), le glisser lui même
     // reste local, géré directement par framer-motion sur x/y ci dessus.
     definirForme: () => {},
     deplacerVers: () => Promise.resolve(),
@@ -313,7 +313,7 @@ export default function PageAgentSuperposition() {
     choisirMoteurDictee: interactionsSuperposition.choisirMoteurDictee,
     dernierTexte: canal.dernierTexte,
     // Jamais appelés par les 4 composants reutilises (uniquement lus par
-    // le code de la fenetre principale, cote agent) -- no-op ici.
+    // le code de la fenetre principale, cote agent), no-op ici.
     afficherTexte: () => {},
     effacerTexte: () => {},
     derniereReponse: canal.derniereReponse,

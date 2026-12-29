@@ -33,7 +33,7 @@ import { useChatLateral } from "@/lib/useChatLateral";
 // cette refonte, le chat était app/page.tsx tout entier (la home). Cette
 // logique de chargement (détail agent + outils + historique) est reprise
 // ICI à l'identique, mais montée une seule fois au niveau du layout de
-// l'app (voir components/AppShell.tsx) -- jamais remontée en changeant de
+// l'app (voir components/AppShell.tsx), jamais remontée en changeant de
 // section de Mon espace, pour ne jamais perdre la conversation en cours.
 //
 // Deux états, jamais de démontage de ChatIA entre eux (juste un
@@ -43,9 +43,9 @@ import { useChatLateral } from "@/lib/useChatLateral";
 //   sur mobile, faute de place).
 // Étape 5 (07/09/2026, chantier "chat plein écran = vraie section") :
 // l'ancien troisième état "plein_ecran" (overlay fixed inset-0 par-dessus
-// l'app) est retiré -- plus aucun déclencheur ne le pose (bulle, barres
+// l'app) est retiré, plus aucun déclencheur ne le pose (bulle, barres
 // d'onglets, palette de commandes, préremplissage automatique naviguent
-// tous vers la vraie route /chat désormais -- pour le bouton plein écran
+// tous vers la vraie route /chat désormais, pour le bouton plein écran
 // du mini, via un vrai <Link href={ROUTES_APP.chat}> (EnteteChatFlottant.tsx), voir
 // fermerMiniAvantNavigation ; pour le reste, voir
 // lib/contexteChat.tsx::useOuvrirChatAvecTexte). Le mode
@@ -61,7 +61,7 @@ const SOUS_TITRE_ACCUEIL_CLOVIS = "L'IA et tes outils, réunis dans un même esp
 // retrouver sa taille/position sur n'importe quel appareil où le
 // compte se connecte (voir profil, ProfilPublic côté backend). Reprend
 // la même taille visuelle que le centrage CSS d'avant (min(92vw,380px)
-// x min(70dvh,600px)) -- calculée ici en pixels réels une fois, plutôt
+// x min(70dvh,600px)), calculée ici en pixels réels une fois, plutôt
 // qu'en CSS, puisque la position/taille devient un état JS piloté par
 // le glissement/redimensionnement (voir POPUP_TAILLE_MIN plus bas).
 function positionEtTailleParDefaut() {
@@ -78,7 +78,7 @@ function positionEtTailleParDefaut() {
   };
 }
 
-// Taille minimale du popup mini une fois redimensionné -- même valeurs
+// Taille minimale du popup mini une fois redimensionné, même valeurs
 // que les fenêtres de section (TAILLE_MIN, contexteFenetres.tsx), pour
 // rester cohérent : en dessous, le contenu (en-tête + zone de messages)
 // ne serait plus vraiment utilisable.
@@ -95,12 +95,12 @@ export function ChatFlottant({
   connecte: boolean;
   etat: EtatChat;
   setEtat: (etat: EtatChat) => void;
-  // Transmise à AppSidebar en mode plein écran (voir plus bas) -- "Pourquoi
+  // Transmise à AppSidebar en mode plein écran (voir plus bas), "Pourquoi
   // Classinus ?" vit dans le dropdown Actions de la sidebar, mais l'état
   // catalogueOuvert lui-même reste au niveau du layout (AppShell.tsx).
   onOuvrirCatalogue: () => void;
   // Ref pont vers PaletteCommandes.tsx (22/08/2026, chantier "grandes
-  // applis" -- Cmd+K version complète) : composant frère monté dans
+  // applis", Cmd+K version complète) : composant frère monté dans
   // AppShell.tsx, pas un enfant, donc il ne peut pas appeler directement
   // nouvelleConversation() ci-dessous. Voir l'effet plus bas.
   nouvelleConversationRef?: React.MutableRefObject<(() => void) | null>;
@@ -115,19 +115,19 @@ export function ChatFlottant({
   // Fondu de fermeture (18/08/2026, demande Bourama : "le popup disparaît
   // ... brut, j'aime pas"). La fermeture change etat vers "fermee", ce qui
   // démonte immédiatement tout le panneau (voir le early return juste en
-  // dessous) -- sans ce délai, aucune animation de sortie n'est possible.
+  // dessous), sans ce délai, aucune animation de sortie n'est possible.
   // Correctif (30/08/2026, audit "fermeture brutale") : ce mécanisme
   // vivait avant en local ici (useState + setTimeout). Remonté dans
   // ContexteChat (lib/contexteChat.tsx) pour que useFermerChat
   // (AppSidebar.tsx, tiroir mobile) déclenche exactement le même fondu au
-  // lieu de fermer sec -- ctxChat reste défensif (?? ) au cas où ce
+  // lieu de fermer sec, ctxChat reste défensif (?? ) au cas où ce
   // composant serait un jour rendu hors de ContexteChat.Provider.
   const ctxChat = useContext(ContexteChat);
   const enFermeture = ctxChat?.enFermeture ?? false;
   useHauteurVisuelle();
   // 07/09/2026, correctif Bourama ("la bulle réapparaît par-dessus le
   // chat plein écran") : ce composant reste monté sur toutes les pages
-  // (voir AppShell.tsx), /chat compris -- rien ne le masquait
+  // (voir AppShell.tsx), /chat compris, rien ne le masquait
   // spécifiquement là-bas, contrairement à la sidebar/au hamburger
   // (mêmes raisons, voir leurs commentaires respectifs dans
   // AppShell.tsx : la page /chat affiche déjà sa propre interface de
@@ -168,16 +168,16 @@ export function ChatFlottant({
   // l'agrandir ni la bouger") : la première version lisait
   // `window.matchMedia(...)` directement dans l'initialiseur de
   // useState, exécuté aussi bien côté serveur (SSR) que côté navigateur.
-  // Côté serveur, `window` n'existe pas -- `estDesktop` valait donc
+  // Côté serveur, `window` n'existe pas, `estDesktop` valait donc
   // toujours `false` dans le HTML généré par le serveur, quelle que
   // soit la taille d'écran réelle du visiteur. Au moment de
   // l'hydratation, React peut conserver ce `false` du HTML serveur au
   // lieu de recalculer côté navigateur (pas d'erreur visible, juste un
-  // popup qui reste figé dans son état "mobile" -- sans poignées ni
-  // glissement -- même sur grand écran). `natif` (juste au-dessus, voir
+  // popup qui reste figé dans son état "mobile", sans poignées ni
+  // glissement, même sur grand écran). `natif` (juste au-dessus, voir
   // AppShell.tsx) évite exactement ce piège en démarrant à `false`
   // partout puis en posant la vraie valeur dans un effet, qui ne
-  // s'exécute jamais côté serveur -- repris ici à l'identique.
+  // s'exécute jamais côté serveur, repris ici à l'identique.
   const [estDesktop, setEstDesktop] = useState(false);
   useEffect(() => {
     setEstDesktop(window.matchMedia(REQUETE_VERSION_PC).matches);
@@ -186,7 +186,7 @@ export function ChatFlottant({
     // non couvert (une seule fois au montage), comme pour `natif`.
   }, []);
   // Valeur par défaut tout de suite (calcul synchrone, pas d'attente
-  // réseau) -- affichée immédiatement, puis éventuellement remplacée par
+  // réseau), affichée immédiatement, puis éventuellement remplacée par
   // la vraie sauvegarde du compte une fois lireMonProfil() résolu
   // (voir l'effet plus bas). Ordre des champs choisi pour matcher
   // exactement l'API (popup_chat_x/y/largeur/hauteur).
@@ -208,7 +208,7 @@ export function ChatFlottant({
           popup_chat_largeur == null ||
           popup_chat_hauteur == null
         ) {
-          return; // jamais personnalisé par ce compte -- on garde la valeur par défaut déjà affichée.
+          return; // jamais personnalisé par ce compte, on garde la valeur par défaut déjà affichée.
         }
         // Bornage (même esprit que le glissement/redimensionnement à la
         // main) : l'écran actuel peut être plus petit que celui où la
@@ -234,7 +234,7 @@ export function ChatFlottant({
 
   // Sauvegarde (07/09/2026) : SEULEMENT au relâchement du glissement/
   // redimensionnement (surFinGeste ci-dessous), jamais pendant le geste
-  // -- voir lib/useFenetreDeplacable.ts. Échec silencieux volontaire
+  // voir lib/useFenetreDeplacable.ts. Échec silencieux volontaire
   // (comme le chargement ci-dessus) : une préférence de confort qui ne
   // se sauvegarde pas une fois ne justifie pas d'interrompre le chat.
   function sauvegarderPopup(rect: { x: number; y: number; width: number; height: number }) {
@@ -267,7 +267,7 @@ export function ChatFlottant({
 
   // Étape 1 (07/09/2026, chantier "chat plein écran = vraie section") :
   // état de la conversation déplacé dans ContexteChat (lib/contexteChat.tsx)
-  // -- avant en state local ici (useState). Comportement inchangé, ce
+  // avant en state local ici (useState). Comportement inchangé, ce
   // composant reste pour l'instant le seul à les lire/écrire ; valeurs
   // par défaut (?? ) gardées uniquement pour le cas défensif où ce
   // composant serait rendu hors de ContexteChat.Provider, comme
@@ -282,7 +282,7 @@ export function ChatFlottant({
   const nbMessages = ctxChat?.nbMessages ?? 0;
   const setNbMessages = ctxChat?.setNbMessages ?? (() => {});
   // Absent jusqu'ici (audit Bourama 30/08) : rien ne signalait le
-  // chargement en cours quand on rouvre une conversation passée --
+  // chargement en cours quand on rouvre une conversation passée,
   // l'ancien fil restait affiché tel quel jusqu'à l'arrivée brutale du
   // nouveau. Ajouté pour piloter le skeleton de la zone de messages
   // (voir plus bas, juste avant le rendu de ChatIA).
@@ -294,8 +294,8 @@ export function ChatFlottant({
 
   // Partie 5 (06/09/2026) : une demande de préremplissage (voir
   // useOuvrirChatAvecTexte, lib/contexteChat.tsx) force une NOUVELLE
-  // conversation -- une correction à traiter n'a rien à faire mélangée
-  // au fil en cours -- puis passe le texte à ChatIA (texteInitial
+  // conversation, une correction à traiter n'a rien à faire mélangée
+  // au fil en cours, puis passe le texte à ChatIA (texteInitial
   // ci-dessous). Capturé dans le contexte partagé (étape 1, avant en
   // state local ici) avant de vider la demande au niveau du contexte
   // (sinon rien ne resterait à transmettre à ChatIA une fois le contexte
@@ -313,7 +313,7 @@ export function ChatFlottant({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demandePrefill]);
 
-  // Guide de decouverte, etape 4 (16/09/2026, demande Bourama) -- meme
+  // Guide de decouverte, etape 4 (16/09/2026, demande Bourama), meme
   // esprit que l'effet demandePrefill juste au-dessus, MAIS adopte le
   // conversation_id fourni par useOuvrirGuide() (lib/contexteChat.tsx)
   // au lieu d'en generer un nouveau ici via nouvelleConversation() :
@@ -337,7 +337,7 @@ export function ChatFlottant({
   // sans jamais charger cette conversation précise (voir
   // useOuvrirConversation, lib/contexteChat.tsx). L'agent doit être
   // chargé avant d'appeler selectionnerConversation (elle a besoin
-  // d'agent.id) -- si la demande arrive avant, l'effet se redéclenche
+  // d'agent.id), si la demande arrive avant, l'effet se redéclenche
   // dès qu'`agent` arrive (dépendance ci-dessous) plutôt que de perdre
   // la demande. Consommée une seule fois (setDemandeOuvrirConversation(null)),
   // jamais réappliquée à une conversation suivante.
@@ -398,7 +398,7 @@ export function ChatFlottant({
   // Corrige un bug signalé par Bourama le 18/09/2026 (voir le commentaire
   // sur onNouvelleConversationDemarree, ChatIA.tsx) : ajoute tout de suite
   // le nouveau fil en tête d'historique (comme le ferait un rechargement
-  // de page, qui refait l'appel réseau trié par activité récente) --
+  // de page, qui refait l'appel réseau trié par activité récente),
   // garde-fou sur conversation_id pour ne jamais dupliquer une entrée déjà
   // présente si ce callback était appelé deux fois pour la même conversation.
   function ajouterConversationHistorique(fil: { conversationId: string; titre: string }) {
@@ -409,7 +409,7 @@ export function ChatFlottant({
     ]);
   }
 
-  // Pont vers PaletteCommandes.tsx (voir la prop ci-dessus) -- placé
+  // Pont vers PaletteCommandes.tsx (voir la prop ci-dessus), placé
   // avant le early return de la bulle fermée pour que les hooks
   // s'exécutent dans le même ordre à chaque rendu, peu importe `etat`.
   useEffect(() => {
@@ -444,11 +444,11 @@ export function ChatFlottant({
   // vraie route /chat (app/(app)/chat/page.tsx, étape 2) au lieu de
   // passer etat sur "plein_ecran".
   // Correctif (07/09/2026, demande Bourama : "mets le lien directement
-  // dans le bouton" -- un onClick + router.push() n'est pas un vrai
+  // dans le bouton", un onClick + router.push() n'est pas un vrai
   // lien, pas de preview d'URL au survol contrairement aux autres
   // boutons de section de l'app, potentiel de bug pour rien) : la
   // navigation elle-même passe désormais par un vrai <Link href={ROUTES_APP.chat}>
-  // (voir EnteteChatFlottant.tsx) -- cette fonction ne gère plus QUE l'effet de bord
+  // (voir EnteteChatFlottant.tsx), cette fonction ne gère plus QUE l'effet de bord
   // (fermer le mini avec le même fondu que fermerChatEtNaviguer, et
   // marquerMiniSansHistorique pour que le démontage du calque "mini" ne
   // consomme pas une entrée d'historique et n'annule pas la navigation
@@ -522,7 +522,7 @@ export function ChatFlottant({
     window.addEventListener("pointercancel", relacher);
   }
 
-  // Sous-menu historique (mode mini, dropdown dans l'en-tête -- voir plus
+  // Sous-menu historique (mode mini, dropdown dans l'en-tête, voir plus
   // bas) et modale "compte requis" : mêmes calques de retour que le reste
   // de l'appli.
   useFermetureAuRetour(historiqueOuvert, () => setHistoriqueOuvert(false));
@@ -594,7 +594,7 @@ export function ChatFlottant({
   }
 
   // 22/08/2026, demande Bourama : "cliquer dans l'interface du CHAT ferme
-  // toutes les fenêtres flottantes de sections" -- ne concernait que
+  // toutes les fenêtres flottantes de sections", ne concernait que
   // l'ancien overlay plein écran (seul endroit où FenetresSections.tsx
   // pouvait s'ouvrir par-dessus le chat, via l'instance AppSidebar
   // contexteChat qui vivait ici). Retiré avec l'overlay à l'étape 5
@@ -611,7 +611,7 @@ export function ChatFlottant({
       // `popup` plus haut). L'ancien centrage CSS (md:inset-0 md:m-auto)
       // est retiré : sur desktop, la position ET la taille viennent
       // maintenant entièrement du style inline ci-dessous (left/top/
-      // width/height, piloté par le glissement/redimensionnement) --
+      // width/height, piloté par le glissement/redimensionnement),
       // aucune classe de largeur/hauteur/position ne doit donc rester
       // active en même temps sur desktop, sous peine de conflit. Sur
       // mobile (estDesktop=false), rien ne change : mêmes classes
@@ -630,7 +630,7 @@ export function ChatFlottant({
         // morceaux quand on rétrécit la popup") : "@container" (plugin
         // @tailwindcss/container-queries) fait de CETTE boîte la
         // référence pour les classes "@[...]:" utilisées plus loin dans
-        // BarreDeSaisie.tsx -- avant, ces classes étaient en "md:", basées
+        // BarreDeSaisie.tsx, avant, ces classes étaient en "md:", basées
         // sur la largeur de la fenêtre du navigateur entière, jamais sur
         // celle, réellement disponible, de cette popup redimensionnable
         // (voir style inline plus haut, popup.largeur) : rétrécir la
@@ -655,7 +655,7 @@ export function ChatFlottant({
           : " inset-x-0 bottom-0 h-[min(70dvh,600px)] w-full pb-[var(--safe-bottom,0px)]") +
         // Glissement depuis la droite à l'ouverture, retour vers la droite à la
         // fermeture (juste
-        // avant le démontage réel, voir fermerAvecFondu) -- demande
+        // avant le démontage réel, voir fermerAvecFondu), demande
         // Bourama 18/08/2026 : "le popup disparaît ... apparaît brut".
         (docke
           ? enFermeture
@@ -712,7 +712,7 @@ export function ChatFlottant({
         <div className="relative min-h-0 flex-1">
           {/* Comble le trou identifié dans l'audit (30/08) : avant, rien
               ne s'affichait entre le clic sur une conversation passée et
-              l'arrivée de la réponse -- l'ancien fil restait figé à
+              l'arrivée de la réponse, l'ancien fil restait figé à
               l'écran puis sautait d'un coup. Reproduit la vraie
               alternance de bulles : utilisateur = carte alignée à droite
               (rounded-cgpt-carte bg-dj-surface, comme le vrai message),
@@ -789,7 +789,7 @@ export function ChatFlottant({
       {compteRequis && (
         // CORRECTIF (audit 25/08/2026) : z-[100] par défaut du composant
         // passait derrière ce popup mini (z-40 plus haut dans ce même
-        // fichier) -- le popup "compte requis" devenait invisible,
+        // fichier), le popup "compte requis" devenait invisible,
         // présent dans le DOM mais inaccessible, si déclenché pendant
         // que le chat est ouvert.
         // z-[150] (relevé le 28/08/2026, ex z-[120]) : à l'époque, les
@@ -797,7 +797,7 @@ export function ChatFlottant({
         // jusqu'à 120+, z-[120] ne suffisait donc plus dès qu'une
         // fenêtre de section était ouverte en même temps que le chat en
         // plein écran (overlay retiré depuis, voir étape 5 en tête de
-        // fichier, mais cette valeur n'a pas encore été réévaluée --
+        // fichier, mais cette valeur n'a pas encore été réévaluée,
         // étape 6 du même chantier, pas encore faite).
         <CompteRequisModal
           texte="Crée un compte pour continuer."
@@ -807,7 +807,7 @@ export function ChatFlottant({
       )}
 
       {/* Poignées de redimensionnement (07/09/2026, desktop uniquement,
-          même principe que FenetresSections.tsx -- voir
+          même principe que FenetresSections.tsx, voir
           lib/useFenetreDeplacable.ts). z-10 (comme dans
           FenetresSections.tsx) : sans ça, rien ne garantit qu'elles
           passent devant le contenu du chat (ChatIA) selon comment son

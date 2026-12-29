@@ -75,7 +75,7 @@ import {
 // Nav principale de l'app (refonte "Mon espace = l'app", 15/08/2026,
 // demande Bourama : "faut changer l'affichage même de mon espace, son
 // architecture elle-même ; c'est plus une page, c'est elle l'appli").
-// Remplace SidebarChatLite.tsx comme point d'entrée -- dérivée de ce même
+// Remplace SidebarChatLite.tsx comme point d'entrée, dérivée de ce même
 // fichier (rail collapse/expand, panneau plein écran mobile, transitions),
 // mais pointe vers de vraies routes (/bureau, /comportements, ...) au
 // lieu d'un onglet en state local dans EspaceClovis.tsx, et sans les
@@ -83,7 +83,7 @@ import {
 // conversation), qui vivent désormais dans ChatFlottant.tsx.
 //
 // Tous les onglets restent visibles pour tout le monde, connecté ou non
-// (même principe que l'ancienne sidebar, 09/08 : "tout est visible") --
+// (même principe que l'ancienne sidebar, 09/08 : "tout est visible"),
 // SAUF que la navigation elle-même n'est plus interceptée pour un
 // visiteur sans compte (contrairement à l'ancien clicMonEspace) : chaque
 // section gère désormais elle-même son propre CTA "Crée un compte" en
@@ -159,7 +159,7 @@ export const ONGLETS: {
 ];
 
 // Rotation des mouvements pour les icônes de nav (Accueil + les 7
-// onglets) -- volontairement variés pour ne pas retomber sur un effet
+// onglets), volontairement variés pour ne pas retomber sur un effet
 // uniforme. Même assignation utilisée en desktop et mobile (calculée par
 // index) pour que chaque section garde toujours le même mouvement.
 const MOUVEMENT_NAV = "group-hover:translate-x-0.5";
@@ -254,19 +254,19 @@ export function AppSidebar({
   // reste géré uniquement par la largeur d'écran comme avant. false par
   // défaut : le web garde exactement le même comportement qu'avant.
   masquerChromeMobile?: boolean;
-  // "Pourquoi Classinus ?" -- géré au niveau du layout (AppShell.tsx), pas
+  // "Pourquoi Classinus ?", géré au niveau du layout (AppShell.tsx), pas
   // ici, pour pouvoir s'ouvrir aussi automatiquement à la première
   // visite (même logique que l'ancien app/page.tsx, 14/08).
   onOuvrirCatalogue: () => void;
   // Contexte "chat en plein écran" (21/08/2026, demande Bourama : "il
   // faut qu'il soit la barre latérale de l'app avec les deux nouveaux
-  // boutons rien d'autre" -- remplace RailChatPleinEcran.tsx, supprimé).
+  // boutons rien d'autre", remplace RailChatPleinEcran.tsx, supprimé).
   // Cette même AppSidebar est montée une 2e fois (instance dupliquée,
   // demande explicite) DANS ChatFlottant.tsx quand le chat est en plein
   // écran, avec contexteChat=true : ajoute Nouvelle conversation +
   // Historique sur le rail, et déplace Ma mémoire + Audits (les moins
   // utiles en plein milieu d'une conversation) dans le dropdown Actions
-  // pour compenser la place prise -- rien d'autre ne change. Hors chat
+  // pour compenser la place prise, rien d'autre ne change. Hors chat
   // (contexteChat=false, valeur par défaut), AppSidebar reste identique
   // à avant.
   contexteChat?: boolean;
@@ -316,9 +316,9 @@ export function AppSidebar({
   const creerAilleurs = useCreerConversation();
   const creer = onNouvelleConversation ?? creerAilleurs;
   // Fondu de fermeture du tiroir mobile (30/08/2026, audit "aucune
-  // transition" -- même mécanisme que le chat lui-même et les popups de
+  // transition", même mécanisme que le chat lui-même et les popups de
   // sections, voir useFermetureAnimee.ts). `ouverte` reste vrai pendant
-  // tout le fondu (180ms) -- ne concerne QUE les fermetures déclenchées
+  // tout le fondu (180ms), ne concerne QUE les fermetures déclenchées
   // depuis l'intérieur du tiroir mobile lui-même (fond noir, hamburger,
   // liens, "Plus", profil) ; le rail desktop a son propre état (survolRail,
   // dépliage au survol), pas concerné par ce fondu.
@@ -346,7 +346,7 @@ export function AppSidebar({
   const [profilDeplie, setProfilDeplie] = useState(false);
   // 01/09/2026 (Bourama : "plein de boutons qui se ferment et s'ouvrent
   // brut") : remonté ici (plutôt que gardé local à MenuProfil) pour la
-  // même raison que tiroirEnSortie ci-dessus -- le bouton retour matériel
+  // même raison que tiroirEnSortie ci-dessus, le bouton retour matériel
   // (juste en dessous) doit aussi déclencher l'animation de sortie, pas
   // juste le clic normal.
   const { enSortie: profilEnSortie, demarrerFermeture: fermerProfilMenu } = useFermetureAnimee();
@@ -365,7 +365,7 @@ export function AppSidebar({
 
   // 31/08/2026, demande Bourama : le bouton retour (natif + web mobile)
   // doit fermer ces sous-menus/tiroir un par un au lieu de fermer toute
-  // l'appli -- voir lib/contexteRetour.tsx. Le tiroir mobile n'est
+  // l'appli, voir lib/contexteRetour.tsx. Le tiroir mobile n'est
   // enregistré que pour l'instance concernée (contexteChat=true,
   // masquerChromeMobile=false) : dans l'autre instance (nav principale),
   // il n'y a aucun tiroir mobile, donc rien à fermer au retour. Le rail
@@ -373,7 +373,7 @@ export function AppSidebar({
   // 03/09/2026, correctif Bourama ("même bug que le hamburger Plus, mais
   // dans le hamburger du chat plein écran") : même trou que
   // MenuHamburgerWeb.tsx/MenuHamburgerNatif.tsx (voir commit du
-  // correctif "menu Plus" -- lib/contexteRetour.tsx expose désormais
+  // correctif "menu Plus", lib/contexteRetour.tsx expose désormais
   // marquerFermetureSansHistorique pour ça). Ce tiroir-ci se ferme aussi
   // suite à une vraie navigation (clic sur un lien, un groupe, "Plus" ou
   // "Paramètres", voir rendreLienOnglet/MenuGroupe/naviguerDepuisPlusMobile/
@@ -386,10 +386,10 @@ export function AppSidebar({
     () => fermerTiroirMobile(() => setOuverte(false))
   );
   // 03/09/2026, correctif Bourama ("même bug, mais sur les sections du
-  // tiroir" -- suite du correctif marquerTiroirSansHistorique ci-dessus) :
+  // tiroir", suite du correctif marquerTiroirSansHistorique ci-dessus) :
   // le groupe Personnaliser Classinus/Scolarité (groupeOuvertId) et le menu
   // profil (profilDeplie) sont CHACUN leur propre calque, avec leur
-  // propre inscription dans la pile de contexteRetour.tsx -- donc leur
+  // propre inscription dans la pile de contexteRetour.tsx, donc leur
   // propre history.back() par défaut à la fermeture. Marquer le tiroir
   // "sans historique" (ci-dessus) ne couvre QUE le calque du tiroir : un
   // clic sur un lien à l'intérieur d'un groupe ferme AUSSI ce popup
@@ -400,7 +400,7 @@ export function AppSidebar({
   // onNaviguer, onOuvrirParametres plus bas).
   // "Plus" (actionsDeplie) n'a plus besoin de ce marqueur ici : depuis
   // le passage à MenuPlusChatFlottant.tsx (même jour), le "Plus" du
-  // tiroir mobile ne touche plus jamais actionsDeplie -- ce state ne
+  // tiroir mobile ne touche plus jamais actionsDeplie, ce state ne
   // sert donc plus qu'au popup "Plus" du rail desktop juste au-dessus
   // dans ce fichier, qui n'a besoin d'aucun marqueur (jamais fermé par
   // une navigation qui viendrait d'avoir lieu depuis l'intérieur).
@@ -414,7 +414,7 @@ export function AppSidebar({
 
   // Photo + nom affichés en bas de la sidebar (22/08/2026, demande
   // Bourama : "la photo de profil s'affiche en bas dans la sidebar et
-  // est un bouton") -- remplace le bloc "Logo Classinus" non cliquable qui
+  // est un bouton"), remplace le bloc "Logo Classinus" non cliquable qui
   // s'y trouvait, uniquement pour un utilisateur connecté (rien à
   // afficher pour un visiteur, voir rendu plus bas). Chargé ici (jamais
   // remonté à AppShell, qui ne connaît que le booléen `connecte`) car
@@ -448,7 +448,7 @@ export function AppSidebar({
   // Dropdown "Actions" (20/08/2026, demande Bourama : la barre latérale
   // étant quasi pleine, l'ancien accordéon poussait le sélecteur de
   // thème et "Se déconnecter" hors du cadre visible, coupés par
-  // l'overflow-hidden du rail) -- petit menu flottant collé au bouton
+  // l'overflow-hidden du rail), petit menu flottant collé au bouton
   // plutôt qu'un dépli qui repousse le reste de la colonne. Se ferme au
   // clic en dehors.
   useEffect(() => {
@@ -553,7 +553,7 @@ export function AppSidebar({
         aria-current={actif ? "page" : undefined}
         onClick={(e) => {
           // 03/09/2026 : ce clic navigue toujours vraiment (Link par
-          // défaut, ou naviguerVersSection juste plus bas) -- marquer
+          // défaut, ou naviguerVersSection juste plus bas), marquer
           // AVANT de lancer la fermeture du tiroir, sinon son
           // history.back() (déclenché après le fondu 180ms) annule
           // cette navigation.
@@ -633,7 +633,7 @@ export function AppSidebar({
           touchés, seuls l'icône et le style du bouton changent.
           30/08/2026, audit "aucune transition" : ouvrir reste instantané
           (setOuverte(true) direct, l'entrée est portée par l'animation
-          CSS au montage) -- seule la fermeture passe par le fondu partagé
+          CSS au montage), seule la fermeture passe par le fondu partagé
           fermerTiroirMobile, pour laisser le temps à l'animation de
           sortie de jouer avant le vrai démontage.
           Correctif (07/09/2026, chantier "chat plein écran = vraie
@@ -855,7 +855,7 @@ export function AppSidebar({
                           // 07/09/2026, correctif Bourama : ce dropdown
                           // s'enregistre dans la pile de contexteRetour.tsx
                           // (voir useFermetureAuRetour(actionsDeplie, ...)
-                          // plus haut) -- sans marquer AVANT de fermer, le
+                          // plus haut), sans marquer AVANT de fermer, le
                           // démontage consommait une entrée d'historique
                           // (history.back()) et annulait la navigation qui
                           // venait d'avoir lieu (clic clignotait puis
@@ -1023,7 +1023,7 @@ export function AppSidebar({
         />
       )}
 
-      {/* Panneau plein écran mobile, même logique que desktop -- masqué
+      {/* Panneau plein écran mobile, même logique que desktop, masqué
           quand masquerChromeMobile est vrai (la navigation est alors dans la barre du bas).
           30/08/2026, audit "aucune transition" : reste monté pendant
           tiroirEnSortie (même principe que le fond noir juste au-dessus)
@@ -1031,7 +1031,7 @@ export function AppSidebar({
           pb-[calc(0.75rem+var(--safe-bottom))] (05/09/2026, Bourama :
           "le bouton profil coincide avec les boutons [système], on ne
           peut pas cliquer dessus") : ce tiroir réservait bien --safe-top
-          en haut (voir mt-top juste plus bas) mais rien en bas -- le
+          en haut (voir mt-top juste plus bas) mais rien en bas, le
           bloc profil, ancré via mt-auto, se retrouvait donc collé au
           tout bas de l'écran (fixed inset-y-0), sous la barre système/
           de gestes du téléphone qui le recouvrait. */}
@@ -1150,7 +1150,7 @@ export function AppSidebar({
             <BoutonInstaller />
           </div>
 
-          {/* 30/08/2026, demande Bourama : "il n'y a qu'un plus" -- ce
+          {/* 30/08/2026, demande Bourama : "il n'y a qu'un plus", ce
               "Plus" reprenait avant son propre contenu (Bureau,
               Concentration, Claude, Partager, Avis, Pourquoi Classinus),
               divergent de celui du menu principal mobile (SECTIONS_BASE,
@@ -1163,7 +1163,7 @@ export function AppSidebar({
               absent d'ici jusque là.
               03/09/2026, demande Bourama : ce "Plus" dépliait avant son
               contenu sur place (actionsDeplie, comme le "Plus" du rail
-              desktop juste au-dessus dans ce fichier) -- jugé incorrect
+              desktop juste au-dessus dans ce fichier), jugé incorrect
               par Bourama. Remplacé par MenuPlusChatFlottant.tsx, qui
               reprend la technique de MenuHamburgerNatif.tsx/
               MenuHamburgerWeb.tsx (fenêtre flottante pilotée par

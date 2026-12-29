@@ -4,7 +4,7 @@ import { supabase } from "./supabase";
 import { appelerApi } from "./apiCoeur";
 
 /**
- * Registre d'affichage des outils (nom, label, icône, onglet, appli) --
+ * Registre d'affichage des outils (nom, label, icône, onglet, appli),
  * voir api/outils_registre.py côté backend, source unique pour éviter
  * d'avoir à toucher ce dépôt à chaque nouvel outil (2026-08-15, demande
  * Bourama). Pas d'authentification requise (accessible avant connexion).
@@ -76,12 +76,12 @@ export async function modifierDroitsAgent(
 }
 
 /**
- * Outils/actions locales réellement actifs pour CET agent, côté chat --
+ * Outils/actions locales réellement actifs pour CET agent, côté chat,
  * endpoint public (pas besoin d'être le créateur), sert à filtrer les
  * boutons de BarreDeSaisie.tsx pour que ce que le créateur n'a pas coché
  * n'apparaisse jamais dans le chat. `outils` réutilise directement
  * lister_outils_autorises_pour_agent côté backend (même fonction que la
- * vraie requête envoyée à Groq) -- inclut donc déjà les noms d'outils
+ * vraie requête envoyée à Groq), inclut donc déjà les noms d'outils
  * dérivés d'un serveur (ex. tavily_search, explorer_depot_github).
  * `actions_locales` couvre les boutons UI (préfixe "ui_") qui ne sont pas
  * des outils LLM et donc invisibles à cette fonction.
@@ -95,7 +95,7 @@ export async function lireOutilsChatAgent(agentId: string) {
 
 /**
  * Statut de connexion OAuth à un service externe (ex. "github") via le
- * moteur générique -- voir connexions/oauth_generique.py côté backend.
+ * moteur générique, voir connexions/oauth_generique.py côté backend.
  */
 export async function statutConnexion(service: string) {
   const resultat = await appelerApi(`/api/connexions/${service}/statut`);
@@ -114,7 +114,7 @@ export async function deconnecterPlateformeMcp(service: string) {
 
 /**
  * CORRECTION (2026-07-30) : obtenirOutilsDisponibles() faisait double
- * emploi avec lireOutilsChatAgent() ci-dessus -- même endpoint, mais
+ * emploi avec lireOutilsChatAgent() ci-dessus, même endpoint, mais
  * lireOutilsChatAgent() couvre en plus les actions locales (catégorie 4,
  * boutons UI type localisation/LaTeX/dessin, ajoutées le même jour).
  * Fusionné en une seule fonction pour ne pas avoir deux sources
@@ -123,11 +123,11 @@ export async function deconnecterPlateformeMcp(service: string) {
 
 /**
  * Démarre une connexion OAuth : renvoie l'URL d'autorisation à ouvrir
- * (redirection complète, pas de popup) -- voir app/oauth/retour/page.tsx
+ * (redirection complète, pas de popup), voir app/oauth/retour/page.tsx
  * pour la page qui traite le retour.
  *
  * CORRECTION (2026-07-31) : le backend renvoyait avant un statut 200 avec
- * `{url: null, erreur: "..."}` en cas d'échec (voir api/connexions.py) --
+ * `{url: null, erreur: "..."}` en cas d'échec (voir api/connexions.py),
  * incohérent avec le reste de l'API et invisible pour tout code qui ne
  * pense pas à lire ce champ précis. Il lève maintenant une vraie erreur
  * (voir erreur_api() côté backend) : à catcher avec messageErreur(e),
@@ -157,7 +157,7 @@ export async function finaliserConnexion(code: string, state: string) {
 }
 
 /**
- * Liste les dépôts GitHub (publics et privés) de la personne connectée --
+ * Liste les dépôts GitHub (publics et privés) de la personne connectée,
  * voir api/connexions.py:depots_github, utilisé par le sélecteur de dépôt
  * dans BarreDeSaisie.tsx. Voir demarrerConnexion ci-dessus pour la même
  * correction (vraie erreur levée plutôt que champ `erreur` dans le corps).
@@ -172,14 +172,14 @@ export async function depotsGithub() {
 }
 
 /**
- * Cherche des pages/bases Notion visibles par la personne connectée --
+ * Cherche des pages/bases Notion visibles par la personne connectée,
  * voir api/connexions.py:pages_notion, utilisé par le sélecteur de page
  * dans BarreDeSaisie.tsx. Même correction (2026-07-31) que depotsGithub
  * ci-dessus : une vraie erreur est levée en cas d'échec.
  *
  * CORRECTION (01/08) : contrairement à depotsGithub (listing complet),
  * ceci passe désormais par l'outil MCP notion-search côté backend, qui
- * exige un texte de recherche -- sans `q`, le backend renvoie une liste
+ * exige un texte de recherche, sans `q`, le backend renvoie une liste
  * vide plutôt qu'un listing complet (impossible avec cet outil).
  */
 export async function pagesNotion(q: string) {
@@ -191,7 +191,7 @@ export async function pagesNotion(q: string) {
 
 /**
  * Interroge le contenu d'une base Notion (02/08, demande Bourama : "on va
- * ajouter" query-data-sources/query-database-view) -- `url` est l'URL de la
+ * ajouter" query-data-sources/query-database-view), `url` est l'URL de la
  * base choisie dans le sélecteur (résultat de pagesNotion, type
  * "database"), `q` le texte tapé sur le 2e écran de requête. Voir
  * api/connexions.py:lignes_base_notion pour le detail (fetch de la base ->
@@ -210,7 +210,7 @@ export async function lignesBaseNotion(url: string, q: string) {
 /**
  * Crée une page Notion standalone (02/08, demande Bourama : titre + zone de
  * texte pour le contenu, pas de choix de parent dans cette itération). Voir
- * api/connexions.py:creer_page_notion -- appel MCP direct, pas de passage
+ * api/connexions.py:creer_page_notion, appel MCP direct, pas de passage
  * par la confirmation OUTILS_SENSIBLES (le clic "Créer" du formulaire en
  * tient lieu).
  */
@@ -223,14 +223,14 @@ export async function creerPageNotion(titre: string, contenu: string) {
 }
 
 /**
- * Contenu dynamique par matière -- agent "Classinus" (06/08/2026, demande
+ * Contenu dynamique par matière, agent "Classinus" (06/08/2026, demande
  * Bourama). Voir djiguigne-backend/api/contenu_dynamique_matiere.py.
  * "Enseignant" et "étudiant" ici ne sont pas des rôles de compte : ce
  * sont juste les deux rôles qu'on joue sur CET agent précis en écrivant
- * du contenu ou en entrant un code -- n'importe quel compte connecté
+ * du contenu ou en entrant un code, n'importe quel compte connecté
  * peut faire les deux. Fonctions ci-dessous ajoutées le 09/08 (le bloc
  * repris tel quel de djiguigne-frontend au bootstrap du projet n'avait
- * jamais été câblé nulle part, retiré) -- toujours agent_id="clovis"
+ * jamais été câblé nulle part, retiré), toujours agent_id="clovis"
  * en dur, Classinus n'ayant qu'une seule IA (contrairement à
  * djiguigne-frontend, générique sur plusieurs agents).
  */

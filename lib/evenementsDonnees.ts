@@ -4,7 +4,7 @@
 
 // Petit bus d'événements pour rafraîchir en direct les listes affichées
 // quand l'IA modifie les mêmes données depuis le chat (gerer_configuration,
-// etc. -- 15/08, demande Bourama : "quand l'IA crée un comportement on ne
+// etc., 15/08, demande Bourama : "quand l'IA crée un comportement on ne
 // le voit pas"). MesComportements.tsx chargeait ses données au montage
 // SEULEMENT, aucun mécanisme de rafraîchissement live avant ça. On ne
 // branche pas de websocket pour si peu : un simple CustomEvent sur window
@@ -34,7 +34,7 @@ const PORTEE_PAR_OUTIL: Record<string, PorteeDonnees[]> = {
   // Catalogue public des skills (24/11/2026) : publier, retirer ou mettre à jour une copie depuis le chat
   // change la liste de la page Skills (badge Public, contenu de la copie).
   gerer_comportement_public: ["skills"],
-  // annule la dernière modification de comportement -- on rafraîchit par
+  // annule la dernière modification de comportement, on rafraîchit par
   // sécurité, le coût est négligeable (une poignée de petits GET,
   // uniquement si la section est déjà montée).
   annuler_derniere_modification: ["comportements"],

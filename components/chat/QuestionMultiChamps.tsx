@@ -26,7 +26,7 @@ import { ChampAjout } from "./ChampAjout";
 
 // Sous-composant de QuestionInteractive.tsx (multi_champs) : contrairement
 // aux 7 autres types, aucun sous-champ n'a son propre bouton "Valider"
-// (ni de soumission "un clic suffit" pour choix_unique/oui_non) -- tout
+// (ni de soumission "un clic suffit" pour choix_unique/oui_non), tout
 // le formulaire est rempli localement puis envoyé en une seule fois, via
 // l'unique bouton Valider en bas. onReponse envoie le titre de la carte en
 // gras puis une puce par sous-champ (voir formaterReponseChampImbrique et
@@ -83,7 +83,7 @@ export function QuestionMultiChamps({
     if (!toutComplet || desactive) return;
     // formaterReponseChampImbrique gère déjà le gabarit_reponse de chaque
     // sous-champ (ou son propre filet de sécurité, la question en gras
-    // suivie de la réponse) -- pas de préfixage supplémentaire ici, sinon
+    // suivie de la réponse), pas de préfixage supplémentaire ici, sinon
     // double affichage de la question quand un gabarit est présent.
     const elements = champs.map((champ, i) => formaterReponseChampImbrique(champ, valeurs[i], complements[i]));
     onReponse(blocMultiChamps(question, elements, "\n\n"));

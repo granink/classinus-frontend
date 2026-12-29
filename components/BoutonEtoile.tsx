@@ -8,7 +8,7 @@ import { useCompteRequis } from "@/lib/useCompteRequis";
 import { basculerEtoileCatalogue, type TypeElementCataloguePublic } from "@/lib/api";
 
 // 17/09/2026, demande Bourama : "comme sur GitHub, une étoile par
-// personne, seul le nombre compte" -- bouton partagé entre
+// personne, seul le nombre compte", bouton partagé entre
 // BibliothequePublique.tsx (fichiers + dossiers) et
 // ComportementsPublics.tsx (skills), pour ne pas dupliquer la logique
 // de toggle + petite animation. `onBascule` reçoit le nouvel état

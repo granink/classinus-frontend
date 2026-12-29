@@ -11,7 +11,7 @@ import type { SkillPublic } from "@/lib/api";
 // (MesComportements.tsx) en page à part entière. Ce petit pont invalide
 // le cache partagé de Mes skills (même clé que MesComportements.tsx et
 // MesCodes.tsx) quand un skill public est activé, pour que la liste soit
-// à jour au prochain passage sur /comportements -- reprend exactement ce
+// à jour au prochain passage sur /comportements, reprend exactement ce
 // que faisait charger() dans MesComportements.tsx.
 const AGENT_ID = "clovis";
 

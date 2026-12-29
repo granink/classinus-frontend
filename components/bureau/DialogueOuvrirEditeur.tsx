@@ -20,7 +20,7 @@ import { clesRequetes } from "@/lib/clesRequetes";
 import { lireViaCache } from "@/lib/lecturesPartagees";
 
 // 26/09/2026, chantier "éditeur de code du Bureau" (demande Bourama :
-// l'éditeur n'a pas d'explorateur intégré, comme Thonny -- juste
+// l'éditeur n'a pas d'explorateur intégré, comme Thonny, juste
 // Ouvrir/Enregistrer qui utilisent la bibliothèque privée comme système
 // de fichiers). Seuls les fichiers texte/code ont un sens à ouvrir ici
 // (un PDF ou une image ne s'éditent pas comme du texte).
@@ -36,7 +36,7 @@ const EXTENSIONS_OUVRABLES = new Set([
 // 27/09/2026, retour de test Bourama : la liste montrait aussi des liens et
 // vidéos, car les liens sont stockés en "text/uri-list" (donc "text/*").
 // Un élément n'est ouvrable que si son extension est celle d'un fichier
-// texte/code connu -- le type MIME seul ne suffit pas.
+// texte/code connu, le type MIME seul ne suffit pas.
 function estOuvrable(fichier: FichierBibliothequePersonnelle): boolean {
   if (fichier.type_mime === "text/uri-list") return false;
   const nom = fichier.nom_fichier.toLowerCase();
@@ -54,7 +54,7 @@ export function DialogueOuvrirEditeur({
   onChoisir: (fichier: FichierBibliothequePersonnelle, contenu: string) => void;
   // 27/09/2026, demande Bourama (retour de test) : "Ouvrir" doit aussi
   // proposer de choisir un fichier depuis l'ordinateur, pas seulement
-  // depuis la bibliothèque -- lit le fichier localement (FileReader,
+  // depuis la bibliothèque, lit le fichier localement (FileReader,
   // rien n'est envoyé au serveur) et le dépose directement dans
   // l'éditeur, sans passer par la bibliothèque personnelle.
   onImporterLocal: (nomFichier: string, contenu: string) => void;
@@ -125,7 +125,7 @@ export function DialogueOuvrirEditeur({
     (d) => d.dossier_parent_id === dossierCourantId && dossierContientOuvrable(d.id)
   );
   // Un fichier "à la racine" est un fichier qui n'apparaît dans aucun
-  // dossier -- même logique de dérivation que le reste de la bibliothèque
+  // dossier, même logique de dérivation que le reste de la bibliothèque
   // (fichier_ids sur chaque dossier, pas de dossier_parent_id sur le
   // fichier lui-même).
   const fichiersIci =

@@ -80,7 +80,7 @@ export function OngletDossiersPublics({ analytiqueCatalogue, attacheEnCours, bas
 {ongletBiblioPublique === "dossiers" && (
         <>
           {/* Fil d'ariane (03/09/2026, refonte demandée par Bourama) : plus
-              de label racine ("Dossiers") affiché seul à la racine --
+              de label racine ("Dossiers") affiché seul à la racine,
               juste une flèche pour remonter d'un niveau quand on est dans
               un dossier, sans réserver de place sinon. Les actions
               ("Nouveau dossier", "Importer un dossier") ont été fusionnées
@@ -195,7 +195,7 @@ export function OngletDossiersPublics({ analytiqueCatalogue, attacheEnCours, bas
 
           {/* Skeleton précis (30/08, suite audit ; mis à jour 08/09/2026
               suite à l'ajout de la description aux dossiers) : icône
-              plate 16px (Globe/Lock, sans rond coloré -- contrairement à
+              plate 16px (Globe/Lock, sans rond coloré, contrairement à
               la bibliothèque privée qui a un conteneur tonal), titre +
               sous-titre (comme les fichiers, maintenant que le dossier
               peut avoir une description), 1 bouton d'action à droite
@@ -260,7 +260,7 @@ export function OngletDossiersPublics({ analytiqueCatalogue, attacheEnCours, bas
                     </div>
                   </button>
                   {/* 08/09/2026 (correctif) : les deux boutons d'action
-                      groupés dans un même conteneur -- avant, ils étaient
+                      groupés dans un même conteneur, avant, ils étaient
                       enfants directs de la carte en justify-between, qui
                       les répartissait sur toute la largeur au lieu de les
                       garder collés à droite. Icône Download (au lieu de
@@ -268,7 +268,7 @@ export function OngletDossiersPublics({ analytiqueCatalogue, attacheEnCours, bas
                       simplement comme "récupérer ce dossier chez moi".
                       17/09/2026 (correctif) : le bouton étoile est
                       regroupé ICI, dans le même conteneur flex que la
-                      case à cocher/le menu -- placé comme troisième
+                      case à cocher/le menu, placé comme troisième
                       enfant direct de la carte (justify-between), il se
                       retrouvait espacé au milieu de la carte au lieu de
                       rester collé à droite avec le reste des actions. */}
@@ -322,7 +322,7 @@ export function OngletDossiersPublics({ analytiqueCatalogue, attacheEnCours, bas
                         // du créateur du dossier (voir ProfilPublicModal.tsx).
                         // 19/09/2026 (correctif, demande Bourama) : regroupe
                         // aussi les 4 analytiques et les commentaires
-                        // (SectionCommentairesCatalogue) -- toujours affiché,
+                        // (SectionCommentairesCatalogue), toujours affiché,
                         // voir le même correctif côté fichier plus haut.
                         {
                           cle: "details",
@@ -358,7 +358,7 @@ export function OngletDossiersPublics({ analytiqueCatalogue, attacheEnCours, bas
                         {
                           // 13/09/2026, demande Bourama : filtres (pays/niveau/
                           // catégorie/classe/spécialité) modifiables après
-                          // coup -- réservé au créateur côté backend (403
+                          // coup, réservé au créateur côté backend (403
                           // sinon, même règle que renommer/supprimer).
                           cle: "modifier-filtres",
                           label: "Modifier les filtres (pays, niveau, catégorie, classe, spécialité)",
@@ -385,7 +385,7 @@ export function OngletDossiersPublics({ analytiqueCatalogue, attacheEnCours, bas
 
           {creationDossierOuverte && (
             // 03/09/2026, demande Bourama : passage d'une simple ligne à
-            // une petite carte -- nom/statut/pays/niveau/catégorie ne
+            // une petite carte, nom/statut/pays/niveau/catégorie ne
             // tiennent plus sur une seule rangée, surtout sur mobile.
             <div className="flex animate-dj-fade-in-rapide flex-col gap-2 rounded-xl border border-dj-bordure bg-dj-surface p-3">
               <div className="flex flex-col gap-2 sm:flex-row">

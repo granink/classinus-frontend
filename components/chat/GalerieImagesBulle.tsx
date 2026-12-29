@@ -7,7 +7,7 @@ import { MosaiqueImages } from "./MosaiqueImages";
 
 // Galerie d'images affichée automatiquement par les outils qui renvoient une
 // liste d'images (captures du navigateur, Higgsfield...), embarquée par
-// OutilResultatBulle.tsx -- même principe que SourcesBulle.tsx (rendu "bête"
+// OutilResultatBulle.tsx, même principe que SourcesBulle.tsx (rendu "bête"
 // d'une liste, pas de toggle propre), TOUJOURS visible (pas besoin de déplier).
 // Depuis le 08/11/2026 l'outil rechercher_image n'en fait plus partie : c'est
 // le modèle qui choisit quelles images montrer et où, en les écrivant dans sa

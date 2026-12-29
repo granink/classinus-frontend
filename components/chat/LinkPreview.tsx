@@ -24,7 +24,7 @@ import { estPlateformeVideo, idYoutube } from "@/lib/liensVideo";
 // Deux chemins :
 //   - YouTube : l'oEmbed public (https://www.youtube.com/oembed) renvoie
 //     déjà les en-têtes CORS nécessaires pour un fetch() direct côté
-//     client -- pas besoin de passer par notre route serveur pour ce cas.
+//     client, pas besoin de passer par notre route serveur pour ce cas.
 //   - Générique : passe par GET {API_URL}/api/apercu-lien (backend
 //     FastAPI, voir api/apercu_lien.py côté clovis-backend) qui récupère
 //     les balises Open Graph côté serveur (CORS bloquerait un fetch
@@ -32,15 +32,15 @@ import { estPlateformeVideo, idYoutube } from "@/lib/liensVideo";
 //
 // 17/09/2026, CORRECTIF Bourama ("beaucoup d'aperçus ne marchent plus du
 // tout") : cet appel visait jusqu'ici `/api/apercu-lien` en RELATIF (même
-// origine que le frontend Next.js) -- une route qui n'a en fait jamais
+// origine que le frontend Next.js), une route qui n'a en fait jamais
 // existé dans ce dépôt (copiée depuis djiguigne-frontend le 08/08 sans
 // son fichier de route). Tout lien non-YouTube échouait donc
 // silencieusement. Pointe désormais vers le backend FastAPI (comme tout
 // le reste du dynamique de l'app), qui répond {} sans erreur HTTP quand
-// aucune métadonnée n'est trouvée -- traité ci-dessous comme un échec.
+// aucune métadonnée n'est trouvée, traité ci-dessous comme un échec.
 //
 // Repli : si aucune métadonnée n'est trouvée (site qui bloque, erreur
-// réseau, timeout...), on retombe sur un lien texte classique -- jamais de
+// réseau, timeout...), on retombe sur un lien texte classique, jamais de
 // carte vide ou cassée. Pendant le chargement, un squelette discret plutôt
 // qu'un vide brutal (cohérent avec la demande de fluidité de Bourama).
 // Reconnaissance des liens vidéo : voir lib/liensVideo.ts (réexportée ici pour les imports existants).
@@ -62,10 +62,10 @@ function adresseSite(href: string, repli: string): string {
 type Apercu = { titre: string | null; image: string | null; description: string | null; siteName: string };
 
 // Lecteur YouTube embarqué (31/07, demande Bourama : "ça se lit
-// directement, tel quel" -- plus de sortie vers youtube.com). YouTube
+// directement, tel quel", plus de sortie vers youtube.com). YouTube
 // autorise explicitement l'intégration via son iframe officiel
 // (contrairement à la quasi-totalité des autres sites, bloqués par
-// X-Frame-Options -- voir la discussion sur les liens externes en
+// X-Frame-Options, voir la discussion sur les liens externes en
 // général). autoplay=1 : la vignette servait déjà de "aperçu", inutile de
 // forcer un second clic une fois qu'on a choisi de lancer la lecture.
 function LecteurYoutubeInline({ idVideo, onFermer }: { idVideo: string; onFermer: () => void }) {
@@ -190,7 +190,7 @@ export function LinkPreview({
         memoireApercus.ecrire(href, { apercu: vide ? null : data, echec: vide });
         if (annule) return;
         // Le backend renvoie {} (200, pas d'erreur HTTP) quand aucune
-        // métadonnée n'est trouvée -- distinct d'une erreur réseau, mais
+        // métadonnée n'est trouvée, distinct d'une erreur réseau, mais
         // même repli côté affichage : lien texte brut, jamais de carte vide.
         if (vide) {
           setEchec(true);
@@ -276,7 +276,7 @@ export function LinkPreview({
       >
         {apercu!.image && (
           <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-dj-surface-haute">
-            {/* eslint-disable-next-line @next/next/no-img-element -- aperçu externe (og:image / miniature YouTube), pas un asset local */}
+            {/* eslint-disable-next-line @next/next/no-img-element, aperçu externe (og:image / miniature YouTube), pas un asset local */}
             <img loading="lazy" decoding="async" src={apercu!.image} alt="" className="h-full w-full object-cover" />
             <span className="absolute inset-0 flex items-center justify-center bg-black/25">
               <Play size={16} className="fill-white text-white" />
@@ -294,10 +294,10 @@ export function LinkPreview({
   }
 
   // Format vidéo pour YouTube (miniature 16:9 pleine largeur, comme sur
-  // les autres plateformes) -- la carte compacte 56x56px d'avant "faisait
+  // les autres plateformes), la carte compacte 56x56px d'avant "faisait
   // petit" pour une vignette vidéo (retour de Bourama en test réel).
   // Les liens génériques restent en carte horizontale, juste agrandie.
-  // Réservé aux messages assistant (compact absent/false) -- Bourama veut
+  // Réservé aux messages assistant (compact absent/false), Bourama veut
   // garder l'ancien format côté utilisateur.
   if (idVideo && !repliCarte) {
     // Vidéo en lecture (31/07, demande Bourama : "ça se lit directement
@@ -322,7 +322,7 @@ export function LinkPreview({
       >
         {apercu!.image && (
           <span className="relative block aspect-video w-full overflow-hidden bg-dj-surface-haute">
-            {/* eslint-disable-next-line @next/next/no-img-element -- miniature YouTube externe, pas un asset local */}
+            {/* eslint-disable-next-line @next/next/no-img-element, miniature YouTube externe, pas un asset local */}
             <img loading="lazy" decoding="async" src={apercu!.image} alt="" className="h-full w-full object-cover" />
             <span className="absolute inset-0 flex items-center justify-center bg-black/20">
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-black/60">
@@ -347,7 +347,7 @@ export function LinkPreview({
         <a href={href} target="_blank" rel="noopener noreferrer" className="block no-underline">
           {apercu!.image && (
             <span className="relative block aspect-video w-full overflow-hidden bg-dj-surface-haute">
-              {/* eslint-disable-next-line @next/next/no-img-element -- miniature du site vidéo */}
+              {/* eslint-disable-next-line @next/next/no-img-element, miniature du site vidéo */}
               <img loading="lazy" decoding="async" src={apercu!.image} alt="" className="h-full w-full object-cover" />
               <span className="absolute inset-0 flex items-center justify-center bg-black/20">
                 <span className="flex h-12 w-12 items-center justify-center rounded-full bg-black/60">
@@ -383,7 +383,7 @@ export function LinkPreview({
     >
       {infos.image ? (
         <span className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-dj-surface-haute">
-          {/* eslint-disable-next-line @next/next/no-img-element -- aperçu externe (og:image), pas un asset local */}
+          {/* eslint-disable-next-line @next/next/no-img-element, aperçu externe (og:image), pas un asset local */}
           <img loading="lazy" decoding="async" src={infos.image} alt="" className="h-full w-full object-cover" />
         </span>
       ) : repliCarte ? (

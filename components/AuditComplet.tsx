@@ -18,12 +18,12 @@ import { clesRequetes } from "@/lib/clesRequetes";
 // Tableau de bord "Audit complet" d'un code (20/09/2026, demande
 // Bourama). Phase 1 : tout ce qui est affiché ici vient de données déjà
 // existantes (rattachements, conversations, meta.outils, contenu des
-// messages) -- rien de nouveau à tracker. Les points plus lourds (temps
+// messages), rien de nouveau à tracker. Les points plus lourds (temps
 // d'utilisation, niveau des élèves, notions demandées) sont à revoir
 // plus tard, volontairement absents d'ici pour ne rien afficher de faux.
 //
 // Rafraîchissement automatique toutes les 8 secondes (choix de Bourama :
-// "le plus simple, celui qui existe déjà" -- react-query déjà utilisé
+// "le plus simple, celui qui existe déjà", react-query déjà utilisé
 // partout dans l'app, pas de nouveau système de push/websocket).
 const INTERVALLE_RAFRAICHISSEMENT_MS = 8000;
 const CLE_DERNIER_CODE = "classinus_audit_dernier_code";

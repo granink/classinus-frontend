@@ -11,7 +11,7 @@
 // plusieurs sections appellent en réalité le même endpoint (ex: la liste
 // de comportements est lue à la fois par MesComportements.tsx et
 // MesCodes.tsx, la liste de dossiers de bibliothèque par
-// EspaceBibliotheque.tsx et MesCodes.tsx) -- factorisé en fonctions de
+// EspaceBibliotheque.tsx et MesCodes.tsx), factorisé en fonctions de
 // clé (comportements(agentId)) plutôt qu'une clé fixe, pour que ces
 // sections PARTAGENT une seule entrée de cache au lieu de reguêter
 // chacune de son côté.

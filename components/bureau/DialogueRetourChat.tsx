@@ -8,7 +8,7 @@ import { useGlissementFermeture } from "@/lib/useGlissementFermeture";
 
 // 27/09/2026, chantier "éditeur de code du Bureau", pont retour éditeur
 // -> chat (demande Bourama : si le code vient d'une conversation,
-// proposer un choix ; sinon toujours une nouvelle -- ce dialogue ne
+// proposer un choix ; sinon toujours une nouvelle, ce dialogue ne
 // s'affiche donc que dans le premier cas, voir EditeurCode.tsx).
 export function DialogueRetourChat({
   onOrigine,

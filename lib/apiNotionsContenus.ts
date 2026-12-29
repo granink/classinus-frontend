@@ -53,7 +53,7 @@ export async function changerStatutNotion(codeId: string, notionId: string, stat
 
 // 08/09/2026, demande Bourama : réglable directement depuis l'onglet
 // Programme (avant, `regle_comportement` n'était réglable que par l'IA
-// elle-même en conversation -- voir djiguigne-backend/core/
+// elle-même en conversation, voir djiguigne-backend/core/
 // outils_avancement_notions.py, action "definir_regle_comportement").
 export async function definirRegleNotion(codeId: string, notionId: string, regle: RegleComportementNotion | null) {
   return appelerApi(`/api/notions/${codeId}/${notionId}/regle`, {
@@ -63,7 +63,7 @@ export async function definirRegleNotion(codeId: string, notionId: string, regle
 }
 
 // Même demande (08/09/2026) : consigne texte libre à destination de
-// l'IA, à côté de regle_comportement -- voir docstring de
+// l'IA, à côté de regle_comportement, voir docstring de
 // definir_consigne_llm côté backend pour l'héritage le long de
 // l'arborescence.
 export async function definirConsigneNotion(codeId: string, notionId: string, consigne: string | null) {
@@ -91,7 +91,7 @@ export async function supprimerNotion(codeId: string, notionId: string) {
   return appelerApi(`/api/notions/${codeId}/${notionId}`, { method: "DELETE" });
 }
 
-/** Structure de notions PROPOSÉE depuis un document -- ne modifie rien en
+/** Structure de notions PROPOSÉE depuis un document, ne modifie rien en
  * base (voir core/generation_notions_llm.py), à valider/éditer côté
  * frontend avant de créer réellement chaque notion via creerNotion(). */
 export type NotionProposee = { nom: string; enfants: NotionProposee[] };
@@ -170,7 +170,7 @@ export async function listerReceveurs(contenuId: string) {
 }
 
 /** Diffuse un fichier à tous ceux qui ont entré mon code pour ce
- * contenu_id -- ajouté à la bibliothèque personnelle de chacun, pas à
+ * contenu_id, ajouté à la bibliothèque personnelle de chacun, pas à
  * la base partagée de Classinus. */
 export async function diffuserDocumentMatiere(
   contenuId: string,

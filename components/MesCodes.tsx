@@ -32,7 +32,7 @@ import { MenuActionsCarte } from "./MenuActionsCarte";
 import { CaseACocher } from "./CaseACocher";
 
 // Même agent générique que MesComportements.tsx (app/(app)/comportements/page.tsx)
-// -- "Mes comportements" n'a jamais eu de notion de rôle, un seul agentId
+// "Mes comportements" n'a jamais eu de notion de rôle, un seul agentId
 // pour tout le monde.
 const AGENT_ID = "clovis";
 
@@ -42,12 +42,12 @@ const AGENT_ID = "clovis";
  * ses trois écrans ont été supprimés du dépôt.
  *
  * Plusieurs codes possibles, pour ne pas mélanger "à qui j'envoie quoi"
- * -- chaque code peut porter, tous optionnels et combinables : une
+ * chaque code peut porter, tous optionnels et combinables : une
  * sélection de comportements déjà créés dans "Mes comportements"
  * (18/08/2026, demande Bourama : plus de texte tapé ici, référence
- * vivante -- voir ChampComportement), un ou plusieurs dossiers de
+ * vivante, voir ChampComportement), un ou plusieurs dossiers de
  * bibliothèque déjà créés (02/09/2026, demande Bourama : remplace
- * l'ancien "Partager ma bibliothèque" tout ou rien -- voir
+ * l'ancien "Partager ma bibliothèque" tout ou rien, voir
  * ChampDossiers, chaque dossier partagé synchronise son contenu actuel
  * ET tous ses ajouts futurs, sous-dossiers compris), un texte libre.
  * Vivant : modifier un champ met à jour ce que voient tous les
@@ -62,7 +62,7 @@ const AGENT_ID = "clovis";
 export function MesCodes({ sansEnTete = false }: { sansEnTete?: boolean } = {}) {
   // 17/09/2026 (chantier persistance/cache) : `mesComportements` et
   // `mesDossiers` partagent leur clé de cache avec MesComportements.tsx
-  // et EspaceBibliotheque.tsx respectivement (même donnée, même clé) --
+  // et EspaceBibliotheque.tsx respectivement (même donnée, même clé),
   // une modification faite ici se répercute là-bas sans nouveau fetch,
   // et inversement. `codes` reste propre à cette section.
   const queryClient = useQueryClient();
@@ -98,13 +98,13 @@ export function MesCodes({ sansEnTete = false }: { sansEnTete?: boolean } = {}) 
   // ouvrir un skill (existant OU en création) directement depuis "Mes
   // codes", sans repasser par "Mes comportements". `codeId` = le code
   // depuis lequel l'éditeur a été ouvert (utilisé pour l'attache
-  // automatique à la création, voir onCree plus bas) -- reste utile même
+  // automatique à la création, voir onCree plus bas), reste utile même
   // pour un skill ouvert en lecture/édition simple, non attaché à ce code.
   const [editeurComportement, setEditeurComportement] = useState<{ id: string | null; codeId: string } | null>(null);
   const { enSortie: editeurEnSortie, demarrerFermeture: fermerEditeurAnime } = useFermetureAnimee();
 
   // Même principe pour les dossiers, mais la Bibliothèque elle-même gère
-  // sa création/son contenu -- pas de onCree/onModifie/onSupprime à
+  // sa création/son contenu, pas de onCree/onModifie/onSupprime à
   // câbler ici, juste l'ouvrir scopée sur le bon dossier (voir
   // EspaceBibliotheque.tsx, prop dossierInitialId) et resynchroniser la
   // liste des codes/dossiers à la fermeture (l'attache a pu changer
@@ -113,7 +113,7 @@ export function MesCodes({ sansEnTete = false }: { sansEnTete?: boolean } = {}) 
   const { enSortie: dossierEnSortie, demarrerFermeture: fermerDossierAnime } = useFermetureAnimee();
 
   // Vue divisée sur desktop (code à gauche, éditeur à droite), panneau
-  // plein écran par-dessus sur mobile -- même convention que ChatFlottant.tsx
+  // plein écran par-dessus sur mobile, même convention que ChatFlottant.tsx
   // (window.matchMedia au montage, pas au rendu serveur).
   const [estDesktop, setEstDesktop] = useState(false);
   useEffect(() => {
@@ -123,7 +123,7 @@ export function MesCodes({ sansEnTete = false }: { sansEnTete?: boolean } = {}) 
   // Chargement initial porté par les trois useQuery plus haut. Ces trois
   // fonctions gardent leur nom pour ne pas toucher leurs nombreux points
   // d'appel plus bas (création/édition/suppression de code, panneau
-  // dossier...) -- elles invalident la clé de cache concernée au lieu de
+  // dossier...), elles invalident la clé de cache concernée au lieu de
   // reguêter et réécrire l'état local elles-mêmes.
   function chargerDossiers() {
     queryClient.invalidateQueries({ queryKey: clesRequetes.bibliothequeDossiers });
@@ -325,10 +325,10 @@ export function MesCodes({ sansEnTete = false }: { sansEnTete?: boolean } = {}) 
   );
 
   // Skill ouvert (id fourni) ou en création (id === null) depuis "Mes
-  // codes" -- même composant que "Mes comportements", voir
+  // codes", même composant que "Mes comportements", voir
   // EditeurComportement.tsx. L'onglet "Codes" à l'intérieur permet
   // d'attacher/détacher ce skill à N'IMPORTE quel code, pas seulement
-  // celui d'où l'éditeur a été ouvert -- d'où le rechargement complet
+  // celui d'où l'éditeur a été ouvert, d'où le rechargement complet
   // (charger + chargerComportements) à la fermeture plutôt qu'un patch
   // local ciblé sur un seul code.
   const editeurJsx = editeurComportement && (
@@ -358,7 +358,7 @@ export function MesCodes({ sansEnTete = false }: { sansEnTete?: boolean } = {}) 
     />
   );
 
-  // Dossier ouvert depuis "Mes codes" -- monte la vraie Bibliothèque
+  // Dossier ouvert depuis "Mes codes", monte la vraie Bibliothèque
   // (EspaceBibliotheque.tsx), scopée sur ce dossier via dossierInitialId,
   // habillée d'un petit en-tête "Fermer" (ce composant n'en a pas nativement,
   // normalement toute une page/onglet, jamais embarqué ailleurs jusqu'ici).
@@ -410,7 +410,7 @@ export function MesCodes({ sansEnTete = false }: { sansEnTete?: boolean } = {}) 
 }
 
 /**
- * 12/09/2026, chantier "Mes codes = un vrai éditeur" -- Bourama : "elle
+ * 12/09/2026, chantier "Mes codes = un vrai éditeur", Bourama : "elle
  * ressemble toujours à un formulaire". Refonte : plus de sections
  * labellisées empilées (Nom / Skills / Dossiers / Texte libre), tout ce
  * qui est attaché à un code se lit comme un ensemble de puces cliquables
@@ -449,7 +449,7 @@ function CarteCode({
   onSauverComportements: (ids: string[]) => void;
   onSauverDossiers: (ids: string[]) => void;
   // 25/09/2026, demande Bourama : "l'élève peut choisir lui-même son
-  // mode source et son mode pédagogique" -- coché par défaut. Décoché
+  // mode source et son mode pédagogique", coché par défaut. Décoché
   // -> côté élève, le sélecteur disparaît ET sa demande explicite à
   // Clovis de changer de mode est refusée (voir
   // core/outils_changement_mode.py).

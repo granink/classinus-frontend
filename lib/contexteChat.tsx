@@ -21,7 +21,7 @@ import { useConversationEnCoursMemorisee } from "@/lib/conversationEnCoursMemori
 
 // "plein_ecran" retiré du type le 07/09/2026 (chantier "chat plein écran
 // = vraie section", étape 5) : /chat est désormais une route comme les
-// autres, plus un état de ce contexte -- ChatFlottant.tsx ne gère plus
+// autres, plus un état de ce contexte, ChatFlottant.tsx ne gère plus
 // que la bulle fermée et le popup mini.
 export type EtatChat = "fermee" | "mini";
 
@@ -30,7 +30,7 @@ export const AGENT_INVITE_ID = "clovis";
 // Étape 1 (07/09/2026, chantier "chat plein écran = vraie section") :
 // types + état de la conversation (agent, messages, historique...)
 // déplacés ici depuis ChatFlottant.tsx, où ils vivaient en state local.
-// Comportement inchangé -- ChatFlottant.tsx reste le seul composant qui
+// Comportement inchangé, ChatFlottant.tsx reste le seul composant qui
 // les lit/écrit pour l'instant, seule leur adresse mémoire change, pour
 // qu'une future route /chat (étape 2) puisse un jour lire exactement la
 // même conversation sans que ChatFlottant.tsx reste monté en permanence.
@@ -112,7 +112,7 @@ function versFilConversation(f: PageFilsApi["fils"][number]): FilConversation {
 type ContexteChatValeur = {
   etat: EtatChat;
   setEtat: (etat: EtatChat) => void;
-  // Étape 1 -- état de la conversation, avant local à ChatFlottant.tsx.
+  // Étape 1, état de la conversation, avant local à ChatFlottant.tsx.
   chargement: "chargement" | "pret" | "erreur";
   setChargement: (v: "chargement" | "pret" | "erreur") => void;
   erreur: string | null;
@@ -159,7 +159,7 @@ type ContexteChatValeur = {
   // Fondu de fermeture (18/08/2026, demande Bourama : "le popup disparaît
   // ... brut, j'aime pas"). Remonté ici depuis ChatFlottant.tsx le
   // 30/08/2026 (audit "fermeture brutale du chat depuis le tiroir mobile")
-  // -- AVANT, cette logique vivait uniquement en local dans ChatFlottant
+  // AVANT, cette logique vivait uniquement en local dans ChatFlottant
   // (son propre bouton Fermer), et useFermerChat ci-dessous appelait
   // directement setEtat("fermee") sans fondu : deux comportements
   // différents pour fermer le même chat selon le déclencheur. Maintenant
@@ -169,7 +169,7 @@ type ContexteChatValeur = {
   fermerAvecFondu: () => void;
   // Préremplissage d'une NOUVELLE conversation (Partie 5, chantier
   // "confiance pédagogique", 06/09/2026) : un texte à déposer dans la
-  // barre de saisie dès l'ouverture, sans l'envoyer -- utilisé par le
+  // barre de saisie dès l'ouverture, sans l'envoyer, utilisé par le
   // flux "corriger un signalement" (voir ListeCorrectionsProf.tsx et
   // useOuvrirChatAvecTexte plus bas), qui prépare le contexte pour que
   // le prof n'ait plus qu'à taper ou dicter sa correction. Consommé une
@@ -179,7 +179,7 @@ type ContexteChatValeur = {
   setDemandePrefill: (texte: string | null) => void;
   // 07/09/2026, bug signalé Bourama : cliquer sur une conversation
   // récente (EcranAccueil.tsx, "Activité récente") ouvrait bien le chat
-  // mais ne chargeait jamais cette conversation précise -- rien ne
+  // mais ne chargeait jamais cette conversation précise, rien ne
   // transmettait son conversation_id jusqu'à ChatFlottant.tsx (seul
   // composant qui sait charger un fil via selectionnerConversation).
   // Même esprit que demandePrefill ci-dessus, pour sélectionner une
@@ -192,7 +192,7 @@ type ContexteChatValeur = {
   // Guide de decouverte, etape 4 (16/09/2026, demande Bourama, voir
   // specs-guide-decouverte.md) : meme esprit que demandePrefill
   // ci-dessus, mais avec un conversation_id CHOISI PAR L'APPELANT plutot
-  // qu'un id genere au hasard par ChatFlottant -- necessaire pour que
+  // qu'un id genere au hasard par ChatFlottant, necessaire pour que
   // useOuvrirGuide() puisse activer le mode guide cote serveur (PUT
   // .../guide-actif) AVANT que ce fil existe reellement, avec le meme id
   // que celui que ChatFlottant adoptera a l'ouverture. Sans ca, le tout
@@ -268,18 +268,18 @@ export type DemandeVoixEnAttente = {
 // L'état du chat flottant (fermee/mini/plein_ecran) vivait auparavant
 // dans ChatFlottant.tsx lui-même. Remonté ici, au niveau du layout racine (InteractionGlobale.tsx), pour
 // pouvoir être piloté depuis d'autres écrans (ex: bouton "Ouvrir le
-// chat" sur l'écran d'accueil, 16/08/2026) -- ChatFlottant devient un
+// chat" sur l'écran d'accueil, 16/08/2026), ChatFlottant devient un
 // composant contrôlé (etat + setEtat reçus en props).
 export const ContexteChat = createContext<ContexteChatValeur | null>(null);
 
-// Durée du fondu de fermeture -- doit rester synchronisée avec la
+// Durée du fondu de fermeture, doit rester synchronisée avec la
 // transition CSS (duration-200) appliquée dans ChatFlottant.tsx sur les
 // classes de sortie (opacity-0 scale-95).
 const DUREE_FERMETURE_MS = 200;
 
 // Fournisseur de la valeur de contexte, monté une seule fois dans
 // InteractionGlobale.tsx (même esprit que useFournirFenetres dans
-// contexteFenetres.tsx) -- centralise l'état ET le mécanisme de fondu de
+// contexteFenetres.tsx), centralise l'état ET le mécanisme de fondu de
 // fermeture, pour que tout composant sous ContexteChat.Provider (chat
 // lui-même, tiroir mobile, popups de sections) ferme le chat exactement
 // de la même façon.
@@ -298,7 +298,7 @@ export function useFournirContexteChat(): ContexteChatValeur {
   const [demandeOuvrirConversation, setDemandeOuvrirConversation] = useState<{ conversationId: string | null } | null>(
     null
   );
-  // Guide de decouverte, etape 4 -- voir le type ci-dessus.
+  // Guide de decouverte, etape 4, voir le type ci-dessus.
   const [demandeGuide, setDemandeGuide] = useState<{ conversationId: string; texte: string } | null>(null);
   const messagesEnAttenteRef = useRef<{ texte: string; fichiers: File[] }[]>([]);
   const [nbMessagesEnAttente, setNbMessagesEnAttente] = useState(0);
@@ -359,7 +359,7 @@ export function useFournirContexteChat(): ContexteChatValeur {
     return demande;
   }, []);
 
-  // Étape 1 -- état de la conversation, avant local à ChatFlottant.tsx.
+  // Étape 1, état de la conversation, avant local à ChatFlottant.tsx.
   const [chargement, setChargement] = useState<"chargement" | "pret" | "erreur">("chargement");
   const [erreur, setErreur] = useState<string | null>(null);
   const [agent, setAgent] = useState<AgentDetail | null>(null);
@@ -424,7 +424,7 @@ export function useFournirContexteChat(): ContexteChatValeur {
   // (également monté une seule fois dans InteractionGlobale.tsx), pour qu'il ne
   // se déclenche qu'UNE FOIS quel que soit le nombre de composants qui
   // liront ce contexte ensuite (ChatFlottant.tsx aujourd'hui, la future
-  // route /chat demain) -- sans ce déplacement, une future page /chat
+  // route /chat demain), sans ce déplacement, une future page /chat
   // montée EN PLUS de ChatFlottant (toujours présent au niveau du
   // layout) aurait redéclenché son propre fetch en double.
   useEffect(() => {
@@ -711,7 +711,7 @@ export function useFournirContexteChat(): ContexteChatValeur {
   // 07/09/2026, même correctif préventif que useFournirContexteRetour
   // (lib/contexteRetour.tsx) : cet objet était recréé à chaque re-rendu
   // d'InteractionGlobale.tsx (qui fournit ce contexte), même quand rien ici n'avait
-  // réellement changé -- les fonctions setState/fermerAvecFondu sont déjà
+  // réellement changé, les fonctions setState/fermerAvecFondu sont déjà
   // stables, seules les valeurs d'état ci-dessous changent vraiment.
   // Mémoiser évite que du code dépendant de l'identité de cet objet (dans
   // un useEffect par exemple) se redéclenche pour une mauvaise raison,
@@ -810,7 +810,7 @@ export function useFournirContexteChat(): ContexteChatValeur {
 }
 
 // Partie 5 (06/09/2026) : ouvre le chat plein écran sur une NOUVELLE
-// conversation préremplie avec `texte` -- seul point d'entrée de ce
+// conversation préremplie avec `texte`, seul point d'entrée de ce
 // mécanisme, pour que tout futur appelant (pas seulement
 // ListeCorrectionsProf.tsx) passe par le même chemin plutôt que de
 // manipuler etat/demandePrefill séparément et risquer de les désynchroniser.
@@ -839,13 +839,13 @@ export function useOuvrirChatAvecTexte() {
 // specs-guide-decouverte.md dans ce depot). Toujours une NOUVELLE
 // conversation dediee (meme choix que useOuvrirChatAvecTexte
 // ci-dessus, pour la meme raison : un parcours du guide n'a rien a
-// faire mele au fil de devoirs en cours) -- id genere ICI plutot que
+// faire mele au fil de devoirs en cours), id genere ICI plutot que
 // laisse a nouvelleConversation() de ChatFlottant.tsx, pour pouvoir
 // activer le mode guide cote serveur (PUT .../guide-actif) AVANT que
 // ChatFlottant.tsx n'adopte ce meme id (voir demandeGuide plus haut).
 // Le mode guide reste actif sur cette conversation cote serveur tant
 // que rien ne le desactive explicitement (aucun mecanisme de
-// desactivation encore construit a cette etape -- voir
+// desactivation encore construit a cette etape, voir
 // specs-guide-decouverte.md, "ce qui n'est pas encore traite").
 export function useOuvrirGuide() {
   const ctx = useContext(ContexteChat);
@@ -859,7 +859,7 @@ export function useOuvrirGuide() {
       });
     } catch (e) {
       // Un utilisateur non connecte (chat anonyme, voir 02-chat.md de la
-      // base de connaissance) n'a pas de session -- la route exige un
+      // base de connaissance) n'a pas de session, la route exige un
       // utilisateur authentifie (meme limite que persona_pedagogique).
       // On ouvre quand meme le chat normalement plutot que de bloquer le
       // clic : Classinus repondra sans le mode guide actif dans ce cas.
@@ -905,13 +905,13 @@ export function useOuvrirDemo() {
 // specs-demo-decouverte.md dans clovis-frontend) : ouvre le Guide visuel,
 // porté par le canal en direct (curseur + bulle par-dessus l'appli, voir
 // lib/contexteCanalEnDirect.tsx) plutôt que par le panneau de chat
-// classique -- même raison technique que le canal en direct "assistant
+// classique, même raison technique que le canal en direct "assistant
 // autonome" : canal_en_direct doit valoir true dès le tout premier
 // message pour que les outils de clic soient forcés (voir core/main.py,
 // condition `if canal_en_direct:`), ce que seule une session du canal
 // sait faire, pas une conversation de chat normale. D'où ce hook séparé
 // de useOuvrirGuide ci-dessus (qui, lui, reste sur le chat classique
-// pour le guide textuel -- comportement inchangé). La Démo n'utilise
+// pour le guide textuel, comportement inchangé). La Démo n'utilise
 // plus ce hook (voir useOuvrirDemo ci-dessus).
 //
 // Même id choisi AVANT activation que useOuvrirGuide, pour pouvoir
@@ -933,14 +933,14 @@ export function useOuvrirDecouverteCanal() {
       // Même choix que useOuvrirGuide ci-dessus : un utilisateur non
       // connecté n'a pas de session, la route exige un utilisateur
       // authentifié. On active quand même le canal plutôt que de
-      // bloquer le clic -- Classinus répondra sans le mode découverte
+      // bloquer le clic, Classinus répondra sans le mode découverte
       // actif dans ce cas (comportement normal du canal en direct).
       console.error("Erreur activation découverte (canal):", e);
     }
     canal.activer(conversationId);
     const texte = "Lance le guide de découverte visuel de Classinus.";
     // setTimeout(0) volontaire, pas un oubli : canal.activer() ci-dessus
-    // ne fait que programmer les setState (actif, conversationId) --
+    // ne fait que programmer les setState (actif, conversationId),
     // envoyerMessageEtudiant lit conversationId via obtenirConversationIdCanal
     // (lib/canalAgentApplicatif.ts), qui lit le pont canalGlobal, lui-même
     // mis à jour par l'effet enregistrerCanalEnDirect de InteractionGlobale.tsx
@@ -968,10 +968,10 @@ export function useOuvrirChat() {
 
 // 07/09/2026, bug signalé Bourama : cliquer sur une conversation
 // récente dans "Activité récente" (EcranAccueil.tsx) ouvrait le chat
-// mais ne chargeait rien -- ouvrirChat() ci-dessus n'a jamais eu de
+// mais ne chargeait rien, ouvrirChat() ci-dessus n'a jamais eu de
 // notion de QUELLE conversation ouvrir. Dépose l'id demandé dans le
 // contexte partagé (demandeOuvrirConversation) puis ouvre le chat en
-// mini (même format que le bouton "Ouvrir le chat" de EcranAccueil) --
+// mini (même format que le bouton "Ouvrir le chat" de EcranAccueil),
 // consommé par ChatFlottant.tsx, seul composant qui sait charger un fil
 // via selectionnerConversation, une fois l'agent chargé.
 export function useOuvrirConversation() {
@@ -985,7 +985,7 @@ export function useOuvrirConversation() {
 // 27/09/2026, chantier "éditeur de code du Bureau", pont retour éditeur
 // -> chat (voir components/bureau/EditeurCode.tsx) : équivalents plein
 // écran (route /chat) des deux hooks ci-dessus/de nouvelleConversation()
-// -- ceux du dessus ouvrent la popup mini (Activité récente), pas
+// ceux du dessus ouvrent la popup mini (Activité récente), pas
 // utilisables ici puisque l'éditeur est une vraie page à part, pas montée
 // sous ChatFlottant.tsx. Consommés par l'effet ajouté dans
 // ChatSection.tsx (même esprit que celui de ChatFlottant.tsx un peu plus
@@ -994,7 +994,7 @@ export function useOuvrirConversationPleinEcran() {
   const ctx = useContext(ContexteChat);
   const router = useRouter();
   // 27/09/2026, demande Bourama : depuis l'éditeur, le code doit arriver
-  // comme BROUILLON dans la conversation d'origine (pas envoyé) --
+  // comme BROUILLON dans la conversation d'origine (pas envoyé),
   // texteInitial optionnel, lu par la barre de saisie au montage (voir
   // ChatSection.tsx, qui le vide en quittant la page).
   return (conversationId: string | null, texteInitial?: string) => {
@@ -1008,7 +1008,7 @@ export function useOuvrirConversationPleinEcran() {
 // éditeur -> chat") : "Vers le chat" n'emmenait jamais le code, seule la
 // navigation avait lieu. `texteInitial` optionnel dépose le texte dans
 // texteInitialConversation (même champ lu par ChatIA via demandePrefill/
-// ChatFlottant.tsx, voir plus haut) avant la navigation -- ce hook fait
+// ChatFlottant.tsx, voir plus haut) avant la navigation, ce hook fait
 // déjà lui-même la réinitialisation de conversation, pas besoin de
 // passer par demandePrefill + son effet (ChatFlottant uniquement).
 export function useNouvelleConversationPleinEcran() {
@@ -1025,7 +1025,7 @@ export function useNouvelleConversationPleinEcran() {
 
 // 30/08/2026, tiroir mobile du chat plein écran (AppSidebar.tsx,
 // contexteChat=true) : les liens du "Plus" repris de BlocsMenuPlus qui
-// n'ont pas d'id de section (Accueil, Paramètres, Rappels -- pas
+// n'ont pas d'id de section (Accueil, Paramètres, Rappels, pas
 // d'équivalent OngletId, donc pas de fenêtre flottante possible via
 // ouvrirFenetre) doivent fermer le chat avant de naviguer, sinon la
 // page cible se charge derrière le chat toujours ouvert (fixed inset-0
@@ -1040,7 +1040,7 @@ export function useNouvelleConversationPleinEcran() {
 // Correctif (05/09/2026, demande Bourama : "faut qu'il ne se ferme pas
 // brutement") : le choix ci-dessus (fermeture instantanée, sans fondu)
 // est abandonné pour fermerChatEtNaviguer (voir AppSidebar.tsx) au
-// profit de useFermerChatAvecFondu juste en dessous -- pendant les 200ms
+// profit de useFermerChatAvecFondu juste en dessous, pendant les 200ms
 // de fondu, le chat plein écran reste affiché (opacité décroissante)
 // PAR-DESSUS la page de destination déjà chargée derrière lui, ce qui
 // est maintenant le comportement recherché plutôt qu'un défaut à éviter.
@@ -1054,7 +1054,7 @@ export function useFermerChat() {
 // 05/09/2026, demande Bourama (voir commentaire ci-dessus) : variante
 // avec fondu de useFermerChat, pour tout appelant qui ferme le chat en
 // réaction à une vraie navigation déjà déclenchée (fermerChatEtNaviguer)
-// -- même mécanisme que le bouton "Fermer" du chat plein écran
+// même mécanisme que le bouton "Fermer" du chat plein écran
 // (ChatFlottant.tsx), qui utilise déjà directement ctx.fermerAvecFondu.
 export function useFermerChatAvecFondu() {
   const ctx = useContext(ContexteChat);

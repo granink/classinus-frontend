@@ -11,7 +11,7 @@ import type { ActionSelection } from "./BarreActionsSelection";
 
 // 13/09/2026, demande Bourama : sur mobile (et mobile installé), les
 // cartes de la Bibliothèque (perso/publique, fichiers/dossiers) et de Mes
-// codes entassaient jusqu'à 6 boutons icône côte à côte -- obligé de
+// codes entassaient jusqu'à 6 boutons icône côte à côte, obligé de
 // cacher certains, et même les noms restants perdaient en lisibilité,
 // faute de place. Bourama a tranché : un seul bouton par carte. Ce
 // composant remplace toute rangée de boutons d'action par un unique

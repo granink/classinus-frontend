@@ -100,7 +100,7 @@ function FichierDeLArchive({ entree, onRetour }: { entree: EntreeArchive; onReto
             <code className="hljs" dangerouslySetInnerHTML={{ __html: contenu.html }} />
           </pre>
         )}
-        {/* eslint-disable-next-line @next/next/no-img-element -- image extraite en mémoire */}
+        {/* eslint-disable-next-line @next/next/no-img-element, image extraite en mémoire */}
         {contenu?.genre === "image" && <img loading="lazy" decoding="async" src={contenu.adresse} alt={nom} className="mx-auto max-w-full" />}
         {(contenu?.genre === "aucun" || contenu?.genre === "erreur") && (
           <p className="p-6 text-center text-sm text-dj-texte-muet">

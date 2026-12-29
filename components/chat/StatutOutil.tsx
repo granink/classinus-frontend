@@ -4,7 +4,7 @@
 
 import { Loader2, CheckCircle2, XCircle } from "lucide-react";
 
-// Affiche l'état "en train d'utiliser un outil" pendant une réponse --
+// Affiche l'état "en train d'utiliser un outil" pendant une réponse,
 // consomme les événements SSE {"type": "statut" | "statut_termine", ...}
 // que core/main.py:chat() émet déjà (voir sa docstring) mais que
 // ChatIA.tsx ignorait jusqu'ici ("pas encore affichés dans cette première

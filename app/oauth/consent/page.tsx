@@ -19,18 +19,18 @@ import { messageErreurAuthentification } from "@/lib/erreurs";
  * de renvoyer le contrôle au client externe une fois la décision prise.
  *
  * Le vrai travail OAuth (génération des codes, jetons, etc.) est géré
- * entièrement par Supabase -- cette page ne fait que : vérifier que
+ * entièrement par Supabase, cette page ne fait que : vérifier que
  * l'utilisateur est connecté, afficher qui demande l'accès, et transmettre
  * sa décision (approuver/refuser) via l'API JS `supabase.auth.oauth.*`.
  *
- * Sécurité : jamais de mot de passe ni de token manipulés ici -- exactement
+ * Sécurité : jamais de mot de passe ni de token manipulés ici, exactement
  * la même logique que app/(app)/connexion/page.tsx (lib/supabase.ts, client
  * unique). Si l'utilisateur n'est pas connecté, on le renvoie vers
  * /connexion avec un retour vers cette page (même `authorization_id`), et
  * on revient ici automatiquement après connexion.
  *
  * IMPORTANT (branding Classinus) : cette page ne doit jamais mentionner
- * "Djiguignè" -- voir README section identité produit. Seul le nom
+ * "Djiguignè", voir README section identité produit. Seul le nom
  * du client OAuth (ex. "Claude"), fourni par Supabase, est affiché.
  */
 
@@ -56,7 +56,7 @@ function libelleScope(scope: string): string {
   return LIBELLES_SCOPES[scope] ?? scope;
 }
 
-// useSearchParams() oblige Next.js à traiter la page en rendu client --
+// useSearchParams() oblige Next.js à traiter la page en rendu client,
 // doit être isolé dans un composant séparé, enveloppé de <Suspense>,
 // sinon `next build` échoue ("should be wrapped in a suspense boundary").
 export default function PageConsentementOAuth() {

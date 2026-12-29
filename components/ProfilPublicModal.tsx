@@ -15,28 +15,28 @@ import { SectionCommentairesCatalogue } from "@/components/SectionCommentairesCa
  * 18/09/2026, chantier "profil contributeur bibliotheque publique",
  * étape 8 : popup ouvert depuis le bouton "Détails" d'une carte
  * fichier/dossier public (voir BibliothequePublique.tsx), affiche
- * bio/nom/photo du contributeur -- ou un état "profil non public" si
+ * bio/nom/photo du contributeur, ou un état "profil non public" si
  * la personne n'a pas activé ce réglage (étape 1/4). Même langage
  * visuel et même mécanique de fermeture animée que
  * VoirSkillRecuModal.tsx (pas de fermeture brute, demande Bourama).
  *
  * 19/09/2026 (correctif, demande Bourama) : les 4 analytiques
  * (BlocAnalytiqueCarte, jusque-là affichées en permanence sur la
- * carte) sont désormais repliées ICI, en tête de cette même modale --
+ * carte) sont désormais repliées ICI, en tête de cette même modale,
  * le profil du contributeur n'est plus le seul sujet de la modale,
  * juste une section parmi d'autres. `compteurs` optionnel : peut être
  * absent si le lot d'analytiques n'a pas encore chargé, ou si
- * l'élément n'a pas encore de compteurs -- BlocAnalytiqueCarte gère
+ * l'élément n'a pas encore de compteurs, BlocAnalytiqueCarte gère
  * déjà ce cas (rend null). `userId` également optionnel désormais :
- * un élément peut avoir des analytiques sans contributeur connu --
+ * un élément peut avoir des analytiques sans contributeur connu,
  * dans ce cas la section profil est simplement absente, la modale
  * ne montre que les analytiques.
  *
  * 19/09/2026 (correctif, demande Bourama) : la section commentaires
- * (SectionCommentairesCatalogue.tsx, étape 10 -- repliée par défaut,
+ * (SectionCommentairesCatalogue.tsx, étape 10, repliée par défaut,
  * compteur total visible replié, scroll infini au dépli, déjà prête
  * telle quelle) rejoint ici les analytiques et le profil, en dernier
- * -- elle n'était branchée que sur les pages de détail dédiées
+ * elle n'était branchée que sur les pages de détail dédiées
  * (fichier/dossier/skill), pas encore sur cette modale "Détails".
  * `element` optionnel : absent pour un appel qui n'a que le profil
  * (aucun cas actuel, mais garde la modale réutilisable telle quelle).

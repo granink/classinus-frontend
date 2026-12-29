@@ -18,7 +18,7 @@ import { copierVersBibliothequePersonnelle } from "@/lib/api";
 import { TelechargerCopierModal } from "@/components/TelechargerCopierModal";
 import { GardeApercu } from "./GardeApercu";
 
-// Remplace le panneau latéral (retiré, 2026-07-20 -- Bourama a préféré
+// Remplace le panneau latéral (retiré, 2026-07-20, Bourama a préféré
 // revenir au déroulement dans le fil, avec un vrai plein écran plutôt
 // qu'une division d'écran). Même composant partagé pour code, widget et
 // PDF : chip replié -> déroulé dans le fil -> plein écran, avec les
@@ -33,13 +33,13 @@ import { GardeApercu } from "./GardeApercu";
 //
 // Double représentation des actions, demande explicite de Bourama :
 //   - En haut du contenu déroulé : boutons AVEC texte (Copier/Télécharger/
-//     Agrandir), en bas : bouton Fermer AVEC texte -- lisibles à l'arrivée
+//     Agrandir), en bas : bouton Fermer AVEC texte, lisibles à l'arrivée
 //     sur le bloc.
 //   - Rail d'icônes SANS texte, position sticky (colle en haut du bloc
 //     tant qu'on scrolle dedans, puis part avec le bloc une fois dépassé).
 //     11/09/2026, demande Bourama : mutuellement exclusif avec la rangée
 //     du haut (n'apparaît que quand elle sort du champ, voir hautVisible
-//     plus bas) et invisible par défaut même dans ce cas -- ne devient
+//     plus bas) et invisible par défaut même dans ce cas, ne devient
 //     visible qu'au survol (desktop) ou au tap (mobile, railActifTactile).
 //     Ne se démonte jamais (juste opacity), pas de scroll listener JS
 //     custom (IntersectionObserver + sticky natif).
@@ -65,7 +65,7 @@ export function BlocExpansible({
   hrefTelechargement?: string;
   // 13/09/2026, demande Bourama : présent quand ce fichier vient de la
   // bibliothèque publique (voir FichierChip.tsx, useEntreePubliqueParUrl)
-  // -- fait apparaître "Ajouter à ma bibliothèque" à côté du
+  // fait apparaître "Ajouter à ma bibliothèque" à côté du
   // téléchargement réel, via TelechargerCopierModal, au lieu du
   // téléchargement direct.
   idBibliothequePublique?: string | null;
@@ -80,7 +80,7 @@ export function BlocExpansible({
   // 20/09/2026, correctif Bourama : quand `enfant` est une <iframe>
   // (widget interactif, aperçu Office), un tap DANS le contenu est
   // entièrement capté par l'iframe et ne remonte jamais à
-  // basculerRailTactile ci-dessous -- sur mobile, il n'existe alors
+  // basculerRailTactile ci-dessous, sur mobile, il n'existe alors
   // aucun moyen de faire apparaître le rail d'icônes une fois la rangée
   // du haut scrollée hors champ (bouton Agrandir bloqué derrière
   // l'iframe). Ce drapeau retire la dépendance au tap/survol pour ce
@@ -92,7 +92,7 @@ export function BlocExpansible({
   // (pour l'instant seulement ContenuMarkdown, voir FichierChip.tsx)
   // d'ajouter ses propres boutons dans la MÊME rangée du haut et le MÊME
   // rail sticky que Copier/Télécharger/Agrandir, au lieu d'un bandeau
-  // séparé -- reçoit avecTexte pour rendre soit une version avec texte
+  // séparé, reçoit avecTexte pour rendre soit une version avec texte
   // (rangée du haut), soit icône seule (rail), exactement comme
   // BoutonsActions ci-dessous.
   actionsSupplementaires?: (avecTexte: boolean) => ReactNode;
@@ -123,9 +123,9 @@ export function BlocExpansible({
 
   // 11/09/2026, demande Bourama : le rail d'icônes sticky (sans texte) et
   // la rangée de boutons du haut (avec texte) doivent être mutuellement
-  // exclusifs -- le rail n'a de sens que quand la rangée du haut est
+  // exclusifs, le rail n'a de sens que quand la rangée du haut est
   // scrollée hors champ. `hautVisible` suit ça via IntersectionObserver
-  // sur `topRowRef` (rangée du haut, mode non-plein-écran uniquement --
+  // sur `topRowRef` (rangée du haut, mode non-plein-écran uniquement,
   // l'en-tête du mode plein écran est fixe dans PleinEcranApercu, donc
   // hors sujet ici).
   const etatTelechargement = useEtatTelechargement(hrefTelechargement);
@@ -145,7 +145,7 @@ export function BlocExpansible({
     // ou plein écran -> pas de rangée du haut à observer).
   }, [ouvert, pleinEcran]);
 
-  // Sur mobile il n'y a pas de :hover -- "apparition au tap" (demande
+  // Sur mobile il n'y a pas de :hover, "apparition au tap" (demande
   // Bourama, 11/09) : un tap dans la zone du contenu bascule la
   // visibilité du rail, qui se recache tout seul après un délai (même
   // logique que les contrôles d'un lecteur vidéo). Sans effet quand
@@ -172,7 +172,7 @@ export function BlocExpansible({
   }, []);
 
   // 18/08/2026, voir lib/useFermetureAnimee.ts : anime la fermeture du
-  // plein écran (PleinEcranApercu) -- ne concerne QUE ce mode, pas le
+  // plein écran (PleinEcranApercu), ne concerne QUE ce mode, pas le
   // repli inline (contenuPrincipal), qui ne passe pas par lui.
   const { enSortie, demarrerFermeture } = useFermetureAnimee();
 
@@ -199,7 +199,7 @@ export function BlocExpansible({
     if (!direct) setOuvert(false);
   }
 
-  // Barre d'actions -- réutilisée telle quelle en haut du déroulé, dans
+  // Barre d'actions, réutilisée telle quelle en haut du déroulé, dans
   // le rail sticky (icônes seules), et dans l'en-tête plein écran.
   // surAgrandir absent : pas de bouton Agrandir ni Rétrécir (plein écran sur téléphone, il n'y a pas
   // d'état intermédiaire où rétrécir).
@@ -243,11 +243,11 @@ export function BlocExpansible({
     );
   }
 
-  // 11/09/2026 -- visible seulement quand la rangée du haut a disparu du
+  // 11/09/2026, visible seulement quand la rangée du haut a disparu du
   // champ (hautVisible=false), et dans ce cas seulement au survol
   // (desktop) ou après un tap (mobile, voir railActifTactile). Jamais
   // démonté ni display:none (juste opacity + pointer-events), pour une
-  // transition fluide et pas de saut de mise en page -- demande explicite
+  // transition fluide et pas de saut de mise en page, demande explicite
   // de Bourama.
   const railVisible = !hautVisible && railActifTactile;
   // Chaque branche liste TOUTES ses classes opacity/pointer-events (rien
@@ -277,7 +277,7 @@ export function BlocExpansible({
 
       <div className="group/rail relative" data-apercu-inline="" onClick={basculerRailTactile}>
         {/* Rail d'icônes sticky, en overlay HORS FLUX (absolute inset-0
-            plutôt que float-right) -- le float précédent réservait de la
+            plutôt que float-right), le float précédent réservait de la
             largeur dans le flux normal et écrasait/compressait le
             contenu qui suit (ex. les boutons Formaté/Brut de
             ContenuMarkdown, qui se retrouvaient visuellement fusionnés
@@ -373,14 +373,14 @@ export function BlocExpansible({
           {/* 13/09/2026, bug remonté par Bourama en plein écran : le
               markdown déborde ET les boutons Formaté/Brut (en-tête sticky
               de ContenuMarkdown) disparaissent. Cause : ce conteneur était
-              `overflow-auto` (x ET y) -- s'il scrolle aussi à l'horizontale,
+              `overflow-auto` (x ET y), s'il scrolle aussi à l'horizontale,
               il devient l'ancêtre de référence du `sticky top-0` de
-              ContenuMarkdown, qui n'est sticky que verticalement -- tout
+              ContenuMarkdown, qui n'est sticky que verticalement, tout
               défilement horizontal ICI fait donc glisser l'en-tête hors
               champ avec le reste. Le contenu (tableaux, blocs de code) gère
               déjà lui-même son propre débordement horizontal localement
               (overflow-x-auto sur chaque tableau/bloc, voir
-              VisionneuseBibliotheque.tsx) -- ce conteneur n'a donc besoin
+              VisionneuseBibliotheque.tsx), ce conteneur n'a donc besoin
               de scroller qu'à la verticale. `overflow-x-hidden` +
               `w-full max-w-full min-w-0` empêchent tout élément interne de
               forcer une largeur plus grande que le panneau plutôt que de
@@ -391,7 +391,7 @@ export function BlocExpansible({
               // widget/aperçu Office ouvrait bien le grand panneau, mais
               // l'iframe elle-même gardait sa hauteur fixe pensée pour la
               // vue repliée dans le fil (h-96 pour le widget, 75vh pour
-              // Office) -- le contenu réel restait donc minuscule au milieu
+              // Office), le contenu réel restait donc minuscule au milieu
               // d'un panneau presque vide, comme si "Agrandir" n'avait rien
               // fait. Force l'iframe à remplir tout l'espace vertical
               // réellement disponible ici, seulement pour ce cas précis

@@ -59,7 +59,7 @@ export function traiterFichiersJoints(fichiers: File[]): Promise<PromiseSettledR
       if (type === "image") {
         const url = await uploaderImageChat(fichier);
         // Le lien réel doit aussi être en TEXTE dans le message, pas
-        // seulement envoyé à part pour l'analyse visuelle (image_url) --
+        // seulement envoyé à part pour l'analyse visuelle (image_url),
         // sinon l'IA "voit" l'image via la vision mais n'a jamais son
         // adresse réelle en mémoire, et invente un lien si on la lui
         // redemande plus tard (repéré en test réel, 2026-07-23).

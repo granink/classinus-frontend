@@ -177,7 +177,7 @@ export function ContenuOngletBibliotheque({ actionsPourFichier, badgeInfoId, bas
 
       {/* Fil d'ariane (03/09/2026, refonte demandée par Bourama) : plus de
           label racine affiché seul ("Bibliothèque") quand on n'est nulle
-          part -- juste une flèche pour remonter d'un niveau quand on est
+          part, juste une flèche pour remonter d'un niveau quand on est
           dans un dossier, cette zone ne prend aucune place à la racine.
           Les actions dossier ("Nouveau dossier", "Ajouter des fichiers
           ici") ont été fusionnées dans le "+" flottant existant plus bas
@@ -238,8 +238,8 @@ export function ContenuOngletBibliotheque({ actionsPourFichier, badgeInfoId, bas
 
       {/* Skeleton précis (30/08/2026, audit Bourama) : reproduit la vraie
           composition de chaque ligne (dossier ET fichier partagent le même
-          gabarit -- voir plus bas) plutôt qu'un bloc plein qui "avale"
-          tout -- rond d'icône h-7 w-7 identique au vrai conteneur tonal,
+          gabarit, voir plus bas) plutôt qu'un bloc plein qui "avale"
+          tout, rond d'icône h-7 w-7 identique au vrai conteneur tonal,
           une seule ligne de texte (le contenu réel n'en a qu'une ici,
           contrairement à la bibliothèque publique), largeur différente à
           chaque ligne pour ne pas se répéter à l'identique, et une zone
@@ -275,7 +275,7 @@ export function ContenuOngletBibliotheque({ actionsPourFichier, badgeInfoId, bas
       {sousDossiersAffiches.length > 0 && (
         // Liste unique : l'origine (perso vs reçu via un code) est déjà
         // gérée par le système d'onglets (dossierContientType), un dossier
-        // reçu n'apparaît que dans l'onglet "Depuis un code" -- inutile de
+        // reçu n'apparaît que dans l'onglet "Depuis un code", inutile de
         // le regrouper une deuxième fois ici. L'étiquette "Reçu de {x}"
         // reste affichée sur sa carte (CarteDossier) pour l'identifier.
         <div className="flex flex-col">
@@ -301,10 +301,10 @@ export function ContenuOngletBibliotheque({ actionsPourFichier, badgeInfoId, bas
 
       {/* 27/08/2026, refonte "Ajouter" (demande Bourama) : bouton flottant
           unique, menu au clic (Importer / Texte / Lien). Fichiers et
-          dossier partagent la même entrée "Importer" -- pas de catégorie
+          dossier partagent la même entrée "Importer", pas de catégorie
           "Dossier" séparée, juste rendue possible via un second input
           caché (webkitdirectory). CORRECTIF (27/08, encore le même jour) :
-          repassé à DROITE (la version "à gauche" cachait le profil) --
+          repassé à DROITE (la version "à gauche" cachait le profil),
           empilé juste au-dessus du ChatFlottant (monté globalement dans
           AppShell.tsx, jamais démonté au changement de page), et rendu
           plus petit que lui (h-10 vs h-12, ChatFlottant réduit lui aussi
@@ -336,7 +336,7 @@ export function ContenuOngletBibliotheque({ actionsPourFichier, badgeInfoId, bas
       />
 
       {/* +var(--dj-barre-onglets-web,0px) ajouté aux 3 calc() bottom-[...]
-          de ce bloc (28/08/2026, chantier "web mobile façon appli") --
+          de ce bloc (28/08/2026, chantier "web mobile façon appli"),
           vaut 0px sur PC, pour lever ces boutons au-dessus de
           BarreOngletsWeb.tsx (barre du bas commune au site et au natif). */}
       {(envoi || uploadDossierEnCours || uploadDansPickerEnCours) && (
@@ -349,7 +349,7 @@ export function ContenuOngletBibliotheque({ actionsPourFichier, badgeInfoId, bas
           </div>
           {/* 29/08/2026 ter, demande Bourama : contrairement au popup
               d'indexation plus bas (qui continue côté serveur), CET
-              envoi tourne dans l'onglet du navigateur -- le fermer
+              envoi tourne dans l'onglet du navigateur, le fermer
               interromprait les fichiers pas encore envoyés. Tu peux
               naviguer ailleurs dans l'app pendant ce temps, juste pas
               fermer l'onglet/l'app. */}
@@ -364,7 +364,7 @@ export function ContenuOngletBibliotheque({ actionsPourFichier, badgeInfoId, bas
           barre de progression qui bouge vraiment"). Distinct du spinner
           d'envoi ci-dessus : l'upload (stockage) est déjà terminé à ce
           stade, ce popup suit la vectorisation qui continue côté
-          SERVEUR -- fermer/quitter l'app ne l'interrompt pas, seul cet
+          SERVEUR, fermer/quitter l'app ne l'interrompt pas, seul cet
           affichage en dépend. Disparaît de lui-même une fois tous les
           fichiers du lot passés à "pret"/"echec" (voir l'useEffect qui
           maintient lotVectorisation). Décalé au-dessus du popup d'envoi
@@ -415,7 +415,7 @@ export function ContenuOngletBibliotheque({ actionsPourFichier, badgeInfoId, bas
           )}
           {/* 03/09/2026, demande Bourama : les actions "Nouveau dossier"
               et "Ajouter des fichiers ici" (jusque-là dans un bouton
-              texte séparé du fil d'ariane) fusionnées ici -- un seul "+"
+              texte séparé du fil d'ariane) fusionnées ici, un seul "+"
               flottant pour toute la Bibliothèque privée, pas un deuxième
               à côté qui ferait presque la même chose. */}
           <button
@@ -770,12 +770,12 @@ export function ContenuOngletBibliotheque({ actionsPourFichier, badgeInfoId, bas
       />
 
       {/* 25/08/2026, demande Bourama : picker inverse de la modale
-          "ranger" ci-dessus -- ici on choisit, DEPUIS un dossier ouvert,
+          "ranger" ci-dessus, ici on choisit, DEPUIS un dossier ouvert,
           quels fichiers (de partout dans la bibliothèque) y ajouter.
           Couvre à la fois "copier" (le fichier reste aussi dans son
           autre dossier / à la racine, many-to-many déjà en place) et
           "déplacer" (décocher la case ailleurs après coup, ou
-          directement ici si le fichier apparaît déjà ranged -- la case
+          directement ici si le fichier apparaît déjà ranged, la case
           reflète l'état réel, cocher/décocher suffit dans les deux
           cas). */}
       {pickerFichiersOuvert && dossierCourantId !== null && (

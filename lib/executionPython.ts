@@ -103,7 +103,7 @@ function arreterWorker() {
  * - interactif=false : entreesPrealables fournit d'avance les réponses
  *   qu'input() renverra dans l'ordre (file vide -> EOFError côté Python).
  * - argv : valeurs de sys.argv[1], sys.argv[2]... demandées d'avance
- *   (voir detecterArgv dans useExecutionPython.ts) -- contrairement à
+ *   (voir detecterArgv dans useExecutionPython.ts), contrairement à
  *   input(), il n'y a aucun moyen d'intercepter une lecture de
  *   sys.argv en cours de route pour mettre le code en pause, donc ces
  *   valeurs sont TOUJOURS demandées avant de lancer, même sur un

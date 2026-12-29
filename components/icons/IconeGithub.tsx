@@ -4,7 +4,7 @@ import { forwardRef } from "react";
 import type { LucideProps } from "lucide-react";
 
 // Vrai logo GitHub (logomark "Invertocat", tracé officiel, source Simple
-// Icons -- simpleicons.org, licence CC0-1.0, même bibliothèque que
+// Icons, simpleicons.org, licence CC0-1.0, même bibliothèque que
 // IconeNotion.tsx). Remplace l'icône lucide-react "Github", un simple
 // contour qui ne ressemble pas au vrai logo (demande de Bourama, 20/10/2026).
 //

@@ -9,7 +9,7 @@
 // langages courants en contexte étudiant, avec `plaintext` gardé comme
 // filet pour highlightAuto() (BarreDeSaisie.tsx, FichierCode.tsx,
 // BlocCode.tsx) sur du texte qui ne correspond à aucun langage enregistré.
-// hljs.getLanguage(x) renvoie alors simplement undefined -- déjà géré par
+// hljs.getLanguage(x) renvoie alors simplement undefined, déjà géré par
 // les appelants (repli sur highlightAuto ou texte brut), donc un langage
 // absent de cette liste ne casse rien, juste pas de coloration.
 //

@@ -70,7 +70,7 @@ function EspaceBibliothequeContenu({
   const masquage = useMasquage();
   const origineOnglets = ORIGINE_ONGLETS_TOUS.filter((o) => !(masquage.codes && o.id === "code_partage"));
   // 21/08/2026, demande Bourama : "un bibliothèque publique dans la
-  // section bibliothèque" -- bascule entre la bibliothèque perso
+  // section bibliothèque", bascule entre la bibliothèque perso
   // (comportement par défaut, inchangé ci-dessous) et le catalogue
   // public (nouveau composant BibliothequePublique.tsx).
   const [vue, setVue] = useState<"perso" | "publique" | "dossiers">("perso");
@@ -78,7 +78,7 @@ function EspaceBibliothequeContenu({
   // Description fixe remplacée par le bouton "i" du titre de page,
   // différente selon l'onglet ouvert (voir lib/aideSections.tsx,
   // rubriques "bibliotheque-perso" / "bibliotheque-publique" /
-  // "bibliotheque-telephone") -- correctif 02/09/2026, suite audit
+  // "bibliotheque-telephone"), correctif 02/09/2026, suite audit
   // Bourama. Rubrique "bibliotheque-telephone" ajoutée le 26/09/2026,
   // chantier SEO/AEO (demande Bourama) : cet onglet n'avait jusqu'ici
   // aucune bulle d'info du tout.
@@ -88,20 +88,20 @@ function EspaceBibliothequeContenu({
   const [sousOnglet, setSousOnglet] = useState<SousOngletBiblio>("tous");
   // 02/09/2026, demande Bourama : origine = nouvel onglet principal de la
   // vue Perso, "tous/documents/images/..." (SOUS_ONGLETS) passe dans un
-  // bouton Filtre séparé, voir filtreOuvert -- les deux filtres se
+  // bouton Filtre séparé, voir filtreOuvert, les deux filtres se
   // combinent (une origine ET un type à la fois).
   const [origineOnglet, setOrigineOnglet] = useState<OrigineOnglet>("privee");
   const [filtreOuvert, setFiltreOuvert] = useState(false);
   // 17/09/2026 (chantier persistance/cache, demande Bourama) :
   // `fichiers`/`dossiers` viennent maintenant de React Query au lieu
-  // d'un useState local -- la donnée est partagée entre TOUTES les
+  // d'un useState local, la donnée est partagée entre TOUTES les
   // instances de ce composant (donc entre deux visites successives de
   // la section, même après démontage), mise en cache, et survit à un
   // rafraîchissement de page via la persistance sessionStorage (voir
   // lib/reactQuery.tsx). `chargerFichiers`/`chargerDossiers` plus bas
   // restent des fonctions de ce nom (invalidation du cache) pour ne pas
   // devoir toucher chacun de leurs nombreux points d'appel dans ce
-  // fichier -- seul CE QU'ELLES FONT change, pas leur signature.
+  // fichier, seul CE QU'ELLES FONT change, pas leur signature.
   const queryClient = useQueryClient();
   const { data: fichiers } = useQuery({
     queryKey: clesRequetes.bibliothequeFichiers,
@@ -128,7 +128,7 @@ function EspaceBibliothequeContenu({
   const [envoi, setEnvoi] = useState(false);
   const [erreursEnvoi, setErreursEnvoi] = useState<{ nom: string; erreur: string }[]>([]);
   // 27/08/2026, refonte "Ajouter" (demande Bourama : la carte d'ajout
-  // fixe prenait toute la place) -- remplacée par un bouton flottant
+  // fixe prenait toute la place), remplacée par un bouton flottant
   // unique (voir JSX en bas) qui ouvre un petit menu (Importer / Texte /
   // Lien). Fichiers et dossier partagent la même entrée "Importer" (pas
   // de catégorie séparée pour dossier, demande explicite) ; Texte/Lien
@@ -139,9 +139,9 @@ function EspaceBibliothequeContenu({
   const [titreAjout, setTitreAjout] = useState("");
   // Upload de dossier (webkitdirectory) : fonctionne sur PC et navigateur
   // mobile, PAS dans l'app native Capacitor (limite de la plateforme,
-  // pas du code -- pas de plugin natif dédié pour l'instant, décision de
+  // pas du code, pas de plugin natif dédié pour l'instant, décision de
   // Bourama). L'arborescence exacte du dossier importé (sous-dossiers
-  // compris) est recréée dans Classinus -- voir envoyerDossierDirect plus
+  // compris) est recréée dans Classinus, voir envoyerDossierDirect plus
   // bas pour le détail et son historique de correctifs.
   //
   // 30/08/2026, audit navigation web mobile vs natif, étape 3 : le bouton
@@ -155,12 +155,12 @@ function EspaceBibliothequeContenu({
   // reste de l'écran.
   const [natifDetecte, setNatifDetecte] = useState(false);
   const [uploadDossierEnCours, setUploadDossierEnCours] = useState(false);
-  // Visiteur sans compte (refonte "Mon espace = l'app") -- section
+  // Visiteur sans compte (refonte "Mon espace = l'app"), section
   // auparavant inatteignable sans compte, même détection que
   // MesComportements.tsx : 401 -> CTA plutôt qu'une liste vide.
   const [sansCompte, setSansCompte] = useState(false);
   // Fenêtre de prévisualisation (17/08, Bourama : "rien pour ouvrir
-  // chaque type dans l'app") -- remplace l'ouverture en nouvel onglet.
+  // chaque type dans l'app"), remplace l'ouverture en nouvel onglet.
   const [fichierOuvert, setFichierOuvert] = useState<FichierBiblio | null>(null);
 
   // Navigation par dossier : pile du fil d'ariane, null = racine.
@@ -170,7 +170,7 @@ function EspaceBibliothequeContenu({
   // 12/09/2026, chantier "Mes codes = un vrai éditeur" (demande Bourama) :
   // `dossierInitialId`, fourni par un appelant qui monte cette vue depuis
   // "Mes codes" (voir MesCodes.tsx), fait s'ouvrir directement sur ce
-  // dossier au lieu de la racine -- même vue Bibliothèque, pas une copie
+  // dossier au lieu de la racine, même vue Bibliothèque, pas une copie
   // réduite. N'applique qu'une fois (ref, pas de re-navigation forcée si
   // l'utilisateur remonte ensuite lui-même dans l'arborescence).
   const dossierInitialApplique = useRef(false);
@@ -198,17 +198,17 @@ function EspaceBibliothequeContenu({
   // 25/08/2026, demande Bourama : depuis l'INTÉRIEUR d'un dossier
   // (jusque-là aucune action possible une fois dedans), pouvoir y faire
   // entrer directement des fichiers déjà existants ailleurs dans la
-  // bibliothèque -- même mécanique many-to-many que fichierARanger,
+  // bibliothèque, même mécanique many-to-many que fichierARanger,
   // juste vue depuis l'autre sens (un dossier, plusieurs fichiers) au
   // lieu d'un fichier, plusieurs dossiers.
   const [pickerFichiersOuvert, setPickerFichiersOuvert] = useState(false);
   const [uploadDansPickerEnCours, setUploadDansPickerEnCours] = useState(false);
   // 25/08/2026, demande Bourama : "pour les fichiers existants recherche
-  // qui sait il peut en voir plusieurs" -- filtre simple par nom, la
+  // qui sait il peut en voir plusieurs", filtre simple par nom, la
   // liste pouvant vite devenir longue au fur et à mesure des uploads.
   const [rechercheFichiersExistants, setRechercheFichiersExistants] = useState("");
   // 25/08/2026, demande Bourama : "pourquoi on peut glisser pousser dans
-  // un dossier aussi" -- glisser-déposer un fichier directement sur la
+  // un dossier aussi", glisser-déposer un fichier directement sur la
   // carte d'un dossier pour l'y ranger, en plus de l'icône dossier déjà
   // sur chaque ligne (qui reste l'équivalent tactile/clavier, le
   // drag-and-drop étant inutilisable au doigt sur mobile). dossierSurvole
@@ -221,27 +221,27 @@ function EspaceBibliothequeContenu({
   // envoyerFichiersDirect etc.) ; sa vectorisation tourne à part côté
   // serveur (voir core/file_attente_vectorisation.py). `lotVectorisation`
   // suit UNIQUEMENT les fichiers ajoutés PENDANT cette session (pas tout
-  // l'historique -- sinon un lot de 3 fichiers noyé dans 500 déjà
+  // l'historique, sinon un lot de 3 fichiers noyé dans 500 déjà
   // vectorisés afficherait toujours ~100%) : `total` ne diminue jamais,
   // `enAttente` se vide au fur et à mesure (voir l'useEffect plus bas qui
-  // le confronte à `fichiers` après chaque rechargement) -- le popup
+  // le confronte à `fichiers` après chaque rechargement), le popup
   // disparaît de lui-même une fois `enAttente` vide.
   const [lotVectorisation, setLotVectorisation] = useState<{ total: number; enAttente: Set<string> } | null>(null);
   // Badge par fichier (en_attente/en_cours/echec) : info-bulle ouverte au
-  // clic OU au survol -- id du fichier concerné, null si aucune.
+  // clic OU au survol, id du fichier concerné, null si aucune.
   const [badgeInfoId, setBadgeInfoId] = useState<string | null>(null);
   // 03/09/2026, bouton "Réessayer" (demande Bourama : un fichier en échec
-  // de vectorisation restait affiché indéfiniment) -- id du fichier dont
+  // de vectorisation restait affiché indéfiniment), id du fichier dont
   // le réessai est en cours d'appel, pour désactiver le bouton le temps
   // de la requête et éviter un double-clic.
   const [reessaiEnCoursId, setReessaiEnCoursId] = useState<string | null>(null);
 
   // 29/08/2026 bis, demande Bourama : "uploader 100 PDF prend quand même
-  // un peu de temps" -- l'ENVOI lui-même (stockage, boucle séquentielle
+  // un peu de temps", l'ENVOI lui-même (stockage, boucle séquentielle
   // fichier par fichier) a aussi besoin d'une vraie progression, pas
   // seulement la vectorisation qui vient après. progressionEnvoi suit
   // "combien de fichiers sont déjà passés" sur le lot en cours d'envoi
-  // (succès + échecs confondus -- un échec fait quand même avancer la
+  // (succès + échecs confondus, un échec fait quand même avancer la
   // barre, il ne bloque pas les suivants) ; réinitialisé à null une fois
   // l'envoi terminé (voir finally de chaque fonction d'envoi).
   const [progressionEnvoi, setProgressionEnvoi] = useState<{ total: number; envoyes: number } | null>(null);
@@ -260,7 +260,7 @@ function EspaceBibliothequeContenu({
   // "echec" (voir api/bibliotheque_utilisateur.py:reessayer_vectorisation).
   // Mise à jour optimiste du statut local à "en_attente" pour que le
   // point rouge redevienne aussitôt le spinner (en_attente/en_cours),
-  // sans attendre le prochain rechargement de la liste -- suivreVectorisation
+  // sans attendre le prochain rechargement de la liste, suivreVectorisation
   // le raccroche au popup de progression comme un fichier normalement en
   // cours de traitement.
   async function reessayerVectorisation(f: FichierBiblio) {
@@ -295,7 +295,7 @@ function EspaceBibliothequeContenu({
   }, []);
 
   // Retire du lot suivi tout fichier qui n'est plus "en_attente"/"en_cours"
-  // dès qu'un rechargement de `fichiers` le confirme -- popup à jour sans
+  // dès qu'un rechargement de `fichiers` le confirme, popup à jour sans
   // jamais avoir besoin d'actualiser la page.
   useEffect(() => {
     if (!fichiers || !lotVectorisation || lotVectorisation.enAttente.size === 0) return;
@@ -317,7 +317,7 @@ function EspaceBibliothequeContenu({
 
   // Tant qu'il reste des fichiers en attente/en cours, on réinterroge le
   // serveur régulièrement (le plus simple à maintenir, cf. décision du
-  // 29/08) -- jamais de rechargement de PAGE, juste un nouvel appel API.
+  // 29/08), jamais de rechargement de PAGE, juste un nouvel appel API.
   useEffect(() => {
     if (!lotVectorisation || lotVectorisation.enAttente.size === 0) return;
     const intervalle = setInterval(() => chargerFichiers(), 3000);
@@ -338,7 +338,7 @@ function EspaceBibliothequeContenu({
   // Le chargement initial est désormais entièrement porté par les deux
   // useQuery plus haut (React Query charge seul au montage, et sert le
   // cache existant sans reguêter si une autre section l'a déjà rempli
-  // récemment) -- l'ancien useEffect(() => { chargerFichiers();
+  // récemment), l'ancien useEffect(() => { chargerFichiers();
   // chargerDossiers(); }, []) est donc retiré, il ferait sinon doublon.
   //
   // chargerFichiers/chargerDossiers restent des fonctions de ce nom
@@ -384,15 +384,15 @@ function EspaceBibliothequeContenu({
   // Un dossier contient un fichier du type/origine filtrés s'il en a un
   // directement, OU si un de ses sous-dossiers (récursivement) en a un.
   // CORRECTIF 02/09/2026 : combine maintenant origine (onglet principal)
-  // ET type (bouton Filtre) -- c'est ce qui fait apparaître les dossiers
+  // ET type (bouton Filtre), c'est ce qui fait apparaître les dossiers
   // publics attachés (mirroir, voir core/dossiers_publics_attaches.py) au
   // bon endroit, dans l'onglet "Depuis public" et nulle part ailleurs,
   // sans rien coder de spécifique aux dossiers publics : ils sont juste
   // des dossiers normaux dont les fichiers ont origine="publique".
   // CORRECTIF 11/09/2026 : un dossier reçu via un code (d.recu_de, mirroir
-  // -- voir api/dossiers_bibliotheque.py::lister) appartient exclusivement
+  // voir api/dossiers_bibliotheque.py::lister) appartient exclusivement
   // à l'onglet "Depuis code", qu'il ait des fichiers ou non et quel que
-  // soit leur type -- il n'apparaît nulle part ailleurs. Remplace l'ancien
+  // soit leur type, il n'apparaît nulle part ailleurs. Remplace l'ancien
   // regroupement "Depuis un code" affiché en double à l'intérieur de
   // chaque onglet (ajouté le 07/09, faisait doublon avec ce système
   // d'onglets par origine qui existait déjà depuis le 04/09).
@@ -411,7 +411,7 @@ function EspaceBibliothequeContenu({
   }
 
   // Un dossier est entièrement vide s'il n'a aucun fichier, ni lui ni
-  // aucun de ses sous-dossiers à aucun niveau -- ce cas reste toujours
+  // aucun de ses sous-dossiers à aucun niveau, ce cas reste toujours
   // affiché, même dans un onglet/filtre qui ne matcherait normalement
   // rien (demande Bourama, 11/09/2026). Ne s'applique jamais à un dossier
   // reçu via un code (d.recu_de) : celui-ci suit uniquement la règle
@@ -434,7 +434,7 @@ function EspaceBibliothequeContenu({
 
   const fichiersAffiches = useMemo(() => {
     // CORRECTIF 2026-08-27 (bug remonté par Bourama : "d'abord liste
-    // plate, ensuite ça se range") -- fichiers et dossiers se chargent
+    // plate, ensuite ça se range"), fichiers et dossiers se chargent
     // en parallèle (deux appels API séparés, voir useEffect plus haut).
     // Si `fichiers` arrive avant `dossiers`, idsFichiersRanges est
     // encore vide (basé sur `dossiers ?? []`) : TOUS les fichiers
@@ -458,7 +458,7 @@ function EspaceBibliothequeContenu({
   }, [fichiers, dossiers, dossierCourantId, idsFichiersRanges, sousOnglet, origineOnglet]);
 
   // 12/09/2026, demande Bourama : sélection multiple, disponible partout
-  // dans la Bibliothèque et après filtre/recherche -- idsElementsAffiches
+  // dans la Bibliothèque et après filtre/recherche, idsElementsAffiches
   // reflète toujours ce qui est réellement visible à l'écran (dossiers
   // avant fichiers, même ordre que le rendu plus bas), condition pour que
   // "Tout sélectionner" et la sélection par plage (Shift) restent correctes
@@ -476,12 +476,12 @@ function EspaceBibliothequeContenu({
 
   // Chantier agent applicatif : le POC de câblage manuel (16/09/2026) a
   // été retiré (17/09/2026, voir plan-scan-generique-agent-applicatif.md)
-  // -- le scan générique (lib/scanElementsInteractifs.ts) détecte
+  // le scan générique (lib/scanElementsInteractifs.ts) détecte
   // maintenant automatiquement ces boutons, sans déclaration à la main.
 
   // 25/08/2026, demande Bourama ("le dossier est juste là et point") :
 // tant qu'on est DANS un dossier, un ajout (fichier, texte, lien) doit y
-// atterrir directement -- avant ce correctif, ajouter() ignorait
+// atterrir directement, avant ce correctif, ajouter() ignorait
 // totalement dossierCourantId, tout finissait "libre" à la racine, et il
 // fallait sortir du dossier pour aller "ranger" le fichier après coup.
 async function envoyerFichiersDirect(fichiersChoisis: FileList | File[]) {
@@ -523,7 +523,7 @@ async function envoyerFichiersDirect(fichiersChoisis: FileList | File[]) {
   // + navigateur mobile uniquement (voir commentaire sur
   // uploadDossierEnCours plus haut).
   // CORRECTIF (27/08, même jour) : la première version mettait tous les
-  // fichiers à plat dans un seul dossier -- Bourama veut l'arborescence
+  // fichiers à plat dans un seul dossier, Bourama veut l'arborescence
   // EXACTE (sous-dossiers compris), comme sur son PC. webkitRelativePath
   // donne le chemin complet par fichier (ex: "Cours/Chimie/td1.pdf") ; on
   // recrée chaque segment de dossier une seule fois (cache par chemin),
@@ -531,15 +531,15 @@ async function envoyerFichiersDirect(fichiersChoisis: FileList | File[]) {
   // CORRECTIF 2 (27/08, retour Bourama : "des sous-dossiers toujours pas
   // traités, ça reste à plat") : si la création d'UN segment de dossier
   // échouait (aléa réseau, session, etc.), l'ancien code renvoyait
-  // `undefined` pour ce chemin -- indiscernable du cas "à la racine,
-  // c'est normal" -- et continuait quand même à uploader tous les
+  // `undefined` pour ce chemin, indiscernable du cas "à la racine,
+  // c'est normal", et continuait quand même à uploader tous les
   // fichiers de ce sous-dossier (et de ses propres sous-dossiers), qui
   // finissaient donc "libres" à la racine, à plat, avec pour seul indice
   // une ligne d'erreur unique sur le DOSSIER (jamais sur les fichiers
   // eux-mêmes, invisible si on n'a pas fait défiler). Un dossier créé
   // avec succès mémorise maintenant son id ; un dossier en échec
   // mémorise un échec explicite et le fait REMONTER (throw) à tous ses
-  // descendants -- un fichier n'est donc plus jamais envoyé "au cas où"
+  // descendants, un fichier n'est donc plus jamais envoyé "au cas où"
   // dans le mauvais endroit : soit il part au bon endroit, soit il ne
   // part pas du tout, avec une erreur claire et complète (chemin entier,
   // pas juste le nom du fichier) dans erreursEnvoi.
@@ -561,7 +561,7 @@ async function envoyerFichiersDirect(fichiersChoisis: FileList | File[]) {
         if (id === null) throw new Error(`Le dossier « ${segments[segments.length - 1]} » n'a pas pu être créé`);
         return id;
       }
-      // Propage naturellement une éventuelle erreur du parent -- on ne
+      // Propage naturellement une éventuelle erreur du parent, on ne
       // tente jamais de créer un sous-dossier sous un parent en échec.
       const parentId = await obtenirDossierPourChemin(segments.slice(0, -1));
       const nom = segments[segments.length - 1];
@@ -589,10 +589,10 @@ async function envoyerFichiersDirect(fichiersChoisis: FileList | File[]) {
           if (resume.estZip) {
             for (const e of resume.erreurs ?? []) erreurs.push({ nom: `${chemin} › ${e.nom}`, erreur: libelleErreurZip(e.raison) });
           } else if ((ligne as { id?: string })?.id && dossierId) {
-            // Léger réessai (26/08 -- aléa réseau ponctuel observé sur
+            // Léger réessai (26/08, aléa réseau ponctuel observé sur
             // de longs envois séquentiels) : un fichier déjà envoyé ne
             // doit pas finir orphelin (non rangé, donc "à plat") pour
-            // un simple blip -- 1 nouvelle tentative avant d'abandonner.
+            // un simple blip, 1 nouvelle tentative avant d'abandonner.
             try {
               await rangerFichierDansDossier(dossierId, (ligne as { id: string }).id);
             } catch {
@@ -619,7 +619,7 @@ async function envoyerFichiersDirect(fichiersChoisis: FileList | File[]) {
   // 27/08/2026, demande Bourama : champ Titre exposé pour texte/lien
   // (déjà supporté côté API, jamais branché côté UI). Le type
   // (texte/lien) vient désormais du bouton cliqué dans le menu du FAB
-  // (modaleAjout), plus besoin de deviner via URL_REGEX -- gardé en
+  // (modaleAjout), plus besoin de deviner via URL_REGEX, gardé en
   // repli si jamais modaleAjout est null.
   async function envoyerTexteOuLien() {
     const contenu = texteOuLien.trim();
@@ -662,7 +662,7 @@ async function envoyerFichiersDirect(fichiersChoisis: FileList | File[]) {
   // 17/09/2026, demande Bourama : un CTA "avec l'IA" sur chaque fichier,
   // sur la carte ET dans l'aperçu une fois ouvert (même liste d'actions
   // passée aux deux, voir <VisionneuseBibliotheque actions=...> plus bas
-  // -- avant cet ajout, l'aperçu perso n'avait AUCUN menu d'actions,
+  // avant cet ajout, l'aperçu perso n'avait AUCUN menu d'actions,
   // contrairement à la bibliothèque publique).
   function actionsPourFichier(f: FichierBiblio) {
     return [
@@ -700,7 +700,7 @@ async function envoyerFichiersDirect(fichiersChoisis: FileList | File[]) {
   }
 
   async function creerDossier() {
-    // Nom optionnel (28/08, demande Bourama, retrofit depuis le catalogue public) -- l'API se rabat sur "Nouveau dossier" si vide.
+    // Nom optionnel (28/08, demande Bourama, retrofit depuis le catalogue public), l'API se rabat sur "Nouveau dossier" si vide.
     const nom = nouveauNomDossier.trim();
     try {
       await creerDossierBibliotheque(nom, dossierCourantId ?? undefined);
@@ -810,7 +810,7 @@ async function envoyerFichiersDirect(fichiersChoisis: FileList | File[]) {
 
   // "Ranger" en groupe (12/09/2026) : à la différence du rangement d'un
   // seul fichier (fichierARanger, cases à cocher par dossier), choisir un
-  // dossier ici l'ajoute pour TOUS les fichiers cochés d'un coup -- pas de
+  // dossier ici l'ajoute pour TOUS les fichiers cochés d'un coup, pas de
   // retrait en groupe, la notion "déjà dans ce dossier" n'étant pas la
   // même pour chaque fichier sélectionné.
   const [rangerEnGroupeOuvert, setRangerEnGroupeOuvert] = useState(false);
@@ -828,7 +828,7 @@ async function envoyerFichiersDirect(fichiersChoisis: FileList | File[]) {
   }
 
   // 25/08/2026, demande Bourama : "ajouter des fichiers ici doit aussi
-  // avoir upload direct, pas obligatoirement choisir" -- le picker
+  // avoir upload direct, pas obligatoirement choisir", le picker
   // n'offrait jusque-là que des fichiers DÉJÀ existants ailleurs dans la
   // bibliothèque. Upload direct depuis ce même panneau, rangé
   // immédiatement dans le dossier ouvert (identique à ajouter() plus
@@ -872,7 +872,7 @@ async function envoyerFichiersDirect(fichiersChoisis: FileList | File[]) {
   return (
     <div className="flex flex-col gap-4">
       {/* Onglets Perso/Publique/Dossiers, passés en composant partagé
-          OngletsSegment le 31/08/2026 (fini le pattern soulignement web) --
+          OngletsSegment le 31/08/2026 (fini le pattern soulignement web),
           voir OngletsSegment.tsx pour le détail. Fusion Dossiers du
           téléphone (26/08/2026, décision Bourama) : même plugin natif que
           la bibliothèque perso/publique mais source différente (SAF
@@ -895,7 +895,7 @@ async function envoyerFichiersDirect(fichiersChoisis: FileList | File[]) {
           onFermer={selectionMultiple.desactiver}
           actions={(() => {
             // 12/09/2026, demande Bourama : classement explicite par
-            // composition de la sélection -- que des fichiers -> toutes
+            // composition de la sélection, que des fichiers -> toutes
             // les actions fichier ; que des dossiers -> toutes les
             // actions dossier ; mélange -> seulement les actions
             // communes aux deux (Partager, Supprimer). Renommer reste à

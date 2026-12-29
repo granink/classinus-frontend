@@ -28,7 +28,7 @@ import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 //
 // Lien profond vers la bonne rubrique (pas juste la liste générale) :
 // /parametres/aide?aide=<id>, lu par components/ParametresAide.tsx pour
-// scroller/mettre en avant directement la bonne rubrique -- 19/09/2026 :
+// scroller/mettre en avant directement la bonne rubrique, 19/09/2026 :
 // Aide et support est devenue sa propre page (voir
 // lib/sectionsParametres.tsx), d'où /parametres/aide plutôt que
 // /parametres?vue=... comme du temps de l'ancien EspaceParametres.tsx à
@@ -63,7 +63,7 @@ export function BoutonInfoSection({
   // ?depuis=..., lu et reporté de page en page dans tout l'arbre
   // /decouvrir (voir lib/depuisDecouvrir.ts).
   // 01/09/2026 (Bourama : "plein de boutons qui se ferment et s'ouvrent
-  // brut") : cette bulle n'avait qu'une animation d'entrée -- même
+  // brut") : cette bulle n'avait qu'une animation d'entrée, même
   // mécanisme que lib/useFermetureAnimee.ts.
   const { enSortie, demarrerFermeture } = useFermetureAnimee();
   const fermer = () => demarrerFermeture(() => setOuvert(false));

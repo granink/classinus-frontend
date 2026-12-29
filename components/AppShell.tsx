@@ -46,9 +46,9 @@ const FenetreParametres = dynamic(
 // - la session (connecte), lue une fois et transmise à la nav + au chat
 // - la nav principale (AppSidebar)
 // - le chat flottant (ChatFlottant), jamais démonté en changeant de
-//   section -- sinon la conversation en cours serait perdue
+//   section, sinon la conversation en cours serait perdue
 // - le catalogue "Pourquoi Classinus ?", plus ouvert automatiquement à la
-//   première visite depuis le 30/08 (chantier onboarding -- raccourcir le
+//   première visite depuis le 30/08 (chantier onboarding, raccourcir le
 //   chemin vers le premier message envoyé, voir audit-ux-mobile-2026).
 //   Reste ouvrable à tout moment via AppSidebar, ChatFlottant et
 //   PaletteCommandes (onOuvrirCatalogue), rien n'est perdu en
@@ -59,33 +59,33 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [catalogueOuvert, setCatalogueOuvert] = useState(false);
   // Ajouté le 26/08/2026, Bourama : refonte navigation mobile native.
   // false par défaut (donc web/desktop inchangés) tant que le check
-  // Capacitor.isNativePlatform() n'a pas répondu -- évite un flash du
+  // Capacitor.isNativePlatform() n'a pas répondu, évite un flash du
   // hamburger web au tout premier rendu dans l'appli native.
   const [natif, setNatif] = useState(false);
   // Remonté ici depuis ChatFlottant.tsx (16/08/2026) pour pouvoir être
-  // ouvert depuis d'autres écrans -- voir lib/contexteChat.tsx et le
+  // ouvert depuis d'autres écrans, voir lib/contexteChat.tsx et le
   // bouton "Ouvrir le chat" de l'écran d'accueil.
   // 30/08/2026, audit "fermeture brutale" : etat/setEtat ET le fondu de
   // fermeture (enFermeture/fermerAvecFondu, avant local à ChatFlottant.tsx)
-  // viennent maintenant tous de ce même fournisseur -- voir
+  // viennent maintenant tous de ce même fournisseur, voir
   // lib/contexteChat.tsx.
   const contexteChatValeur = useContext(ContexteChat)!;
   const { etat: etatChat, setEtat: setEtatChat } = contexteChatValeur;
   // Ref pont entre ChatFlottant (propriétaire de nouvelleConversation) et
   // PaletteCommandes (composant frère, 22/08/2026, chantier "grandes
-  // applis") -- voir les deux fichiers.
+  // applis"), voir les deux fichiers.
   const nouvelleConversationRef = useRef<(() => void) | null>(null);
   // Fenêtres flottantes de sections par-dessus le chat plein écran
-  // (22/08/2026, demande Bourama -- voir lib/contexteFenetres.tsx).
+  // (22/08/2026, demande Bourama, voir lib/contexteFenetres.tsx).
   const fenetres = useFournirFenetres();
   // 31/08/2026, demande Bourama : le bouton retour (natif ET web mobile)
   // doit fermer ce qui est ouvert par-dessus l'appli au lieu de fermer
-  // l'appli elle-même -- voir lib/contexteRetour.tsx pour le mécanisme.
+  // l'appli elle-même, voir lib/contexteRetour.tsx pour le mécanisme.
   const contexteRetourValeur = useContext(ContexteRetour)!;
   // 09/09/2026, demande Bourama : les dossiers de la bibliothèque
   // publique (+ ceux déjà attachés) doivent être chargés dès l'ouverture
   // de l'app, en arrière-plan, pour que BibliothequePublique.tsx les
-  // affiche instantanément à l'ouverture de la section -- voir
+  // affiche instantanément à l'ouverture de la section, voir
   // lib/contexteDossiersCataloguePublic.tsx. Déclenché juste en dessous,
   // dès que la session est confirmée.
   const dossiersCataloguePublicValeur = useFournirDossiersCataloguePublic();
@@ -95,7 +95,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const minuteursValeur = useFournirMinuteurs(connecte);
   // 26/09/2026, demande Bourama : est_professeur ("Es-tu prof ?", voir
   // BureauAccueil.tsx) lu UNE SEULE FOIS ici pour toute la session
-  // d'appli, plutôt que rappelé par chaque composant qui en a besoin --
+  // d'appli, plutôt que rappelé par chaque composant qui en a besoin,
   // voir lib/contexteStatutUtilisateur.tsx. Ne prend pas `connecte` en
   // argument (contrairement à useFournirMinuteurs juste au-dessus) :
   // volontairement indépendant, voir le commentaire dans ce fichier.
@@ -163,7 +163,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   // CORRECTIF (22/09/2026, demande Bourama) : la garde globale posée le
   // 19/09/2026 (rien n'est accessible sans compte, sauf une page
-  // d'élément partagé) est retirée -- elle bloquait TOUTE page, y compris
+  // d'élément partagé) est retirée, elle bloquait TOUTE page, y compris
   // le chat (donc le mode invité 5 messages de ChatSection.tsx/
   // ChatFlottant.tsx n'était plus jamais atteignable : redirection
   // immédiate vers /inscription avant le moindre message, sur mobile
@@ -175,7 +175,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   // 09/09/2026 : préchargement en arrière-plan dès que la session est
   // confirmée (route protégée côté serveur, voir api/dossiers_catalogue_
-  // public.py) -- pas la peine d'attendre l'ouverture de la section
+  // public.py), pas la peine d'attendre l'ouverture de la section
   // Bibliothèque publique pour lancer ces deux appels.
   useEffect(() => {
     if (!connecte) return;
@@ -228,14 +228,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               n'a pas de place dans les 5 onglets directs. Étape 1 de
               l'audit navigation (30/08/2026) : web mobile a désormais son
               propre déclencheur (MenuHamburgerWeb), même mécanique que le
-              natif -- BarreOngletsWeb ci-dessous n'a plus d'onglet Plus,
+              natif, BarreOngletsWeb ci-dessous n'a plus d'onglet Plus,
               l'ancienne page /plus est devenue une redirection. */}
           {natif && <MenuHamburgerNatif connecte={connecte} />}
           <BarreOngletsWeb />
           {!natif && <MenuHamburgerWeb connecte={connecte} />}
           {/* 02/09/2026, centre de notifications (bouton cloche) :
               contrairement au hamburger (mobile uniquement, md:hidden),
-              visible mobile ET desktop -- pas de barre du haut dédiée
+              visible mobile ET desktop, pas de barre du haut dédiée
               dans cette appli, voir commentaire dans
               BoutonNotifications.tsx. */}
           <MasquerSiLecteurOuvert>
@@ -254,14 +254,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {/* 07/09/2026, décision Bourama (bug PC web signalé : profil et
               "..." affichés en double) : cette instance-ci d'AppSidebar
               (nav principale, hors chat) reste montée en permanence,
-              rail visible sur desktop -- correct tant que /chat était un
+              rail visible sur desktop, correct tant que /chat était un
               calque fixed par-dessus tout (ChatFlottant.tsx, avant étape
               5 du chantier "chat plein écran = vraie section"), qui
               recouvrait ce rail. Depuis que /chat est une vraie page
               dans <main>, ChatSection.tsx monte SA PROPRE instance
               d'AppSidebar (contexteChat=true, voir plus haut dans ce
               fichier : contexteChat=true est un sur-ensemble de la nav
-              de base, ajoute juste Nouvelle conversation/historique) --
+              de base, ajoute juste Nouvelle conversation/historique),
               les deux rails se retrouvaient donc affichés côte à côte
               sur desktop, chacun avec son propre profil/bouton "...".
               Masquée ici sur /chat, même logique que le hamburger global
@@ -272,12 +272,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <AppSidebar
               connecte={connecte}
               onOuvrirCatalogue={() => setCatalogueOuvert(true)}
-              // Toujours masqué désormais (avant : uniquement natif) --
+              // Toujours masqué désormais (avant : uniquement natif),
               // chantier "web mobile façon appli" (28/08/2026) : le menu
               // hamburger + tiroir mobile est remplacé aussi bien côté web
               // (BarreOngletsWeb ci-dessus) que côté natif (la barre d'onglets
               // native a été supprimée le 13/10/2026, refonte haut et bas). Ne concerne QUE cette instance-ci d'AppSidebar
-              // (nav principale) -- celle montée dans ChatSection.tsx pour
+              // (nav principale), celle montée dans ChatSection.tsx pour
               // le chat plein écran (contexteChat) garde son hamburger/tiroir
               // mobile inchangé, jamais touchée par ce chantier.
               masquerChromeMobile

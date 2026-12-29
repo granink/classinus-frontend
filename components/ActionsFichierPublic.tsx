@@ -35,7 +35,7 @@ export function ActionsFichierPublic({
   urlPublique?: string | null;
   nomFichier?: string | null;
   // 17/09/2026, demande Bourama : un lien (type_mime "text/uri-list")
-  // n'est pas un fichier téléchargeable -- proposer "Ouvrir le site" à
+  // n'est pas un fichier téléchargeable, proposer "Ouvrir le site" à
   // la place de BoutonTelechargerFichier, même logique que
   // VisionneuseBibliotheque.tsx (viewer interne, jusqu'ici seul endroit
   // à faire cette distinction).

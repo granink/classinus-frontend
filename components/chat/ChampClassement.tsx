@@ -12,7 +12,7 @@ import { ChevronUp, ChevronDown } from "lucide-react";
 // clovis-frontend (package.json vérifié) ; le drag HTML5 natif fonctionne
 // mal au toucher sur mobile sans librairie dédiée, ce qui contredirait
 // l'exigence mobile/pc identique des standards frontend. Signalé à
-// Bourama -- à remplacer par un vrai drag-and-drop si souhaité plus tard
+// Bourama, à remplacer par un vrai drag-and-drop si souhaité plus tard
 // (ajout de dépendance, décision à valider séparément).
 export function ChampClassement({
   elements,

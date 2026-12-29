@@ -27,7 +27,7 @@ export type PontEditeurAgent = {
   montrer: (debut: number, fin: number) => Promise<HTMLElement | null>;
 };
 
-// CORRECTIF (29/09/2026, bug réel signalé par Bourama -- le canal en
+// CORRECTIF (29/09/2026, bug réel signalé par Bourama, le canal en
 // direct répondait "éditeur fermé" alors que l'étudiant l'avait sous les
 // yeux, code affiché) : lib/canalAgentApplicatif.ts est chargé par
 // `import("./canalAgentApplicatif")` (import dynamique, depuis
@@ -35,7 +35,7 @@ export type PontEditeurAgent = {
 // ce chunk dynamique (via canalEditeurAgent.ts) que depuis le chunk
 // statique de la page /bureau/editeur (via usePontEditeurAgent.ts). Next.js
 // a fini par générer DEUX exemplaires de ce module, chacun avec son propre
-// `let pontCourant` -- l'éditeur enregistrait le pont dans un exemplaire,
+// `let pontCourant`, l'éditeur enregistrait le pont dans un exemplaire,
 // le canal lisait l'autre, resté vide pour toujours. `window` est le seul
 // objet garanti partagé entre tous les chunks d'une même page : l'état vit
 // donc ici, jamais dans une variable de module.

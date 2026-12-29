@@ -42,13 +42,13 @@ import { ROUTES_APP, estPageChat } from "@/lib/routesApp";
 //
 // 03/09/2026, test Bourama (diagnostic : window.history.pushState/
 // replaceState est réécrit en interne par Next depuis la 14.1+, ce qui
-// rend le marquage brut de contexteRetour.tsx non fiable) -- ce panneau
+// rend le marquage brut de contexteRetour.tsx non fiable), ce panneau
 // est le premier cas de test d'une approche différente : piloté par un
 // paramètre d'URL (?panneau=plus), posé/retiré uniquement via le
 // routeur Next (router.push/back), qui gère alors lui même sa vraie
 // entrée d'historique, jamais écrasée. Côté web, Next écoute déjà
 // popstate en interne (bouton retour navigateur) et remet
-// useSearchParams à jour tout seul -- plus besoin de s'enregistrer dans
+// useSearchParams à jour tout seul, plus besoin de s'enregistrer dans
 // la pile de calques de contexteRetour.tsx pour ce menu précis, qui
 // n'est donc plus du tout impliqué ici côté web (contrairement au
 // natif, voir MenuHamburgerNatif.tsx, où le bouton retour matériel
@@ -67,7 +67,7 @@ function IconeMenu() {
 
 // Corrige l'échec de build Vercel du 03/09/2026 : `useSearchParams` (voir
 // plus bas) exige d'être entouré d'un `<Suspense>` dès que le composant
-// est monté sur toute l'appli sans page dédiée -- sinon Next ne peut
+// est monté sur toute l'appli sans page dédiée, sinon Next ne peut
 // pas produire les pages statiques (export utilisé pour le build
 // Capacitor). Wrapper sans logique propre, juste pour isoler ce
 // pré-requis technique ; toute la logique reste dans la fonction
@@ -91,7 +91,7 @@ function MenuHamburgerWebInterne({ connecte }: { connecte: boolean }) {
   const [zoneMenu, setZoneMenu] = useState<HTMLDivElement | null>(null);
 
   // Seule source de vérité pour l'ouverture : le paramètre d'URL, jamais
-  // un state local -- c'est tout l'intérêt du test (voir commentaire
+  // un state local, c'est tout l'intérêt du test (voir commentaire
   // plus haut).
   const ouvert = searchParams.get("panneau") === "plus";
 
@@ -120,7 +120,7 @@ function MenuHamburgerWebInterne({ connecte }: { connecte: boolean }) {
 
   // Fermeture explicite (bouton X, clic à côté) : symétrique de
   // l'ouverture, on retire la même entrée d'historique que router.push
-  // a posée -- le bouton retour navigateur fait exactement la même
+  // a posée, le bouton retour navigateur fait exactement la même
   // chose de son côté, Next relit alors seul la nouvelle valeur de
   // useSearchParams, ce qui déclenche l'animation de sortie ci-dessus.
   function fermerMenu() {
@@ -131,7 +131,7 @@ function MenuHamburgerWebInterne({ connecte }: { connecte: boolean }) {
   // (Accueil, Paramètres, Rappels, Connecter Claude) doivent fermer le
   // chat plein écran avant de naviguer (monté globalement dans
   // AppShell.tsx indépendamment de la route, sinon la page cible se
-  // charge derrière lui et reste invisible -- voir historique complet
+  // charge derrière lui et reste invisible, voir historique complet
   // dans clovis.md). `router.replace` plutôt que `router.push` : on
   // remplace l'entrée `?panneau=plus` par la nouvelle page directement,
   // sans entrée intermédiaire à traverser en plus au retour arrière.

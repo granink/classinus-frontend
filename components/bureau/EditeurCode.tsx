@@ -43,14 +43,14 @@ const RenduMarkdownAutonome = dynamic(
 
 // 26-27/09/2026, chantier "éditeur de code du Bureau" (demande Bourama :
 // un éditeur type Thonny, dont la bibliothèque privée joue le rôle
-// d'explorateur de fichiers -- pas de panneau explorateur intégré,
+// d'explorateur de fichiers, pas de panneau explorateur intégré,
 // exactement comme Thonny lui-même n'en a pas). Chantiers A (cette page)
 // et B (pont chat <-> éditeur, BlocCode.tsx + lib/contexteChat.tsx)
-// réunis ici -- seul C (traduction des messages d'erreur,
+// réunis ici, seul C (traduction des messages d'erreur,
 // SortieExecutionCode.tsx) reste indépendant.
 // Contrat sessionStorage avec le pont chat -> éditeur (BlocCode.tsx,
 // chantier B) : la clé "classinus:editeur:payload" contient { code,
-// langage, origineConversationId? } -- lue une seule fois au montage
+// langage, origineConversationId? }, lue une seule fois au montage
 // puis vidée. Sans cette clé (éditeur ouvert directement depuis Bureau),
 // comportement inchangé : éditeur vide, pas d'origine.
 const CLE_SESSION_PAYLOAD = "classinus:editeur:payload";
@@ -187,7 +187,7 @@ export function EditeurCode() {
 
   // 27/09/2026, chantier "pont retour éditeur -> chat" (demande Bourama) :
   // choix seulement si une conversation d'origine existe (code ouvert
-  // depuis un bloc du chat) -- sinon (écrit direct dans l'éditeur, ou
+  // depuis un bloc du chat), sinon (écrit direct dans l'éditeur, ou
   // ouvert depuis la bibliothèque) toujours une nouvelle conversation,
   // sans demander.
   const codeEnBlocMarkdown = `\`\`\`${langage}\n${code}\n\`\`\``;
@@ -222,7 +222,7 @@ export function EditeurCode() {
 
   // 27/09/2026, demande Bourama (retour de test) : un bouton pour mettre
   // l'éditeur lui-même en plein écran (au-delà du plein écran d'un bloc
-  // de code isolé côté chat, voir BlocCode.tsx) -- réutilise le même
+  // de code isolé côté chat, voir BlocCode.tsx), réutilise le même
   // composant PleinEcranApercu que le reste du dépôt plutôt qu'une
   // implémentation maison.
   // 15/10/2026, demande Bourama : trop de boutons, surtout sur téléphone. Ouvrir, Enregistrer

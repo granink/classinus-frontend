@@ -75,7 +75,7 @@ export function SaisiePleinEcran({ ancrePanneauPleinEcranRef, calquePleinEcranRe
         >
           <div className="relative min-h-0 flex-1 overflow-hidden">
             {/* Même technique de calque que le composer compact (voir plus
-                haut, segmenterTexteAvecLiens) -- coloration des liens
+                haut, segmenterTexteAvecLiens), coloration des liens
                 pendant la frappe, demande de Bourama (2026-07-23) : le
                 plein écran ne doit pas perdre cette fonctionnalité. */}
             <div

@@ -34,7 +34,7 @@ import { messageErreurFichierNatif } from "./erreurs";
 // Lot 3 (30/08/2026, voir 03-navigation-recherche-nom.md) : descendre de
 // plusieurs niveaux ("ouvrir_sous_dossier") et chercher par nom dans
 // toute l'arborescence ("chercher_par_nom"), toujours en enchainant
-// listerContenu plusieurs fois -- aucune nouvelle methode native requise.
+// listerContenu plusieurs fois, aucune nouvelle methode native requise.
 // Signale une popup non bloquante (voir signalerExploration /
 // components/PopupExplorationDossier.tsx) pendant que l'une de ces deux
 // actions tourne.
@@ -47,7 +47,7 @@ type ResultatRecherche = ElementFormatte & { chemin: string[] };
 type ContenuFichierNatif = { contenuBase64: string; typeMime: string; nomFichier: string; tailleOctets: number };
 
 // Ajoute le 04/09/2026, Bourama : correction du bug "deux telephones du
-// meme compte se melangent" -- voir clovis-backend/migrations/
+// meme compte se melangent", voir clovis-backend/migrations/
 // 2026_09_04_appareil_id_ciblage.sql pour le detail cote serveur et
 // IdentifiantAppareil.kt/.swift pour la generation/persistance cote
 // natif. Le WebSocket ouvert plus bas doit desormais s'identifier avec
@@ -80,12 +80,12 @@ let pluginDossiers: PluginDossiers | null = null;
 // Resolu paresseusement au premier ouvrirCanal() natif (voir plus bas) :
 // rien ne sert de l'interroger avant d'avoir vraiment besoin d'ouvrir le
 // canal. Reste undefined tant que non resolu, "" sur le web (pas de
-// plugin Dossiers) -- distinct de "non encore resolu" pour ne jamais
+// plugin Dossiers), distinct de "non encore resolu" pour ne jamais
 // rouvrir une connexion deja identifiee sous une cle vide par erreur.
 let appareilIdCourant: string | undefined = undefined;
 
 // Ajoute le 02/09/2026, Bourama : centre de notifications (bouton
-// cloche), doit fonctionner web ET mobile -- contrairement au plugin
+// cloche), doit fonctionner web ET mobile, contrairement au plugin
 // Dossiers (natif uniquement, pas de dossier a explorer sur le
 // telephone depuis un onglet web), le canal WebSocket lui-meme est du
 // JS standard (voir `new WebSocket` plus bas), rien n'empeche de
@@ -155,11 +155,11 @@ function signalerExploration(e: EvenementExploration) {
 }
 
 /**
- * Lot 2 : traite une question "lister_contenu" -- retrouve l'uri du
+ * Lot 2 : traite une question "lister_contenu", retrouve l'uri du
  * dossier désigné correspondant à `dossier_nom` (le backend ne connaît
  * et ne manipule jamais d'uri, voir core/dossiers_designes_mobile.py côté
  * clovis-backend), liste son contenu via le plugin natif Dossiers déjà
- * existant, puis répond avec les éléments (nom, type, taille -- jamais
+ * existant, puis répond avec les éléments (nom, type, taille, jamais
  * l'uri, qui n'a aucun sens côté serveur).
  */
 async function repondreListerContenu(id: string, dossierNom: string) {
@@ -412,7 +412,7 @@ function traiterQuestion(id: string, question: unknown) {
     }
     // Ajoute le 30/08/2026 (correctif Claude chat) : Lot 4/5, jusque-la
     // codes cote backend (core/exploration_dossier_mobile.py) mais sans
-    // reponse possible cote app -- lire_fichier et chercher_par_contenu
+    // reponse possible cote app, lire_fichier et chercher_par_contenu
     // echouaient silencieusement (repondaient "Question non reconnue").
     if (q.action === "lire_fichier" && q.dossier_nom && Array.isArray(q.chemin)) {
       repondreLireFichier(id, q.dossier_nom, q.chemin);
@@ -447,7 +447,7 @@ async function ouvrirCanal() {
   // lib/supabase.ts) plutot que sur pluginDossiers directement : les
   // deux enregistrements (canal + plugin Dossiers) partent d'imports
   // dynamiques distincts, rien ne garantit que pluginDossiers soit deja
-  // pret au tout premier appel -- sur le web, "" est mis en cache tout
+  // pret au tout premier appel, sur le web, "" est mis en cache tout
   // de suite (jamais de plugin a attendre) ; en natif, tant que le
   // plugin n'est pas encore pret, on retente au prochain ouvrirCanal()
   // plutot que de figer "" par erreur.
@@ -496,7 +496,7 @@ async function ouvrirCanal() {
     try {
       const message = JSON.parse(evenement.data);
       // Ajoute le 02/09/2026 : deux formes de message possibles sur ce
-      // meme canal desormais -- {"type": "notification_nouvelle", ...}
+      // meme canal desormais, {"type": "notification_nouvelle", ...}
       // (serveur->client, fire-and-forget, voir
       // core/canal_temps_reel.py::notifier_utilisateur) distingue de
       // {"id":..., "question":...} (question->reponse existant).
@@ -553,12 +553,12 @@ function fermerCanal() {
  * coupure.
  *
  * Modifie le 02/09/2026 (Bourama, centre de notifications) : appele
- * desormais web ET natif (voir lib/supabase.ts) -- avant cette date,
+ * desormais web ET natif (voir lib/supabase.ts), avant cette date,
  * uniquement natif car seule l'exploration de dossier en avait besoin.
  * L'enregistrement du plugin Dossiers (natif uniquement) est sorti
  * d'ici, voir enregistrerPluginDossiers ci-dessus : sur le web,
  * pluginDossiers reste simplement null, et repondreListerContenu (etc.)
- * repond deja proprement une erreur explicite dans ce cas -- le serveur
+ * repond deja proprement une erreur explicite dans ce cas, le serveur
  * ne pose de toute facon jamais de question d'exploration a une session
  * web.
  */

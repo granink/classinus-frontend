@@ -3,24 +3,24 @@
 "use client";
 
 /**
- * Noeud TipTap "maths" -- un `<math-field>` MathLive live, éditable,
+ * Noeud TipTap "maths", un `<math-field>` MathLive live, éditable,
  * embarqué inline dans le document de EditeurMathsRiche.tsx.
  *
  * Contexte (01/08, demande Bourama) : "un éditeur de latex live, un vrai,
- * comme barre de saisie à part -- pas du code dans la barre de saisie".
+ * comme barre de saisie à part, pas du code dans la barre de saisie".
  * Reprend le web component déjà validé dans EditeurFormule.tsx (popup à
  * une seule formule) mais ici embarqué comme noeud d'un document riche
  * TipTap, pour pouvoir mélanger texte normal et formules live à la suite,
- * plusieurs fois, dans un seul document -- ce que le popup ne permettait
+ * plusieurs fois, dans un seul document, ce que le popup ne permettait
  * pas.
  *
  * Choix delibéré (option C retenue par Bourama) : un vrai éditeur riche
- * (ProseMirror via TipTap) plutôt que le composeur segmenté "option B" --
+ * (ProseMirror via TipTap) plutôt que le composeur segmenté "option B",
  * TipTap gère le curseur unique traversant texte/maths/texte, l'historique
- * d'undo, la sélection -- ce que l'option B (des champs séparés) n'aurait
+ * d'undo, la sélection, ce que l'option B (des champs séparés) n'aurait
  * pas donné. Ce composant N'EST PAS branché sur le textarea existant de
  * BarreDeSaisie.tsx (demande explicite : "à part, pas touche au clavier
- * existant") -- voir EditeurMathsRiche.tsx pour le document complet et
+ * existant"), voir EditeurMathsRiche.tsx pour le document complet et
  * le point d'insertion unique (un texte sérialisé) vers le message.
  */
 
@@ -30,7 +30,7 @@ import { useEffect, useRef, useState } from "react";
 import type { MathfieldElement } from "mathlive";
 
 // Le type global JSX pour <math-field> est déjà déclaré dans
-// EditeurFormule.tsx (même custom element MathLive) -- ne pas le
+// EditeurFormule.tsx (même custom element MathLive), ne pas le
 // redéclarer ici : une deuxième déclaration avec un jeu de props
 // légèrement différent fait échouer la fusion de déclarations TypeScript
 // (TS2717) sur les deux fichiers à la fois.

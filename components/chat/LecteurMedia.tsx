@@ -34,7 +34,7 @@ export function typeMedia(href: string, texteLien?: string): "audio" | "video" |
 
 // Lecteur audio et vidéo de Classinus (components/lecteurs/media, remplace depuis le 05/12/2026 les contrôles
 // natifs du navigateur) pour les liens markdown
-// qui pointent vers un fichier audio/vidéo -- le composant `a` custom de
+// qui pointent vers un fichier audio/vidéo, le composant `a` custom de
 // BulleMessage.tsx bascule ici quand `typeMedia()` reconnaît l'extension.
 //
 // Note .mov (2026-07-23) : Chrome/Firefox ne lisent pas nativement le
@@ -63,7 +63,7 @@ export function LecteurMedia({ href: hrefEnregistre, type }: { href: string; typ
   const etat = useEtatTelechargement(source);
 
   // 12/09/2026, Bourama : vrai téléchargement système sur Android (au
-  // lieu du fetch+blob web ici depuis toujours) -- voir lib/telecharger.ts.
+  // lieu du fetch+blob web ici depuis toujours), voir lib/telecharger.ts.
   function telecharger() {
     void telechargerFichier(source, nom);
   }

@@ -14,8 +14,8 @@ import { masquerFinCitationIncomplete } from "./citations";
 
 // Perf (10/08) : listes de plugins ReactMarkdown constantes, sorties du
 // composant. Définies inline dans le JSX, elles seraient recréées en
-// nouvelle référence à chaque rendu -- donc à chaque chunk reçu en
-// streaming pour le message en cours -- alors que leur contenu ne
+// nouvelle référence à chaque rendu, donc à chaque chunk reçu en
+// streaming pour le message en cours, alors que leur contenu ne
 // change jamais. Même valeurs qu'avant, juste calculées une seule fois.
 export const PLUGINS_REMARK: PluggableList = [remarkGfm, ...PLUGINS_FORMULES, remarkDomainesNus, remarkRangeesMedias, remarkRangeesFichiers];
 
@@ -33,11 +33,11 @@ export function transformerAdresse(adresse: string): string {
 export { texteBrut };
 
 // Nettoie le markdown avant lecture à voix haute (Web Speech API, voir
-// lireAVoixHaute() dans le composant) -- sans ça, la synthèse vocale lit
+// lireAVoixHaute() dans le composant), sans ça, la synthèse vocale lit
 // les symboles bruts tels quels (dièses, astérisques, syntaxe de lien),
 // ce qui donne une lecture pénible à l'oreille. Volontairement simple
 // (regex, pas un vrai parseur) : le but est une lecture agréable, pas
-// une reconstruction fidèle -- les blocs de code sont carrément sautés
+// une reconstruction fidèle, les blocs de code sont carrément sautés
 // (lire du code à voix haute n'a pas de sens).
 export function nettoyerMarkdownPourLecture(source: string): string {
   return source
@@ -59,7 +59,7 @@ export function nettoyerMarkdownPourLecture(source: string): string {
 // est traité comme un caractère ÉCHAPPÉ : le backslash est supprimé AVANT
 // même que remark-math ne voie le texte, ce qui laisse des crochets/
 // parenthèses nus et casse tout rendu LaTeX (même bug que dans l'ancien
-// chat.py Streamlit, voir _normaliser_latex -- même cause, même remède,
+// chat.py Streamlit, voir _normaliser_latex, même cause, même remède,
 // juste porté ici côté JS). On convertit donc systématiquement vers les
 // délimiteurs $$ $$, que remark-math sait consommer directement et
 // que CommonMark ne touche pas (le $ n'a pas de sens spécial pour lui).

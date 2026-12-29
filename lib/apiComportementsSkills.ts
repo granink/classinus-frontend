@@ -12,7 +12,7 @@ import { type RegleComportementNotion } from "./apiNotionsContenus";
 //
 // NOTE (21/08/2026, demande Bourama) : le mot affiché à l'utilisateur
 // est désormais "skill" ("plus connu, plus simple à expliquer et à
-// reconnaître") -- mais UNIQUEMENT le texte visible. En interne (ce
+// reconnaître"), mais UNIQUEMENT le texte visible. En interne (ce
 // type, les fonctions ci-dessous, les routes /api/.../mes-comportements,
 // les tables Supabase, les outils MCP) tout reste nommé "comportement".
 // Ne pas renommer les identifiants techniques à partir de cette demande.
@@ -38,7 +38,7 @@ export type PorteeElement = "deux" | "destinataires";
 
 // 28/09/2026, demande Bourama : les 4 onglets séparés de "Configuration"
 // (Bureau). Chacun a son propre lieu de création (son propre bouton "+"),
-// jamais un choix proposé à l'utilisateur -- cette liste sert seulement
+// jamais un choix proposé à l'utilisateur, cette liste sert seulement
 // de garde-fou de type, jamais affichée telle quelle comme un sélecteur.
 export type CategorieConfiguration = "procedure" | "regle" | "comportement" | "style";
 
@@ -49,7 +49,7 @@ export async function lireMesComportements(agentId: string, categorie?: Categori
 }
 
 // 21/08/2026, demande Bourama : "ajoute activer et désactiver aux
-// comportements" -- désactiver n'efface rien, voir le backend.
+// comportements", désactiver n'efface rien, voir le backend.
 export async function activerDesactiverComportement(agentId: string, comportementId: string, actif: boolean) {
   const resultat = await appelerApi(`/api/agents/${agentId}/mes-comportements/${comportementId}/actif`, {
     method: "PATCH",
@@ -76,7 +76,7 @@ export async function publierComportement(agentId: string, comportementId: strin
 }
 
 // 11/09/2026, demande Bourama : lien de partage direct pour un skill
-// perso -- lecture seule, pour /skills/perso/[id]. Voir GET
+// perso, lecture seule, pour /skills/perso/[id]. Voir GET
 // /api/agents/{agent_id}/mes-comportements/{comportement_id}/consultation
 // côté backend.
 export type ComportementConsultation = {
@@ -308,7 +308,7 @@ export async function ajouterComportement(
 }
 
 // 25/08/2026, demande Bourama : uploader un fichier .md directement dans
-// "Mes comportements", gardé TEL QUEL (pas de passage par l'IA -- voir
+// "Mes comportements", gardé TEL QUEL (pas de passage par l'IA, voir
 // importer_comportement_depuis_skill_md côté backend). Même pattern
 // fetch manuel que ajouterABibliothequePublique.
 export async function importerComportementDepuisFichier(agentId: string, fichier: File, nom: string) {
@@ -338,7 +338,7 @@ export async function importerComportementDepuisFichier(agentId: string, fichier
 }
 
 // Attache (lienType+lienId fournis) ou détache (les deux null) un
-// comportement DÉJÀ EXISTANT -- séparé de modifierComportement exprès,
+// comportement DÉJÀ EXISTANT, séparé de modifierComportement exprès,
 // un seul emplacement à la fois (20/08/2026, demande Bourama).
 export async function attacherComportement(agentId: string, comportementId: string, lienType: string | null, lienId: string | null) {
   const resultat = await appelerApi(`/api/agents/${agentId}/mes-comportements/${comportementId}/lien`, {
@@ -366,7 +366,7 @@ export async function modifierComportement(
 // ou tu peux l'éditer directement") : édition DIRECTE du skill généré
 // (frontmatter + corps), lue/écrite à la demande (onglet dédié), sans
 // passer par le texte brut. Éditer le texte régénère toujours le skill
-// (via modifierComportement ci-dessus) -- ces deux chemins coexistent,
+// (via modifierComportement ci-dessus), ces deux chemins coexistent,
 // le second écrasant le premier s'ils sont utilisés l'un après l'autre.
 export async function lireSkillComportement(agentId: string, comportementId: string) {
   const resultat = await appelerApi(`/api/agents/${agentId}/mes-comportements/${comportementId}/skill`);
@@ -386,7 +386,7 @@ export async function supprimerComportement(agentId: string, comportementId: str
 }
 
 // Utilisée par EspaceClovis.tsx pour savoir si l'onglet "Mes
-// comportements" doit s'afficher -- agentId toujours "clovis" ici (plus
+// comportements" doit s'afficher, agentId toujours "clovis" ici (plus
 // de rôle, voir EspaceClovis.tsx), mais la fonction reste générique.
 // Endpoint public (GET /api/agents/{id}), pas besoin d'appelerApi/auth.
 // Renvoie false silencieusement si l'agent n'existe pas ou en cas

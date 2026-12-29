@@ -9,7 +9,7 @@ import { headers } from "next/headers";
 // de manifest + service worker dans ce dépôt (voir commentaires dans
 // ces deux fichiers). Next.js génère automatiquement
 // /manifest.webmanifest à partir de ce fichier (App Router, aucun
-// package supplémentaire) -- couplé à public/sw.js +
+// package supplémentaire), couplé à public/sw.js +
 // ServiceWorkerRegistration.tsx pour l'installabilité.
 //
 // Icônes (icone-192.png, icone-512.png) régénérées le 18/08 (demande
@@ -20,7 +20,7 @@ import { headers } from "next/headers";
 // icone-192-maskable.png / icone-512-maskable.png (purpose
 // "maskable", ajoutées le 18/08) : mêmes couleurs, logo resserré dans
 // la zone de sécurité centrale, fond plein bord à bord SANS coins
-// arrondis -- c'est volontaire, le système (Android notamment) est
+// arrondis, c'est volontaire, le système (Android notamment) est
 // censé découper lui-même la forme finale (rond, carré arrondi,
 // squircle...) selon le launcher/thème de l'appareil. On ne choisit
 // pas cette forme depuis le dépôt, on donne juste au système la
@@ -32,7 +32,7 @@ import { headers } from "next/headers";
 // les tailles intermédiaires (48/72/96/128/144) regénérées à partir
 // des deux mêmes masters 512x512 déjà en place (icone-512.png pour
 // "any", icone-512-maskable.png pour "maskable"), au lieu de n'avoir
-// que 192/512 -- couverture complète des lanceurs Android qui piochent
+// que 192/512, couverture complète des lanceurs Android qui piochent
 // la taille la plus proche de leur densité d'écran plutôt que de
 // toujours redimensionner à la volée depuis la plus grande. Vérifié
 // avec Maskable.app : le logo tient largement dans la zone de sécurité

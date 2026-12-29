@@ -10,13 +10,13 @@ import { CompteRequisModal } from "@/components/CompteRequisModal";
 // Note 1-5 sur l'IA (porté de djiguigne-frontend/components/NoteAgent.tsx).
 // Contrat backend (api/agents.py) : GET .../rating public (moyenne +
 // total), POST .../rating exige un token et fait un upsert (une note
-// par user, jamais cumulée) -- pas besoin de gérer un état "déjà noté"
+// par user, jamais cumulée), pas besoin de gérer un état "déjà noté"
 // séparément, un second clic modifie simplement la note existante.
 //
 // Ouvert aux visiteurs sans compte depuis le 09/08 (décision Bourama :
 // toute la barre latérale est désormais visible sans compte) : la
 // lecture (moyenne + total) reste publique, mais noter exige un compte
-// -- géré ici via CompteRequisModal plutôt qu'un message d'erreur brut.
+// géré ici via CompteRequisModal plutôt qu'un message d'erreur brut.
 
 type Agrege = { moyenne: number | null; total: number };
 

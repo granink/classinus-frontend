@@ -15,7 +15,7 @@ Order of the project owner, 20 December 2026. These rules come before everything
 - **R2, a heavy library never weighs on startup.** Charts (recharts), code editor (CodeMirror), spreadsheet (exceljs), PDF, 3D, maps, formulas (katex, mathlive), rich editor (tiptap), archives: the file that imports them is loaded on demand with `next/dynamic`, with a skeleton of the same size. No new file may import them statically on the startup path.
 - **R3, never an `<img>` without the `loading` attribute** (`lazy`, or `eager` for an image visible as soon as the screen opens).
 - **R4, every visible text exists in English as well as in French.** The check is `npm run test:i18n`, also run by `npm run avant-livraison`. A text without its English version means the work is not finished.
-- **R5, never a double hyphen ("--") or an em or en dash in text the user can see** (displayed text, message, label, button). It is a recognizable sign of AI-written text. Use a comma, a period, a colon, parentheses, or rewrite the sentence. Comments are not concerned, and a "--" that is needed for things to work (CSS variable, command-line option) stays allowed.
+- **R5, never a double hyphen ("--") or an em or en dash in text the user can see** (displayed text, message, label, button). It is a recognizable sign of AI-written text. Use a comma, a period, a colon, parentheses, or rewrite the sentence. It also applies to comments, because the Kotlin compiler refuses "--" and the code must be able to move there one day. A "--" that is needed for things to work (CSS variable, command-line option) stays allowed.
 - **R6, never a file longer than 1500 lines.** A file that is already longer never grows again: anything new goes in a new component, hook or module, and anything that can leave the big file does.
 - **R13, never a colored icon.** An icon takes the neutral text color (`text-dj-texte`, `text-dj-texte-muet`, or the color of the button around it), never gold or a decorative hue. Error and success states are not concerned. Order of the project owner, 24 December 2026.
 - **R9, never swallow an error silently.** A `catch` block is never empty (a comment alone does not count), and `.catch(() => null)`, `.catch(() => [])` and `.catch(() => {})` are refused. Log with `console.debug` (or `console.warn`, `console.error`), re-throw, or use the error. Zero tolerated. Small scripts written as text (`__html`) are not covered.
@@ -42,7 +42,7 @@ For R3, R5, R6 and R7, the cases that existed before 20 December 2026 are listed
 
 ## Never use double hyphens or long dashes in visible text
 
-The detail is in rule R5 at the top of this file. It targets text the user can see: labels, titles, placeholders, error messages, button texts, dynamically injected text. A double hyphen and a long dash are a recognizable sign of AI-written text. Comments are not concerned. The `--` is also forbidden everywhere in Kotlin (rule R8), because the compiler refuses it.
+The detail is in rule R5 at the top of this file. It targets text the user can see: labels, titles, placeholders, error messages, button texts, dynamically injected text. A double hyphen and a long dash are a recognizable sign of AI-written text. Comments are concerned too. The `--` is also forbidden everywhere in Kotlin (rule R8), because the compiler refuses it.
 
 Instead of a long dash, use a comma, a period, a colon, parentheses, or rewrite the sentence.
 

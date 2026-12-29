@@ -102,11 +102,11 @@ export function ZoneSaisieMessage({ AFFICHER_BOUTON_APPLICATIONS, ajouterFichier
         // popup dans ChatFlottant.tsx) : bascule désormais sur la largeur
         // réellement disponible ICI (popup mini redimensionnable ou page
         // /chat) plutôt que sur la largeur de toute la fenêtre du
-        // navigateur -- md: restait "desktop" même quand la popup était
+        // navigateur, md: restait "desktop" même quand la popup était
         // rétrécie bien en dessous de 768px, coupant des morceaux de
         // cette barre. Seuil choisi (360px) : sous le défaut de la popup
         // (380px, inchangé), au-dessus de sa taille minimale (320px, voir
-        // TAILLE_MIN) -- qui bascule donc vers la version compacte
+        // TAILLE_MIN), qui bascule donc vers la version compacte
         // ci-dessous (ligne ~2211), déjà pensée pour un espace étroit.
         className="relative hidden rounded-cgpt-carte border border-dj-bordure bg-dj-surface-haute px-4 py-3 focus-within:border-dj-bordure-forte md:block"
       >
@@ -124,11 +124,11 @@ export function ZoneSaisieMessage({ AFFICHER_BOUTON_APPLICATIONS, ajouterFichier
         </button>
         {/* Éléments ajoutés avec "/" : leur nom en couleur, dans la barre elle-même (07/12/2026). */}
         <ContexteDansBarre reglages={reglagesJoints} />
-        {/* Aperçu formules (2026-07-27) -- affiché seulement si le
+        {/* Aperçu formules (2026-07-27), affiché seulement si le
             brouillon contient au moins un "$", pour ne pas dupliquer
             inutilement un simple message texte sans maths. Placé
             au-dessus du textarea (demande explicite de Bourama), lecture
-            seule, pas de curseur/sélection ici -- seulement pour
+            seule, pas de curseur/sélection ici, seulement pour
             visualiser le rendu final avant envoi. */}
         {texte.includes("$") && (
           <div
@@ -145,13 +145,13 @@ export function ZoneSaisieMessage({ AFFICHER_BOUTON_APPLICATIONS, ajouterFichier
           </div>
         )}
         <div className="relative">
-          {/* Calque de couleur -- lecture seule, non interactif
+          {/* Calque de couleur, lecture seule, non interactif
               (pointer-events-none), affiche EXACTEMENT le même texte que
               le textarea réel juste au-dessus dans le DOM (même police/
               taille/interligne/césure), avec les liens en gris souligné
               (dj-texte-muet, 24/08 : plus de couleur accent ici, réservée
               aux actions principales). Le vrai texte du textarea est rendu invisible
-              (text-transparent, voir plus bas) -- c'est ce calque qui
+              (text-transparent, voir plus bas), c'est ce calque qui
               porte toute la couleur visible. */}
           <div
             ref={calqueRef}
@@ -207,7 +207,7 @@ export function ZoneSaisieMessage({ AFFICHER_BOUTON_APPLICATIONS, ajouterFichier
         </div>
 
         {/* Éditeur maths/chimie fusionné (2026-07-27, demande Bourama :
-            "plus de popup") -- s'ouvre SOUS le champ de texte, qui lui
+            "plus de popup"), s'ouvre SOUS le champ de texte, qui lui
             reste toujours en haut, fixe. Contrôlé par le seul bouton Σ
             de la barre d'outils ci-dessous (voir EditeurFormule.tsx pour
             le détail : onglets Maths/Chimie, champ MathLive + son

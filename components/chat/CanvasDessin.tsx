@@ -7,18 +7,18 @@ import { createPortal } from "react-dom";
 import { X, Trash2, Eraser, Pencil } from "lucide-react";
 import { PanneauFlottant } from "@/components/PanneauFlottant";
 
-// Canvas de dessin (2026-07-25, demande de Bourama : usage maths --
+// Canvas de dessin (2026-07-25, demande de Bourama : usage maths,
 // géométrie, tracé de courbe, croquis fait directement dans l'app plutôt
 // que de devoir dessiner sur papier puis prendre une photo). Volontairement
 // simple : pas d'outils formes/règle/calques, juste tracé libre + gomme +
 // quelques couleurs, suffisant pour un croquis rapide qui sert de support
 // à une question. Sort un fichier PNG classique et se branche sur le MÊME
 // pipeline que "Joindre un fichier" (choisirFichier dans BarreDeSaisie.tsx)
-// -- aucun changement backend nécessaire, un dessin est traité exactement
+// aucun changement backend nécessaire, un dessin est traité exactement
 // comme une image uploadée (vision Gemini).
 //
 // Fond blanc fixe (pas le thème sombre de l'app) : un trait noir sur fond
-// sombre serait à peine visible, et ça imite une feuille de papier -- plus
+// sombre serait à peine visible, et ça imite une feuille de papier, plus
 // lisible pour le modèle de vision au moment de l'envoi.
 const COULEURS = ["#111111", "#dc2626", "#2563eb", "#16a34a"];
 const EPAISSEURS = [2, 5, 10];
@@ -30,7 +30,7 @@ export function CanvasDessin({
 }: {
   onValider: (fichier: File) => void;
   onFermer: () => void;
-  // 18/08/2026, voir lib/useFermetureAnimee.ts -- hook dans le parent
+  // 18/08/2026, voir lib/useFermetureAnimee.ts, hook dans le parent
   // (BarreDeSaisie.tsx), même raison que EditeurMathsRiche.tsx : onValider
   // ferme aussi directement, en plus de onFermer/X.
   enSortie?: boolean;
@@ -43,7 +43,7 @@ export function CanvasDessin({
   const [gomme, setGomme] = useState(false);
   const [aDessine, setADessine] = useState(false);
 
-  // Initialise un fond blanc plein -- un canvas est transparent par
+  // Initialise un fond blanc plein, un canvas est transparent par
   // défaut, ce qui donnerait un PNG à fond transparent (mauvais rendu une
   // fois envoyé si affiché sur un fond sombre ailleurs, et la gomme doit
   // avoir un blanc à révéler, pas de la transparence).

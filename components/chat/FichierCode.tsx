@@ -54,19 +54,19 @@ export function extensionCode(href: string): string | null {
 
 // 17/09/2026, demande Bourama ("un type de lien qui se transforme en
 // fichier html") : extensionCode() ci-dessus ne regarde QUE l'extension
-// dans l'URL, jamais son origine -- n'importe quel lien web externe se
+// dans l'URL, jamais son origine, n'importe quel lien web externe se
 // terminant par .html (fréquent, beaucoup de sites l'utilisent encore),
 // .md, .py, etc. était donc affiché comme un fichier de code Classinus à
 // dérouler (markup brut, souvent illisible), au lieu d'un aperçu de site
 // normal. Restreint à notre propre stockage (comme estOrigineDeConfiance
 // dans FichierChip.tsx et estNoteTexteBibliotheque dans NoteTexteChip.tsx,
-// dupliqué volontairement ici -- convention du projet, pas de dépendance
+// dupliqué volontairement ici, convention du projet, pas de dépendance
 // croisée entre petits composants) : un vrai fichier de code généré par
 // Classinus vient toujours de ce stockage ; un lien externe, même en .html,
 // retombe désormais sur le comportement normal (LinkPreview) dans
 // BulleMessage.tsx.
 // 18/09/2026 : stockage migré de Supabase vers R2 (clovis-backend,
-// core/stockage_r2.py) -- NEXT_PUBLIC_API_URL ajouté comme origine de
+// core/stockage_r2.py), NEXT_PUBLIC_API_URL ajouté comme origine de
 // confiance en plus de Supabase (anciens fichiers non migrés).
 export function estFichierCodeAffichable(href: string): boolean {
   return extensionCode(href) !== null && estOrigineDeConfiance(href);

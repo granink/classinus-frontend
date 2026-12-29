@@ -19,13 +19,13 @@ import { clesRequetes } from "@/lib/clesRequetes";
 import { lireViaCache } from "@/lib/lecturesPartagees";
 
 /**
- * Bloc "Entrer un code" (réécrit le 14/08/2026, demande Bourama --
+ * Bloc "Entrer un code" (réécrit le 14/08/2026, demande Bourama,
  * remplace le système "un code = une matière débloquée", jamais lu par
  * le chat, voir core/codes_partage.py). Entrer un code donne accès à
- * TOUT ce que ce code porte (comportement/bibliothèque/texte) -- rien à
+ * TOUT ce que ce code porte (comportement/bibliothèque/texte), rien à
  * choisir, avoir le code suffit. Le comportement reçu apparaît dans sa
  * section respective (voir ComportementsRecus.tsx), la bibliothèque se
- * copie automatiquement (voir core/codes_partage.py::propager_*) -- ce
+ * copie automatiquement (voir core/codes_partage.py::propager_*), ce
  * bloc-ci reste la vue d'ensemble de mes rattachements + le texte libre,
  * qui lui n'a pas d'autre section où vivre.
  */

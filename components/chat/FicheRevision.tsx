@@ -14,7 +14,7 @@ import { FicheTableauComparatif } from "./FicheTableauComparatif";
 import { MESSAGES } from "@/lib/erreurs";
 import { obtenirLocale } from "@/lib/i18n/locale";
 
-// Rend un bloc ```fiche du markdown -- même famille que ```qcm
+// Rend un bloc ```fiche du markdown, même famille que ```qcm
 // (QCMInteractif.tsx), ```chart (GraphiqueDonnees.tsx), ```carte
 // (CarteMessage.tsx). Ajouté le 12/09/2026 (demande Bourama, volet
 // étudiant ScholarFlow AI, item 4 des specs indépendantes) : remplace le
@@ -23,7 +23,7 @@ import { obtenirLocale } from "@/lib/i18n/locale";
 // lieu d'un résumé générique en texte brut.
 //
 // Un seul bloc markdown ```fiche, un champ "type" dans le JSON choisit
-// l'affichage interne -- option explicitement laissée au choix de
+// l'affichage interne, option explicitement laissée au choix de
 // l'implémenteur dans specs-independantes.md section 4 ("un seul case
 // 'fiche' avec un champ type"). Choisi plutôt qu'un case par type : un
 // seul point d'entrée dans le switch de BulleMessage.tsx, et le parsing
@@ -40,8 +40,8 @@ import { obtenirLocale } from "@/lib/i18n/locale";
 //
 // HORS SCOPE ICI (voir specs-independantes.md, section 4) : aucune
 // persistance (aucune décision de stockage prise pour les fiches,
-// contrairement aux QCM -- voir section 2) et aucune génération par le
-// LLM (section 6, pas encore construite) -- ce composant affiche un JSON
+// contrairement aux QCM, voir section 2) et aucune génération par le
+// LLM (section 6, pas encore construite), ce composant affiche un JSON
 // déjà produit, testé ici avec des JSON mockés pour chaque type.
 //
 // Pas de mécanisme i18n branché sur ce projet à ce jour (même constat

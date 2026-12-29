@@ -22,7 +22,7 @@ type MethodeConnexion = "email" | "telephone";
  * exactement où il était (avec son authorization_id) une fois connecté.
  *
  * Anti-redirection-ouverte : on n'accepte QUE un chemin interne
- * (commence par "/", jamais par "//" ni par un schéma "http(s)://" --
+ * (commence par "/", jamais par "//" ni par un schéma "http(s)://",
  * "//evil.com" est une URL absolue valide en JS malgré les apparences).
  * Toute valeur qui ne respecte pas ça retombe sur "/".
  */
@@ -32,7 +32,7 @@ function cheminRetourSur(valeur: string | null): string {
   return valeur;
 }
 
-// useSearchParams() oblige Next.js à traiter la page en rendu client --
+// useSearchParams() oblige Next.js à traiter la page en rendu client,
 // doit être isolé dans un composant séparé, enveloppé de <Suspense>,
 // sinon `next build` échoue ("should be wrapped in a suspense boundary").
 export default function PageConnexion() {

@@ -28,7 +28,7 @@ import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { ROUTES_APP } from "@/lib/routesApp";
 import { useGarderLeChatOuvert } from "@/lib/useGarderLeChatOuvert";
 
-// Palette de commandes (Cmd+K / Ctrl+K), 22/08/2026, demande Bourama --
+// Palette de commandes (Cmd+K / Ctrl+K), 22/08/2026, demande Bourama,
 // un des chantiers "grandes applis" (avec fil d'Ariane et historique dans
 // la nav principale). Version "complète" choisie explicitement par
 // Bourama : navigue ET déclenche des actions réelles, pas une simple
@@ -75,13 +75,13 @@ export function PaletteCommandes({
 
   // 01/09/2026 (Bourama : "plein de boutons qui se ferment et s'ouvrent
   // brut") : `if (!ouverte) return null` démontait la palette d'un coup
-  // -- même mécanisme que lib/useFermetureAnimee.ts, le composant reste
+  // même mécanisme que lib/useFermetureAnimee.ts, le composant reste
   // monté ~180ms de plus pour jouer sa sortie.
   const { enSortie, demarrerFermeture } = useFermetureAnimee();
   const fermer = () => demarrerFermeture(() => setOuverte(false));
 
   // 31/08/2026, demande Bourama : le bouton retour (natif + web mobile)
-  // doit fermer la palette au lieu de fermer toute l'appli -- voir
+  // doit fermer la palette au lieu de fermer toute l'appli, voir
   // lib/contexteRetour.tsx.
   useFermetureAuRetour(ouverte, fermer);
 

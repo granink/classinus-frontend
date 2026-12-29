@@ -4,10 +4,10 @@
 
 import { QuestionInteractive } from "@/components/chat/QuestionInteractive";
 
-// Page de démo TEMPORAIRE (Lot 2, "question riche dans le chat" --
+// Page de démo TEMPORAIRE (Lot 2, "question riche dans le chat",
 // specs-question-riche.md) : un JSON codé en dur par type, pour vérifier
 // visuellement l'affichage des 8 types avant le branchement Lot 3 (envoi
-// réel + persistance). À retirer une fois la vérification faite -- pas
+// réel + persistance). À retirer une fois la vérification faite, pas
 // liée au chat, pas dans (app), non protégée par auth exprès pour rester
 // consultable directement pendant la revue.
 

@@ -20,7 +20,7 @@ import { SelecteurCodesPartage } from "./SelecteurCodesPartage";
 import { useOuvrirChatAvecTexte } from "@/lib/contexteChat";
 
 // 07/09/2026, extrait de la carte inline qui existait avant (demande
-// Bourama : distinguer dossiers perso / reçus via un code) -- même rendu
+// Bourama : distinguer dossiers perso / reçus via un code), même rendu
 // exact, juste réutilisé pour les deux groupes, plus le badge "Reçu de X"
 // quand d.recu_de est renseigné (voir api/dossiers_bibliotheque.py::lister).
 export function CarteDossier({
@@ -150,7 +150,7 @@ export function CarteDossier({
 /**
  * 12/09/2026, chantier "Mes codes = un vrai éditeur" (demande Bourama) :
  * attacher/détacher CE dossier à un ou plusieurs codes de partage,
- * directement depuis la Bibliothèque -- même contrôle que côté "Mes
+ * directement depuis la Bibliothèque, même contrôle que côté "Mes
  * codes" et que l'onglet "Codes" d'EditeurComportement.tsx, voir
  * SelecteurCodesPartage.tsx. Replié par défaut, même principe que les
  * autres listes repliables de l'app (ChampComportement dans

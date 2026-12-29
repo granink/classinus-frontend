@@ -11,7 +11,7 @@ import { usePluginNatif } from "./usePluginNatif";
  * et les points rouges (icône Paramètres dans EspacePlus.tsx, icône
  * Profil dans AppSidebar.tsx). Ne remplace PAS MiseAJourCarte.tsx (Espace
  * Paramètres), qui garde sa propre vérification indépendante avec son
- * bouton "Vérifier" manuel -- volontairement laissée telle quelle.
+ * bouton "Vérifier" manuel, volontairement laissée telle quelle.
  *
  * Même principe de petit store partagé que useNotificationsPush.ts :
  * une seule vérification réseau (GitHub) par ouverture d'app, partagée

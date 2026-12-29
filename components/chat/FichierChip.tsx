@@ -42,18 +42,18 @@ import { codePartageFichier, fichierPartageable } from "@/lib/partagesVisuels";
 import { textesPartageVisuel } from "@/lib/textesPartageVisuel";
 import { useLocale } from "@/lib/i18n/useLocale";
 
-// CORRECTIF 2026-09-10 (demande Bourama : le nouveau lecteur -- PDF
-// mobile-friendly, Markdown, Office, texte -- n'existait QUE pour les
+// CORRECTIF 2026-09-10 (demande Bourama : le nouveau lecteur, PDF
+// mobile-friendly, Markdown, Office, texte, n'existait QUE pour les
 // sources citées dans une réponse (VisionneurPositionGlobal.tsx), pas
 // pour les fichiers uploadés/redonnés/générés dans le chat, qui
 // retombaient tous sur une simple carte "télécharger" (aucun aperçu,
 // même pour un .md). On réutilise ici les mêmes composants de rendu déjà
 // écrits pour la bibliothèque (VisionneuseBibliotheque.tsx), TELS QUELS,
 // juste affichés dans le BlocExpansible existant de ce fichier au lieu
-// du modal de VisionneurPositionGlobal.tsx -- pas de nouveau pattern
+// du modal de VisionneurPositionGlobal.tsx, pas de nouveau pattern
 // d'UI, le PDF de ce fichier fonctionnait déjà ainsi (déroulé inline).
 //
-// react-pdf/pdfjs-dist touche des API navigateur dès son import -- ce
+// react-pdf/pdfjs-dist touche des API navigateur dès son import, ce
 // fichier est importé STATIQUEMENT (BulleMessage.tsx -> ChatIA.tsx),
 // donc VisionneurPdf doit rester chargé en dynamic({ssr:false}), même
 // raison que VisionneuseBibliotheque.tsx et VisionneurPositionGlobal.tsx.
@@ -101,16 +101,16 @@ export const EXTENSIONS_FICHIER: Record<string, { icone: typeof File; libelle: s
   svg: { icone: IconeImage, libelle: "Image" },
   ppt: { icone: IconePowerPointCarte, libelle: "PowerPoint" },
   pptx: { icone: IconePowerPointCarte, libelle: "PowerPoint" },
-  // Archives (bundles, code, sites générés en zip -- voir
+  // Archives (bundles, code, sites générés en zip, voir
   // core/generation_code.py, generation_archives.py, generation_site.py)
   zip: { icone: FileArchive, libelle: "Archive ZIP" },
   // Données structurées (voir generation_donnees.py)
   json: { icone: FileJson, libelle: "JSON" },
   xml: { icone: FileCode, libelle: "XML" },
-  // Images en lien direct, pas en syntaxe markdown ![]() -- ce second cas
+  // Images en lien direct, pas en syntaxe markdown ![](), ce second cas
   // passe déjà par le renderer `img` de BulleMessage.tsx, pas par ici
   // (voir generation_images.py). Prévisualisées en vignette+zoom depuis le
-  // 31/07 (demande Bourama), voir bloc dédié plus bas -- ne passent plus
+  // 31/07 (demande Bourama), voir bloc dédié plus bas, ne passent plus
   // par la carte téléchargement générique.
   png: { icone: IconeImage, libelle: "Image" },
   jpg: { icone: IconeImage, libelle: "Image" },
@@ -121,7 +121,7 @@ export const EXTENSIONS_FICHIER: Record<string, { icone: typeof File; libelle: s
   // typeMedia() dans BulleMessage.tsx) les intercepte avant d'arriver
   // jusqu'ici, un ajout ici serait du code mort.
   glb: { icone: Box, libelle: "Modèle 3D" },
-  // LaTeX (voir core/generation_latex.py) -- sans cette entrée, le lien
+  // LaTeX (voir core/generation_latex.py), sans cette entrée, le lien
   // retombait dans le cas générique LinkPreview (aperçu de lien web),
   // qui n'a aucune métadonnée à afficher pour un fichier .tex brut, d'où
   // le rendu cassé repéré par Bourama en test réel le 27/07.
@@ -132,7 +132,7 @@ export const EXTENSIONS_FICHIER: Record<string, { icone: typeof File; libelle: s
   mk: { icone: Hammer, libelle: "Makefile" },
   // Articles de la base de connaissances renvoyés en pièce jointe tels
   // quels (voir core/serveur_mcp_generation.py::obtenir_fichier_connaissance,
-  // 18/08) -- même famille que .tex : sans cette entrée, retombe dans le
+  // 18/08), même famille que .tex : sans cette entrée, retombe dans le
   // rendu générique cassé.
   md: { icone: FileText, libelle: "Markdown" },
   // 11/10/2026, demande Bourama : le relais (clovis-backend, core/relais_fichier_externe.py)
@@ -221,23 +221,23 @@ const TYPES_IMPORTABLES_EXTERNES = new Set([
 ]);
 
 // CORRECTIF 2026-07-31 (audit sécurité, alternative après l'échec du
-// correctif sandbox="" du 31/07 -- voir plus bas, ça cassait le rendu
+// correctif sandbox="" du 31/07, voir plus bas, ça cassait le rendu
 // PDF natif du navigateur). La vraie question de sécurité n'est pas
 // "cette iframe a-t-elle un sandbox" mais "cette iframe affiche-t-elle
 // vraiment un fichier QUE NOUS AVONS GÉNÉRÉ" : `href` vient soit d'un
 // résultat d'outil (toujours une URL Supabase de notre propre bucket,
 // fiable), soit d'un lien markdown écrit librement par le modèle dans
-// son texte (voir BulleMessage.tsx) -- ce second cas n'est, en théorie,
+// son texte (voir BulleMessage.tsx), ce second cas n'est, en théorie,
 // pas garanti de pointer vers notre stockage (le system prompt le lui
 // interdit, mais ce n'est qu'une consigne, pas une contrainte technique). On
 // vérifie donc l'origine avant d'intégrer quoi que ce soit en iframe :
 // seul notre propre stockage a droit à l'aperçu intégré, n'importe
 // quelle autre origine retombe sur une carte de téléchargement simple
-// (pas d'iframe du tout) -- sans jamais toucher au rendu normal des
+// (pas d'iframe du tout), sans jamais toucher au rendu normal des
 // vrais PDF générés, qui viennent toujours d'une de ces origines.
 //
 // 18/09/2026 : le stockage a été migré de Supabase vers R2 (backend
-// clovis-backend, core/stockage_r2.py, étapes 1 à 5) -- les nouveaux
+// clovis-backend, core/stockage_r2.py, étapes 1 à 5), les nouveaux
 // fichiers sont servis depuis notre propre backend (NEXT_PUBLIC_API_URL,
 // route /fichiers/r2/...), plus depuis Supabase. Origine tout aussi
 // fiable (c'est notre backend), donc ajoutée à la liste des origines de
@@ -250,7 +250,7 @@ const TYPES_IMPORTABLES_EXTERNES = new Set([
 // remplace par une carte fichier au lieu d'un <a> souligné brut. Le
 // composant `a` custom dans BulleMessage.tsx appelle `extensionFichier()`
 // et bascule vers ce composant quand elle correspond, sinon rend le lien
-// normal -- pas de régression sur les liens web classiques.
+// normal, pas de régression sur les liens web classiques.
 export function extensionFichier(href: string, texteLien?: string): string | null {
   const ext = extensionDeLien(href);
   if (ext && ext in EXTENSIONS_FICHIER) return ext;
@@ -264,12 +264,12 @@ export function extensionFichier(href: string, texteLien?: string): string | nul
 }
 
 // 12/09/2026, Bourama : vrai téléchargement système sur Android (au lieu
-// du fetch+blob web ici depuis toujours) -- voir lib/telecharger.ts pour
+// du fetch+blob web ici depuis toujours), voir lib/telecharger.ts pour
 // le détail (DownloadManager natif + replis web/iOS inchangés).
 const telechargerFichier = telecharger;
 
 // Carte "image générée" : vignette + zoom plein écran, comme les images
-// envoyées par l'utilisateur (voir ImageMessage.tsx) -- au lieu de la
+// envoyées par l'utilisateur (voir ImageMessage.tsx), au lieu de la
 // carte téléchargement générique utilisée jusqu'ici pour toute extension
 // non-PDF, qui faisait quitter l'appli pour une simple image (31/07,
 // signalé par Bourama : "les images générées ne restent pas dans l'appli").
@@ -313,12 +313,12 @@ function ImageGenereeChip({
         className="my-2 block max-h-96 overflow-hidden rounded-xl"
         aria-label={`Agrandir ${nom}`}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element -- source dynamique (fichier généré), pas un asset local optimisable */}
+        {/* eslint-disable-next-line @next/next/no-img-element, source dynamique (fichier généré), pas un asset local optimisable */}
         <img loading="lazy" decoding="async" src={href} alt={nom} onError={() => setEnErreur(true)} className="max-h-96 w-auto" />
       </button>
 
       {ouverte && (
-        // Consolidé (audit 25/08/2026) dans VisionneuseImage.tsx -- corrige
+        // Consolidé (audit 25/08/2026) dans VisionneuseImage.tsx, corrige
         // au passage le bouton "Fermer" qui n'avait aucun onClick propre.
         <VisionneuseImage
           src={href}
@@ -418,7 +418,7 @@ function CarteDuFichier({ href: hrefEnregistre, nom, extensionForcee }: { href: 
   // 13/09/2026, demande Bourama : si l'IA a retrouvé ce fichier dans la
   // bibliothèque publique (et pas, par ex., un fichier fraîchement généré),
   // "Ajouter à ma bibliothèque" doit apparaître à côté du téléchargement
-  // réel, au même endroit -- voir lib/useEntreePubliqueParUrl.ts. Un lien
+  // réel, au même endroit, voir lib/useEntreePubliqueParUrl.ts. Un lien
   // qui n'est de toute façon pas dans notre stockage (origineFiable=false)
   // ne peut pas être une entrée publiée, inutile d'appeler le serveur.
   const idBibliothequePublique = useEntreePubliqueParUrl(href, origineFiable);
@@ -439,7 +439,7 @@ function CarteDuFichier({ href: hrefEnregistre, nom, extensionForcee }: { href: 
       ? () => ajouterFichierExterneABibliotheque(href, nom).then(() => undefined)
       : undefined;
 
-  // 20/09/2026, demande Bourama, voir BoutonsFormatBrut ci-dessus --
+  // 20/09/2026, demande Bourama, voir BoutonsFormatBrut ci-dessus,
   // déclarés sans condition (règle des Hooks) même si seule la branche
   // markdown plus bas les utilise réellement.
   const [texteMarkdown, setTexteMarkdown] = useState<string | null>(null);
@@ -470,7 +470,7 @@ function CarteDuFichier({ href: hrefEnregistre, nom, extensionForcee }: { href: 
   }
 
   // Image (png/jpg/jpeg/webp) : vignette + zoom, voir ImageGenereeChip
-  // ci-dessus. Inchangé par le correctif du 09/10 -- déjà un bon aperçu.
+  // ci-dessus. Inchangé par le correctif du 09/10, déjà un bon aperçu.
   if (infos && EXTENSIONS_IMAGE.has(infos)) {
     return <ImageGenereeChip href={relais.href} nom={nom} idBibliothequePublique={idBibliothequePublique} surCopie={surCopieExterne} />;
   }
@@ -514,7 +514,7 @@ function CarteDuFichier({ href: hrefEnregistre, nom, extensionForcee }: { href: 
   }
 
   // PDF : déroulé dans le fil comme le code et les widgets (voir
-  // BlocExpansible.tsx), inchangé depuis le 20/07 -- seul le contenu
+  // BlocExpansible.tsx), inchangé depuis le 20/07, seul le contenu
   // change : le nouveau lecteur (VisionneurPdf, @anaralabs/lector, voir
   // clovis-skills-mobile-pdf) remplace l'ancienne iframe native du
   // navigateur (illisible sur mobile, cause du correctif du 09/10).
@@ -542,7 +542,7 @@ function CarteDuFichier({ href: hrefEnregistre, nom, extensionForcee }: { href: 
   // Word/Excel/PowerPoint/OpenDocument/RTF/JSON/XML/Markdown : mêmes rendus que
   // pour une source citée (ContenuOffice/ContenuTexte/ContenuMarkdown,
   // voir VisionneuseBibliotheque.tsx), affichés dans le même
-  // BlocExpansible que le PDF ci-dessus -- avant le 09/10, ces types
+  // BlocExpansible que le PDF ci-dessus, avant le 09/10, ces types
   // tombaient tous sur la carte téléchargement générique plus bas, sans
   // aucun aperçu (signalé par Bourama, ex. les .md).
   if (infos && infos in TYPE_MIME_PAR_EXTENSION) {
@@ -577,7 +577,7 @@ function CarteDuFichier({ href: hrefEnregistre, nom, extensionForcee }: { href: 
     }
   }
 
-  // Repli : format sans aperçu ou extension inconnue -- carte
+  // Repli : format sans aperçu ou extension inconnue, carte
   // téléchargement, le clic force un vrai téléchargement (blob) au lieu
   // d'ouvrir un nouvel onglet (31/07, demande Bourama : "tous les liens
   // de téléchargement restent dans l'appli"). 13/09/2026 : si connu comme

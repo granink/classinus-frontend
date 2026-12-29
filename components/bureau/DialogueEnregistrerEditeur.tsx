@@ -19,7 +19,7 @@ import { clesRequetes } from "@/lib/clesRequetes";
 import { lireViaCache } from "@/lib/lecturesPartagees";
 
 // 26/09/2026, chantier "éditeur de code du Bureau" (demande Bourama : nom
-// obligatoire, dossier optionnel -- comme le reste de la bibliothèque,
+// obligatoire, dossier optionnel, comme le reste de la bibliothèque,
 // jamais forcé). "Aucun dossier" range le fichier à la racine, exactement
 // comme un ajout normal à la bibliothèque sans dossier_parent_id.
 const AUCUN_DOSSIER = "__aucun__";
@@ -88,7 +88,7 @@ export function DialogueEnregistrerEditeur({
         !extension || nomPropre.toLowerCase().endsWith(`.${extension}`) ? nomPropre : `${nomPropre}.${extension}`;
       const fichierBlob = new File([contenu], nomFichier, { type: "text/plain;charset=utf-8" });
       const resultat = await ajouterFichierBibliothequePersonnelle(fichierBlob, "", nomFichier, dossierParentId);
-      // Le backend peut renvoyer une forme "zip déplié" pour un .zip -- ne
+      // Le backend peut renvoyer une forme "zip déplié" pour un .zip, ne
       // s'applique jamais ici (on envoie toujours un fichier texte unique),
       // donc resultat est bien un FichierBibliothequePersonnelle.
       onEnregistre(resultat as FichierBibliothequePersonnelle);

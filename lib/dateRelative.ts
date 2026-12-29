@@ -3,7 +3,7 @@
 const RTF = new Intl.RelativeTimeFormat("fr", { numeric: "auto" });
 
 // Formate une date ISO en "il y a X" (ou "hier", "aujourd'hui")
-// -- écrit pour l'écran d'accueil (activité récente), potentiellement
+// écrit pour l'écran d'accueil (activité récente), potentiellement
 // réutilisable ailleurs (historique de chat, bibliothèque...).
 export function dateRelative(iso: string): string {
   const diffMs = new Date(iso).getTime() - Date.now();

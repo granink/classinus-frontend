@@ -3,7 +3,7 @@
 // Extensions CodeMirror par langage, pour l'éditeur de code du Bureau
 // (voir components/bureau/EditeurCode.tsx). Mêmes clés que
 // EXTENSION_PAR_LANGAGE (components/chat/BlocCode.tsx), pour rester
-// cohérent avec la détection de langage déjà utilisée côté chat -- un
+// cohérent avec la détection de langage déjà utilisée côté chat, un
 // langage absent d'ici ne casse rien, l'éditeur reste utilisable sans
 // coloration syntaxique (même philosophie que lib/coloration.ts pour
 // highlight.js).

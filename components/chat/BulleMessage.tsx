@@ -93,7 +93,7 @@ function BulleMessageInterne({
   raisonnementEnCours,
   outilsResultats,
   // Outils encore en train de s'exécuter pour CE message précis
-  // (15/09/2026, chantier "ligne connectrice") -- transmis UNIQUEMENT
+  // (15/09/2026, chantier "ligne connectrice"), transmis UNIQUEMENT
   // pour le dernier message assistant en cours de génération (voir
   // ChatIA.tsx), jamais persisté sur le message lui-même (contrairement à
   // outilsResultats/segments) puisqu'un outil "en cours" n'a par
@@ -161,7 +161,7 @@ function BulleMessageInterne({
   // apparaissaient trop loin du message, comme un bloc séparé en bas de
   // la liste au lieu d'être rattachés à CE message assistant précis).
   // raisonnement/outilsResultats viennent directement du message concerné
-  // (persistent pour tous les messages, pas seulement le dernier -- voir
+  // (persistent pour tous les messages, pas seulement le dernier, voir
   // MessageAffiche) ; raisonnementEnCours reste le seul flag transitoire,
   // vrai uniquement pour le dernier message en cours de génération.
   nomAgent?: string;
@@ -182,7 +182,7 @@ function BulleMessageInterne({
   outilsResultats?: { nomOutil: string; nomLisible: string; resultat: string; arguments?: string; argumentsAffiches?: string; resultatComplet?: string; resultatTaille?: number; action?: string; domaines?: string[]; langage?: string; idAppel?: string; texteTermine?: string; sources?: { numero: number; titre: string; url: string; extrait?: string; url_extrait?: string; reperage?: string; position_type?: "page" | "timestamp"; position_valeur?: number; type_mime?: string | null }[]; images?: { titre: string; url: string; miniature: string; credit?: string | null }[]; videos?: { titre: string; url: string; miniature?: string | null; chaine?: string | null; duree?: string | null; id_video?: string | null }[]; ressourcesUi?: RessourceUi[] }[];
   outilsEnCours?: OutilEnCours[];
   // Persona pédagogique / jonction "QCM complet" (14/09/2026) : transmis
-  // tel quel à QCMInteractif (voir le case "qcm" du switch plus bas) --
+  // tel quel à QCMInteractif (voir le case "qcm" du switch plus bas),
   // best-effort, aucun de ces deux blocs ne dépend de sa présence pour
   // s'afficher correctement.
   conversationId?: string;
@@ -216,10 +216,10 @@ function BulleMessageInterne({
 
   // Citations inline dans le texte (26/08, demande Bourama : les sources
   // doivent apparaître à la fois AU FIL DU TEXTE, là où le modèle les
-  // utilise, ET dans la liste complète en bas -- pas l'un OU l'autre).
+  // utilise, ET dans la liste complète en bas, pas l'un OU l'autre).
   // Chaque source porte son propre `numero` (attribué une fois pour
   // toutes côté backend, voir core/main.py) : le modèle est instruit de
-  // placer un marqueur [[n]] dans sa propre réponse -- voir
+  // placer un marqueur [[n]] dans sa propre réponse, voir
   // normaliserCitations plus haut et a() plus bas, qui résolvent
   // "citation:n" contre cette liste PAR NUMÉRO (pas par position) pour
   // ouvrir la bonne source au clic, sans jamais afficher le gros aperçu
@@ -354,7 +354,7 @@ function BulleMessageInterne({
     });
   }
 
-  // Lecture à voix haute (2026-07-23, bouton jusqu'ici un placeholder) --
+  // Lecture à voix haute (2026-07-23, bouton jusqu'ici un placeholder),
   // Web Speech API native du navigateur, pas de clé/coût/backend. Toggle :
   // cliquer pendant la lecture l'arrête (speechSynthesis.cancel()) plutôt
   // que de relancer une deuxième lecture par-dessus.
@@ -368,7 +368,7 @@ function BulleMessageInterne({
       setEnLecture(false);
       return;
     }
-    // Un seul message lu à la fois sur toute la page -- annule toute
+    // Un seul message lu à la fois sur toute la page, annule toute
     // lecture en cours (y compris d'un autre message) avant de démarrer.
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(nettoyerMarkdownPourLecture(retirerBlocSuivi(message.content)));
@@ -474,7 +474,7 @@ function BulleMessageInterne({
 
   // Un message avec des outils encore "en cours" (15/09/2026, chantier
   // "ligne connectrice") doit basculer sur l'affichage timeline même
-  // AVANT que le tout premier segment n'existe -- ex. le tout premier
+  // AVANT que le tout premier segment n'existe, ex. le tout premier
   // outil appelé par le modèle : ChatIA.tsx ne pousse un segment dans
   // message.segments qu'à la réception du RÉSULTAT (voir
   // appliquerEvenementOutil, "outil_resultat"), jamais pour un simple
@@ -504,7 +504,7 @@ function BulleMessageInterne({
   return (
     <div className={`group flex flex-col ${estUtilisateur ? "items-end" : "items-start"}`}>
       {/* Raisonnement tout en haut, avant le contenu de la réponse (31/07,
-          demande Bourama) -- avant, ce bloc s'affichait après le texte de
+          demande Bourama), avant, ce bloc s'affichait après le texte de
           la réponse, ce qui ne reflétait pas l'ordre réel "le modèle
           réfléchit D'ABORD, répond ENSUITE". */}
       {!estUtilisateur && enAttente && (
@@ -519,7 +519,7 @@ function BulleMessageInterne({
             ? "max-w-[80%] break-words rounded-cgpt-carte bg-dj-surface px-4 py-2.5 font-chat text-[15px] text-dj-texte"
             : // 2026-09-02 (demande Bourama) : sur mobile/natif Capacitor
               // (webview embarquee, meme largeur de viewport qu'un navigateur
-              // mobile -- meme convention que md:hidden ailleurs dans ce
+              // mobile, meme convention que md:hidden ailleurs dans ce
               // projet), le texte assistant n'a pas de bulle visuelle et
               // n'a donc pas besoin d'etre plafonne a 80% en plus du
               // conteneur de chat (max-w-3xl) : max-w-full jusqu'a md,
@@ -634,19 +634,19 @@ function BulleMessageInterne({
         )}
         {/* Repli du texte déjà affiché quand la cascade bascule sur un
             autre modèle après avoir déjà streamé (04/09/2026, bug signalé
-            par Bourama) -- message.enRepli est mis à true par ChatIA.tsx
+            par Bourama), message.enRepli est mis à true par ChatIA.tsx
             juste avant de vider content, le temps de cette transition.
             Grille 1fr -> 0fr : replie n'importe quelle hauteur de
             contenu sans avoir besoin de la mesurer en JS (contenu texte
             variable). Clip sur l'intérieur uniquement, pour ne jamais
             rogner une éventuelle ombre/bordure du conteneur extérieur.
             11/09/2026 (bug rail sticky figé, PDF ET Markdown) : c'était
-            overflow-hidden avant -- remplacé par clip-path (même rendu
+            overflow-hidden avant, remplacé par clip-path (même rendu
             visuel de découpe pendant l'animation) car overflow-hidden,
             même sans jamais scroller lui-même, devient malgré tout le
             conteneur de référence pour tout `position: sticky` à
             l'intérieur (le rail d'icônes de BlocExpansible.tsx, entre
-            autres) -- il ne voyait donc jamais le vrai scroll du fil de
+            autres), il ne voyait donc jamais le vrai scroll du fil de
             messages (ChatIA.tsx) et restait figé. clip-path ne crée pas
             ce problème (pur découpage visuel, pas une boîte de scroll),
             tout en gardant exactement le même effet de repli. */}
@@ -675,7 +675,7 @@ function BulleMessageInterne({
               className="dj-markdown [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-2 last:[&_p]:mb-0 [&_h1]:font-chat [&_h1]:font-semibold [&_h1]:tracking-[-0.01em] [&_h1]:text-dj-texte [&_h1]:text-xl max-md:[&_h1]:text-[1.4rem] [&_h1]:mb-2 [&_h1]:mt-3 [&_h2]:font-chat [&_h2]:font-semibold [&_h2]:tracking-[-0.01em] [&_h2]:text-dj-texte [&_h2]:text-lg max-md:[&_h2]:text-[1.25rem] [&_h2]:mb-2 [&_h2]:mt-3 [&_h3]:font-chat [&_h3]:font-semibold [&_h3]:tracking-[-0.01em] [&_h3]:text-dj-texte [&_h3]:text-base [&_h3]:mb-1.5 [&_h3]:mt-2"
             >
               {/* remarkGfm (tableaux/gras/liens) + PLUGINS_FORMULES (remark-math et
-                  règle du dollar) + rehypeKatex (LaTeX) tournent dans LA MÊME passe de parsing -- c'est ça
+                  règle du dollar) + rehypeKatex (LaTeX) tournent dans LA MÊME passe de parsing, c'est ça
                   qui évite le jeu de whack-a-mole où corriger le gras/les
                   tableaux à la main cassait le LaTeX (ou l'inverse) : un seul
                   moteur, cohérent, jamais de manipulation du texte brut à
@@ -687,7 +687,7 @@ function BulleMessageInterne({
                 // ci-dessous. Pour un message généré dans la session en
                 // cours (voir MessageAffiche.segments) OU qui a encore des
                 // outils en cours (outilsEnCours, voir enTimeline
-                // ci-dessus) -- un message rechargé depuis l'historique
+                // ci-dessus), un message rechargé depuis l'historique
                 // antérieur au chantier "ligne connectrice" (15/09/2026)
                 // n'a ni l'un ni l'autre et retombe donc sur le rendu
                 // groupé normal, inchangé.
@@ -761,7 +761,7 @@ function BulleMessageInterne({
                       // Ce run est-il le DERNIER de la timeline (rien après,
                       // pas même un segment "texte") ? Si oui, et si des
                       // outils tournent encore pour ce message, ils
-                      // appartiennent au même run -- une seule colonne
+                      // appartiennent au même run, une seule colonne
                       // icône/ligne continue entre les outils déjà finis de
                       // ce run et ceux encore en cours (15/09/2026, demande
                       // Bourama : la ligne doit relier les deux, quel que
@@ -802,7 +802,7 @@ function BulleMessageInterne({
                     // Aucun run n'a pu accueillir les outils en cours (la
                     // timeline se termine sur un segment "texte", ou est
                     // encore complètement vide pour le tout premier outil
-                    // du message) -- on les affiche quand même, dans leur
+                    // du message), on les affiche quand même, dans leur
                     // propre colonne icône/ligne, à la toute fin. La clé est
                     // celle que le run aura quand son premier segment
                     // arrivera (segments.length), pour que le bloc reste le
@@ -837,7 +837,7 @@ function BulleMessageInterne({
           </div>
         </div>
 
-        {/* Bulle flottante "Expliquer" -- apparaît uniquement sur une
+        {/* Bulle flottante "Expliquer", apparaît uniquement sur une
             sélection de texte dans une réponse assistant. position:fixed,
             calée sur la sélection native du navigateur. */}
         {selection && (
@@ -888,7 +888,7 @@ function BulleMessageInterne({
       {!estUtilisateur && <RangeeSourcesRecherche sources={sourcesAplaties} visible={rangeeSourcesActive} />}
 
       {/* Boutons d'action (31/07, demande Bourama) : pour l'assistant,
-          n'apparaissent qu'une fois la génération VRAIMENT terminée --
+          n'apparaissent qu'une fois la génération VRAIMENT terminée,
           message.id reste null tant que la réponse est en cours de
           streaming (voir le commentaire sur ce champ plus haut) et n'est
           rempli qu'après coup par l'événement "meta", que le backend
@@ -993,7 +993,7 @@ function BulleMessageInterne({
         />
       )}
       {pieceJointeOuverteIndex !== null && message.piecesJointes?.[pieceJointeOuverteIndex]?.previewUrl && (
-        // Consolidé (audit 25/08/2026) dans VisionneuseImage.tsx -- corrige
+        // Consolidé (audit 25/08/2026) dans VisionneuseImage.tsx, corrige
         // au passage le bouton "Fermer" qui n'avait aucun onClick propre.
         <VisionneuseImage
           src={message.piecesJointes[pieceJointeOuverteIndex].previewUrl!}
@@ -1005,22 +1005,22 @@ function BulleMessageInterne({
 }
 
 // Perf (10/08, demande Bourama : accélérer le rendu du chat) : sans ça,
-// CHAQUE bulle de la conversation entière se re-rendait -- et reparsait
+// CHAQUE bulle de la conversation entière se re-rendait, et reparsait
 // tout son markdown (remark-gfm/remark-math + rehype-raw/sanitize/katex,
-// pas gratuit) -- à CHAQUE morceau de texte reçu en streaming pour le
+// pas gratuit), à CHAQUE morceau de texte reçu en streaming pour le
 // DERNIER message, simplement parce que ChatIA.tsx re-render fait
 // tourner .map() sur toute la liste. Pour tous les messages SAUF celui
 // en cours de génération, `message` garde la même référence d'un rendu
 // à l'autre (voir majMessages dans ChatIA.tsx : seul le dernier élément
 // est remplacé pendant le streaming, les autres sont juste recopiés
-// tels quels) -- donc comparer `message` par référence suffit à savoir
+// tels quels), donc comparer `message` par référence suffit à savoir
 // si CETTE bulle a vraiment quelque chose de nouveau à afficher.
 //
 // Les callbacks (onRegenerer, onEditer, onLike...) sont volontairement
 // EXCLUS de cette comparaison : ChatIA.tsx les recrée en fonctions
 // inline à chaque rendu (une par position dans la liste), donc leur
 // référence change tout le temps même quand rien de visible n'a changé
-// pour cette bulle précise -- les comparer aurait annulé tout le
+// pour cette bulle précise, les comparer aurait annulé tout le
 // bénéfice du memo. Sans risque : ils ferment sur `index`/`message.id`
 // pour CETTE position, qui ne varie pas indépendamment de `message`.
 function memeApparence(

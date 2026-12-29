@@ -25,7 +25,7 @@ export * from "./apiMcpPermissions";
 export * from "./apiBlogAdmin";
 
 /**
- * Variante streaming (Server-Sent Events) pour /api/chat -- voir
+ * Variante streaming (Server-Sent Events) pour /api/chat, voir
  * api/chat.py côté backend. Contrairement à appelerApi, ne parse pas
  * directement un JSON unique : appelle `surEvenement` pour chaque
  * événement reçu (mêmes types que core/main.py:chat(), voir sa

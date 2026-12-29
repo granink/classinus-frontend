@@ -31,7 +31,7 @@ export function SignalerContenuModal({ cible, onFermer }: { cible: CibleSignalem
   const [envoye, setEnvoye] = useState(false);
 
   // 01/09/2026 (Bourama : "plein de boutons qui se ferment et s'ouvrent
-  // brut") : ouverture animée mais fermeture instantanée -- même
+  // brut") : ouverture animée mais fermeture instantanée, même
   // mécanisme que lib/useFermetureAnimee.ts.
   const { enSortie, demarrerFermeture } = useFermetureAnimee();
   const fermer = () => demarrerFermeture(onFermer);

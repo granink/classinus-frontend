@@ -202,7 +202,7 @@ export function ControlesInteractionCanal({
   }, [crayon.dessine, crayon.traits.length]);
 
   // Auto-agrandissement (19/09/2026, bug signalé Bourama : "il reste
-  // bloqué et défile dans quelques lignes") -- même mécanisme que
+  // bloqué et défile dans quelques lignes"), même mécanisme que
   // components/chat/BarreDeSaisie.tsx:ajusterHauteurTexte, pas
   // réutilisable tel quel (textarea différent, contexte différent) :
   // hauteur remise à "auto" puis fixée à scrollHeight à chaque frappe,

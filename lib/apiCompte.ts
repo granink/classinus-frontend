@@ -12,7 +12,7 @@ import { supabase } from "./supabase";
 // et toute écriture faite par appelerApi la marque périmée tout de suite (voir lib/api.ts).
 const FRAICHEUR_COMPTE_MS = 15 * 1000;
 
-/** GET /api/profiles/{user_id} avec l'id de la session en cours -- pas de
+/** GET /api/profiles/{user_id} avec l'id de la session en cours, pas de
  * endpoint "GET /me" dédié côté backend, voir api/profiles.py. */
 export async function lireMonProfil() {
   const {
@@ -25,7 +25,7 @@ export async function lireMonProfil() {
   return lireViaCache(clesRequetes.monProfil(idPersonne), () => appelerApi(`/api/profiles/${idPersonne}`), FRAICHEUR_COMPTE_MS);
 }
 
-/** GET /api/profiles/moi/statut -- voir MonStatutReponse côté backend.
+/** GET /api/profiles/moi/statut, voir MonStatutReponse côté backend.
  * est_majeur : null si jamais renseigné (traité comme majeur, voir
  * core/restriction_mineur.py), boolean sinon. */
 export async function obtenirMonStatut() {
@@ -40,14 +40,14 @@ export async function obtenirMonStatut() {
 type StatutCompte = {
   est_createur: boolean;
   est_majeur: boolean | null;
-  // 26/09/2026, voir api/profiles.py:MonStatutReponse -- null =
+  // 26/09/2026, voir api/profiles.py:MonStatutReponse, null =
   // jamais répondu à la question posée une fois dans Bureau.
   est_professeur: boolean | null;
   // 27/09/2026, chantier "traduction erreurs execution", voir
-  // api/profiles.py:MonStatutReponse -- null = jamais répondu.
+  // api/profiles.py:MonStatutReponse, null = jamais répondu.
   langue_cible_erreurs: string | null;
   traduction_auto_erreurs: boolean | null;
-  // 15/10/2026, voir api/profiles.py:MonStatutReponse -- null = jamais choisi.
+  // 15/10/2026, voir api/profiles.py:MonStatutReponse, null = jamais choisi.
   modele_prefere: string | null;
   // 22/10/2026, voir api/profiles.py:MonStatutReponse, null = jamais choisie.
   langue_interface: "fr" | "en" | null;

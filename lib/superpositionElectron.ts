@@ -11,7 +11,7 @@
 // séparément par electron/main.ts) via le plugin Capacitor Electron
 // SuperpositionAgent (packages/capacitor-superposition-electron).
 //
-// Uniquement actif sur la plateforme "electron" -- web et mobile natif ne
+// Uniquement actif sur la plateforme "electron", web et mobile natif ne
 // montent jamais de fenêtre de superposition, ce module ne fait donc
 // jamais rien ailleurs (voir surElectron ci dessous).
 //
@@ -213,7 +213,7 @@ function relayerInteraction(fonction: ActionSuperposition["fonction"], ...args: 
 
 // Exporté pour lib/canalAgentApplicatif.ts (envoyerMessageEtudiant n'est
 // pas une fonction du contexte, voir components/ControlesInteractionCanal.tsx
-// et BulleDialogueAgent.tsx qui l'importent directement -- même relais,
+// et BulleDialogueAgent.tsx qui l'importent directement, même relais,
 // juste appelé depuis un autre fichier).
 export function relayerEnvoiMessageEtudiant(texte: string) {
   relayerInteraction("envoyerMessageEtudiant", texte);

@@ -6,7 +6,7 @@ import { Monitor, Sun, Moon } from "lucide-react";
 import { useTheme, type ChoixTheme } from "@/lib/useTheme";
 import { TRAIT_ICONE_RAIL } from "@/lib/styleBarreLaterale";
 
-// 17/08 (v2, thème clair/sombre) -- un seul bouton qui cycle Système ->
+// 17/08 (v2, thème clair/sombre), un seul bouton qui cycle Système ->
 // Clair -> Sombre -> Système, plutôt qu'un sélecteur à 3 options séparées
 // (pas la place dans la sidebar repliée, qui n'a qu'une colonne d'icônes
 // de 40px). Même pattern visuel que le bouton Se déconnecter juste

@@ -10,7 +10,7 @@ import { TexteMath } from "./TexteMath";
 import { MESSAGES } from "@/lib/erreurs";
 import { obtenirLocale } from "@/lib/i18n/locale";
 
-// Rend un bloc ```qcm du markdown -- même famille que ```chart
+// Rend un bloc ```qcm du markdown, même famille que ```chart
 // (GraphiqueDonnees.tsx), ```carte (CarteMessage.tsx) et ```geometrie
 // (SchemaGeometrique.tsx). Ajouté le 12/09/2026 (demande Bourama, volet
 // étudiant ScholarFlow AI, item 3 des specs indépendantes) : un QCM lisible
@@ -30,7 +30,7 @@ import { obtenirLocale } from "@/lib/i18n/locale";
 // (core/historique_reponses_qcm.py, item 2) dès la sélection. Appel best-effort
 // et délibérément ignoré (pas de useState d'erreur dédié, pas de retry) :
 // la correction ci-dessous s'affiche depuis l'état local, indépendamment du
-// réseau -- un échec d'historisation ne doit jamais dégrader l'expérience de
+// réseau, un échec d'historisation ne doit jamais dégrader l'expérience de
 // l'étudiant ni bloquer l'affichage de la correction. Sans conversationId
 // (ex. aperçu hors conversation), l'appel est simplement sauté.
 //
@@ -74,7 +74,7 @@ export function QCMInteractif({ code, conversationId }: { code: string; conversa
   // Avant ce correctif, un `useEffect` séparé remettait la sélection à
   // zéro sur tout changement de `code`, y compris une reformulation
   // strictement identique renvoyée par une réinterprétation du markdown
-  // pendant que le reste du message continue de streamer -- ce qui
+  // pendant que le reste du message continue de streamer, ce qui
   // effaçait la réponse de l'étudiant même longtemps après qu'il ait
   // répondu.
   const questionPrecedenteRef = useRef<string | null>(null);
@@ -126,7 +126,7 @@ export function QCMInteractif({ code, conversationId }: { code: string; conversa
   function repondre(index: number) {
     setChoixSelectionne(index);
     if (!conversationId || !qcm) return;
-    // Best-effort, résultat ignoré (voir commentaire d'en-tête) -- ne
+    // Best-effort, résultat ignoré (voir commentaire d'en-tête), ne
     // doit jamais bloquer ni retarder l'affichage de la correction,
     // déjà géré ci-dessus via l'état local choixSelectionne.
     enregistrerReponseQCM(conversationId, {

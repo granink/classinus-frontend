@@ -33,13 +33,13 @@ export interface MessageAffiche {
   // jamais affiché comme une bulle (voir ChatIA.tsx).
   automatique?: boolean;
   // Ajouté 2026-07-20 (bug trouvé par Bourama : aucun aperçu du fichier
-  // envoyé, ni avant ni après envoi) -- previewUrl est une URL locale
+  // envoyé, ni avant ni après envoi), previewUrl est une URL locale
   // (URL.createObjectURL, voir BarreDeSaisie.tsx) pour une image, donc
   // valable seulement le temps de la session ; pas besoin de la faire
   // survivre à un rechargement de page, juste de montrer ce qui a été
   // envoyé dans le fil de la conversation en cours.
   // Devenu un TABLEAU le 17/08 (demande Bourama : "permet l'upload de
-  // plusieurs fichiers dans le chat") -- un message peut désormais avoir
+  // plusieurs fichiers dans le chat"), un message peut désormais avoir
   // zéro, un ou plusieurs fichiers joints. `erreur` (même date) : nom
   // affiché avec un état "échec" plutôt que retiré silencieusement, pour
   // le cas où un fichier précis n'a pas pu être uploadé/lu alors que les
@@ -47,7 +47,7 @@ export interface MessageAffiche {
   piecesJointes?: { nom: string; type: "image" | "document" | "video" | "audio" | "zip" | "texte"; previewUrl?: string; erreur?: string; contenu?: string; langage?: string | null }[] | null;
   // Ajouté 2026-07-26 (demande Bourama) : true quand cette réponse précise
   // a été générée par un modèle de secours de qualité nettement réduite
-  // (llama-3.1-8b-instant, tout dernier recours Groq avant Gemini -- voir
+  // (llama-3.1-8b-instant, tout dernier recours Groq avant Gemini, voir
   // MODELES_QUALITE_REDUITE dans core/main.py) plutôt que par le modèle
   // principal. Affiché comme petit indice discret sous le message pour que
   // l'utilisateur ne juge pas la qualité habituelle de la plateforme
@@ -61,21 +61,21 @@ export interface MessageAffiche {
   // affiche celui-ci sous la réponse à la place du routeur. Reçu avec l'événement "meta" ou relu dans meta.
   modeleReel?: ModeleReel | null;
   // Ajouté 2026-07-26 (bug trouvé par Bourama : le raisonnement et les
-  // sources disparaissaient dès qu'on posait la question suivante --
+  // sources disparaissaient dès qu'on posait la question suivante,
   // avant ce fix, ils vivaient uniquement dans un state séparé de
   // ChatIA.tsx rattaché au "dernier" message, donc plus rien ne les
   // affichait une fois ce message relégué au second plan. Désormais
   // attachés DIRECTEMENT au message concerné, comme n'importe quel autre
-  // champ de son contenu -- persistent tant que la conversation reste
+  // champ de son contenu, persistent tant que la conversation reste
   // affichée (pas encore sauvegardés en base, voir limite plus bas).
   raisonnement?: string;
   // Généralisation (26/07, demande Bourama) : ce que CHAQUE outil utilisé
   // a concrètement exécuté/retourné, dans l'ordre chronologique réel des
-  // appels -- distinct du raisonnement libre du modèle. Les sources
+  // appels, distinct du raisonnement libre du modèle. Les sources
   // d'une recherche sont attachées à SON entrée précise (pas à un champ
   // séparé du message) : elles doivent apparaître juste après le
   // résultat de leur outil, pas dans un bloc "Sources" à part à la fin
-  // -- voir OutilResultatBulle.tsx.
+  // voir OutilResultatBulle.tsx.
   outilsResultats?: { nomOutil: string; nomLisible: string; resultat: string; arguments?: string; argumentsAffiches?: string; resultatComplet?: string; resultatTaille?: number; action?: string; domaines?: string[]; langage?: string; idAppel?: string; texteTermine?: string; sources?: { numero: number; titre: string; url: string; extrait?: string; url_extrait?: string; reperage?: string; position_type?: "page" | "timestamp"; position_valeur?: number; type_mime?: string | null }[]; images?: { titre: string; url: string; miniature: string; credit?: string | null }[]; videos?: { titre: string; url: string; miniature?: string | null; chaine?: string | null; duree?: string | null; id_video?: string | null }[]; ressourcesUi?: RessourceUi[] }[];
   // Réponse coupée par une erreur (serveur ou connexion) : le texte déjà reçu reste affiché,
   // ce champ affiche le bandeau d'erreur adapté sous ce message (BandeauErreurReponse.tsx).
@@ -86,17 +86,17 @@ export interface MessageAffiche {
   // d'outils) : présent quand CE message précis s'est terminé sur
   // "limite_outils_atteinte" (plafond d'étapes atteint, voir
   // core/main.py:_agent_groq) ou "repetition_detectee" (même appel refait
-  // plusieurs fois d'affilée) -- le message explique déjà lui-même la
+  // plusieurs fois d'affilée), le message explique déjà lui-même la
   // situation dans son texte, ce champ sert uniquement à afficher le bon
   // bouton ("Continuer" / "Réessayer") sous ce message précis et à
   // reprendre avec l'état exact où tout s'est arrêté (voir
   // ChatIA.tsx:reprendreAgent). Devient obsolète (ignoré) dès qu'un
-  // nouveau message est envoyé -- voir envoyerMessage.
+  // nouveau message est envoyé, voir envoyerMessage.
   repriseDisponible?: { type: "limite" | "repetition" | "erreur" | "arret"; etatReprise: unknown } | null;
   // Ajouté 04/09/2026 (bug de cascade signalé par Bourama : quand un
   // modèle de la cascade échoue APRÈS avoir déjà streamé du texte, le
   // relais suivant écrivait à la suite du texte déjà affiché, donnant un
-  // résultat combiné/cassé) -- true brièvement pendant que le texte déjà
+  // résultat combiné/cassé), true brièvement pendant que le texte déjà
   // affiché se replie (voir ChatIA.tsx sur l'événement SSE
   // "reponse_annulee" et le conteneur ci-dessous), avant que content ne
   // soit vidé pour laisser la vraie tentative suivante repartir de zéro.
@@ -104,11 +104,11 @@ export interface MessageAffiche {
   // Ajouté 05/09/2026 (demande Bourama, timeline chronologique) : séquence
   // ORDONNÉE des étapes réellement traversées pendant CETTE génération
   // (réflexion / texte / outil, dans l'ordre réel), construite en direct
-  // par ChatIA.tsx au fil des événements SSE -- voir SegmentMessage plus
+  // par ChatIA.tsx au fil des événements SSE, voir SegmentMessage plus
   // bas. Depuis le 15/09/2026 (demande Bourama), aussi persisté côté
   // backend (meta.segments, voir core/boucle_agent.py:_capturer_reponse)
   // et rechargé tel quel par ChatSection.tsx/ChatFlottant.tsx à la
-  // réouverture d'un fil -- absent seulement pour les échanges
+  // réouverture d'un fil, absent seulement pour les échanges
   // antérieurs à ce chantier (pas de rétro-remplissage), qui gardent
   // dans ce cas l'ancien affichage groupé (raisonnement/content/
   // outilsResultats séparés) en repli. Quand présent et non vide,

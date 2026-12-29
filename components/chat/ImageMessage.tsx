@@ -18,7 +18,7 @@ import { telecharger as telechargerFichier } from "@/lib/telecharger";
 //   2. Zoom : clic pour agrandir en plein écran (lightbox), pratique pour
 //      lire un diagramme ou un tableau capturé en image.
 //   3. Échec de chargement (2026-07-20, bug trouvé par Bourama en test réel
-//      -- le modèle avait halluciné une URL d'image, cassée au chargement) :
+// le modèle avait halluciné une URL d'image, cassée au chargement) :
 //      sans onError, l'image restait en opacity-0 pour toujours -> case
 //      grise vide, aucun signal que quelque chose s'est mal passé. Fallback
 //      explicite désormais : icône + lien pour ouvrir l'URL directement
@@ -46,7 +46,7 @@ export function ImageMessage({ src, alt, titre }: { src?: string; alt?: string; 
   const index = liste ? Math.max(0, liste.findIndex((i) => i.src === src)) : 0;
 
   // 12/09/2026, Bourama : vrai téléchargement système sur Android (au
-  // lieu du fetch+blob web ici depuis toujours) -- voir lib/telecharger.ts.
+  // lieu du fetch+blob web ici depuis toujours), voir lib/telecharger.ts.
   function telecharger() {
     telechargerFichier(src!, alt || "image");
   }
@@ -62,7 +62,7 @@ export function ImageMessage({ src, alt, titre }: { src?: string; alt?: string; 
         aria-label={alt || "Agrandir l'image"}
         title={alt || undefined}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element -- source dynamique fournie par le modèle, pas un asset local optimisable */}
+        {/* eslint-disable-next-line @next/next/no-img-element, source dynamique fournie par le modèle, pas un asset local optimisable */}
         <img
           loading="lazy"
           src={src}
@@ -78,7 +78,7 @@ export function ImageMessage({ src, alt, titre }: { src?: string; alt?: string; 
       {chargee && <MentionImageGeneree sources={[src]} />}
 
       {ouverte && (
-        // Consolidé (audit 25/08/2026) dans VisionneuseImage.tsx -- ce
+        // Consolidé (audit 25/08/2026) dans VisionneuseImage.tsx, ce
         // fichier était la seule des 4 copies déjà corrigée pour le bouton
         // "Fermer" sans onClick propre, ce correctif vit maintenant dans le
         // composant partagé.

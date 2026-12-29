@@ -10,10 +10,10 @@ import { FlottantAncre } from "./FlottantAncre";
 
 // Remplace le <select> natif partout dans le dépôt (20/08/2026, demande
 // Bourama : "tes sélecteurs ou les sélecteurs dans le dépôt ne sont pas
-// du tout traités" -- constat après capture d'écran montrant le menu
+// du tout traités", constat après capture d'écran montrant le menu
 // natif du navigateur, non stylé, texte non tronqué débordant sur le
 // reste de la page). Le popup natif d'un <select> n'est de toute façon
-// pas stylable en CSS (rendu par l'OS/le navigateur, pas par le DOM) --
+// pas stylable en CSS (rendu par l'OS/le navigateur, pas par le DOM),
 // ce composant en est le remplacement direct, entièrement dans notre
 // contrôle visuel.
 
@@ -48,7 +48,7 @@ export function SelectPersonnalise({
   const ref = useRef<HTMLDivElement>(null);
   const listeRef = useRef<HTMLDivElement | null>(null);
   // 01/09/2026 (Bourama : "plein de boutons qui se ferment et s'ouvrent
-  // brut") : ce menu n'avait aucune animation, ni entrée ni sortie --
+  // brut") : ce menu n'avait aucune animation, ni entrée ni sortie,
   // aligné ici sur le même mécanisme que le reste de l'app (voir
   // lib/useFermetureAnimee.ts).
   const { enSortie, demarrerFermeture } = useFermetureAnimee();

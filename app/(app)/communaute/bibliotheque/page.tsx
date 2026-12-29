@@ -18,7 +18,7 @@ import { amorceBibliothequePublique } from "@/lib/amorceCatalogue";
 // wrapped in a suspense boundary" sur cette page) : BibliothequePublique
 // lit useSearchParams() en interne. <Suspense> requis autour, même
 // principe déjà en place pour SectionPageRetourDepuis (voir
-// app/(app)/bibliotheque/[id]/page.tsx) -- le fallback ne s'affiche
+// app/(app)/bibliotheque/[id]/page.tsx), le fallback ne s'affiche
 // jamais en pratique en déploiement web normal (useSearchParams résout
 // de façon synchrone, rien à attendre).
 // 18/10/2026, demande Bourama : un lien de partage (?fichier=ID ou

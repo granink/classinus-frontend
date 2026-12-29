@@ -11,7 +11,7 @@ import { ecouterExploration } from "@/lib/canalTempsReel";
 // Popup NON bloquante décidée avec Bourama le 29/08 : petit indicateur
 // flottant pendant "ouvrir_sous_dossier"/"chercher_par_nom" (voir
 // lib/canalTempsReel.ts, signalerExploration), sans fond assombri ni
-// verrouillage du reste de l'app -- même langage visuel que
+// verrouillage du reste de l'app, même langage visuel que
 // BoutonFlottantTelecharger.tsx (pastille flottante, pas de modal).
 // Monté une fois globalement dans app/layout.tsx.
 

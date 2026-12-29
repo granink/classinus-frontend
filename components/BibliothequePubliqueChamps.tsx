@@ -10,7 +10,7 @@ import { type ListesFiltresBibliothequePublique, type FiltresDossierCataloguePub
 // + <datalist> (suggestions des valeurs déjà utilisées) plutôt qu'un
 // menu fermé : on peut toujours taper une valeur qui n'existe pas
 // encore, le serveur l'ajoute tout seul à la liste (voir
-// core/listes_bibliotheque_publique.py) -- pas de bouton "Autre" séparé.
+// core/listes_bibliotheque_publique.py), pas de bouton "Autre" séparé.
 // 15/09/2026, demande Bourama : un FICHIER (comme un dossier depuis le
 // 13/09/2026) peut désormais recevoir plusieurs valeurs par filtre.
 // Version simplifiée de ChampMultiValeurs ci-dessous : un fichier n'a
@@ -159,14 +159,14 @@ export function ChampsFiltragePublication({
 // 13/09/2026, demande Bourama : un DOSSIER peut recevoir plusieurs
 // valeurs pour un même filtre. Petites puces retirables + champ texte/
 // <datalist> pour en ajouter une nouvelle (Entrée ou en quittant le
-// champ) -- même logique "valeur libre, jamais de liste fermée" que
+// champ), même logique "valeur libre, jamais de liste fermée" que
 // ci-dessus (voir ChampMultiValeursFichier, équivalent sans héritage
 // pour un fichier/lien/texte, ajouté le 15/09/2026).
 //
 // 13/09/2026 (suite) : + 2 petites bascules par valeur (sous-dossiers /
 // fichiers) pour la faire descendre automatiquement à tous les
 // descendants, à n'importe quelle profondeur, en plus de leurs propres
-// valeurs -- jamais de remplacement. Une valeur peut cocher les deux,
+// valeurs, jamais de remplacement. Une valeur peut cocher les deux,
 // une seule, ou aucune.
 function ChampMultiValeurs({
   valeurs,

@@ -8,13 +8,13 @@ import { type MessageAffiche, type SegmentMessage, type VersionAlternative } fro
 
 // Ajouté le 2026-07-23 (bug repéré par Bourama : en rechargeant un fil de
 // conversation depuis l'historique, la bulle utilisateur affichait le
-// texte "enrichi" tel quel -- transcription audio/vidéo complète, texte
-// extrait d'un document, bloc [Lien réel du fichier : ...] -- au lieu du
+// texte "enrichi" tel quel, transcription audio/vidéo complète, texte
+// extrait d'un document, bloc [Lien réel du fichier : ...], au lieu du
 // message réellement tapé. Cause : ChatIA.tsx construit ce texte enrichi
 // côté client puis l'envoie à /api/chat comme SEUL "message" ; le backend
 // le sauvegarde tel quel (pas de champ séparé pour le texte "propre" vs
 // le contexte destiné au modèle). Pendant la session en cours, la bulle
-// affichée utilise encore `texte` (la variable propre, jamais écrasée) --
+// affichée utilise encore `texte` (la variable propre, jamais écrasée),
 // le problème n'apparaît qu'au rechargement, une fois qu'il ne reste plus
 // que le contenu persisté en base à afficher.
 //
@@ -28,7 +28,7 @@ import { type MessageAffiche, type SegmentMessage, type VersionAlternative } fro
 // Bourama) : ChatIA.tsx concatène désormais un bloc "\n\n[Type joint(e) :
 // ...]" par fichier envoyé, dans l'ordre. Avant ce changement, seule la
 // PREMIÈRE occurrence était reconstruite et tout ce qui suivait (texte
-// éventuel + autres fichiers) était perdu -- sans conséquence tant qu'un
+// éventuel + autres fichiers) était perdu, sans conséquence tant qu'un
 // seul fichier par message était possible, mais aurait silencieusement
 // tronqué l'affichage dès qu'un deuxième bloc apparaissait.
 const MARQUEURS_PIECE_JOINTE: { motif: RegExp; type: "image" | "document" | "video" | "audio" | "zip" }[] = [
@@ -50,9 +50,9 @@ function extraireUneBloc(bloc: string): { nom: string; type: "image" | "document
   if (!correspondance) return null;
   const { type } = correspondance;
 
-  // Nom du fichier : entre "jointe/joint : " et le premier "]" ou " -- ".
+  // Nom du fichier : entre "jointe/joint : " et le premier "]" ou ", ".
   // Cas particulier image : le marqueur ne contient que l'URL, pas de nom
-  // -- on prend le dernier segment du chemin en repli.
+  // on prend le dernier segment du chemin en repli.
   const nomMatch = /(?:Audio joint|Vidéo jointe|Document joint|Archive jointe) : ([^\]\n]+?)(?:\]| -{2} )/.exec(bloc);
   let nom = nomMatch ? nomMatch[1].trim() : "fichier";
   if (type === "image") {
@@ -79,7 +79,7 @@ export function nettoyerMessageHistorique(content: string): {
   piecesJointes: MessageAffiche["piecesJointes"];
 } {
   // Texte collé (2026-07-23) : pas un "fichier" comme les 4 marqueurs
-  // ci-dessous (pas d'URL, pas de pieceJointe type -- juste un pavé de
+  // ci-dessous (pas d'URL, pas de pieceJointe type, juste un pavé de
   // texte à ne pas réafficher en entier au rechargement, même bug que
   // celui corrigé plus haut pour audio/vidéo/image/document). Repli
   // simple : on le retire du texte affiché, sans reconstruire de puce.

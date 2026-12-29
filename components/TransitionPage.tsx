@@ -8,7 +8,7 @@ import { usePathname } from "next/navigation";
 // 01/09/2026, demande Bourama ("j'aime pas du tout les brut", chantier
 // suite au correctif des popups qui se fermaient d'un coup) : jusqu'ici
 // SectionPage.tsx (et EcranAccueil.tsx) animaient l'ENTRÉE de chaque
-// section (animate-dj-fade-in), mais rien n'animait la SORTIE -- Next.js
+// section (animate-dj-fade-in), mais rien n'animait la SORTIE, Next.js
 // App Router démonte l'ancienne page d'un coup dès que la route change,
 // avant même que la nouvelle ait fini son fondu d'entrée. Comme pour les
 // popups (lib/useFermetureAnimee.ts), il faut garder l'ancienne page
@@ -18,7 +18,7 @@ import { usePathname } from "next/navigation";
 // long terme") : framer-motion plutôt qu'un mécanisme fait main. C'est
 // la librairie de référence pour ce genre de transition avec React/Next
 // (gère nativement les cas limites qu'un hook maison devrait
-// réimplémenter à la main -- changement de route interrompu en plein
+// réimplémenter à la main, changement de route interrompu en plein
 // milieu d'une transition, montages/démontages qui se chevauchent) :
 // AnimatePresence garde l'ancien enfant monté jusqu'à la fin de son
 // animation "exit" avant de le retirer du DOM, puis monte le nouveau.
@@ -26,7 +26,7 @@ import { usePathname } from "next/navigation";
 // Durée alignée sur "dj-fade-in-rapide" (tailwind.config.ts, 0.18s) et
 // non sur "dj-fade-in" (0.8s) : ce dernier a été pensé pour un vrai
 // chargement de page (voir son commentaire dans tailwind.config.ts), pas
-// pour un changement de section -- SectionPage.tsx qualifie lui-même la
+// pour un changement de section, SectionPage.tsx qualifie lui-même la
 // navigation entre sections de "changement d'onglet" dans son propre
 // commentaire sur dj-fade-in-rapide, donc c'est ce rythme-là qui
 // s'applique ici, pas le plus lent.
@@ -34,7 +34,7 @@ import { usePathname } from "next/navigation";
 // 02/09/2026, demande Bourama ("ça s'éteint puis ça se rallume", "comme
 // Claude et ChatGPT") : `mode="wait"` ci-dessus faisait un fondu
 // SÉQUENTIEL (l'ancienne section tombe à opacity 0 en entier, PUIS la
-// nouvelle remonte de 0 à 1) -- d'où cet instant où l'écran est
+// nouvelle remonte de 0 à 1), d'où cet instant où l'écran est
 // totalement vide entre les deux, perçu comme "éteint puis rallumé" au
 // lieu d'un vrai fondu enchaîné.
 //
@@ -43,7 +43,7 @@ import { usePathname } from "next/navigation";
 // les deux <motion.div> restent dans le flux normal du document pendant
 // qu'elles coexistent, donc elles s'empilent VERTICALEMENT (l'ancienne
 // section, suivie en dessous de la nouvelle) au lieu de se superposer au
-// même endroit -- ça double temporairement la hauteur du conteneur
+// même endroit, ça double temporairement la hauteur du conteneur
 // scrollable (<main> dans AppShell.tsx), pas un vrai chevauchement
 // visuel.
 //
@@ -55,7 +55,7 @@ import { usePathname } from "next/navigation";
 // position normale (relative) et prend sa propre place tout de suite.
 // Les deux se retrouvent alors au même endroit (grâce au wrapper
 // position:relative ci-dessous, qui sert de référence à cet absolute) et
-// se fondent l'un dans l'autre au lieu de s'empiler -- plus de bug de
+// se fondent l'un dans l'autre au lieu de s'empiler, plus de bug de
 // hauteur doublée, plus de blanc entre les deux.
 //
 // `position` n'est pas une propriété numérique animable par
@@ -80,7 +80,7 @@ import { usePathname } from "next/navigation";
 // leur contenu, donc tout remontait en haut au lieu d'être centré ou
 // étiré. height: "100%" ajouté aux deux (pas juste min-height : un
 // enfant en pourcentage de hauteur, comme h-full, n'a besoin que la
-// hauteur du bloc englobant soit définie, pas juste minimale) --
+// hauteur du bloc englobant soit définie, pas juste minimale),
 // overflow reste visible par défaut sur les deux, donc les pages plus
 // longues que l'écran (paramètres, bibliothèque) continuent de
 // déborder normalement et de faire défiler <main> comme avant, rien

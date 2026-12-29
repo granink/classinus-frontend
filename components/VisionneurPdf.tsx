@@ -24,10 +24,10 @@ import { BarreDansEntete } from "@/components/lecteurs/BarreDansEntete";
 import { telecharger } from "@/lib/telecharger";
 import { IconeTelechargement, LibelleTelechargement, MessageEchecTelechargement } from "@/components/EtatTelechargement";
 
-// 10/09, remplacement du lecteur PDF -- l'ancien (react-pdf/pdfjs custom,
+// 10/09, remplacement du lecteur PDF, l'ancien (react-pdf/pdfjs custom,
 // avec bascule orientation/mode page-par-page codée à la main) posait trop
 // de bugs à maintenir. Bourama a choisi @anaralabs/lector (dernière
-// version encore compatible React 18 : 3.7.1 -- 3.7.2 est passée à React
+// version encore compatible React 18 : 3.7.1, 3.7.2 est passée à React
 // 19 sans changer de version majeure, vérifié patch par patch avant
 // d'installer). Comportement voulu, volontairement simplifié par rapport
 // à l'ancien : scroll continu vertical + pincer-zoomer natif (lector gère
@@ -35,7 +35,7 @@ import { IconeTelechargement, LibelleTelechargement, MessageEchecTelechargement 
 // orientation/mode page-par-page.
 //
 // Le worker PDF servi depuis /public/pdf-worker a été mis à jour pour
-// matcher la version de pdfjs-dist qu'installe lector (4.10.x) -- un
+// matcher la version de pdfjs-dist qu'installe lector (4.10.x), un
 // mismatch API/Worker plante au chargement.
 import { GlobalWorkerOptions } from "pdfjs-dist";
 GlobalWorkerOptions.workerSrc = "/pdf-worker/pdf.worker.min.mjs";
@@ -66,7 +66,7 @@ function SautInitial({ page }: { page: number }) {
     if (fait.current || page <= 1) return;
     fait.current = true;
     // page ici est 1-indexée (comme l'ancienne API) ; jumpToPage attend
-    // un index 0-indexé chez lector (comme pdf.js) -- d'où le -1.
+    // un index 0-indexé chez lector (comme pdf.js), d'où le -1.
     jumpToPage(page - 1, { behavior: "auto" });
   }, [page, jumpToPage]);
   return null;
@@ -169,7 +169,7 @@ export function VisionneurPdf({ url, page = 1 }: { url: string; page?: number })
   // s'exécute plus qu'UNE seule fois, au moment réel où le bloc apparaît.
   // Pour un PDF tout juste généré, le fichier peut ne pas être encore
   // pleinement disponible côté stockage à ce moment précis (course avec
-  // Supabase) -- avant ce correctif, l'ancien remontage répété masquait
+  // Supabase), avant ce correctif, l'ancien remontage répété masquait
   // ce cas en réessayant sans le vouloir à chaque chunk suivant ; un seul
   // essai le transforme en erreur permanente. Ajout de 3 tentatives
   // espacées de 800ms avant d'abandonner et d'afficher l'erreur.
@@ -316,9 +316,9 @@ function VisionneurPdfCharge({
   }, []);
 
   // CORRECTIF 2026-09-10 (plantage "Cannot read properties of null
-  // (reading 'subscribe')" -- voir GardeApercu.tsx) : ZoomOut/CurrentZoom/
+  // (reading 'subscribe')", voir GardeApercu.tsx) : ZoomOut/CurrentZoom/
   // ZoomIn lisent l'état du lecteur via le contexte que <Root> fournit à
-  // SES enfants -- ils doivent donc être DEDANS <Root>, pas juste dans le
+  // SES enfants, ils doivent donc être DEDANS <Root>, pas juste dans le
   // même <div> que lui. Rendus en dehors comme avant, leur contexte vaut
   // null et ils plantent au tout premier rendu (donc pour absolument tout
   // PDF, Bibliothèque comme chat). <Root> devient ici le conteneur flex

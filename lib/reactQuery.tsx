@@ -11,7 +11,7 @@ import { brancherClientRequetes } from "@/lib/lecturesPartagees";
 // Créé le 17/09/2026, demande Bourama : cache/état partagé pour toutes
 // les sections de l'app (Bibliothèque, Dossiers, Comportements,
 // Mémoire...). Avant ce fichier, chaque section stockait ses données
-// dans un useState local à son propre composant de page -- Next.js
+// dans un useState local à son propre composant de page, Next.js
 // démonte ce composant à chaque changement de route (voir
 // app/(app)/layout.tsx, seul AppShell reste monté en permanence), donc
 // tout repartait de zéro à chaque navigation, ET rien ne survivait à un
@@ -29,7 +29,7 @@ import { brancherClientRequetes } from "@/lib/lecturesPartagees";
 //   navigation ou un F5) : au rechargement de page, le cache est relu
 //   immédiatement depuis sessionStorage et réaffiché tel quel, PENDANT
 //   qu'une requête de fraîcheur repart en arrière-plan (staleTime ci-
-//   dessous) -- l'utilisateur ne revoit donc plus jamais un écran vide
+//   dessous), l'utilisateur ne revoit donc plus jamais un écran vide
 //   ni un skeleton juste après F5 si la donnée était déjà connue.
 //
 // staleTime à 60s (pas 0, pas Infinity) : une donnée revisitée dans la
@@ -85,7 +85,7 @@ export function FournisseurRequetes({ children }: { children: React.ReactNode })
 
   // Pas de sessionStorage disponible (rendu serveur, ou navigateur qui
   // le bloque) : on retombe sur un QueryClientProvider simple, sans
-  // persistance -- l'app fonctionne quand même, juste sans survie au F5
+  // persistance, l'app fonctionne quand même, juste sans survie au F5
   // (dégradation silencieuse, standards-dev #9 : jamais un plantage pour
   // un stockage indisponible).
   if (!persister) {

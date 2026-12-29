@@ -16,7 +16,7 @@ import { useClavierOuvert } from "@/lib/useClavierOuvert";
 // propre barre système).
 //
 // Rendu en CSS/React pur, jamais visible au-delà du point de rupture md
-// (768px, rail desktop prend le relais) -- voir --dj-barre-onglets-web
+// (768px, rail desktop prend le relais), voir --dj-barre-onglets-web
 // dans app/globals.css pour la marge réservée en bas de <main> et des
 // éléments flottants (ChatFlottant.tsx, EspaceBibliotheque.tsx) afin que
 // rien ne se retrouve caché derrière cette barre.
@@ -24,7 +24,7 @@ import { useClavierOuvert } from "@/lib/useClavierOuvert";
 // Étape 3 (07/09/2026, chantier "chat plein écran = vraie section") :
 // l'onglet Chat est désormais un Link normal vers /chat (voir
 // app/(app)/chat/page.tsx et components/chat/ChatSection.tsx, étape 2)
-// au lieu d'ouvrirChat("plein_ecran") sur ChatFlottant.tsx -- même
+// au lieu d'ouvrirChat("plein_ecran") sur ChatFlottant.tsx, même
 // mécanisme que les autres onglets, y compris l'état actif visuel.
 // 20/10/2026, demande Bourama : l'onglet Chat n'est plus dans cette barre. Le
 // chat devient la bulle oiseau flottante en bas à droite (voir
@@ -43,11 +43,11 @@ export function BarreOngletsWeb() {
   // pas apparaître dans le chat plein écran") : avant l'étape 3 du
   // chantier "chat plein écran = vraie section", l'onglet Chat ouvrait
   // un calque fixed par-dessus tout (ChatFlottant.tsx, "plein_ecran"),
-  // qui recouvrait déjà cette barre visuellement -- inutile de la
+  // qui recouvrait déjà cette barre visuellement, inutile de la
   // masquer explicitement à l'époque. Depuis l'étape 3, /chat est une
   // vraie page dans le flux normal, donc cette barre restait affichée
   // par-dessus elle. Alignée ici sur l'ancienne barre native (supprimée depuis), qui avait déjà
-  // ce même masquage sur pathname === "/chat" depuis l'étape 3 -- raté
+  // ce même masquage sur pathname === "/chat" depuis l'étape 3, raté
   // ici à l'époque, corrigé maintenant.
   if (estPageChat(pathname)) return null;
 

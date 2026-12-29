@@ -11,7 +11,7 @@ import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 // Modal "Compte requis" (09/08, demande Bourama) : toute action qui
 // nécessite obligatoirement un compte doit passer par ici plutôt que
 // d'afficher un message d'erreur brut. Par défaut pointe vers
-// /inscription (pas /connexion) -- décision explicite de Bourama :
+// /inscription (pas /connexion), décision explicite de Bourama :
 // le formulaire par défaut est la création de compte, pas la connexion.
 // Un lien discret reste disponible pour qui a déjà un compte.
 
@@ -21,7 +21,7 @@ export function CompteRequisModal({
   // z-[100] par défaut (usages historiques : NoteAgent.tsx,
   // CommentairesAgent.tsx, CTACompteRequis.tsx). ChatFlottant.tsx passe
   // explicitement z-[120] (audit 25/08/2026, voir correctif dans ce
-  // fichier) car son chat plein écran est en z-[110] -- z-[100] plaçait
+  // fichier) car son chat plein écran est en z-[110], z-[100] plaçait
   // ce popup derrière, invisible.
   zIndex = "z-[100]",
 }: {
@@ -33,7 +33,7 @@ export function CompteRequisModal({
 
   // 01/09/2026 (Bourama : "plein de boutons qui se ferment et s'ouvrent
   // brut") : ouverture animée (animate-cgpt-entree-modal) mais fermeture
-  // instantanée -- même mécanisme que lib/useFermetureAnimee.ts, déjà
+  // instantanée, même mécanisme que lib/useFermetureAnimee.ts, déjà
   // utilisé par PanneauFlottant et les 8 popups qui passent par lui.
   const { enSortie, demarrerFermeture } = useFermetureAnimee();
   const fermer = () => demarrerFermeture(onFerme);

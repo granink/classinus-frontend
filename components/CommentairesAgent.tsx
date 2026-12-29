@@ -16,7 +16,7 @@ import { Skeleton } from "./Skeleton";
 // Ouvert aux visiteurs sans compte depuis le 09/08 (décision Bourama :
 // toute la barre latérale est désormais visible sans compte) : la
 // lecture reste publique, mais publier un commentaire exige un compte
-// -- géré ici via CompteRequisModal plutôt qu'un message d'erreur brut.
+// géré ici via CompteRequisModal plutôt qu'un message d'erreur brut.
 
 type Commentaire = {
   id: string;

@@ -270,7 +270,7 @@ export type OptionsVisibilite = { accepterDesactive?: boolean };
 
 /**
  * Vrai si l'élément est réellement visible et actionnable à l'instant
- * présent -- jamais mémorisé, toujours recalculé au moment de l'appel
+ * présent, jamais mémorisé, toujours recalculé au moment de l'appel
  * (même principe que obtenirActionsDisponibles pour le chantier A).
  * `cache` est facultatif : le scan en fournit un pour ne lire qu'une
  * fois le style de chaque parent commun. Un élément recouvert par une
@@ -316,7 +316,7 @@ export function estVisibleEtActifSansMasquage(element: HTMLElement, cache?: Cach
 /**
  * Résout un sélecteur CSS vers un unique élément cliquable actuellement
  * monté, visible et actif. Renvoie null aussi bien si l'élément est
- * introuvable QUE s'il est trouvé mais indisponible -- l'appelant
+ * introuvable QUE s'il est trouvé mais indisponible, l'appelant
  * traite les deux cas de la même façon ("ignore", pour laisser une
  * chance à une autre connexion du même compte, voir
  * lib/canalAgentApplicatif.ts), jamais une supposition sur pourquoi

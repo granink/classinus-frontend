@@ -27,7 +27,7 @@ import { useInfoSection } from "./SectionPage";
  *
  * 31/08/2026 : ajout d'un vrai sélecteur d'apps installées (icône + nom
  * affiché, recherche par nom) à la place de la saisie manuelle du nom de
- * paquet — nouvelle méthode plugin listerAppsInstallees(). nomAffiche/icone
+ * paquet, nouvelle méthode plugin listerAppsInstallees(). nomAffiche/icone
  * ajoutés aussi sur listerAppsAutorisees()/journalAccessibilite()/
  * journalActions() (avant : nom de paquet technique brut affiché partout).
  *

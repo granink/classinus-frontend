@@ -49,7 +49,7 @@ function Vignette({
       title={image.alt || undefined}
       className={`group relative min-h-0 min-w-0 overflow-hidden bg-dj-surface ${classe}`}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element -- image externe, pas un asset local optimisable */}
+      {/* eslint-disable-next-line @next/next/no-img-element, image externe, pas un asset local optimisable */}
       <img loading="lazy" decoding="async"
         src={image.miniature || image.src}
         alt={image.alt || ""}

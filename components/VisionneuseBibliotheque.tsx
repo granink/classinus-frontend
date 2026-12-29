@@ -34,7 +34,7 @@ import { useFichierBibliothequeDansLecteur } from "./useFichierBibliothequeDansL
 // Chargé dynamiquement, ssr:false (01/09) : ce fichier-ci est importé
 // STATIQUEMENT par EspaceBibliotheque.tsx / BibliothequePublique.tsx
 // (donc rendu au SSR), alors que react-pdf/pdfjs-dist (utilisé par
-// VisionneurPdf) accède à des API navigateur au chargement -- même
+// VisionneurPdf) accède à des API navigateur au chargement, même
 // raison que pour le viewer PDF du chat (voir ChatIA.tsx).
 // Livres (EPUB, MOBI) et code source dont le type enregistré est générique : même choix
 // d'aperçu que dans le lecteur. Chargé à la demande (il importe ce fichier-ci).
@@ -57,13 +57,13 @@ const VisionneurPdf = dynamic(() => import("./VisionneurPdf").then((m) => m.Visi
 });
 
 // Types Word/Excel/PowerPoint (anciens .doc/.xls/.ppt + .docx/.xlsx/.pptx)
-// -- 25/08, Bourama : "plusieurs types de fichier n'ont pas d'aperçu".
+// 25/08, Bourama : "plusieurs types de fichier n'ont pas d'aperçu".
 // Pas de conversion propre (CloudConvert, déjà utilisé pour le chat, est
-// limité à 10 conversions/jour tous utilisateurs confondus -- inadapté
+// limité à 10 conversions/jour tous utilisateurs confondus, inadapté
 // à un aperçu rouvert à volonté) : on affiche le fichier via la
 // visionneuse Microsoft Office (gratuite, sans limite, lit directement
 // une URL publique), dans une iframe qui reste À L'INTÉRIEUR de cette
-// fenêtre -- rien ne fait sortir l'utilisateur de l'app.
+// fenêtre, rien ne fait sortir l'utilisateur de l'app.
 export const TYPES_MIME_OFFICE = new Set([
   "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -79,11 +79,11 @@ export const TYPES_MIME_OFFICE = new Set([
   "text/rtf",
 ]);
 
-// Types texte "supplémentaires" -- 25/08, Bourama : "les autres cas tu ne
+// Types texte "supplémentaires", 25/08, Bourama : "les autres cas tu ne
 // devrais pas les oublier". Plutôt qu'une liste fermée d'extensions
 // (CSV, JSON, code...), tout type_mime qui commence par "text/" (le
 // navigateur le fait déjà pour la plupart des fichiers texte/code) est
-// traité comme du texte lisible -- + une poignée de types "application/"
+// traité comme du texte lisible, + une poignée de types "application/"
 // qui sont du texte en pratique malgré leur préfixe.
 const TYPES_MIME_TEXTE_SUPPLEMENTAIRES = new Set([
   "application/json",
@@ -144,12 +144,12 @@ export type FichierBiblio = {
 // natif sur Android, notification/son/fichier dans Téléchargements comme
 // une musique ou une vidéo) vit maintenant dans lib/telecharger.ts,
 // réutilisé par tous les boutons télécharger de l'appli (bibliothèque,
-// PDF, chat, skills...), plus seulement ici -- voir ce fichier pour le
+// PDF, chat, skills...), plus seulement ici, voir ce fichier pour le
 // détail des deux chemins (URL déjà existante vs contenu généré côté
 // client) et des replis web/iOS.
 
 // 25/08/2026, demande Bourama : "les truc comme du texte ou autre
-// doivent avoir un bouton copier" -- réutilisé par ContenuTexte et
+// doivent avoir un bouton copier", réutilisé par ContenuTexte et
 // ContenuMarkdown (formaté + brut) ci-dessous.
 // 11/10/2026, demande Bourama : pour un markdown, deux boutons (formaté et
 // brut). `formate` copie le rendu riche (lib/copierMarkdown.ts), sinon le
@@ -164,7 +164,7 @@ function BoutonCopier({ texte, formate = false, libelle = "Copier" }: { texte: s
       setCopie(true);
       setTimeout(() => setCopie(false), 1500);
     } catch (erreurIgnoree) {
-      console.debug("VisionneuseBibliotheque : erreur ignorée", erreurIgnoree); // Silencieux -- action secondaire, une erreur de presse-papier ne
+      console.debug("VisionneuseBibliotheque : erreur ignorée", erreurIgnoree); // Silencieux, action secondaire, une erreur de presse-papier ne
       // doit rien casser dans la visionneuse.
     }
   }
@@ -185,7 +185,7 @@ export function ContenuTexte({ href }: { href: string }) {
   const [enErreur, setEnErreur] = useState(false);
 
   // 23/09/2026, correctif Bourama ("ça ne marche plus") : voir le même
-  // correctif et sa justification dans VisionneurPdf.tsx -- ce composant
+  // correctif et sa justification dans VisionneurPdf.tsx, ce composant
   // ne remonte plus qu'une fois par bloc depuis la stabilisation de
   // composantsMarkdown (BulleMessage.tsx), donc un fichier tout juste
   // généré peut ne pas encore être disponible au moment de ce seul essai.
@@ -243,12 +243,12 @@ export function ContenuMarkdown({
   href: string;
   // 20/09/2026, demande Bourama : dans le chat (FichierChip.tsx), les
   // boutons Formaté/Brut/Copier rejoignent la rangée Copier/Télécharger/
-  // Agrandir de BlocExpansible au lieu d'un bandeau séparé ici --
+  // Agrandir de BlocExpansible au lieu d'un bandeau séparé ici,
   // masquerEntete retire ce bandeau interne, vueBrute/onTexteCharge
   // laissent le parent piloter l'état depuis l'extérieur. Bibliothèque
   // (VisionneuseBibliotheque.tsx plus bas) et visionneur de citation
   // (VisionneurPositionGlobal.tsx) n'étaient pas concernés par la demande
-  // -- ni prop passée, comportement inchangé (bandeau interne, état local).
+  // ni prop passée, comportement inchangé (bandeau interne, état local).
   masquerEntete?: boolean;
   vueBrute?: boolean;
   onTexteCharge?: (texte: string) => void;
@@ -260,7 +260,7 @@ export function ContenuMarkdown({
 
   // 23/09/2026, correctif Bourama ("les markdown ne marchent plus") :
   // même correctif et même raison que ContenuTexte ci-dessus et
-  // VisionneurPdf.tsx -- un seul essai de fetch ne suffit plus à couvrir
+  // VisionneurPdf.tsx, un seul essai de fetch ne suffit plus à couvrir
   // le cas d'un fichier tout juste généré, depuis que ce composant ne
   // remonte plus qu'une fois par bloc.
   useEffect(() => {
@@ -289,7 +289,7 @@ export function ContenuMarkdown({
     return () => {
       annule = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- onTexteCharge
+    // eslint-disable-next-line react-hooks/exhaustive-deps, onTexteCharge
     // volontairement exclu : FichierChip.tsx passe setTexteMarkdown, stable
     // entre rendus (useState), un ajout ici ne changerait rien sauf risque
     // de re-fetch si un jour un parent passe une fonction inline instable.
@@ -366,7 +366,7 @@ export function ContenuMarkdown({
                 </a>
               ),
               // 11/09/2026, correctif Bourama ("md mal formaté") : react-markdown
-              // 9 n'expose plus de prop `inline` sur `code` (retirée en v9) --
+              // 9 n'expose plus de prop `inline` sur `code` (retirée en v9),
               // sans ça, le code de bloc (```...```) recevait le même style
               // "badge" en ligne (fond+padding+rounded) que le code en ligne,
               // et aucun style de conteneur (défilement horizontal, fond)
@@ -389,7 +389,7 @@ export function ContenuMarkdown({
                   <code className="rounded bg-dj-surface-haute px-1 py-0.5 text-xs">{children}</code>
                 );
               },
-              // Tableaux GFM (remarkGfm) -- aucun style avant ce correctif,
+              // Tableaux GFM (remarkGfm), aucun style avant ce correctif,
               // donc aucune bordure/espacement, illisible dès plus de deux
               // colonnes.
               table: ({ children }) => (
@@ -451,12 +451,12 @@ export function VisionneuseBibliotheque({
   fichier: FichierBiblio | null;
   onFermer: () => void;
   // 25/08/2026, demande Bourama : "le bouton [ranger dans un dossier]
-  // aussi dans l'aperçu" -- optionnel, fourni seulement par
+  // aussi dans l'aperçu", optionnel, fourni seulement par
   // EspaceBibliotheque.tsx (bibliothèque personnelle, seule à avoir des
   // dossiers ; BibliothequePublique.tsx n'en passe pas).
   onRanger?: () => void;
   // 13/09/2026, demande Bourama : fourni seulement par
-  // BibliothequePublique.tsx -- "Télécharger" devient alors le bouton
+  // BibliothequePublique.tsx, "Télécharger" devient alors le bouton
   // unique (TelechargerCopierModal) qui propose aussi "Ajouter à ma
   // bibliothèque". Absent (EspaceBibliotheque.tsx, bibliothèque déjà
   // personnelle) : bouton de téléchargement direct inchangé.
@@ -465,17 +465,17 @@ export function VisionneuseBibliotheque({
   // de la carte (Partager, Signaler, Gérer les dossiers de ce fichier,
   // etc.) doivent aussi être exécutables depuis l'aperçu, pas seulement
   // en fermant l'aperçu pour revenir sur la carte. Fourni uniquement par
-  // BibliothequePublique.tsx (seule à avoir cette liste d'actions) --
+  // BibliothequePublique.tsx (seule à avoir cette liste d'actions),
   // absent, le bouton "..." ne s'affiche simplement pas.
   actions?: { cle: string; label: string; icone: React.ReactNode; onClick: () => void; destructif?: boolean }[];
 }) {
   // 01/09/2026 (Bourama : "plein de boutons qui se ferment et s'ouvrent
-  // brut") : `if (!fichier) return null` démontait l'aperçu d'un coup --
+  // brut") : `if (!fichier) return null` démontait l'aperçu d'un coup,
   // même mécanisme que lib/useFermetureAnimee.ts. Le parent passe
   // `fichier={null}` dès le clic sur fermer (voir EspaceBibliotheque.tsx
   // / BibliothequePublique.tsx), donc contrairement aux autres popups de
   // cet audit, ce composant ne peut pas compter sur son PROPRE state pour
-  // rester monté pendant la sortie -- il garde ici la dernière valeur
+  // rester monté pendant la sortie, il garde ici la dernière valeur
   // reçue le temps que l'animation joue.
   const [dernierFichier, setDernierFichier] = useState(fichier);
   useEffect(() => {
@@ -486,7 +486,7 @@ export function VisionneuseBibliotheque({
   const fermer = () => demarrerFermeture(onFermer);
 
   // 02/09, demande Bourama : plein écran pour le lecteur PDF (web,
-  // mobile web, mobile natif) -- overlay CSS pur (le modal prend tout
+  // mobile web, mobile natif), overlay CSS pur (le modal prend tout
   // l'écran) plutôt que la Fullscreen API du navigateur, qui n'existe
   // pas de façon fiable sur mobile (Safari iOS ne la supporte pas sur
   // iPhone, les webviews natives Capacitor non plus).
@@ -603,7 +603,7 @@ export function VisionneuseBibliotheque({
         <div className="min-h-0 flex-1 overflow-auto">
           {estPdf && (
             // 01/09, demande Bourama : l'ancien <iframe> déléguait au
-            // lecteur PDF natif du navigateur -- absent sur mobile web
+            // lecteur PDF natif du navigateur, absent sur mobile web
             // et en app mobile native, aperçu vide/cassé. VisionneurPdf
             // (react-pdf, canvas) marche pareil partout, avec swipe et
             // saut de page direct.
@@ -613,7 +613,7 @@ export function VisionneuseBibliotheque({
           )}
 
           {estImage && (
-            // eslint-disable-next-line @next/next/no-img-element -- source dynamique (bucket Supabase), pas un asset local
+            // eslint-disable-next-line @next/next/no-img-element, source dynamique (bucket Supabase), pas un asset local
             <img loading="lazy" decoding="async" src={f.url_publique} alt={titre} className="mx-auto max-h-[75vh] w-auto object-contain" />
           )}
 

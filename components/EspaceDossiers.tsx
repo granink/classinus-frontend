@@ -99,13 +99,13 @@ export function EspaceDossiers() {
 
   // 23/09/2026, demande Bourama ("les fichiers du dossier choisi ne sont
   // pas ouvrables") : jusque là, cliquer sur un fichier (par opposition à
-  // un sous-dossier) ne faisait rien -- seul plugin.lireFichier existait
+  // un sous-dossier) ne faisait rien, seul plugin.lireFichier existait
   // déjà côté natif (utilisé par le canal IA, lib/canalTempsReel.ts),
   // jamais câblé pour un clic humain. Réutilise directement
   // VisionneuseBibliotheque (même aperçu que la Bibliothèque perso/
   // publique) : le contenu lu en base64 est converti en Blob puis en URL
   // d'objet locale (jamais de réseau, jamais d'upload), passée comme
-  // "url_publique" -- la visionneuse ne fait aucune différence entre une
+  // "url_publique", la visionneuse ne fait aucune différence entre une
   // vraie URL Supabase et une URL d'objet locale (fetch, balise image et balise video
   // fonctionnent pareil avec les deux).
   const [fichierOuvert, setFichierOuvert] = useState<FichierBiblio | null>(null);
@@ -145,7 +145,7 @@ export function EspaceDossiers() {
 
   // Ajoute le 04/09/2026, Bourama : "étape 5" de la vectorisation en
   // masse (voir clovis-backend/api/dossiers_designes.py::progression_dossier)
-  // -- barre de progression par dossier désigné, clé = nom du dossier.
+  // barre de progression par dossier désigné, clé = nom du dossier.
   // Comptage fait côté serveur (rien à calculer ici), donc affichée telle
   // quelle même après une fermeture/réouverture de l'app. Une entrée
   // disparaît de cet état dès que "termine" est vrai (voir l'useEffect de
@@ -156,11 +156,11 @@ export function EspaceDossiers() {
 
   const dossierCourant = pile[pile.length - 1] ?? null;
 
-  // 19/09/2026, correctif Bourama ("corrige le partout" -- même défaut
+  // 19/09/2026, correctif Bourama ("corrige le partout", même défaut
   // que celui trouvé et corrigé dans la bibliothèque publique, voir
   // BibliothequePublique.tsx) : rafraichir() remettait TOUJOURS
   // `chargement` à true avant de recharger, y compris en revenant sur un
-  // dossier du téléphone déjà consulté dans la session -- le skeleton
+  // dossier du téléphone déjà consulté dans la session, le skeleton
   // réapparaissait donc à chaque navigation. Même principe de cache que
   // côté bibliothèque publique : le dernier contenu connu de chaque
   // dossier (clé = son uri, "__racine__" pour la liste des dossiers
@@ -213,7 +213,7 @@ export function EspaceDossiers() {
   // Ajoute le 04/09/2026 : polling de la progression de vectorisation en
   // masse pour chaque dossier désigné visible à l'écran racine (jamais
   // dans la navigation à l'intérieur d'un dossier, pas concerné).
-  // Interroge le serveur toutes les 4s -- comptage déjà fait côté
+  // Interroge le serveur toutes les 4s, comptage déjà fait côté
   // serveur, rien à recalculer ici. Une entrée est retirée dès que
   // "termine" est vrai (fait disparaître sa barre) ou que total===0 (rien
   // à vectoriser pour l'instant, pas encore de ligne insérée).
@@ -583,7 +583,7 @@ export function EspaceDossiers() {
                     </div>
                     {/* Ajoute le 04/09/2026 : disparaît d'elle-même (voir
                         l'useEffect de polling) dès que la vectorisation du
-                        dossier est terminée -- continue côté serveur même
+                        dossier est terminée, continue côté serveur même
                         app fermée, cette barre n'en dépend pas. */}
                     {progression && (
                       <div className="flex items-center gap-2 pl-[30px]">
@@ -823,7 +823,7 @@ function PickerDeplacement({
   const courant = pile[pile.length - 1] ?? null;
 
   // 19/09/2026, correctif Bourama ("corrige le partout") : même défaut
-  // que rafraichir() plus haut dans ce fichier -- garde le dernier
+  // que rafraichir() plus haut dans ce fichier, garde le dernier
   // contenu connu par dossier (clé = son uri) pour ne plus remontrer le
   // skeleton en revenant sur un dossier déjà ouvert PENDANT cette
   // utilisation du sélecteur (vidé à chaque nouvelle ouverture du

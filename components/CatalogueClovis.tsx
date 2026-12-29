@@ -22,7 +22,7 @@ import { MASQUAGE } from "@/lib/sectionsMasquees";
 // catalogue qui explique les choses différentes des autres IA quand on
 // arrive dans le chat"). Contenu audité directement sur le code réel des
 // deux dépôts (clovis-backend + classgpt-frontend), pas un texte marketing
-// générique -- voir la conversation d'origine pour le détail par fichier.
+// générique, voir la conversation d'origine pour le détail par fichier.
 //
 // Deux points d'entrée (demande explicite) : un teaser sur l'écran
 // d'accueil du chat (ChatIA.tsx, tant qu'aucun message n'a été envoyé) et
@@ -112,7 +112,7 @@ export function CatalogueClovis({ onFerme }: { onFerme: () => void }) {
   return (
     <div
       // 07/09/2026, demande Bourama (annule le correctif précédent qui
-      // fermait le panneau "Plus" du tiroir avant d'ouvrir cette fenêtre --
+      // fermait le panneau "Plus" du tiroir avant d'ouvrir cette fenêtre,
       // cassait d'autres comportements) : cette fenêtre catalogue doit
       // s'ouvrir directement au-dessus de TOUT, sans rien fermer avant.
       // z-[200] > z-[150] (panneau "Plus" du tiroir, seul calque plus

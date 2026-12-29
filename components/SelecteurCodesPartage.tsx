@@ -16,11 +16,11 @@ import { lireViaCache, oublierLecture } from "@/lib/lecturesPartagees";
  * l'attache/détache d'un skill ou d'un dossier à un code de partage doit
  * être possible depuis n'importe quelle section où ce skill/dossier
  * s'ouvre (Mes comportements, Bibliothèque), pas seulement depuis "Mes
- * codes" -- ce composant est ce contrôle, monté dans les deux sens
+ * codes", ce composant est ce contrôle, monté dans les deux sens
  * (depuis Mes codes ET depuis l'éditeur du skill/dossier lui-même), les
  * deux passent par le même modifierCode donc toujours synchro.
  *
- * Chaque code affiché correspond à `CodePartage` (voir lib/api.ts) --
+ * Chaque code affiché correspond à `CodePartage` (voir lib/api.ts),
  * `comportements`/`dossiers` y sont déjà résolus (id + nom), donc pas de
  * requête supplémentaire par code ici, juste listerMesCodes() une fois.
  */

@@ -17,8 +17,8 @@ import { textesTelechargement } from "@/lib/textesTelechargement";
 // aperçu, carte fichier du chat), ce qui les rendait indiscernables au
 // premier coup d'œil. Remplacé par CE bouton unique partout où l'un des
 // deux apparaissait : au clic, une fenêtre centrée avec deux cases à
-// cocher indépendantes -- "Ajouter à ma bibliothèque" et "Téléchargement
-// réel" -- et un bouton Valider qui déclenche les actions cochées (les
+// cocher indépendantes, "Ajouter à ma bibliothèque" et "Téléchargement
+// réel", et un bouton Valider qui déclenche les actions cochées (les
 // deux si les deux sont cochées).
 //
 // 10/10/2026, demande Bourama : la fenêtre montre aussi l'avancement du
@@ -28,7 +28,7 @@ import { textesTelechargement } from "@/lib/textesTelechargement";
 //
 // `surCopie` n'est fourni que là où "copier chez moi" a un sens
 // (bibliothèque publique, ou un fichier du chat identifié comme venant
-// de la bibliothèque publique) -- absent, sa case n'apparaît pas et seul
+// de la bibliothèque publique), absent, sa case n'apparaît pas et seul
 // le téléchargement réel est proposé.
 export function TelechargerCopierModal({
   titre,

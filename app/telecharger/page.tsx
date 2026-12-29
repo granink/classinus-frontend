@@ -28,7 +28,7 @@ export default async function PageTelecharger() {
   // headers() est incompatible avec l'export statique (build:capacitor) :
   // son seul appel fait planter tout l'export, constaté le 11/09/2026,
   // malgré le commentaire plus haut qui supposait une exclusion via
-  // next.config.mjs -- cette exclusion n'existe pas réellement dans ce
+  // next.config.mjs, cette exclusion n'existe pas réellement dans ce
   // dépôt. Repli neutre (branche PC) le temps du build : cette page n'a
   // de toute façon aucun sens depuis l'app native elle-même (c'est la
   // page qui explique comment télécharger l'app).

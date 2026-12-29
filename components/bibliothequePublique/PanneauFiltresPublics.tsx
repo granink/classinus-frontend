@@ -42,7 +42,7 @@ export function PanneauFiltresPublics({ filtreCategorie, filtreClasse, filtreNiv
             <p className="text-sm font-semibold text-dj-texte">Filtrer</p>
 
             {/* 08/09/2026, demande Bourama : "Type" n'a de sens que pour
-                une liste de fichiers -- masqué à la racine de l'onglet
+                une liste de fichiers, masqué à la racine de l'onglet
                 Dossiers, où le panneau filtre les dossiers eux-mêmes. */}
             {listeFichiersVisible && (
               <div className="flex flex-col gap-1.5">

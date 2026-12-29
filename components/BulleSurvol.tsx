@@ -8,7 +8,7 @@ import { COUCHE_MAX_APPLICATION } from "@/lib/couchesAgent";
 
 /**
  * 07/09/2026, demande Bourama : les tooltips natifs du navigateur
- * (attribut title= sur un texte tronqué) ne suivent pas notre thème --
+ * (attribut title= sur un texte tronqué) ne suivent pas notre thème,
  * fond blanc, police système, hors de notre contrôle. Motif déjà
  * présent ailleurs pour les badges d'état (voir BibliothequePublique.tsx
  * / EspaceBibliotheque.tsx, "badgeInfoId") : une bulle absolue dans nos
@@ -34,7 +34,7 @@ export function BulleSurvol({
   /** Côté sur lequel la bulle s'aligne (utile près d'un bord d'écran). */
   align?: "gauche" | "droite";
   /** false quand l'élément tronqué a déjà sa propre action au clic (ex:
-   * un bouton qui ouvre autre chose) -- la bulle reste alors accessible
+   * un bouton qui ouvre autre chose), la bulle reste alors accessible
    * au survol seulement, pour ne pas voler ce clic. */
   revelerAuClic?: boolean;
   /** true quand un parent coupe le débordement (overflow-hidden, zone

@@ -15,7 +15,7 @@ interface Categorie {
 
 // Règle de confidentialité
 // stricte : par défaut (rien coché/rempli), le créateur ne reçoit QUE le
-// type positif/négatif -- jamais le contenu de la conversation, sauf choix
+// type positif/négatif, jamais le contenu de la conversation, sauf choix
 // explicite via les deux cases à cocher ci-dessous.
 export function PopupFeedback({
   type,
@@ -43,7 +43,7 @@ export function PopupFeedback({
 
   // 01/09/2026 (Bourama : "plein de boutons qui se ferment et s'ouvrent
   // brut") : la carte n'avait même aucune animation d'entrée déclarée
-  // (seul le fond faisait un fondu), et donc a fortiori aucune sortie --
+  // (seul le fond faisait un fondu), et donc a fortiori aucune sortie,
   // alignée ici sur le même mécanisme et les mêmes classes que les
   // autres popups du chat (voir lib/useFermetureAnimee.ts).
   const { enSortie, demarrerFermeture } = useFermetureAnimee();
@@ -146,7 +146,7 @@ export function PopupFeedback({
           />
         </div>
 
-        {/* Cases à cocher -- confidentialité stricte : sans elles, le
+        {/* Cases à cocher, confidentialité stricte : sans elles, le
             créateur ne voit ni la réponse de son IA ni la question posée. */}
         <div className="mt-3 space-y-2">
           <label className="flex items-center gap-2 text-sm text-dj-texte-muet">

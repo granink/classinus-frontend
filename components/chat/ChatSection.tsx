@@ -26,20 +26,20 @@ import { EnTeteChatPleinEcran } from "./EnTeteChatPleinEcran";
 // demande Bourama : "je veux que le chat plein écran soit une vraie
 // section, une vraie comme les autres"). Rendu du chat pensé pour vivre
 // dans le flux normal d'une page (app/(app)/chat/page.tsx), plus jamais
-// en `fixed inset-0` par-dessus le reste -- contrairement à
+// en `fixed inset-0` par-dessus le reste, contrairement à
 // ChatFlottant.tsx (mode "plein_ecran"), qui reste inchangé et continue
 // de gérer l'ancien overlay pour l'instant.
 //
-// IMPORTANT -- étape 2 uniquement : ce composant existe mais RIEN ne
+// IMPORTANT, étape 2 uniquement : ce composant existe mais RIEN ne
 // pointe encore vers app/(app)/chat pour l'instant (aucune barre
-// d'onglets, aucune bulle, aucune palette de commandes ne navigue ici) --
+// d'onglets, aucune bulle, aucune palette de commandes ne navigue ici),
 // uniquement accessible en tapant /chat directement. Le comportement du
 // bouton "Réduire"/"Fermer" une fois que ce sera une vraie page reste à
 // trancher avec Bourama avant de brancher les vrais points d'entrée
-// (étapes 3/4) -- volontairement absent ici pour l'instant.
+// (étapes 3/4), volontairement absent ici pour l'instant.
 //
 // Lit l'état de la conversation dans ContexteChat (lib/contexteChat.tsx,
-// étape 1) -- exactement la même source que ChatFlottant.tsx, donc la
+// étape 1), exactement la même source que ChatFlottant.tsx, donc la
 // conversation en cours est partagée entre les deux tant que les deux
 // coexistent.
 const LIMITE_MESSAGES_INVITE = 5;
@@ -52,7 +52,7 @@ export function ChatSection() {
   const [connecte, setConnecte] = useState(false);
   // Détection natif : une seule source de vérité dans l'app (calculée
   // dans AppShell.tsx, voir son commentaire "data-natif" et celui de
-  // ChatIA.tsx sur la prop `natif`) -- jamais recalculée ici, seulement
+  // ChatIA.tsx sur la prop `natif`), jamais recalculée ici, seulement
   // lue sur l'attribut que AppShell pose sur <html> une fois résolue.
   const [natif, setNatif] = useState(
     () => typeof document !== "undefined" && document.documentElement.dataset.natif === "true"
@@ -97,7 +97,7 @@ export function ChatSection() {
 
   // data-natif est posé par AppShell.tsx une fois sa propre détection
   // résolue (toujours déjà monté avant toute route enfant, voir
-  // app/(app)/layout.tsx) -- un MutationObserver couvre le seul cas où
+  // app/(app)/layout.tsx), un MutationObserver couvre le seul cas où
   // cette page serait affichée avant que cette résolution soit terminée
   // (ex: /chat chargée directement, à froid).
   useEffect(() => {
@@ -116,7 +116,7 @@ export function ChatSection() {
   // 27/09/2026, chantier "éditeur de code du Bureau", pont retour éditeur
   // -> chat (useOuvrirConversationPleinEcran, lib/contexteChat.tsx) :
   // même mécanisme et même esprit que l'effet équivalent de
-  // ChatFlottant.tsx pour la popup mini (Activité récente) --
+  // ChatFlottant.tsx pour la popup mini (Activité récente),
   // demandeOuvrirConversation n'était consommée que là jusqu'ici, jamais
   // par la vraie page /chat. selectionnerConversation a besoin d'agent
   // (agent.id) : si la demande arrive avant que l'agent soit chargé,
@@ -147,7 +147,7 @@ export function ChatSection() {
   }
 
   // 27/09/2026 : le brouillon venu de l'éditeur (texteInitialConversation)
-  // ne doit pas réapparaître dans une conversation ouverte plus tard --
+  // ne doit pas réapparaître dans une conversation ouverte plus tard,
   // vidé en quittant la page et à chaque nouvelle conversation.
   useEffect(() => {
     return () => ctxChat?.setTexteInitialConversation(null);
@@ -164,7 +164,7 @@ export function ChatSection() {
   // Corrige un bug signalé par Bourama le 18/09/2026 (voir le commentaire
   // sur onNouvelleConversationDemarree, ChatIA.tsx) : ajoute tout de suite
   // le nouveau fil en tête d'historique (comme le ferait un rechargement
-  // de page, qui refait l'appel réseau trié par activité récente) --
+  // de page, qui refait l'appel réseau trié par activité récente),
   // garde-fou sur conversation_id pour ne jamais dupliquer une entrée déjà
   // présente si ce callback était appelé deux fois pour la même conversation.
   function ajouterConversationHistorique(fil: { conversationId: string; titre: string }) {
@@ -250,7 +250,7 @@ export function ChatSection() {
               // Telephone : un glissement vers la droite sur cette zone ouvre le menu.
               data-zone-glissement-menu=""
               // 18/09/2026 : "@container" (voir le même correctif sur la
-              // popup, ChatFlottant.tsx) -- nécessaire pour que les classes
+              // popup, ChatFlottant.tsx), nécessaire pour que les classes
               // "@[360px]:" de BarreDeSaisie.tsx (via ChatIA.tsx) aient une
               // largeur de référence ici aussi ; cette page occupe toujours
               // largement plus de 360px, donc la version desktop reste

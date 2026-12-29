@@ -12,11 +12,11 @@ import { TexteFormules } from "./TexteFormules";
 // fiche de formules : une liste de { nom, expression, description? }.
 
 // CORRECTIF 2026-09-14 (bug remonté par Bourama : "les formules
-// s'affichent en code et non en formule") -- `expression` est un champ
+// s'affichent en code et non en formule"), `expression` est un champ
 // LaTeX brut (ex. "d/dx (x^n) = n \\cdot x^{n-1}"), pas du markdown avec
 // délimiteurs $...$ : contrairement au texte de chat normal
 // (BulleMessage.tsx, remark-math + rehype-katex sur les délimiteurs),
-// ici il n'y a pas de délimiteur à détecter -- tout le champ EST la
+// ici il n'y a pas de délimiteur à détecter, tout le champ EST la
 // formule. Il était donc affiché tel quel en texte brut (font-mono),
 // jamais passé à KaTeX. Même fonction katex.renderToString que
 // rendreFormuleKatex (BarreDeSaisie.tsx) : throwOnError désactivé (un

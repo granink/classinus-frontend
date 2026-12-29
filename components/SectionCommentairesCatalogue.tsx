@@ -24,10 +24,10 @@ const TAILLE_PAGE = 20;
 /**
  * 18/09/2026, chantier "profil contributeur bibliotheque publique",
  * étape 10 : section commentaires réutilisable pour un élément du
- * catalogue public (fichier, dossier ou skill -- voir
+ * catalogue public (fichier, dossier ou skill, voir
  * TypeElementCataloguePublic). Repliée par défaut, mais le nombre total
  * de commentaires reste visible même repliée (décision Bourama). Au
- * dépli, chargement par page avec scroll infini -- même mécanique
+ * dépli, chargement par page avec scroll infini, même mécanique
  * (sentinelle + IntersectionObserver, rootMargin 200px) que la liste
  * principale de BibliothequePublique.tsx.
  *
@@ -73,7 +73,7 @@ export function SectionCommentairesCatalogue({
   }, []);
 
   // Le total (compteur visible même repliée) est chargé dès le montage,
-  // indépendamment du dépli -- un seul petit appel (limite=1), jamais
+  // indépendamment du dépli, un seul petit appel (limite=1), jamais
   // toute la première page tant que la section reste fermée.
   useEffect(() => {
     let annule = false;
@@ -140,7 +140,7 @@ export function SectionCommentairesCatalogue({
     setProfilPublicRequis(false);
     try {
       const cree = await creerCommentaireCatalogue(typeElement, elementId, contenu);
-      // Auteur rempli côté client (c'est la personne connectée) -- voir
+      // Auteur rempli côté client (c'est la personne connectée), voir
       // docstring api/commentaires_catalogue_public.py::creer, le
       // backend renvoie volontairement ces champs vides.
       const {

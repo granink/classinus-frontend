@@ -24,12 +24,12 @@ const RenduMarkdownAutonome = dynamic(
 );
 
 // Rendu des blocs ```lang ... ``` "code réel" du markdown (les langages
-// spéciaux -- mermaid/chart/carte/html -- sont interceptés un niveau plus
+// spéciaux, mermaid/chart/carte/html, sont interceptés un niveau plus
 // haut, dans le composant `pre` custom de BulleMessage.tsx, et ne
 // passent jamais par ici).
 //
 // Coloration syntaxique : highlight.js appelé directement sur le texte
-// brut (pas via un plugin rehype dans la chaîne ReactMarkdown) -- un
+// brut (pas via un plugin rehype dans la chaîne ReactMarkdown), un
 // plugin rehype réécrirait l'AST du <code> en spans AVANT que ce
 // composant ne le reçoive, ce qui casserait deux choses : la détection
 // du langage un niveau au-dessus (mermaid/chart/carte ont besoin du
@@ -39,21 +39,21 @@ const RenduMarkdownAutonome = dynamic(
 //
 // Téléchargement/plein écran ajoutés le 2026-07-23 (demande de Bourama :
 // même niveau de fonctionnalités qu'un fichier livré seul, voir
-// FichierCode.tsx/BlocExpansible.tsx -- mais PAS le même composant : un
+// FichierCode.tsx/BlocExpansible.tsx, mais PAS le même composant : un
 // bloc de code inline s'affiche directement dans le texte, jamais replié
 // derrière un clic comme un fichier joint). Contrairement à un fichier
-// généré, il n'y a pas d'URL Supabase ici, juste le texte brut du bloc --
+// généré, il n'y a pas d'URL Supabase ici, juste le texte brut du bloc,
 // voir lib/telecharger.ts::telechargerContenuLocal pour le chemin de
 // téléchargement (natif Android via MediaStore, replis web/iOS).
 //
 // 26/09/2026, demande Bourama : le bouton Exécuter était en haut du bloc
 // alors que le résultat apparaît en bas, hors du champ visible sur un
-// bloc un peu long -- deux correctifs, repris du pattern déjà en place
+// bloc un peu long, deux correctifs, repris du pattern déjà en place
 // dans BlocExpansible.tsx (aperçus de documents) :
 //   - Un clic sur Exécuter fait défiler jusqu'au résultat (resultatRef).
 //   - Les boutons d'action ont maintenant aussi une version rail sticky
 //     (icônes seules), qui "suit" tant qu'on scrolle dans le bloc de code
-//     + son résultat -- exactement le même mécanisme que BlocExpansible
+//     + son résultat, exactement le même mécanisme que BlocExpansible
 //     (rangée du haut visible -> rail masqué ; rangée du haut sortie du
 //     champ -> rail apparaît, révélé au survol desktop / tap mobile).
 export const EXTENSION_PAR_LANGAGE: Record<string, string> = {
@@ -86,7 +86,7 @@ export function BlocCode({ langage, code, conversationId }: { langage: string; c
   const formate = estMarkdown && vueFormatee;
   const { enSortie, demarrerFermeture } = useFermetureAnimee();
 
-  // Rangée du haut (boutons avec texte) visible ou non -- pilote le rail
+  // Rangée du haut (boutons avec texte) visible ou non, pilote le rail
   // sticky ci-dessous. N'existe que hors plein écran (l'en-tête du plein
   // écran est déjà fixe dans PleinEcranApercu, voir plus bas).
   const topRowRef = useRef<HTMLDivElement | null>(null);
@@ -102,7 +102,7 @@ export function BlocCode({ langage, code, conversationId }: { langage: string; c
     return () => observateur.disconnect();
   }, [pleinEcran]);
 
-  // Sur mobile il n'y a pas de :hover -- un tap dans la zone du code/
+  // Sur mobile il n'y a pas de :hover, un tap dans la zone du code/
   // résultat bascule la visibilité du rail, qui se recache tout seul
   // après un délai (même logique que BlocExpansible.tsx).
   const [railActifTactile, setRailActifTactile] = useState(false);
@@ -126,7 +126,7 @@ export function BlocCode({ langage, code, conversationId }: { langage: string; c
     };
   }, []);
 
-  // Zone du résultat -- cible du défilement automatique déclenché par
+  // Zone du résultat, cible du défilement automatique déclenché par
   // lancerExecution() ci-dessous.
   const resultatRef = useRef<HTMLDivElement | null>(null);
 
@@ -140,7 +140,7 @@ export function BlocCode({ langage, code, conversationId }: { langage: string; c
       }
       return hljs.highlightAuto(code).value;
     } catch {
-      // Langage non reconnu ou code encore incomplet (streaming) -- on
+      // Langage non reconnu ou code encore incomplet (streaming), on
       // affiche le texte échappé tel quel plutôt que de planter.
       return code.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c] as string));
     }
@@ -155,7 +155,7 @@ export function BlocCode({ langage, code, conversationId }: { langage: string; c
 
   // 12/09/2026, Bourama : vrai téléchargement système sur Android
   // (MediaStore.Downloads + notification) au lieu du <a download> web
-  // ci-dessus, qui ne fait rien dans l'appli -- voir lib/telecharger.ts.
+  // ci-dessus, qui ne fait rien dans l'appli, voir lib/telecharger.ts.
   function telecharger() {
     const extension = EXTENSION_PAR_LANGAGE[langage] || "txt";
     telechargerContenuLocal(`code.${extension}`, code, "text/plain;charset=utf-8");
@@ -166,7 +166,7 @@ export function BlocCode({ langage, code, conversationId }: { langage: string; c
   // son langage dans sessionStorage (l'éditeur les lit sans les supprimer, valides
   // 30 s grâce à l'horodatage), avec la conversation d'origine si connue,
   // pour que le bouton "Vers le chat" de l'éditeur sache y revenir.
-  // Indépendant de tout enregistrement -- pas de bouton "enregistrer"
+  // Indépendant de tout enregistrement, pas de bouton "enregistrer"
   // séparé ici, c'est celui déjà dans l'éditeur qui s'en charge une fois
   // le code ouvert là-bas (demande explicite de Bourama, 26/09).
   function ouvrirDansEditeur() {
@@ -184,7 +184,7 @@ export function BlocCode({ langage, code, conversationId }: { langage: string; c
   }
 
   // Bouton Agrandir/Rétrécir partagé entre vue inline et plein écran
-  // (BoutonsActions, plus bas) -- seule la fermeture (Rétrécir depuis le
+  // (BoutonsActions, plus bas), seule la fermeture (Rétrécir depuis le
   // plein écran) doit passer par l'animation, pas l'ouverture.
   function basculerPleinEcran() {
     if (pleinEcran) demarrerFermeture(() => setPleinEcran(false));
@@ -223,7 +223,7 @@ export function BlocCode({ langage, code, conversationId }: { langage: string; c
   );
   const contenuBloc = formate ? blocFormate : <div key="brut" className="animate-dj-fade-in-rapide">{blocPre}</div>;
 
-  // Barre d'actions -- réutilisée telle quelle en haut du bloc (avecTexte),
+  // Barre d'actions, réutilisée telle quelle en haut du bloc (avecTexte),
   // dans le rail sticky (icônes seules) et dans l'en-tête plein écran.
   // Même pattern que BoutonsActions dans BlocExpansible.tsx.
   function BoutonsActions({ avecTexte }: { avecTexte: boolean }) {
@@ -349,7 +349,7 @@ export function BlocCode({ langage, code, conversationId }: { langage: string; c
     );
   }
 
-  // Rail sticky (icônes seules) -- mutuellement exclusif avec la rangée
+  // Rail sticky (icônes seules), mutuellement exclusif avec la rangée
   // du haut, invisible par défaut, révélé au survol (desktop) ou au tap
   // (mobile, railActifTactile). Ne se démonte jamais (juste opacity).
   const railVisible = !hautVisible && railActifTactile;
@@ -378,10 +378,10 @@ export function BlocCode({ langage, code, conversationId }: { langage: string; c
           Bourama a remonté que le rail sticky ne bougeait jamais, restait
           planté en haut. Cause : tout ancêtre avec un overflow différent
           de visible (même overflow-hidden, même sans jamais scroller
-          lui-même) désactive position:sticky pour ses descendants -- ils
+          lui-même) désactive position:sticky pour ses descendants, ils
           se calent sur CET ancêtre-là plutôt que sur le vrai scroll de la
           page. L'ancien overflow-hidden était sur le conteneur, juste
-          au-dessus, ancêtre direct du rail -- déplacé ici, sur un wrapper
+          au-dessus, ancêtre direct du rail, déplacé ici, sur un wrapper
           qui ne contient plus que blocPre+résultat (pas le rail), pour
           garder les coins arrondis en bas sans casser le sticky. */}
       <div className="group/rail relative" onClick={basculerRailTactile}>

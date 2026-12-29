@@ -83,7 +83,7 @@ export type { LocalisationJointe } from "./barreDeSaisieOutils";
 
 // EditeurMathsRiche (tiptap + mathlive) et EditeurFormule (mathlive) ne
 // montent que quand leur modale respective s'ouvre (voir
-// editeurMathsRicheOuvert/editeurFormuleOuvert plus bas) -- next/dynamic
+// editeurMathsRicheOuvert/editeurFormuleOuvert plus bas), next/dynamic
 // les sort du bundle initial de la barre de saisie, chargées uniquement
 // au clic sur les boutons correspondants. katex se charge lui aussi à la
 // demande (lib/bibliothequesDifferees.ts) : seulement quand le texte
@@ -142,11 +142,11 @@ export function BarreDeSaisie({
   onArreter?: () => void;
   agentId?: string;
   // Selecteur de modele premium (02/08/2026, voir ChatIA.tsx et
-  // core/fournisseurs_llm.py) -- liste vide = agent sans abonnement
+  // core/fournisseurs_llm.py), liste vide = agent sans abonnement
   // premium debloque, AUCUN bouton affiche (comportement identique a
   // avant cette feature, jamais de selecteur pour un agent qui n'a rien
   // debloque). Controle par le PARENT (ChatIA.tsx) plutot qu'en state
-  // local ici, contrairement a rechercheForcee -- la valeur
+  // local ici, contrairement a rechercheForcee, la valeur
   // doit survivre au closure de envoyerMessage sans passer par
   // onEnvoyer (deja tres charge), voir ChatIA.tsx:modeleSelectionne.
   modelesDisponibles?: ModeleDisponible[];
@@ -154,12 +154,12 @@ export function BarreDeSaisie({
   modelesReserveAbonnement?: ModeleDisponible[];
   modeleSelectionne?: string | null;
   // Agent "Classinus" / contenu dynamique par matière (06/08/2026, demande
-  // Bourama) -- affiche le bouton "Sans enseignant" (voir sansEnseignant
+  // Bourama), affiche le bouton "Sans enseignant" (voir sansEnseignant
   // plus bas), qui force le prompt généraliste pour le prochain message,
   // sans utiliser le contenu d'aucun enseignant même si des matières
   // sont débloquées. Absent pour tous les autres agents.
   boutonSansEnseignant?: boolean;
-  // Outils autorisés pour cet agent (14/08, demande Bourama) -- fourni
+  // Outils autorisés pour cet agent (14/08, demande Bourama), fourni
   // par le parent (ChatIA -> page.tsx), chargé pendant l'écran de
   // chargement plein écran initial. Ce composant ne va plus le chercher
   // lui-même après son montage : plus de bouton "Utilitaires" ou de
@@ -167,7 +167,7 @@ export function BarreDeSaisie({
   // là dès le premier rendu de la barre.
   outilsActifsAgent?: { outils: string[]; actions_locales: string[] } | null;
   // Partie 5 (06/09/2026) : dépose ce texte dans le champ dès le
-  // montage, sans l'envoyer -- voir ChatIA.tsx et
+  // montage, sans l'envoyer, voir ChatIA.tsx et
   // lib/contexteChat.tsx::useOuvrirChatAvecTexte. Lu UNIQUEMENT à
   // l'initialisation de l'état ci-dessous (pas dans un useEffect) : ce
   // composant est toujours remonté avec une conversation neuve (key
@@ -212,7 +212,7 @@ export function BarreDeSaisie({
   const setEffort = definirEffortProchainMessage;
   const setSansEnseignant = definirSansEnseignantProchainMessage;
   // Devenu un TABLEAU le 17/08 (demande Bourama : "permet l'upload de
-  // plusieurs fichiers dans le chat" -- avant, un seul fichier possible
+  // plusieurs fichiers dans le chat", avant, un seul fichier possible
   // par message). Chaque entrée garde son propre aperçu (image only, même
   // logique qu'avant) et un id stable pour la clé React / le retrait
   // individuel.
@@ -226,7 +226,7 @@ export function BarreDeSaisie({
   const [choixVideoId, setChoixVideoId] = useState<string | null>(null);
   const ancreChoixVideoRef = useRef<HTMLElement | null>(null);
   // Icône de recherche web (2026-07-23, demande de Bourama : "une icône
-  // dans la barre de saisie mais peut s'activer automatiquement") --
+  // dans la barre de saisie mais peut s'activer automatiquement"),
   // forçage manuel EN PLUS de l'activation automatique déjà possible
   // (le modèle décide seul d'utiliser Tavily via le tool-calling normal,
   // dès lors que le serveur est activé pour l'agent, voir
@@ -238,19 +238,19 @@ export function BarreDeSaisie({
   const [rechercheApprofondie, setRechercheApprofondie] = useState(false);
   const { statut: statutApprofondie, rafraichir: rafraichirStatutApprofondie } = useStatutRechercheApprofondie();
   const textesApprofondie = TEXTES_PANNEAUX_CONTEXTE[useLocale()];
-  // Bouton "Sans enseignant" (06/08/2026, demande Bourama) -- même
+  // Bouton "Sans enseignant" (06/08/2026, demande Bourama), même
   // pattern que rechercheForcee ci-dessus : un clic force le prompt
   // généraliste pour LE PROCHAIN message uniquement (voir
   // core/contenu_dynamique_matiere.py côté backend), puis se désactive
-  // -- pas un mode permanent. Uniquement affiché si
+  // pas un mode permanent. Uniquement affiché si
   // boutonSansEnseignant (Classinus).
-  // Bouton "Outils" (2026-07-25, étendu à la MULTI-sélection le 26/07 --
+  // Bouton "Outils" (2026-07-25, étendu à la MULTI-sélection le 26/07,
   // voir core/mcp_tools.py:lister_tous_les_outils). AUCUN outil n'est
   // envoyé au modèle par défaut, sur aucun agent : il faut en
   // sélectionner un ou plusieurs manuellement ici pour qu'ils soient
   // disponibles pour le prochain message. Sélection cumulative (clic sur
   // un outil déjà actif le retire, clic sur un autre l'ajoute à la liste
-  // sans désélectionner le reste) -- demande explicite de Bourama, la
+  // sans désélectionner le reste), demande explicite de Bourama, la
   // sélection unique précédente ne permettait pas de combiner par ex.
   // recherche web + GitHub sur un même message.
 
@@ -272,12 +272,12 @@ export function BarreDeSaisie({
     return outilsActifsAgent.outils.includes(outil.nom);
   }
 
-  // Listes réellement proposables pour CET agent (flux 2) -- toute la
+  // Listes réellement proposables pour CET agent (flux 2), toute la
   // suite de ce composant (menus + raccourcis, desktop et mobile) doit
   // utiliser CES listes filtrées, jamais OUTILS_DISPONIBLES /
   // APPLIS_DISPONIBLES brutes.
   // outilsDisponibles (2026-08-15) : registre vivant chargé depuis le
-  // backend (voir lib/outils.ts:useOutilsRegistre) -- remplace l'ancienne
+  // backend (voir lib/outils.ts:useOutilsRegistre), remplace l'ancienne
   // liste statique OUTILS_DISPONIBLES pour cette source de filtrage,
   // afin qu'un nouvel outil ajouté côté backend apparaisse ici sans rien
   // toucher dans ce dépôt.
@@ -293,7 +293,7 @@ export function BarreDeSaisie({
   // sans déplacer les autres outils.
   const OUTILS_DU_MENU_PLUS = ["ui_photo", "ui_mode_vocal", "ui_dessin", "ui_recherche", "ui_localisation"];
 
-  // Interrupteur (13/08/2026, demande Bourama) -- désactive l'AFFICHAGE du
+  // Interrupteur (13/08/2026, demande Bourama), désactive l'AFFICHAGE du
   // bouton "Applications" (menu complet, application seule, raccourci "dernier
   // utilisé") sans toucher au reste du code (state, effets, appels API,
   // logique de sélection). Remettre à true pour le réactiver.
@@ -302,17 +302,17 @@ export function BarreDeSaisie({
   // depuis son kill-switch du 13/08, jamais réactivé, remplacé par le
   // routeur automatique (routeur_outils_auto) côté backend pour l'agent
   // clovis. Seul le bouton Utilitaires (ex-onglet de ce menu, sorti à
-  // part le 01/08) reste actif -- voir estOutilActif/executerActionOutil
+  // part le 01/08) reste actif, voir estOutilActif/executerActionOutil
   // plus haut, désormais limités aux entrées "ui_*".
   // Réactivé le 19/09/2026 (demande Bourama : "aucun bouton pour les
-  // connecter [les applis] hors il existe normalement") -- limité à
+  // connecter [les applis] hors il existe normalement"), limité à
   // Drive + Notion, voir APPLIS_BOUTON_SAISIE ci-dessus.
   // Réactivé le 19/09/2026 après ajout des routes de connexion côté serveur
   // et de la page de retour /oauth/retour (demande Bourama).
   const AFFICHER_BOUTON_APPLICATIONS = true;
 
   // Booléens stables (contrairement à applisPourAgent, un nouveau tableau
-  // à chaque rendu) pour les deps des useEffect de statut plus bas --
+  // à chaque rendu) pour les deps des useEffect de statut plus bas,
   // équivalent de appliSlotUnique?.nom === "x" mais qui reste vrai aussi
   // dans le cas multi-appli (Notion + Drive tous les deux actifs).
   const modeActif = useModeActif(conversationId, onAccesBloqueChange);
@@ -349,7 +349,7 @@ export function BarreDeSaisie({
 
 
   // Certaines entrées de OUTILS_DISPONIBLES (préfixe "ui_") ne sont pas des
-  // outils backend forcés mais d'anciennes icônes autonomes de la barre --
+  // outils backend forcés mais d'anciennes icônes autonomes de la barre,
   // ces deux fonctions font le routage, que l'entrée soit cliquée depuis le
   // menu "Outils" ou depuis un raccourci de la rangée du "+" (même comportement).
   function executerActionOutil(nom: string) {
@@ -390,43 +390,43 @@ export function BarreDeSaisie({
   }
 
   // Collage long -> pièce jointe texte (2026-07-23, demande de Bourama :
-  // comportement Claude -- coller un gros pavé de texte ne l'insère pas
+  // comportement Claude, coller un gros pavé de texte ne l'insère pas
   // tel quel dans le champ, ça devient une pièce jointe séparée qu'on
   // peut retirer/relire, comme un fichier joint mais sans upload : le
   // texte est déjà là côté client, pas besoin d'aller-retour serveur).
   const SEUIL_COLLAGE_LONG = 800;
   const [textesColles, setTextesColles] = useState<TexteColle[]>([]);
   const [texteColleOuvertId, setTexteColleOuvertId] = useState<string | null>(null);
-  // 18/08/2026, voir lib/useFermetureAnimee.ts -- une instance par
+  // 18/08/2026, voir lib/useFermetureAnimee.ts, une instance par
   // PanneauFlottant de ce fichier, chacun avec sa propre fermeture.
   // Plein écran de la saisie (2026-07-23, demande de Bourama : l'agrandissement
   // auto restait trop limité pour écrire un long message confortablement).
   const [pleinEcranSaisie, setPleinEcranSaisie] = useState(false);
   const { enSortie: pleinEcranSaisieEnSortie, demarrerFermeture: fermerPleinEcranSaisieAnime } = useFermetureAnimee();
-  // Canvas de dessin (2026-07-25) -- géométrie/graphe/croquis, voir
+  // Canvas de dessin (2026-07-25), géométrie/graphe/croquis, voir
   // CanvasDessin.tsx. Le résultat rejoint le tableau `fichiers` comme un
   // upload classique (ajouterFichiers), donc suit exactement le même
   // chemin d'envoi/aperçu, aucun état séparé nécessaire pour l'envoi.
   const [canvasOuvert, setCanvasOuvert] = useState(false);
   const { enSortie: canvasEnSortie, demarrerFermeture: fermerCanvasAnime } = useFermetureAnimee();
-  // Éditeur de formule maths/chimie (2026-07-25) -- voir EditeurFormule.tsx.
+  // Éditeur de formule maths/chimie (2026-07-25), voir EditeurFormule.tsx.
   const [editeurFormuleOuvert, setEditeurFormuleOuvert] = useState(false);
-  // Éditeur maths riche à part (01/08) -- voir EditeurMathsRiche.tsx. Un
+  // Éditeur maths riche à part (01/08), voir EditeurMathsRiche.tsx. Un
   // seul point de contact avec l'existant : `setTexte` au moment
   // d'"Insérer dans le message", rien d'autre du textarea/clavier
   // n'est touché ni partagé (demande explicite de Bourama).
   const [editeurMathsRicheOuvert, setEditeurMathsRicheOuvert] = useState(false);
   const { enSortie: editeurMathsEnSortie, demarrerFermeture: fermerEditeurMathsAnime } = useFermetureAnimee();
   // Insertion live (2026-07-27, demande Bourama : "les symboles s'insèrent
-  // automatiquement, pas de bouton insérer/effacer") -- plutôt qu'un clic
+  // automatiquement, pas de bouton insérer/effacer"), plutôt qu'un clic
   // "Insérer" qui pousse le résultat final d'un coup, on garde la trace de
   // la portion de `texte` qui correspond à la formule en cours de
   // construction (`plageFormuleLive`), et on la remplace en entier à
   // chaque frappe dans le champ maths/chimie. `null` = rien en cours de
-  // construction -- la prochaine frappe insère une nouvelle formule à la
+  // construction, la prochaine frappe insère une nouvelle formule à la
   // position actuelle du curseur plutôt que d'en remplacer une existante.
   const [plageFormuleLive, setPlageFormuleLive] = useState<{ debut: number; fin: number } | null>(null);
-  // OCR ciblé formule (2026-07-26, priorité maths de Bourama) -- image
+  // OCR ciblé formule (2026-07-26, priorité maths de Bourama), image
   // jointe -> LaTeX extrait par Gemini -> ouvert dans EditeurFormule pour
   // relecture/correction avant insertion (jamais inséré tel quel sans
   // passage par l'éditeur, une transcription OCR peut se tromper).
@@ -434,7 +434,7 @@ export function BarreDeSaisie({
   const [formuleInitiale, setFormuleInitiale] = useState<string | undefined>(undefined);
 
   async function extraireFormuleDeImage() {
-    // Plusieurs fichiers possibles depuis le 17/08 -- on cible la
+    // Plusieurs fichiers possibles depuis le 17/08, on cible la
     // première image jointe (choix par défaut raisonnable, cette action
     // n'a de sens que pour une image ; documenté ici plutôt que deviné en
     // silence si Bourama veut un comportement différent plus tard).
@@ -454,7 +454,7 @@ export function BarreDeSaisie({
   const inputFichierRef = useRef<HTMLInputElement>(null);
   // Input "prendre une photo" (25/09/2026, demande Bourama ; devenu
   // l'utilitaire ui_photo le 26/09, voir lib/outils.ts et
-  // executerActionOutil) -- séparé du sélecteur de fichier normal
+  // executerActionOutil), séparé du sélecteur de fichier normal
   // (inputFichierRef juste au-dessus) : `capture="environment"` ouvre
   // directement l'appareil photo sur mobile au lieu du sélecteur de
   // fichiers/galerie (support navigateur : Chrome/Safari mobile ;
@@ -464,12 +464,12 @@ export function BarreDeSaisie({
   // joint normalement.
   const inputPhotoRef = useRef<HTMLInputElement>(null);
   const zoneTexteRef = useRef<HTMLTextAreaElement>(null);
-  // Ref séparée pour le composeur mobile (2026-07-28) -- même état
+  // Ref séparée pour le composeur mobile (2026-07-28), même état
   // `texte`, DOM distinct.
   const zoneTexteMobileRef = useRef<HTMLTextAreaElement>(null);
   const calqueRef = useRef<HTMLDivElement>(null);
   // Aperçu formules (2026-07-27, retour Bourama : l'aperçu restait figé
-  // à son ancienne position de défilement -- en ajoutant des lignes, ce
+  // à son ancienne position de défilement, en ajoutant des lignes, ce
   // qu'on venait de taper se retrouvait hors de la zone visible, donnant
   // l'impression que rien ne s'écrivait. Fait défiler automatiquement
   // vers le bas à chaque changement du texte, pour toujours montrer la
@@ -482,7 +482,7 @@ export function BarreDeSaisie({
   }, [texte]);
   // Équivalent mobile (2026-07-30, bug signalé par Bourama : cet aperçu
   // n'existait qu'à l'intérieur du bloc "hidden ... md:block", donc
-  // jamais affiché sur mobile malgré `texte.includes("$")` vrai -- même
+  // jamais affiché sur mobile malgré `texte.includes("$")` vrai, même
   // raison de ref séparé que le calque plein écran ci-dessus.
   const apercuFormulesMobileRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -490,7 +490,7 @@ export function BarreDeSaisie({
       apercuFormulesMobileRef.current.scrollTop = apercuFormulesMobileRef.current.scrollHeight;
     }
   }, [texte]);
-  // Calque/textarea séparés pour le plein écran -- reste monté en même
+  // Calque/textarea séparés pour le plein écran, reste monté en même
   // temps que le composer compact (juste recouvert par l'overlay), donc
   // impossible de partager les mêmes refs entre les deux.
   const zoneTextePleinEcranRef = useRef<HTMLTextAreaElement>(null);
@@ -498,7 +498,7 @@ export function BarreDeSaisie({
 
   // Aperçu des fichiers joints AVANT envoi (2026-07-20, bug trouvé par
   // Bourama : jusqu'ici juste le nom du fichier en texte, aucune vignette).
-  // URL.createObjectURL uniquement pour les images -- documents/vidéos
+  // URL.createObjectURL uniquement pour les images, documents/vidéos
   // gardent le chip icône+nom (une vraie prévisualisation vidéo ou PDF
   // demanderait un lecteur/rendu dédié, hors scope de ce correctif ciblé).
   // Devenu un tableau le 17/08 (demande Bourama : "permet l'upload de
@@ -555,16 +555,16 @@ export function BarreDeSaisie({
   }, []);
 
   // Auto-agrandissement du textarea (2026-07-20, bug trouvé par Bourama en
-  // test réel) -- rows={1} fixait la hauteur à une seule ligne sans aucune
+  // test réel), rows={1} fixait la hauteur à une seule ligne sans aucune
   // logique de croissance : dès qu'on passait à la ligne, le texte
   // défilait DANS cette unique ligne au lieu que le cadre grandisse, donc
   // tout ce qui était au-dessus du curseur sortait du cadre visible.
   // Approche standard (pas de lib) : hauteur remise à "auto" puis fixée à
-  // scrollHeight à chaque frappe -- le CSS max-h-40 (voir plus bas) prend
+  // scrollHeight à chaque frappe, le CSS max-h-40 (voir plus bas) prend
   // le relais au-delà pour repasser en défilement interne plutôt que de
   // grandir indéfiniment.
   // Étendu au composeur mobile (28/08/2026, retour Bourama : "il ne
-  // s'agrandit pas, tout reste sur une même ligne") -- la v1 mobile du
+  // s'agrandit pas, tout reste sur une même ligne"), la v1 mobile du
   // 28/07 avait volontairement laissé de côté l'auto-agrandissement
   // (rows={1} fixe, défilement interne uniquement), mais Bourama veut le
   // même comportement que sur desktop. Les deux textarea (desktop et
@@ -659,13 +659,13 @@ export function BarreDeSaisie({
   }, [apercuDictee]);
 
   // Localisation (2026-07-20) : jointe explicitement via ce bouton, jamais
-  // capturée en silence -- voir core/main.py:chat(), paramètre
+  // capturée en silence, voir core/main.py:chat(), paramètre
   // `localisation`, injecté en contexte de prompt système.
   const [localisation, setLocalisation] = useState<LocalisationJointe>(null);
   const [, setLocalisationEnCours] = useState(false);
 
   // Sélecteur de dépôts (2026-07-22) : ouvert au clic quand déjà connecté
-  // -- cliquer un dépôt insère son lien dans le champ, pas d'envoi
+  // cliquer un dépôt insère son lien dans le champ, pas d'envoi
   // automatique (la personne garde la main pour écrire sa question).
   const [depots] = useState<{ nom_complet: string; prive: boolean; description: string | null }[] | null>(
     null
@@ -687,7 +687,7 @@ export function BarreDeSaisie({
     return () => document.removeEventListener("mousedown", gererClicExterieur);
   }, [selecteurOuvert, estDesktop]);
 
-  // Connexion Notion (01/08, activation complète demandée par Bourama) --
+  // Connexion Notion (01/08, activation complète demandée par Bourama),
   // même pattern que selecteurOuvert ci-dessus. Le choix du
   // sélecteur (plutôt que juste activer notion-search) : "Un sélecteur
   // (façon dépôts GitHub) pour choisir une page/base Notion précise à
@@ -697,7 +697,7 @@ export function BarreDeSaisie({
     { titre: string; type: "page" | "database"; url: string }[] | null
   >(null);
   // CORRECTION (01/08) : contrairement aux dépôts GitHub (listing complet
-  // via /user/repos), notion-search est une recherche sémantique -- son
+  // via /user/repos), notion-search est une recherche sémantique, son
   // paramètre query est OBLIGATOIRE côté outil MCP (voir api/connexions.py).
   // Un simple "charger au premier clic" ne peut donc
   // pas marcher : il faut une vraie zone de recherche, avec un texte tapé
@@ -748,7 +748,7 @@ export function BarreDeSaisie({
 
   // Écrans "base" (query-data-sources/query-database-view) et "creer"
   // (create-pages) ajoutés le 02/08 (demande Bourama, scope confirmé) au
-  // même sélecteur que la recherche de pages ci-dessus -- pas de nouveau
+  // même sélecteur que la recherche de pages ci-dessus, pas de nouveau
   // composant, juste un état "écran" en plus dans celui-ci.
   const [ecranNotion, setEcranNotion] = useState<"recherche" | "base" | "creer">("recherche");
   const [baseNotionChoisie, setBaseNotionChoisie] = useState<{ titre: string; url: string } | null>(null);
@@ -762,7 +762,7 @@ export function BarreDeSaisie({
   const [creationNotionEnCours, setCreationNotionEnCours] = useState(false);
 
   // Referme automatiquement les écrans "base"/"creer" à la fermeture du
-  // sélecteur (clic extérieur, envoi du message...) -- sans ça, rouvrir le
+  // sélecteur (clic extérieur, envoi du message...), sans ça, rouvrir le
   // sélecteur retomberait sur le dernier écran visité au lieu de la
   // recherche.
   useEffect(() => {
@@ -774,7 +774,7 @@ export function BarreDeSaisie({
 
   // Charge les lignes de la base dès qu'on entre sur l'écran "base"
   // (contrairement à la recherche de pages, PAS besoin d'attendre une
-  // frappe -- voir lignes_base_notion côté backend, la base entière est
+  // frappe, voir lignes_base_notion côté backend, la base entière est
   // chargée puis filtrée par rechercheLignesBase, debounced 400ms comme
   // pour rechercheNotion ci-dessus).
   useEffect(() => {
@@ -842,7 +842,7 @@ export function BarreDeSaisie({
   }
 
   // Contenu partagé des 3 rendus du sélecteur Notion (mono-appli desktop,
-  // multi-appli desktop, mobile -- même contrainte de duplication que le
+  // multi-appli desktop, mobile, même contrainte de duplication que le
   // reste du fichier, voir les 3 sites d'appel). `fondChamp`/`fondHover`
   // reprennent exactement les classes déjà utilisées à chaque site avant
   // cet ajout (bg-dj-surface côté desktop, bg-dj-surface-haute côté
@@ -857,11 +857,11 @@ export function BarreDeSaisie({
 
   // Mise à jour live de la formule en construction (2026-07-27, "les
   // symboles s'insèrent automatiquement, pas de bouton insérer/effacer").
-  // `contenuAffiche` est déjà le texte final ($...$) à placer -- si une
+  // `contenuAffiche` est déjà le texte final ($...$) à placer, si une
   // portion est déjà en cours de construction (plageFormuleLive), on la
   // remplace entièrement ; sinon on insère à la position actuelle du
   // curseur et on commence à la suivre. Ne touche jamais le focus/la
-  // sélection du textarea -- le focus reste dans le champ MathLive/chimie
+  // sélection du textarea, le focus reste dans le champ MathLive/chimie
   // pendant que la personne tape, sans quoi chaque frappe lui volerait le
   // clavier.
   function mettreAJourFormuleLive(contenuAffiche: string) {
@@ -883,7 +883,7 @@ export function BarreDeSaisie({
   }
 
   // Arrête de suivre la portion en cours (changement d'onglet Maths<->
-  // Chimie, ou fermeture du panneau) -- le texte déjà inséré reste tel
+  // Chimie, ou fermeture du panneau), le texte déjà inséré reste tel
   // quel, mais une frappe suivante commencera une NOUVELLE formule
   // ailleurs plutôt que de continuer à réécrire par-dessus celle-ci.
   function finaliserFormuleLive() {
@@ -929,7 +929,7 @@ export function BarreDeSaisie({
   const envoiEnCoursRef = useRef(false);
   function envoyer() {
     if (envoiEnCoursRef.current) return;
-    // Fix 31/10/2026 (Demande Bourama — staging uniquement, fix 1) : n'envoyer QUE si utile — texte non vide OU pièce jointe OU localisation. Avant, texte vide + Enter → POST /api/chat vide → 422 → bandeau "Cette demande n'a pas pu être traitée" pour un simple message.
+    // Fix 31/10/2026 (Demande Bourama, staging uniquement, fix 1) : n'envoyer QUE si utile, texte non vide OU pièce jointe OU localisation. Avant, texte vide + Enter → POST /api/chat vide → 422 → bandeau "Cette demande n'a pas pu être traitée" pour un simple message.
     const aDuContenu = texte.trim() || textesColles.length > 0 || fichiers.length > 0 || !!localisation;
     if (!aDuContenu || desactive || genererEnCours) return;
     // Modèle en vitrine choisi en haut (17/12/2026) : rien ne part, et le texte reste dans le champ.
@@ -1143,7 +1143,7 @@ export function BarreDeSaisie({
       )}
 
       {/* Rectangle à coins arrondis (plus une pilule ovale complète), tous
-          les éléments alignés en bas -- voir section 3.3.
+          les éléments alignés en bas, voir section 3.3.
           15/12/2026, demande de Bourama : l'intérieur de la barre prend le
           même gris neutre (--dj-surface-haute) que le bouton S'abonner. */}
       <ZoneSaisieMessage AFFICHER_BOUTON_APPLICATIONS={AFFICHER_BOUTON_APPLICATIONS} ajouterFichiers={ajouterFichiers} ajusterHauteurTexte={ajusterHauteurTexte} apercuDictee={apercuDictee} apercuFormulesRef={apercuFormulesRef} applisPourAgent={applisPourAgent} calqueRef={calqueRef} choisirDepot={choisirDepot} contenuSelecteurNotion={contenuSelecteurNotion} demarrerDicteeSiCompte={demarrerDicteeSiCompte} depots={depots} desactive={desactive} dictee={dictee} dicteeActive={dicteeActive} editeurFormuleOuvert={editeurFormuleOuvert} effort={effort} entreesMenuPlus={entreesMenuPlus} envoyer={envoyer} fichiers={fichiers} finaliserFormuleLive={finaliserFormuleLive} formuleInitiale={formuleInitiale} genererEnCours={genererEnCours} gererCollage={gererCollage} inputFichierRef={inputFichierRef} inputPhotoRef={inputPhotoRef} katex={katex} localisation={localisation} longueur={longueur} maximumDepotsAffiches={maximumDepotsAffiches} mettreAJourFormuleLive={mettreAJourFormuleLive} modeActif={modeActif} modelesDisponibles={modelesDisponibles} modeleSelectionne={modeleSelectionne} onArreter={onArreter} pedagogie={pedagogie} placeholderSaisie={placeholderSaisie} plusDeDepots={plusDeDepots} reglagesJoints={reglagesJoints} saisieContexte={saisieContexte} selecteurNotionOuvert={selecteurNotionOuvert} selecteurNotionRef={selecteurNotionRef} selecteurOuvert={selecteurOuvert} selecteurRef={selecteurRef} separateurApercu={separateurApercu} setEditeurFormuleOuvert={setEditeurFormuleOuvert} setEffort={setEffort} setFormuleInitiale={setFormuleInitiale} setPleinEcranSaisie={setPleinEcranSaisie} texte={texte} texteAffiche={texteAffiche} textesColles={textesColles} textesDicteeActifs={textesDicteeActifs} textesLimites={textesLimites} transcriptionEnCours={transcriptionEnCours} zoneTexteRef={zoneTexteRef} />
@@ -1151,12 +1151,12 @@ export function BarreDeSaisie({
       {/* Composeur mobile : "+" à gauche, champ de texte, puis le mode de réponse et
           Applications à droite, avant la dictée ou l'envoi. Ref de textarea séparée
           (zoneTexteMobileRef) mais MÊME état `texte` que la version
-          desktop -- les deux restent synchronisés même si un seul est
+          desktop, les deux restent synchronisés même si un seul est
           visible à la fois (l'autre est juste caché en CSS, pas
           démonté). Pas de calque couleur/auto-agrandissement ici (v1
           volontairement plus simple sur mobile) : défilement interne au
           -delà de max-h. */}
-      {/* Aperçu formules mobile (2026-07-30) -- même logique que la version
+      {/* Aperçu formules mobile (2026-07-30), même logique que la version
           desktop ci-dessus (segmenterTexteAvecFormules), juste dupliquée
           ici avec son propre ref car les deux composers restent montés
           en même temps (voir apercuFormulesMobileRef). */}
@@ -1179,7 +1179,7 @@ export function BarreDeSaisie({
       {/* Éditeur maths/chimie mobile (2026-07-30, bug signalé par Bourama :
           ce panneau n'existait qu'à l'intérieur du bloc "hidden ...
           md:block" (desktop), donc `editeurFormuleOuvert` passait bien à
-          true au clic sur mobile mais rien ne s'affichait jamais --
+          true au clic sur mobile mais rien ne s'affichait jamais,
           display:none masque aussi bien le rendu que l'interactivité de
           ses enfants. Même props que la version desktop plus haut. */}
       {editeurFormuleOuvert && (
@@ -1313,7 +1313,7 @@ export function BarreDeSaisie({
       )}
 
       {imageAgrandieId && fichiers.find((f) => f.id === imageAgrandieId)?.apercu && (
-        // Consolidé (audit 25/08/2026) dans VisionneuseImage.tsx -- corrige
+        // Consolidé (audit 25/08/2026) dans VisionneuseImage.tsx, corrige
         // au passage le bouton "Fermer" qui n'avait aucun onClick propre.
         <VisionneuseImage
           src={fichiers.find((f) => f.id === imageAgrandieId)?.apercu ?? ""}
@@ -1326,7 +1326,7 @@ export function BarreDeSaisie({
           enSortie={canvasEnSortie}
           onFermer={() => fermerCanvasAnime(() => setCanvasOuvert(false))}
           onValider={(fichier) => {
-            // Rejoint le pipeline "Joindre un fichier" existant -- le
+            // Rejoint le pipeline "Joindre un fichier" existant, le
             // dessin est traité en tout point comme une image uploadée
             // (aperçu + vision Gemini côté backend, aucun code séparé).
             // S'AJOUTE aux fichiers déjà joints depuis le 17/08 (upload

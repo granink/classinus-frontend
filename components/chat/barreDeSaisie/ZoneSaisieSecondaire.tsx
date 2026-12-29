@@ -112,7 +112,7 @@ export function ZoneSaisieSecondaire({ AFFICHER_BOUTON_APPLICATIONS, ajusterHaut
             saisieContexte.surFocus(e);
             // Correctif mobile (2026-07-30) : à l'ouverture du clavier,
             // iOS Safari met quelques centaines de ms à réduire le
-            // viewport visible (voir lib/useHauteurVisuelle.ts) -- sans
+            // viewport visible (voir lib/useHauteurVisuelle.ts), sans
             // ça le champ reste visuellement "sous" le clavier le temps
             // de l'animation. setTimeout laisse cette animation démarrer
             // avant de forcer le champ dans la zone désormais visible.
@@ -130,13 +130,13 @@ export function ZoneSaisieSecondaire({ AFFICHER_BOUTON_APPLICATIONS, ajusterHaut
 
         {/* Deuxième ligne (14/08, demande Bourama : forme carte en deux
             lignes empilées comme la référence Claude fournie, au lieu
-            d'une seule ligne "pilule" plate -- texte au-dessus, icônes
+            d'une seule ligne "pilule" plate, texte au-dessus, icônes
             actions en dessous, "+" à gauche / micro-envoi à droite).
             30/08/2026 (audit UX mobile, partie 5) : les 5 boutons
             d'action de cette barre mobile (+, dictée, arrêter dictée,
             envoyer, slot outil/appli) étaient tous en h-10 w-10 (40px),
             sous le minimum recommandé Material/Apple/WCAG pour une
-            cible tactile principale (44-48px) -- relevés à h-11 w-11
+            cible tactile principale (44-48px), relevés à h-11 w-11
             (44px), sans changer leur position ni leur icône. */}
         <BandeauErreurDictee message={dictee.erreur} onFermer={dictee.fermerErreur} />
 

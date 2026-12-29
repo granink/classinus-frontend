@@ -17,10 +17,10 @@ import { TEXTES_QUESTION } from "@/lib/textesQuestionRiche";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { TexteFormules } from "./TexteFormules";
 
-// Rend un bloc ```question du markdown -- même famille que ```qcm
+// Rend un bloc ```question du markdown, même famille que ```qcm
 // (QCMInteractif.tsx) et ```fiche (FicheRevision.tsx). Ajouté le
 // 15/09/2026 (demande Bourama, chantier "question riche dans le chat",
-// Lot 2 des specs indépendantes -- voir specs-question-riche.md).
+// Lot 2 des specs indépendantes, voir specs-question-riche.md).
 //
 // Schéma JSON couvrant 8 types (discriminant "type", voir
 // lib/questionRiche.ts pour le détail des champs par type) : choix_unique,
@@ -37,14 +37,14 @@ import { TexteFormules } from "./TexteFormules";
 // texte a un complément libre "À ajouter ?" (demande Bourama).
 //
 // PORTÉE ICI (Lot 2, frontend uniquement) : affichage + interaction pure.
-// Le composant expose le résultat via la prop onReponse(texteFinal) --
+// Le composant expose le résultat via la prop onReponse(texteFinal),
 // il n'envoie PAS lui-même de message et ne persiste rien. C'est le Lot 3
 // qui branche cette prop sur l'envoi réel (ChatIA.tsx/envoyerMessage) et
 // gère l'affichage lecture-seule au rechargement (défaut de
 // QCMInteractif.tsx que ce composant ne doit pas reproduire, voir
 // specs-question-riche.md). Verrouillage optimiste local uniquement
 // (état interne "envoye") pour figer l'affichage dans la même session une
-// fois répondu, comme QCMInteractif.tsx -- sans lien avec la persistance
+// fois répondu, comme QCMInteractif.tsx, sans lien avec la persistance
 // au rechargement, hors scope ici.
 //
 // Mode groupé (18/09/2026, demande Bourama) : quand le message contient
@@ -93,8 +93,8 @@ export function QuestionInteractive({
   // qu'un message utilisateur suit déjà ce bloc question (voir
   // specs-question-riche.md, correction du défaut de persistance de
   // QCMInteractif.tsx). On ne connaît pas ici le texte exact de cette
-  // réponse -- elle est de toute façon déjà visible juste en dessous comme
-  // une bulle de message normale -- on se contente de verrouiller les
+  // réponse, elle est de toute façon déjà visible juste en dessous comme
+  // une bulle de message normale, on se contente de verrouiller les
   // contrôles pour ne pas permettre une seconde réponse au rechargement.
   dejaRepondu?: boolean;
   // Mode groupé (18/09/2026) : voir l'en tête de ce fichier. La réponse
@@ -146,7 +146,7 @@ export function QuestionInteractive({
 
   // Remise à zéro si le bloc change de contenu (nouvelle question générée
   // dans le même message, cas rare mais possible pendant un streaming qui
-  // régénère le JSON) -- même garde que QCMInteractif.tsx.
+  // régénère le JSON), même garde que QCMInteractif.tsx.
   // Ignoré au premier rendu : sinon la réponse retrouvée dans la mémoire
   // serait effacée dès l'affichage.
   const codePrecedentRef = useRef(code);
@@ -182,7 +182,7 @@ export function QuestionInteractive({
   }
 
   // reponseEnvoyee (cette session) OU dejaRepondu (détecté dans
-  // l'historique au chargement, voir prop ci-dessus) -- les deux verrouillent
+  // l'historique au chargement, voir prop ci-dessus), les deux verrouillent
   // les contrôles de la même façon.
   const aRepondu = reponseEnvoyee !== null || !!dejaRepondu;
 

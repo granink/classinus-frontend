@@ -18,7 +18,7 @@ import { BoutonReplierReflexion, revenirAuTitre } from "./BoutonReplierReflexion
 // raisonnement existait déjà côté modèle mais n'était ni capturé ni
 // affiché.
 //
-// Demande Bourama (24/07) : reprendre le principe de Claude.ai -- nom de
+// Demande Bourama (24/07) : reprendre le principe de Claude.ai, nom de
 // l'agent affiché pendant la réflexion ("{nomAgent} réfléchit..."), bulle
 // qui se replie automatiquement (mais reste consultable) une fois la
 // réponse commencée, plutôt que d'être jetée.
@@ -100,7 +100,7 @@ export function RaisonnementBulle({
         {ouvert ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
       </button>
       {/* Glissement fluide (26/07, retour Bourama : le repliement était
-          "brut", sans transition) -- astuce grid-template-rows 0fr/1fr :
+          "brut", sans transition), astuce grid-template-rows 0fr/1fr :
           anime la hauteur sans connaître le contenu à l'avance
           (contrairement à max-height, qui doit deviner une valeur). */}
       <div
