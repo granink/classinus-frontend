@@ -58,7 +58,7 @@ export type ModeleDisponible = {
 // aux accès : la colonne ordre de fournisseurs_llm côté base de données reste la hiérarchie de
 // déblocage des agents (un agent débloqué à un fournisseur obtient aussi ceux qui le suivent),
 // elle ne doit donc pas être alignée sur cette liste.
-export const ORDRE_DISTRIBUTEURS_AFFICHAGE = ["meta", "zai", "alibaba", "deepseek", "nvidia", "openrouter", "mistral", "claude", "gpt", "gemini", "grok"];
+export const ORDRE_DISTRIBUTEURS_AFFICHAGE = ["meta", "zai", "alibaba", "deepseek", "nvidia", "openrouter", "kilo", "mistral", "claude", "gpt", "gemini", "grok"];
 
 // 15/11/2026, demande de Bourama : le panneau affiche le nom de l'entreprise, comme pour Alibaba,
 // NVIDIA et Z.ai, et non le nom de sa famille de modèles. Le nom vient de Supabase (colonne
@@ -77,6 +77,7 @@ export const LABELS_DISTRIBUTEUR: Record<string, string> = {
   alibaba: "Alibaba",
   nvidia: "NVIDIA",
   openrouter: "OpenRouter",
+  kilo: "Kilo",
 };
 
 // Ordre des fournisseurs dans le panneau des modèles en haut du chat et dans le menu "@" (11/12/2026, demande de Bourama) :
@@ -99,6 +100,7 @@ export const ORDRE_DISTRIBUTEURS_PANNEAU_MODELES = [
   "minimax",
   "bytedance",
   "openrouter",
+  "kilo",
 ];
 
 // Nom affiché d'un fournisseur : celui que Supabase donne (nom_distributeur, porté par chacun de ses
