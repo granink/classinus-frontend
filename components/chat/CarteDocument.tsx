@@ -45,16 +45,19 @@ export function CarteDocument({ href: hrefEcrit, nom, infos, libelle, icone: Ico
   const description =
     (locale === "en" ? carte?.description_en : carte?.description_fr) || (versionDeLien(hrefEcrit) ? textes.style : libelle);
 
+  // Le modèle écrit parfois l'adresse comme texte du lien : on montre alors le titre du document.
+  const titre = /^https?:\/\//.test(nom) ? carte?.titre || libelle : nom;
+
   function ouvrir() {
     const contenu =
-      lecteurDisponible && infos ? contenuLecteurFichier({ href, url: href, nom, infos, sousTitre: libelle, icone: Icone }) : null;
+      lecteurDisponible && infos ? contenuLecteurFichier({ href, url: href, nom: titre, infos, sousTitre: libelle, icone: Icone }) : null;
     if (contenu) ouvrirDansLecteur(contenu);
     else window.open(href, "_blank", "noopener,noreferrer");
   }
 
   return (
     <div className="flex w-full flex-1 flex-col overflow-hidden rounded-xl border border-dj-bordure">
-      <button type="button" onClick={ouvrir} aria-label={`${textes.ouvrir} ${nom}`} className="block w-full border-b border-dj-bordure">
+      <button type="button" onClick={ouvrir} aria-label={`${textes.ouvrir} ${titre}`} className="block w-full border-b border-dj-bordure">
         {carte?.image ? (
           <img src={carte.image} alt="" loading="lazy" className="aspect-[1200/630] w-full animate-dj-fade-in object-cover" />
         ) : (
@@ -64,9 +67,9 @@ export function CarteDocument({ href: hrefEcrit, nom, infos, libelle, icone: Ico
         )}
       </button>
       <div className="flex flex-1 flex-col p-3 [&>div]:mb-0">
-        <p className="truncate text-[13px] font-medium text-dj-texte">{nom}</p>
+        <p className="truncate text-[13px] font-medium text-dj-texte">{titre}</p>
         <p className="mb-2 mt-0.5 flex-1 text-[12px] leading-snug text-dj-texte-muet">{description}</p>
-        <BoutonChoisirVersion href={hrefEcrit} nom={nom} />
+        <BoutonChoisirVersion href={hrefEcrit} nom={titre} />
       </div>
     </div>
   );

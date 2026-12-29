@@ -6,6 +6,7 @@ import remarkGfm from "remark-gfm";
 import { PLUGINS_FORMULES, normaliserDelimiteursLatex } from "@/lib/formulesDollar";
 import { remarkDomainesNus } from "@/lib/remarkDomainesNus";
 import { remarkRangeesMedias } from "@/lib/remarkRangeesMedias";
+import { remarkRangeesFichiers } from "@/lib/remarkRangeesFichiers";
 import { numerosCitation } from "./PuceSource";
 import { texteBrut } from "./texteBrut";
 import { masquerFinCitationIncomplete } from "./citations";
@@ -15,7 +16,7 @@ import { masquerFinCitationIncomplete } from "./citations";
 // nouvelle référence à chaque rendu -- donc à chaque chunk reçu en
 // streaming pour le message en cours -- alors que leur contenu ne
 // change jamais. Même valeurs qu'avant, juste calculées une seule fois.
-export const PLUGINS_REMARK: PluggableList = [remarkGfm, ...PLUGINS_FORMULES, remarkDomainesNus, remarkRangeesMedias];
+export const PLUGINS_REMARK: PluggableList = [remarkGfm, ...PLUGINS_FORMULES, remarkDomainesNus, remarkRangeesMedias, remarkRangeesFichiers];
 
 // react-markdown applique, APRES le nettoyage rehype-sanitize (pluginsRehypeMessage.ts), son propre filtre d'adresses
 // (defaultUrlTransform) : il vide tout lien dont le protocole n'est pas http, https,

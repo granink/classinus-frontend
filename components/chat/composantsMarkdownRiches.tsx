@@ -18,6 +18,8 @@
 // de l'application et ne change jamais. Les valeurs qui varient passent par
 // des contextes : un contexte qui change remet à jour les composants sans
 // jamais les démonter.
+import { CLASSE_RANGEE_FICHIERS } from "@/lib/remarkRangeesFichiers";
+import { useLecteurDisponible } from "@/lib/lecteurLateral";
 import {
   Children,
   createContext,
@@ -319,6 +321,27 @@ function ParagrapheMarkdown({ children, className }: { children?: ReactNode; cla
   const enfants = Children.toArray(children).filter(
     (e) => !(typeof e === "string" && e.trim() === "") && !(isValidElement(e) && e.type === "br"),
   );
+  // Documents voisins (voir lib/remarkRangeesFichiers.ts) : trois par ligne au plus. Un seul garde sa petite carte.
+  // Sur téléphone, on les fait glisser.
+  const lecteurAuVolet = useLecteurDisponible();
+  if (lecteurAuVolet && className?.includes(CLASSE_RANGEE_FICHIERS)) {
+    return (
+      <div
+        className={`my-2 flex w-full snap-x gap-3 overflow-x-auto pb-1 sm:grid sm:overflow-visible sm:pb-0 ${
+          enfants.length === 1 ? "sm:grid-cols-1" : enfants.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3"
+        }`}
+      >
+        {enfants.map((enfant, i) => (
+          <div
+            key={i}
+            className={`flex w-60 min-w-0 shrink-0 snap-start [&>*]:my-0 ${enfants.length > 1 ? "sm:w-auto [&>*]:w-full" : ""}`}
+          >
+            {enfant}
+          </div>
+        ))}
+      </div>
+    );
+  }
   if (enfants.length >= 2 && enfants.every(estMediaPlace)) {
     const imagesDeLaRangee: ImageDeRangee[] = enfants.flatMap((e) => {
       if (!isValidElement(e) || e.type !== ImgMarkdown) return [];
