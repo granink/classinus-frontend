@@ -11,7 +11,7 @@ import { BlocExpansible } from "./BlocExpansible";
 import { CarteFichierLecteur } from "./CarteFichierLecteur";
 import { CarteDocument } from "./CarteDocument";
 import { BoutonChoisirVersion } from "./BoutonChoisirVersion";
-import { versionDeLien } from "@/lib/versionsDocument";
+import { useHrefColore, versionDeLien } from "@/lib/versionsDocument";
 import { ContexteCartesVersions } from "./contexteCartesVersions";
 import { TYPE_MIME_PAR_EXTENSION, contenuLecteurFichier } from "./contenuLecteurFichier";
 import { VisionneuseImage } from "./VisionneuseImage";
@@ -397,7 +397,8 @@ export function FichierChip(props: { href: string; nom: string; extensionForcee?
 }
 
 function CarteDuFichier({ href: hrefEnregistre, nom, extensionForcee }: { href: string; nom: string; extensionForcee?: string }) {
-  const href = adresseActuelle(hrefEnregistre);
+  // Version choisie et recolorée : la carte, son téléchargement et son partage suivent la couleur retenue.
+  const href = adresseActuelle(useHrefColore(hrefEnregistre));
   const infos = extensionForcee && extensionForcee in EXTENSIONS_FICHIER ? extensionForcee : extensionFichier(href, nom);
   const { icone: Icone, libelle } = infos ? EXTENSIONS_FICHIER[infos] : { icone: File, libelle: "Fichier" };
 
@@ -486,7 +487,7 @@ function CarteDuFichier({ href: hrefEnregistre, nom, extensionForcee }: { href: 
   }
   if (lecteurAuVolet && infos) {
     const contenuVolet = contenuLecteurFichier({
-      href,
+      href: adresseActuelle(hrefEnregistre),
       url: relais.href,
       nom,
       infos,

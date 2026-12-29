@@ -83,3 +83,7 @@ When Classinus publishes a page with the `publier_page` action of its workspace,
 ## Web pages no longer open in the reader
 
 A web source (source chip, citation) used to open in the pane, especially on phones where it is full screen. `estPageWeb` (`lib/liensSortants.ts`) recognises a website page: an http(s) address of another origin, with no MIME type, no page or minute marker and no file extension. `VisionneurPositionGlobal` then sends it to the site preview window, like any clicked link. Library files, which always carry their MIME type, stay in the reader.
+
+## Presentation colors (27 December 2026)
+
+Below the header, a presentation's color swatches appear once the version is chosen (`components/chat/BarreCouleurs.tsx`). A file is only built when a swatch is tapped. The chosen color is kept on the device: the card, download and sharing follow it. After "+", the reply gives the card again and its swatches open directly. Check: `npm run test:couleurs-presentation`.

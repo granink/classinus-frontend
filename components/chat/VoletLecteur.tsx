@@ -49,6 +49,7 @@ import { TelechargerCopierModal } from "@/components/TelechargerCopierModal";
 import { MenuActionsCarte } from "@/components/MenuActionsCarte";
 import { estFichierMarkdown } from "@/components/VisionneuseBibliotheque";
 import { BoutonCopierLien } from "./BoutonCopierLien";
+import { BarreCouleurs } from "./BarreCouleurs";
 import { BoutonChoisirVersion } from "./BoutonChoisirVersion";
 import { ContenuSiteLecteur } from "./ContenuSiteLecteur";
 import { ContenuSkillLecteur } from "./ContenuSkillLecteur";
@@ -793,6 +794,7 @@ export function VoletLecteur({
   // "@container" : la largeur de l'en-tête (donc du lecteur, pas de l'écran) pilote le texte du bouton
   // « Ouvrir avec » (BoutonOuvrirAvec.tsx), qui ne garde que son icône quand le lecteur est étroit.
   const entete = (
+    <>
     <div
       className={
         enteteAligne
@@ -915,6 +917,8 @@ export function VoletLecteur({
         </button>
       </div>
     </div>
+    {rendu.genre === "fichier" && <BarreCouleurs id={rendu.id} url={rendu.url} nom={rendu.titre} />}
+    </>
   );
 
   const corps = (

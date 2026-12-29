@@ -145,6 +145,11 @@ export const USAGES_PLATEFORME_DECOUVRIR: UsageDecouvrir[] = [
           "Classinus peut créer et exporter des documents PDF, Word, Excel, PowerPoint et LaTeX, des fichiers de données comme CSV, JSON ou XML, des fichiers de code et des projets complets en archive ZIP, selon ta demande et les outils disponibles. Le fichier est joint à la réponse avec un lien pour le récupérer, et certaines créations peuvent être enregistrées dans la bibliothèque.",
       },
       {
+        titre: "Essayer d'autres couleurs",
+        texte:
+          "Quand Classinus propose plusieurs versions d'une présentation, choisis celle qui te plaît : dans le lecteur, des pastilles montrent la même présentation en d'autres couleurs. Tu peux aussi en demander de nouvelles.",
+      },
+      {
         titre: "Partir de tes contenus",
         texte:
           "Envoie des documents, des images, du code ou des médias dans la conversation, puis demande à Classinus de créer ou de modifier un document à partir de ce contenu.",

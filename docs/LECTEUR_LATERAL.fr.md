@@ -83,3 +83,7 @@ Quand Classinus publie une page avec l'action `publier_page` de son workspace, l
 ## Les pages web ne s'ouvrent plus dans le lecteur
 
 Une source web (puce de source, citation) s'ouvrait dans le volet, surtout sur téléphone où il est en plein écran. `estPageWeb` (`lib/liensSortants.ts`) reconnaît une page de site : adresse http(s) d'une autre origine, sans type MIME, sans repère de page ou de minute, sans extension de fichier. `VisionneurPositionGlobal` l'envoie alors dans la fenêtre d'aperçu des sites, comme tout lien cliqué. Les fichiers de bibliothèque, qui portent toujours leur type MIME, restent dans le lecteur.
+
+## Couleurs d'une présentation (27 décembre 2026)
+
+Sous l'en-tête, les pastilles de couleurs d'une présentation apparaissent une fois la version choisie (`components/chat/BarreCouleurs.tsx`). Un fichier n'est fabriqué qu'au toucher d'une pastille. La couleur retenue est gardée sur l'appareil : la carte, le téléchargement et le partage la suivent. Après « + », la réponse redonne la carte, dont les pastilles s'ouvrent directement. Contrôle : `npm run test:couleurs-presentation`.

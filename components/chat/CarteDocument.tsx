@@ -11,7 +11,7 @@ import { lireCarte, type CarteVersion } from "@/lib/cartesVersions";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { ouvrirDansLecteur, useLecteurDisponible } from "@/lib/lecteurLateral";
 import { adresseActuelle } from "@/lib/originesFiables";
-import { versionDeLien } from "@/lib/versionsDocument";
+import { useHrefColore, versionDeLien } from "@/lib/versionsDocument";
 import { BoutonChoisirVersion } from "./BoutonChoisirVersion";
 import { contenuLecteurFichier } from "./contenuLecteurFichier";
 
@@ -27,7 +27,7 @@ export function CarteDocument({ href: hrefEcrit, nom, infos, libelle, icone: Ico
   const textes = locale === "en" ? TEXTES.en : TEXTES.fr;
   const [carte, setCarte] = useState<CarteVersion | null>(null);
   const lecteurDisponible = useLecteurDisponible();
-  const href = adresseActuelle(hrefEcrit);
+  const href = adresseActuelle(useHrefColore(hrefEcrit));
 
   useEffect(() => {
     let actif = true;
