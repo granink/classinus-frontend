@@ -56,6 +56,7 @@ export function ComportementsPublics({ onActive, listeInitiale }: { onActive: ()
     premierChargement.current = false;
     const id = setTimeout(() => charger(recherche), delai);
     return () => clearTimeout(id);
+    // Relancé seulement quand recherche change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recherche]);
 

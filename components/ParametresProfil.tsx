@@ -15,6 +15,7 @@ import { Interrupteur } from "@/components/Interrupteur";
 import { GroupeParametres } from "@/components/GroupeParametres";
 import { SelectPersonnalise } from "@/components/SelectPersonnalise";
 import { RetourEtat, useRetourEtat } from "@/components/RetourEtat";
+import ImageLibre from "@/components/ImageLibre";
 
 // 19/09/2026, demande Bourama : ancien écran "profil" d'EspaceParametres.tsx
 // (vue interne), devenu sa propre page (/parametres/profil).
@@ -208,8 +209,7 @@ function ParametresProfilContenu() {
             <>
               <span className="h-10 w-10 flex-shrink-0 overflow-hidden rounded-full bg-dj-surface-haute">
                 {profil?.avatar_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img loading="lazy" decoding="async" src={profil.avatar_url} alt="" className="h-full w-full object-cover" />
+                  <ImageLibre loading="lazy" decoding="async" src={profil.avatar_url} alt="" className="h-full w-full object-cover" />
                 ) : (
                   <span className="flex h-full w-full items-center justify-center text-base font-bold text-dj-texte-muet">
                     {libelleProfil.trim().charAt(0).toUpperCase()}

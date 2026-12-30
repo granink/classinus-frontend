@@ -71,6 +71,7 @@ import {
   TAILLE_ICONE_RAIL,
   TRAIT_ICONE_RAIL,
 } from "@/lib/styleBarreLaterale";
+import ImageLibre from "@/components/ImageLibre";
 
 // Nav principale de l'app (refonte "Mon espace = l'app", 15/08/2026,
 // demande Bourama : "faut changer l'affichage même de mon espace, son
@@ -707,8 +708,7 @@ export function AppSidebar({
             <IconePanneau
               className={`absolute transition-opacity duration-200 ${railOuvert ? "opacity-0" : "opacity-100"}`}
             />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img loading="eager" decoding="async"
+            <ImageLibre loading="eager" decoding="async"
               src="/logo-classinus-sans-fond.webp"
               alt="Logo de Classinus"
               aria-hidden="true"

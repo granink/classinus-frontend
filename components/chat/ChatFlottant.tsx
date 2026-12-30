@@ -370,6 +370,7 @@ export function ChatFlottant({
     if (etat === "mini" && !estPageChat(pathname) && !collePossible) {
       fermerAvecFondu();
     }
+    // Relancé seulement quand pathname change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 

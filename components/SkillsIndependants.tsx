@@ -62,6 +62,7 @@ export function SkillsIndependants() {
     if (typeof window === "undefined" || window.location.pathname.replace(/\/+$/, "") !== "/comportements") return;
     const id = new URLSearchParams(window.location.search).get("skill");
     if (id) void ouvrir(id);
+    // Exécuté une seule fois au montage : l'effet ne doit pas se relancer quand les valeurs qu'il lit changent.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   // Quand l'IA crée ou modifie un skill depuis le chat, la liste se met à jour toute seule.

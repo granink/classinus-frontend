@@ -14,6 +14,27 @@ const FRAICHEUR_COMPTE_MS = 15 * 1000;
 
 /** GET /api/profiles/{user_id} avec l'id de la session en cours, pas de
  * endpoint "GET /me" dédié côté backend, voir api/profiles.py. */
+/** Profil du compte tel que le serveur le renvoie (/api/profiles/{id}). Les champs facultatifs peuvent manquer. */
+export type ProfilCompte = {
+  user_id: string;
+  nom_affiche: string;
+  bio: string;
+  avatar_url: string | null;
+  slug?: string;
+  github_login?: string | null;
+  lien_linkedin?: string;
+  whatsapp?: string;
+  email_contact?: string;
+  profil_public?: boolean;
+  // Nom de l'abonnement par langue (Free, Pro, Max...) : il vient du serveur, qui le lit dans Supabase.
+  palier_libelles?: Record<string, string>;
+  popup_chat_x?: number | null;
+  popup_chat_y?: number | null;
+  popup_chat_largeur?: number | null;
+  popup_chat_hauteur?: number | null;
+  volet_chat_largeur?: number | null;
+};
+
 export async function lireMonProfil() {
   const {
     data: { session },
@@ -22,7 +43,7 @@ export async function lireMonProfil() {
     throw new ErreurApi(401, "Connecte-toi pour voir ton profil.", "SESSION_EXPIREE");
   }
   const idPersonne = session.user.id;
-  return lireViaCache(clesRequetes.monProfil(idPersonne), () => appelerApi(`/api/profiles/${idPersonne}`), FRAICHEUR_COMPTE_MS);
+  return lireViaCache(clesRequetes.monProfil(idPersonne), () => appelerApi<ProfilCompte>(`/api/profiles/${idPersonne}`), FRAICHEUR_COMPTE_MS);
 }
 
 /** GET /api/profiles/moi/statut, voir MonStatutReponse côté backend.

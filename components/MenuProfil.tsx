@@ -17,6 +17,7 @@ import {
   ECART_LIBELLE_TIROIR,
   TRAIT_ICONE_RAIL,
 } from "@/lib/styleBarreLaterale";
+import ImageLibre from "@/components/ImageLibre";
 
 // Côtés essayés pour le panneau de l'en-tête : en dessous, puis au dessus.
 const COTES_MENU: CoteFlottant[] = ["bas", "haut"];
@@ -124,8 +125,7 @@ export function MenuProfil({
   const Avatar = (
     <span className="relative h-6 w-6 flex-shrink-0 overflow-hidden rounded-full border border-dj-bordure bg-dj-surface-haute">
       {avatarUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element : avatar_url vient de Supabase Storage, hôte dynamique
-        <img loading="eager" decoding="async" src={avatarUrl} alt="" className="h-full w-full object-cover" />
+        <ImageLibre loading="eager" decoding="async" src={avatarUrl} alt="" className="h-full w-full object-cover" />
       ) : (
         <span className="flex h-full w-full items-center justify-center text-[10px] font-bold text-dj-texte-muet">
           {libelle.trim().charAt(0).toUpperCase()}

@@ -242,14 +242,14 @@ export async function reessayerVectorisationBibliothequePersonnelle(fichierId: s
 }
 
 export async function ajouterLienBibliothequePersonnelle(url: string, titre?: string) {
-  return appelerApi("/api/bibliotheque/lien", {
+  return appelerApi<FichierBibliothequePersonnelle>("/api/bibliotheque/lien", {
     method: "POST",
     body: JSON.stringify({ url, titre: titre?.trim() || null }),
   });
 }
 
 export async function ajouterTexteBibliothequePersonnelle(contenu: string, titre?: string) {
-  return appelerApi("/api/bibliotheque/texte", {
+  return appelerApi<FichierBibliothequePersonnelle>("/api/bibliotheque/texte", {
     method: "POST",
     body: JSON.stringify({ contenu, titre: titre?.trim() || null }),
   });

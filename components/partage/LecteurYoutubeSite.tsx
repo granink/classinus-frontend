@@ -36,6 +36,7 @@ export function LecteurYoutubeSite({
     };
     window.addEventListener("keydown", surTouche);
     return () => window.removeEventListener("keydown", surTouche);
+    // Exécuté une seule fois au montage : l'effet ne doit pas se relancer quand les valeurs qu'il lit changent.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

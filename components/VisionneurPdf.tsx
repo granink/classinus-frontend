@@ -312,6 +312,7 @@ function VisionneurPdfCharge({
       if (delaiAvisRef.current) clearTimeout(delaiAvisRef.current);
       if (delaiErreurRef.current) clearTimeout(delaiErreurRef.current);
     };
+    // Exécuté une seule fois au montage : l'effet ne doit pas se relancer quand les valeurs qu'il lit changent.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

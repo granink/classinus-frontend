@@ -6,6 +6,7 @@ import { CSSProperties, ReactNode, useEffect, useRef, useState } from "react";
 import { Archive, Code, Container, FileSpreadsheet, FileText, Hammer, MapPin, Play, Presentation, X } from "lucide-react";
 import { extensionDeLien } from "@/lib/langagesCode";
 import { libellePieceJointe } from "@/lib/texteColle";
+import ImageLibre from "@/components/ImageLibre";
 
 // Ligne unique de pièces jointes, défilable à droite et à gauche, utilisée
 // à l'identique avant l'envoi (barre de saisie) et après l'envoi (bulle du
@@ -193,8 +194,7 @@ export function LigneApercuPieces({
               >
                 {carre.genre === "image" ? (
                   // Source dynamique (aperçu local ou fichier envoyé), pas un asset optimisable.
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img loading="lazy" decoding="async" src={carre.url ?? ""} alt={carre.nom} className="h-full w-full object-cover" />
+                  <ImageLibre loading="lazy" decoding="async" src={carre.url ?? ""} alt={carre.nom} className="h-full w-full object-cover" />
                 ) : (
                   <>
                     <video

@@ -12,6 +12,7 @@ import { Bouton } from "../Bouton";
 import { SelectPersonnalise } from "../SelectPersonnalise";
 import { Skeleton } from "../Skeleton";
 import { EditeurElementPage } from "./EditeurElementPage";
+import ImageLibre from "@/components/ImageLibre";
 
 // 08/12/2026, demande de Bourama : changer les textes et les images des pages publiques sans toucher au code. Comme
 // pour le blog, le 403 de l'API est la seule porte. "nouveau" = nouveau bloc ; un identifiant = élément ouvert.
@@ -88,8 +89,7 @@ export function EspaceAdminPages() {
             className="flex w-full items-center gap-3 rounded-xl border border-dj-bordure bg-dj-surface px-4 py-3 text-left transition-colors hover:border-dj-bordure-forte hover:bg-dj-surface-haute"
           >
             {e.image_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img loading="lazy" decoding="async" src={e.image_url} alt="" className="h-10 w-16 flex-shrink-0 rounded-md object-cover" />
+              <ImageLibre loading="lazy" decoding="async" src={e.image_url} alt="" className="h-10 w-16 flex-shrink-0 rounded-md object-cover" />
             ) : null}
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="truncate text-sm font-medium text-dj-texte">{e.titre_fr || e.cle}</span>

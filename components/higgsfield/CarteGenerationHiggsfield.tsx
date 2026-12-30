@@ -4,6 +4,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Clock } from "lucide-react";
+import ImageLibre from "@/components/ImageLibre";
 
 export type EtapeCarteGeneration = "envoi" | "attente" | "creation";
 
@@ -100,8 +101,7 @@ export function CarteGenerationHiggsfield({ format, source, apercuEffet, etape, 
               className="absolute inset-0 h-full w-full bg-black object-cover"
             />
           ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img loading="lazy" decoding="async"
+            <ImageLibre loading="lazy" decoding="async"
               src={resultatUrl}
               alt=""
               onLoad={() => setResultatPret(true)}
@@ -139,8 +139,7 @@ export function CarteGenerationHiggsfield({ format, source, apercuEffet, etape, 
                   className="hf-flou absolute inset-0 h-full w-full object-cover"
                 />
               ) : (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img loading="lazy" decoding="async"
+                <ImageLibre loading="lazy" decoding="async"
                   src={source.url}
                   alt=""
                   onLoad={(e) => {
@@ -155,8 +154,7 @@ export function CarteGenerationHiggsfield({ format, source, apercuEffet, etape, 
             )}
 
             {apercuEffet && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img loading="lazy" decoding="async" src={apercuEffet} alt="" className="hf-derive absolute inset-0 h-full w-full object-cover opacity-50 mix-blend-soft-light" />
+              <ImageLibre loading="lazy" decoding="async" src={apercuEffet} alt="" className="hf-derive absolute inset-0 h-full w-full object-cover opacity-50 mix-blend-soft-light" />
             )}
 
             <div className="absolute inset-0 bg-dj-fond/25 backdrop-blur-sm" />

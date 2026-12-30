@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { Play } from "lucide-react";
 import { LecteurYoutubeCadre } from "./LecteurYoutubeCadre";
+import ImageLibre from "@/components/ImageLibre";
 
 // Cartes de vidéos affichées automatiquement sous le message pour les outils
 // qui renvoient une liste de vidéos (par exemple Higgsfield) quand le modèle
@@ -70,8 +71,7 @@ export function CartesVideosBulle({ videos }: { videos?: VideoTrouvee[] }) {
                 aria-label={`Lire la vidéo : ${video.titre}`}
                 className="group relative block aspect-video w-full overflow-hidden bg-black"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <ImageLibre
                   src={miniature}
                   alt=""
                   loading="lazy"

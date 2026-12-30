@@ -62,6 +62,7 @@ export function MenuVitesse({
       document.removeEventListener("pointerdown", surAppuiExterieur);
       document.removeEventListener("keydown", surTouche, true);
     };
+    // Exécuté une seule fois au montage : l'effet ne doit pas se relancer quand les valeurs qu'il lit changent.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

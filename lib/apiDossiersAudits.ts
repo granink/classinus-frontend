@@ -19,7 +19,7 @@ export async function listerDossiersBibliotheque() {
 }
 
 export async function creerDossierBibliotheque(nom: string, dossierParentId?: string) {
-  return appelerApi("/api/bibliotheque/dossiers", {
+  return appelerApi<{ id: string }>("/api/bibliotheque/dossiers", {
     method: "POST",
     body: JSON.stringify({ nom, dossier_parent_id: dossierParentId ?? null }),
   });

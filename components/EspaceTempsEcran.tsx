@@ -9,6 +9,7 @@ import { synchroniserUsage, obtenirUsage, type LigneUsage } from "@/lib/api";
 import { Skeleton } from "./Skeleton";
 import { BandeauTelechargerApp } from "./BandeauTelechargerApp";
 import { BoutonInfoSection } from "./BoutonInfoSection";
+import ImageLibre from "@/components/ImageLibre";
 
 /**
  * Écran autonome pour le plugin natif TempsEcran (Android uniquement :
@@ -307,8 +308,7 @@ export function EspaceTempsEcran({ sansEnTete = false }: { sansEnTete?: boolean 
                   <div key={a.nomPaquet} className="flex items-center justify-between gap-3 px-4 py-4 relative after:absolute after:bottom-0 after:left-[50px] after:right-0 after:h-px after:bg-dj-bordure last:after:hidden">
                     <div className="flex min-w-0 items-center gap-2.5">
                       {a.icone ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img loading="lazy" decoding="async" src={a.icone} alt="" className="h-6 w-6 flex-shrink-0 rounded-md" />
+                        <ImageLibre loading="lazy" decoding="async" src={a.icone} alt="" className="h-6 w-6 flex-shrink-0 rounded-md" />
                       ) : (
                         <div className="h-6 w-6 flex-shrink-0 rounded-md bg-dj-surface-haute" aria-hidden />
                       )}

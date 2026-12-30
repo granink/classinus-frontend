@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { ImagePlus, Trash2 } from "lucide-react";
 import { envoyerCouvertureBlogAdmin } from "@/lib/api";
 import { messageErreur } from "@/lib/erreurs";
+import ImageLibre from "@/components/ImageLibre";
 
 // Champs communs aux écrans d écriture : articles (/admin/blog) et pages publiques (/admin/pages).
 export const CHAMP = "w-full rounded-lg border border-dj-bordure bg-dj-surface px-3 py-2 text-sm text-dj-texte outline-none transition-colors placeholder:text-dj-texte-muet focus:border-dj-bordure-forte disabled:opacity-60";
@@ -54,8 +55,7 @@ export function ChampCouverture({
       <span className="text-xs font-medium text-dj-texte">{libelle}</span>
       <div className="flex aspect-[1200/630] w-full items-center justify-center overflow-hidden rounded-lg border border-dashed border-dj-bordure bg-dj-surface">
         {url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img loading="lazy" decoding="async" src={url} alt="" className="h-full w-full object-cover" />
+          <ImageLibre loading="lazy" decoding="async" src={url} alt="" className="h-full w-full object-cover" />
         ) : (
           <span className="text-xs text-dj-texte-muet">Aucune image</span>
         )}

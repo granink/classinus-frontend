@@ -63,7 +63,7 @@ export function PopupFeedback({
 
   useEffect(() => {
     if (type === "negatif") {
-      appelerApi("/api/feedback/categories")
+      appelerApi<{ categories: Categorie[] }>("/api/feedback/categories")
         .then((r) => setCategories(r.categories))
         .catch(() => setCategories([]));
     }

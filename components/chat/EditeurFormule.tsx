@@ -119,6 +119,7 @@ export function EditeurFormule({
     if (!mathliveInstalle || !valeurInitiale || !mathfieldRef.current) return;
     mathfieldRef.current.value = valeurInitiale;
     notifierMaths();
+    // Relancé seulement quand mathliveInstalle change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mathliveInstalle]);
 

@@ -28,8 +28,7 @@ export function Logo({
   alt?: string;
 }) {
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img loading="eager" decoding="async"
+    <ImageLibre loading="eager" decoding="async"
       src={sansFond ? "/logo-classinus-sans-fond.webp" : "/logo-classinus.webp"}
       width={taille}
       height={taille}
@@ -41,3 +40,5 @@ export function Logo({
     />
   );
 }
+
+import ImageLibre from "@/components/ImageLibre";

@@ -24,7 +24,7 @@ export function useStatutRechercheApprofondie(): { statut: StatutRechercheApprof
   const [charge, setCharge] = useState(false);
 
   const rafraichir = useCallback(() => {
-    appelerApi("/api/recherche-approfondie/statut")
+    appelerApi<{ disponible?: unknown } | null>("/api/recherche-approfondie/statut")
       .then((reponse) => {
         if (reponse && typeof reponse.disponible === "boolean") setStatut(reponse as StatutRechercheApprofondie);
         else setStatut(STATUT_INCONNU);

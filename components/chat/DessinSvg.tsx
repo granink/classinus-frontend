@@ -15,6 +15,7 @@ import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { usePartageVisuel } from "@/lib/usePartageVisuel";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { useTheme } from "@/lib/useTheme";
+import ImageLibre from "@/components/ImageLibre";
 
 // Rend un bloc ```svg du markdown : un dessin vectoriel écrit par le modèle
 // (schéma libre, illustration, figure qui ne rentre ni dans mermaid, ni dans
@@ -150,8 +151,7 @@ export function DessinSvg({ code, partageable = true }: { code: string; partagea
         aria-label={t.agrandir}
         className="mx-auto block max-w-full cursor-zoom-in"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img loading="lazy" decoding="async"
+        <ImageLibre loading="lazy" decoding="async"
           src={adresse}
           alt={description}
           draggable={false}
@@ -178,8 +178,7 @@ export function DessinSvg({ code, partageable = true }: { code: string; partagea
           }
         >
           <div className="min-h-0 flex-1 p-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img loading="lazy" decoding="async" src={adresse} alt={description} draggable={false} className="h-full w-full object-contain" />
+            <ImageLibre loading="lazy" decoding="async" src={adresse} alt={description} draggable={false} className="h-full w-full object-contain" />
           </div>
         </PleinEcranApercu>
       )}

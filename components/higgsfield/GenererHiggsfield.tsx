@@ -37,6 +37,7 @@ import { useGlissementFermeture } from "@/lib/useGlissementFermeture";
 import { useCompteRequis } from "@/lib/useCompteRequis";
 import { useIdentifiantCompte } from "@/lib/useIdentifiantCompte";
 import { useSuiviGenerationHiggsfield } from "@/lib/useSuiviGenerationHiggsfield";
+import ImageLibre from "@/components/ImageLibre";
 
 const CLASSE_BLOC_OPTIONS = "m-0 flex min-w-0 flex-col gap-3 rounded-xl border border-dj-bordure bg-dj-surface p-3 transition-opacity duration-200";
 const CLASSE_LIBELLE_CHAMP = "text-[11px] font-semibold text-dj-texte-muet";
@@ -569,8 +570,7 @@ export function PanneauGenererHiggsfield({ effet, onClose }: { effet: EffetHiggs
                 <div className="grid grid-cols-4 gap-2">
                   {fichiersImage.map((fi, i) => (
                     <div key={fi.url} className="group relative aspect-square animate-dj-fade-in-rapide overflow-hidden rounded-lg border border-dj-bordure bg-dj-fond">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img loading="lazy" decoding="async" src={fi.url} alt="" className="h-full w-full object-cover" />
+                      <ImageLibre loading="lazy" decoding="async" src={fi.url} alt="" className="h-full w-full object-cover" />
                       {!enCours && (
                         <button
                           type="button"
@@ -622,8 +622,7 @@ export function PanneauGenererHiggsfield({ effet, onClose }: { effet: EffetHiggs
               <div className="flex flex-wrap gap-2">
                 {fichiersImage.map((fi, i) => (
                   <div key={fi.url} className="relative h-16 w-16 animate-dj-fade-in-rapide overflow-hidden rounded-lg border border-dj-bordure">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img loading="lazy" decoding="async" src={fi.url} alt="" className="h-full w-full object-cover" />
+                    <ImageLibre loading="lazy" decoding="async" src={fi.url} alt="" className="h-full w-full object-cover" />
                     {!enCours && (
                       <button
                         type="button"
@@ -681,8 +680,7 @@ export function PanneauGenererHiggsfield({ effet, onClose }: { effet: EffetHiggs
                 </button>
               ) : (
                 <div className="flex animate-dj-fade-in-rapide items-center gap-2 rounded-lg border border-dj-bordure bg-dj-fond p-2">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img loading="lazy" decoding="async" src={fichiersImage[0].url} alt="" className="h-12 w-20 rounded object-cover" />
+                  <ImageLibre loading="lazy" decoding="async" src={fichiersImage[0].url} alt="" className="h-12 w-20 rounded object-cover" />
                   <span className="flex-1 truncate text-xs font-semibold text-dj-texte">{fichiersImage[0].file.name}</span>
                   {!enCours && (
                     <button

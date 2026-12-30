@@ -8,6 +8,7 @@ import { MentionImageGeneree } from "./MentionImageGeneree";
 import { ContexteRangeeImages, sourceDeImage } from "./RangeeImagesContexte";
 import { signalerImageCassee, useImagesCassees } from "@/lib/imagesCassees";
 import { telecharger as telechargerFichier } from "@/lib/telecharger";
+import ImageLibre from "@/components/ImageLibre";
 
 // Remplace l'image par défaut de ReactMarkdown (![alt](url) en markdown).
 // Trois problèmes réglés par rapport à une balise image nue :
@@ -62,8 +63,7 @@ export function ImageMessage({ src, alt, titre }: { src?: string; alt?: string; 
         aria-label={alt || "Agrandir l'image"}
         title={alt || undefined}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element, source dynamique fournie par le modèle, pas un asset local optimisable */}
-        <img
+        <ImageLibre
           loading="lazy"
           src={src}
           alt={alt || ""}

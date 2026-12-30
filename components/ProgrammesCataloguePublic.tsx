@@ -273,6 +273,7 @@ export function ProgrammesCataloguePublic({ mesCodes }: { mesCodes: CodePartage[
   useEffect(() => {
     const id = setTimeout(() => charger(recherche), 250);
     return () => clearTimeout(id);
+    // Relancé seulement quand recherche change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recherche]);
 
@@ -285,6 +286,7 @@ export function ProgrammesCataloguePublic({ mesCodes }: { mesCodes: CodePartage[
     analytiqueCatalogueEnLot(elements)
       .then((res) => setAnalytiqueCatalogue((prev) => ({ ...prev, ...res })))
       .catch((erreurIgnoree) => { console.debug("ProgrammesCataloguePublic : erreur ignorée", erreurIgnoree); });
+    // Relancé seulement quand idsAnalytique change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idsAnalytique]);
 

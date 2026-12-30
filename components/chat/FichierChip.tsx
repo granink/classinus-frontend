@@ -41,6 +41,7 @@ import { usePartageVisuel } from "@/lib/usePartageVisuel";
 import { codePartageFichier, fichierPartageable } from "@/lib/partagesVisuels";
 import { textesPartageVisuel } from "@/lib/textesPartageVisuel";
 import { useLocale } from "@/lib/i18n/useLocale";
+import ImageLibre from "@/components/ImageLibre";
 
 // CORRECTIF 2026-09-10 (demande Bourama : le nouveau lecteur, PDF
 // mobile-friendly, Markdown, Office, texte, n'existait QUE pour les
@@ -313,8 +314,7 @@ function ImageGenereeChip({
         className="my-2 block max-h-96 overflow-hidden rounded-xl"
         aria-label={`Agrandir ${nom}`}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element, source dynamique (fichier généré), pas un asset local optimisable */}
-        <img loading="lazy" decoding="async" src={href} alt={nom} onError={() => setEnErreur(true)} className="max-h-96 w-auto" />
+        <ImageLibre loading="lazy" decoding="async" src={href} alt={nom} onError={() => setEnErreur(true)} className="max-h-96 w-auto" />
       </button>
 
       {ouverte && (

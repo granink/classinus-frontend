@@ -18,6 +18,7 @@ import { useCompteRequis } from "@/lib/useCompteRequis";
 import { useIdentifiantCompte } from "@/lib/useIdentifiantCompte";
 import { Skeleton } from "@/components/Skeleton";
 import { useLocale } from "@/lib/i18n/useLocale";
+import ImageLibre from "@/components/ImageLibre";
 
 const TAILLE_PAGE = 20;
 
@@ -129,6 +130,7 @@ export function SectionCommentairesCatalogue({
     );
     observateur.observe(cible);
     return () => observateur.disconnect();
+    // Relancé seulement quand depliee, commentaires.length ou plusDeResultats change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [depliee, commentaires.length, plusDeResultats]);
 
@@ -250,8 +252,7 @@ export function SectionCommentairesCatalogue({
               {commentaires.map((c) => (
                 <li key={c.id} className="flex items-start gap-2.5">
                   {c.auteur_avatar_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img loading="lazy" decoding="async" src={c.auteur_avatar_url} alt="" className="h-7 w-7 flex-shrink-0 rounded-full object-cover" />
+                    <ImageLibre loading="lazy" decoding="async" src={c.auteur_avatar_url} alt="" className="h-7 w-7 flex-shrink-0 rounded-full object-cover" />
                   ) : (
                     <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-dj-accent-1/20 text-dj-accent-1">
                       <User size={13} />

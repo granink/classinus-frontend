@@ -7,6 +7,7 @@ import { ChevronDown, ChevronUp, Play, Sparkles, Volume2, VolumeX, X } from "luc
 import { descriptionEffet, type EffetHiggsfield } from "@/lib/effetsHiggsfield";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { estEffetViral, estGenerationDisponible, libelleModeEffet, modeEffet } from "@/lib/higgsfieldGeneration";
+import ImageLibre from "@/components/ImageLibre";
 
 function libelleType(effet: EffetHiggsfield) {
   return effet.type === "video-to-video"
@@ -83,8 +84,7 @@ function DiapoEffet({
             style={tailleMedia(taille)}
           />
         ) : imageFixe ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <ImageLibre
             src={imageFixe}
             alt={effet.nom}
             loading="lazy"

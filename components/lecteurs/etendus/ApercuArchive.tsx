@@ -18,6 +18,7 @@ import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
 import { telechargerContenuLocal } from "@/lib/telecharger";
 import type { ProprietesApercu } from "./ApercuEtendu";
 import { ErreurFichier, SqueletteFichier, useFichierBinaire, type CauseErreur } from "./CadreApercu";
+import ImageLibre from "@/components/ImageLibre";
 
 // Parcours d'une archive, dossier par dossier (un projet compressé se lit comme un explorateur de fichiers).
 
@@ -100,8 +101,7 @@ function FichierDeLArchive({ entree, onRetour }: { entree: EntreeArchive; onReto
             <code className="hljs" dangerouslySetInnerHTML={{ __html: contenu.html }} />
           </pre>
         )}
-        {/* eslint-disable-next-line @next/next/no-img-element, image extraite en mémoire */}
-        {contenu?.genre === "image" && <img loading="lazy" decoding="async" src={contenu.adresse} alt={nom} className="mx-auto max-w-full" />}
+        {contenu?.genre === "image" && <ImageLibre loading="lazy" decoding="async" src={contenu.adresse} alt={nom} className="mx-auto max-w-full" />}
         {(contenu?.genre === "aucun" || contenu?.genre === "erreur") && (
           <p className="p-6 text-center text-sm text-dj-texte-muet">
             {contenu.genre === "aucun" ? t.pasDApercuDansArchive : t.extractionImpossible}

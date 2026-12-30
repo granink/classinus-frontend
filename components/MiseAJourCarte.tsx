@@ -64,6 +64,7 @@ export function MiseAJourCarte({ seulementDansLAppli = false }: { seulementDansL
     if (disponibleSurCeBuild) {
       verifier();
     }
+    // Relancé seulement quand disponibleSurCeBuild change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [disponibleSurCeBuild]);
 

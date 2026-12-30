@@ -98,6 +98,7 @@ export function useTheme() {
       media.removeEventListener("change", surChangementSysteme);
       window.removeEventListener("clovis-theme-change", surChangementManuel);
     };
+    // Exécuté une seule fois au montage : l'effet ne doit pas se relancer quand les valeurs qu'il lit changent.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -110,6 +111,7 @@ export function useTheme() {
     }
     appliquerAttribut(nouveauChoix);
     setResolu(lireThemeResolu());
+    // Exécuté une seule fois au montage : l'effet ne doit pas se relancer quand les valeurs qu'il lit changent.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

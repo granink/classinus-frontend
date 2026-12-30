@@ -312,6 +312,7 @@ export function useFermetureAuRetour(actif: boolean, fermer: () => void) {
       return () => ctx.depiler(id, consommerHistoriqueRef.current);
     }
     return undefined;
+    // Relancé seulement quand ctx, id ou actif change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ctx, id, actif]);
 

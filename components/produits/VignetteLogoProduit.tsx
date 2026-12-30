@@ -5,8 +5,7 @@ export function VignetteLogoProduit({ nom, logoUrl, taille }: { nom: string; log
   const style = { width: taille, height: taille };
   if (logoUrl) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
+      <ImageLibre
         src={logoUrl}
         alt=""
         width={taille}
@@ -28,3 +27,5 @@ export function VignetteLogoProduit({ nom, logoUrl, taille }: { nom: string; log
     </span>
   );
 }
+
+import ImageLibre from "@/components/ImageLibre";

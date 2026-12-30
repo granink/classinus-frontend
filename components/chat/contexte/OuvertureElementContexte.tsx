@@ -98,6 +98,7 @@ function TexteMarkdownDansLecteur({ cle, nom, lire }: { cle: string; nom: string
       annule = true;
       if (adresse) URL.revokeObjectURL(adresse);
     };
+    // Relancé seulement quand cle ou nom change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cle, nom]);
   return <VisionneuseBibliotheque fichier={fichier} onFermer={fermer} />;

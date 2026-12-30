@@ -3,6 +3,7 @@
 "use client";
 
 import { useLocale } from "@/lib/i18n/useLocale";
+import ImageLibre from "@/components/ImageLibre";
 
 // Image de couverture d'un article. Le texte alternatif (lu par les lecteurs d'écran et par Google) suit la langue
 // choisie. Le conteneur fixe le format 16/9 : rien ne saute quand l'image arrive. Les images sous la ligne de
@@ -35,11 +36,9 @@ export function ImageCouvertureArticle({
   const deuxThemes = !capture && Boolean(urlSombre && urlSombre.trim());
   return (
     <>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={capture ?? url} alt={alt} loading={chargement} decoding="async" className={`${classes}${deuxThemes ? " dj-image-clair" : ""}`} />
+      <ImageLibre src={capture ?? url} alt={alt} loading={chargement} decoding="async" className={`${classes}${deuxThemes ? " dj-image-clair" : ""}`} />
       {deuxThemes && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={urlSombre as string} alt={alt} loading={chargement} decoding="async" className={`${classes} dj-image-sombre`} />
+        <ImageLibre src={urlSombre as string} alt={alt} loading={chargement} decoding="async" className={`${classes} dj-image-sombre`} />
       )}
     </>
   );

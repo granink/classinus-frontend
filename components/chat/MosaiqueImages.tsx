@@ -6,6 +6,7 @@ import { MentionImageGeneree } from "./MentionImageGeneree";
 import { useState } from "react";
 import { VisionneuseImage } from "./VisionneuseImage";
 import { signalerImageCassee, useImagesCassees } from "@/lib/imagesCassees";
+import ImageLibre from "@/components/ImageLibre";
 
 // Mosaïque des images trouvées (11/12/2026, demande de Bourama, remplace la rangée façon Google) :
 // trois vignettes, une grande à gauche qui prend toute la hauteur et deux empilées à droite. Quand
@@ -49,8 +50,7 @@ function Vignette({
       title={image.alt || undefined}
       className={`group relative min-h-0 min-w-0 overflow-hidden bg-dj-surface ${classe}`}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element, image externe, pas un asset local optimisable */}
-      <img loading="lazy" decoding="async"
+      <ImageLibre loading="lazy" decoding="async"
         src={image.miniature || image.src}
         alt={image.alt || ""}
         onLoad={() => setChargee(true)}

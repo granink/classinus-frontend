@@ -312,6 +312,7 @@ function EspaceBibliothequeContenu({
       }
     }
     if (modifie) setLotVectorisation({ total: lotVectorisation.total, enAttente: enAttenteSuivant });
+    // Relancé seulement quand fichiers change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fichiers]);
 
@@ -322,6 +323,7 @@ function EspaceBibliothequeContenu({
     if (!lotVectorisation || lotVectorisation.enAttente.size === 0) return;
     const intervalle = setInterval(() => chargerFichiers(), 3000);
     return () => clearInterval(intervalle);
+    // Relancé seulement quand lotVectorisation?.enAttente.size change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lotVectorisation?.enAttente.size]);
 
@@ -429,6 +431,7 @@ function EspaceBibliothequeContenu({
   const sousDossiersAffiches = useMemo(() => {
     const enfants = enfantsDe.get(dossierCourantId) ?? [];
     return enfants.filter((d) => dossierEstVide(d.id) || dossierContientType(d.id, sousOnglet, origineOnglet));
+    // Relancé seulement quand l'une des 5 valeurs de la liste change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enfantsDe, dossierCourantId, sousOnglet, origineOnglet, fichiersParId]);
 

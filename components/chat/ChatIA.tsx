@@ -363,6 +363,7 @@ export function ChatIA({
     return () => {
       if (idIntervalTitreRef.current) clearInterval(idIntervalTitreRef.current);
     };
+    // Relancé seulement quand titreAccueil change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [titreAccueil]);
 

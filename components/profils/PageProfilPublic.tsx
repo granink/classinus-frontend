@@ -7,6 +7,7 @@ import type { PageProfilPublique } from "@/lib/apiProfilsPublics";
 import { ROUTES_PROFILS } from "@/lib/routesProfils";
 import { IconeGithub } from "@/components/icons/IconeGithub";
 import { LigneProduit } from "@/components/produits/LigneProduit";
+import ImageLibre from "@/components/ImageLibre";
 
 // Page publique d'un profil (30/11/2026, demande de Bourama), rendue côté serveur : un moteur de recherche ou une
 // IA y lit le nom, la bio, les contacts et les produits sans exécuter de JavaScript. Seul ce que la personne a
@@ -42,8 +43,7 @@ export function PageProfilPublic({ page }: { page: PageProfilPublique }) {
     <article className="space-y-8 pt-4">
       <header className="flex items-center gap-4">
         {page.avatar_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img loading="eager"
+          <ImageLibre loading="eager"
             src={page.avatar_url}
             alt=""
             width={72}

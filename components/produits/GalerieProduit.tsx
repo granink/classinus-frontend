@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ImageProduit } from "@/lib/apiProduits";
+import ImageLibre from "@/components/ImageLibre";
 
 // Galerie d'un produit : l'image choisie en grand, sans cadre, puis la rangée de vignettes (la vignette choisie
 // est pleine, les autres atténuées). Les captures de téléphone (hautes) restent entières dans l'image.
@@ -24,8 +25,7 @@ export function GalerieProduit({ images, nomProduit }: { images: ImageProduit[];
     <section aria-label="Images du produit" className="space-y-3">
       <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-dj-surface-haute">
         {visibles.map((image, i) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <ImageLibre
             key={image.chemin}
             src={image.url ?? undefined}
             alt={image.alt || libelleImage(i)}
@@ -59,8 +59,7 @@ export function GalerieProduit({ images, nomProduit }: { images: ImageProduit[];
               aria-current={i === courante}
               className={`h-16 w-24 flex-shrink-0 overflow-hidden rounded-xl bg-dj-surface-haute transition-opacity duration-200 ${i === courante ? "opacity-100" : "opacity-50 hover:opacity-80"}`}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={image.url ?? undefined} alt="" width={96} height={64} loading="lazy" decoding="async" className="h-full w-full object-cover object-top" />
+              <ImageLibre src={image.url ?? undefined} alt="" width={96} height={64} loading="lazy" decoding="async" className="h-full w-full object-cover object-top" />
             </button>
           ))}
         </div>

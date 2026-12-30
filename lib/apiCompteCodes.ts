@@ -90,7 +90,7 @@ export async function supprimerMonCompte() {
  * apparaître la boîte de dialogue "Enregistrer sous" du navigateur,
  * même avec l'en-tête Content-Disposition renvoyé par le backend). */
 export async function exporterMesDonnees() {
-  const donnees = await appelerApi("/api/profiles/me/export");
+  const donnees = await appelerApi<{ user_id?: string }>("/api/profiles/me/export");
   const blob = new Blob([JSON.stringify(donnees, null, 2)], {
     type: "application/json",
   });

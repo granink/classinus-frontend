@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, ImagePlus, Loader2, Trash2, Wand2 } from "lucide
 import { LIMITES_PRODUIT, capturerSiteProduit, envoyerImageProduit } from "@/lib/apiProduits";
 import { messageErreur } from "@/lib/erreurs";
 import { CLASSE_BOUTON_SECONDAIRE } from "@/components/produits/champsProduit";
+import ImageLibre from "@/components/ImageLibre";
 
 export type ImageEdition = { chemin: string; url: string | null; alt: string };
 
@@ -104,8 +105,7 @@ export function ChampImagesProduit({
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {images.map((image, i) => (
             <li key={image.chemin} className="relative overflow-hidden rounded-xl border border-dj-bordure bg-dj-surface-haute">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {image.url ? <img src={image.url} alt="" width={288} height={180} loading="lazy" decoding="async" className="aspect-[16/10] w-full object-cover object-top" /> : <div className="aspect-[16/10] w-full" />}
+              {image.url ? <ImageLibre src={image.url} alt="" width={288} height={180} loading="lazy" decoding="async" className="aspect-[16/10] w-full object-cover object-top" /> : <div className="aspect-[16/10] w-full" />}
               {i === 0 ? <span className="absolute left-2 top-2 rounded-full bg-dj-surface/90 px-2 py-0.5 text-[11px] text-dj-texte">Principale</span> : null}
               <div className="absolute inset-x-2 bottom-2 flex justify-between">
                 <span className="flex gap-1">

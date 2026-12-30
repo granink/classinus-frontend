@@ -62,8 +62,7 @@ export function SplashOuverture() {
             }}
           />
           <div className="relative h-full w-full opacity-0 animate-[cv-logo-entree_.95s_cubic-bezier(.2,.8,.2,1)_.1s_forwards]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img loading="eager" decoding="async"
+            <ImageLibre loading="eager" decoding="async"
               src="/logo-classinus-sans-fond.webp"
               alt="Logo de Classinus"
               aria-hidden="true"
@@ -93,3 +92,5 @@ export function SplashOuverture() {
     </div>
   );
 }
+
+import ImageLibre from "@/components/ImageLibre";

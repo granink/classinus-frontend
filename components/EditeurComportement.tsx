@@ -182,6 +182,7 @@ export function EditeurComportement({
 
   useEffect(() => {
     if (!estCreation && comportementActuel) chargerSkill(comportementActuel.id);
+    // Exécuté une seule fois au montage : l'effet ne doit pas se relancer quand les valeurs qu'il lit changent.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -345,6 +346,7 @@ export function EditeurComportement({
 
   useEffect(() => {
     onActionEnCoursChange?.(actionEnCours);
+    // Relancé seulement quand actionEnCours change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [actionEnCours]);
 

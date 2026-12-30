@@ -9,6 +9,7 @@ import { reagirCommentaire } from "@/lib/apiProduits";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { nombreCompact } from "@/lib/nombreCompact";
 import { CompteRequisModal } from "@/components/CompteRequisModal";
+import ImageLibre from "@/components/ImageLibre";
 
 // Un commentaire d'un produit (29/11/2026, demande de Bourama) : auteur, date, texte, puis j'aime, je n'aime pas,
 // signaler (commentaire d'un autre) ou supprimer (le sien). Une réaction par personne : recliquer sur la même la
@@ -68,8 +69,7 @@ export function LigneCommentaireProduit({
   return (
     <li id={`commentaire-${commentaire.id}`} className="flex animate-dj-fade-in-rapide items-start gap-2.5">
       {commentaire.auteur_avatar_url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img loading="lazy" decoding="async" src={commentaire.auteur_avatar_url} alt="" className="h-7 w-7 flex-shrink-0 rounded-full object-cover" />
+        <ImageLibre loading="lazy" decoding="async" src={commentaire.auteur_avatar_url} alt="" className="h-7 w-7 flex-shrink-0 rounded-full object-cover" />
       ) : (
         <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-dj-accent-1/20 text-dj-accent-1">
           <User size={13} aria-hidden />

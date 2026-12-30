@@ -8,6 +8,7 @@ import { usePluginNatif, messageErreurPlugin } from "@/lib/usePluginNatif";
 import { Skeleton } from "./Skeleton";
 import { BandeauTelechargerApp } from "./BandeauTelechargerApp";
 import { useInfoSection } from "./SectionPage";
+import ImageLibre from "@/components/ImageLibre";
 
 /**
  * Écran autonome pour le plugin natif Accessibilite (Lot 3B Partie 3 mobile,
@@ -327,8 +328,7 @@ export function EspaceAccessibilite() {
                             className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-dj-surface-haute disabled:opacity-50"
                           >
                             {a.icone ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img loading="lazy" decoding="async" src={a.icone} alt="" className="h-6 w-6 flex-shrink-0 rounded-md" />
+                              <ImageLibre loading="lazy" decoding="async" src={a.icone} alt="" className="h-6 w-6 flex-shrink-0 rounded-md" />
                             ) : (
                               <div className="h-6 w-6 flex-shrink-0 rounded-md bg-dj-surface-haute" aria-hidden />
                             )}
@@ -349,8 +349,7 @@ export function EspaceAccessibilite() {
                       <div key={a.nomPaquet} className="flex items-center justify-between gap-3 py-3">
                         <div className="flex min-w-0 items-center gap-2.5">
                           {a.icone ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img loading="lazy" decoding="async" src={a.icone} alt="" className="h-6 w-6 flex-shrink-0 rounded-md" />
+                            <ImageLibre loading="lazy" decoding="async" src={a.icone} alt="" className="h-6 w-6 flex-shrink-0 rounded-md" />
                           ) : (
                             <div className="h-6 w-6 flex-shrink-0 rounded-md bg-dj-surface-haute" aria-hidden />
                           )}
@@ -396,8 +395,7 @@ export function EspaceAccessibilite() {
                   {journalLectures.map((e, i) => (
                     <div key={i} className="flex items-center gap-3 py-3">
                       {e.icone ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img loading="lazy" decoding="async" src={e.icone} alt="" className="h-[18px] w-[18px] flex-shrink-0 rounded" />
+                        <ImageLibre loading="lazy" decoding="async" src={e.icone} alt="" className="h-[18px] w-[18px] flex-shrink-0 rounded" />
                       ) : (
                         <ScrollText size={14} className="flex-shrink-0 text-dj-texte-muet" />
                       )}
@@ -442,8 +440,7 @@ export function EspaceAccessibilite() {
                         aria-hidden
                       />
                       {e.icone ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img loading="lazy" decoding="async" src={e.icone} alt="" className="h-[18px] w-[18px] flex-shrink-0 rounded" />
+                        <ImageLibre loading="lazy" decoding="async" src={e.icone} alt="" className="h-[18px] w-[18px] flex-shrink-0 rounded" />
                       ) : null}
                       <div className="flex min-w-0 flex-1 flex-col">
                         <span className="truncate text-sm text-dj-texte">

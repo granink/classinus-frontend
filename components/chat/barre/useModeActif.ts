@@ -114,6 +114,7 @@ export function useModeActif(
     return () => {
       annule = true;
     };
+    // Relancé seulement quand conversationId ou codesMasques change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversationId, codesMasques]);
 

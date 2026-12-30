@@ -272,6 +272,7 @@ export function Mermaid({
     if (!piste || !rendu || !affichage?.defile) return;
     const reste = piste.scrollWidth - piste.clientWidth;
     piste.scrollLeft = rendu.depart === "centre" ? reste / 2 : rendu.depart === "droite" ? reste : 0;
+    // Relancé seulement quand rendu ou affichage?.defile change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rendu, affichage?.defile]);
 

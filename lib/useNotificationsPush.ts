@@ -102,7 +102,7 @@ async function activerPartage(): Promise<boolean> {
       return true;
     }
 
-    const { cle_publique } = await appelerApi("/api/notifications-push/cle-publique");
+    const { cle_publique } = await appelerApi<{ cle_publique: string }>("/api/notifications-push/cle-publique");
     const abonnement = await registration.pushManager.subscribe({
       userVisibleOnly: true,
       applicationServerKey: urlBase64ToUint8Array(cle_publique),

@@ -28,8 +28,8 @@ export function NoteAgent({ agentId }: { agentId: string }) {
   const [compteRequis, setCompteRequis] = useState(false);
 
   useEffect(() => {
-    appelerApi(`/api/agents/${agentId}/rating`)
-      .then((r: Agrege) => setAgrege(r))
+    appelerApi<Agrege>(`/api/agents/${agentId}/rating`)
+      .then((r) => setAgrege(r))
       .catch(() => setAgrege(null));
   }, [agentId]);
 
@@ -42,7 +42,7 @@ export function NoteAgent({ agentId }: { agentId: string }) {
         body: JSON.stringify({ note }),
       });
       setMaNote(note);
-      const r = await appelerApi(`/api/agents/${agentId}/rating`);
+      const r = await appelerApi<Agrege>(`/api/agents/${agentId}/rating`);
       setAgrege(r);
     } catch (e) {
       if (e instanceof ErreurApi && e.statusCode === 401) {

@@ -38,7 +38,7 @@ export function SuppressionFil({
 
   useEffect(() => {
     let annule = false;
-    appelerApi(`/api/historique/${AGENT_INVITE_ID}/fils/${cle}/fichiers`)
+    appelerApi<{ fichiers?: FichierFil[] } | null>(`/api/historique/${AGENT_INVITE_ID}/fils/${cle}/fichiers`)
       .then((r) => !annule && setFichiers(r?.fichiers ?? []))
       .catch((e) => {
         console.error("Liste des fichiers de la conversation illisible", e);

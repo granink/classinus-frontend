@@ -31,6 +31,7 @@ function ValeurModifiable({
     annule.current = false;
     champ.current?.focus();
     champ.current?.select();
+    // Relancé seulement quand enEdition change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enEdition]);
   // Le champ de la description grandit avec son texte.

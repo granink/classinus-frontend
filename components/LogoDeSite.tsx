@@ -4,6 +4,7 @@
 
 import { useState } from "react";
 import { logoPourDomaine, normaliserDomaine, urlLogoSite } from "@/lib/logosSites";
+import ImageLibre from "@/components/ImageLibre";
 
 // Logo d'un site, pour les cartes de connexion et les lignes d'outils du chat (29/10/2026,
 // demande Bourama : plus jamais le globe générique, seulement le vrai logo ou une lettre).
@@ -57,8 +58,7 @@ export function LogoDeSite({
         </span>
       )}
       {!Vrai && nom && !enErreur && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img loading="eager" decoding="async"
+        <ImageLibre loading="eager" decoding="async"
           key={nom}
           ref={(img) => {
             // Image déjà en cache : l'événement de chargement peut être passé avant l'accroche de React.

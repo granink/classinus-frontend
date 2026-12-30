@@ -33,7 +33,7 @@ function lireMemoire(href: string): Resultat | undefined {
 function demanderLien(href: string): Promise<Resultat> {
   const deja = enCours.get(href);
   if (deja) return deja;
-  const requete = appelerApi("/api/fichiers-externes/lien", { method: "POST", body: JSON.stringify({ url: href }) })
+  const requete = appelerApi<{ url?: unknown } | null>("/api/fichiers-externes/lien", { method: "POST", body: JSON.stringify({ url: href }) })
     .then((reponse): Resultat => ({ url: typeof reponse?.url === "string" ? (reponse.url as string) : null, connexionRequise: false }))
     .catch((e): Resultat => ({ url: null, connexionRequise: e instanceof ErreurApi && e.code === "CONNEXION_REQUISE" }))
     .then((resultat) => {

@@ -12,6 +12,7 @@ import { LecteurMedia, typeMedia } from "./LecteurMedia";
 import { BoutonCopierLien } from "./BoutonCopierLien";
 import { LecteurYoutubeCadre } from "./LecteurYoutubeCadre";
 import { estPlateformeVideo, idYoutube } from "@/lib/liensVideo";
+import ImageLibre from "@/components/ImageLibre";
 
 // Lien dans le chat. Utilisé par le composant `a` custom de BulleMessage.tsx pour tout lien qui
 // n'est ni un fichier téléchargeable (FichierChip) ni un média direct (LecteurMedia).
@@ -276,8 +277,7 @@ export function LinkPreview({
       >
         {apercu!.image && (
           <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-dj-surface-haute">
-            {/* eslint-disable-next-line @next/next/no-img-element, aperçu externe (og:image / miniature YouTube), pas un asset local */}
-            <img loading="lazy" decoding="async" src={apercu!.image} alt="" className="h-full w-full object-cover" />
+            <ImageLibre loading="lazy" decoding="async" src={apercu!.image} alt="" className="h-full w-full object-cover" />
             <span className="absolute inset-0 flex items-center justify-center bg-black/25">
               <Play size={16} className="fill-white text-white" />
             </span>
@@ -322,8 +322,7 @@ export function LinkPreview({
       >
         {apercu!.image && (
           <span className="relative block aspect-video w-full overflow-hidden bg-dj-surface-haute">
-            {/* eslint-disable-next-line @next/next/no-img-element, miniature YouTube externe, pas un asset local */}
-            <img loading="lazy" decoding="async" src={apercu!.image} alt="" className="h-full w-full object-cover" />
+            <ImageLibre loading="lazy" decoding="async" src={apercu!.image} alt="" className="h-full w-full object-cover" />
             <span className="absolute inset-0 flex items-center justify-center bg-black/20">
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-black/60">
                 <Play size={20} className="fill-white text-white" />
@@ -347,8 +346,7 @@ export function LinkPreview({
         <a href={href} target="_blank" rel="noopener noreferrer" className="block no-underline">
           {apercu!.image && (
             <span className="relative block aspect-video w-full overflow-hidden bg-dj-surface-haute">
-              {/* eslint-disable-next-line @next/next/no-img-element, miniature du site vidéo */}
-              <img loading="lazy" decoding="async" src={apercu!.image} alt="" className="h-full w-full object-cover" />
+              <ImageLibre loading="lazy" decoding="async" src={apercu!.image} alt="" className="h-full w-full object-cover" />
               <span className="absolute inset-0 flex items-center justify-center bg-black/20">
                 <span className="flex h-12 w-12 items-center justify-center rounded-full bg-black/60">
                   <Play size={20} className="fill-white text-white" />
@@ -383,8 +381,7 @@ export function LinkPreview({
     >
       {infos.image ? (
         <span className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-dj-surface-haute">
-          {/* eslint-disable-next-line @next/next/no-img-element, aperçu externe (og:image), pas un asset local */}
-          <img loading="lazy" decoding="async" src={infos.image} alt="" className="h-full w-full object-cover" />
+          <ImageLibre loading="lazy" decoding="async" src={infos.image} alt="" className="h-full w-full object-cover" />
         </span>
       ) : repliCarte ? (
         <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-dj-surface-haute">

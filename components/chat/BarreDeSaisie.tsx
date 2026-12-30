@@ -605,6 +605,7 @@ export function BarreDeSaisie({
     });
     for (const ref of [zoneTexteRef, zoneTexteMobileRef]) if (ref.current) observateur.observe(ref.current);
     return () => observateur.disconnect();
+    // Exécuté une seule fois au montage : l'effet ne doit pas se relancer quand les valeurs qu'il lit changent.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -641,6 +642,7 @@ export function BarreDeSaisie({
   // le champ passe de caché à visible). 05/12/2026 : sur téléphone la barre ne s'agrandissait pas au retour à la ligne.
   useLayoutEffect(() => {
     ajusterHauteurTexte();
+    // Relancé seulement quand texteAffiche change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [texteAffiche]);
   useEffect(() => {
@@ -655,6 +657,7 @@ export function BarreDeSaisie({
         calqueRef.current.scrollTop = zoneTexteRef.current.scrollTop;
       }
     });
+    // Relancé seulement quand apercuDictee change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [apercuDictee]);
 

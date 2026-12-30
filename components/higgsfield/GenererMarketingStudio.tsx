@@ -14,6 +14,7 @@ import { useGlissementFermeture } from "@/lib/useGlissementFermeture";
 import { useCompteRequis } from "@/lib/useCompteRequis";
 import { useIdentifiantCompte } from "@/lib/useIdentifiantCompte";
 import { useSuiviGenerationHiggsfield } from "@/lib/useSuiviGenerationHiggsfield";
+import ImageLibre from "@/components/ImageLibre";
 
 type ImageChoisie = { file: File; url: string };
 
@@ -58,8 +59,7 @@ function ChampImage({
       />
       {image ? (
         <div className="flex animate-dj-fade-in-rapide items-center gap-2 rounded-lg border border-dj-bordure bg-dj-fond p-2">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img loading="lazy" decoding="async" src={image.url} alt="" className="h-12 w-12 rounded object-cover" />
+          <ImageLibre loading="lazy" decoding="async" src={image.url} alt="" className="h-12 w-12 rounded object-cover" />
           <span className="flex-1 truncate text-xs font-semibold text-dj-texte">{image.file.name}</span>
           {!desactive && (
             <button
@@ -365,8 +365,7 @@ export function PanneauGenererMarketingStudio({ preset, onClose }: { preset: Mar
               {estVideo ? (
                 <video src={resultatUrl} controls playsInline className="w-full rounded-xl bg-black" />
               ) : (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img loading="lazy" decoding="async" src={resultatUrl} alt="Résultat" className="w-full rounded-xl" />
+                <ImageLibre loading="lazy" decoding="async" src={resultatUrl} alt="Résultat" className="w-full rounded-xl" />
               )}
               <div className="flex flex-wrap gap-2">
                 <a href={resultatUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-emerald-800">

@@ -94,6 +94,7 @@ function FenetreSection({
   // de fermer + naviguer, pour que cette fermeture-là ne consomme rien.
   const consommerHistoriqueRef = useRef(true);
 
+  // fermerCettePopup change de référence à chaque rendu et reste volontairement hors de la liste, voir l'explication à la fin de l'effet.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!ctxRetour) return;
@@ -105,6 +106,7 @@ function FenetreSection({
     // fermerCettePopup, qui change de référence à chaque rendu.
   }, [ctxRetour, cle]);
 
+  // fermerCettePopup change de référence à chaque rendu et reste volontairement hors de la liste : l'effet se relance seulement quand la fenêtre passe au premier plan (z).
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!ctxRetour) return;

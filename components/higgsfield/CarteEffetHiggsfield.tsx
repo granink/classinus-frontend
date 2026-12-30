@@ -7,6 +7,7 @@ import { Play } from "lucide-react";
 import { renduEffet, type EffetHiggsfield } from "@/lib/effetsHiggsfield";
 import { estGenerationDisponible } from "@/lib/higgsfieldGeneration";
 import { useLocale } from "@/lib/i18n/useLocale";
+import ImageLibre from "@/components/ImageLibre";
 
 // memo : ouvrir ou fermer le plein écran ne redessine plus les cartes du catalogue.
 export const CarteEffet = memo(function CarteEffet({
@@ -108,8 +109,7 @@ export const CarteEffet = memo(function CarteEffet({
             className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
           />
         ) : (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <ImageLibre
             src={srcImage}
             alt={effet.nom}
             loading="lazy"

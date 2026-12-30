@@ -540,6 +540,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
   useEffect(() => {
     const id = setTimeout(() => charger(recherche), 250);
     return () => clearTimeout(id);
+    // Relancé seulement quand l'une des 7 valeurs de la liste change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recherche, filtrePays, filtreNiveau, filtreCategorie, filtreClasse, filtreSpecialite, dossierCourantId]);
 
@@ -578,6 +579,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
     );
     observateur.observe(cible);
     return () => observateur.disconnect();
+    // Relancé seulement quand l'une des 10 valeurs de la liste change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [liste, dossierCourantId, recherche, filtrePays, filtreNiveau, filtreCategorie, filtreClasse, filtreSpecialite, plusDeResultats, ongletBiblioPublique]);
 
@@ -778,6 +780,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
     analytiqueCatalogueEnLot(elements)
       .then((res) => setAnalytiqueCatalogue((prev) => ({ ...prev, ...res })))
       .catch((erreurIgnoree) => { console.debug("BibliothequePublique : erreur ignorée", erreurIgnoree); });
+    // Relancé seulement quand idsAnalytiqueCatalogue change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idsAnalytiqueCatalogue]);
 

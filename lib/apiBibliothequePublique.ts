@@ -753,8 +753,8 @@ export async function ajouterFichiersABibliothequePublique(
 // personnelle de l'utilisateur connecté (25/08, demande Bourama).
 // appelerApi lève déjà une ErreurApi (statusCode 401) si pas connecté,
 // même pattern de gestion que ajouterABibliothequePublique.
-export async function copierVersBibliothequePersonnelle(entreeId: string) {
-  return appelerApi(`/api/bibliotheque/copier-depuis-publique/${entreeId}`, { method: "POST" });
+export async function copierVersBibliothequePersonnelle(entreeId: string): Promise<void> {
+  await appelerApi(`/api/bibliotheque/copier-depuis-publique/${entreeId}`, { method: "POST" });
 }
 
 // 10/10/2026, demande Bourama : ajoute à la bibliothèque personnelle un fichier

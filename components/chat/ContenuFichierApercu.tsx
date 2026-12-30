@@ -28,6 +28,7 @@ import { genreEtendu } from "@/lib/lecteurs/formatsEtendus";
 import { ApercuEtendu } from "@/components/lecteurs/etendus/ApercuEtendu";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
+import ImageLibre from "@/components/ImageLibre";
 
 // 27/11/2026 : le choix de l'aperçu selon le type d'un fichier (PDF, livre,
 // image, Office, markdown, texte, audio, carte de site) vivait entièrement dans
@@ -146,8 +147,7 @@ function VisionneurImage({ url, titre }: { url: string; titre: string }) {
         className={zoome ? "cursor-grab active:cursor-grabbing" : ""}
       >
         {/* Source dynamique (bucket Supabase), pas un asset local optimisable. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img loading="lazy" decoding="async"
+        <ImageLibre loading="lazy" decoding="async"
           src={url}
           alt={titre}
           draggable={false}

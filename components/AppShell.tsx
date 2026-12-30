@@ -181,6 +181,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     if (!connecte) return;
     dossiersCataloguePublicValeur.rafraichirDossiers();
     dossiersCataloguePublicValeur.rafraichirDossiersAttaches();
+    // Relancé seulement quand connecte change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [connecte]);
 

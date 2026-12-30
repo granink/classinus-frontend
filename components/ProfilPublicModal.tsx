@@ -10,6 +10,7 @@ import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import { useGlissementFermeture } from "@/lib/useGlissementFermeture";
 import { BlocAnalytiqueCarte } from "@/components/BlocAnalytiqueCarte";
 import { SectionCommentairesCatalogue } from "@/components/SectionCommentairesCatalogue";
+import ImageLibre from "@/components/ImageLibre";
 
 /**
  * 18/09/2026, chantier "profil contributeur bibliotheque publique",
@@ -109,8 +110,7 @@ export function ProfilPublicModal({
         ) : (
           <div className="flex flex-col items-center gap-3 py-2 text-center">
             {profil.avatar_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img loading="lazy" decoding="async" src={profil.avatar_url} alt={profil.nom_affiche} className="h-16 w-16 rounded-full object-cover" />
+              <ImageLibre loading="lazy" decoding="async" src={profil.avatar_url} alt={profil.nom_affiche} className="h-16 w-16 rounded-full object-cover" />
             ) : (
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-dj-accent-1/20 text-dj-accent-1">
                 <User size={28} />

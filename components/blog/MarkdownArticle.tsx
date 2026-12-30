@@ -8,6 +8,7 @@ import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeSanitize from "rehype-sanitize";
 import { useLocale } from "@/lib/i18n/useLocale";
+import ImageLibre from "@/components/ImageLibre";
 
 // Texte d'un article du blog, rendu depuis le markdown de la table articles_blog, dans la langue choisie. Composant
 // client mais rendu aussi par le serveur : le HTML envoyé contient déjà le texte français complet, donc Google et les
@@ -42,8 +43,7 @@ const COMPOSANTS: Components = {
     );
   },
   img: ({ src, alt }: { src?: string; alt?: string }) => (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt={alt ?? ""} loading="lazy" decoding="async" className="my-6 h-auto max-w-full rounded-cgpt-bouton" />
+    <ImageLibre src={src} alt={alt ?? ""} loading="lazy" decoding="async" className="my-6 h-auto max-w-full rounded-cgpt-bouton" />
   ),
   blockquote: ({ children }: { children?: ReactNode }) => (
     <blockquote className="my-6 border-l-2 border-dj-bordure-forte pl-4 text-dj-texte-muet">{children}</blockquote>

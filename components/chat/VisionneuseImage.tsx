@@ -13,6 +13,10 @@ import { useEtatTelechargement } from "@/lib/etatTelechargements";
 import { signalerImageCassee, useImagesCassees } from "@/lib/imagesCassees";
 import { detailsSource } from "./RangeeImagesContexte";
 import { useZoomImage } from "./useZoomImage";
+import ImageLibre from "@/components/ImageLibre";
+
+// Image animée (glissement, sortie) sur la même balise simple que les autres images dynamiques.
+const ImageAnimee = motion.create(ImageLibre);
 
 // Glissement entre deux images : l'image qui arrive vient du côté vers lequel on va, celle qui part s'en va de l'autre côté.
 // Pendant le retour rapide au début de la liste, la même animation est jouée plus vite.
@@ -232,8 +236,7 @@ export function VisionneuseImage({
         className={`relative flex items-center justify-center ${zoome ? "cursor-grab active:cursor-grabbing" : ""}`}
       >
         <AnimatePresence initial={false} custom={reglage} mode="popLayout">
-          {/* eslint-disable-next-line @next/next/no-img-element, source dynamique, pas un asset local optimisable */}
-          <motion.img
+          <ImageAnimee
             key={courante.src}
             src={courante.src}
             alt={courante.alt || ""}
@@ -287,8 +290,7 @@ function LegendeImage({ src, alt, source }: { src: string; alt?: string; source?
           className="mx-auto flex max-w-full items-center justify-center gap-2 text-xs text-white/80 no-underline hover:text-white"
         >
           {!logoEnErreur && (
-            // eslint-disable-next-line @next/next/no-img-element, logo du site, adresse externe
-            <img loading="lazy" decoding="async"
+            <ImageLibre loading="lazy" decoding="async"
               src={`https://www.google.com/s2/favicons?sz=32&domain=${domaine}`}
               alt=""
               width={16}

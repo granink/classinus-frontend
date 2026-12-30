@@ -94,6 +94,7 @@ export function SectionCommentairesProduit({
     );
     observateur.observe(cible);
     return () => observateur.disconnect();
+    // Relancé seulement quand chargementInitial, commentaires.length ou plusDeResultats change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chargementInitial, commentaires.length, plusDeResultats]);
 

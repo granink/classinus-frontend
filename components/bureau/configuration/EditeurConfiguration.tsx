@@ -74,6 +74,7 @@ export function EditeurConfiguration({
   const actionEnCours = enregistrementEnCours || suppressionEnCours;
   useEffect(() => {
     onActionEnCoursChange?.(actionEnCours);
+    // Relancé seulement quand actionEnCours change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [actionEnCours]);
 

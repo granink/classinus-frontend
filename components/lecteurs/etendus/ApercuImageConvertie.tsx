@@ -7,6 +7,7 @@ import { useLocale } from "@/lib/i18n/useLocale";
 import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
 import type { ProprietesApercu } from "./ApercuEtendu";
 import { ErreurFichier, SqueletteFichier, useFichierBinaire } from "./CadreApercu";
+import ImageLibre from "@/components/ImageLibre";
 
 // Images HEIC (photos d'iPhone) et TIFF (scans) : la plupart des navigateurs ne les affichent pas, elles sont
 // décodées ici. Une image mal nommée (un JPEG appelé .heic) est montrée telle quelle.
@@ -76,8 +77,7 @@ export function ApercuImageConvertie({ href, titre }: ProprietesApercu) {
           title={reelle ? t.reduireImage : t.agrandirImage}
           className={`mb-3 block ${reelle ? "cursor-zoom-out" : "mx-auto max-w-full cursor-zoom-in"}`}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element, image décodée en mémoire */}
-          <img loading="lazy" decoding="async" src={adresse} alt={titre} className={reelle ? "max-w-none" : "max-w-full"} />
+          <ImageLibre loading="lazy" decoding="async" src={adresse} alt={titre} className={reelle ? "max-w-none" : "max-w-full"} />
         </button>
       ))}
     </div>

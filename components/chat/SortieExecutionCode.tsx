@@ -12,6 +12,7 @@ import { ContexteStatutUtilisateur } from "@/lib/contexteStatutUtilisateur";
 import { LANGUES_TRADUCTION_ERREURS } from "@/lib/languesTraductionErreurs";
 import { telechargerImageBase64 } from "@/lib/telechargerImageElement";
 import { BoutonTelechargerImage } from "./BoutonTelechargerImage";
+import ImageLibre from "@/components/ImageLibre";
 
 // Zone sous un bloc de code exécuté (voir BlocCode.tsx) : soit le petit
 // formulaire de valeurs demandé avant de lancer (téléphone incapable de
@@ -177,6 +178,7 @@ export function SortieExecutionCode({
       derniereErreurAutoTraduiteRef.current = erreur;
       lancerTraduction(langueCibleErreurs);
     }
+    // Relancé seulement quand erreur, connecte, traductionAutoErreurs ou langueCibleErreurs change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [erreur, connecte, traductionAutoErreurs, langueCibleErreurs]);
 
@@ -235,8 +237,7 @@ export function SortieExecutionCode({
 
       {images.map((base64, i) => (
         <div key={i} className="mt-2 animate-dj-fade-in">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img loading="lazy" decoding="async"
+          <ImageLibre loading="lazy" decoding="async"
             src={`data:image/png;base64,${base64}`}
             alt="Graphique produit par le code"
             className="max-w-full rounded-lg bg-white"

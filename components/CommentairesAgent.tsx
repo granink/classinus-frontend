@@ -35,13 +35,14 @@ export function CommentairesAgent({ agentId }: { agentId: string }) {
   const [compteRequis, setCompteRequis] = useState(false);
 
   function charger() {
-    appelerApi(`/api/agents/${agentId}/comments`)
-      .then((r: Commentaire[]) => setCommentaires(r))
+    appelerApi<Commentaire[]>(`/api/agents/${agentId}/comments`)
+      .then((r) => setCommentaires(r))
       .catch(() => setCommentaires([]));
   }
 
   useEffect(() => {
     charger();
+    // Relancé seulement quand agentId change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [agentId]);
 

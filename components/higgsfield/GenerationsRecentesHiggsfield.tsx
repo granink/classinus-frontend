@@ -47,6 +47,7 @@ export function GenerationsRecentesHiggsfield() {
       actif = false;
       if (minuteur) clearTimeout(minuteur);
     };
+    // Exécuté une seule fois au montage : l'effet ne doit pas se relancer quand les valeurs qu'il lit changent.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

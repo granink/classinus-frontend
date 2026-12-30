@@ -201,6 +201,7 @@ export function PaletteCommandes({
     ];
 
     return [...nav, ...actions];
+    // Relancé seulement quand choix, connecte, etatChat ou lienDecouvrir change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [choix, connecte, etatChat, lienDecouvrir]);
 

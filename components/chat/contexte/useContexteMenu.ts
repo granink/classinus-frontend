@@ -75,6 +75,7 @@ export function useContexteMenu(onglet: OngletPanneau | null, elementsAjoutes: r
       }
     }
     return resultat;
+    // Relancé seulement quand l'une des 8 valeurs de la liste change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onglet, elementsAjoutes, ressources.cle, prompts.cle, donnees.skills, donnees.connecteurs, donnees.fichiers, donnees.applications.length]);
 

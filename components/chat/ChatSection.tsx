@@ -151,6 +151,7 @@ export function ChatSection() {
   // vidé en quittant la page et à chaque nouvelle conversation.
   useEffect(() => {
     return () => ctxChat?.setTexteInitialConversation(null);
+    // Exécuté une seule fois au montage : l'effet ne doit pas se relancer quand les valeurs qu'il lit changent.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

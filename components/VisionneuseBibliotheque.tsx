@@ -30,6 +30,7 @@ import { extensionDuFichier, genreEtendu } from "@/lib/lecteurs/formatsEtendus";
 import { LecteurVideoCompatible } from "./lecteurs/media/LecteurVideoCompatible";
 import { TelechargerCopierModal } from "./TelechargerCopierModal";
 import { useFichierBibliothequeDansLecteur } from "./useFichierBibliothequeDansLecteur";
+import ImageLibre from "@/components/ImageLibre";
 
 // Chargé dynamiquement, ssr:false (01/09) : ce fichier-ci est importé
 // STATIQUEMENT par EspaceBibliotheque.tsx / BibliothequePublique.tsx
@@ -289,6 +290,7 @@ export function ContenuMarkdown({
     return () => {
       annule = true;
     };
+    // Relancé seulement quand href change : les autres valeurs lues par l'effet ne doivent pas le relancer.
     // eslint-disable-next-line react-hooks/exhaustive-deps, onTexteCharge
     // volontairement exclu : FichierChip.tsx passe setTexteMarkdown, stable
     // entre rendus (useState), un ajout ici ne changerait rien sauf risque
@@ -613,8 +615,7 @@ export function VisionneuseBibliotheque({
           )}
 
           {estImage && (
-            // eslint-disable-next-line @next/next/no-img-element, source dynamique (bucket Supabase), pas un asset local
-            <img loading="lazy" decoding="async" src={f.url_publique} alt={titre} className="mx-auto max-h-[75vh] w-auto object-contain" />
+            <ImageLibre loading="lazy" decoding="async" src={f.url_publique} alt={titre} className="mx-auto max-h-[75vh] w-auto object-contain" />
           )}
 
           {estAudio && (

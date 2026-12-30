@@ -98,7 +98,7 @@ export async function construireErreurApi(reponse: Response, chemin: string): Pr
  * existe. N'échoue pas si personne n'est connecté : certaines routes sont
  * publiques (ex: /api/feed, /api/search) et n'ont pas besoin de token.
  */
-export async function appelerApi(chemin: string, options: RequestInit = {}) {
+export async function appelerApi<T = unknown>(chemin: string, options: RequestInit = {}): Promise<T> {
   const {
     data: { session },
   } = await supabase.auth.getSession();
@@ -126,7 +126,7 @@ export async function appelerApi(chemin: string, options: RequestInit = {}) {
   // Certaines réponses réussies sont vides sans envoyer Content-Length
   // (204/205, proxy ou réponse chunked). Lire le texte d'abord évite de
   // transformer ces réponses valides en erreur JSON.
-  return lireReponseJsonOuNulle(reponse);
+  return lireReponseJsonOuNulle<T>(reponse);
 }
 
 /**
