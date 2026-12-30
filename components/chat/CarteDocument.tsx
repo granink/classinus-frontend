@@ -5,19 +5,21 @@
 // Un document en carte verticale (28/12/2026, demande de Bourama) : la même image que son lien de partage (première
 // page et icône du type), son nom, une description et, pour une version au choix, le bouton de choix.
 
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { useEffect, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import { lireCarte, type CarteVersion } from "@/lib/cartesVersions";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { ouvrirDansLecteur, useLecteurDisponible } from "@/lib/lecteurLateral";
 import { adresseActuelle } from "@/lib/originesFiables";
-import { useHrefColore, versionDeLien } from "@/lib/versionsDocument";
+import { useHrefColore } from "@/lib/versionsDocument";
 import { BoutonChoisirVersion } from "./BoutonChoisirVersion";
 import { contenuLecteurFichier } from "./contenuLecteurFichier";
 
 const TEXTES = {
-  fr: { style: "Style proposé pour ce document.", ouvrir: "Ouvrir" },
-  en: { style: "Suggested style for this document.", ouvrir: "Open" },
+  fr: { ouvrir: "Ouvrir" },
+  en: { ouvrir: "Open" },
 };
 
 export type ProprietesCarteDocument = { href: string; nom: string; infos: string | null; libelle: string; icone: LucideIcon };
@@ -43,7 +45,7 @@ export function CarteDocument({ href: hrefEcrit, nom, infos, libelle, icone: Ico
   }, [hrefEcrit]);
 
   const description =
-    (locale === "en" ? carte?.description_en : carte?.description_fr) || (versionDeLien(hrefEcrit) ? textes.style : libelle);
+    (locale === "en" ? carte?.description_en : carte?.description_fr) || libelle;
 
   // Le modèle écrit parfois l'adresse comme texte du lien : on montre alors le titre du document.
   const titre = /^https?:\/\//.test(nom) ? carte?.titre || libelle : nom;
@@ -68,7 +70,12 @@ export function CarteDocument({ href: hrefEcrit, nom, infos, libelle, icone: Ico
       </button>
       <div className="flex flex-1 flex-col p-3 [&>div]:mb-0">
         <p className="truncate text-[13px] font-medium text-dj-texte">{titre}</p>
-        <p className="mb-2 mt-0.5 flex-1 text-[12px] leading-snug text-dj-texte-muet">{description}</p>
+        {/* Texte libre du modèle : phrases, listes ou puces. */}
+        <div className="mb-2 mt-0.5 flex-1 break-words text-[12px] leading-snug text-dj-texte-muet [&_ol]:list-decimal [&_ol]:pl-4 [&_p+p]:mt-1 [&_ul]:list-disc [&_ul]:pl-4">
+          <ReactMarkdown remarkPlugins={[remarkGfm]} disallowedElements={["a", "img"]} unwrapDisallowed>
+            {description}
+          </ReactMarkdown>
+        </div>
         <BoutonChoisirVersion href={hrefEcrit} nom={titre} />
       </div>
     </div>
