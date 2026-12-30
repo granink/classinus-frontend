@@ -453,7 +453,7 @@ export function useEnvoiMessagesChat({ activerNotificationsPush, agentId, arrete
     const messages = messagesRef.current;
     let messageUtilisateur = messages[index - 1];
     const ancienneReponse = messages[index];
-    if (!messageUtilisateur || !ancienneReponse) return;
+    if (!messageUtilisateur || !ancienneReponse || ancienneReponse.livraisonDocument) return;
     // Sinon la question serait renvoyée comme un nouvel envoi et apparaîtrait deux fois.
     if (messageUtilisateur.id == null && conversationId) {
       const id = await idQuestionEnregistree(messageUtilisateur.contenuEnvoye ?? messageUtilisateur.content);
