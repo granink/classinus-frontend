@@ -25,6 +25,8 @@ function basDuContenu(repere: HTMLElement): number | null {
 }
 
 function resteSousLEcran(zone: HTMLElement): boolean {
+  // Pendant que la question glisse vers le haut (useQuestionEnHaut.ts), rien n'est à signaler.
+  if (zone.dataset.montee) return false;
   if (zone.scrollHeight - zone.scrollTop - zone.clientHeight < 2) return false;
   const repere = zone.querySelector<HTMLElement>("[data-fin-messages]");
   if (!repere) return false;

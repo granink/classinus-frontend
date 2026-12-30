@@ -85,7 +85,8 @@
     "test:animations-pptx": "node --experimental-strip-types tests/verifier-animations-pptx.mjs",
     "test:signature-ota": "node tests/verifier-signature-ota.mjs",
     "test:requete-outil": "node --experimental-strip-types tests/verifier-requete-outil.mjs",
-    "test:variables-animation": "node tests/verifier-variables-animation.mjs"
+    "test:variables-animation": "node tests/verifier-variables-animation.mjs",
+    "test:carte-confirmation": "node tests/verifier-carte-confirmation.mjs"
   },
   "dependencies": {
     "@anaralabs/lector": "3.7.1",
