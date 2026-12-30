@@ -546,7 +546,7 @@ export const EN_INTERFACE_2: Record<string, string> = {
   "Range tes fichiers dans ta bibliothèque personnelle, explore les ressources partagées et utilise tes documents avec les modèles d'IA de Classinus.": "Organize files in your personal library, explore shared resources, and use your documents with Classinus AI models.", 
   "Explorer la bibliothèque": "Explore the library",
   "Adapter l'assistant à ta façon de travailler": "Adapt the assistant to your workflow",
-  "Choisis un modèle d'IA parmi ceux activés, prépare tes consignes avec les skills et consulte les informations enregistrées dans ta mémoire.": "Choose an enabled AI model, prepare instructions with skills, and review information saved in memory.",
+  "Choisis un modèle d'IA parmi ceux activés, prépare tes consignes avec les skills et consulte les informations enregistrées dans ta mémoire. Tu peux aussi poser une même question à plusieurs modèles, en les appelant avec @, puis passer d'une réponse à l'autre par leurs logos.": "Choose an enabled AI model, prepare instructions with skills, and review information saved in memory. You can also send one question to several models by calling them with @, then switch between answers using their logos.",
   "Découvrir la personnalisation": "Explore personalization",
   "Programmer dans un éditeur": "Code in an editor",
   "Écris et teste du code dans l'éditeur intégré, ou utilise le plugin Classinus dans Thonny pour analyser un programme Python et comprendre une erreur.": "Write and test code in the built-in editor, or use the Classinus plugin in Thonny to analyze a Python program and understand an error.",

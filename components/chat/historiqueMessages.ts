@@ -142,6 +142,7 @@ export interface LigneHistorique {
   modele?: string | null;
   meta?: {
     modele_reel?: ModeleReel | null;
+    comparaison?: boolean;
     outils?: MessageAffiche["outilsResultats"];
     pieces_jointes?: MessageAffiche["piecesJointes"];
     segments?: SegmentMessage[];
@@ -194,6 +195,7 @@ export function ligneVersMessage(l: LigneHistorique): MessageAffiche {
       created_at: l.created_at,
       modele: l.modele ?? null,
       modeleReel: l.meta?.modele_reel ?? null,
+      comparaisonVersion: l.meta?.comparaison === true ? true : undefined,
       interrompue: l.meta?.interrompue === true ? true : undefined,
       outilsResultats: l.meta?.outils ?? undefined,
       segments: segmentsDeLaLigne(l),
