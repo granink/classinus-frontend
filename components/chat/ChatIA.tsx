@@ -302,11 +302,11 @@ export function ChatIA({
   } | null>(null);
   const [confirmationEnAttente, setConfirmationEnAttente] = useState(false);
   // La carte d'autorisation peut apparaître au bas d'une longue liste d'outils, donc derrière la
-  // barre de saisie : on la fait défiler au-dessus de la barre dès qu'elle s'affiche.
+  // barre de saisie : on la fait défiler au-dessus de la barre, seulement si elle n'est pas déjà visible.
   useEffect(() => {
     if (!confirmation) return;
     const minuteur = window.setTimeout(() => {
-      carteConfirmationRef.current?.scrollIntoView({ block: "end", behavior: "smooth" });
+      carteConfirmationRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }, 50);
     return () => window.clearTimeout(minuteur);
   }, [confirmation]);
@@ -713,7 +713,7 @@ export function ChatIA({
     if (!collePresBasRef.current) return;
     // Pendant qu'une réponse se découvre, la liste descend avec elle (lib/revelationContinue.ts) :
     // un saut direct en bas ici la ferait sauter avant le texte.
-    if (revelationActive()) return;
+    if (revelationActive() || conteneurMessagesRef.current?.dataset.montee) return;
     finDesMessagesRef.current?.scrollIntoView({ block: "end" });
     // Relancé à chaque octet reçu, pas seulement à chaque nouveau message.
   }, [messages, statuts, raisonnementEnCours]);
@@ -948,7 +948,7 @@ export function ChatIA({
         onScroll={() => {
           // Pendant la révélation, le texte pas encore découvert pousse le bas loin sous l'écran : ce
           // n'est pas la personne qui a quitté le bas.
-          if (revelationActive()) return;
+          if (revelationActive() || conteneurMessagesRef.current?.dataset.montee) return;
           const presDuBas = estPresDuBas();
           if (descenteEnCoursRef.current) {
             if (!presDuBas) return;
@@ -1118,6 +1118,26 @@ export function ChatIA({
               }
               onExpliquerSelection={message.role === "assistant" ? expliquerSelection : undefined}
               />
+              {/* Carte d'autorisation juste sous la dernière ligne d'outils (30/12/2026) : posée après la
+                  liste, elle tombait sous le vide réservé par useQuestionEnHaut, toujours au même endroit. */}
+              {estDernier && confirmation && (
+                <div
+                  ref={carteConfirmationRef}
+                  style={{ scrollMarginBottom: "calc(var(--hauteur-saisie-chat, 7rem) + 1rem)" }}
+                >
+                  <ConfirmationOutil
+                    nomLisible={confirmation.nomLisible}
+                    nomOutil={confirmation.nomOutil}
+                    agentNom={confirmation.agentNom}
+                    arguments={confirmation.arguments}
+                    enAttente={confirmationEnAttente}
+                    serveurNonSensibles={confirmation.serveurNonSensibles ?? null}
+                    onConfirmer={(autoriserServeur) => repriseApresConfirmation(true, false, !!autoriserServeur)}
+                    onToujoursAutoriser={confirmation.cleAutorisation ? (autoriserServeur) => repriseApresConfirmation(true, true, !!autoriserServeur) : undefined}
+                    onAnnuler={() => repriseApresConfirmation(false)}
+                  />
+                </div>
+              )}
               {message.repriseDisponible && (message.repriseDisponible.type === "limite" || message.repriseDisponible.type === "repetition") && (
                 <BoutonRepriseAgent
                   type={message.repriseDisponible.type}
@@ -1158,24 +1178,6 @@ export function ChatIA({
           </div>
         )}
 
-        {confirmation && (
-          <div
-            ref={carteConfirmationRef}
-            style={{ scrollMarginBottom: "calc(var(--hauteur-saisie-chat, 7rem) + 1rem)" }}
-          >
-            <ConfirmationOutil
-              nomLisible={confirmation.nomLisible}
-              nomOutil={confirmation.nomOutil}
-              agentNom={confirmation.agentNom}
-              arguments={confirmation.arguments}
-              enAttente={confirmationEnAttente}
-              serveurNonSensibles={confirmation.serveurNonSensibles ?? null}
-              onConfirmer={(autoriserServeur) => repriseApresConfirmation(true, false, !!autoriserServeur)}
-              onToujoursAutoriser={confirmation.cleAutorisation ? (autoriserServeur) => repriseApresConfirmation(true, true, !!autoriserServeur) : undefined}
-              onAnnuler={() => repriseApresConfirmation(false)}
-            />
-          </div>
-        )}
         {/* Sur téléphone en chat plein écran, la barre de saisie est posée par-dessus la
             liste : ce repère de fin réserve sa hauteur (mesurée, voir saisieSuperposeeRef),
             donc le défilement vers le bas laisse le dernier message au-dessus de la barre. */}
