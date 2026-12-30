@@ -6,7 +6,15 @@ import type { LigneHistorique } from "@/components/chat/historiqueMessages";
 import { appelerApi } from "@/lib/api";
 import type { Locale } from "@/lib/i18n/locale";
 
-export type StatutDocumentLong = "attente" | "ecriture" | "termine" | "arrete" | "echec" | "interrompu";
+export type StatutDocumentLong = "attente" | "ecriture" | "choix" | "termine" | "arrete" | "echec" | "interrompu";
+
+export type Proposition = {
+  numero: number;
+  angle: string;
+  resume: string;
+  chapitres: { titre: string; pages: number; ligne: string }[];
+  debut: string;
+};
 
 export type DocumentLong = {
   id: string;
@@ -19,6 +27,9 @@ export type DocumentLong = {
   url: string | null;
   url_apercu: string | null;
   livraison_en_attente?: boolean;
+  preparation_propositions?: boolean;
+  propositions?: Proposition[];
+  relances_restantes?: number;
   message?: (LigneHistorique & { conversation_id?: string | null }) | null;
 };
 
@@ -58,6 +69,15 @@ export const arreterDocumentLong = (id: string): Promise<DocumentLong> =>
 export const reprendreDocumentLong = (id: string): Promise<DocumentLong> =>
   appelerApi(`/api/documents-longs/${id}/reprendre`, { method: "POST" });
 
+export const choisirProposition = (id: string, numero: number): Promise<DocumentLong> =>
+  appelerApi(`/api/documents-longs/${id}/choisir`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ numero }),
+  });
+export const demanderAutresPropositions = (id: string): Promise<DocumentLong> =>
+  appelerApi(`/api/documents-longs/${id}/autres-propositions`, { method: "POST" });
+
 type AppelOutil = { nomOutil?: string; resultat?: string; resultatComplet?: string; requete?: string };
 
 // reprise_id="…" dans le résultat de l'outil, ou "reprise_id": "…" dans sa requête.
@@ -77,6 +97,18 @@ export function identifiantsDocumentsLongs(appels: AppelOutil[]): string[] {
 
 const FR = {
   attente: "En attente d'une place",
+  choix: "Choisis une proposition",
+  preparation: "Préparation de plusieurs propositions",
+  proposition: "Proposition",
+  choisir: "Choisir celle-ci",
+  voir: "Voir le plan et le début",
+  autres: "Autres propositions",
+  origine: "Garder le plan d'origine",
+  pedagogique: "Pédagogique",
+  analytique: "Analytique",
+  synthetique: "Synthétique",
+  pratique: "Pratique",
+  narratif: "Narratif",
   ecriture: "Rédaction en cours",
   termine: "Document prêt",
   arrete: "Rédaction arrêtée",
@@ -103,6 +135,18 @@ const FR = {
 
 const EN: typeof FR = {
   attente: "Waiting for a slot",
+  choix: "Choose a proposal",
+  preparation: "Preparing several proposals",
+  proposition: "Proposal",
+  choisir: "Choose this one",
+  voir: "See the outline and the opening",
+  autres: "Other proposals",
+  origine: "Keep the original outline",
+  pedagogique: "Teaching",
+  analytique: "Analytical",
+  synthetique: "Concise",
+  pratique: "Practical",
+  narratif: "Narrative",
   ecriture: "Writing in progress",
   termine: "Document ready",
   arrete: "Writing stopped",

@@ -86,8 +86,9 @@ export function traduireEnAnglais(texte: string): string {
     [/^aller à l'effet (\d+)$/i, "Go to effect $1"],
     [/^"(.+)" dépasse 15 mo\.$/i, '"$1" is larger than 15 MB.'],
     [/^(\d+(?:[.,]\d+)?) mo$/i, "$1 MB"],
-    [/^« (.+) » est enregistrée dans ta bibliothèque\.$/i, "“$1” is saved in your library."],
-    [/^« (.+) » n'a pas pu être terminée\.$/i, "“$1” could not be completed."],
+    [/^« (.+) » est enregistrée? dans ta bibliothèque\.$/i, "“$1” is saved in your library."],
+    [/^Les propositions pour « (.+) » t'attendent dans la conversation\.$/i, "The proposals for “$1” are waiting in the conversation."],
+    [/^« (.+) » n'a pas pu être terminée?\.$/i, "“$1” could not be completed."],
     [/^« (.+) » t'attend dans la conversation\.$/i, "“$1” is waiting in the conversation."],
     // Section Produits : messages d'envoi d'image et bouton de suppression lu par les lecteurs d'écran (29/11/2026).
     [/^« (.+) » n'est pas une image\.$/i, "“$1” is not an image."],

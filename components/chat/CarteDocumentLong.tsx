@@ -7,12 +7,15 @@ import { useCallback, useEffect, useState } from "react";
 import { FileText } from "lucide-react";
 import {
   arreterDocumentLong,
+  choisirProposition,
+  demanderAutresPropositions,
   EVENEMENT_DOCUMENT_LIVRE,
   lireDocumentLong,
   reprendreDocumentLong,
   textesDocumentLong,
   type DocumentLong,
 } from "@/lib/documentsLongs";
+import { PropositionsDocumentLong } from "./PropositionsDocumentLong";
 import { useLocale } from "@/lib/i18n/useLocale";
 
 const INTERVALLE_MS = 5000;
@@ -41,7 +44,8 @@ export function CarteDocumentLong({ id }: { id: string }) {
   const enCours = doc?.statut === "attente" || doc?.statut === "ecriture";
 
   // Le fichier peut être prêt avant son message (une réponse est encore en cours) : on continue à lire.
-  const suivre = enCours || doc?.livraison_en_attente === true;
+  // En attente du choix, on lit aussi : la personne peut répondre au chat plutôt que sur la carte.
+  const suivre = enCours || doc?.statut === "choix" || doc?.livraison_en_attente === true;
   const ligneLivree = doc?.message;
 
   useEffect(() => {
@@ -93,11 +97,25 @@ export function CarteDocumentLong({ id }: { id: string }) {
         <span className="min-w-0 truncate font-medium">{doc.titre}</span>
       </div>
       <p className="mt-1" role="status">
-        {textes[doc.statut]} · {textes.chapitres.replace("{finis}", String(doc.chapitres_finis)).replace("{total}", String(doc.chapitres))}
+        {enCours && doc.preparation_propositions
+          ? textes.preparation
+          : doc.statut === "choix"
+            ? textes.choix
+            : `${textes[doc.statut]} · ${textes.chapitres.replace("{finis}", String(doc.chapitres_finis)).replace("{total}", String(doc.chapitres))}`}
       </p>
-      <div className="mt-2 h-1.5 w-full overflow-hidden rounded bg-dj-surface-haute">
+      {doc.statut === "choix" && (
+        <PropositionsDocumentLong
+          doc={doc}
+          textes={textes}
+          occupe={occupe}
+          classeBouton={bouton}
+          onChoisir={(numero) => { setArretDemande(false); agir((identifiant) => choisirProposition(identifiant, numero)); }}
+          onAutres={() => { setArretDemande(false); agir(demanderAutresPropositions); }}
+        />
+      )}
+      {doc.statut !== "choix" && <div className="mt-2 h-1.5 w-full overflow-hidden rounded bg-dj-surface-haute">
         <div className="h-full rounded bg-dj-accent-1 transition-[width] duration-500" style={{ width: `${part}%` }} />
-      </div>
+      </div>}
       {enCours && <p className="mt-2 text-xs opacity-70">{arretDemande ? textes.arretDemande : textes.arriere}</p>}
       {erreur && <p className="mt-2 text-xs opacity-70">{textes.erreur}</p>}
       <div className="mt-2 flex flex-wrap gap-2">
