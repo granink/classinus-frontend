@@ -18,6 +18,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { aFormule } from "@/lib/aFormule";
+import { TexteFormules } from "../TexteFormules";
 import { barresCouchees, couleurDe, formaterNombre, type Graphique } from "@/lib/graphiques";
 import { Infobulle } from "./Infobulle";
 import { decouperNom, HAUTEUR_LIGNE_TICK, TickNom } from "./TickNom";
@@ -39,6 +41,10 @@ export function Cartesien({ g, locale, sombre }: { g: Graphique; locale: string;
   // Titres des barres : ils passent à la ligne (3 lignes au plus) au lieu d'être coupés.
   const noms = g.lignes.map((l) => String(l[g.cleX]));
   const maxCarY = 18;
+  const formules = noms.some(aFormule);
+  // Un titre d'axe à formules est écrit hors du dessin : le SVG ne sait pas le composer.
+  const titreX = couchees ? g.axeY : g.axeX;
+  const titreY = couchees ? undefined : g.axeY;
   const lignesY = noms.map((n) => decouperNom(n, maxCarY));
   const largeurNoms = Math.min(150, Math.max(...lignesY.flat().map((l) => l.length)) * 6.8 + 16);
   const lignesNomsY = Math.max(...lignesY.map((l) => l.length));
@@ -61,12 +67,8 @@ export function Cartesien({ g, locale, sombre }: { g: Graphique; locale: string;
         ? { type: "number" as const, tickFormatter: nombre }
         : maxCarX
           ? { dataKey: g.cleX, interval: 0, tick: <TickNom axe="x" max={maxCarX} /> }
-          : { dataKey: g.cleX, minTickGap: 12, interval: "preserveStartEnd" as const })}
-      label={
-        (couchees ? g.axeY : g.axeX)
-          ? { value: couchees ? g.axeY : g.axeX, position: "insideBottom", ...titreAxe }
-          : undefined
-      }
+          : { dataKey: g.cleX, minTickGap: 12, interval: "preserveStartEnd" as const, ...(formules ? { tick: <TickNom axe="x" max={999} /> } : {}) })}
+      label={titreX && !aFormule(titreX) ? { value: titreX, position: "insideBottom", ...titreAxe } : undefined}
     />,
     <YAxis
       key="y"
@@ -76,8 +78,8 @@ export function Cartesien({ g, locale, sombre }: { g: Graphique; locale: string;
         ? { type: "category" as const, dataKey: g.cleX, width: largeurNoms, interval: 0, tick: <TickNom axe="y" max={maxCarY} /> }
         : { width: g.axeY ? 62 : 46, tickFormatter: nombre })}
       label={
-        !couchees && g.axeY
-          ? { value: g.axeY, angle: -90, position: "insideLeft", style: { textAnchor: "middle" }, ...titreAxe }
+        titreY && !aFormule(titreY)
+          ? { value: titreY, angle: -90, position: "insideLeft", style: { textAnchor: "middle" }, ...titreAxe }
           : undefined
       }
     />,
@@ -106,10 +108,17 @@ export function Cartesien({ g, locale, sombre }: { g: Graphique; locale: string;
               className={`flex items-center gap-1.5 text-xs transition-opacity ${masquees.includes(s) ? "opacity-40 line-through" : ""}`}
             >
               <span className="h-2.5 w-2.5 rounded-full" style={{ background: couleur(s) }} />
-              <span className="text-dj-texte">{s}</span>
+              <span className="text-dj-texte">
+                <TexteFormules texte={s} />
+              </span>
             </button>
           ))}
         </div>
+      )}
+      {aFormule(titreY) && (
+        <p className="text-xs text-dj-texte-muet">
+          <TexteFormules texte={titreY} />
+        </p>
       )}
       <ResponsiveContainer width="100%" height={hauteur}>
         {g.type === "bar" ? (
@@ -174,6 +183,11 @@ export function Cartesien({ g, locale, sombre }: { g: Graphique; locale: string;
           </LineChart>
         )}
       </ResponsiveContainer>
+      {aFormule(titreX) && (
+        <p className="text-center text-xs text-dj-texte-muet">
+          <TexteFormules texte={titreX} />
+        </p>
+      )}
     </>
   );
 }

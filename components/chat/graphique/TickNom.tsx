@@ -3,6 +3,9 @@
 // Étiquette d'axe qui passe à la ligne au lieu d'être coupée au bord du graphique
 // (demande de Bourama, 16/12/2026 : les titres des barres étaient tronqués).
 
+import { aFormule } from "@/lib/aFormule";
+import { TexteSvg } from "../TexteSvg";
+
 export const HAUTEUR_LIGNE_TICK = 14;
 export const LIGNES_TICK_MAX = 3;
 
@@ -49,6 +52,14 @@ export function TickNom({ x = 0, y = 0, payload, max, axe }: PropsTick) {
   const nom = String(payload?.value ?? "");
   const lignes = decouperNom(nom, max);
   const style = { fill: "var(--dj-texte-muet)", fontSize: 12 };
+  if (aFormule(nom)) {
+    const couleur = { color: "var(--dj-texte-muet)", fontSize: 12 };
+    return axe === "y" ? (
+      <TexteSvg x={x - 6} y={y} ancre="end" texte={nom} style={couleur} />
+    ) : (
+      <TexteSvg x={x} y={y + 14} ancre="middle" texte={nom} style={couleur} />
+    );
+  }
   if (axe === "y") {
     // Lignes centrées verticalement sur la barre.
     const debut = -((lignes.length - 1) * HAUTEUR_LIGNE_TICK) / 2;

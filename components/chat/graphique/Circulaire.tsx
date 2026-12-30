@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { couleurDe, formaterNombre, pourcentage, type Graphique } from "@/lib/graphiques";
+import { TexteFormules } from "../TexteFormules";
 import { Infobulle } from "./Infobulle";
 
 // Camembert ou anneau, avec chaque part nommée, chiffrée et en pourcentage à côté.
@@ -71,7 +72,9 @@ export function Circulaire({
             style={{ opacity: opacite(i) }}
           >
             <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: couleur(i) }} />
-            <span className="min-w-0 flex-1 break-words text-dj-texte">{String(l[g.cleX])}</span>
+            <span className="min-w-0 flex-1 break-words text-dj-texte">
+              <TexteFormules texte={String(l[g.cleX])} />
+            </span>
             <span className="tabular-nums text-dj-texte-muet">{formaterNombre(valeurs[i], locale, g.unite)}</span>
             <span className="w-12 text-right font-semibold tabular-nums text-dj-texte">
               {pourcentage(valeurs[i], total, locale)}

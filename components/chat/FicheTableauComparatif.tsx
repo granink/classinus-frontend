@@ -50,7 +50,7 @@ export function FicheTableauComparatif({ fiche }: { fiche: FicheTableauComparati
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-dj-accent-1-conteneur text-dj-accent-1-texte">
           <Table2 size={14} />
         </span>
-        <p className="text-sm font-semibold text-dj-texte">{fiche.titre || "Tableau comparatif"}</p>
+        <p className="text-sm font-semibold text-dj-texte"><TexteFormules texte={fiche.titre || "Tableau comparatif"} /></p>
       </div>
       <div ref={boiteRef} className={taille}>
         <div ref={pisteRef} className="dj-table-piste">

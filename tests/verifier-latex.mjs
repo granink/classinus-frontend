@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 
 const dossier = mkdtempSync(path.join(process.cwd(), ".test-latex-"));
 try {
-  execFileSync("npx", ["tsc", "lib/reparerLatex.ts", "lib/formulesDollar.ts", "lib/langageBloc.ts", "lib/formulesMermaid.ts", "--outDir", dossier, "--module", "commonjs", "--moduleResolution", "node", "--target", "es2022", "--skipLibCheck", "--esModuleInterop"], { stdio: "ignore", shell: process.platform === "win32" });
+  execFileSync("npx", ["tsc", "lib/reparerLatex.ts", "lib/formulesDollar.ts", "lib/langageBloc.ts", "lib/formulesMermaid.ts", "lib/aFormule.ts", "--outDir", dossier, "--module", "commonjs", "--moduleResolution", "node", "--target", "es2022", "--skipLibCheck", "--esModuleInterop"], { stdio: "ignore", shell: process.platform === "win32" });
 } catch (erreur) {
   console.debug("tsc a signalé des types, le code émis est testé quand même", erreur.status);
 }
@@ -40,6 +40,8 @@ try {
   const { formulesPourMermaid } = await charger("formulesMermaid.js");
   assert.equal(formulesPourMermaid('A["$x^2$"] --> B["\\(y\\)"]'), 'A["$$x^2$$"] --> B["$$y$$"]');
   assert.equal(formulesPourMermaid('A["5 $ puis 10 $"]'), 'A["5 $ puis 10 $"]');
+  assert.ok(formulesPourMermaid("mindmap\n  root((\"Séries\"))\n    n1[\"$u_n$\"]").startsWith("flowchart LR"));
+  assert.ok(formulesPourMermaid("mindmap\n  root((A))").startsWith("mindmap"));
   console.log(`LaTeX : ${cas.length} cas conformes, blocs et diagrammes conformes.`);
 } finally {
   rmSync(dossier, { recursive: true, force: true });

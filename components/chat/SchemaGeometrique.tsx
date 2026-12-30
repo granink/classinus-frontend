@@ -7,6 +7,10 @@ import { Download, Check } from "lucide-react";
 import { telechargerImage } from "@/lib/telechargerImageGraphique";
 import { MESSAGES } from "@/lib/erreurs";
 import { obtenirLocale } from "@/lib/i18n/locale";
+import { aFormule } from "@/lib/aFormule";
+import { telechargerImageElement } from "@/lib/telechargerImageElement";
+import { TexteFormules } from "./TexteFormules";
+import { TexteSvg } from "./TexteSvg";
 
 // Rend un bloc ```geometrie du markdown, même famille que ```chart
 // (GraphiqueDonnees.tsx) et ```carte (CarteMessage.tsx), ajouté le 27/07
@@ -199,16 +203,22 @@ export function SchemaGeometrique({ code }: { code: string }) {
     <div className="group/nu my-3 animate-dj-fade-in">
       <div className="mb-2 flex items-center justify-between gap-2">
         {schema.titre ? (
-          <p className="text-sm font-semibold text-dj-texte">{schema.titre}</p>
+          <p className="text-sm font-semibold text-dj-texte"><TexteFormules texte={schema.titre} /></p>
         ) : (
           <span />
         )}
         <button
           onClick={() =>
-            telechargerImage(conteneurRef.current, nomFichier, () => {
-              setTelecharge(true);
-              setTimeout(() => setTelecharge(false), 1500);
-            })
+            {
+              const fini = () => {
+                setTelecharge(true);
+                setTimeout(() => setTelecharge(false), 1500);
+              };
+              // L'export d'un SVG seul perd le style des formules : la capture de page les garde.
+              if (conteneurRef.current?.querySelector("foreignObject")) {
+                telechargerImageElement(conteneurRef.current, nomFichier).then((ok) => ok && fini());
+              } else telechargerImage(conteneurRef.current, nomFichier, fini);
+            }
           }
           aria-label="Télécharger le schéma en image"
           className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-dj-texte-muet hover:text-dj-texte focus-visible:!opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/nu:opacity-100 focus-within:!opacity-100 transition-opacity"
@@ -367,7 +377,7 @@ export function SchemaGeometrique({ code }: { code: string }) {
                   strokeWidth={2}
                   markerEnd="url(#fleche-vecteur)"
                 />
-                {el.label && (
+                {el.label && (aFormule(el.label) ? (<TexteSvg x={milieuX + 8} y={milieuY - 12} texte={el.label} style={{ color: COULEUR_TRAIT_2, fontSize: 13 }} />) : (
                   <text
                     x={milieuX + 8}
                     y={milieuY - 8}
@@ -377,6 +387,7 @@ export function SchemaGeometrique({ code }: { code: string }) {
                   >
                     {el.label}
                   </text>
+                  )
                 )}
               </g>
             );
@@ -400,21 +411,24 @@ export function SchemaGeometrique({ code }: { code: string }) {
             const arcY1 = sy + rayon * Math.sin(a1);
             const arcX2 = sx + rayon * Math.cos(a2);
             const arcY2 = sy + rayon * Math.sin(a2);
+            // Toujours le plus petit des deux angles, dans le sens où il se trouve.
             let diff = a2 - a1;
-            while (diff < 0) diff += 2 * Math.PI;
-            const grandArc = diff > Math.PI ? 1 : 0;
+            while (diff <= -Math.PI) diff += 2 * Math.PI;
+            while (diff > Math.PI) diff -= 2 * Math.PI;
+            const sens = diff > 0 ? 1 : 0;
             const milieuAngle = a1 + diff / 2;
             const labelX = sx + (rayon + 14) * Math.cos(milieuAngle);
             const labelY = sy + (rayon + 14) * Math.sin(milieuAngle);
             return (
               <g key={index}>
                 <path
-                  d={`M ${arcX1} ${arcY1} A ${rayon} ${rayon} 0 ${grandArc} 0 ${arcX2} ${arcY2}`}
+                  d={`M ${arcX1} ${arcY1} A ${rayon} ${rayon} 0 0 ${sens} ${arcX2} ${arcY2}`}
                   fill="none"
                   stroke={COULEUR_TRAIT_2}
                   strokeWidth={1.5}
                 />
                 {el.label && (
+                  aFormule(el.label) ? (<TexteSvg x={labelX} y={labelY - 4} ancre="middle" texte={el.label} style={{ color: COULEUR_TRAIT_2, fontSize: 13 }} />) : (
                   <text
                     x={labelX}
                     y={labelY}
@@ -424,6 +438,7 @@ export function SchemaGeometrique({ code }: { code: string }) {
                   >
                     {el.label}
                   </text>
+                  )
                 )}
               </g>
             );
@@ -436,9 +451,11 @@ export function SchemaGeometrique({ code }: { code: string }) {
           return (
             <g key={p.id}>
               <circle cx={x} cy={y} r={3.5} fill={COULEUR_TEXTE} />
+              {aFormule(p.label) ? (<TexteSvg x={x + 8} y={y - 12} texte={p.label ?? ""} style={{ color: COULEUR_TEXTE, fontSize: 13, fontWeight: 600 }} />) : (
               <text x={x + 8} y={y - 8} fill={COULEUR_TEXTE} fontSize={13} fontWeight={600}>
                 {p.label ?? p.id}
               </text>
+              )}
             </g>
           );
         })}

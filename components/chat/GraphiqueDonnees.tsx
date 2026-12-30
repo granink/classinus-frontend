@@ -12,6 +12,7 @@ import { useLocale } from "@/lib/i18n/useLocale";
 import { nomFichierImage, telechargerImageElement } from "@/lib/telechargerImageElement";
 import { textesGraphique } from "@/lib/textesGraphique";
 import { useTheme } from "@/lib/useTheme";
+import { TexteFormules } from "./TexteFormules";
 
 // La bibliothèque de graphiques est lourde : elle ne se charge que quand un graphique s'affiche,
 // pas au démarrage de la conversation. Le squelette garde la même hauteur pour éviter tout saut.
@@ -89,9 +90,13 @@ export function GraphiqueDonnees({ code }: { code: string }) {
       </div>
       {/* Tout ce qui est ici se retrouve dans l'image téléchargée. */}
       <div ref={zoneRef} className="py-1">
-        {g.titre && <p className="text-base font-semibold text-dj-texte">{g.titre}</p>}
+        {g.titre && <p className="text-base font-semibold text-dj-texte">
+          <TexteFormules texte={g.titre} />
+        </p>}
         {(g.sousTitre || (g.unite && !circulaire)) && (
-          <p className="text-xs text-dj-texte-muet">{[g.sousTitre, !circulaire && g.unite].filter(Boolean).join(" · ")}</p>
+          <p className="text-xs text-dj-texte-muet">
+            <TexteFormules texte={[g.sousTitre, !circulaire && g.unite].filter(Boolean).join(" · ")} />
+          </p>
         )}
         <div className="mt-3">
           {circulaire ? (
@@ -102,7 +107,7 @@ export function GraphiqueDonnees({ code }: { code: string }) {
         </div>
         {g.source && (
           <p className="mt-2 text-[11px] text-dj-texte-muet">
-            {t.source} : {g.source}
+            {t.source} : <TexteFormules texte={g.source} />
           </p>
         )}
       </div>

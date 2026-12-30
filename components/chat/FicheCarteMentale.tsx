@@ -5,6 +5,7 @@
 import { useMemo } from "react";
 import { Network } from "lucide-react";
 import { Mermaid } from "./Mermaid";
+import { TexteFormules } from "./TexteFormules";
 import { couleurHexSure } from "@/lib/diagrammeLisible";
 import { textesDiagramme } from "@/lib/textesDiagramme";
 import type { BrancheMentale, FicheCarteMentaleData } from "./FicheRevision";
@@ -87,6 +88,8 @@ function regleTeintes(teintes: Map<string, string>): string {
   const regles: string[] = [];
   teintes.forEach((hex, classe) => {
     regles.push(`.dj-mermaid g.mindmap-node.${classe}.mindmap-node { --dj-teinte: ${hex}; }`);
+    // Carte à formules dessinée en arbre (lib/formulesMermaid.ts) : la couleur va sur le contour.
+    regles.push(`.dj-mermaid g.node.${classe} rect { stroke: ${hex} !important; stroke-width: 2px !important; }`);
   });
   return regles.join("\n");
 }
@@ -116,7 +119,7 @@ export function FicheCarteMentale({ fiche }: { fiche: FicheCarteMentaleData }) {
         >
           <Network size={14} />
         </span>
-        <p className="text-sm font-semibold text-dj-texte">{fiche.titre || textesDiagramme().carteMentale}</p>
+        <p className="text-sm font-semibold text-dj-texte"><TexteFormules texte={fiche.titre || textesDiagramme().carteMentale} /></p>
       </div>
       {css && <style>{css}</style>}
       <Mermaid definition={definition} sansCadre />

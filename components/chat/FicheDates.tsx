@@ -17,7 +17,7 @@ export function FicheDates({ fiche }: { fiche: FicheDatesData }) {
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-dj-accent-1-conteneur text-dj-accent-1-texte">
           <CalendarDays size={14} />
         </span>
-        <p className="text-sm font-semibold text-dj-texte">{fiche.titre || "Fiche de dates"}</p>
+        <p className="text-sm font-semibold text-dj-texte"><TexteFormules texte={fiche.titre || "Fiche de dates"} /></p>
       </div>
       <div className="flex flex-col">
         {fiche.evenements.map((evt, index) => (
