@@ -3,12 +3,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Clapperboard, Globe, NotebookText, Package } from "lucide-react";
+import { Clapperboard, FileText, Globe, NotebookText, Package } from "lucide-react";
 import { OngletsSegment } from "@/components/OngletsSegment";
 import { listerIndexCreations, type ElementIndexCreation, type TypeCreation } from "@/lib/apiCreations";
 import { texteCreations } from "@/lib/i18n/textesCreations";
 import { ListeCreations } from "./ListeCreations";
 import { MesSites } from "./MesSites";
+import { MesDocuments } from "./MesDocuments";
+import { textesDocumentLong } from "@/lib/documentsLongs";
+import { useLocale } from "@/lib/i18n/useLocale";
 import { MesProduits } from "@/components/produits/MesProduits";
 import { PanneauNoms } from "./PanneauNoms";
 
@@ -21,9 +24,10 @@ import { PanneauNoms } from "./PanneauNoms";
 //
 // 21/12/2026, demande de Bourama : recherche (et bouton Noms) toujours au-dessus des noms,
 // pour les animations et les fiches (voir PanneauNoms.tsx).
-type Onglet = TypeCreation | "sites" | "produits";
+type Onglet = TypeCreation | "documents" | "sites" | "produits";
 
 export function EspaceMesCreations() {
+  const textesDocuments = textesDocumentLong(useLocale());
   const [onglet, setOnglet] = useState<Onglet>("animation");
   const [recherche, setRecherche] = useState("");
   const [index, setIndex] = useState<Partial<Record<TypeCreation, ElementIndexCreation[]>>>({});
@@ -33,12 +37,12 @@ export function EspaceMesCreations() {
   // « Mes produits » ouvrent Produits.
   useEffect(() => {
     const demande = new URLSearchParams(window.location.search).get("onglet");
-    if (demande === "sites" || demande === "produits") setOnglet(demande);
+    if (demande === "sites" || demande === "produits" || demande === "documents") setOnglet(demande);
   }, []);
 
   // La liste des noms d'un onglet est lue une fois, à la première ouverture de l'onglet.
   useEffect(() => {
-    if (onglet === "sites" || onglet === "produits" || index[onglet]) return;
+    if (onglet === "sites" || onglet === "produits" || onglet === "documents" || index[onglet]) return;
     let annule = false;
     listerIndexCreations(onglet)
       .then((r) => {
@@ -70,11 +74,14 @@ export function EspaceMesCreations() {
         onglets={[
           { valeur: "animation", libelle: texteCreations("onglet.animation"), icone: Clapperboard },
           { valeur: "fiche", libelle: texteCreations("onglet.fiche"), icone: NotebookText },
+          { valeur: "documents", libelle: textesDocuments.onglet, icone: FileText },
           { valeur: "sites", libelle: texteCreations("onglet.sites"), icone: Globe },
           { valeur: "produits", libelle: texteCreations("onglet.produits"), icone: Package },
         ]}
       />
-      {onglet === "produits" ? (
+      {onglet === "documents" ? (
+        <MesDocuments />
+      ) : onglet === "produits" ? (
         <MesProduits />
       ) : (
         <div className="relative min-w-0">

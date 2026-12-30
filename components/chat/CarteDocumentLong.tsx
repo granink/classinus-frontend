@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { FileText } from "lucide-react";
 import {
   arreterDocumentLong,
+  EVENEMENT_DOCUMENT_LIVRE,
   lireDocumentLong,
   reprendreDocumentLong,
   textesDocumentLong,
@@ -39,13 +40,21 @@ export function CarteDocumentLong({ id }: { id: string }) {
 
   const enCours = doc?.statut === "attente" || doc?.statut === "ecriture";
 
+  // Le fichier peut être prêt avant son message (une réponse est encore en cours) : on continue à lire.
+  const suivre = enCours || doc?.livraison_en_attente === true;
+  const ligneLivree = doc?.message;
+
   useEffect(() => {
-    if (!enCours) return undefined;
+    if (ligneLivree) window.dispatchEvent(new CustomEvent(EVENEMENT_DOCUMENT_LIVRE, { detail: ligneLivree }));
+  }, [ligneLivree]);
+
+  useEffect(() => {
+    if (!suivre) return undefined;
     const minuterie = window.setInterval(() => {
       if (!document.hidden) executer(lireDocumentLong);
     }, INTERVALLE_MS);
     return () => window.clearInterval(minuterie);
-  }, [enCours, executer]);
+  }, [suivre, executer]);
 
   const agir = async (appel: (identifiant: string) => Promise<DocumentLong>) => {
     setOccupe(true);

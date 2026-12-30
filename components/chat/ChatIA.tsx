@@ -44,6 +44,7 @@ import { ecrireEtatDepuisChat } from "@/lib/conversationPartagee";
 import { ContexteMinuteurs } from "@/lib/contexteMinuteurs";
 import { texteMessageAutomatique } from "@/lib/minuteurs";
 import { IconeGenerique } from "@/components/icones/IconeGenerique";
+import { useDocumentLivre } from "./chatIA/useDocumentLivre";
 import { EVENEMENT_FIN_REVELATION, EVENEMENT_REPRISE_SUIVI, revelationActive } from "@/lib/revelationContinue";
 import { BoutonAllerEnBas } from "./BoutonAllerEnBas";
 import { useQuestionEnHaut } from "./useQuestionEnHaut";
@@ -467,6 +468,8 @@ export function ChatIA({
   };
 
   const { envoyerMessage, regenererDepuis, editerMessage, naviguerVersion, expliquerSelection, messagesRef } = useEnvoiMessagesChat({ activerNotificationsPush, agentId, arreterTourAvantNouveau, avantEnvoi, canalEnDirectActif, clientTourRef, controleurAbandonRef, conversationId, genEnCours, lireFluxChat, majMessages, messages, modeleSelectionne, natif, onNouvelleConversationDemarree, positionVoixRef, reinitialiserAffichageControle, reprendreAgent, sauvegardeRecue, setConfirmation, setGenEnCours, setRaisonnementEnCours, setStatuts, textesTermineRef, texteTourVoixRef, tourEcritSuiviRef, traiterEvenement, viderToutImmediatement, voixDirecte, voixEnCoursRef });
+
+  useDocumentLivre(conversationId, genEnCours || affichageEnCours, majMessages);
 
   // Retour sur une conversation dont le travail tourne encore (ou vient de finir) côté serveur :
   // rechargement de la page ou retour après un changement de conversation. On rejoue le tour depuis
@@ -1086,7 +1089,9 @@ export function ChatIA({
               // et une nouvelle est construite en parallele, comme version
               // soeur sous la meme question, sans rien ajouter en bas.
               onRegenerer={
-                message.role === "assistant"
+                message.livraisonDocument
+                  ? undefined
+                  : message.role === "assistant"
                   ? () => regenererDepuis(index)
                   : messages[index + 1]?.role === "assistant"
                     ? () => regenererDepuis(index + 1)

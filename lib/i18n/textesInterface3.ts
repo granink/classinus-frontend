@@ -963,6 +963,8 @@ export const EN_INTERFACE_3: Record<string, string> = {
   "L'adresse du site doit commencer par https://.": "The website address must start with https://.",
   "Explore les presets Marketing Studio, filtre par rendu et par catégorie, ouvre-en un en plein écran puis génère avec l'image de ton produit.": "Explore the Marketing Studio presets, filter by style and category, open one full screen, then generate with your product image.",
   "Ta génération est prête": "Your generation is ready",
+  "Ton document est prêt": "Your document is ready",
+  "Ton document n'a pas abouti": "Your document did not complete",
   "Ta génération n'a pas abouti": "Your generation did not complete",
   "Envoi de tes fichiers": "Sending your files",
   "En attente de son tour": "Waiting for its turn",

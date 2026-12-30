@@ -32,6 +32,8 @@ export interface MessageAffiche {
   // liste pour que l'historique envoyé au modèle reste cohérent, mais
   // jamais affiché comme une bulle (voir ChatIA.tsx).
   automatique?: boolean;
+  // Message ajouté par le serveur quand un long document est prêt : il ne se régénère pas.
+  livraisonDocument?: boolean;
   // Ajouté 2026-07-20 (bug trouvé par Bourama : aucun aperçu du fichier
   // envoyé, ni avant ni après envoi) -- previewUrl est une URL locale
   // (URL.createObjectURL, voir BarreDeSaisie.tsx) pour une image, donc
