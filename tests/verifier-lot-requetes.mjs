@@ -35,4 +35,19 @@ for (const mode of ["absent", "coupe"]) {
 appels.length = 0;
 await lire("/api/a", { method: "DELETE" });
 assert.deepEqual(appels, ["http://s/api/a"]);
+// Côté serveur, une lecture reçoit un délai maximum : un backend muet ne bloque plus la page 300 secondes.
+let signalVu = "aucun";
+globalThis.fetch = async (url, options = {}) => {
+  signalVu = options.signal;
+  return new Response("ok");
+};
+await lire("/api/a");
+assert.equal(signalVu, undefined, "navigateur : aucun délai ajouté");
+delete globalThis.window;
+await lire("/api/a");
+assert.ok(signalVu instanceof AbortSignal && !signalVu.aborted, "serveur : un délai est ajouté");
+const arret = new AbortController();
+await lire("/api/a", { signal: arret.signal });
+arret.abort();
+assert.ok(signalVu.aborted, "serveur : l'arrêt demandé par l'appelant reste pris en compte");
 console.log("Regroupement des lectures : OK");

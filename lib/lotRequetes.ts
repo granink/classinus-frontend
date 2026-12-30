@@ -78,9 +78,20 @@ async function envoyer(lectures: Lecture[]): Promise<void> {
   restantes.forEach(seule);
 }
 
+// Côté serveur (pages et plan du site), un backend qui ne répond pas laissait la page attendre jusqu'à la
+// coupure de Vercel (300 secondes). Une lecture serveur abandonne maintenant au bout de ce délai : les
+// appelants attrapent déjà l'erreur et affichent leur contenu de repli. Dans le navigateur, rien ne change.
+const LIMITE_LECTURE_SERVEUR_MS = 8000;
+
+function signalAvecLimiteServeur(signal?: AbortSignal | null): AbortSignal | undefined {
+  if (typeof window !== "undefined") return signal ?? undefined;
+  const limite = AbortSignal.timeout(LIMITE_LECTURE_SERVEUR_MS);
+  return signal ? AbortSignal.any([signal, limite]) : limite;
+}
+
 /** Même résultat que fetch(base + chemin, options), regroupé quand c'est possible. */
 export function lireAvecLot(base: string | undefined, chemin: string, options: RequestInit & { headers: Headers }): Promise<Response> {
-  if (!regroupable(chemin, options, options.headers)) return fetch(`${base}${chemin}`, options);
+  if (!regroupable(chemin, options, options.headers)) return fetch(`${base}${chemin}`, { ...options, signal: signalAvecLimiteServeur(options.signal) });
   return new Promise((resoudre) => {
     const cle = `${base} ${options.headers.get("Authorization")} ${options.headers.get("Accept-Language")}`;
     let file = enAttente.get(cle);
