@@ -36,10 +36,10 @@ export function RondsModeles({
             aria-label={en ? `Answer from ${nom}` : `Réponse de ${nom}`}
             title={nom}
             onClick={() => onChoisir(index)}
-            style={{ zIndex: ronds.length - index }}
+            style={{ zIndex: choisi ? ronds.length + 1 : ronds.length - index }}
             className={`group/rond relative flex min-h-9 min-w-0 items-center transition-[margin] duration-300 ease-out focus-visible:outline-none ${
-              index === 0 ? "" : choisi ? "ml-1.5" : "-ml-2"
-            } ${choisi ? "mr-3.5" : "shrink-0"}`}
+              index === 0 ? "" : "-ml-2"
+            } ${choisi ? "mr-3" : "shrink-0"}`}
           >
             <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-dj-bordure bg-dj-fond group-focus-visible/rond:border-dj-texte">
               <IconeFournisseur distributeur={modele?.distributeur ?? ""} taille={15} />
