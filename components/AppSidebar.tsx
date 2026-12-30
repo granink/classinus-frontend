@@ -56,6 +56,7 @@ import { ListeHistorique } from "@/components/chat/ListeHistoriqueRecherchable";
 import { ChampRechercheHistorique } from "@/components/chat/RechercheHistorique";
 import { useRechercheHistorique, viderRecherchesHistorique } from "@/lib/rechercheHistorique";
 import { useDeuxEcrans } from "@/lib/useDeuxEcrans";
+import { useFenetreReduite } from "@/lib/useFenetreReduite";
 import { HistoriqueHorsChat } from "@/components/chat/HistoriqueHorsChat";
 import { HistoriquePleinEcran } from "@/components/chat/HistoriquePleinEcran";
 import { useMiseAJourDisponible } from "@/lib/useMiseAJourDisponible";
@@ -337,6 +338,9 @@ export function AppSidebar({
   const rechercheEnSaisie = useRechercheHistorique("rail").saisie;
   // Chat à côté ou lecteur ouvert : la barre s'ouvre par-dessus au lieu de pousser.
   const deuxEcrans = useDeuxEcrans();
+  const fenetreReduite = useFenetreReduite();
+  // La barre s'ouvre par-dessus la page au lieu de la pousser.
+  const barreParDessus = deuxEcrans || fenetreReduite;
   // Pages autres que le chat : l'historique vient du contexte partage (voir HistoriqueHorsChat.tsx).
   const ctxHistorique = useContext(ContexteChat)?.historique ?? [];
   // Historique en plein ecran (01/10/2026), ouvert depuis la fleche du titre Historique.
@@ -673,11 +677,11 @@ export function AppSidebar({
           lecteur (28/11/2026, demande de Bourama). */}
       <div
         // Cette boite reserve la largeur du rail : en s'ouvrant, la barre pousse la page
-        // vers la droite (05/12/2026). Avec deux ecrans (chat a cote ou lecteur ouvert),
-        // la boite reste etroite et la barre s'ouvre par-dessus (25/12/2026, demande
-        // Bourama). Ordinateur seulement.
+        // vers la droite (05/12/2026). Avec deux ecrans (chat a cote ou lecteur ouvert,
+        // 25/12/2026) ou une fenetre reduite (30/12/2026), la boite reste etroite et la
+        // barre s'ouvre par-dessus (demandes Bourama). Ordinateur seulement.
         data-rail-lateral
-        className={`relative hidden flex-shrink-0 transition-[width] duration-300 ease-out md:block ${railOuvert && !deuxEcrans ? "md:w-72" : "md:w-14"}`}
+        className={`relative hidden flex-shrink-0 transition-[width] duration-300 ease-out md:block ${railOuvert && !barreParDessus ? "md:w-72" : "md:w-14"}`}
       >
       <div
         ref={asideRef}
@@ -691,7 +695,7 @@ export function AppSidebar({
         }}
         className={`absolute inset-y-0 left-0 z-[46] hidden flex-shrink-0 flex-col border-r border-dj-bordure bg-dj-rail px-2 pb-3 pt-[calc(0.125rem_+_var(--safe-top,0px))] transition-[width,box-shadow] duration-300 ease-out [--dj-surface-haute:var(--dj-rail-survol)] [--dj-texte-muet:var(--dj-rail-texte)] md:flex ${
           actionsDeplie || profilDeplie ? "overflow-visible" : "overflow-y-auto overflow-x-hidden"
-        } ${railOuvert ? "md:w-72" : "md:w-14"} ${railOuvert && deuxEcrans ? "shadow-[0_8px_30px_rgba(0,0,0,0.35)]" : ""}`}
+        } ${railOuvert ? "md:w-72" : "md:w-14"} ${railOuvert && barreParDessus ? "shadow-[0_8px_30px_rgba(0,0,0,0.35)]" : ""}`}
       >
         <div className="relative flex-shrink-0">
         <button
