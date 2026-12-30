@@ -218,6 +218,8 @@ export function PermissionsOutils({ groupe }: { groupe: string }) {
         </div>
       )}
 
+      {/* Sur grand écran, lecture et écriture côte à côte pour en voir plus sans défiler. */}
+      <div className="grid gap-3 lg:grid-cols-2 lg:items-start">
       {vue?.categories.map((categorie) => {
         const textes = TEXTES_CATEGORIE[categorie.type];
         const ouverte = !!ouvertes[categorie.type];
@@ -274,7 +276,7 @@ export function PermissionsOutils({ groupe }: { groupe: string }) {
                 {ouverte && (
                   <ul className="animate-dj-fade-in-rapide motion-reduce:animate-none flex flex-col gap-2">
                     {categorie.outils.map((outil) => (
-                      <li key={outil.cle} className="flex flex-col gap-1.5 border-t border-dj-bordure pt-2 sm:flex-row sm:items-center sm:justify-between">
+                      <li key={outil.cle} className="flex flex-wrap items-center justify-between gap-1.5 border-t border-dj-bordure pt-2">
                         <div className="min-w-0">
                           <p className="break-words text-sm text-dj-texte">{outil.nom_lisible}</p>
                           {outil.etat !== null && (
@@ -299,6 +301,7 @@ export function PermissionsOutils({ groupe }: { groupe: string }) {
           </section>
         );
       })}
+      </div>
     </div>
   );
 }

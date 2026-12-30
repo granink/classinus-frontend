@@ -37,9 +37,11 @@ export function CadrePanneau({
 
   if (!monte) return null;
 
+  // z-[175] : au dessus de la fenêtre des Paramètres (z-[90]) et du chat flottant (z-[150]).
+
   return createPortal(
     <div
-      className={`fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 pb-[var(--dj-barre-onglets-web,0px)] backdrop-blur-sm sm:items-center sm:p-6 sm:pb-6 ${
+      className={`fixed inset-0 z-[175] flex items-end justify-center bg-black/60 p-0 pb-[var(--dj-barre-onglets-web,0px)] backdrop-blur-sm sm:items-center sm:p-6 sm:pb-6 ${
         enSortie ? "opacity-0 transition-opacity duration-150 ease-in" : "animate-dj-fade-in-rapide"
       }`}
       onClick={fermer}
@@ -49,7 +51,7 @@ export function CadrePanneau({
         aria-modal="true"
         aria-labelledby={titreId}
         ref={refGlissement}
-        className={`flex max-h-[85vh] w-full flex-col gap-4 overflow-y-auto rounded-t-2xl border border-dj-bordure bg-dj-surface p-5 shadow-[0_8px_40px_rgba(0,0,0,0.45)] sm:rounded-cgpt-carte ${largeur} ${
+        className={`flex max-h-[92vh] w-full flex-col gap-4 overflow-y-auto rounded-t-2xl border border-dj-bordure bg-dj-surface p-5 shadow-[0_8px_40px_rgba(0,0,0,0.45)] sm:rounded-cgpt-carte ${largeur} ${
           enSortie ? "animate-cgpt-sortie-modal" : "animate-cgpt-entree-modal"
         }`}
         onClick={(e) => e.stopPropagation()}

@@ -130,7 +130,7 @@ export function PanneauMcpPersonnalise({
   onSupprimer: () => void;
 }) {
   return (
-    <CadrePanneau titreId={"panneau-mcp-" + serveur.id} onFermer={onFermer} largeur="sm:max-w-lg">
+    <CadrePanneau titreId={"panneau-mcp-" + serveur.id} onFermer={onFermer} largeur="sm:max-w-4xl">
       {(fermer) => (
         <>
           <div className="flex items-start gap-3">

@@ -71,7 +71,7 @@ export function PanneauConnexion({
   const messageAffiche = erreur ?? messageStatut;
 
   return (
-    <CadrePanneau titreId={"panneau-connexion-" + app.nom} onFermer={onFermer}>
+    <CadrePanneau titreId={"panneau-connexion-" + app.nom} onFermer={onFermer} largeur="sm:max-w-4xl">
       {(fermer) => (
         <>
           <div className="flex items-start gap-3">
