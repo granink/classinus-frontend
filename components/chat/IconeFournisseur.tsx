@@ -5,7 +5,7 @@ import { Sparkles } from "lucide-react";
 // Icônes des fournisseurs de modèles (14/10/2026, demande Bourama), SVG du paquet
 // open source @lobehub/icons-static-svg (licence MIT), copiés dans
 // public/icones-fournisseurs/ sous le nom de la clé "distributeur" que renvoie le
-// backend (claude, gpt, gemini, deepseek, grok, meta, zai, alibaba, nvidia, openrouter). Pour ajouter un fournisseur : déposer son
+// backend (claude, gpt, gemini, deepseek, grok, meta, zai, alibaba, nvidia, openrouter, kilo). Pour ajouter un fournisseur : déposer son
 // SVG dans ce dossier, puis l'ajouter ici.
 //
 // Les icônes Claude, Gemini, DeepSeek, Meta, Alibaba et NVIDIA sont en couleur. Celles de GPT, de Grok et de Z.ai sont d'une seule
@@ -34,7 +34,7 @@ const ICONES_COULEUR = new Set([
   "claude", "gemini", "deepseek", "meta", "alibaba", "nvidia", "perplexity", "mistral", "minimax",
   "gemma", "microsoft", "cohere", "upstage", "stepfun", "tencent", "baidu", "ai2", "arcee", "deepcogito", "ling", "longcat", "poolside", "bytedance",
 ]);
-const ICONES_MONOCHROME = new Set(["gpt", "grok", "zai", "kimi", "amazon", "openrouter", "nous", "ibm", "liquid", "xiaomi"]);
+const ICONES_MONOCHROME = new Set(["gpt", "grok", "zai", "kimi", "amazon", "openrouter", "kilo", "nous", "ibm", "liquid", "xiaomi"]);
 
 // Fournisseur dont le fichier d'icône n'a pas le même nom que la clé "distributeur".
 const FICHIER_ICONE: Record<string, string> = { alibaba: "qwen", bytedance: "doubao" };

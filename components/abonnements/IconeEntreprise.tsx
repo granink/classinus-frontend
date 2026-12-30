@@ -29,8 +29,9 @@ const FICHIER_PAR_DISTRIBUTEUR: Record<string, string> = {
   minimax: "minimax",
   bytedance: "bytedance",
   openrouter: "openrouter",
+  kilo: "kilo",
 };
-const FICHIERS_MONOCHROMES = new Set(["anthropic", "openai", "xai", "zai", "moonshot", "amazon", "openrouter"]);
+const FICHIERS_MONOCHROMES = new Set(["anthropic", "openai", "xai", "zai", "moonshot", "amazon", "openrouter", "kilo"]);
 
 export function IconeEntreprise({ distributeur, taille = 24 }: { distributeur: string; taille?: number }) {
   const fichier = FICHIER_PAR_DISTRIBUTEUR[distributeur];
