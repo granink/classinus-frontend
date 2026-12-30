@@ -37,11 +37,7 @@ export function etatMcp(serveur: McpPersonnalise): EtatConnexion {
   return serveur.connecte ? "connecte" : serveur.a_reconnecter ? "reconnecter" : "deconnecte";
 }
 
-export function MentionPersonnalise() {
-  return <span className="shrink-0 rounded-full border border-dj-bordure px-2 py-0.5 text-[10px] text-dj-texte-muet">Personnalisé</span>;
-}
-
-// La même tuile que les connecteurs de la plateforme, avec la seule mention « Personnalisé ».
+// La même tuile que les connecteurs de la plateforme, rangée dans la rubrique « Personnalisés ».
 export function CarteMcpPersonnalise({
   serveur,
   autresNoms,
@@ -66,7 +62,6 @@ export function CarteMcpPersonnalise({
     <TuileBase
       icone={<LogoMcp nom={serveur.nom} url={serveur.url} autresNoms={autresNoms} taille={22} />}
       nom={serveur.nom}
-      badge={<MentionPersonnalise />}
       description={serveur.url}
       etat={etat}
       libelle={libelle}
@@ -122,7 +117,6 @@ export function PanneauMcpPersonnalise({
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h4 id={"panneau-mcp-" + serveur.id} className="break-words text-base font-semibold text-dj-texte">{serveur.nom}</h4>
-                <MentionPersonnalise />
               </div>
               <div className="mt-1"><IndicateurEtatConnexion etat={etatMcp(serveur)} /></div>
             </div>

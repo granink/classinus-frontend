@@ -791,7 +791,6 @@ export const EN_INTERFACE_3: Record<string, string> = {
   "Dans Personnaliser puis Applications connectées, indique le nom et l'URL HTTPS de ton connecteur. Classinus teste l'accès et découvre les outils exposés. Tu peux choisir aucune authentification, un jeton Bearer ou OAuth automatique lorsque le connecteur prend en charge la découverte OAuth et l'enregistrement dynamique. Les jetons sont conservés côté serveur.": "In Customize, then Connected apps, enter the name and HTTPS URL of your connector. Classinus tests access and discovers the tools it exposes. You can choose no authentication, a Bearer token, or automatic OAuth when the connector supports OAuth discovery and dynamic registration. Tokens are kept server-side.",
   "Tu peux tester les outils, désactiver le connecteur, modifier ses paramètres ou supprimer sa configuration. Les outils des connecteurs personnalisés demandent une confirmation avant chaque exécution et les adresses locales ou privées sont refusées.": "You can test the tools, disable the connector, change its settings or delete its configuration. Tools from custom connectors ask for confirmation before every execution, and local or private addresses are refused.",
   "Choisir une authentification": "Choose an authentication method",
-  "Personnalisé": "Custom",
   "Accessible depuis Claude": "Accessible from Claude",
   "Impossible d’enregistrer ce réglage pour le moment.": "Could not save this setting right now.",
   "Impossible d'enregistrer ce réglage pour le moment.": "Could not save this setting right now.",

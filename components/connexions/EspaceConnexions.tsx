@@ -46,7 +46,8 @@ function EspaceConnexionsContenu() {
   const [filtre, setFiltre] = useState(TOUS);
   const [recherche, setRecherche] = useState("");
   const [emplacementAjout, setEmplacementAjout] = useState<HTMLDivElement | null>(null);
-  const [grilleTuiles, setGrilleTuiles] = useState<HTMLDivElement | null>(null);
+  const [grilleProposes, setGrilleProposes] = useState<HTMLDivElement | null>(null);
+  const [grillePerso, setGrillePerso] = useState<HTMLDivElement | null>(null);
   const [nombreTuiles, setNombreTuiles] = useState(0);
   const [nombreProposes, setNombreProposes] = useState(0);
   const [versionPerso, setVersionPerso] = useState(0);
@@ -125,11 +126,11 @@ function EspaceConnexionsContenu() {
   const sections = CATEGORIES_AFFICHEES
     .filter((c) => filtre === TOUS || filtre === c.valeur)
     .map((c) => ({ ...c, applications: trouvees.filter((a) => categorieConnexion(a.nom) === c.valeur) }))
-    .filter((c) => c.applications.length > 0 || (c.valeur === "autres" && filtre === TOUS && nombreTuiles + nombreProposes > 0));
-  // 27/12/2026, demande de Bourama : les connecteurs ajoutés par la personne sont rangés avec les autres
-  // (catégorie « Autres »), sans bloc à part. Le filtre « Personnalisés » les montre seuls.
-  if (filtre === ONGLET_MCP_PERSONNALISES) sections.push({ valeur: "autres", libelle: "Personnalisés", applis: [], applications: [] });
-  else if (filtre === TOUS && nombreTuiles + nombreProposes > 0 && !sections.some((c) => c.valeur === "autres")) sections.push({ valeur: "autres", libelle: "Autres", applis: [], applications: [] });
+    .filter((c) => c.applications.length > 0 || (c.valeur === "autres" && filtre === TOUS && nombreProposes > 0));
+  if (filtre === TOUS && nombreProposes > 0 && !sections.some((c) => c.valeur === "autres")) sections.push({ valeur: "autres", libelle: "Autres", applis: [], applications: [] });
+  // 30/12/2026, demande de Bourama : les connecteurs ajoutés par la personne ont leur propre rubrique,
+  // en bas de la page. « Autres » ne garde que les connecteurs proposés à tous.
+  if (filtre === ONGLET_MCP_PERSONNALISES || (filtre === TOUS && nombreTuiles > 0)) sections.push({ valeur: ONGLET_MCP_PERSONNALISES, libelle: "Personnalisés", applis: [], applications: [] });
 
   return (
     <section className="flex flex-col gap-4">
@@ -173,7 +174,8 @@ function EspaceConnexionsContenu() {
                     />
                   );
                 })}
-                {section.valeur === "autres" && <div ref={setGrilleTuiles} className="contents" />}
+                {section.valeur === "autres" && <div ref={setGrilleProposes} className="contents" />}
+                {section.valeur === ONGLET_MCP_PERSONNALISES && <div ref={setGrillePerso} className="contents" />}
               </div>
             </div>
           ))}
@@ -194,10 +196,14 @@ function EspaceConnexionsContenu() {
         </div>
       <RechercheConnexions.Provider value={terme}>
         <EmplacementAjout.Provider value={emplacementAjout}>
-          <EmplacementTuiles.Provider value={grilleTuiles}>
+          <EmplacementTuiles.Provider value={grillePerso}>
             <SignalNombreTuiles.Provider value={setNombreTuiles}>
               <div key={versionPerso} className="contents"><McpPersonnalises /></div>
-              {filtre !== ONGLET_MCP_PERSONNALISES && <ConnecteursAjoutes signalerNombre={setNombreProposes} onAjoute={() => setVersionPerso((v) => v + 1)} />}
+              {filtre !== ONGLET_MCP_PERSONNALISES && (
+                <EmplacementTuiles.Provider value={grilleProposes}>
+                  <ConnecteursAjoutes signalerNombre={setNombreProposes} onAjoute={() => setVersionPerso((v) => v + 1)} />
+                </EmplacementTuiles.Provider>
+              )}
             </SignalNombreTuiles.Provider>
           </EmplacementTuiles.Provider>
         </EmplacementAjout.Provider>
