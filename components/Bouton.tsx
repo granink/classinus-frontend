@@ -25,7 +25,7 @@ export function Bouton({ variante = "primaire", className = "", disabled, ...pro
     <button
       {...props}
       disabled={disabled}
-      className={`rounded-cgpt-bouton px-[22px] py-3 text-sm font-semibold font-sans transition-colors duration-200 ease-cgpt-doux disabled:pointer-events-none disabled:opacity-50 ${classesParVariante[variante]} ${className}`}
+      className={`dj-btn rounded-lg px-2.5 text-sm font-medium font-sans transition-colors duration-200 ease-cgpt-doux disabled:pointer-events-none disabled:opacity-50 ${classesParVariante[variante]} ${className}`}
     />
   );
 }

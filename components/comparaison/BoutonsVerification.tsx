@@ -30,7 +30,7 @@ export function BoutonsVerification({ consigne }: { consigne: Texte2 }) {
         href={`https://claude.ai/new?q=${encodeURIComponent(texte)}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-2 rounded-xl border border-dj-bordure bg-dj-surface-haute px-4 py-2 text-sm font-semibold text-dj-texte transition-colors hover:border-dj-bordure-forte"
+        className="inline-flex items-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface-haute px-2.5 dj-btn text-sm font-medium text-dj-texte transition-colors hover:border-dj-bordure-forte"
       >
         <IconeFournisseur distributeur="claude" taille={16} />
         {en ? "Check with Claude" : "Vérifie avec Claude"}
@@ -38,7 +38,7 @@ export function BoutonsVerification({ consigne }: { consigne: Texte2 }) {
       <button
         type="button"
         onClick={copier}
-        className="inline-flex items-center gap-2 rounded-xl bg-dj-surface-haute px-4 py-2 text-sm text-dj-texte-muet transition-colors hover:text-dj-texte"
+        className="inline-flex items-center gap-2 rounded-lg bg-dj-surface-haute px-2.5 dj-btn text-sm text-dj-texte-muet transition-colors hover:text-dj-texte"
       >
         {copiee ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
         <span aria-live="polite">{copiee ? (en ? "Copied" : "Copiée") : en ? "Copy the request" : "Copier la consigne"}</span>

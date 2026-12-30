@@ -25,8 +25,8 @@ export function SqueletteSkills() {
           <Skeleton className="h-3.5 w-72 max-w-full rounded" />
         </div>
         <div className="flex gap-2">
-          <Skeleton className="h-9 w-32 rounded-lg" />
-          <Skeleton className="h-9 w-32 rounded-lg" />
+          <Skeleton className="h-7 w-32 rounded-lg" />
+          <Skeleton className="h-7 w-32 rounded-lg" />
         </div>
       </div>
       <Skeleton className="h-10 w-64 max-w-full rounded-lg" />

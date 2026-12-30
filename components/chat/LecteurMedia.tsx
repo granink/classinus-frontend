@@ -113,7 +113,7 @@ export function LecteurMedia({ href: hrefEnregistre, type }: { href: string; typ
       onClick={telecharger}
       aria-label="Télécharger"
       title="Télécharger"
-      className={`flex h-9 items-center justify-center gap-1 rounded-full px-2.5 transition-colors ${
+      className={`flex dj-btn items-center justify-center gap-1 rounded-lg px-2.5 transition-colors ${
         surVideo
           ? "text-white/85 hover:bg-white/15 hover:text-white"
           : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"

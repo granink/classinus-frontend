@@ -110,7 +110,7 @@ export function ParametresEmail({ compte }: { compte: CompteSecurite }) {
         <button
           type="submit"
           disabled={enCours || !nouvelEmail.trim() || (verifierActuel && !motDePasseActuel)}
-          className="self-start rounded-cgpt-bouton bg-dj-accent-1 px-5 py-2 text-sm font-bold text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
+          className="self-start rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-sm font-medium text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
         >
           {enCours ? "Envoi du lien…" : "Changer l'adresse email"}
         </button>

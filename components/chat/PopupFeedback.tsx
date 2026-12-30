@@ -167,14 +167,14 @@ export function PopupFeedback({
         <div className="mt-5 flex justify-end gap-2">
           <button
             onClick={fermer}
-            className="rounded-cgpt-bouton px-4 py-2 text-sm text-dj-texte transition-colors hover:bg-dj-surface-haute"
+            className="rounded-lg px-2.5 dj-btn text-sm text-dj-texte transition-colors hover:bg-dj-surface-haute"
           >
             Annuler
           </button>
           <button
             onClick={envoyer}
             disabled={envoiEnCours}
-            className="rounded-cgpt-bouton bg-dj-accent-1 px-4 py-2 text-sm font-bold text-white disabled:opacity-60"
+            className="rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-sm font-medium text-white disabled:opacity-60"
           >
             {envoiEnCours ? "Envoi..." : "Envoyer"}
           </button>

@@ -162,7 +162,7 @@ function RaccourcisMobile({ en, onChoisir, visible }: { en: boolean; onChoisir: 
                 type="button"
                 tabIndex={visible ? 0 : -1}
                 onClick={() => onChoisir(en ? r.promptEn : r.prompt)}
-                className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl bg-dj-surface-haute px-3 text-sm text-dj-texte-muet transition-colors hover:text-dj-texte"
+                className="inline-flex dj-btn items-center gap-2 whitespace-nowrap rounded-lg bg-dj-surface-haute px-2.5 text-sm text-dj-texte-muet transition-colors hover:text-dj-texte"
               >
                 {r.logos ? (
                   <LogosFixes logos={r.logos} taille={TAILLE_LOGO_BOUTON} ecart="gap-0.5" />
@@ -179,7 +179,7 @@ function RaccourcisMobile({ en, onChoisir, visible }: { en: boolean; onChoisir: 
             <Link
               href={routeComparaison("claude")}
               tabIndex={visible ? 0 : -1}
-              className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl bg-dj-surface-haute px-3 text-sm text-dj-texte-muet transition-colors hover:text-dj-texte"
+              className="inline-flex dj-btn items-center gap-2 whitespace-nowrap rounded-lg bg-dj-surface-haute px-2.5 text-sm text-dj-texte-muet transition-colors hover:text-dj-texte"
             >
               <IconeFournisseur distributeur="claude" taille={TAILLE_LOGO_BOUTON} />
               {en ? "Compare with Claude" : "Comparer à Claude"}

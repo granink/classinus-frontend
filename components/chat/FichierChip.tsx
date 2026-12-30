@@ -299,7 +299,7 @@ function ImageGenereeChip({
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className="my-2 flex w-fit max-w-full animate-dj-fade-in items-center gap-2.5 rounded-xl border border-dj-bordure bg-dj-surface px-3 py-2.5 no-underline text-dj-texte-muet transition-colors hover:border-dj-bordure-forte hover:text-dj-texte"
+        className="my-2 flex w-fit max-w-full animate-dj-fade-in items-center gap-2.5 rounded-lg border border-dj-bordure bg-dj-surface px-2.5 dj-btn no-underline text-dj-texte-muet transition-colors hover:border-dj-bordure-forte hover:text-dj-texte"
       >
         <ImageOff size={16} className="shrink-0" />
         <span className="min-w-0 truncate text-sm">{nom}</span>

@@ -830,7 +830,7 @@ function BulleMessageInterne({
               <button
                 type="button"
                 onClick={validerReponsesGroupees}
-                className="mt-2 animate-dj-fade-in-rapide rounded-cgpt-bouton bg-dj-accent-1 px-5 py-2.5 text-sm font-medium text-white"
+                className="mt-2 animate-dj-fade-in-rapide rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-sm font-medium text-white"
               >
                 {textesQuestionBulle.validerReponses}
               </button>

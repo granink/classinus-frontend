@@ -138,7 +138,7 @@ export function SuppressionFil({
               {fichiers!.map((f) => (
                 <li key={f.chemin}>
                   <label
-                    className={`flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 transition-colors ${
+                    className={`flex cursor-pointer items-center gap-3 rounded-lg px-2 dj-btn transition-colors ${
                       gardes.has(f.chemin) ? "bg-dj-choisi" : "hover:bg-dj-surface-haute"
                     }`}
                   >
@@ -157,7 +157,7 @@ export function SuppressionFil({
         )}
 
         <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Bouton variante="secondaire" onClick={fermer} className="!px-5 !py-2.5">
+          <Bouton variante="secondaire" onClick={fermer} >
             {en ? "Cancel" : "Annuler"}
           </Bouton>
           <button

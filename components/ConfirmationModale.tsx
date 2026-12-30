@@ -87,7 +87,7 @@ export function ConfirmationModale({
   }
 
   const classeConfirmer =
-    "rounded-cgpt-bouton px-5 py-2.5 text-sm font-semibold font-sans transition-colors duration-200 ease-cgpt-doux disabled:pointer-events-none disabled:opacity-50";
+    "dj-btn rounded-lg px-2.5 text-sm font-medium font-sans transition-colors duration-200 ease-cgpt-doux disabled:pointer-events-none disabled:opacity-50";
 
   // Posée dans le body : aucun parent (animation, transformation, défilement) ne peut la décaler ni la couper.
   return createPortal(
@@ -155,7 +155,7 @@ export function ConfirmationModale({
         )}
 
         <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Bouton variante="secondaire" onClick={fermer} disabled={enCours} className="!px-5 !py-2.5">
+          <Bouton variante="secondaire" onClick={fermer} disabled={enCours} >
             Annuler
           </Bouton>
           {danger && derniere ? (
@@ -168,7 +168,7 @@ export function ConfirmationModale({
               {enCours && libelleEnCours ? libelleEnCours : etape.libelleConfirmer}
             </button>
           ) : (
-            <Bouton onClick={valider} disabled={enCours || !motValide} className="!px-5 !py-2.5">
+            <Bouton onClick={valider} disabled={enCours || !motValide} >
               {enCours && libelleEnCours ? libelleEnCours : etape.libelleConfirmer}
             </Bouton>
           )}

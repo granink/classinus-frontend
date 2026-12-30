@@ -149,7 +149,7 @@ export function ContenuSkillLecteur({ skill }: { skill: SkillAffiche }) {
           type="button"
           onClick={ajouter}
           disabled={!apercu || effectif !== "non"}
-          className={`inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition-all duration-200 disabled:cursor-default ${
+          className={`inline-flex w-full items-center justify-center gap-2 rounded-lg px-2.5 dj-btn text-sm font-medium transition-all duration-200 disabled:cursor-default ${
             termine ? "border border-dj-bordure text-dj-texte" : "bg-dj-accent-1 text-white enabled:hover:opacity-90 disabled:opacity-50"
           }`}
         >

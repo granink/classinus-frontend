@@ -107,7 +107,7 @@ function Fenetre({ vue, parAdresse, retourPossible }: { vue: NonNullable<VuePara
               <X size={20} />
             </button>
           </div>
-          <label className="flex items-center gap-2 rounded-cgpt-bouton border border-dj-bordure bg-dj-surface px-3 py-2">
+          <label className="flex items-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface px-2.5 dj-btn">
             <Search size={16} className="flex-shrink-0 text-dj-texte-muet" />
             <input
               type="search"

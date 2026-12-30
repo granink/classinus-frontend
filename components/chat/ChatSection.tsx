@@ -296,7 +296,7 @@ export function ChatSection() {
                   <p className="text-sm text-dj-texte">{erreur ?? "Une erreur est survenue."}</p>
                   <button
                     onClick={() => window.location.reload()}
-                    className="rounded-lg bg-dj-accent-1 px-4 py-2 text-sm font-bold text-white"
+                    className="rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-sm font-medium text-white"
                   >
                     Réessayer
                   </button>

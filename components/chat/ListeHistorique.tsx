@@ -419,7 +419,7 @@ export function ListeHistorique({
             {erreurPlus && (
               <button
                 onClick={() => void chargerPlus?.()}
-                className="w-full rounded-lg px-2.5 py-2 text-center text-sm text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
+                className="w-full rounded-lg px-2.5 dj-btn text-center text-sm text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
               >
                 Impossible de charger la suite. Réessayer
               </button>

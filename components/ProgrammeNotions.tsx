@@ -684,7 +684,7 @@ export function ProgrammeNotions() {
         <div className="flex justify-end">
           <button
             onClick={() => setGenererOuvert((v) => !v)}
-            className="flex flex-shrink-0 items-center gap-1.5 rounded-cgpt-bouton px-3 py-2 text-xs font-bold text-dj-texte transition-colors hover:bg-dj-surface-haute"
+            className="flex flex-shrink-0 items-center gap-1.5 rounded-lg px-2.5 dj-btn text-xs font-medium text-dj-texte transition-colors hover:bg-dj-surface-haute"
           >
             <Upload size={14} /> Importer un document
           </button>

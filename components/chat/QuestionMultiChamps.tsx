@@ -166,7 +166,7 @@ export function QuestionMultiChamps({
           type="button"
           disabled={!toutComplet || desactive}
           onClick={valider}
-          className="self-start rounded-cgpt-bouton bg-dj-accent-1 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60"
+          className="self-start rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-sm font-medium text-white disabled:opacity-60"
         >
           {t.valider}
         </button>

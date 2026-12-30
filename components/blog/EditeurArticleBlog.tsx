@@ -356,7 +356,7 @@ export function EditeurArticleBlog({
           <div className="flex flex-wrap items-center justify-end gap-3">
             {message ? <span className="text-sm text-dj-texte-muet">{message}</span> : null}
             {modifie && !message ? <span className="text-xs text-dj-texte-muet">Modifications non enregistrées</span> : null}
-            <Bouton onClick={enregistrer} disabled={enregistrement} className="!px-5 !py-2.5">
+            <Bouton onClick={enregistrer} disabled={enregistrement} >
               {enregistrement ? "Enregistrement..." : "Enregistrer"}
             </Bouton>
           </div>

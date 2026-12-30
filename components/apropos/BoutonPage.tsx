@@ -7,7 +7,7 @@ import { Texte } from "@/components/publications/Textes";
 import type { ElementPage } from "@/lib/serveurPages";
 
 const BASE =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition duration-200 active:scale-[.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dj-accent-1";
+  "inline-flex dj-btn items-center justify-center gap-2 rounded-lg px-2.5 text-sm font-medium transition duration-200 active:scale-[.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dj-accent-1";
 const STYLES = {
   principal: "bg-dj-accent-1 text-white hover:bg-dj-accent-2",
   secondaire: "border border-dj-bordure bg-dj-surface text-dj-texte hover:-translate-y-0.5 hover:bg-dj-surface-haute",

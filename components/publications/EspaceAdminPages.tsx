@@ -65,7 +65,7 @@ export function EspaceAdminPages() {
       <div className="flex items-center justify-between gap-3">
         <SelectPersonnalise valeur={page} onChange={(v) => setPage(v as ElementPageAdmin["page"])} options={PAGES} compact />
         {page !== "blog" && (
-          <Bouton onClick={() => setOuvert("nouveau")} className="flex flex-shrink-0 items-center gap-1.5 !px-3.5 !py-2 !text-xs">
+          <Bouton onClick={() => setOuvert("nouveau")} className="flex flex-shrink-0 items-center gap-1.5 !text-xs">
             <Plus size={14} /> Nouveau bloc
           </Bouton>
         )}

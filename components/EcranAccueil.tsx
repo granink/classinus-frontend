@@ -184,7 +184,7 @@ export function EcranAccueil() {
           </div>
           <button
             onClick={() => ouvrirChat()}
-            className="group flex items-center gap-2 rounded-xl bg-dj-gradient px-5 py-3 text-sm font-bold text-white shadow-[0_4px_20px_rgba(184,134,11,0.25)] transition-transform duration-200 ease-cgpt-geste hover:scale-[1.02] active:scale-[0.98]"
+            className="group flex items-center gap-2 rounded-lg bg-dj-gradient px-2.5 dj-btn text-sm font-medium text-white shadow-[0_4px_20px_rgba(184,134,11,0.25)] transition-transform duration-200 ease-cgpt-geste hover:scale-[1.02] active:scale-[0.98]"
           >
             <TeteOiseau largeur={20} className="transition-transform duration-200 group-hover:-translate-x-1" />
             {t("Ouvrir Classinus")}
@@ -285,7 +285,7 @@ export function EcranAccueil() {
                 <Link
                   key={item.id}
                   href={item.href}
-                  className="group flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-dj-surface"
+                  className="group flex items-center gap-3 rounded-lg px-2.5 dj-btn transition-colors hover:bg-dj-surface"
                 >
                   <item.Icone size={16} className="flex-shrink-0 text-dj-texte transition-transform group-hover:scale-110" />
                   <span className="min-w-0 flex-1 truncate text-sm text-dj-texte">{t(item.label)}</span>

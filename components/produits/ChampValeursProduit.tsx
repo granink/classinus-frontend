@@ -121,7 +121,7 @@ export function ChampValeursProduit({
           onPointerDown={garderLeFocus}
           onMouseDown={garderLeFocus}
           onClick={() => ajouter()}
-          className={`inline-flex flex-shrink-0 items-center gap-1 rounded-cgpt-bouton border border-dj-bordure px-3 py-2 text-xs font-bold text-dj-texte transition-all duration-200 hover:bg-dj-surface-haute disabled:pointer-events-none ${
+          className={`inline-flex flex-shrink-0 items-center gap-1 rounded-lg border border-dj-bordure px-2.5 dj-btn text-xs font-medium text-dj-texte transition-all duration-200 hover:bg-dj-surface-haute disabled:pointer-events-none ${
             saisie.trim().length >= longueurMin && !complet ? "opacity-100" : "opacity-40"
           }`}
         >

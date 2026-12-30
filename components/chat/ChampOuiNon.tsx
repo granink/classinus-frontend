@@ -30,7 +30,7 @@ export function ChampOuiNon({
             disabled={desactive}
             onClick={() => onChange(option)}
             aria-pressed={selectionne}
-            className={`flex items-center gap-1.5 rounded-cgpt-bouton border px-4 py-2 text-sm capitalize transition-colors ${
+            className={`flex items-center gap-1.5 rounded-lg border px-2.5 dj-btn text-sm capitalize transition-colors ${
               selectionne
                 ? "border-dj-choisi-bordure bg-dj-choisi text-dj-texte"
                 : "border-dj-bordure bg-dj-surface-haute text-dj-texte hover:border-dj-bordure-forte"

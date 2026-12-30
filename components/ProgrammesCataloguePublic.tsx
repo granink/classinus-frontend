@@ -425,7 +425,7 @@ export function ProgrammesCataloguePublic({ mesCodes }: { mesCodes: CodePartage[
         </div>
         <button
           onClick={() => setFormulaireOuvert((v) => !v)}
-          className="flex flex-shrink-0 items-center gap-1.5 rounded-cgpt-bouton px-3 py-2 text-xs font-medium text-dj-texte hover:bg-dj-surface-haute"
+          className="flex flex-shrink-0 items-center gap-1.5 rounded-lg px-2.5 dj-btn text-xs font-medium text-dj-texte hover:bg-dj-surface-haute"
         >
           <Upload size={14} /> Publier mon Programme
         </button>
@@ -594,7 +594,7 @@ export function ProgrammesCataloguePublic({ mesCodes }: { mesCodes: CodePartage[
             </div>
             <button
               onClick={() => ouvrirCopie(apercu)}
-              className="flex items-center justify-center gap-1.5 rounded-cgpt-bouton bg-dj-accent-1 px-4 py-2 text-xs font-bold text-white hover:bg-dj-accent-2"
+              className="flex items-center justify-center gap-1.5 rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-xs font-medium text-white hover:bg-dj-accent-2"
             >
               <Download size={14} /> Récupérer dans mon espace
             </button>

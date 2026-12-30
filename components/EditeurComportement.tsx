@@ -561,7 +561,7 @@ export function EditeurComportement({
                     onClick={publier}
                     disabled={publicationEnCours || enregistrementEnCours || suppressionEnCours}
                     title="Publier une copie dans le catalogue public : n'importe qui pourra l'activer"
-                    className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm text-dj-texte transition-colors hover:bg-dj-surface-haute disabled:opacity-50"
+                    className="flex items-center gap-1.5 rounded-lg px-2.5 dj-btn text-sm text-dj-texte transition-colors hover:bg-dj-surface-haute disabled:opacity-50"
                   >
                     <Upload size={14} /> {publicationEnCours ? "Publication…" : publie ? "Publié !" : "Publier"}
                   </button>
@@ -577,7 +577,7 @@ export function EditeurComportement({
               <button
                 onClick={enregistrer}
                 disabled={enregistrementEnCours || suppressionEnCours || !texteOuvert.trim()}
-                className="flex items-center gap-1.5 rounded-lg bg-dj-accent-1 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-sm font-medium text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
               >
                 <Check size={14} /> {enregistrementEnCours ? "Enregistrement…" : estCreation ? "Créer" : "Enregistrer"}
               </button>
@@ -641,7 +641,7 @@ export function EditeurComportement({
                 onClick={telechargerSkillActuel}
                 disabled={skillChargement || !skillOuvert.trim()}
                 title={categoriePreset ? "Télécharger en .md" : "Télécharger ce skill en .md"}
-                className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-lg px-2.5 dj-btn text-sm text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte disabled:opacity-50"
               >
                 <Download size={14} /> Télécharger
               </button>
@@ -649,14 +649,14 @@ export function EditeurComportement({
                 onClick={publier}
                 disabled={publicationEnCours || skillEnregistrementEnCours || skillChargement}
                 title="Publier une copie dans le catalogue public : n'importe qui pourra l'activer"
-                className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm text-dj-texte transition-colors hover:bg-dj-surface-haute disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-lg px-2.5 dj-btn text-sm text-dj-texte transition-colors hover:bg-dj-surface-haute disabled:opacity-50"
               >
                 <Upload size={14} /> {publicationEnCours ? "Publication…" : publie ? "Publié !" : "Publier"}
               </button>
               <button
                 onClick={enregistrerSkill}
                 disabled={skillEnregistrementEnCours || skillChargement || !skillOuvert.trim()}
-                className="flex items-center gap-1.5 rounded-lg bg-dj-accent-1 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-sm font-medium text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
               >
                 <Check size={14} /> {skillEnregistrementEnCours ? "Enregistrement…" : categoriePreset ? "Enregistrer" : "Enregistrer le skill"}
               </button>

@@ -190,7 +190,7 @@ export function SectionEffetsHiggsfield({
           <button
             type="button"
             onClick={reinitialiser}
-            className="mt-1 inline-flex min-h-10 items-center justify-center rounded-full bg-dj-texte px-5 py-2 text-sm font-bold text-dj-fond transition-transform duration-200 active:scale-95"
+            className="mt-1 inline-flex min-h-10 items-center justify-center rounded-lg bg-dj-texte px-2.5 dj-btn text-sm font-medium text-dj-fond transition-transform duration-200 active:scale-95"
           >
             Réinitialiser les filtres
           </button>

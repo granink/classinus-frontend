@@ -30,7 +30,7 @@ function Liste({ parties, className }: { parties: PartieComparaison[]; className
     <ul className={className}>
       {parties.map((p) => (
         <li key={p.id}>
-          <a href={`#${p.id}`} className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte">
+          <a href={`#${p.id}`} className="flex items-center gap-2 rounded-lg px-2.5 dj-btn text-sm text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte">
             <p.icone size={16} aria-hidden className="shrink-0" />
             <T t={p.titre} />
           </a>
