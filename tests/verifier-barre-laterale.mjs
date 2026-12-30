@@ -6,7 +6,8 @@ const lire = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
 const erreurs = [];
 if (lire("components/chat/ResultatsRechercheHistorique.tsx").includes("fermerRechercheHistorique"))
   erreurs.push("Choisir un résultat ne doit pas effacer la recherche.");
-if (!lire("components/AppSidebar.tsx").includes('railOuvert && !deuxEcrans ? "md:w-72"'))
+const barre = lire("components/AppSidebar.tsx");
+if (!barre.includes('railOuvert && !barreParDessus ? "md:w-72"') || !barre.includes("barreParDessus = deuxEcrans ||"))
   erreurs.push("La barre ne doit pas pousser quand deux écrans sont ouverts.");
 if (!lire("components/chat/ResultatsRechercheHistorique.tsx").includes("clesRequetes.rechercheHistorique"))
   erreurs.push("La liste trouvée doit rester en cache quand le panneau se ferme.");
