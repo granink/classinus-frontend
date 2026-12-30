@@ -23,7 +23,7 @@ export function RondsModeles({
 }) {
   const en = useLocale() === "en";
   return (
-    <div role="group" aria-label={en ? "Model answers" : "Réponses des modèles"} className="mb-2 flex max-w-full items-center">
+    <div role="group" aria-label={en ? "Model answers" : "Réponses des modèles"} className="mb-2 flex max-w-full flex-wrap items-center">
       {ronds.map((rond, index) => {
         const modele = modeles.find((m) => m.modele_id === rond.modele);
         const nom = modele?.label ?? rond.modele ?? "";

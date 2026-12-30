@@ -25,8 +25,8 @@ export function ReponsesModeles({
   const direct = message.comparaison;
   const ronds = direct
     ? [
-        { modele: direct.principal, enCours: !!enCours && !message.id },
-        ...direct.autres.map((r) => ({ modele: r.modele, enCours: !!enCours })),
+        { modele: direct.principal, enCours: !!enCours && !direct.principalFini },
+        ...direct.autres.map((r) => ({ modele: r.modele, enCours: !!enCours && !r.fini })),
       ]
     : (message.versions ?? []).map((v, i) => ({
         modele: (i === message.versionActive ? message.modele : v.message.modele) ?? null,
