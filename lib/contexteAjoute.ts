@@ -11,6 +11,7 @@
 //   dans la session du navigateur (sessionStorage), donc ils survivent à un rechargement de la page.
 // - Le "@" choisit le modèle de CETTE question seulement (décision de Bourama, 10/12/2026) : le sélecteur du haut
 //   du chat ne change pas. Le choix se montre dans la barre comme un élément joint, puis dans la bulle envoyée.
+import { NOMBRE_MAX_MODELES_AJOUTES } from "@/lib/comparaisonModeles";
 
 export type TypeElementContexte = "skill" | "fichier" | "connecteur" | "ressource" | "prompt";
 
@@ -133,7 +134,9 @@ export function viderContexteAjoute() {
 
 // Modèle choisi avec le "@" pour la prochaine question seulement. Même vie qu'un élément joint : montré dans la
 // barre, il part avec le message puis reste dans la bulle. Il ne touche jamais au modèle du sélecteur du haut.
-export type ModeleQuestion = { modele_id: string; label: string; distributeur: string };
+type ModeleChoisi = { modele_id: string; label: string; distributeur: string };
+// `autres` : les modèles ajoutés avec d'autres "@", qui répondent aussi à la même question.
+export type ModeleQuestion = ModeleChoisi & { autres?: ModeleChoisi[] };
 
 let modeleQuestionEtat: ModeleQuestion | null = null;
 const ecouteursModele = new Set<() => void>();
@@ -153,6 +156,27 @@ export function definirModeleQuestion(modele: ModeleQuestion | null) {
   if (modeleQuestionEtat === modele) return;
   modeleQuestionEtat = modele;
   ecouteursModele.forEach((ecouteur) => ecouteur());
+}
+
+// Choisir un modèle avec "@" l'ajoute à la question, le choisir de nouveau l'enlève.
+export function basculerModeleQuestion(modele: ModeleChoisi) {
+  const actuel = modeleQuestionEtat;
+  if (!actuel) return definirModeleQuestion(modele);
+  const tous = modelesDeLaQuestion(actuel);
+  if (tous.some((m) => m.modele_id === modele.modele_id)) return retirerModeleQuestion(modele.modele_id);
+  if (tous.length > NOMBRE_MAX_MODELES_AJOUTES) return;
+  definirModeleQuestion({ ...actuel, autres: [...(actuel.autres ?? []), modele] });
+}
+
+export function modelesDeLaQuestion(question: ModeleQuestion): ModeleChoisi[] {
+  const { autres = [], ...premier } = question;
+  return [premier, ...autres];
+}
+
+export function retirerModeleQuestion(modeleId: string) {
+  if (!modeleQuestionEtat) return;
+  const [premier, ...autres] = modelesDeLaQuestion(modeleQuestionEtat).filter((m) => m.modele_id !== modeleId);
+  definirModeleQuestion(premier ? { ...premier, autres } : null);
 }
 
 // Forme attendue par POST /api/chat (champ contexte_ajoute, voir core/contexte_ajoute.py).

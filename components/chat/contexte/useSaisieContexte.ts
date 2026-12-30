@@ -19,7 +19,7 @@ import {
 import {
   abonnerModeleQuestion,
   ajouterAuContexte,
-  definirModeleQuestion,
+  basculerModeleQuestion,
   detecterDeclencheur,
   filtrerParRequete,
   lireModeleQuestion,
@@ -384,7 +384,7 @@ export function useSaisieContexte({
       }
       if (entree.genre === "modele") {
         // Pour cette question seulement : le modèle du sélecteur du haut ne change pas.
-        definirModeleQuestion({ modele_id: entree.modeleId, label: entree.label, distributeur: entree.distributeur });
+        basculerModeleQuestion({ modele_id: entree.modeleId, label: entree.label, distributeur: entree.distributeur });
         retirerEtFermer();
         return;
       }

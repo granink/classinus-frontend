@@ -5,11 +5,13 @@ import {
   useContext,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
 import { activerConversationContexte } from "@/lib/contexteAjoute";
 import { modeleReponseDuModeleReel } from "@/lib/modeleReponse";
+import { estComparaison } from "@/lib/comparaisonModeles";
 import Image from "next/image";
 import { createPortal } from "react-dom";
 import { lireEtatTourEnCours, signalerPedagogique } from "@/lib/api";
@@ -177,6 +179,8 @@ export function ChatIA({
   // est partagé avec la barre de saisie et le canal en direct (lib/reglagesProchainMessage.ts)
   // et gardé sur le compte de l'élève.
   const modeleSelectionne = useModeleActif(modelesDisponibles);
+  // Noms et logos des ronds d'une comparaison.
+  const modelesConnus = useMemo(() => [...modelesDisponibles, ...modelesReserveAbonnement], [modelesDisponibles, modelesReserveAbonnement]);
   const setModeleSelectionne = choisirModele;
   // 01/10/2026 : vrai tant que le curseur est dans le champ de saisie (écran
   // vide, voir le commentaire de l'écran de démarrage plus bas).
@@ -467,7 +471,7 @@ export function ChatIA({
     consommerReglagesUniquesProchainMessage();
   };
 
-  const { envoyerMessage, regenererDepuis, editerMessage, naviguerVersion, expliquerSelection, messagesRef } = useEnvoiMessagesChat({ activerNotificationsPush, agentId, arreterTourAvantNouveau, avantEnvoi, canalEnDirectActif, clientTourRef, controleurAbandonRef, conversationId, genEnCours, lireFluxChat, majMessages, messages, modeleSelectionne, natif, onNouvelleConversationDemarree, positionVoixRef, reinitialiserAffichageControle, reprendreAgent, sauvegardeRecue, setConfirmation, setGenEnCours, setRaisonnementEnCours, setStatuts, textesTermineRef, texteTourVoixRef, tourEcritSuiviRef, traiterEvenement, viderToutImmediatement, voixDirecte, voixEnCoursRef });
+  const { envoyerMessage, regenererDepuis, editerMessage, naviguerVersion, choisirReponseComparee, expliquerSelection, messagesRef } = useEnvoiMessagesChat({ activerNotificationsPush, agentId, arreterTourAvantNouveau, avantEnvoi, canalEnDirectActif, clientTourRef, controleurAbandonRef, conversationId, genEnCours, lireFluxChat, majMessages, messages, modeleSelectionne, natif, onNouvelleConversationDemarree, positionVoixRef, reinitialiserAffichageControle, reprendreAgent, sauvegardeRecue, setConfirmation, setGenEnCours, setRaisonnementEnCours, setStatuts, textesTermineRef, texteTourVoixRef, tourEcritSuiviRef, traiterEvenement, viderToutImmediatement, voixDirecte, voixEnCoursRef });
 
   // Retour sur une conversation dont le travail tourne encore (ou vient de finir) côté serveur :
   // rechargement de la page ou retour après un changement de conversation. On rejoue le tour depuis
@@ -1001,7 +1005,8 @@ export function ChatIA({
           // compteur (elle a ete modifiee), celui de la reponse reste sous la reponse pour rester accessible.
           const reponseSuivante = message.role === "user" ? messages[index + 1] : undefined;
           const questionPrecedente = message.role === "assistant" ? messages[index - 1] : undefined;
-          const aVersions = (m?: MessageAffiche) => (m?.versions?.length ?? 0) > 1;
+          // Une comparaison a ses ronds de modèles, pas de compteur 1/N.
+          const aVersions = (m?: MessageAffiche) => !!m && !estComparaison(m) && (m.versions?.length ?? 0) > 1;
           const compteurSurQuestion =
             message.role === "user" && !aVersions(message) && reponseSuivante?.role === "assistant" && aVersions(reponseSuivante);
           const compteurRemonte =
@@ -1019,7 +1024,9 @@ export function ChatIA({
                     : undefined
                 }
                 onNaviguerVersionReponse={compteurSurQuestion ? (direction) => naviguerVersion(index + 1, direction) : undefined}
-                masquerCompteurVersions={compteurRemonte && aVersions(message)}
+                masquerCompteurVersions={estComparaison(message) || (compteurRemonte && aVersions(message))}
+                modelesConnus={modelesConnus}
+                onChoisirReponse={(choisi) => choisirReponseComparee(index, choisi)}
                 modeleReponse={
                   // Routeur gratuit OpenRouter : le modèle qui a vraiment répondu, jamais le routeur.
                   modeleReponseDuModeleReel(message.modeleReel) ??

@@ -9,7 +9,8 @@ import {
   abonnerContexteAjoute,
   abonnerModeleQuestion,
   cleElementContexte,
-  definirModeleQuestion,
+  modelesDeLaQuestion,
+  retirerModeleQuestion,
   lireContexteAjoute,
   lireModeleQuestion,
   retirerDuContexte,
@@ -45,22 +46,22 @@ export function ContexteDansBarre({ className = "", reglages = [] }: { className
           <div className={"flex flex-wrap items-center gap-1 pb-1.5 " + className}>
             <AnimatePresence initial={false}>
               {/* Modèle choisi avec le "@" : pour cette question seulement, le sélecteur du haut ne bouge pas. */}
-              {modele && (
+              {(modele ? modelesDeLaQuestion(modele) : []).map((m) => (
                 <Joint
-                  key="modele-question"
-                  nom={modele.label}
-                  infobulle={`${textes.modelePourQuestion} : ${modele.label}`}
+                  key={`modele-${m.modele_id}`}
+                  nom={m.label}
+                  infobulle={`${textes.modelePourQuestion} : ${m.label}`}
                   icone={
                     <>
                       <span aria-hidden className="flex-shrink-0 text-dj-texte-muet">
                         @
                       </span>
-                      <IconeFournisseur distributeur={modele.distributeur} taille={14} />
+                      <IconeFournisseur distributeur={m.distributeur} taille={14} />
                     </>
                   }
-                  onRetirer={() => definirModeleQuestion(null)}
+                  onRetirer={() => retirerModeleQuestion(m.modele_id)}
                 />
-              )}
+              ))}
               {elements.map((element) => (
                 <Joint
                   key={cleElementContexte(element)}

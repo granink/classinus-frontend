@@ -48,6 +48,7 @@ import { RaisonnementBulle } from "./RaisonnementBulle";
 import { BoutonSourcesTour } from "./BoutonSourcesTour";
 import { RangeeSourcesRecherche } from "./RangeeSourcesRecherche";
 import { SignatureModele, type ModeleReponse } from "./SignatureModele";
+import { ReponsesModeles } from "./ReponsesModeles";
 import { SuggestionsSuivi } from "./SuggestionsSuivi";
 import { extraireSuggestionsSuivi, retirerBlocSuivi } from "@/lib/suggestionsSuivi";
 import { OutilResultatBulle, OutilEnCours } from "./OutilResultatBulle";
@@ -108,6 +109,8 @@ function BulleMessageInterne({
   versionsReponseSurQuestion,
   onNaviguerVersionReponse,
   masquerCompteurVersions,
+  modelesConnus = [],
+  onChoisirReponse,
   peutSuggererSuivi,
   onChoisirSuggestion,
 }: {
@@ -132,6 +135,9 @@ function BulleMessageInterne({
   versionsReponseSurQuestion?: { actif: number; total: number };
   onNaviguerVersionReponse?: (direction: -1 | 1) => void;
   masquerCompteurVersions?: boolean;
+  // Comparaison de modèles : les noms des ronds et le clic sur l'un d'eux.
+  modelesConnus?: readonly ModeleReponse[];
+  onChoisirReponse?: (index: number) => void;
   // 05/12/2026 : vrai seulement pour la DERNIERE reponse d'un tour termine (calcule dans ChatIA.tsx).
   // Les questions de suite du bloc ```suivi sont alors affichees sous la reponse ; sinon le bloc reste invisible.
   peutSuggererSuivi?: boolean;
@@ -651,9 +657,12 @@ function BulleMessageInterne({
             messages (ChatIA.tsx) et restait figé. clip-path ne crée pas
             ce problème (pur découpage visuel, pas une boîte de scroll),
             tout en gardant exactement le même effet de repli. */}
+        {!estUtilisateur && (
+          <ReponsesModeles message={message} modeles={modelesConnus} enCours={travailEnCours} onChoisir={onChoisirReponse} />
+        )}
         <div
           className="grid transition-[grid-template-rows] duration-300 ease-in-out"
-          style={{ gridTemplateRows: message.enRepli ? "0fr" : "1fr" }}
+          style={{ gridTemplateRows: message.enRepli || message.comparaison?.affiche ? "0fr" : "1fr" }}
         >
           {/* 20/09/2026, bug signalé par Bourama (blocs larges, retirés
               depuis) : ce découpage rognait aussi les côtés, donc

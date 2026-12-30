@@ -70,7 +70,7 @@ const AUTRES_PARCOURS: Parcours[] = [
   {
     titre: "Adapter l'assistant à ta façon de travailler",
     description:
-      "Choisis un modèle d'IA parmi ceux activés, prépare tes consignes avec les skills et consulte les informations enregistrées dans ta mémoire.",
+      "Choisis un modèle d'IA parmi ceux activés, prépare tes consignes avec les skills et consulte les informations enregistrées dans ta mémoire. Tu peux aussi poser une même question à plusieurs modèles, en les appelant avec @, puis passer d'une réponse à l'autre par leurs logos.",
     href: ROUTES_DOCUMENTATION.perso.accueil,
     lien: "Découvrir la personnalisation",
     Icone: SlidersHorizontal,

@@ -5,6 +5,8 @@ import { type ElementContexte, type ModeleQuestion } from "@/lib/contexteAjoute"
 import { type ModeleReel } from "@/lib/modeleReponse";
 import { type CodeErreurTour } from "@/lib/erreurTour";
 
+import type { Comparaison } from "@/lib/comparaisonModeles";
+
 export interface MessageAffiche {
   id: number | null; // id historique_conversations (null tant que non persisté, ex: pendant le streaming)
   role: "user" | "assistant";
@@ -23,6 +25,10 @@ export interface MessageAffiche {
   contexteAjoute?: readonly ElementContexte[];
   // Modèle choisi avec le "@" pour cette question seulement (lib/contexteAjoute.ts).
   modeleQuestion?: ModeleQuestion;
+  // Réponses des modèles ajoutés pendant qu'elles arrivent (lib/comparaisonModeles.ts).
+  comparaison?: Comparaison;
+  // Version écrite par un modèle ajouté.
+  comparaisonVersion?: boolean;
   // Bouton « Recherche approfondie » du menu + coché pour cette question : reste affiché dans la bulle, enregistré
   // dans la section « Recherche approfondie demandée » du message (lib/contexteAjoute.ts).
   rechercheApprofondie?: boolean;
