@@ -83,6 +83,8 @@ export type McpPersonnalise = {
   updated_at?: string | null;
   // Les outils non sensibles (lecture seule) de ce serveur n'ont plus à être confirmés un par un (17/11/2026).
   autoriser_non_sensibles?: boolean;
+  // Accessible depuis Claude (30/12/2026). null : proposé par Classinus, jamais ouvert à Claude.
+  acces_claude?: boolean | null;
 };
 
 // Ressources d'un connecteur, pour le panneau "/" de la barre de saisie (05/12/2026). Lues sur le serveur
@@ -178,6 +180,13 @@ export async function definirMcpPersonnaliseActif(id: string, actif: boolean) {
     method: "POST",
     body: JSON.stringify({ actif }),
   }) as Promise<{ actif: boolean }>);
+}
+
+export async function definirMcpAccesClaude(id: string, acces: boolean) {
+  return appelerApi(`/api/mcp-personnalises/${encodeURIComponent(id)}/acces-claude`, {
+    method: "POST",
+    body: JSON.stringify({ acces }),
+  }) as Promise<{ acces_claude: boolean }>;
 }
 
 export async function supprimerMcpPersonnalise(id: string) {

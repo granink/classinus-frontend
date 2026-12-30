@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { CircleAlert } from "lucide-react";
 import {
   demarrerConnexionMcpPersonnalise,
+  definirMcpAccesClaude,
   definirMcpPersonnaliseActif,
   deconnecterMcpPersonnalise,
   enregistrerMcpPersonnalise,
@@ -112,6 +113,23 @@ export function McpPersonnalises({ serveurSeul, onFermer }: { serveurSeul?: stri
       setMessage(serveur.actif
         ? "Connecteur désactivé. Ses outils ne seront plus proposés à Classinus."
         : "Connecteur activé.");
+    } catch (e) {
+      gererErreur(e);
+    } finally {
+      setEnCours(null);
+    }
+  }
+
+  async function basculerClaude(serveur: McpPersonnalise) {
+    setErreur(null);
+    setMessage(null);
+    setEnCours(serveur.id);
+    try {
+      await definirMcpAccesClaude(serveur.id, !serveur.acces_claude);
+      await recharger();
+      setMessage(serveur.acces_claude
+        ? "Claude n’a plus accès à ce connecteur."
+        : "Claude a de nouveau accès à ce connecteur.");
     } catch (e) {
       gererErreur(e);
     } finally {
@@ -233,6 +251,7 @@ export function McpPersonnalises({ serveurSeul, onFermer }: { serveurSeul?: stri
           onConnecterOAuth={() => void connecterOAuth(serveurDetail)}
           onDeconnecterOAuth={() => void deconnecterOAuth(serveurDetail)}
           onBasculerActif={() => void basculerActif(serveurDetail)}
+          onBasculerClaude={() => void basculerClaude(serveurDetail)}
           onModifier={() => modifier(serveurDetail)}
           onSupprimer={() => void supprimer(serveurDetail)}
         />
