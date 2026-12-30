@@ -91,6 +91,7 @@ export function PanneauMcpPersonnalise({
   onConnecterOAuth,
   onDeconnecterOAuth,
   onBasculerActif,
+  onBasculerClaude,
   onModifier,
   onSupprimer,
 }: {
@@ -106,6 +107,7 @@ export function PanneauMcpPersonnalise({
   onConnecterOAuth: () => void;
   onDeconnecterOAuth: () => void;
   onBasculerActif: () => void;
+  onBasculerClaude: () => void;
   onModifier: () => void;
   onSupprimer: () => void;
 }) {
@@ -132,6 +134,16 @@ export function PanneauMcpPersonnalise({
           <p className="break-all text-sm leading-6 text-dj-texte-muet">{serveur.url}</p>
 
           <PermissionsOutils groupe={groupePermissionsServeurMcp(serveur.id)} />
+
+          {typeof serveur.acces_claude === "boolean" && (
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-dj-bordure p-3">
+              <span className="min-w-0 text-sm font-semibold text-dj-texte">Accessible depuis Claude</span>
+              <button type="button" role="switch" aria-checked={serveur.acces_claude} aria-label="Accessible depuis Claude" onClick={onBasculerClaude} disabled={desactive}
+                className={"relative h-6 w-11 shrink-0 rounded-full border border-dj-bordure transition-colors disabled:opacity-50 " + (serveur.acces_claude ? "bg-dj-accent-1" : "bg-dj-surface-haute")}>
+                <span className={"absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full bg-white shadow transition-transform motion-reduce:transition-none " + (serveur.acces_claude ? "translate-x-5" : "translate-x-0")} />
+              </button>
+            </div>
+          )}
 
           {erreur && <div role="alert" className="flex items-start gap-2 rounded-xl border border-[var(--dj-erreur)]/30 p-3 text-sm text-[var(--dj-erreur)]"><CircleAlert size={16} className="mt-0.5 shrink-0" /><span className="min-w-0 break-words">{erreur}</span></div>}
           {message && <p role="status" className="rounded-xl border border-dj-bordure p-3 text-sm text-dj-texte">{message}</p>}
