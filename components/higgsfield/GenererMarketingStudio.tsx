@@ -372,7 +372,7 @@ export function PanneauGenererMarketingStudio({ preset, onClose }: { preset: Mar
                 <a href={resultatUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-emerald-800">
                   <ExternalLink className="h-3.5 w-3.5" /> Ouvrir
                 </a>
-                <a href={resultatUrl} download className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-white px-4 py-2 text-xs font-bold text-emerald-800 transition-colors hover:bg-emerald-100">
+                <a href={resultatUrl} download className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-2.5 dj-btn text-xs font-medium text-emerald-800 transition-colors hover:bg-emerald-100">
                   <Download className="h-3.5 w-3.5" /> Télécharger
                 </a>
                 <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-emerald-700">
@@ -390,12 +390,12 @@ export function PanneauGenererMarketingStudio({ preset, onClose }: { preset: Mar
           <button
             type="button"
             onClick={fermer}
-            className="flex flex-1 items-center justify-center rounded-full px-4 py-3 text-sm font-semibold text-dj-texte transition-colors hover:bg-dj-surface"
+            className="flex flex-1 items-center justify-center rounded-lg px-2.5 dj-btn text-sm font-medium text-dj-texte transition-colors hover:bg-dj-surface"
           >
             Fermer
           </button>
           {etat === "terminee" && resultatUrl ? (
-            <button type="button" onClick={fermer} className="flex flex-1 items-center justify-center rounded-full bg-dj-texte px-4 py-3 text-sm font-bold text-dj-fond">
+            <button type="button" onClick={fermer} className="flex flex-1 items-center justify-center rounded-lg bg-dj-texte px-2.5 dj-btn text-sm font-medium text-dj-fond">
               Terminer
             </button>
           ) : (
@@ -406,7 +406,7 @@ export function PanneauGenererMarketingStudio({ preset, onClose }: { preset: Mar
               }}
               disabled={!peutLancer}
               title={!peutLancer && !enCours ? messageErreurLance || "Vérifie les champs" : undefined}
-              className={`flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-bold transition-colors ${
+              className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-2.5 dj-btn text-sm font-medium transition-colors ${
                 !peutLancer ? "cursor-not-allowed bg-dj-texte/40 text-dj-fond" : "bg-dj-texte text-dj-fond hover:bg-dj-texte/90 active:scale-[0.98]"
               }`}
             >

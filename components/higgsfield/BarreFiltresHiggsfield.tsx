@@ -32,7 +32,7 @@ export function FiltreChips({
         <button
           key={o.value}
           onClick={() => onChange(o.value)}
-          className={`min-h-9 shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-semibold transition-all duration-200 active:scale-95 ${
+          className={`min-h-9 shrink-0 whitespace-nowrap rounded-lg border px-2.5 dj-btn text-xs font-medium transition-all duration-200 active:scale-95 ${
             valeur === o.value
               ? "border-dj-texte bg-dj-texte text-dj-fond"
               : "border-dj-bordure bg-transparent text-dj-texte-muet hover:border-dj-texte-muet hover:text-dj-texte"

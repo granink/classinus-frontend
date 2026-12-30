@@ -246,7 +246,7 @@ export function EspaceControleSession({ sansEnTete = false }: { sansEnTete?: boo
           <button
             onClick={basculerSession}
             disabled={enCours || (!sessionActive && !dureeChoisieMin)}
-            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold transition-colors disabled:opacity-50 ${
+            className={`flex items-center gap-2 rounded-lg px-2.5 dj-btn text-sm font-medium transition-colors disabled:opacity-50 ${
               sessionActive
                 ? "bg-dj-surface-haute text-dj-texte hover:bg-dj-bordure"
                 : "bg-dj-accent-1 text-white hover:bg-dj-accent-2"

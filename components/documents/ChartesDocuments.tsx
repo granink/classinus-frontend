@@ -124,7 +124,7 @@ export function ChartesDocuments({ choisie, onChoisir }: { choisie: Charte | nul
           </div>
           {erreur && <p role="alert" className="text-xs text-red-500">{erreur}</p>}
           <div className="flex items-center gap-4 text-sm">
-            <button type="button" disabled={!edition.saisie.nom.trim() || occupe !== null} className="rounded-xl bg-dj-texte px-4 py-2 font-semibold text-dj-fond disabled:opacity-50" onClick={() => void enregistrer()}>{t.enregistrer}</button>
+            <button type="button" disabled={!edition.saisie.nom.trim() || occupe !== null} className="rounded-lg bg-dj-texte px-2.5 dj-btn font-medium text-dj-fond disabled:opacity-50" onClick={() => void enregistrer()}>{t.enregistrer}</button>
             <button type="button" className="text-dj-texte-muet" onClick={fermer}>{t.annuler}</button>
             {edition.id && <button type="button" className="ml-auto text-red-500" onClick={() => void supprimer(edition.id as string)}>{t.supprimer}</button>}
           </div>

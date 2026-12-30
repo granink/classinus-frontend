@@ -162,7 +162,7 @@ export function EspaceEntrerCode({ sansEnTete = false }: { sansEnTete?: boolean 
         <button
           onClick={valider}
           disabled={enCours || !code.trim()}
-          className="flex-shrink-0 rounded-cgpt-bouton bg-dj-accent-1 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
+          className="flex-shrink-0 rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-sm font-medium text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
         >
           {enCours ? "…" : "Valider"}
         </button>

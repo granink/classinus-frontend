@@ -85,7 +85,7 @@ export function PageCreerDocument() {
             <Paperclip size={18} />
             <input type="file" multiple aria-label={t.joindre} className="hidden" onChange={(e) => { const ajout = Array.from(e.target.files ?? []); e.target.value = ""; setFichiers((l) => [...l, ...ajout]); }} />
           </label>
-          <button type="button" onClick={creer} className="rounded-xl bg-dj-texte px-5 py-2.5 text-sm font-semibold text-dj-fond">{t.creer}</button>
+          <button type="button" onClick={creer} className="rounded-lg bg-dj-texte px-2.5 dj-btn text-sm font-medium text-dj-fond">{t.creer}</button>
         </div>
       </div>
     </div>

@@ -102,14 +102,14 @@ export function ModifierEntreePubliqueModal({
           <button
             onClick={fermer}
             disabled={enregistrement}
-            className="flex-1 rounded-cgpt-bouton px-4 py-2 text-sm font-medium text-dj-texte-muet transition-colors hover:bg-dj-surface-haute disabled:opacity-50"
+            className="flex-1 rounded-lg px-2.5 dj-btn text-sm font-medium text-dj-texte-muet transition-colors hover:bg-dj-surface-haute disabled:opacity-50"
           >
             Annuler
           </button>
           <button
             onClick={enregistrer}
             disabled={enregistrement}
-            className="flex-1 rounded-cgpt-bouton bg-dj-accent-1 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
+            className="flex-1 rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-sm font-medium text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
           >
             {enregistrement ? "…" : "Enregistrer"}
           </button>

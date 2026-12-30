@@ -41,7 +41,7 @@ export function ChampEchelle({
                 disabled={desactive}
                 onClick={() => onChange(n)}
                 aria-pressed={selectionne}
-                className={`flex h-9 min-w-9 items-center justify-center rounded-cgpt-bouton border px-2 text-sm transition-colors ${
+                className={`flex dj-btn min-w-9 items-center justify-center rounded-lg border px-2 text-sm transition-colors ${
                   selectionne
                     ? "border-dj-choisi-bordure bg-dj-choisi text-dj-texte"
                     : "border-dj-bordure bg-dj-surface-haute text-dj-texte hover:border-dj-bordure-forte"

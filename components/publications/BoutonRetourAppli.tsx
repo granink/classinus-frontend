@@ -31,7 +31,7 @@ export function BoutonRetourAppli() {
   return (
     <Link
       href={depuis ?? "/"}
-      className="flex flex-shrink-0 items-center gap-1 rounded-lg py-2 pr-2 text-xs font-medium text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
+      className="flex flex-shrink-0 items-center gap-1 rounded-lg dj-btn pr-2 text-xs font-medium text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte"
     >
       <ChevronLeft size={16} aria-hidden="true" />
       {depuis ? <TexteBilingue fr="Retour à l’appli" en="Back to the app" /> : <TexteBilingue fr="Ouvrir l’appli" en="Open the app" />}

@@ -329,7 +329,7 @@ export function EntreeContexteMenuPlus({
                     title={nom}
                     onClick={() => setType(o)}
                     className={
-                      "flex h-10 min-w-0 items-center justify-center gap-1.5 rounded-t-lg border-b-2 px-2 text-[12px] font-medium transition-all duration-150 " +
+                      "flex dj-btn min-w-0 items-center justify-center gap-1.5 rounded-t-lg border-b-2 px-2 text-[12px] font-medium transition-all duration-150 " +
                       (actif ? "flex-[3] border-dj-texte text-dj-texte" : "flex-1 border-transparent text-dj-texte-muet")
                     }>
                     <Icone size={14} aria-hidden className="flex-shrink-0" />
@@ -384,7 +384,7 @@ export function PanneauContexteToucher() {
               title={nom}
               onClick={() => setType(o)}
               className={
-                "flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-t-lg border-b-2 px-2 text-[12px] font-medium transition-all duration-150 " +
+                "flex dj-btn min-w-0 items-center justify-center gap-1.5 rounded-t-lg border-b-2 px-2 text-[12px] font-medium transition-all duration-150 " +
                 (actif ? "flex-[3] border-dj-texte text-dj-texte" : "flex-1 border-transparent text-dj-texte-muet")
               }>
               <Icone size={16} aria-hidden className="flex-shrink-0" />

@@ -120,7 +120,7 @@ export function EditeurElementPage({
         ) : (
           <span />
         )}
-        <Bouton onClick={enregistrer} disabled={envoi} className="!px-5 !py-2.5">
+        <Bouton onClick={enregistrer} disabled={envoi} >
           {envoi ? "Enregistrement..." : "Enregistrer"}
         </Bouton>
       </div>

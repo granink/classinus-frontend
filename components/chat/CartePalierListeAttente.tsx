@@ -98,7 +98,7 @@ export function CartePalierListeAttente({
         <button
           type="button"
           onClick={onPayer}
-          className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-3 text-base font-bold transition-colors ${
+          className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 dj-btn text-base font-medium transition-colors ${
             enAvant
               ? "bg-dj-accent-1 text-white hover:bg-dj-accent-2"
               : "border border-dj-bordure-forte bg-transparent text-dj-texte hover:bg-dj-surface-haute"

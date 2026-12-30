@@ -25,8 +25,8 @@ export function libelleStatutMcp(serveur: McpPersonnalise, teste: boolean): stri
   return teste ? "Connexion vérifiée" : "Pas encore testé";
 }
 
-const BOUTON_PRINCIPAL = "inline-flex items-center justify-center gap-1.5 rounded-lg bg-dj-accent-1 px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50";
-const BOUTON_SECONDAIRE = "inline-flex items-center justify-center gap-1.5 rounded-lg border border-dj-bordure px-3 py-2 text-xs font-semibold text-dj-texte transition-colors hover:bg-dj-surface-haute disabled:opacity-50";
+const BOUTON_PRINCIPAL = "inline-flex items-center justify-center gap-1.5 rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-xs font-medium text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50";
+const BOUTON_SECONDAIRE = "inline-flex items-center justify-center gap-1.5 rounded-lg border border-dj-bordure px-2.5 dj-btn text-xs font-medium text-dj-texte transition-colors hover:bg-dj-surface-haute disabled:opacity-50";
 
 // Logo du service dans le cadre carré de la carte (28/10/2026, demande Bourama : plus de prise grise).
 // La coche verte d'avant, signe que le serveur est connecté, reste en petite pastille dans le coin.
@@ -187,7 +187,7 @@ export function PanneauMcpPersonnalise({
             )}
             <button type="button" onClick={onBasculerActif} disabled={desactive} className={BOUTON_SECONDAIRE}>{serveur.actif ? "Désactiver" : "Activer"}</button>
             <button type="button" onClick={onModifier} disabled={desactive} className={BOUTON_SECONDAIRE}><Pencil size={13} />Modifier</button>
-            <button type="button" onClick={onSupprimer} disabled={desactive} className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--dj-erreur)]/30 px-3 py-2 text-xs font-semibold text-[var(--dj-erreur)] transition-colors hover:bg-dj-surface-haute disabled:opacity-50"><Trash2 size={13} />Supprimer</button>
+            <button type="button" onClick={onSupprimer} disabled={desactive} className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--dj-erreur)]/30 px-2.5 dj-btn text-xs font-medium text-[var(--dj-erreur)] transition-colors hover:bg-dj-surface-haute disabled:opacity-50"><Trash2 size={13} />Supprimer</button>
           </div>
         </>
       )}

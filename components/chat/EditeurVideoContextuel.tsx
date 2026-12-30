@@ -364,7 +364,7 @@ export function EditeurVideoContextuel({
                   if (!selectionnerZone) setZone(null);
                 }}
                 className={
-                  "inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors " +
+                  "inline-flex items-center gap-2 rounded-lg border px-2.5 dj-btn text-xs font-medium transition-colors " +
                   (selectionnerZone
                     ? "border-sky-400 bg-sky-400/15 text-dj-texte"
                     : "border-dj-bordure text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte")
@@ -537,7 +537,7 @@ export function EditeurVideoContextuel({
               type="button"
               onClick={envoyer}
               disabled={!peutEnvoyer}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-dj-accent-1 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-sm font-medium text-white shadow-sm transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
             >
               {t.demander}
             </button>

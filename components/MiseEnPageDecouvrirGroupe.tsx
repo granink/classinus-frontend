@@ -72,7 +72,7 @@ export function MiseEnPageDecouvrirGroupe({
                 key={sousPage.href}
                 href={avecDepuis(sousPage.href)}
                 replace
-                className={`rounded-xl px-3 py-2 text-sm transition-colors ${
+                className={`rounded-lg px-2.5 dj-btn text-sm transition-colors ${
                   actif
                     ? "bg-dj-surface-haute font-medium text-dj-texte"
                     : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"

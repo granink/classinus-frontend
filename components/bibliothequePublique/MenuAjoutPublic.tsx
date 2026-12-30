@@ -36,7 +36,7 @@ export function MenuAjoutPublic({ idsElementsAffiches, inputDossierRef, inputFic
                 selectionMultiple.activer();
                 setMenuAjoutOuvert(false);
               }}
-              className="flex items-center gap-2 rounded-cgpt-bouton border border-dj-bordure bg-dj-surface px-4 py-2 text-sm font-medium text-dj-texte shadow-lg transition-colors hover:border-dj-bordure-forte"
+              className="flex items-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface px-2.5 dj-btn text-sm font-medium text-dj-texte shadow-lg transition-colors hover:border-dj-bordure-forte"
             >
               Sélectionner
               <CheckSquare size={15} />
@@ -56,7 +56,7 @@ export function MenuAjoutPublic({ idsElementsAffiches, inputDossierRef, inputFic
               setCreationDossierOuverte(true);
               setMenuAjoutOuvert(false);
             }}
-            className="flex items-center gap-2 rounded-cgpt-bouton border border-dj-bordure bg-dj-surface px-4 py-2 text-sm font-medium text-dj-texte shadow-lg transition-colors hover:border-dj-bordure-forte"
+            className="flex items-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface px-2.5 dj-btn text-sm font-medium text-dj-texte shadow-lg transition-colors hover:border-dj-bordure-forte"
           >
             Nouveau dossier
             <FolderPlus size={15} />
@@ -70,7 +70,7 @@ export function MenuAjoutPublic({ idsElementsAffiches, inputDossierRef, inputFic
               setMenuAjoutOuvert(false);
               inputDossierRef.current?.click();
             }}
-            className="flex items-center gap-2 rounded-cgpt-bouton border border-dj-bordure bg-dj-surface px-4 py-2 text-sm font-medium text-dj-texte shadow-lg transition-colors hover:border-dj-bordure-forte"
+            className="flex items-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface px-2.5 dj-btn text-sm font-medium text-dj-texte shadow-lg transition-colors hover:border-dj-bordure-forte"
           >
             Importer un dossier
             <Upload size={15} />
@@ -79,7 +79,7 @@ export function MenuAjoutPublic({ idsElementsAffiches, inputDossierRef, inputFic
             onClick={() => {
               inputFichierRef.current?.click();
             }}
-            className="flex items-center gap-2 rounded-cgpt-bouton border border-dj-bordure bg-dj-surface px-4 py-2 text-sm font-medium text-dj-texte shadow-lg transition-colors hover:border-dj-bordure-forte"
+            className="flex items-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface px-2.5 dj-btn text-sm font-medium text-dj-texte shadow-lg transition-colors hover:border-dj-bordure-forte"
           >
             Importer des fichiers
             <Upload size={15} />
@@ -89,7 +89,7 @@ export function MenuAjoutPublic({ idsElementsAffiches, inputDossierRef, inputFic
               setModaleAjout("texte");
               setMenuAjoutOuvert(false);
             }}
-            className="flex items-center gap-2 rounded-cgpt-bouton border border-dj-bordure bg-dj-surface px-4 py-2 text-sm font-medium text-dj-texte shadow-lg transition-colors hover:border-dj-bordure-forte"
+            className="flex items-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface px-2.5 dj-btn text-sm font-medium text-dj-texte shadow-lg transition-colors hover:border-dj-bordure-forte"
           >
             Texte
             <FileText size={15} />
@@ -99,7 +99,7 @@ export function MenuAjoutPublic({ idsElementsAffiches, inputDossierRef, inputFic
               setModaleAjout("lien");
               setMenuAjoutOuvert(false);
             }}
-            className="flex items-center gap-2 rounded-cgpt-bouton border border-dj-bordure bg-dj-surface px-4 py-2 text-sm font-medium text-dj-texte shadow-lg transition-colors hover:border-dj-bordure-forte"
+            className="flex items-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface px-2.5 dj-btn text-sm font-medium text-dj-texte shadow-lg transition-colors hover:border-dj-bordure-forte"
           >
             Lien
             <IconLien size={15} />

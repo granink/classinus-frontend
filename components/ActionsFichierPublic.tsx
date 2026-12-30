@@ -75,7 +75,7 @@ export function ActionsFichierPublic({
         <button
           onClick={ajouter}
           disabled={ajoutEnCours || ajoute}
-          className="flex items-center gap-1.5 rounded-cgpt-bouton bg-dj-accent-1 px-4 py-2 text-sm font-semibold text-white transition-colors duration-200 ease-cgpt-doux hover:bg-dj-accent-2 disabled:pointer-events-none disabled:opacity-70"
+          className="flex items-center gap-1.5 rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-sm font-medium text-white transition-colors duration-200 ease-cgpt-doux hover:bg-dj-accent-2 disabled:pointer-events-none disabled:opacity-70"
         >
           {ajoutEnCours ? <Loader2 size={15} className="animate-spin" /> : ajoute ? <Check size={15} /> : <Library size={15} />}
           {ajoute ? "Ajouté" : "Ajouter à ma bibliothèque"}
@@ -85,7 +85,7 @@ export function ActionsFichierPublic({
             href={urlPublique}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 rounded-cgpt-bouton border border-dj-bordure px-3 py-2 text-sm text-dj-texte-muet transition-colors duration-200 ease-cgpt-doux hover:border-dj-bordure-forte hover:text-dj-texte"
+            className="flex items-center gap-1.5 rounded-lg border border-dj-bordure px-2.5 dj-btn text-sm text-dj-texte-muet transition-colors duration-200 ease-cgpt-doux hover:border-dj-bordure-forte hover:text-dj-texte"
           >
             <ExternalLink size={15} /> Ouvrir le site
           </a>

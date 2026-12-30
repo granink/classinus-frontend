@@ -48,14 +48,14 @@ export function BoutonsCompteVisiteur() {
       <Link
         href="/connexion"
         onClick={() => garderLeChatOuvert("/connexion")}
-        className="rounded-cgpt-bouton border border-dj-bordure bg-dj-surface-haute px-[22px] py-3 text-sm font-semibold text-dj-texte transition-colors duration-200 ease-cgpt-doux hover:border-dj-bordure-forte hover:bg-dj-surface active:scale-[.98]"
+        className="rounded-lg border border-dj-bordure bg-dj-surface-haute px-2.5 dj-btn text-sm font-medium text-dj-texte transition-colors duration-200 ease-cgpt-doux hover:border-dj-bordure-forte hover:bg-dj-surface active:scale-[.98]"
       >
         {t("Se connecter")}
       </Link>
       <Link
         href="/inscription"
         onClick={() => garderLeChatOuvert("/inscription")}
-        className="rounded-cgpt-bouton bg-dj-accent-1 px-[22px] py-3 text-sm font-semibold text-white transition-colors duration-200 ease-cgpt-doux hover:bg-dj-accent-2 active:scale-[.98]"
+        className="rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-sm font-medium text-white transition-colors duration-200 ease-cgpt-doux hover:bg-dj-accent-2 active:scale-[.98]"
       >
         {t("Créer un compte")}
       </Link>

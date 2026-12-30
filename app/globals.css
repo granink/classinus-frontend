@@ -1498,3 +1498,23 @@ html[data-chat-glisse="true"] .dj-decale-chat {
 [data-mode-element] [data-element-word] {
   pointer-events: auto;
 }
+
+/* Boutons avec texte : 28 px de haut (30/12/2026). Sur écran tactile, la zone qui
+   réagit au doigt dépasse de 6 px en haut et en bas, sans changer l'apparence. */
+@layer components {
+  .dj-btn {
+    min-height: 1.75rem;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+  }
+  @media (pointer: coarse) {
+    .dj-btn:not(.absolute):not(.fixed):not(.sticky) {
+      position: relative;
+    }
+    .dj-btn::after {
+      content: "";
+      position: absolute;
+      inset: -6px 0;
+    }
+  }
+}

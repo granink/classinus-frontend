@@ -87,7 +87,7 @@ export function SignalerProblemeModale({ onFerme }: { onFerme: () => void }) {
               Merci, ton message est bien arrivé. On le lit dès que possible.
             </p>
             <div className="mt-5 flex justify-end">
-              <Bouton onClick={fermer} className="!px-5 !py-2.5">
+              <Bouton onClick={fermer} >
                 Fermer
               </Bouton>
             </div>
@@ -117,10 +117,10 @@ export function SignalerProblemeModale({ onFerme }: { onFerme: () => void }) {
               </p>
             )}
             <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <Bouton variante="secondaire" onClick={fermer} disabled={enCours} className="!px-5 !py-2.5">
+              <Bouton variante="secondaire" onClick={fermer} disabled={enCours} >
                 Annuler
               </Bouton>
-              <Bouton onClick={envoyer} disabled={enCours || !pret} className="!px-5 !py-2.5">
+              <Bouton onClick={envoyer} disabled={enCours || !pret} >
                 {enCours ? "Envoi…" : "Envoyer"}
               </Bouton>
             </div>

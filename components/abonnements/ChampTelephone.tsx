@@ -143,7 +143,7 @@ export function ChampTelephone({
           aria-haspopup="listbox"
           aria-expanded={ouvert}
           onClick={() => (ouvert ? fermer() : ouvrirListe())}
-          className="flex flex-shrink-0 items-center gap-1.5 rounded-l-lg border-r border-dj-bordure px-3 py-2.5 text-base text-dj-texte transition-colors hover:bg-dj-surface-haute"
+          className="flex flex-shrink-0 items-center gap-1.5 rounded-l-lg border-r border-dj-bordure px-2.5 dj-btn text-base text-dj-texte transition-colors hover:bg-dj-surface-haute"
         >
           {choisi ? (
             <>

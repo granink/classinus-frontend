@@ -75,7 +75,7 @@ export function PageProfilPublic({ page }: { page: PageProfilPublique }) {
               key={cle}
               href={href}
               {...(externe ? { target: "_blank", rel: REL_EXTERNE } : {})}
-              className="inline-flex items-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface-haute px-3.5 py-2 text-sm font-medium text-dj-texte transition-colors hover:border-dj-bordure-forte"
+              className="inline-flex items-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface-haute px-2.5 dj-btn text-sm font-medium text-dj-texte transition-colors hover:border-dj-bordure-forte"
             >
               <Icone size={16} aria-hidden className="flex-shrink-0" />
               {libelle}
