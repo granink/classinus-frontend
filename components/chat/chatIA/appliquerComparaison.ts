@@ -40,6 +40,14 @@ export function appliquerComparaison(
     return copie;
   }
 
+  if (evenement.type === "comparaison_terminee") {
+    // modele null : c'est le modèle principal qui a fini.
+    const autres = comparaison.autres.map((r) => (r.modele === evenement.modele ? { ...r, fini: true } : r));
+    const principalFini = comparaison.principalFini || evenement.modele === null;
+    copie[i] = { ...message, comparaison: { ...comparaison, autres, principalFini } };
+    return copie;
+  }
+
   const reponses = Array.isArray(evenement.reponses) ? (evenement.reponses as ReponseComparee[]) : comparaison.autres;
   const texteEchec = obtenirLocale() === "en" ? "This model could not answer." : "Ce modèle n'a pas pu répondre.";
   copie[i] = versionsDeComparaison({ ...message, comparaison: { ...comparaison, autres: reponses } }, texteEchec);
