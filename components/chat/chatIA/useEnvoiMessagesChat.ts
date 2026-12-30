@@ -395,6 +395,7 @@ export function useEnvoiMessagesChat({ activerNotificationsPush, agentId, arrete
           // change le defaut, voir modeleSelectionne plus haut. Revalide
           // cote backend avant d'etre honore (api/chat.py:_resoudre_modele_force).
           modele: modeleEffectif?.modele_id ?? modeleActifProchainMessage() ?? modeleSelectionne,
+          ...(modeleEffectif?.autres?.length ? { comparaison: modeleEffectif.autres.map((m) => m.modele_id) } : {}),
           // Reglage Effort (04/10/2026) : effort de reflexion de DeepSeek, lu au
           // moment de l'envoi. Revalide cote backend (none, low, high, max).
           effort_reflexion: lireReglagesProchainMessage().effort,
@@ -643,6 +644,9 @@ export function useEnvoiMessagesChat({ activerNotificationsPush, agentId, arrete
             : {}),
           ...(ancienMessage.rechercheApprofondie ? { recherche_approfondie: true } : {}),
           modele: ancienMessage.modeleQuestion?.modele_id ?? modeleActifProchainMessage() ?? modeleSelectionne,
+          ...(ancienMessage.modeleQuestion?.autres?.length
+            ? { comparaison: ancienMessage.modeleQuestion.autres.map((m) => m.modele_id) }
+            : {}),
           // Reglage Effort (04/10/2026) : meme principe que l'envoi principal plus haut.
           effort_reflexion: lireReglagesProchainMessage().effort,
         },
@@ -680,7 +684,8 @@ export function useEnvoiMessagesChat({ activerNotificationsPush, agentId, arrete
   // remplace `messages.slice(0, index)` + la version choisie + SA suite
   // stockée, ne touche jamais aux autres branches, ni aux versions
   // situées plus loin dans la conversation.
-  function naviguerVersion(index: number, direction: -1 | 1) {
+  // `direction` : -1 ou +1 avec les flèches, un écart plus grand quand on touche le rond d'un autre modèle.
+  function naviguerVersion(index: number, direction: number) {
     // Seule une reponse que le modele est encore en train d'ecrire bloque la
     // navigation (les fleches sont alors grisees, voir navigationVersionsBloquee).
     // Des que la reponse est recue en entier, la navigation est immediate :
@@ -722,6 +727,18 @@ export function useEnvoiMessagesChat({ activerNotificationsPush, agentId, arrete
     }
   }
 
+  // Rond d'un modèle : pendant l'écriture on ne fait que regarder, ensuite c'est la version gardée.
+  function choisirReponseComparee(index: number, choisi: number) {
+    const message = messagesRef.current[index];
+    if (message?.comparaison) {
+      majMessages((prec) =>
+        prec.map((m, i) => (i === index && m.comparaison ? { ...m, comparaison: { ...m.comparaison, affiche: choisi } } : m))
+      );
+    } else if (message?.versionActive !== undefined && choisi !== message.versionActive) {
+      naviguerVersion(index, choisi - message.versionActive);
+    }
+  }
+
   function expliquerSelection(texteSelectionne: string) {
     // Signal non textuel (sélection de souris/tactile dans une réponse
     // assistant) converti en message texte classique, pas de nouveau
@@ -744,5 +761,5 @@ export function useEnvoiMessagesChat({ activerNotificationsPush, agentId, arrete
   // Dernier état des messages, lu par le rattachement ci dessous sans le rejouer à chaque rendu.
   const messagesRef = useRef(messages);
   messagesRef.current = messages;
-  return { envoyerMessage, regenererDepuis, editerMessage, naviguerVersion, expliquerSelection, messagesRef };
+  return { envoyerMessage, regenererDepuis, editerMessage, naviguerVersion, choisirReponseComparee, expliquerSelection, messagesRef };
 }

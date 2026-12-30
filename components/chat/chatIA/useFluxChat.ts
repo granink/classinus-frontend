@@ -3,6 +3,7 @@
 "use client";
 
 import { MessageAffiche, SegmentMessage } from "../BulleMessage";
+import { appliquerComparaison } from "./appliquerComparaison";
 import { finPremierParagraphe, finSurDeTexte } from "@/lib/paragrapheStream";
 import { useRef, useEffect, useContext } from "react";
 import { listeDomaines } from "@/lib/logosSites";
@@ -732,6 +733,10 @@ export function useFluxChat({ agentId, arretDemandeeRef, attentesFinFluxRef, ava
       pousserTexteAffichage(evenement.texte);
     } else if (evenement.type === "reponse_annulee") {
       annulerReponseAffichee();
+    } else if (evenement.type === "comparaison_debut" || evenement.type === "comparaison" || evenement.type === "comparaison_fin") {
+      // La fin range les réponses en versions : le texte en attente doit d'abord être entièrement écrit.
+      if (evenement.type === "comparaison_fin") viderToutImmediatement();
+      majMessages((prec) => appliquerComparaison(prec, evenement, agentId, conversationId));
     } else if (evenement.type === "meta") {
       setSauvegardeRecue(true);
       majMessages((prec) => {
