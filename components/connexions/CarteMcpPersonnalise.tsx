@@ -37,6 +37,11 @@ export function etatMcp(serveur: McpPersonnalise): EtatConnexion {
   return serveur.connecte ? "connecte" : serveur.a_reconnecter ? "reconnecter" : "deconnecte";
 }
 
+// L'adresse complète se lit sur la page du connecteur : la tuile n'en montre que le site.
+export function hoteMcp(url: string): string {
+  try { return new URL(url).hostname; } catch { return url; }
+}
+
 // La même tuile que les connecteurs de la plateforme, rangée dans la rubrique « Personnalisés ».
 export function CarteMcpPersonnalise({
   serveur,
@@ -62,7 +67,7 @@ export function CarteMcpPersonnalise({
     <TuileBase
       icone={<LogoMcp nom={serveur.nom} url={serveur.url} autresNoms={autresNoms} taille={22} />}
       nom={serveur.nom}
-      description={serveur.url}
+      description={hoteMcp(serveur.url)}
       etat={etat}
       libelle={libelle}
       desactive={desactive}

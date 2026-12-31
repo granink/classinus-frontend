@@ -231,7 +231,7 @@ export function McpPersonnalises({ serveurSeul, onFermer, fiche }: { serveurSeul
   }, [panneauSeulFerme, onFermer]);
 
   // Pendant le chargement, deux tuiles d'attente occupent la grille.
-  const serveursTrouves = serveurs.filter((s) => s.nom.toLocaleLowerCase().includes(recherche));
+  const serveursTrouves = serveurs.filter((s) => (s.nom + " " + s.url).toLocaleLowerCase().includes(recherche));
   const estConnecte = (s: McpPersonnalise) => etatMcp(s) === "connecte" || etatMcp(s) === "reconnecter";
   const serveursConnectes = serveursTrouves.filter(estConnecte);
   const serveursAutres = serveursTrouves.filter((s) => !estConnecte(s));
