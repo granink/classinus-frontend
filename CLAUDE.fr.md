@@ -126,7 +126,7 @@ Pour tout ajout :
 
 Décision du responsable du projet (22/10/2026), à ne jamais défaire. Le navigateur dessine
 lui-même les `<select>` et les `<input type="checkbox">`, sans notre thème.
-- Liste déroulante : `SelectPersonnalise` (option `compact` pour les rangées serrées). La liste est blanche, le choix se lit à une coche (jamais un bloc grisé), et un choix seul sur une page garde la taille de son texte (`chevronProche` dans un parent `w-fit`), pas un champ large presque vide.
+- Liste déroulante : `SelectPersonnalise` (option `compact` pour les rangées serrées). Tout autre panneau de choix (menu, volet) prend `CLASSE_PANNEAU_CHOIX` (`components/panneauChoix.ts`), jamais un style à lui. La liste est blanche, le choix se lit à une coche (jamais un bloc grisé), et un choix seul sur une page garde la taille de son texte (`chevronProche` dans un parent `w-fit`), pas un champ large presque vide.
 - Case à cocher : `CaseACocher`.
 - Ne jamais écrire `<select>` ni `<input type="checkbox">` ailleurs que dans ces
   deux composants. `tests/verifier-composants-natifs.mjs` tourne avant chaque

@@ -10,6 +10,7 @@
 // (lib/contexteChat.tsx) ; le parent ne fournit que ce qui depend de
 // l'ecran (quelle conversation est ouverte, quoi faire au clic).
 
+import { CLASSE_PANNEAU_CHOIX } from "@/components/panneauChoix";
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowDown, ArrowUp, Check, ChevronRight, GripVertical, MessageSquare, MoreVertical, Pencil, Pin, PinOff, Trash2, X } from "lucide-react";
@@ -802,7 +803,7 @@ export function MenuFil({ position, enSortie, epingle, onFermer, onEpingler, onR
       role="menu"
       data-menu-ligne-historique
       style={{ position: "fixed", top: position.haut, left: position.gauche, width: LARGEUR_MENU_PX }}
-      className={`z-[170] rounded-xl border border-dj-bordure bg-dj-surface p-1 shadow-lg ${
+      className={`z-[170] p-1.5 ${CLASSE_PANNEAU_CHOIX} ${
         enSortie ? "animate-cgpt-sortie-modal" : "animate-dj-fade-in-rapide"
       }`}
     >
