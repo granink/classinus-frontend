@@ -16,6 +16,15 @@ export type Proposition = {
   debut: string;
 };
 
+export type ChapitreSuivi = {
+  numero: number;
+  titre: string;
+  fini: boolean;
+  en_cours: boolean;
+  pages_prevues: number;
+  pages_ecrites: number;
+};
+
 export type DocumentLong = {
   id: string;
   titre: string;
@@ -28,6 +37,9 @@ export type DocumentLong = {
   url_apercu: string | null;
   livraison_en_attente?: boolean;
   preparation_propositions?: boolean;
+  etape?: string;
+  suivi?: ChapitreSuivi[];
+  pages_ecrites?: number;
   propositions?: Proposition[];
   relances_restantes?: number;
   message?: (LigneHistorique & { conversation_id?: string | null }) | null;
@@ -64,6 +76,8 @@ export function texteLivraison(donnees: DocumentLivre, locale: Locale): string {
 }
 
 export const lireDocumentLong = (id: string): Promise<DocumentLong> => appelerApi(`/api/documents-longs/${id}`);
+export const lireChapitre = (id: string, numero: number): Promise<{ numero: number; titre: string; texte: string }> =>
+  appelerApi(`/api/documents-longs/${id}/chapitres/${numero}`);
 export const arreterDocumentLong = (id: string): Promise<DocumentLong> =>
   appelerApi(`/api/documents-longs/${id}/arreter`, { method: "POST" });
 export const reprendreDocumentLong = (id: string): Promise<DocumentLong> =>
@@ -123,6 +137,10 @@ const FR = {
   echec: "La rédaction a échoué",
   interrompu: "Rédaction interrompue",
   chapitres: "{finis} chapitres sur {total}",
+  ecrites: "{pages} page(s) écrite(s)",
+  enCoursChapitre: "En cours d'écriture, {ecrites} sur {prevues}",
+  assemblage: "Mise en forme du document",
+  relecture: "Relecture de cohérence",
   arriere: "Tu peux continuer à discuter ou fermer la page.",
   arreter: "Arrêter",
   arretDemande: "Arrêt après l'étape en cours…",
@@ -163,6 +181,10 @@ const EN: typeof FR = {
   echec: "Writing failed",
   interrompu: "Writing interrupted",
   chapitres: "{finis} of {total} chapters",
+  ecrites: "{pages} page(s) written",
+  enCoursChapitre: "Being written, {ecrites} of {prevues}",
+  assemblage: "Laying out the document",
+  relecture: "Consistency review",
   arriere: "You can keep chatting or close the page.",
   arreter: "Stop",
   arretDemande: "Stopping after the current step…",

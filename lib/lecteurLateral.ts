@@ -124,6 +124,14 @@ type ContenuLecteurBase =
       proposition: Proposition;
       unite: string;
       surChoisir: () => void;
+    }
+  | {
+      // 31/12/2026, demande de Bourama : un chapitre déjà écrit se lit sans attendre le document complet.
+      genre: "chapitre";
+      id: string;
+      titre: string;
+      documentId: string;
+      numero: number;
     };
 
 export type ContenuLecteur = ContenuLecteurBase & OptionsLecteur;
