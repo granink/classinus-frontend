@@ -68,7 +68,7 @@ export function TuileBase({
   const connecte = etat === "connecte";
   const aReconnecter = etat === "reconnecter";
   const styleAction = connecte ? "text-dj-texte-muet hover:text-dj-texte"
-    : aReconnecter ? "bg-dj-accent-1 text-[#1A0D02] hover:bg-dj-accent-2"
+    : aReconnecter ? "bg-dj-texte text-dj-fond hover:opacity-90"
     : "bg-dj-choisi text-dj-texte hover:opacity-80";
   return (
     <article className={"relative flex min-w-0 items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-dj-surface-haute" + (aReconnecter ? " -order-1" : "")}>
