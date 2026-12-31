@@ -3,11 +3,11 @@
 // Une question envoyée à plusieurs modèles (30/12/2026, demande de Bourama). Fonctions pures.
 import type { MessageAffiche, VersionAlternative } from "@/components/chat/typesMessage";
 
-export const NOMBRE_MAX_MODELES_AJOUTES = 4;
-
-export type ReponseComparee = { modele: string; texte: string; erreur: boolean; id?: number | null };
+export type ReponseComparee = { modele: string; texte: string; erreur: boolean; id?: number | null; fini?: boolean };
 // Pendant que les modèles écrivent : la réponse principale reste dans le message, les autres ici.
-export type Comparaison = { principal: string | null; autres: ReponseComparee[]; affiche: number };
+export type Comparaison = { principal: string | null; autres: ReponseComparee[]; affiche: number; principalFini?: boolean };
+
+export const texteEchecModele = (locale: string) => (locale === "en" ? "This model could not answer." : "Ce modèle n'a pas pu répondre.");
 
 // Vrai dès qu'une des versions de cette réponse vient d'une comparaison.
 export function estComparaison(message: MessageAffiche): boolean {

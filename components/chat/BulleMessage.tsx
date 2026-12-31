@@ -89,6 +89,7 @@ function BulleMessageInterne({
   enAttente,
   estEnCoursDeGeneration,
   travailEnCours,
+  fluxOuvert,
   attenteAutorisation,
   raisonnement,
   raisonnementEnCours,
@@ -181,6 +182,8 @@ function BulleMessageInterne({
   // Vrai tant que la réponse de ce message n'est pas finie, y compris entre deux outils ou
   // pendant une confirmation (26/11/2026). Pilote la ligne des outils, voir OutilResultatBulle.tsx.
   travailEnCours?: boolean;
+  // Le tour n'est pas fini : sert aux ronds d'une question envoyée à plusieurs modèles.
+  fluxOuvert?: boolean;
   /** Une carte d'autorisation attend la réponse de l'utilisateur : rien ne se cherche. */
   attenteAutorisation?: boolean;
   raisonnement?: string;
@@ -658,7 +661,7 @@ function BulleMessageInterne({
             ce problème (pur découpage visuel, pas une boîte de scroll),
             tout en gardant exactement le même effet de repli. */}
         {!estUtilisateur && (
-          <ReponsesModeles message={message} modeles={modelesConnus} enCours={travailEnCours} onChoisir={onChoisirReponse} />
+          <ReponsesModeles message={message} modeles={modelesConnus} fluxOuvert={fluxOuvert} onChoisir={onChoisirReponse} />
         )}
         <div
           className="grid transition-[grid-template-rows] duration-300 ease-in-out"
@@ -1044,6 +1047,7 @@ function memeApparence(
     precedent.enAttente === suivant.enAttente &&
     precedent.estEnCoursDeGeneration === suivant.estEnCoursDeGeneration &&
     precedent.travailEnCours === suivant.travailEnCours &&
+    precedent.fluxOuvert === suivant.fluxOuvert &&
     precedent.attenteAutorisation === suivant.attenteAutorisation &&
     precedent.raisonnement === suivant.raisonnement &&
     precedent.raisonnementEnCours === suivant.raisonnementEnCours &&

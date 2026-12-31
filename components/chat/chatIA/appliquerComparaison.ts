@@ -3,7 +3,7 @@
 // Événements des modèles ajoutés à une question (30/12/2026). Fonction sortie de useFluxChat.ts.
 import type { MessageAffiche } from "../typesMessage";
 import type { EvenementFluxChat } from "./evenementsFluxChat";
-import { versionsDeComparaison, type ReponseComparee } from "@/lib/comparaisonModeles";
+import { texteEchecModele, versionsDeComparaison, type ReponseComparee } from "@/lib/comparaisonModeles";
 import { appelerApi } from "@/lib/api";
 import { obtenirLocale } from "@/lib/i18n/locale";
 
@@ -40,8 +40,15 @@ export function appliquerComparaison(
     return copie;
   }
 
+  if (evenement.type === "comparaison_modele_fin") {
+    // Un modèle a fini : sans "modele", c'est le principal.
+    const autres = comparaison.autres.map((r) => (r.modele === evenement.modele ? { ...r, fini: true, erreur: evenement.erreur === true } : r));
+    copie[i] = { ...message, comparaison: { ...comparaison, autres, principalFini: comparaison.principalFini || !evenement.modele } };
+    return copie;
+  }
+
   const reponses = Array.isArray(evenement.reponses) ? (evenement.reponses as ReponseComparee[]) : comparaison.autres;
-  const texteEchec = obtenirLocale() === "en" ? "This model could not answer." : "Ce modèle n'a pas pu répondre.";
+  const texteEchec = texteEchecModele(obtenirLocale());
   copie[i] = versionsDeComparaison({ ...message, comparaison: { ...comparaison, autres: reponses } }, texteEchec);
   // On lisait la réponse d'un autre modèle : c'est elle que la conversation reprend, aussi après rechargement.
   if (copie[i].versionActive && copie[i].id != null) {

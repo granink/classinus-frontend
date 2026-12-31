@@ -4,6 +4,8 @@ import { completerFinManquante, retirerQuestionsDoublees } from "@/lib/nettoyage
 import { separerBlocContexte } from "@/lib/contexteAjoute";
 import { detecterLangageCode } from "@/lib/texteColle";
 import { type ModeleReel } from "@/lib/modeleReponse";
+import { texteEchecModele } from "@/lib/comparaisonModeles";
+import { obtenirLocale } from "@/lib/i18n/locale";
 import { type MessageAffiche, type SegmentMessage, type VersionAlternative } from "./typesMessage";
 
 // Ajouté le 2026-07-23 (bug repéré par Bourama : en rechargeant un fil de
@@ -141,6 +143,7 @@ export interface LigneHistorique {
   meta?: {
     modele_reel?: ModeleReel | null;
     comparaison?: boolean;
+    echec?: boolean;
     outils?: MessageAffiche["outilsResultats"];
     pieces_jointes?: MessageAffiche["piecesJointes"];
     segments?: SegmentMessage[];
@@ -187,7 +190,8 @@ function ligneVersMessage(l: LigneHistorique): MessageAffiche {
     return {
       id: l.id ?? null,
       role: l.role,
-      content: l.content,
+      // Modèle qui n'a pas répondu à une question envoyée à plusieurs : texte dans la langue de l'écran.
+      content: l.meta?.echec === true ? texteEchecModele(obtenirLocale()) : l.content,
       created_at: l.created_at,
       modele: l.modele ?? null,
       modeleReel: l.meta?.modele_reel ?? null,

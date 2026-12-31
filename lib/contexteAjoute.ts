@@ -11,7 +11,6 @@
 //   dans la session du navigateur (sessionStorage), donc ils survivent à un rechargement de la page.
 // - Le "@" choisit le modèle de CETTE question seulement (décision de Bourama, 10/12/2026) : le sélecteur du haut
 //   du chat ne change pas. Le choix se montre dans la barre comme un élément joint, puis dans la bulle envoyée.
-import { NOMBRE_MAX_MODELES_AJOUTES } from "@/lib/comparaisonModeles";
 
 export type TypeElementContexte = "skill" | "fichier" | "connecteur" | "ressource" | "prompt";
 
@@ -164,7 +163,6 @@ export function basculerModeleQuestion(modele: ModeleChoisi) {
   if (!actuel) return definirModeleQuestion(modele);
   const tous = modelesDeLaQuestion(actuel);
   if (tous.some((m) => m.modele_id === modele.modele_id)) return retirerModeleQuestion(modele.modele_id);
-  if (tous.length > NOMBRE_MAX_MODELES_AJOUTES) return;
   definirModeleQuestion({ ...actuel, autres: [...(actuel.autres ?? []), modele] });
 }
 
