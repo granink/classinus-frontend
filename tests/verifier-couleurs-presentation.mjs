@@ -1,7 +1,7 @@
 // Plusieurs couleurs d'une présentation (26/12/2026) : marque des liens, et défauts d'affichage corrigés alors.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { avecAncreDe, couleursDeLien, sansAncre, versionDeLien, completerMarques } from "../lib/versionsDocument.ts";
+import { avecAncreDe, couleursDeLien, sansAncre, versionDeLien, completerMarques, estPresentation } from "../lib/versionsDocument.ts";
 
 const lien = "https://api.test/documents/a.pptx#version-2-lot-ab12cd34-suite";
 assert.deepEqual(versionDeLien(lien), { numero: 2, lot: "ab12cd34", suite: true, fini: false });
@@ -23,5 +23,10 @@ const outils = [`Document généré : ${lien} (aperçu : https://api.test/a_aper
 assert.equal(completerMarques(`[v2](${nu}) puis ${nu}.`, outils), `[v2](${lien}) puis ${lien}.`);
 assert.equal(completerMarques(`[v2](${lien})`, outils), `[v2](${lien})`);
 assert.equal(completerMarques(`${nu}?x=1 ${nu}.bak`, outils), `${nu}?x=1 ${nu}.bak`);
+
+// Lien signé (fichiers protégés) : la barre des couleurs reste affichée.
+assert.ok(estPresentation("https://api.test/documents/a.pptx?exp=1&sig=ab#version-1-lot-ab-fini"));
+assert.ok(!estPresentation("https://api.test/documents/a.docx?exp=1&sig=ab"));
+assert.ok(lire("components/chat/BarreCouleurs.tsx").includes("!estPresentation(url)"));
 
 console.log("Couleurs des présentations : OK");
