@@ -85,7 +85,7 @@ export const USAGES_PLATEFORME_DECOUVRIR: UsageDecouvrir[] = [
           "Connecte les applications et services proposés, comme GitHub, Notion, Higgsfield, Vercel, Railway, Supabase ou Render. Certaines demandent une autorisation sur le site du service, d'autres un jeton personnel à coller dans le champ prévu. Tu peux ensuite gérer ou retirer la connexion depuis la carte de l'application.",
         lien: {
           href: ROUTES_DOCUMENTATION.perso.appliMcp,
-          libelle: "Voir le guide Applications connectées",
+          libelle: "Voir le guide Connecteurs",
         },
       },
       {
@@ -113,7 +113,7 @@ export const USAGES_PLATEFORME_DECOUVRIR: UsageDecouvrir[] = [
       {
         question: "Qu'est-ce que MCP ?",
         reponse:
-          "MCP est le sigle de Model Context Protocol, un protocole qui permet à une IA de se connecter à des outils et à des services. Dans Classinus, tu peux ajouter tes propres connecteurs depuis la page Applications connectées.",
+          "MCP est le sigle de Model Context Protocol, un protocole qui permet à une IA de se connecter à des outils et à des services. Dans Classinus, tu peux ajouter tes propres connecteurs depuis la page Connecteurs.",
       },
       {
         question: "Puis-je utiliser Classinus depuis Claude ?",

@@ -207,7 +207,7 @@ export function PermissionsOutils({ groupe }: { groupe: string }) {
       <div>
         <p className="flex items-center gap-1.5 text-xs font-semibold text-dj-texte"><ShieldCheck size={14} />{t("Permissions des outils")}</p>
         <p className="mt-1 text-xs leading-5 text-dj-texte-muet">
-          {t("Choisis ce que Classinus peut faire avec cette application. Tu peux régler une catégorie entière, puis faire une exception outil par outil.")}
+          {t("Choisis ce que Classinus peut faire avec ce connecteur. Tu peux régler une catégorie entière, puis faire une exception outil par outil.")}
         </p>
       </div>
 

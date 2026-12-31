@@ -29,13 +29,13 @@ import { ADRESSE_MCP_PERSONNALISES } from "@/lib/ongletsMcp";
 import { obtenirLocale } from "@/lib/i18n/locale";
 import { traduireTexteInterface } from "@/lib/i18n/interface";
 import { CTACompteRequis } from "@/components/CTACompteRequis";
-import { CarteMcpPersonnalise, PanneauMcpPersonnalise, type ResultatTestMcp } from "@/components/connexions/CarteMcpPersonnalise";
+import { CarteMcpPersonnalise, etatMcp, PanneauMcpPersonnalise, type ResultatTestMcp } from "@/components/connexions/CarteMcpPersonnalise";
 import { PanneauFormulaireMcp, type ValeursMcp } from "@/components/connexions/PanneauFormulaireMcp";
 import { MenuAjouterMcp } from "@/components/connexions/MenuAjouterMcp";
 import { Skeleton } from "@/components/Skeleton";
 import { clesRequetes } from "@/lib/clesRequetes";
 import { lireViaCache } from "@/lib/lecturesPartagees";
-import { EmplacementAjout, EmplacementTuiles, RechercheConnexions, SignalNombreTuiles } from "@/lib/rechercheConnexions";
+import { EmplacementAjout, EmplacementConnectes, EmplacementTuiles, RechercheConnexions, SignalNombreTuiles } from "@/lib/rechercheConnexions";
 
 // Message prérempli envoyé au chat par le bouton « Le faire avec Classinus » (traduit à l'envoi).
 const TEXTE_DEMANDE_IA = "Je veux connecter un nouvel outil à Classinus avec un connecteur. Demande-moi lequel, puis cherche son connecteur officiel et propose-le moi.";
@@ -46,6 +46,7 @@ export function McpPersonnalises({ serveurSeul, onFermer, fiche }: { serveurSeul
   const recherche = useContext(RechercheConnexions);
   const emplacement = useContext(EmplacementAjout);
   const grille = useContext(EmplacementTuiles);
+  const grilleConnectes = useContext(EmplacementConnectes);
   const signalerNombre = useContext(SignalNombreTuiles);
   const ouvrirChatAvecTexte = useOuvrirChatAvecTexte();
   const [serveurs, setServeurs] = useState<McpPersonnalise[]>([]);
@@ -170,7 +171,7 @@ export function McpPersonnalises({ serveurSeul, onFermer, fiche }: { serveurSeul
       const resultat = await demarrerConnexionMcpPersonnalise(serveur.id);
       memoriserRetourConnexion(fiche
         ? { href: adresseFiche({ perso: serveur.id }, fiche.onglet), libelle: "à ton connecteur" }
-        : { href: ADRESSE_MCP_PERSONNALISES, libelle: "à tes applications MCP" });
+        : { href: ADRESSE_MCP_PERSONNALISES, libelle: "à tes connecteurs" });
       window.location.assign(resultat.url);
     } catch (e) {
       gererErreur(e);
@@ -230,8 +231,12 @@ export function McpPersonnalises({ serveurSeul, onFermer, fiche }: { serveurSeul
   }, [panneauSeulFerme, onFermer]);
 
   // Pendant le chargement, deux tuiles d'attente occupent la grille.
-  const nombreTuiles = chargement ? 2 : serveurs.filter((s) => s.nom.toLocaleLowerCase().includes(recherche)).length;
-  useEffect(() => { signalerNombre(nombreTuiles); }, [signalerNombre, nombreTuiles]);
+  const serveursTrouves = serveurs.filter((s) => s.nom.toLocaleLowerCase().includes(recherche));
+  const estConnecte = (s: McpPersonnalise) => etatMcp(s) === "connecte" || etatMcp(s) === "reconnecter";
+  const serveursConnectes = serveursTrouves.filter(estConnecte);
+  const serveursAutres = serveursTrouves.filter((s) => !estConnecte(s));
+  const nombreAutres = chargement ? 2 : serveursAutres.length;
+  useEffect(() => { signalerNombre(nombreAutres, serveursConnectes.length); }, [signalerNombre, nombreAutres, serveursConnectes.length]);
 
   if (sansCompte && !serveurSeul) {
     return <CTACompteRequis texte="Connecte-toi ou crée un compte pour gérer tes connecteurs personnalisés." />;
@@ -242,7 +247,6 @@ export function McpPersonnalises({ serveurSeul, onFermer, fiche }: { serveurSeul
   const nomsAutres = (serveur: McpPersonnalise) => serveurs.filter((s) => s.id !== serveur.id).map((s) => s.nom);
   const serveurFormulaire = formulaire && formulaire !== "nouveau" ? serveurs.find((s) => s.id === formulaire) ?? null : null;
   const panneauOuvert = !!serveurDetail || !!formulaire;
-  const serveursTrouves = serveurs.filter((s) => s.nom.toLocaleLowerCase().includes(recherche));
 
   const actions = (serveur: McpPersonnalise) => ({
     serveur,
@@ -283,29 +287,31 @@ export function McpPersonnalises({ serveurSeul, onFermer, fiche }: { serveurSeul
   );
   if (serveurSeul) return panneaux;
 
+  const tuile = (serveur: McpPersonnalise) => (
+    <CarteMcpPersonnalise
+      key={serveur.id}
+      serveur={serveur}
+      autresNoms={nomsAutres(serveur)}
+      occupe={enCours === serveur.id}
+      desactive={!!enCours}
+      onVoirPlus={() => router.push(adresseFiche({ perso: serveur.id }))}
+      onActiver={() => void basculerActif(serveur)}
+      onConnecterOAuth={() => void connecterOAuth(serveur)}
+    />
+  );
   const tuiles = chargement
     ? [0, 1].map((i) => (
         <div key={i} aria-busy="true" className="flex items-center gap-3 p-2">
           <Skeleton className="h-11 w-11 shrink-0 rounded-xl" />
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <Skeleton className="h-4 w-1/3 rounded-md" />
-            <Skeleton className="h-3 w-3/4 rounded-md" />
+            <Skeleton className="h-3 w-full rounded-md" />
+            <Skeleton className="h-3 w-2/3 rounded-md" />
           </div>
           <Skeleton className="h-8 w-20 rounded-full" />
         </div>
       ))
-    : serveursTrouves.map((serveur) => (
-        <CarteMcpPersonnalise
-          key={serveur.id}
-          serveur={serveur}
-          autresNoms={nomsAutres(serveur)}
-          occupe={enCours === serveur.id}
-          desactive={!!enCours}
-          onVoirPlus={() => router.push(adresseFiche({ perso: serveur.id }))}
-          onActiver={() => void basculerActif(serveur)}
-          onConnecterOAuth={() => void connecterOAuth(serveur)}
-        />
-      ));
+    : serveursAutres.map(tuile);
 
   return (
     <>
@@ -319,6 +325,7 @@ export function McpPersonnalises({ serveurSeul, onFermer, fiche }: { serveurSeul
         emplacement,
       )}
       {grille && createPortal(tuiles, grille)}
+      {grilleConnectes && createPortal(serveursConnectes.map(tuile), grilleConnectes)}
 
       {!panneauOuvert && erreur && <div role="alert" className="animate-dj-fade-in-rapide motion-reduce:animate-none flex items-start gap-2 rounded-xl border border-[var(--dj-erreur)]/30 p-3 text-sm text-[var(--dj-erreur)]"><CircleAlert size={17} className="mt-0.5 shrink-0" />{erreur}</div>}
       {!panneauOuvert && message && <p role="status" className="animate-dj-fade-in-rapide motion-reduce:animate-none rounded-xl border border-dj-bordure p-3 text-sm text-dj-texte">{message}</p>}

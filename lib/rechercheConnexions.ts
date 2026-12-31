@@ -13,4 +13,7 @@ export const EmplacementAjout = createContext<HTMLElement | null>(null);
 // 27/12/2026, demande de Bourama : les connecteurs ajoutés par la personne sont des tuiles de la même grille que
 // les autres. La page fournit l'emplacement, la liste les y place et annonce combien elle en montre.
 export const EmplacementTuiles = createContext<HTMLElement | null>(null);
-export const SignalNombreTuiles = createContext<(nombre: number) => void>(() => undefined);
+export const SignalNombreTuiles = createContext<(autres: number, connectes: number) => void>(() => undefined);
+
+// 31/12/2026, demande de Bourama : les connecteurs connectés (ou à reconnecter) sont rangés en haut de la page.
+export const EmplacementConnectes = createContext<HTMLElement | null>(null);

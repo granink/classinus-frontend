@@ -55,7 +55,7 @@ export const SqueletteTelephone = () => <Groupes groupes={[[{}], [{}, {}]]} />;
 export const SqueletteUneLigne = () => <SqueletteLigne />;
 export const SqueletteMemoire = () => <SqueletteListeMemoire />;
 
-// Les deux onglets Skills et Appli MCP, puis la liste des skills.
+// Les deux onglets Skills et Connecteurs, puis la liste des skills.
 export function SquelettePlugins() {
   return (
     <div className="flex flex-col gap-4" aria-hidden>

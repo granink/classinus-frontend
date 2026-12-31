@@ -8,12 +8,12 @@ import { useRouter } from "next/navigation";
 import { adresseFiche } from "@/lib/fichesConnecteurs";
 import { APPLIS_DISPONIBLES } from "@/lib/outils";
 import { statutConnexion, demarrerConnexion, deconnecterApplication } from "@/lib/api";
-import { JETONS, descriptionConnexion } from "@/lib/connexionsApplis";
+import { JETONS, descriptionCourte, descriptionConnexion } from "@/lib/connexionsApplis";
 import { ErreurApi, messageErreur } from "@/lib/erreurs";
 import { memoriserRetourConnexion, oublierRetourConnexion } from "@/lib/retourApresConnexion";
 import { ROUTES_PERSONNALISER } from "@/lib/routesPersonnaliser";
 import { CTACompteRequis } from "@/components/CTACompteRequis";
-import { EmplacementAjout, EmplacementTuiles, RechercheConnexions, SignalNombreTuiles } from "@/lib/rechercheConnexions";
+import { EmplacementAjout, EmplacementConnectes, EmplacementTuiles, RechercheConnexions, SignalNombreTuiles } from "@/lib/rechercheConnexions";
 import { McpPersonnalises } from "@/components/connexions/McpPersonnalises";
 import { ConnecteursAjoutes } from "@/components/connexions/ConnecteursAjoutes";
 import { type EtatConnexion } from "@/components/connexions/CarteConnexion";
@@ -51,7 +51,13 @@ function EspaceConnexionsContenu() {
   const [emplacementAjout, setEmplacementAjout] = useState<HTMLDivElement | null>(null);
   const [grilleProposes, setGrilleProposes] = useState<HTMLDivElement | null>(null);
   const [grillePerso, setGrillePerso] = useState<HTMLDivElement | null>(null);
+  const [grilleConnectes, setGrilleConnectes] = useState<HTMLDivElement | null>(null);
   const [nombreTuiles, setNombreTuiles] = useState(0);
+  const [nombrePersoConnectes, setNombrePersoConnectes] = useState(0);
+  const signalerNombres = useCallback((autres: number, connectes: number) => {
+    setNombreTuiles(autres);
+    setNombrePersoConnectes(connectes);
+  }, []);
   const [nombreProposes, setNombreProposes] = useState(0);
   const [versionPerso, setVersionPerso] = useState(0);
   const [lignes, setLignes] = useState<Record<string, Ligne>>({});
@@ -63,7 +69,11 @@ function EspaceConnexionsContenu() {
   const recharger = useCallback(async () => {
     oublierRetourConnexion();
     setErreur(null);
-    setLignes(Object.fromEntries(APPLIS_AFFICHEES.map((app) => [app.nom, { etat: "chargement" as const }])));
+    // Au réessai, les connecteurs déjà connus gardent leur place : seuls les autres repassent en vérification.
+    setLignes((avant) => Object.fromEntries(APPLIS_AFFICHEES.map((app) => {
+      const connue = avant[app.nom];
+      return [app.nom, connue && connue.etat !== "erreur" ? connue : { etat: "chargement" as const }];
+    })));
     const resultats = await Promise.all(APPLIS_AFFICHEES.map(async (app) => {
       try {
         const statut = await statutConnexion(app.nom);
@@ -95,7 +105,7 @@ function EspaceConnexionsContenu() {
 
   const lancerConnexion = async (service: string) => {
     const { url } = await demarrerConnexion(service);
-    memoriserRetourConnexion({ href: ROUTES_PERSONNALISER.connexions, libelle: "à tes applications MCP" });
+    memoriserRetourConnexion({ href: ROUTES_PERSONNALISER.connexions, libelle: "à tes connecteurs" });
     window.location.assign(url);
   };
 
@@ -116,7 +126,7 @@ function EspaceConnexionsContenu() {
     }
   };
 
-  if (sansCompte) return <CTACompteRequis texte="Connecte-toi ou crée un compte pour gérer tes applications MCP." />;
+  if (sansCompte) return <CTACompteRequis texte="Connecte-toi ou crée un compte pour gérer tes connecteurs." />;
 
   const appPanneau = APPLIS_AFFICHEES.find((app) => app.nom === panneau);
   const lignePanneau = appPanneau ? lignes[appPanneau.nom] ?? { etat: "chargement" as const } : null;
@@ -124,65 +134,83 @@ function EspaceConnexionsContenu() {
   // La recherche porte sur le nom et sur la description, dans la langue affichée.
   const terme = recherche.trim().toLocaleLowerCase();
   const trouvees = APPLIS_AFFICHEES.filter((app) =>
-    !terme || [app.label, traduireTexteInterface(descriptionConnexion(app.nom), obtenirLocale())].some((t) => t.toLocaleLowerCase().includes(terme)),
+    !terme || [app.label, ...[descriptionCourte(app.nom), descriptionConnexion(app.nom)].map((d) => traduireTexteInterface(d, obtenirLocale()))].some((t) => t.toLocaleLowerCase().includes(terme)),
   );
+  // Connectés (ou à reconnecter) : rangés en haut, et retirés de leur catégorie. Ceux à reconnecter d'abord.
+  const estConnecte = (nom: string) => lignes[nom]?.etat === "connecte" || lignes[nom]?.etat === "reconnecter";
+  const dansLeFiltre = (nom: string) => filtre === TOUS || filtre === categorieConnexion(nom);
+  const connectes = trouvees.filter((a) => estConnecte(a.nom) && dansLeFiltre(a.nom))
+    .sort((a, b) => Number(lignes[b.nom]?.etat === "reconnecter") - Number(lignes[a.nom]?.etat === "reconnecter"));
+  const persoVisible = filtre === TOUS || filtre === ONGLET_MCP_PERSONNALISES;
+  const aDesConnectes = connectes.length > 0 || (persoVisible && nombrePersoConnectes > 0);
   const sections = CATEGORIES_AFFICHEES
     .filter((c) => filtre === TOUS || filtre === c.valeur)
-    .map((c) => ({ ...c, applications: trouvees.filter((a) => categorieConnexion(a.nom) === c.valeur) }))
+    .map((c) => ({ ...c, applications: trouvees.filter((a) => categorieConnexion(a.nom) === c.valeur && !estConnecte(a.nom)) }))
     .filter((c) => c.applications.length > 0 || (c.valeur === "autres" && filtre === TOUS && nombreProposes > 0));
   if (filtre === TOUS && nombreProposes > 0 && !sections.some((c) => c.valeur === "autres")) sections.push({ valeur: "autres", libelle: "Autres", applis: [], applications: [] });
   // 30/12/2026, demande de Bourama : les connecteurs ajoutés par la personne ont leur propre rubrique,
   // en bas de la page. « Autres » ne garde que les connecteurs proposés à tous.
-  if (filtre === ONGLET_MCP_PERSONNALISES || (filtre === TOUS && nombreTuiles > 0)) sections.push({ valeur: ONGLET_MCP_PERSONNALISES, libelle: "Personnalisés", applis: [], applications: [] });
+  if (persoVisible && nombreTuiles > 0) sections.push({ valeur: ONGLET_MCP_PERSONNALISES, libelle: "Personnalisés", applis: [], applications: [] });
+
+  const tuileAppli = (app: (typeof APPLIS_AFFICHEES)[number]) => {
+    const ligne = lignes[app.nom] ?? { etat: "chargement" as const };
+    return (
+      <TuileConnexion
+        key={app.nom}
+        app={app}
+        description={descriptionCourte(app.nom)}
+        etat={ligne.etat}
+        occupee={enCours === app.nom}
+        desactive={!!enCours}
+        onOuvrir={() => router.push(adresseFiche({ service: app.nom }))}
+        onAction={() => app.modeConnexion === "jeton" ? setPanneau(app.nom) : ligne.etat === "erreur" ? void recharger() : void depuisCarte(app.nom, () => lancerConnexion(app.nom))}
+      />
+    );
+  };
+  const GRILLE = "grid grid-cols-[repeat(auto-fill,minmax(min(17rem,100%),1fr))] gap-x-4 gap-y-1";
 
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-center gap-2">
       <label className="relative block min-w-0 flex-1">
-        <span className="sr-only">Rechercher une appli</span>
+        <span className="sr-only">Rechercher un connecteur</span>
         <Search size={16} aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-dj-texte-muet" />
         <input
           type="search"
           value={recherche}
           onChange={(e) => setRecherche(e.target.value)}
-          placeholder="Rechercher une appli"
+          placeholder="Rechercher un connecteur"
           className="w-full rounded-cgpt-bouton border border-dj-bordure bg-dj-surface py-2.5 pl-9 pr-3 text-sm text-dj-texte outline-none transition-colors placeholder:text-dj-texte-muet focus:border-dj-bordure-forte"
         />
       </label>
         <div ref={setEmplacementAjout} />
       </div>
-      <OngletsSegment onglets={FILTRES} valeur={filtre} onChange={setFiltre} ariaLabel="Catégories d'applis" />
+      <OngletsSegment onglets={FILTRES} valeur={filtre} onChange={setFiltre} ariaLabel="Catégories de connecteurs" />
         <div key={filtre} className="flex animate-dj-fade-in-rapide flex-col gap-5 motion-reduce:animate-none">
           <p className="max-w-3xl text-sm leading-6 text-dj-texte-muet">
             Relie les services que tu utilises à Classinus. Chaque connexion est personnelle : les autorisations sont accordées par ton fournisseur et ne doivent pas être partagées avec d’autres comptes.
           </p>
           {erreur && <div role="alert" className="flex items-start gap-2 rounded-xl border border-[var(--dj-erreur)]/30 p-3 text-sm text-[var(--dj-erreur)]"><CircleAlert size={17} className="mt-0.5 shrink-0" />{erreur}</div>}
-          {sections.length === 0 && <p className="text-sm text-dj-texte-muet">Aucune appli proposée ne correspond à ta recherche.</p>}
+          {sections.length === 0 && !aDesConnectes && filtre !== ONGLET_MCP_PERSONNALISES && <p className="text-sm text-dj-texte-muet">Aucun connecteur proposé ne correspond à ta recherche.</p>}
+          {/* Reste monté même vide : les tuiles personnalisées connectées y sont placées par leur liste. */}
+          <div className={aDesConnectes ? "flex animate-dj-fade-in-rapide flex-col gap-2 motion-reduce:animate-none" : "hidden"}>
+            <h2 className="text-sm font-semibold text-dj-texte">Connectés</h2>
+            <div className={GRILLE}>
+              {connectes.map(tuileAppli)}
+              {persoVisible && <div ref={setGrilleConnectes} className="contents" />}
+            </div>
+          </div>
           {sections.map((section) => (
             <div key={section.valeur} className="flex flex-col gap-2">
               <h2 className="text-sm font-semibold text-dj-texte">{section.libelle}</h2>
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(min(17rem,100%),1fr))] gap-x-4 gap-y-1">
-                {section.applications.map((app) => {
-                  const ligne = lignes[app.nom] ?? { etat: "chargement" as const };
-                  return (
-                    <TuileConnexion
-                      key={app.nom}
-                      app={app}
-                      description={descriptionConnexion(app.nom)}
-                      etat={ligne.etat}
-                      occupee={enCours === app.nom}
-                      desactive={!!enCours}
-                      onOuvrir={() => router.push(adresseFiche({ service: app.nom }))}
-                      onAction={() => app.modeConnexion === "jeton" ? setPanneau(app.nom) : ligne.etat === "erreur" ? void recharger() : void depuisCarte(app.nom, () => lancerConnexion(app.nom))}
-                    />
-                  );
-                })}
+              <div className={GRILLE}>
+                {section.applications.map(tuileAppli)}
                 {section.valeur === "autres" && <div ref={setGrilleProposes} className="contents" />}
                 {section.valeur === ONGLET_MCP_PERSONNALISES && <div ref={setGrillePerso} className="contents" />}
               </div>
             </div>
           ))}
-          {filtre === ONGLET_MCP_PERSONNALISES && nombreTuiles === 0 && <p className="text-sm text-dj-texte-muet">{terme ? "Aucun de tes connecteurs ne correspond à ta recherche." : "Aucun connecteur personnalisé. Utilise « Ajouter » pour commencer."}</p>}
+          {filtre === ONGLET_MCP_PERSONNALISES && nombreTuiles === 0 && nombrePersoConnectes === 0 && <p className="text-sm text-dj-texte-muet">{terme ? "Aucun de tes connecteurs ne correspond à ta recherche." : "Aucun connecteur personnalisé. Utilise « Ajouter » pour commencer."}</p>}
         {appPanneau && lignePanneau && (
           <PanneauConnexion
             app={appPanneau}
@@ -200,7 +228,8 @@ function EspaceConnexionsContenu() {
       <RechercheConnexions.Provider value={terme}>
         <EmplacementAjout.Provider value={emplacementAjout}>
           <EmplacementTuiles.Provider value={grillePerso}>
-            <SignalNombreTuiles.Provider value={setNombreTuiles}>
+            <EmplacementConnectes.Provider value={persoVisible ? grilleConnectes : null}>
+            <SignalNombreTuiles.Provider value={signalerNombres}>
               <div key={versionPerso} className="contents"><McpPersonnalises /></div>
               {filtre !== ONGLET_MCP_PERSONNALISES && (
                 <EmplacementTuiles.Provider value={grilleProposes}>
@@ -208,6 +237,7 @@ function EspaceConnexionsContenu() {
                 </EmplacementTuiles.Provider>
               )}
             </SignalNombreTuiles.Provider>
+            </EmplacementConnectes.Provider>
           </EmplacementTuiles.Provider>
         </EmplacementAjout.Provider>
       </RechercheConnexions.Provider>

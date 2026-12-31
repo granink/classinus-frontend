@@ -189,7 +189,7 @@ export default function PageDecouvrirUsages() {
         <p className="mt-4 max-w-2xl text-base leading-relaxed text-dj-texte">
           Tu peux partir d'une idée, d'un document, d'un projet, d'un code à analyser ou d'un service à connecter.
           Classinus te permet de choisir un modèle d'IA, de configurer des agents, de rechercher des informations,
-          de créer des fichiers, de programmer et d'utiliser tes applications connectées. Les outils d'étude sont
+          de créer des fichiers, de programmer et d'utiliser tes connecteurs. Les outils d'étude sont
           facultatifs : ils ne sont pas le cœur de Classinus. Choisis ton objectif
           pour découvrir les fonctions et leurs limites.
         </p>

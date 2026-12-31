@@ -305,7 +305,7 @@ export const QUESTIONS_GENERALES_CLASSINUS: QuestionReponse[] = [
   {
     question: "Classinus est-il un modèle d'intelligence artificielle ?",
     reponse:
-      "Non. Classinus est une plateforme qui réunit des modèles d'IA et les accompagne d'agents personnalisables, d'applications connectées, de recherche, de création de documents et d'outils de développement. Les modèles disponibles dépendent des options activées dans l'application.",
+      "Non. Classinus est une plateforme qui réunit des modèles d'IA et les accompagne d'agents personnalisables, de connecteurs, de recherche, de création de documents et d'outils de développement. Les modèles disponibles dépendent des options activées dans l'application.",
   },
   {
     question: "Classinus est-il un outil d'étude ou de productivité ?",
@@ -435,7 +435,7 @@ export const RESUME_CLASSINUS = {
     "Recherche web, recherche d'images et de vidéos, publications scientifiques, livres numériques et documents d'archives",
     "Création et export de documents PDF, Word, Excel, PowerPoint, LaTeX, CSV et JSON",
     "Écriture et exécution de code dans un espace isolé, avec possibilité de travailler sur des projets et fichiers",
-    "Bibliothèque (fichiers et créations), Paramètres (skills, mémoire, configuration, applications connectées) et Communauté (bibliothèque, skills et produits partagés) pour organiser tes ressources et découvrir celles des autres",
+    "Bibliothèque (fichiers et créations), Paramètres (skills, mémoire, configuration, connecteurs) et Communauté (bibliothèque, skills et produits partagés) pour organiser tes ressources et découvrir celles des autres",
     "Génération d'images et de vidéos avec le catalogue d'effets Higgsfield, depuis Classinus",
     "Page profil publique (classinus.com/ton-nom) avec bio, liens, contacts et produits, visible seulement si la personne rend son profil public",
     "Accès sur le web, Android et Windows, avec des outils adaptés à chaque appareil",

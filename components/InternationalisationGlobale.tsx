@@ -4,7 +4,7 @@
 
 import { useEffect, useRef } from "react";
 import { EVENEMENT_LOCALE_CLASSINUS, obtenirLocale, type Locale } from "@/lib/i18n/locale";
-import { traduireTexteInterface } from "@/lib/i18n/interface";
+import { chargerDictionnaireAnglais, dictionnaireAnglaisPret, traduireTexteInterface } from "@/lib/i18n/interface";
 
 type ValeurTraduisible = { source: string; applique: string };
 
@@ -107,6 +107,10 @@ export function InternationalisationGlobale() {
       document.documentElement.lang = localeRef.current;
       // Après un retour au français, les textes d'origine sont restaurés : plus rien à surveiller.
       traductionActive.current = localeRef.current === "en";
+      // Le dictionnaire anglais se charge à la demande : les textes déjà à l'écran à ce moment sont repris à son arrivée.
+      if (traductionActive.current && !dictionnaireAnglaisPret()) {
+        void chargerDictionnaireAnglais().then(() => { if (dictionnaireAnglaisPret()) appliquerPartout(); });
+      }
     };
 
     localeRef.current = obtenirLocale();

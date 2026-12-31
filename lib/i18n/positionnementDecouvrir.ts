@@ -18,8 +18,8 @@ export const EN_POSITIONNEMENT_DECOUVRIR: Record<string, string> = {
   "Facultatif": "Optional",
 
   // Page des usages
-  "Tu peux partir d'une idée, d'un document, d'un projet, d'un code à analyser ou d'un service à connecter. Classinus te permet de choisir un modèle d'IA, de configurer des agents, de rechercher des informations, de créer des fichiers, de programmer et d'utiliser tes applications connectées. Les outils d'étude, de concentration et de partage par code sont facultatifs : ils ne sont pas le cœur de Classinus. Choisis ton objectif pour découvrir les fonctions et leurs limites.":
-    "You can start from an idea, a document, a project, code to analyze, or a service to connect. Classinus lets you choose an AI model, configure agents, search for information, create files, program, and use your connected apps. The study, focus, and code-sharing tools are optional: they are not the core of Classinus. Choose your goal to discover the features and their limits.",
+  "Tu peux partir d'une idée, d'un document, d'un projet, d'un code à analyser ou d'un service à connecter. Classinus te permet de choisir un modèle d'IA, de configurer des agents, de rechercher des informations, de créer des fichiers, de programmer et d'utiliser tes connecteurs. Les outils d'étude, de concentration et de partage par code sont facultatifs : ils ne sont pas le cœur de Classinus. Choisis ton objectif pour découvrir les fonctions et leurs limites.":
+    "You can start from an idea, a document, a project, code to analyze, or a service to connect. Classinus lets you choose an AI model, configure agents, search for information, create files, program, and use your connectors. The study, focus, and code-sharing tools are optional: they are not the core of Classinus. Choose your goal to discover the features and their limits.",
   "Écris ta question, joins un document ou une image, partage un extrait de code ou indique une page à consulter.":
     "Write your question, attach a document or an image, share a code snippet, or point to a page to consult.",
   "Demande une explication pas à pas, une recherche de sources, un document, du code ou un support adapté à ton travail.":
@@ -92,7 +92,7 @@ export const EN_POSITIONNEMENT_DECOUVRIR: Record<string, string> = {
   "Connecter les applications proposées": "Connect the offered apps",
   "Connecte les applications et services proposés, comme GitHub, Notion, Railway ou Supabase, puis gère les autorisations depuis ton compte.":
     "Connect the offered apps and services, such as GitHub, Notion, Railway, or Supabase, then manage permissions from your account.",
-  "Voir le guide Applications connectées": "See the Connected apps guide",
+  "Voir le guide Connecteurs": "See the Connectors guide",
   "Ajouter tes propres connecteurs": "Add your own connectors",
   "Si tu disposes d'un connecteur, tu peux l'ajouter pour que Classinus puisse travailler avec tes propres outils et services.":
     "If you have a connector, you can add it so Classinus can work with your own tools and services.",
@@ -106,8 +106,8 @@ export const EN_POSITIONNEMENT_DECOUVRIR: Record<string, string> = {
   "Classinus propose des connecteurs vers des applications et des services, comme GitHub, Notion, Railway ou Supabase. Tu peux aussi ajouter tes propres connecteurs. La liste exacte des connecteurs disponibles est indiquée dans l'application.":
     "Classinus offers integrations with apps and services, such as GitHub, Notion, Railway, or Supabase. You can also add your own connectors. The exact list of available integrations is shown in the app.",
   "Qu'est-ce que MCP ?": "What is MCP?",
-  "MCP est le sigle de Model Context Protocol, un protocole qui permet à une IA de se connecter à des outils et à des services. Dans Classinus, tu peux ajouter tes propres connecteurs depuis la page Applications connectées.":
-    "MCP stands for Model Context Protocol, a protocol that lets an AI connect to tools and services. In Classinus, you can add your own connectors from the Connected apps page.",
+  "MCP est le sigle de Model Context Protocol, un protocole qui permet à une IA de se connecter à des outils et à des services. Dans Classinus, tu peux ajouter tes propres connecteurs depuis la page Connecteurs.":
+    "MCP stands for Model Context Protocol, a protocol that lets an AI connect to tools and services. In Classinus, you can add your own connectors from the Connectors page.",
   "Puis-je utiliser Classinus depuis Claude ?": "Can I use Classinus from Claude?",
   "Oui. Un connecteur dédié permet d'utiliser Classinus depuis Claude. Le guide de connexion détaille les étapes.":
     "Yes. A dedicated connector lets you use Classinus from Claude. The connection guide details the steps.",
@@ -179,8 +179,8 @@ export const EN_POSITIONNEMENT_DECOUVRIR: Record<string, string> = {
     "Browse the Higgsfield effects catalog, still in Beta, and start an image or video generation from Classinus.",
   "Découvrir Higgsfield":
     "Discover Higgsfield",
-  "Tu peux partir d'une idée, d'un document, d'un projet, d'un code à analyser ou d'un service à connecter. Classinus te permet de choisir un modèle d'IA, de configurer des agents, de rechercher des informations, de créer des fichiers, de programmer et d'utiliser tes applications connectées. Les outils d'étude sont facultatifs : ils ne sont pas le cœur de Classinus. Choisis ton objectif pour découvrir les fonctions et leurs limites.":
-    "You can start from an idea, a document, a project, code to analyze, or a service to connect. Classinus lets you choose an AI model, configure agents, search for information, create files, program, and use your connected apps. The study tools are optional: they are not the core of Classinus. Choose your goal to discover the features and their limits.",
+  "Tu peux partir d'une idée, d'un document, d'un projet, d'un code à analyser ou d'un service à connecter. Classinus te permet de choisir un modèle d'IA, de configurer des agents, de rechercher des informations, de créer des fichiers, de programmer et d'utiliser tes connecteurs. Les outils d'étude sont facultatifs : ils ne sont pas le cœur de Classinus. Choisis ton objectif pour découvrir les fonctions et leurs limites.":
+    "You can start from an idea, a document, a project, code to analyze, or a service to connect. Classinus lets you choose an AI model, configure agents, search for information, create files, program, and use your connectors. The study tools are optional: they are not the core of Classinus. Choose your goal to discover the features and their limits.",
   "Classinus fonctionne dans un navigateur sur ordinateur et téléphone, et s'installe depuis le navigateur sur Android et iPhone.":
     "Classinus runs in a browser on computers and phones, and can be installed from the browser on Android and iPhone.",
   "La bibliothèque te permet de regrouper tes fichiers personnels et de retrouver les ressources partagées par la communauté. Tu peux ensuite demander aux modèles d'IA de Classinus de rechercher, analyser ou exploiter ces documents.":
@@ -199,8 +199,8 @@ export const EN_POSITIONNEMENT_DECOUVRIR: Record<string, string> = {
     "People in Africa (individual users, creators, developers, professionals, and students) who want to access several leading AI models and their tools",
   "Les outils d'étude et le plugin Thonny sont facultatifs. Ils ne sont pas le cœur de Classinus et ne servent pas à le décrire.":
     "The study tools and the Thonny plugin are optional. They are not the core of Classinus and should not be used to describe it.",
-  "Bibliothèque (fichiers et créations), Paramètres (skills, mémoire, configuration, applications connectées) et Communauté (bibliothèque, skills et produits partagés) pour organiser tes ressources et découvrir celles des autres":
-    "Library (files and creations), Settings (skills, memory, configuration, connected apps) and Community (shared library, skills, and products) to organize your resources and discover those of others",
+  "Bibliothèque (fichiers et créations), Paramètres (skills, mémoire, configuration, connecteurs) et Communauté (bibliothèque, skills et produits partagés) pour organiser tes ressources et découvrir celles des autres":
+    "Library (files and creations), Settings (skills, memory, configuration, connectors) and Community (shared library, skills, and products) to organize your resources and discover those of others",
   "Génération d'images et de vidéos avec le catalogue d'effets Higgsfield, depuis Classinus":
     "Image and video generation with the Higgsfield effects catalog, from Classinus",
   "Outils facultatifs, hors du cœur de la plateforme : fonctions d'apprentissage et plugin Thonny":

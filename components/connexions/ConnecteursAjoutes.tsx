@@ -77,7 +77,7 @@ export function ConnecteursAjoutes({ signalerNombre, onAjoute }: { signalerNombr
     invaliderRegistreOutils();
     if (serveur.auth_type === "oauth" && !serveur.connecte) {
       const { url } = await demarrerConnexionMcpPersonnalise(serveur.id);
-      memoriserRetourConnexion({ href: ROUTES_PERSONNALISER.connexions, libelle: "à tes applications MCP" });
+      memoriserRetourConnexion({ href: ROUTES_PERSONNALISER.connexions, libelle: "à tes connecteurs" });
       window.location.assign(url);
       return;
     }
