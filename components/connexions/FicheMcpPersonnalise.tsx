@@ -3,23 +3,64 @@
 "use client";
 
 import { CircleAlert, LoaderCircle, Pencil, PlugZap, RefreshCw, Sparkles, Trash2, Unplug } from "lucide-react";
+import { useEffect, useState } from "react";
 import { BlocFiche, BOUTON_FICHE, CadreFiche } from "@/components/connexions/CadreFiche";
 import { ETIQUETTES_AUTH, etatMcp, type ActionsMcp } from "@/components/connexions/CarteMcpPersonnalise";
 import { LogoMcp } from "@/components/connexions/LogoMcp";
 import { PermissionsOutils } from "@/components/connexions/PermissionsOutils";
-import { groupePermissionsServeurMcp } from "@/lib/api";
+import { groupePermissionsServeurMcp, lirePermissionsOutils, type VuePermissionsOutils } from "@/lib/api";
 import { useOuvrirChatAvecTexte } from "@/lib/contexteChat";
 import type { OngletFiche } from "@/lib/fichesConnecteurs";
 import { traduireTexteInterface } from "@/lib/i18n/interface";
 import { obtenirLocale } from "@/lib/i18n/locale";
 
-const DEMANDE = "Montre-moi les outils de ce connecteur et ce que je peux faire avec.";
+const DEMANDES = [
+  "Montre-moi les outils de ce connecteur et ce que je peux faire avec.",
+  "Retrouve mes informations les plus récentes avec ce connecteur.",
+  "Propose-moi trois tâches utiles à faire avec ce connecteur.",
+];
+
+const ACCES = [
+  { type: "lecture", titre: "Ce que Classinus peut lire" },
+  { type: "ecriture", titre: "Ce qu’il peut modifier" },
+] as const;
+
+// Lecture et écriture d'un serveur de la personne : tirées de ses vrais outils, jamais écrites d'avance.
+function AccesMcp({ groupe }: { groupe: string }) {
+  const [vue, setVue] = useState<VuePermissionsOutils | null>(null);
+  useEffect(() => {
+    let actif = true;
+    // Sans liste d'outils (serveur pas encore connecté), les deux blocs restent absents.
+    lirePermissionsOutils(groupe).then((v) => { if (actif) setVue(v); }).catch((e) => console.debug("Outils du serveur indisponibles", e));
+    return () => { actif = false; };
+  }, [groupe]);
+  if (!vue?.categories.some((c) => c.outils.length > 0)) return null;
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      {ACCES.map(({ type, titre }) => {
+        const outils = vue.categories.find((c) => c.type === type)?.outils ?? [];
+        return (
+          <BlocFiche key={type} titre={titre}>
+            {outils.length === 0 ? (
+              <p className="text-sm text-dj-texte-muet">Aucun outil dans cette catégorie.</p>
+            ) : (
+              <ul className="flex flex-col gap-1 text-sm text-dj-texte-muet">
+                {outils.slice(0, 5).map((o) => <li key={o.cle} className="break-words">{o.nom_lisible}</li>)}
+                {outils.length > 5 && <li>+ {outils.length - 5}</li>}
+              </ul>
+            )}
+          </BlocFiche>
+        );
+      })}
+    </div>
+  );
+}
 
 export function FicheMcpPersonnalise({ onglet, serveur, autresNoms, resultatTest, occupe, desactive, erreur, message, onTester, onConnecterOAuth, onDeconnecterOAuth, onBasculerActif, onBasculerClaude, onModifier, onSupprimer }: ActionsMcp & { onglet: OngletFiche }) {
   const ouvrirChatAvecTexte = useOuvrirChatAvecTexte();
   const etat = etatMcp(serveur);
   const aConnecter = serveur.actif && serveur.auth_type === "oauth" && !serveur.connecte;
-  const essayer = () => ouvrirChatAvecTexte(`${serveur.nom} : ${traduireTexteInterface(DEMANDE, obtenirLocale())}`);
+  const essayer = (demande: string) => ouvrirChatAvecTexte(`${serveur.nom} : ${traduireTexteInterface(demande, obtenirLocale())}`);
 
   const action = !serveur.actif ? (
     <button type="button" onClick={onBasculerActif} disabled={desactive} className={BOUTON_FICHE}>Activer</button>
@@ -28,7 +69,7 @@ export function FicheMcpPersonnalise({ onglet, serveur, autresNoms, resultatTest
       {occupe ? <LoaderCircle size={15} className="animate-spin" /> : <PlugZap size={15} />}{serveur.a_reconnecter ? "Reconnecter" : "Connecter"}
     </button>
   ) : (
-    <button type="button" onClick={essayer} className={BOUTON_FICHE}><Sparkles size={15} />Essayer</button>
+    <button type="button" onClick={() => essayer(DEMANDES[0])} className={BOUTON_FICHE}><Sparkles size={15} />Essayer</button>
   );
 
   return (
@@ -46,6 +87,19 @@ export function FicheMcpPersonnalise({ onglet, serveur, autresNoms, resultatTest
       {onglet === "apercu" && (
         <>
           <p className="text-sm leading-6 text-dj-texte">Les outils que ce serveur met à la disposition de Classinus.</p>
+          <AccesMcp key={etat} groupe={groupePermissionsServeurMcp(serveur.id)} />
+          <BlocFiche titre="Ton accord"><p className="text-sm leading-6 text-dj-texte-muet">Tu choisis pour chaque outil : autoriser, demander ou bloquer.</p></BlocFiche>
+          <BlocFiche titre="Demandes à essayer">
+            <ul className="flex flex-col gap-1.5">
+              {DEMANDES.map((demande) => (
+                <li key={demande}>
+                  <button type="button" onClick={() => essayer(demande)} className="flex w-full items-center gap-2 rounded-lg bg-dj-surface-haute px-3 py-2 text-left text-sm text-dj-texte transition-opacity hover:opacity-80">
+                    <Sparkles size={14} className="shrink-0" /><span className="min-w-0">{demande}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </BlocFiche>
           <BlocFiche titre="Adresse"><p className="break-all text-sm text-dj-texte-muet">{serveur.url}</p></BlocFiche>
           <BlocFiche titre="Authentification"><p className="text-sm text-dj-texte-muet">{ETIQUETTES_AUTH[serveur.auth_type]}</p></BlocFiche>
           <button type="button" onClick={onTester} disabled={desactive} className={BOUTON_FICHE}>
@@ -78,6 +132,13 @@ export function FicheMcpPersonnalise({ onglet, serveur, autresNoms, resultatTest
             </div>
           )}
         </>
+      )}
+
+      {onglet === "compte" && (
+        <BlocFiche titre="Compte et confidentialité">
+          <p className="text-sm leading-6 text-dj-texte-muet">Ce serveur reçoit les informations que Classinus envoie à ses outils. Ajoute seulement des serveurs en qui tu as confiance.</p>
+          <p className="text-sm leading-6 text-dj-texte-muet">Déconnecter Classinus ne révoque pas toujours l’autorisation chez le fournisseur.</p>
+        </BlocFiche>
       )}
 
       {onglet === "compte" && (

@@ -1102,4 +1102,8 @@ export const EN_INTERFACE_3: Record<string, string> = {
   "Nouveau nom du fichier (avec son dossier)": "New file name (with its folder)",
   "Ce fichier n'est pas du texte. Il sera copié avec le skill.": "This file is not text. It will be copied with the skill.",
   "Aperçu coupé : le fichier entier sera copié avec le skill.": "Preview cut short: the whole file will be copied with the skill.",
+  "Retrouve mes informations les plus récentes avec ce connecteur.": "Find my most recent information with this connector.",
+  "Propose-moi trois tâches utiles à faire avec ce connecteur.": "Suggest three useful tasks to do with this connector.",
+  "Aucun outil dans cette catégorie.": "No tool in this category.",
+  "Ce serveur reçoit les informations que Classinus envoie à ses outils. Ajoute seulement des serveurs en qui tu as confiance.": "This server receives the information Classinus sends to its tools. Only add servers you trust.",
 };
