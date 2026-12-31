@@ -4,6 +4,11 @@
 
 import { useContext, useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { useRouter } from "next/navigation";
+import { FicheMcpPersonnalise } from "@/components/connexions/FicheMcpPersonnalise";
+import { SqueletteFiche } from "@/components/connexions/SqueletteFiche";
+import { adresseFiche, type OngletFiche } from "@/lib/fichesConnecteurs";
+import { ROUTES_PERSONNALISER } from "@/lib/routesPersonnaliser";
 import { CircleAlert } from "lucide-react";
 import {
   demarrerConnexionMcpPersonnalise,
@@ -36,7 +41,8 @@ import { EmplacementAjout, EmplacementTuiles, RechercheConnexions, SignalNombreT
 const TEXTE_DEMANDE_IA = "Je veux connecter un nouvel outil à Classinus avec un connecteur. Demande-moi lequel, puis cherche son connecteur officiel et propose-le moi.";
 
 // `serveurSeul` : seulement le panneau de ce serveur (celui des trois points), ouvert depuis le chat.
-export function McpPersonnalises({ serveurSeul, onFermer }: { serveurSeul?: string; onFermer?: () => void } = {}) {
+export function McpPersonnalises({ serveurSeul, onFermer, fiche }: { serveurSeul?: string; onFermer?: () => void; fiche?: { id: string; onglet: OngletFiche } } = {}) {
+  const router = useRouter();
   const recherche = useContext(RechercheConnexions);
   const emplacement = useContext(EmplacementAjout);
   const grille = useContext(EmplacementTuiles);
@@ -162,7 +168,9 @@ export function McpPersonnalises({ serveurSeul, onFermer }: { serveurSeul?: stri
     setEnCours(serveur.id);
     try {
       const resultat = await demarrerConnexionMcpPersonnalise(serveur.id);
-      memoriserRetourConnexion({ href: ADRESSE_MCP_PERSONNALISES, libelle: "à tes applications MCP" });
+      memoriserRetourConnexion(fiche
+        ? { href: adresseFiche({ perso: serveur.id }, fiche.onglet), libelle: "à ton connecteur" }
+        : { href: ADRESSE_MCP_PERSONNALISES, libelle: "à tes applications MCP" });
       window.location.assign(resultat.url);
     } catch (e) {
       gererErreur(e);
@@ -208,6 +216,7 @@ export function McpPersonnalises({ serveurSeul, onFermer }: { serveurSeul?: stri
       await recharger();
       setMessage("Connecteur supprimé.");
       setDetailId(null);
+      if (fiche) router.replace(ROUTES_PERSONNALISER.connexions);
     } catch (e) {
       gererErreur(e);
     } finally {
@@ -235,27 +244,38 @@ export function McpPersonnalises({ serveurSeul, onFermer }: { serveurSeul?: stri
   const panneauOuvert = !!serveurDetail || !!formulaire;
   const serveursTrouves = serveurs.filter((s) => s.nom.toLocaleLowerCase().includes(recherche));
 
+  const actions = (serveur: McpPersonnalise) => ({
+    serveur,
+    autresNoms: nomsAutres(serveur),
+    resultatTest: tests[serveur.id],
+    occupe: enCours === serveur.id,
+    desactive: !!enCours,
+    erreur,
+    message,
+    onTester: () => void tester(serveur),
+    onConnecterOAuth: () => void connecterOAuth(serveur),
+    onDeconnecterOAuth: () => void deconnecterOAuth(serveur),
+    onBasculerActif: () => void basculerActif(serveur),
+    onBasculerClaude: () => void basculerClaude(serveur),
+    onModifier: () => modifier(serveur),
+    onSupprimer: () => void supprimer(serveur),
+  });
+
+  if (fiche) {
+    const serveur = serveurs.find((s) => s.id === fiche.id);
+    if (chargement) return <SqueletteFiche />;
+    if (!serveur) return <p className="pt-4 text-sm text-dj-texte-muet">{erreur ?? "Ce connecteur n’existe pas ou n’est pas disponible."}</p>;
+    return (
+      <>
+        <FicheMcpPersonnalise onglet={fiche.onglet} {...actions(serveur)} />
+        {serveurFormulaire && <PanneauFormulaireMcp serveur={serveurFormulaire} onFermer={() => setFormulaire(null)} onEnregistrer={enregistrer} />}
+      </>
+    );
+  }
+
   const panneaux = (
     <>
-      {serveurDetail && (
-        <PanneauMcpPersonnalise
-          serveur={serveurDetail}
-          autresNoms={nomsAutres(serveurDetail)}
-          resultatTest={tests[serveurDetail.id]}
-          occupe={enCours === serveurDetail.id}
-          desactive={!!enCours}
-          erreur={erreur}
-          message={message}
-          onFermer={() => setDetailId(null)}
-          onTester={() => void tester(serveurDetail)}
-          onConnecterOAuth={() => void connecterOAuth(serveurDetail)}
-          onDeconnecterOAuth={() => void deconnecterOAuth(serveurDetail)}
-          onBasculerActif={() => void basculerActif(serveurDetail)}
-          onBasculerClaude={() => void basculerClaude(serveurDetail)}
-          onModifier={() => modifier(serveurDetail)}
-          onSupprimer={() => void supprimer(serveurDetail)}
-        />
-      )}
+      {serveurDetail && <PanneauMcpPersonnalise {...actions(serveurDetail)} onFermer={() => setDetailId(null)} />}
       {formulaire && (formulaire === "nouveau" || serveurFormulaire) && (
         <PanneauFormulaireMcp serveur={serveurFormulaire} onFermer={() => setFormulaire(null)} onEnregistrer={enregistrer} />
       )}
@@ -281,7 +301,7 @@ export function McpPersonnalises({ serveurSeul, onFermer }: { serveurSeul?: stri
           autresNoms={nomsAutres(serveur)}
           occupe={enCours === serveur.id}
           desactive={!!enCours}
-          onVoirPlus={() => { setErreur(null); setMessage(null); setDetailId(serveur.id); }}
+          onVoirPlus={() => router.push(adresseFiche({ perso: serveur.id }))}
           onActiver={() => void basculerActif(serveur)}
           onConnecterOAuth={() => void connecterOAuth(serveur)}
         />
