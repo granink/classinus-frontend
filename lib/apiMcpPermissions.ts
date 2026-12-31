@@ -36,7 +36,7 @@ export async function deconnecterApplication(service: string) {
 
 
 export type FichierSkillIndependant = { chemin: string; contenu?: string | null; binaire?: boolean; type_mime?: string | null; taille_octets?: number; mis_a_jour_le?: string | null };
-export type SkillIndependant = { id: string; nom: string; description: string; actif: boolean; created_at: string; updated_at: string; fichiers?: FichierSkillIndependant[]; visibilite?: string; version_publique?: number; activations_count?: number; etoiles_count?: number };
+export type SkillIndependant = { id: string; nom: string; description: string; actif: boolean; sur_demande?: boolean; created_at: string; updated_at: string; fichiers?: FichierSkillIndependant[]; visibilite?: string; version_publique?: number; activations_count?: number; etoiles_count?: number };
 // Une modification réussie des skills ou des connecteurs rafraîchit les listes du panneau "/" (lib/invalidationContexteChat.ts).
 async function puisSignalerContexteChat<T>(operation: Promise<T>): Promise<T> {
   const resultat = await operation;
@@ -48,6 +48,15 @@ export async function obtenirSkillIndependant(id: string) { return appelerApi(`/
 export async function enregistrerSkillIndependant(skill: { nom: string; description: string; actif: boolean; fichiers: { chemin: string; contenu: string }[] }, id?: string) {
   return puisSignalerContexteChat(appelerApi(id ? `/api/skills/${id}` : "/api/skills", { method: id ? "PUT" : "POST", body: JSON.stringify(skill) }) as Promise<SkillIndependant>);
 }
+// Page d'un skill (31/12/2026) : réglage d'usage, copie, zip et un fichier à la fois (api/skills_gestion.py).
+export type ReglageSkill = { actif: boolean; sur_demande: boolean };
+export async function reglerSkill(id: string, reglage: ReglageSkill) { return puisSignalerContexteChat(appelerApi(`/api/skills/${id}/reglage`, { method: "PATCH", body: JSON.stringify(reglage) }) as Promise<ReglageSkill>); }
+export async function dupliquerSkill(id: string) { return puisSignalerContexteChat(appelerApi(`/api/skills/${id}/dupliquer`, { method: "POST" }) as Promise<{ id: string; nom: string }>); }
+export async function adresseZipSkill(id: string) { return appelerApi(`/api/skills/${id}/zip`) as Promise<{ url: string }>; }
+export async function envoyerFichierSkill(id: string, fichier: File, chemin: string) { return appelerApiFichier(`/api/skills/${id}/fichiers`, fichier, { chemin }) as Promise<{ chemin: string }>; }
+export async function renommerFichierSkill(id: string, ancien: string, nouveau: string) { return appelerApi(`/api/skills/${id}/fichiers`, { method: "PATCH", body: JSON.stringify({ ancien, nouveau }) }) as Promise<{ chemin: string }>; }
+export async function supprimerFichierSkill(id: string, chemin: string) { return appelerApi(`/api/skills/${id}/fichiers?${new URLSearchParams({ chemin }).toString()}`, { method: "DELETE" }) as Promise<{ supprime: boolean }>; }
+
 export async function supprimerSkillIndependant(id: string) { return puisSignalerContexteChat(appelerApi(`/api/skills/${id}`, { method: "DELETE" }) as Promise<{ supprime: boolean; id: string }>); }
 // Crée un nouveau skill à partir d'un zip (SKILL.md et ses fichiers texte).
 export async function importerSkillZip(fichier: File) { return puisSignalerContexteChat(appelerApiFichier("/api/skills/import-zip", fichier) as Promise<SkillIndependant>); }

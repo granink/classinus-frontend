@@ -10,6 +10,8 @@ import { ImportDepuisAutreIA } from "@/components/ImportDepuisAutreIA";
 import { appliquerEntete, lireEntete } from "@/lib/enteteSkill";
 import { ApercuSkillMd, BasculeFormatBrut } from "@/components/ApercuSkillMd";
 import { LigneNomSkill } from "@/components/EnteteSkillModifiable";
+import { ActionsSkill } from "@/components/skills/ActionsSkill";
+import { ActionsFichier } from "@/components/skills/ActionsFichier";
 import { clesRequetes } from "@/lib/clesRequetes";
 import { lireViaCache } from "@/lib/lecturesPartagees";
 
@@ -38,6 +40,7 @@ export function SkillsIndependants() {
   const [fichierActif, setFichierActif] = useState(CHEMIN_PRINCIPAL);
   const [vueBrute, setVueBrute] = useState(false);
   const [actif, setActif] = useState(true);
+  const [surDemande, setSurDemande] = useState(false);
   // Catalogue public (24/11/2026) : "public" quand le skill est publié, sinon "prive" ou "retire".
   const [visibilite, setVisibilite] = useState("prive");
   const [publication, setPublication] = useState(false);
@@ -90,9 +93,9 @@ export function SkillsIndependants() {
     return !modifie || window.confirm("Tu as des modifications non enregistrées. Les abandonner ?");
   }
 
-  function charge(id: string | null, n: string, d: string, a: boolean, f: FichierEdition[], v = "prive") {
+  function charge(id: string | null, n: string, d: string, a: boolean, f: FichierEdition[], v = "prive", demande = false) {
     setVueEditeur(x => x + 1);
-    setVisibilite(v);
+    setVisibilite(v); setSurDemande(demande);
     setSelection(id); setNom(n); setDescription(d); setActif(a); setFichiers(f);
     setFichierActif(f.find(x => x.chemin === CHEMIN_PRINCIPAL)?.chemin ?? f[0]?.chemin ?? CHEMIN_PRINCIPAL);
     setNouveauChemin(""); setErreur(""); setVueBrute(false);
@@ -104,7 +107,7 @@ export function SkillsIndependants() {
     setOuverture(id); setErreur("");
     try {
       const s = await obtenirSkillIndependant(id);
-      charge(id, s.nom, s.description || "", s.actif, (s.fichiers || []).map(f => ({ chemin: f.chemin, contenu: f.contenu || "", binaire: f.binaire })), s.visibilite || "prive");
+      charge(id, s.nom, s.description || "", s.actif, (s.fichiers || []).map(f => ({ chemin: f.chemin, contenu: f.contenu || "", binaire: f.binaire })), s.visibilite || "prive", !!s.sur_demande);
       setVue("editeur");
     } catch (e) { setErreur(messageErreur(e)); }
     finally { setOuverture(null); }
@@ -220,16 +223,15 @@ export function SkillsIndependants() {
           <div className="min-w-0 flex-1 basis-56"><LigneNomSkill nom={nom} onNom={changerNom} /></div>
           {selection && <button type="button" disabled={publication || (visibilite !== "public" && modifie)} title={visibilite !== "public" && modifie ? "Enregistre d'abord tes modifications pour publier ce skill." : undefined} onClick={() => void basculerPublication()} className="flex-shrink-0 text-sm text-dj-texte-muet transition-colors hover:text-dj-texte disabled:cursor-not-allowed disabled:opacity-50">{publication ? "Un instant…" : visibilite === "public" ? "Retirer du catalogue public" : "Publier"}</button>}
           {selection && <button type="button" disabled={busy} onClick={() => void supprimer()} className="flex-shrink-0 text-sm text-red-600 transition-opacity hover:underline disabled:opacity-50">Supprimer</button>}
-          <button type="button" role="switch" aria-checked={actif} aria-label={actif ? "Skill actif" : "Skill désactivé"} title={actif ? "Skill actif" : "Skill désactivé"} onClick={() => setActif(a => !a)} className={`relative h-6 w-11 flex-shrink-0 rounded-full transition-colors duration-200 ${actif ? "bg-dj-accent-1" : "bg-dj-inactif"}`}>
-            <span className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 ${actif ? "translate-x-5" : "translate-x-0"}`} />
-          </button>
         </div>
+        {selection && <ActionsSkill key={selection} id={selection} nom={nom} description={description} actif={actif} surDemande={surDemande} modifie={modifie} onErreur={setErreur} onOuvrir={id => void ouvrir(id)} onReglage={(a, d) => { setActif(a); setSurDemande(d); enregistre.current = empreinte(nom, description, a, fichiers); }} />}
         <div className="mt-4 grid gap-3 md:h-[calc(100dvh-12rem)] md:min-h-[520px] md:grid-cols-[220px_minmax(0,1fr)]">
           <div className="flex min-h-0 flex-col rounded border border-dj-bordure p-2">
             <h3 className="mb-2 text-sm font-semibold">Fichiers et dossiers</h3>
             <div className="min-h-0 flex-1 overflow-y-auto">{fichiers.map(f => <button key={f.chemin} type="button" onClick={() => { setFichierActif(f.chemin); setVueBrute(false); }} className={`mb-1 block w-full truncate rounded px-2 py-1 text-left text-xs transition-colors hover:bg-dj-surface-haute ${f.chemin === fichierActif ? "bg-dj-surface-haute" : ""}`}>{f.chemin}</button>)}</div>
             <input value={nouveauChemin} onChange={e => setNouveauChemin(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); ajouterFichier(); } }} placeholder="dossier/fichier.md" className={`mt-3 w-full text-xs ${champ}`} />
             <button type="button" onClick={ajouterFichier} className="mt-2 rounded px-2 py-1 text-xs transition-colors hover:bg-dj-surface-haute">Ajouter un fichier</button>
+            {selection && <ActionsFichier id={selection} chemin={fichierActif} modifie={modifie} onErreur={setErreur} onFait={() => void ouvrir(selection)} />}
           </div>
           <div className="flex h-[calc(100dvh-10rem)] min-h-[420px] min-w-0 flex-col md:h-auto md:min-h-0">
             <div className="mb-2 flex items-center justify-between gap-2">

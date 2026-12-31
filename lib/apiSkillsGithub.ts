@@ -28,6 +28,12 @@ export async function apercuSkillGithub(depot: string, dossier: string) {
   return resultat as ApercuSkillGithub;
 }
 
+export type FichierLuGithub = { chemin: string; contenu: string | null; binaire: boolean; tronque: boolean };
+export async function lireFichierSkillGithub(depot: string, dossier: string, chemin: string) {
+  const requete = new URLSearchParams({ depot, dossier, chemin });
+  return (await appelerApi(`/api/skills-github/fichier?${requete.toString()}`)) as FichierLuGithub;
+}
+
 export async function ajouterSkillGithub(depot: string, dossier: string) {
   const resultat = await appelerApi("/api/skills-github/ajouter", {
     method: "POST",

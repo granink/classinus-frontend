@@ -7,6 +7,7 @@ import { Check, ExternalLink, Loader2, Plus, Star, TriangleAlert } from "lucide-
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
+import { FichiersSkillApercu } from "@/components/chat/FichiersSkillApercu";
 import { cleSkill, TEXTES_SKILLS, type SkillAffiche } from "@/lib/affichageSkills";
 import {
   ajouterSkillChoisi,
@@ -109,6 +110,7 @@ export function ContenuSkillLecteur({ skill }: { skill: SkillAffiche }) {
             </div>
           ) : (
             <div className="animate-dj-fade-in">
+              <FichiersSkillApercu skill={skill} fichiers={apercu.fichiers}>
               <div className="dj-markdown break-words text-sm [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-2 last:[&_p]:mb-0 [&_hr]:my-3 [&_hr]:border-dj-bordure [&_pre]:overflow-x-auto [&_h1]:mb-2 [&_h1]:text-lg [&_h1]:font-semibold [&_h2]:mb-2 [&_h2]:mt-3 [&_h2]:text-base [&_h2]:font-semibold [&_h3]:mb-1.5 [&_h3]:mt-2 [&_h3]:font-semibold">
                 <ReactMarkdown
                   remarkPlugins={[remarkGfm]}
@@ -125,16 +127,7 @@ export function ContenuSkillLecteur({ skill }: { skill: SkillAffiche }) {
                   {extraireCorpsSkill(apercu.contenu || "")}
                 </ReactMarkdown>
               </div>
-              {apercu.fichiers.length > 1 && (
-                <div className="mt-3 border-t border-dj-bordure pt-2">
-                  <p className="mb-1 text-xs font-semibold text-dj-texte-muet">{t.fichiers}</p>
-                  <ul className="space-y-0.5 text-xs text-dj-texte-muet">
-                    {apercu.fichiers.slice(0, 30).map((f) => (
-                      <li key={f.chemin} className="break-all">{f.chemin}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+              </FichiersSkillApercu>
             </div>
           )}
         </div>

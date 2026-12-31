@@ -3,8 +3,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { ajouterSkillPublic, obtenirSkillPublic } from "@/lib/api";
-import { ajouterSkillGithub, apercuSkillGithub } from "@/lib/apiSkillsGithub";
+import { ajouterSkillPublic, lireFichierSkillPublic, obtenirSkillPublic } from "@/lib/api";
+import { ajouterSkillGithub, apercuSkillGithub, lireFichierSkillGithub } from "@/lib/apiSkillsGithub";
 import { cleSkill, type SkillAffiche } from "@/lib/affichageSkills";
 
 // Logique commune de l'aperçu d'un skill trouvé par Classinus (08/12/2026, demande de Bourama :
@@ -69,6 +69,13 @@ export async function chargerApercuSkill(skill: SkillAffiche): Promise<ApercuSki
     fichiers: v.fichiers.map((f) => ({ chemin: f.chemin, taille: f.taille_octets })),
     etoiles: v.etoiles_count,
   };
+}
+
+/** Un fichier du skill, lu avant de l'ajouter. `contenu` est null quand ce n'est pas du texte. */
+export async function lireFichierApercu(skill: SkillAffiche, chemin: string): Promise<{ contenu: string | null; tronque: boolean }> {
+  if (skill.source === "github") return lireFichierSkillGithub(skill.depot ?? "", skill.dossier ?? "", chemin);
+  const v = await lireFichierSkillPublic(skill.id ?? "", chemin);
+  return { contenu: v.binaire ? null : v.contenu, tronque: false };
 }
 
 /** Ajoute le skill aux skills de la personne. Renvoie le résultat, sans rien afficher. */

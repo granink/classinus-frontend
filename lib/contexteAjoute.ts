@@ -96,6 +96,14 @@ export function activerConversationContexte(conversationId: string | null | unde
   etat = lireStockage(cible);
   definirModeleQuestion(null);
   notifier();
+  if (enAttente && Date.now() < enAttente.jusqua) ajouterAuContexte(enAttente.element);
+}
+
+// Bouton "Essayer" d'un skill (31/12/2026) : la discussion n'existe pas encore au moment du clic. L'élément
+// rejoint celles qui s'ouvrent dans les secondes qui suivent.
+let enAttente: { element: ElementContexte; jusqua: number } | null = null;
+export function joindreALaProchaineDiscussion(element: ElementContexte) {
+  enAttente = { element, jusqua: Date.now() + 5000 };
 }
 
 export function lireContexteAjoute(): readonly ElementContexte[] {
