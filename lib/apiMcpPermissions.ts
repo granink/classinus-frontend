@@ -36,7 +36,8 @@ export async function deconnecterApplication(service: string) {
 
 
 export type FichierSkillIndependant = { chemin: string; contenu?: string | null; binaire?: boolean; type_mime?: string | null; taille_octets?: number; mis_a_jour_le?: string | null };
-export type SkillIndependant = { id: string; nom: string; description: string; actif: boolean; sur_demande?: boolean; created_at: string; updated_at: string; fichiers?: FichierSkillIndependant[]; visibilite?: string; version_publique?: number; activations_count?: number; etoiles_count?: number };
+export type SkillIndependant = { id: string; nom: string; description: string; actif: boolean; sur_demande?: boolean; created_at: string; updated_at: string; fichiers?: FichierSkillIndependant[]; visibilite?: string; version_publique?: number; activations_count?: number; etoiles_count?: number; origine?: "github" | "catalogue" | null };
+export type SkillOfficiel = { id: string; slug: string; nom: string; description: string; fichiers?: FichierSkillIndependant[] };
 // Une modification réussie des skills ou des connecteurs rafraîchit les listes du panneau "/" (lib/invalidationContexteChat.ts).
 async function puisSignalerContexteChat<T>(operation: Promise<T>): Promise<T> {
   const resultat = await operation;
@@ -44,6 +45,8 @@ async function puisSignalerContexteChat<T>(operation: Promise<T>): Promise<T> {
   return resultat;
 }
 export async function listerSkillsIndependants() { return appelerApi("/api/skills") as Promise<SkillIndependant[]>; }
+export async function listerSkillsOfficiels(langue: string) { return appelerApi(`/api/skills/officiels?langue=${langue}`) as Promise<SkillOfficiel[]>; }
+export async function obtenirSkillOfficiel(id: string) { return appelerApi(`/api/skills/officiels/${id}`) as Promise<SkillOfficiel>; }
 export async function obtenirSkillIndependant(id: string) { return appelerApi(`/api/skills/${id}`) as Promise<SkillIndependant>; }
 export async function enregistrerSkillIndependant(skill: { nom: string; description: string; actif: boolean; fichiers: { chemin: string; contenu: string }[] }, id?: string) {
   return puisSignalerContexteChat(appelerApi(id ? `/api/skills/${id}` : "/api/skills", { method: id ? "PUT" : "POST", body: JSON.stringify(skill) }) as Promise<SkillIndependant>);

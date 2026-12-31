@@ -73,9 +73,11 @@ type Props = {
   sansBouton?: boolean;
   /** Ligne de Paramètres : le titre à gauche, « Importer » à droite. */
   enLigne?: boolean;
+  /** Page Skills : pas de bouton ici, chaque nouvelle demande (menu Ajouter) ouvre ou ferme le panneau. */
+  demandeOuverture?: number;
 };
 
-export function ImportDepuisAutreIA({ origine, ouvertParDefaut = false, sansBouton = false, enLigne = false }: Props) {
+export function ImportDepuisAutreIA({ origine, ouvertParDefaut = false, sansBouton = false, enLigne = false, demandeOuverture }: Props) {
   const locale = useLocale();
   const t = useCallback((texte: string) => traduireTexteInterface(texte, locale), [locale]);
   const [ouvert, setOuvert] = useState(ouvertParDefaut);
@@ -97,6 +99,10 @@ export function ImportDepuisAutreIA({ origine, ouvertParDefaut = false, sansBout
       setOuvert(true);
     }
   }, []);
+
+  useEffect(() => {
+    if (demandeOuverture) setOuvert((v) => !v);
+  }, [demandeOuverture]);
 
   // Le prompt change avec la langue : on le redemande si elle change.
   useEffect(() => { setConfig(null); }, [locale]);
@@ -221,7 +227,7 @@ export function ImportDepuisAutreIA({ origine, ouvertParDefaut = false, sansBout
           }
         />
       )}
-      {!sansBouton && !enLigne && (
+      {!sansBouton && !enLigne && demandeOuverture === undefined && (
         <button
           type="button"
           aria-expanded={ouvert}
