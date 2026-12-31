@@ -111,7 +111,7 @@ export function ConfirmationOutil({
             <button
               onClick={() => onConfirmer(caseServeur && autoriserServeur)}
               disabled={enAttente}
-              className="w-fit flex items-center gap-1.5 rounded-lg bg-dj-accent-1 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
             >
               <Check size={13} /> {t("Confirmer")}
             </button>

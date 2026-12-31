@@ -75,7 +75,7 @@ export function ActionsFichierPublic({
         <button
           onClick={ajouter}
           disabled={ajoutEnCours || ajoute}
-          className="w-fit flex items-center gap-1.5 rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-sm font-medium text-white transition-colors duration-200 ease-cgpt-doux hover:bg-dj-accent-2 disabled:pointer-events-none disabled:opacity-70"
+          className="flex items-center gap-1.5 rounded-lg px-2.5 dj-btn text-sm font-medium transition-colors duration-200 ease-cgpt-doux disabled:pointer-events-none disabled:opacity-70 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
         >
           {ajoutEnCours ? <Loader2 size={15} className="animate-spin" /> : ajoute ? <Check size={15} /> : <Library size={15} />}
           {ajoute ? "Ajouté" : "Ajouter à ma bibliothèque"}

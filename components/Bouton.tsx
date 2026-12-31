@@ -13,7 +13,7 @@ interface ButonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const classesParVariante: Record<string, string> = {
   primaire:
-    "bg-dj-accent-1 text-white hover:bg-dj-accent-2 active:scale-[.98]",
+    "bg-dj-texte text-dj-fond hover:opacity-90 active:scale-[.98]",
   secondaire:
     "bg-dj-surface-haute text-dj-texte border border-dj-bordure hover:bg-dj-surface hover:border-dj-bordure-forte",
   fantome:

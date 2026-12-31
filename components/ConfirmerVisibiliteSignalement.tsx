@@ -106,7 +106,7 @@ export function ConfirmerVisibiliteSignalement({ signalementId }: { signalementI
       <button
         onClick={confirmer}
         disabled={enEnvoi || Object.keys(reponses).length < champsDemandes.length}
-        className="w-fit mt-3 rounded-cgpt-bouton bg-dj-accent-1 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
+        className="mt-3 rounded-cgpt-bouton px-3 py-1.5 text-sm font-medium disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
       >
         Confirmer
       </button>

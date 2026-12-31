@@ -219,7 +219,7 @@ export function PageSkillPublic({
               type="button"
               onClick={() => void ajouter()}
               disabled={ajout !== "non"}
-              className="w-fit flex items-center gap-1.5 rounded-lg bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-70"
+              className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors disabled:opacity-70 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
             >
               {ajout === "fait" || ajout === "deja" ? <Check size={13} /> : <Plus size={13} />}
               {ajout === "encours" ? "Ajout en cours…" : ajout === "fait" ? "Ajouté à Mes skills" : ajout === "deja" ? "Déjà dans Mes skills" : "Ajouter à mes skills"}

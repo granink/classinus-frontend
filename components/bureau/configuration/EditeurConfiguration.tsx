@@ -235,7 +235,7 @@ export function EditeurConfiguration({
               <button
                 onClick={enregistrer}
                 disabled={actionEnCours || !texte}
-                className="w-fit flex items-center gap-1.5 rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-sm font-medium text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-lg px-2.5 dj-btn text-sm font-medium transition-colors disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
               >
                 <Check size={14} />{" "}
                 {texteConfiguration(enregistrementEnCours ? "action.enregistrement" : estCreation ? "action.creer" : "action.enregistrer")}

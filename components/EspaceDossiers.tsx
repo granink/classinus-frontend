@@ -726,7 +726,7 @@ export function EspaceDossiers() {
               <button
                 onClick={validerDialogue}
                 disabled={action || !valeurSaisie.trim()}
-                className="w-fit rounded-lg bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
+                className="rounded-lg px-3 py-1.5 text-xs font-bold transition-colors disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
               >
                 Valider
               </button>
