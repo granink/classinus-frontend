@@ -248,7 +248,7 @@ export function PermissionsOutils({ groupe }: { groupe: string }) {
                   >
                     {t("Autoriser quand même")}
                   </button>
-                  <button type="button" onClick={() => setAvertissement(false)} className="inline-flex items-center justify-center rounded-lg border border-dj-bordure px-3 py-1.5 text-xs font-semibold text-dj-texte transition-colors bg-dj-surface-haute hover:border-dj-bordure-forte w-fit">
+                  <button type="button" onClick={() => setAvertissement(false)} className="inline-flex items-center justify-center rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors w-fit bg-dj-texte text-dj-fond hover:opacity-90">
                     {t("Annuler")}
                   </button>
                 </div>

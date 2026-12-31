@@ -40,7 +40,7 @@ export default function ErrorPage({ error, reset }: PropsErreur) {
         <button
           type="button"
           onClick={() => reset()}
-          className="rounded-lg border border-dj-bordure px-2.5 dj-btn text-sm font-medium text-dj-texte transition-colors duration-200 hover:border-dj-bordure-forte focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dj-accent-1 bg-dj-surface-haute w-fit"
+          className="rounded-lg px-2.5 dj-btn text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dj-accent-1 w-fit bg-dj-texte text-dj-fond hover:opacity-90"
         >
           {textes.reessayer}
         </button>

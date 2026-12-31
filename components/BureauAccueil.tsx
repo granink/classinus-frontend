@@ -90,7 +90,7 @@ export function BureauAccueil() {
             type="button"
             onClick={() => repondre(true)}
             disabled={enregistrement}
-            className="flex-1 rounded-lg border border-dj-accent-1 px-2.5 dj-btn text-sm font-medium text-dj-texte transition-colors disabled:opacity-60 bg-dj-surface-haute hover:border-dj-bordure-forte"
+            className="flex-1 rounded-lg px-2.5 dj-btn text-sm font-medium transition-colors disabled:opacity-60 bg-dj-texte text-dj-fond hover:opacity-90"
           >
             Oui, je suis prof
           </button>
@@ -98,7 +98,7 @@ export function BureauAccueil() {
             type="button"
             onClick={() => repondre(false)}
             disabled={enregistrement}
-            className="flex-1 rounded-lg border border-dj-bordure px-2.5 dj-btn text-sm font-medium transition-colors disabled:opacity-60 text-dj-texte bg-dj-surface-haute hover:border-dj-bordure-forte"
+            className="flex-1 rounded-lg px-2.5 dj-btn text-sm font-medium transition-colors disabled:opacity-60 bg-dj-texte text-dj-fond hover:opacity-90"
           >
             Non
           </button>

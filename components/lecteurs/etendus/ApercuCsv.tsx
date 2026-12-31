@@ -67,7 +67,7 @@ export function ApercuCsv({ href, titre, extension }: ProprietesApercu) {
           <button
             type="button"
             onClick={() => setAffichees((n) => n + PAQUET)}
-            className="sticky left-0 m-3 rounded-lg border border-dj-bordure px-3 py-1.5 text-xs text-dj-texte transition-colors bg-dj-surface-haute hover:border-dj-bordure-forte w-fit"
+            className="sticky left-0 m-3 rounded-lg px-3 py-1.5 text-xs transition-colors w-fit bg-dj-texte text-dj-fond hover:opacity-90"
           >
             {t.afficherPlus}
           </button>

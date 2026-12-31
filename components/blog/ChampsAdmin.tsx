@@ -65,7 +65,7 @@ export function ChampCouverture({
           type="button"
           disabled={envoi}
           onClick={() => entree.current?.click()}
-          className="flex items-center gap-1.5 rounded-cgpt-bouton border border-dj-bordure px-3 py-1.5 text-xs text-dj-texte transition-colors hover:bg-dj-surface-haute disabled:opacity-50"
+          className="flex items-center gap-1.5 rounded-cgpt-bouton px-3 py-1.5 text-xs transition-colors disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90"
         >
           <ImagePlus size={13} /> {envoi ? "Envoi en cours..." : url ? "Changer l'image" : "Ajouter une image"}
         </button>

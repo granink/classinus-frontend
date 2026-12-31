@@ -12,7 +12,7 @@ import { PermissionsOutils } from "@/components/connexions/PermissionsOutils";
 import { BadgePreversion, IndicateurEtatConnexion, type EtatConnexion } from "@/components/connexions/CarteConnexion";
 
 const BOUTON_PRINCIPAL = "inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 dj-btn text-sm font-medium transition-colors disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit";
-const BOUTON_SECONDAIRE = "inline-flex items-center justify-center gap-1.5 rounded-lg border border-dj-bordure px-2.5 dj-btn text-sm font-medium text-dj-texte transition-colors disabled:opacity-50 bg-dj-surface-haute hover:border-dj-bordure-forte w-fit";
+const BOUTON_SECONDAIRE = "inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 dj-btn text-sm font-medium transition-colors disabled:opacity-50 w-fit bg-dj-texte text-dj-fond hover:opacity-90";
 
 // Panneau de la carte complète : texte entier, état, et saisie du jeton pour les services qui en
 // demandent un (jamais de champ brut dans la carte). Les actions parentes lèvent leur erreur, le

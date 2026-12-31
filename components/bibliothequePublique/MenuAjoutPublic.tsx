@@ -36,7 +36,7 @@ export function MenuAjoutPublic({ idsElementsAffiches, inputDossierRef, inputFic
                 selectionMultiple.activer();
                 setMenuAjoutOuvert(false);
               }}
-              className="flex items-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface px-2.5 dj-btn text-sm font-medium text-dj-texte shadow-lg transition-colors hover:border-dj-bordure-forte"
+              className="flex items-center gap-2 rounded-lg px-2.5 dj-btn text-sm font-medium shadow-lg transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
             >
               Sélectionner
               <CheckSquare size={15} />
@@ -56,7 +56,7 @@ export function MenuAjoutPublic({ idsElementsAffiches, inputDossierRef, inputFic
               setCreationDossierOuverte(true);
               setMenuAjoutOuvert(false);
             }}
-            className="flex items-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface px-2.5 dj-btn text-sm font-medium text-dj-texte shadow-lg transition-colors hover:border-dj-bordure-forte"
+            className="flex items-center gap-2 rounded-lg px-2.5 dj-btn text-sm font-medium shadow-lg transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
           >
             Nouveau dossier
             <FolderPlus size={15} />
@@ -70,7 +70,7 @@ export function MenuAjoutPublic({ idsElementsAffiches, inputDossierRef, inputFic
               setMenuAjoutOuvert(false);
               inputDossierRef.current?.click();
             }}
-            className="flex items-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface px-2.5 dj-btn text-sm font-medium text-dj-texte shadow-lg transition-colors hover:border-dj-bordure-forte"
+            className="flex items-center gap-2 rounded-lg px-2.5 dj-btn text-sm font-medium shadow-lg transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
           >
             Importer un dossier
             <Upload size={15} />
@@ -79,7 +79,7 @@ export function MenuAjoutPublic({ idsElementsAffiches, inputDossierRef, inputFic
             onClick={() => {
               inputFichierRef.current?.click();
             }}
-            className="flex items-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface px-2.5 dj-btn text-sm font-medium text-dj-texte shadow-lg transition-colors hover:border-dj-bordure-forte"
+            className="flex items-center gap-2 rounded-lg px-2.5 dj-btn text-sm font-medium shadow-lg transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
           >
             Importer des fichiers
             <Upload size={15} />
@@ -89,7 +89,7 @@ export function MenuAjoutPublic({ idsElementsAffiches, inputDossierRef, inputFic
               setModaleAjout("texte");
               setMenuAjoutOuvert(false);
             }}
-            className="flex items-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface px-2.5 dj-btn text-sm font-medium text-dj-texte shadow-lg transition-colors hover:border-dj-bordure-forte"
+            className="flex items-center gap-2 rounded-lg px-2.5 dj-btn text-sm font-medium shadow-lg transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
           >
             Texte
             <FileText size={15} />
@@ -99,7 +99,7 @@ export function MenuAjoutPublic({ idsElementsAffiches, inputDossierRef, inputFic
               setModaleAjout("lien");
               setMenuAjoutOuvert(false);
             }}
-            className="flex items-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface px-2.5 dj-btn text-sm font-medium text-dj-texte shadow-lg transition-colors hover:border-dj-bordure-forte"
+            className="flex items-center gap-2 rounded-lg px-2.5 dj-btn text-sm font-medium shadow-lg transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
           >
             Lien
             <IconLien size={15} />

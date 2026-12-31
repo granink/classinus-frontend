@@ -219,7 +219,7 @@ export function DetailFichierMemoire({
             type="button"
             onClick={supprimer}
             disabled={suppression}
-            className="flex items-center gap-1.5 rounded-cgpt-bouton border border-dj-bordure px-3 py-1.5 text-xs font-medium text-[var(--dj-erreur)] transition-colors disabled:opacity-50 bg-dj-surface-haute hover:border-dj-bordure-forte w-fit"
+            className="flex items-center gap-1.5 rounded-cgpt-bouton px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50 w-fit bg-[var(--dj-erreur)] text-white hover:opacity-90"
           >
             <Trash2 size={14} strokeWidth={TRAIT_ICONE_SECTION} />
             {suppression ? "Suppression…" : "Supprimer"}

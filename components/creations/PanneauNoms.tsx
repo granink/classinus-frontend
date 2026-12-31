@@ -24,7 +24,7 @@ function Champ({
   onFocus?: () => void;
 }) {
   return (
-    <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-dj-bordure bg-dj-surface px-3 py-1.5">
+    <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full px-3 py-1.5 bg-dj-texte text-dj-fond hover:opacity-90">
       <Search size={14} className="shrink-0 text-dj-texte-muet" aria-hidden />
       <input
         type="search"
@@ -137,7 +137,7 @@ export function PanneauNoms({
               type="button"
               onClick={() => setOuvert((v) => !v)}
               aria-expanded={ouvert}
-              className="flex items-center gap-1.5 self-start rounded-full border border-dj-bordure px-3 py-1 text-sm text-dj-texte transition-colors hover:bg-dj-surface-haute"
+              className="flex items-center gap-1.5 self-start rounded-full px-3 py-1 text-sm transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
             >
               {ouvert ? <X size={14} aria-hidden /> : <ListTree size={14} aria-hidden />}
               {texteCreations(ouvert ? "noms.fermer" : "noms.bouton")}

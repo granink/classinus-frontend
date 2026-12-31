@@ -20,7 +20,7 @@ export function CTACompteRequis({ texte }: { texte: string }) {
         </Link>
         <Link
           href="/connexion"
-          className="rounded-lg border border-dj-bordure px-3 py-1.5 text-xs font-bold text-dj-texte transition-colors hover:border-dj-bordure-forte bg-dj-surface-haute w-fit"
+          className="rounded-lg px-3 py-1.5 text-xs font-bold transition-colors w-fit bg-dj-texte text-dj-fond hover:opacity-90"
         >
           Se connecter
         </Link>

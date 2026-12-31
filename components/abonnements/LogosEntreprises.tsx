@@ -30,7 +30,7 @@ export function LogosEntreprises({
               type="button"
               onClick={() => onChoisir(e.distributeur)}
               aria-label={t("attente_entreprises_aller", { nom: e.nom }) || e.nom}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-dj-bordure px-3 py-1.5 text-sm font-medium text-dj-texte transition-all duration-200 hover:border-dj-bordure-forte hover:bg-dj-surface-haute active:scale-95 sm:text-base"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium transition-all duration-200 active:scale-95 sm:text-base bg-dj-texte text-dj-fond hover:opacity-90"
             >
               <IconeEntreprise distributeur={e.distributeur} taille={20} />
               {e.nom}

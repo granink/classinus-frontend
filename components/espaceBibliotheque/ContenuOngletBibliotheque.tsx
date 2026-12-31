@@ -407,7 +407,7 @@ export function ContenuOngletBibliotheque({ actionsPourFichier, badgeInfoId, bas
                 selectionMultiple.activer();
                 setMenuAjoutOuvert(false);
               }}
-              className="flex items-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface px-2.5 dj-btn text-sm font-medium text-dj-texte shadow-lg transition-colors hover:border-dj-bordure-forte"
+              className="flex items-center gap-2 rounded-lg px-2.5 dj-btn text-sm font-medium shadow-lg transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
             >
               Sélectionner
               <CheckSquare size={15} />
@@ -423,7 +423,7 @@ export function ContenuOngletBibliotheque({ actionsPourFichier, badgeInfoId, bas
               setCreationDossierOuverte(true);
               setMenuAjoutOuvert(false);
             }}
-            className="flex items-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface px-2.5 dj-btn text-sm font-medium text-dj-texte shadow-lg transition-colors hover:border-dj-bordure-forte"
+            className="flex items-center gap-2 rounded-lg px-2.5 dj-btn text-sm font-medium shadow-lg transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
           >
             Nouveau dossier
             <FolderPlus size={15} />
@@ -434,7 +434,7 @@ export function ContenuOngletBibliotheque({ actionsPourFichier, badgeInfoId, bas
                 setPickerFichiersOuvert(true);
                 setMenuAjoutOuvert(false);
               }}
-              className="flex items-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface px-2.5 dj-btn text-sm font-medium text-dj-texte shadow-lg transition-colors hover:border-dj-bordure-forte"
+              className="flex items-center gap-2 rounded-lg px-2.5 dj-btn text-sm font-medium shadow-lg transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
             >
               Ajouter des fichiers ici
               <IconDossierOuvert size={15} />
@@ -442,7 +442,7 @@ export function ContenuOngletBibliotheque({ actionsPourFichier, badgeInfoId, bas
           )}
           <label
             htmlFor="ajout-fab-fichiers"
-            className="flex cursor-pointer items-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface px-2.5 dj-btn text-sm font-medium text-dj-texte shadow-lg transition-colors hover:border-dj-bordure-forte"
+            className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 dj-btn text-sm font-medium shadow-lg transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
           >
             Importer des fichiers
             <Upload size={15} />
@@ -466,7 +466,7 @@ export function ContenuOngletBibliotheque({ actionsPourFichier, badgeInfoId, bas
                 ]);
                 setMenuAjoutOuvert(false);
               }}
-              className="flex cursor-pointer items-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface px-2.5 dj-btn text-sm font-medium text-dj-texte shadow-lg transition-colors hover:border-dj-bordure-forte"
+              className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 dj-btn text-sm font-medium shadow-lg transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
             >
               Importer un dossier
               <IconDossier size={15} />
@@ -474,7 +474,7 @@ export function ContenuOngletBibliotheque({ actionsPourFichier, badgeInfoId, bas
           ) : (
             <label
               htmlFor="ajout-fab-dossier"
-              className="flex cursor-pointer items-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface px-2.5 dj-btn text-sm font-medium text-dj-texte shadow-lg transition-colors hover:border-dj-bordure-forte"
+              className="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 dj-btn text-sm font-medium shadow-lg transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
             >
               Importer un dossier
               <IconDossier size={15} />
@@ -485,7 +485,7 @@ export function ContenuOngletBibliotheque({ actionsPourFichier, badgeInfoId, bas
               setModaleAjout("texte");
               setMenuAjoutOuvert(false);
             }}
-            className="flex items-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface px-2.5 dj-btn text-sm font-medium text-dj-texte shadow-lg transition-colors hover:border-dj-bordure-forte"
+            className="flex items-center gap-2 rounded-lg px-2.5 dj-btn text-sm font-medium shadow-lg transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
           >
             Texte
             <FileText size={15} />
@@ -495,7 +495,7 @@ export function ContenuOngletBibliotheque({ actionsPourFichier, badgeInfoId, bas
               setModaleAjout("lien");
               setMenuAjoutOuvert(false);
             }}
-            className="flex items-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface px-2.5 dj-btn text-sm font-medium text-dj-texte shadow-lg transition-colors hover:border-dj-bordure-forte"
+            className="flex items-center gap-2 rounded-lg px-2.5 dj-btn text-sm font-medium shadow-lg transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
           >
             Lien
             <IconLien size={15} />

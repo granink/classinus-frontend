@@ -170,7 +170,7 @@ export function OngletDossiersPublics({ analytiqueCatalogue, attacheEnCours, bas
                     setDossierEnAttenteStatut(null);
                     if (fichiers) envoyerDossierDirect(fichiers, "privee");
                   }}
-                  className="flex items-center gap-1 rounded-cgpt-bouton border border-dj-bordure px-3 py-1.5 text-xs font-bold text-dj-texte bg-dj-surface-haute hover:border-dj-bordure-forte w-fit"
+                  className="flex items-center gap-1 rounded-cgpt-bouton px-3 py-1.5 text-xs font-bold w-fit bg-dj-texte text-dj-fond hover:opacity-90"
                 >
                   <Lock size={14} />
                   Privé (moi seul)

@@ -153,7 +153,7 @@ export function ListeCreations({ type, aller }: { type: TypeCreation; aller?: { 
         <button
           type="button"
           onClick={() => void charger()}
-          className="rounded-full border border-dj-bordure px-3 py-1 text-xs text-dj-texte transition-colors hover:bg-dj-surface-haute"
+          className="rounded-full px-3 py-1 text-xs transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
         >
           {texteCreations("reessayer")}
         </button>
@@ -171,7 +171,7 @@ export function ListeCreations({ type, aller }: { type: TypeCreation; aller?: { 
         <button
           type="button"
           onClick={revenirAuDebut}
-          className="self-start rounded-full border border-dj-bordure px-3 py-1 text-xs text-dj-texte transition-colors hover:bg-dj-surface-haute"
+          className="self-start rounded-full px-3 py-1 text-xs transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
         >
           {texteCreations("retourDebut")}
         </button>
@@ -185,7 +185,7 @@ export function ListeCreations({ type, aller }: { type: TypeCreation; aller?: { 
             <button
               type="button"
               onClick={() => void charger()}
-              className="self-start rounded-full border border-dj-bordure px-3 py-1 text-xs text-dj-texte transition-colors hover:bg-dj-surface-haute"
+              className="self-start rounded-full px-3 py-1 text-xs transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
             >
               {texteCreations("reessayer")}
             </button>

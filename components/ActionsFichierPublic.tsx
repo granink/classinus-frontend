@@ -85,7 +85,7 @@ export function ActionsFichierPublic({
             href={urlPublique}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 rounded-lg border border-dj-bordure px-2.5 dj-btn text-sm transition-colors duration-200 ease-cgpt-doux hover:border-dj-bordure-forte text-dj-texte bg-dj-surface-haute w-fit"
+            className="flex items-center gap-1.5 rounded-lg px-2.5 dj-btn text-sm transition-colors duration-200 ease-cgpt-doux w-fit bg-dj-texte text-dj-fond hover:opacity-90"
           >
             <ExternalLink size={15} /> Ouvrir le site
           </a>
