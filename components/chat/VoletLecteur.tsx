@@ -50,6 +50,7 @@ import { BoutonCopierLien } from "./BoutonCopierLien";
 import { BarreCouleurs } from "./BarreCouleurs";
 import { ContenuSiteLecteur } from "./ContenuSiteLecteur";
 import { ContenuSkillLecteur } from "./ContenuSkillLecteur";
+import { textesDocumentLong } from "@/lib/documentsLongs";
 import { RenommerSiteLecteur } from "./RenommerSiteLecteur";
 import { useActionsSiteLecteur } from "./useActionsSiteLecteur";
 import { BoutonPartagerVisuel } from "./BoutonPartagerVisuel";
@@ -172,7 +173,8 @@ function IconeDe({ contenu }: { contenu: ContenuLecteur }) {
   if (contenu.genre === "media") return contenu.media === "video" ? <Film size={18} /> : <Music size={18} />;
   if (contenu.genre === "site") return <Globe size={18} />;
   if (contenu.genre === "skill") return <ScrollText size={18} />;
-  if (contenu.genre === "proposition" || contenu.genre === "chapitre") return <IconeFichier size={18} />;
+  if (contenu.genre === "chapitre") return <IconeFichier size={18} />;
+  // Fichier ou proposition de long document : l'icône du type.
   const Icone = LOGO_LECTEUR_PAR_ICONE_CARTE.get(contenu.icone) ?? contenu.icone ?? IconeFichier;
   return <Icone size={18} />;
 }
@@ -237,6 +239,7 @@ export function VoletLecteur({
   // Site publié : change à chaque clic sur Actualiser, le site est relu et rechargé (ContenuSiteLecteur.tsx).
   const [actualisationSite, setActualisationSite] = useState(0);
   const textesSite = textesLecteurSite(useLocale());
+  const textesDocument = textesDocumentLong(useLocale());
   const racineRef = useRef<HTMLElement | null>(null);
   const largeurRef = useRef(largeur);
   largeurRef.current = largeur;
@@ -664,6 +667,15 @@ export function VoletLecteur({
 
   const essentiels = (
     <>
+        {rendu.genre === "proposition" && (
+          <button
+            type="button"
+            onClick={rendu.surChoisir}
+            className="h-8 shrink-0 rounded-lg bg-dj-accent-1 px-3 text-sm font-medium text-[#1A0D02] transition-colors hover:bg-dj-accent-2"
+          >
+            {textesDocument.choisir}
+          </button>
+        )}
         {/* Site publié : Copier le lien et Partager toujours sous le doigt, y compris sur téléphone. */}
         {rendu.genre === "site" && (
           <>
@@ -852,7 +864,7 @@ export function VoletLecteur({
         ) : rendu.genre === "chapitre" ? (
           <ContenuChapitreLecteur documentId={rendu.documentId} numero={rendu.numero} />
         ) : rendu.genre === "proposition" ? (
-          <ContenuPropositionLecteur proposition={rendu.proposition} unite={rendu.unite} surChoisir={rendu.surChoisir} />
+          <ContenuPropositionLecteur proposition={rendu.proposition} unite={rendu.unite} />
         ) : (
           <div key={rendu.id} className="flex h-full items-center justify-center p-4">
             <div className="w-full max-w-xl">

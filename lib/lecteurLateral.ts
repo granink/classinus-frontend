@@ -123,6 +123,8 @@ type ContenuLecteurBase =
       titre: string;
       proposition: Proposition;
       unite: string;
+      /** Icône du type de fichier que la rédaction produira. */
+      icone: LucideIcon;
       surChoisir: () => void;
     }
   | {
