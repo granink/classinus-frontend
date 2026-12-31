@@ -21,7 +21,11 @@ export function ChoixLangueMenu() {
   const active = useLocale();
   const [erreur, setErreur] = useState<string | null>(null);
 
+  // La pastille ne glisse qu'après un clic : à l'ouverture, elle est déjà sur la bonne langue.
+  const [glisse, setGlisse] = useState(false);
+
   async function choisir(locale: Locale) {
+    setGlisse(true);
     setErreur(null);
     try {
       await definirLangueInterface(locale);
@@ -35,15 +39,23 @@ export function ChoixLangueMenu() {
       <div className="flex items-center gap-2.5">
         <Languages size={16} strokeWidth={TRAIT_ICONE_RAIL} className="flex-shrink-0 text-dj-texte-muet" />
         <span className="flex-1 text-sm font-semibold text-dj-texte">Langue</span>
-        <div data-i18n-skip className="flex gap-0.5">
+        {/* Même tunnel que Autoriser / Demander / Bloquer des connecteurs : une pastille neutre
+            glisse d'une langue à l'autre. Deux cases de même largeur. */}
+        <div data-i18n-skip className="relative inline-grid shrink-0 grid-cols-2 rounded-lg bg-dj-bordure p-1">
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/2)] rounded-md bg-dj-surface shadow-sm ring-1 ring-dj-bordure ${
+              glisse ? "transition-transform duration-200 ease-out motion-reduce:transition-none" : ""
+            } ${active === "en" ? "translate-x-full" : "translate-x-0"}`}
+          />
           {LANGUES.map((l) => (
             <button
               key={l.id}
               type="button"
               aria-pressed={active === l.id}
               onClick={() => void choisir(l.id)}
-              className={`rounded-md px-1.5 py-0.5 text-[11px] font-medium transition-colors ${
-                active === l.id ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet hover:text-dj-texte"
+              className={`relative z-10 rounded-md px-2 py-1 text-[11px] font-semibold transition-colors duration-200 motion-reduce:transition-none ${
+                active === l.id ? "text-dj-texte" : "text-dj-texte-muet hover:text-dj-texte"
               }`}
             >
               {l.nom}
