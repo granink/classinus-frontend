@@ -57,7 +57,9 @@ export type DocumentLivre = {
   created_at?: string;
 };
 
-export const listerDocumentsLongs = (page: number): Promise<{ documents: DocumentLivre[]; suivant: number | null }> =>
+export const listerDocumentsLongs = (
+  page: number,
+): Promise<{ documents: DocumentLivre[]; suivant: number | null; en_cours?: string[] }> =>
   appelerApi(`/api/documents-longs?page=${page}`);
 
 /** Le message de livraison vient d'arriver : le chat ouvert sur cette conversation l'ajoute. */
