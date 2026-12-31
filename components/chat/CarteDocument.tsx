@@ -20,9 +20,17 @@ const TEXTES = {
   en: { style: "Suggested style for this document.", ouvrir: "Open" },
 };
 
-export type ProprietesCarteDocument = { href: string; nom: string; infos: string | null; libelle: string; icone: LucideIcon };
+export type ProprietesCarteDocument = {
+  href: string;
+  nom: string;
+  infos: string | null;
+  libelle: string;
+  icone: LucideIcon;
+  /** Remplace l'ouverture par défaut (Mes créations passe par la visionneuse de la bibliothèque). */
+  onOuvrir?: () => void;
+};
 
-export function CarteDocument({ href: hrefEcrit, nom, infos, libelle, icone: Icone }: ProprietesCarteDocument) {
+export function CarteDocument({ href: hrefEcrit, nom, infos, libelle, icone: Icone, onOuvrir }: ProprietesCarteDocument) {
   const locale = useLocale();
   const textes = locale === "en" ? TEXTES.en : TEXTES.fr;
   const [carte, setCarte] = useState<CarteVersion | null>(null);
@@ -54,7 +62,7 @@ export function CarteDocument({ href: hrefEcrit, nom, infos, libelle, icone: Ico
 
   return (
     <div className="flex w-full flex-1 flex-col rounded-xl border border-dj-bordure p-2.5">
-      <button type="button" onClick={ouvrir} aria-label={`${textes.ouvrir} ${nom}`} className="block w-full overflow-hidden rounded-lg border border-dj-bordure">
+      <button type="button" onClick={onOuvrir ?? ouvrir} aria-label={`${textes.ouvrir} ${nom}`} className="block w-full overflow-hidden rounded-lg border border-dj-bordure">
         {carte?.image ? (
           <img src={carte.image} alt="" loading="lazy" className="aspect-[1200/630] w-full animate-dj-fade-in object-cover" />
         ) : (

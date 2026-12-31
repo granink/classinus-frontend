@@ -31,7 +31,7 @@ const MIROIRS = {
   ],
   "components/ParametresPreferencesSkeleton.tsx": ["components/ParametresPreferences.tsx"],
   "components/SqueletteSkills.tsx": ["components/SkillsIndependants.tsx"],
-  "components/creations/SkeletonCreations.tsx": ["components/creations/CarteSite.tsx"],
+  "components/creations/SkeletonCreations.tsx": ["components/creations/CarteSite.tsx", "components/creations/MesDocuments.tsx", "components/chat/CarteDocument.tsx"],
   "components/produits/SkeletonProduits.tsx": ["components/produits/LigneProduit.tsx", "components/produits/MesProduits.tsx"],
   "components/memoire/SqueletteMemoire.tsx": ["components/MaMemoire.tsx"],
 };

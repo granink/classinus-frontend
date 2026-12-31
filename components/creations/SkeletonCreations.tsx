@@ -30,3 +30,20 @@ export function SkeletonSites({ libelle }: { libelle: string }) {
     </ul>
   );
 }
+
+export const GRILLE_DOCUMENTS = "grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-3";
+
+// Gabarit des cartes de documents, à la forme de CarteDocument : image, nom, détails.
+export function SkeletonDocuments({ libelle }: { libelle: string }) {
+  return (
+    <ul className={GRILLE_DOCUMENTS} aria-busy="true" aria-label={libelle}>
+      {[0, 1, 2].map((i) => (
+        <li key={i} className="flex min-w-0 flex-col rounded-xl border border-dj-bordure p-2.5">
+          <Skeleton className="aspect-[1200/630] w-full rounded-lg" />
+          <Skeleton className="mt-2 h-4 w-2/3 rounded" />
+          <Skeleton className="mb-2 mt-1.5 h-3 w-1/2 rounded" />
+        </li>
+      ))}
+    </ul>
+  );
+}
