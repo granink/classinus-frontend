@@ -768,7 +768,7 @@ export function ControlesInteractionCanal({
               onClick={() => void envoyerTexte().then((parti) => parti && fermerPleinEcran())}
               disabled={envoiEnCours || (!texteSaisi.trim() && piecesJointes.fichiers.length === 0 && !dessinAJoindre)}
               aria-label="Envoyer le message"
-              className="flex items-center gap-2 rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-sm font-medium text-white disabled:opacity-60"
+              className="flex items-center gap-2 rounded-lg px-2.5 dj-btn text-sm font-medium disabled:opacity-60 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
             >
               Envoyer <ArrowUp size={16} />
             </button>

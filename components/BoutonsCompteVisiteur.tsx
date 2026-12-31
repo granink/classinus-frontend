@@ -48,7 +48,7 @@ export function BoutonsCompteVisiteur() {
       <Link
         href="/connexion"
         onClick={() => garderLeChatOuvert("/connexion")}
-        className="rounded-lg border border-dj-bordure bg-dj-surface-haute px-2.5 dj-btn text-sm font-medium text-dj-texte transition-colors duration-200 ease-cgpt-doux hover:border-dj-bordure-forte hover:bg-dj-surface active:scale-[.98]"
+        className="rounded-lg border border-dj-bordure px-2.5 dj-btn text-sm font-medium text-dj-texte transition-colors duration-200 ease-cgpt-doux hover:border-dj-bordure-forte active:scale-[.98] bg-dj-surface-haute w-fit"
       >
         {t("Se connecter")}
       </Link>

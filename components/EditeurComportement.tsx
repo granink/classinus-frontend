@@ -577,7 +577,7 @@ export function EditeurComportement({
               <button
                 onClick={enregistrer}
                 disabled={enregistrementEnCours || suppressionEnCours || !texteOuvert.trim()}
-                className="flex items-center gap-1.5 rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-sm font-medium text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-lg px-2.5 dj-btn text-sm font-medium transition-colors disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
               >
                 <Check size={14} /> {enregistrementEnCours ? "Enregistrement…" : estCreation ? "Créer" : "Enregistrer"}
               </button>
@@ -656,7 +656,7 @@ export function EditeurComportement({
               <button
                 onClick={enregistrerSkill}
                 disabled={skillEnregistrementEnCours || skillChargement || !skillOuvert.trim()}
-                className="flex items-center gap-1.5 rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-sm font-medium text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-lg px-2.5 dj-btn text-sm font-medium transition-colors disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
               >
                 <Check size={14} /> {skillEnregistrementEnCours ? "Enregistrement…" : categoriePreset ? "Enregistrer" : "Enregistrer le skill"}
               </button>

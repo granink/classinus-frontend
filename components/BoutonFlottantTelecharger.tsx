@@ -39,7 +39,7 @@ function BoutonDeplacable() {
       <button
         type="button"
         onClick={() => void installerClassinus()}
-        className="flex items-center gap-2 rounded-cgpt-bouton bg-dj-accent-1 px-3 py-1.5 text-sm font-bold text-white transition-colors hover:bg-dj-accent-2"
+        className="flex items-center gap-2 rounded-cgpt-bouton px-3 py-1.5 text-sm font-bold transition-colors bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
       >
         <Download size={16} />
         Télécharger l&apos;appli

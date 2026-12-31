@@ -202,7 +202,7 @@ export function SectionCommentairesCatalogue({
             <button
               type="button"
               onClick={ouvrir}
-              className="animate-dj-fade-in-rapide self-start rounded-lg border border-dj-bordure px-3 py-1.5 text-xs font-bold text-dj-texte transition-colors hover:border-dj-bordure-forte"
+              className="animate-dj-fade-in-rapide self-start rounded-lg border border-dj-bordure px-3 py-1.5 text-xs font-bold text-dj-texte transition-colors hover:border-dj-bordure-forte bg-dj-surface-haute w-fit"
             >
               Écrire un commentaire
             </button>

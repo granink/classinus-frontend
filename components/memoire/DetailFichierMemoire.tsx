@@ -192,7 +192,7 @@ export function DetailFichierMemoire({
                   type="button"
                   onClick={enregistrer}
                   disabled={enregistrement}
-                  className="rounded-cgpt-bouton bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
+                  className="rounded-cgpt-bouton px-3 py-1.5 text-xs font-bold transition-colors disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
                 >
                   {enregistrement ? "Enregistrement…" : "Enregistrer"}
                 </button>
@@ -219,7 +219,7 @@ export function DetailFichierMemoire({
             type="button"
             onClick={supprimer}
             disabled={suppression}
-            className="flex items-center gap-1.5 rounded-cgpt-bouton border border-dj-bordure px-3 py-1.5 text-xs font-medium text-[var(--dj-erreur)] transition-colors hover:bg-dj-surface-haute disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-cgpt-bouton border border-dj-bordure px-3 py-1.5 text-xs font-medium text-[var(--dj-erreur)] transition-colors disabled:opacity-50 bg-dj-surface-haute hover:border-dj-bordure-forte w-fit"
           >
             <Trash2 size={14} strokeWidth={TRAIT_ICONE_SECTION} />
             {suppression ? "Suppression…" : "Supprimer"}

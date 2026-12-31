@@ -176,7 +176,7 @@ export function GererDossiersFichierModal({
         <button
           onClick={enregistrer}
           disabled={chargement || enregistrementEnCours || !aChange}
-          className="flex items-center justify-center gap-2 rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-sm font-medium text-white transition-opacity disabled:opacity-50"
+          className="flex items-center justify-center gap-2 rounded-lg px-2.5 dj-btn text-sm font-medium transition-opacity disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
         >
           {enregistrementEnCours && <Loader2 size={14} className="animate-spin" />}
           Enregistrer

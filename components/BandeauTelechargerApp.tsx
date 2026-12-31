@@ -62,7 +62,7 @@ export function BandeauTelechargerApp({ titre }: { titre: string }) {
       <Link
         href="/telecharger"
         aria-label="Accéder à l'application Classinus"
-        className="mt-1 flex h-[26px] items-center gap-2 rounded-lg bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-dj-accent-2"
+        className="mt-1 flex h-[26px] items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
       >
         {appareil === null ? (
           <Skeleton as="span" className="h-3 w-28 rounded" />

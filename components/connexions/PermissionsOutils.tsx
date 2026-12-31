@@ -244,11 +244,11 @@ export function PermissionsOutils({ groupe }: { groupe: string }) {
                   <button
                     type="button"
                     onClick={() => { setAvertissement(false); regler(clePermissionCategorie(groupe, "ecriture"), "autoriser"); }}
-                    className="inline-flex items-center justify-center rounded-lg bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-dj-accent-2"
+                    className="inline-flex items-center justify-center rounded-lg px-3 py-1.5 text-xs font-bold transition-colors bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
                   >
                     {t("Autoriser quand même")}
                   </button>
-                  <button type="button" onClick={() => setAvertissement(false)} className="inline-flex items-center justify-center rounded-lg border border-dj-bordure px-3 py-1.5 text-xs font-semibold text-dj-texte transition-colors hover:bg-dj-fond">
+                  <button type="button" onClick={() => setAvertissement(false)} className="inline-flex items-center justify-center rounded-lg border border-dj-bordure px-3 py-1.5 text-xs font-semibold text-dj-texte transition-colors bg-dj-surface-haute hover:border-dj-bordure-forte w-fit">
                     {t("Annuler")}
                   </button>
                 </div>

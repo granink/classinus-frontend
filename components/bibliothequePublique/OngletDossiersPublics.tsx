@@ -159,7 +159,7 @@ export function OngletDossiersPublics({ analytiqueCatalogue, attacheEnCours, bas
                     setDossierEnAttenteStatut(null);
                     if (fichiers) envoyerDossierDirect(fichiers, "contribution_libre");
                   }}
-                  className="flex items-center gap-1 rounded-cgpt-bouton bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-white hover:bg-dj-accent-2"
+                  className="flex items-center gap-1 rounded-cgpt-bouton px-3 py-1.5 text-xs font-bold bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
                 >
                   <Globe size={14} />
                   Contribution libre
@@ -170,7 +170,7 @@ export function OngletDossiersPublics({ analytiqueCatalogue, attacheEnCours, bas
                     setDossierEnAttenteStatut(null);
                     if (fichiers) envoyerDossierDirect(fichiers, "privee");
                   }}
-                  className="flex items-center gap-1 rounded-cgpt-bouton border border-dj-bordure px-3 py-1.5 text-xs font-bold text-dj-texte hover:bg-dj-surface-haute"
+                  className="flex items-center gap-1 rounded-cgpt-bouton border border-dj-bordure px-3 py-1.5 text-xs font-bold text-dj-texte bg-dj-surface-haute hover:border-dj-bordure-forte w-fit"
                 >
                   <Lock size={14} />
                   Privé (moi seul)
@@ -435,7 +435,7 @@ export function OngletDossiersPublics({ analytiqueCatalogue, attacheEnCours, bas
                 </button>
                 <button
                   onClick={creerDossier}
-                  className="rounded-cgpt-bouton bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-white hover:bg-dj-accent-2"
+                  className="rounded-cgpt-bouton px-3 py-1.5 text-xs font-bold bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
                 >
                   Créer
                 </button>

@@ -121,7 +121,7 @@ export function ConsultationFichierBibliothequePerso({ id }: { id: string }) {
                 href={fichier.url_publique}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 rounded-cgpt-bouton border border-dj-bordure px-3 py-1.5 text-xs text-dj-texte-muet transition-colors hover:border-dj-bordure-forte hover:text-dj-texte"
+                className="flex items-center gap-1.5 rounded-cgpt-bouton border border-dj-bordure px-3 py-1.5 text-xs transition-colors hover:border-dj-bordure-forte text-dj-texte bg-dj-surface-haute w-fit"
               >
                 <ExternalLink size={13} /> Ouvrir le site
               </a>

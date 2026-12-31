@@ -464,7 +464,7 @@ export function EspaceDossiers() {
             )}
             <button
               onClick={ajouterDossier}
-              className="flex items-center gap-1.5 rounded-lg bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-dj-accent-2"
+              className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
             >
               <FolderPlus size={14} />
               Ajouter
@@ -726,7 +726,7 @@ export function EspaceDossiers() {
               <button
                 onClick={validerDialogue}
                 disabled={action || !valeurSaisie.trim()}
-                className="rounded-lg bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
+                className="rounded-lg px-3 py-1.5 text-xs font-bold transition-colors disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
               >
                 Valider
               </button>
@@ -894,7 +894,7 @@ function PickerDeplacement({
         {courant && (
           <button
             onClick={() => onChoisir(courant)}
-            className="mt-2 self-end rounded-lg bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-dj-accent-2"
+            className="mt-2 self-end rounded-lg px-3 py-1.5 text-xs font-bold transition-colors bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
           >
             Déplacer ici
           </button>

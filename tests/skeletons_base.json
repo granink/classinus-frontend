@@ -1,7 +1,7 @@
 {
  "miroirs": {
   "components/parametres/SquelettesParametres.tsx": {
-   "ecrans": "30fe952fb0fbc4e4",
+   "ecrans": "fff8a251b7f0b75c",
    "gabarit": "d1b59a5b622b0e5b"
   },
   "components/ParametresPreferencesSkeleton.tsx": {
@@ -9,7 +9,7 @@
    "gabarit": "716ddcb95e62feb6"
   },
   "components/SqueletteSkills.tsx": {
-   "ecrans": "3ffbb4bd1a858e28",
+   "ecrans": "583c6890cfc085fe",
    "gabarit": "ed1437e0b32ba9e1"
   },
   "components/creations/SkeletonCreations.tsx": {

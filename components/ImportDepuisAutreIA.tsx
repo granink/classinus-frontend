@@ -265,7 +265,7 @@ export function ImportDepuisAutreIA({ origine, ouvertParDefaut = false, sansBout
                   <p className="text-xs text-dj-texte-muet">{t("Classinus range tout ce que contient le zip au bon endroit : mémoire, skills, configuration. Les applications connectées sont gardées pour te rappeler de les connecter dans Classinus.")}</p>
                   <div>
                     <input ref={champZip} type="file" accept=".zip,application/zip,application/x-zip-compressed" className="hidden" onChange={(e) => void envoyerZip(e.target.files?.[0])} />
-                    <button type="button" disabled={envoiEnCours} onClick={() => champZip.current?.click()} className="rounded-lg border border-dj-bordure px-2.5 dj-btn text-sm transition-colors hover:border-dj-bordure-forte disabled:cursor-wait disabled:opacity-50">
+                    <button type="button" disabled={envoiEnCours} onClick={() => champZip.current?.click()} className="rounded-lg border border-dj-bordure px-2.5 dj-btn text-sm transition-colors hover:border-dj-bordure-forte disabled:cursor-wait disabled:opacity-50 text-dj-texte bg-dj-surface-haute w-fit">
                       {envoiEnCours ? t("Envoi du zip…") : t("Déposer le zip")}
                     </button>
                   </div>
@@ -287,7 +287,7 @@ export function ImportDepuisAutreIA({ origine, ouvertParDefaut = false, sansBout
               <div className="flex animate-dj-fade-in-rapide flex-col gap-2" aria-live="polite">
                 <p className="text-sm font-medium text-dj-texte">{t("Import terminé.")}</p>
                 {etat.reponse && <p className="whitespace-pre-wrap text-sm text-dj-texte-muet">{etat.reponse}</p>}
-                <div><button type="button" onClick={recommencer} className="rounded-lg border border-dj-bordure px-2.5 dj-btn text-sm transition-colors hover:border-dj-bordure-forte">{t("Faire un autre import")}</button></div>
+                <div><button type="button" onClick={recommencer} className="rounded-lg border border-dj-bordure px-2.5 dj-btn text-sm transition-colors hover:border-dj-bordure-forte text-dj-texte bg-dj-surface-haute w-fit">{t("Faire un autre import")}</button></div>
               </div>
             )}
 
@@ -295,7 +295,7 @@ export function ImportDepuisAutreIA({ origine, ouvertParDefaut = false, sansBout
               <div className="flex animate-dj-fade-in-rapide flex-col gap-2" aria-live="polite">
                 <p className="text-sm font-medium text-dj-texte">{t("L'import s'est arrêté avant la fin.")}</p>
                 <p className="text-sm text-dj-texte-muet">{t("Rien n'est perdu, tu peux réessayer.")}</p>
-                <div><button type="button" onClick={recommencer} className="rounded-lg border border-dj-bordure px-2.5 dj-btn text-sm transition-colors hover:border-dj-bordure-forte">{t("Réessayer")}</button></div>
+                <div><button type="button" onClick={recommencer} className="rounded-lg border border-dj-bordure px-2.5 dj-btn text-sm transition-colors hover:border-dj-bordure-forte text-dj-texte bg-dj-surface-haute w-fit">{t("Réessayer")}</button></div>
               </div>
             )}
           </div>

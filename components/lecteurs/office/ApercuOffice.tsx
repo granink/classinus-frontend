@@ -137,7 +137,7 @@ export function ApercuOffice({ href: hrefInitial, titre, typeMime }: { href: str
               <button
                 type="button"
                 onClick={() => setEssai((n) => n + 1)}
-                className="flex items-center gap-1.5 rounded-lg border border-dj-bordure bg-dj-surface px-3 py-1.5 text-xs font-medium text-dj-texte transition-colors hover:bg-dj-surface-haute"
+                className="flex items-center gap-1.5 rounded-lg border border-dj-bordure px-3 py-1.5 text-xs font-medium text-dj-texte transition-colors bg-dj-surface-haute hover:border-dj-bordure-forte w-fit"
               >
                 <RotateCcw size={13} /> {t.reessayer}
               </button>
@@ -145,7 +145,7 @@ export function ApercuOffice({ href: hrefInitial, titre, typeMime }: { href: str
             <button
               type="button"
               onClick={() => void telecharger(href, titre)}
-              className="flex items-center gap-1.5 rounded-lg border border-dj-bordure bg-dj-surface px-3 py-1.5 text-xs font-medium text-dj-texte transition-colors hover:bg-dj-surface-haute"
+              className="flex items-center gap-1.5 rounded-lg border border-dj-bordure px-3 py-1.5 text-xs font-medium text-dj-texte transition-colors bg-dj-surface-haute hover:border-dj-bordure-forte w-fit"
             >
               <Download size={13} /> {t.telecharger}
             </button>

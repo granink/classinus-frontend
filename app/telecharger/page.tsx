@@ -99,7 +99,7 @@ export default async function PageTelecharger() {
                     </div>
                   </div>
                   <a href={releasePc.urlTelechargement} data-lien-libre className="mt-4 block">
-                    <Bouton className="flex w-full items-center justify-center gap-2">
+                    <Bouton className="flex w-fit self-center mx-auto px-4 items-center justify-center gap-2">
                       <Download size={16} />
                       Télécharger pour Windows
                     </Bouton>

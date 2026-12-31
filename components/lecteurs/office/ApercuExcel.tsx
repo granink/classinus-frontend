@@ -391,7 +391,7 @@ export function ApercuExcel({
                 <button
                   type="button"
                   onClick={() => setLignesVisibles((n) => n + LIGNES_PAR_PAQUET * 2)}
-                  className="rounded-lg border border-dj-bordure bg-dj-surface px-3 py-1.5 text-xs font-medium text-dj-texte transition-colors hover:bg-dj-surface-haute"
+                  className="rounded-lg border border-dj-bordure px-3 py-1.5 text-xs font-medium text-dj-texte transition-colors bg-dj-surface-haute hover:border-dj-bordure-forte w-fit"
                 >
                   {t.afficherPlus}
                 </button>

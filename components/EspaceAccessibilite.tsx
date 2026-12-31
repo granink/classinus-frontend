@@ -243,7 +243,7 @@ export function EspaceAccessibilite() {
           </div>
           <button
             onClick={ouvrirReglages}
-            className="flex w-fit items-center gap-2 self-start rounded-lg bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-dj-accent-2"
+            className="flex w-fit items-center gap-2 self-start rounded-lg px-3 py-1.5 text-xs font-bold transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
           >
             <Settings2 size={14} />
             Ouvrir les réglages
@@ -276,7 +276,7 @@ export function EspaceAccessibilite() {
               {!pickerOuvert ? (
                 <button
                   onClick={ouvrirPicker}
-                  className="flex w-fit items-center gap-1.5 self-start rounded-lg bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-dj-accent-2"
+                  className="flex w-fit items-center gap-1.5 self-start rounded-lg px-3 py-1.5 text-xs font-bold transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
                 >
                   <Plus size={14} />
                   Ajouter une app

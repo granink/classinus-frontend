@@ -18,7 +18,7 @@ export function InstallationAndroid() {
 
   return (
     <>
-      <Bouton onClick={() => void installerClassinus()} className="flex w-full items-center justify-center gap-2">
+      <Bouton onClick={() => void installerClassinus()} className="flex w-fit self-center mx-auto px-4 items-center justify-center gap-2">
         <Download size={16} />
         Installer
       </Bouton>

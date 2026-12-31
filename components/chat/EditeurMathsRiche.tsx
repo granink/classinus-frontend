@@ -191,7 +191,7 @@ export function EditeurMathsRiche({
       <div className="flex justify-end gap-2 pt-4">
         <button
           onClick={inserer}
-          className="flex items-center gap-1.5 rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-sm font-medium text-white transition-opacity hover:opacity-90"
+          className="flex items-center gap-1.5 rounded-lg px-2.5 dj-btn text-sm font-medium transition-opacity bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
         >
           <Check size={16} /> Insérer dans le message
         </button>

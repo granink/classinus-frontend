@@ -70,7 +70,7 @@ export function BandeauOuvrirDansAppli() {
       <a
         href={adresseOuvertureAppliPc(suiteAdresse)}
         onClick={fermer}
-        className="shrink-0 rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-sm font-medium text-white transition-colors hover:bg-dj-accent-2"
+        className="shrink-0 rounded-lg px-2.5 dj-btn text-sm font-medium transition-colors bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
       >
         Ouvrir
       </a>

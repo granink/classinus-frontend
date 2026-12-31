@@ -283,7 +283,7 @@ export function MesCodes({ sansEnTete = false }: { sansEnTete?: boolean } = {}) 
         <button
           onClick={creerVide}
           disabled={creation}
-          className="flex flex-shrink-0 items-center gap-1.5 rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-xs font-medium text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
+          className="flex flex-shrink-0 items-center gap-1.5 rounded-lg px-2.5 dj-btn text-xs font-medium transition-colors disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
         >
           <Plus size={14} /> Nouveau code
         </button>
@@ -835,7 +835,7 @@ function AjoutContenuPopover({
                 <button
                   onClick={creerDossierEtAttacher}
                   disabled={creationEnCours || !nouveauDossierNom.trim()}
-                  className="flex-shrink-0 rounded-md bg-dj-accent-1 px-2 text-white disabled:opacity-50"
+                  className="flex-shrink-0 rounded-md px-2 disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
                 >
                   {creationEnCours ? "…" : <Plus size={12} />}
                 </button>

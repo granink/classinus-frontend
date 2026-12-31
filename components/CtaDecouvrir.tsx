@@ -42,7 +42,7 @@ export function CtaDecouvrir() {
         <Link
           href={section.href}
           {...(section.externe ? { target: "_blank", rel: "noreferrer" } : {})}
-          className="group inline-flex items-center justify-center gap-2 rounded-lg border border-dj-bordure bg-dj-surface px-2.5 dj-btn text-sm font-medium text-dj-texte transition-all duration-200 hover:border-dj-bordure-forte hover:bg-dj-surface-haute active:scale-[.98]"
+          className="group inline-flex items-center justify-center gap-2 rounded-lg border border-dj-bordure px-2.5 dj-btn text-sm font-medium text-dj-texte transition-all duration-200 hover:border-dj-bordure-forte active:scale-[.98] bg-dj-surface-haute w-fit"
         >
           {section.externe && <section.Icone size={16} aria-hidden="true" />}
           {section.libelle}

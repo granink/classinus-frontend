@@ -200,7 +200,7 @@ function ActionsRattachement({
       <button
         onClick={onConnecter}
         disabled={enCours !== null}
-        className="rounded-cgpt-bouton bg-dj-accent-1 px-2.5 py-1 text-xs font-bold text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
+        className="rounded-cgpt-bouton px-2.5 py-1 text-xs font-bold transition-colors disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
       >
         {enCours === "connecter" ? "..." : "Se connecter"}
       </button>

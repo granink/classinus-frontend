@@ -224,7 +224,7 @@ export function EspaceRappels() {
           </div>
           <button
             onClick={demanderPermission}
-            className="flex w-fit items-center gap-2 self-start rounded-lg bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-dj-accent-2"
+            className="flex w-fit items-center gap-2 self-start rounded-lg px-3 py-1.5 text-xs font-bold transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
           >
             Autoriser
           </button>
@@ -266,7 +266,7 @@ export function EspaceRappels() {
               <button
                 onClick={programmer}
                 disabled={action || !titreRappel.trim() || !corpsRappel.trim() || !dateRappel}
-                className="flex items-center gap-1.5 rounded-lg bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
               >
                 <Bell size={13} />
                 Programmer
@@ -302,7 +302,7 @@ export function EspaceRappels() {
             <button
               onClick={creerEvenement}
               disabled={action || !titreEvenement.trim() || !debutEvenement || !finEvenement}
-              className="flex w-fit items-center gap-1.5 rounded-lg bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
+              className="flex w-fit items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90"
             >
               <CalendarPlus size={13} />
               Ajouter

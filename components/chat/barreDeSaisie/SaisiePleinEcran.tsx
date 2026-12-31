@@ -133,7 +133,7 @@ export function SaisiePleinEcran({ ancrePanneauPleinEcranRef, calquePleinEcranRe
               }}
               disabled={(!texte.trim() && textesColles.length === 0 && fichiers.length === 0 && !localisation) || desactive || genererEnCours}
               aria-label="Envoyer"
-              className="flex items-center gap-2 rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-sm font-medium text-white disabled:opacity-60"
+              className="flex items-center gap-2 rounded-lg px-2.5 dj-btn text-sm font-medium disabled:opacity-60 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
             >
               Envoyer <ArrowUp size={16} strokeWidth={TRAIT_ICONE_SECTION} />
             </button>

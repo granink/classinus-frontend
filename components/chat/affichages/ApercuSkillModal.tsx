@@ -175,7 +175,7 @@ export function ApercuSkillModal({
         <div className="flex items-center justify-end gap-2 pb-[env(safe-area-inset-bottom,0px)]">
           <button
             onClick={fermer}
-            className="rounded-lg border border-dj-bordure px-2.5 dj-btn text-sm text-dj-texte transition-colors hover:bg-dj-surface-haute"
+            className="rounded-lg border border-dj-bordure px-2.5 dj-btn text-sm text-dj-texte transition-colors bg-dj-surface-haute hover:border-dj-bordure-forte w-fit"
           >
             {t.fermer}
           </button>

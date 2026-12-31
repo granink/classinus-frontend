@@ -28,8 +28,8 @@ export function libelleStatutMcp(serveur: McpPersonnalise, teste: boolean): stri
 }
 
 // Mêmes boutons que le panneau des connecteurs de la plateforme (PanneauConnexion).
-const BOUTON_PRINCIPAL = "inline-flex items-center justify-center gap-1.5 rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-sm font-medium text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50";
-const BOUTON_SECONDAIRE = "inline-flex items-center justify-center gap-1.5 rounded-lg border border-dj-bordure px-2.5 dj-btn text-sm font-medium text-dj-texte transition-colors hover:bg-dj-surface-haute disabled:opacity-50";
+const BOUTON_PRINCIPAL = "inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 dj-btn text-sm font-medium transition-colors disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit";
+const BOUTON_SECONDAIRE = "inline-flex items-center justify-center gap-1.5 rounded-lg border border-dj-bordure px-2.5 dj-btn text-sm font-medium text-dj-texte transition-colors disabled:opacity-50 bg-dj-surface-haute hover:border-dj-bordure-forte w-fit";
 
 export function etatMcp(serveur: McpPersonnalise): EtatConnexion {
   if (!serveur.actif) return "deconnecte";
@@ -169,7 +169,7 @@ export function PanneauMcpPersonnalise({
             )}
             <button type="button" onClick={onBasculerActif} disabled={desactive} className={BOUTON_SECONDAIRE}>{serveur.actif ? "Désactiver" : "Activer"}</button>
             <button type="button" onClick={onModifier} disabled={desactive} className={BOUTON_SECONDAIRE}><Pencil size={15} />Modifier</button>
-            <button type="button" onClick={onSupprimer} disabled={desactive} className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--dj-erreur)]/30 px-2.5 dj-btn text-sm font-medium text-[var(--dj-erreur)] transition-colors hover:bg-dj-surface-haute disabled:opacity-50"><Trash2 size={15} />Supprimer</button>
+            <button type="button" onClick={onSupprimer} disabled={desactive} className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--dj-erreur)]/30 px-2.5 dj-btn text-sm font-medium text-[var(--dj-erreur)] transition-colors disabled:opacity-50 bg-dj-surface-haute hover:border-dj-bordure-forte w-fit"><Trash2 size={15} />Supprimer</button>
           </div>
         </>
       )}

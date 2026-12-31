@@ -429,7 +429,7 @@ function BulleMessageInterne({
               setEnEdition(false);
               onEditer?.(texteEdition);
             }}
-            className="rounded-md bg-dj-accent-1 px-3 py-1.5 font-semibold text-white"
+            className="rounded-md px-3 py-1.5 font-semibold bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
           >
             Renvoyer
           </button>
@@ -844,7 +844,7 @@ function BulleMessageInterne({
               <button
                 type="button"
                 onClick={validerReponsesGroupees}
-                className="mt-2 animate-dj-fade-in-rapide rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-sm font-medium text-white"
+                className="mt-2 animate-dj-fade-in-rapide rounded-lg px-2.5 dj-btn text-sm font-medium bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
               >
                 {textesQuestionBulle.validerReponses}
               </button>

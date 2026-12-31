@@ -85,7 +85,7 @@ export function CommentairesAgent({ agentId }: { agentId: string }) {
           <button
             type="submit"
             disabled={envoi || !brouillon.trim()}
-            className="self-start rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-xs font-medium text-white transition-colors hover:bg-dj-accent-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="self-start rounded-lg px-2.5 dj-btn text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
           >
             Publier
           </button>

@@ -119,7 +119,7 @@ export function PanneauFiltresPublics({ filtreCategorie, filtreClasse, filtreNiv
               )}
               <button
                 onClick={() => setPanneauFiltreOuvert(false)}
-                className="rounded-cgpt-bouton bg-dj-accent-1 px-4 py-1.5 text-xs font-bold text-white transition-colors hover:bg-dj-accent-2"
+                className="rounded-cgpt-bouton px-4 py-1.5 text-xs font-bold transition-colors bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
               >
                 Fermer
               </button>

@@ -739,7 +739,7 @@ export function PanneauGenererHiggsfield({ effet, onClose }: { effet: EffetHiggs
                 <a href={resultatUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-emerald-800">
                   <ExternalLink className="h-3.5 w-3.5" /> Ouvrir
                 </a>
-                <a href={resultatUrl} download className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-2.5 dj-btn text-xs font-medium text-emerald-800 transition-colors hover:bg-emerald-100">
+                <a href={resultatUrl} download className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 px-2.5 dj-btn text-xs font-medium text-emerald-800 transition-colors text-dj-texte bg-dj-surface-haute hover:border-dj-bordure-forte w-fit">
                   <Download className="h-3.5 w-3.5" /> Télécharger
                 </a>
                 <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-emerald-700">

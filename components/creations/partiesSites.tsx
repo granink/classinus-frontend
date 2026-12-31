@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/Skeleton";
 // Éléments partagés par la liste des sites et par leur boîte de réception (18/12/2026).
 
 export const BOUTON =
-  "inline-flex min-h-9 items-center gap-1.5 rounded-full border border-dj-bordure px-3 text-xs text-dj-texte transition-colors hover:bg-dj-surface-haute";
+  "inline-flex min-h-9 items-center gap-1.5 rounded-full border border-dj-bordure bg-dj-surface-haute px-3 text-xs text-dj-texte transition-colors hover:border-dj-bordure-forte";
 export const CARTE = "rounded-cgpt-carte border border-dj-bordure bg-dj-surface-haute/40";
 export const EMAIL = /^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$/;
 

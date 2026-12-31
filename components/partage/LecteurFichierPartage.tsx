@@ -145,7 +145,7 @@ export function LecteurFichierPartage({ code, titre }: { code: string; titre: st
       </button>
       <a
         href={URL_SITE}
-        className="shrink-0 rounded-lg border border-dj-bordure bg-dj-surface-haute px-3 py-1.5 text-xs text-dj-texte hover:opacity-90"
+        className="shrink-0 rounded-lg border border-dj-bordure px-3 py-1.5 text-xs text-dj-texte bg-dj-surface-haute hover:border-dj-bordure-forte w-fit"
       >
         {t.ouvrirDansClassinus}
       </a>

@@ -144,7 +144,7 @@ export function PagePartageVisuel({ id, typeConnu }: { id: string; typeConnu?: s
         </span>
         <a
           href={URL_SITE}
-          className="shrink-0 rounded-lg border border-dj-bordure bg-dj-surface-haute px-3 py-1.5 text-xs text-dj-texte hover:opacity-90"
+          className="shrink-0 rounded-lg border border-dj-bordure px-3 py-1.5 text-xs text-dj-texte bg-dj-surface-haute hover:border-dj-bordure-forte w-fit"
         >
           {t.ouvrirDansClassinus}
         </a>
@@ -168,7 +168,7 @@ export function PagePartageVisuel({ id, typeConnu }: { id: string; typeConnu?: s
             <button
               type="button"
               onClick={charger}
-              className="rounded-lg border border-dj-bordure bg-dj-surface-haute px-3 py-1.5 text-xs text-dj-texte"
+              className="rounded-lg border border-dj-bordure px-3 py-1.5 text-xs text-dj-texte bg-dj-surface-haute hover:border-dj-bordure-forte w-fit"
             >
               {t.reessayer}
             </button>
