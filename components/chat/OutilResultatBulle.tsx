@@ -3,6 +3,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { CubeAttente } from "./CubeAttente";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { FeuilleBas } from "@/components/FeuilleBas";
 import { useEstDesktop } from "@/lib/useEstDesktop";
@@ -423,8 +424,9 @@ export function OutilResultatBulle({
       enDirect && premier?.genre === "ligne" ? premier.ligne.cle : enDirect && premier?.genre === "reflexion" ? premier.cle : null;
     return (
       <>
-        <div className="my-1.5 flex max-w-[85%] flex-col">
-          {elementsResultats}
+        <div className="my-1.5 flex max-w-[85%] items-start gap-2">
+          {enDirect && <CubeAttente />}
+          <div className="flex min-w-0 flex-1 flex-col">{elementsResultats}</div>
         </div>
         {widgetsMcp}
       </>
@@ -491,6 +493,7 @@ export function OutilResultatBulle({
         onClick={() => setGroupeOuvert((precedent) => !precedent)}
         className="flex w-full min-w-0 items-center gap-1.5 text-[13px] text-dj-texte-muet transition-colors hover:text-dj-texte"
       >
+        {enDirect && <CubeAttente />}
         {enDirect ? (
           <RoueOutils elements={elementsRoue} depart={ligneSeuleRef.current} fleche={flecheGroupe} />
         ) : (

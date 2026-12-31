@@ -7,6 +7,7 @@ import { useLocale } from "@/lib/i18n/useLocale";
 import { useState, useEffect, useRef } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { IconeReflexion } from "./IconeReflexion";
+import { CubeAttente } from "./CubeAttente";
 import { BoutonReplierReflexion, revenirAuTitre } from "./BoutonReplierReflexion";
 
 // Affiche le raisonnement interne du modèle : consomme les événements SSE
@@ -84,6 +85,7 @@ export function RaisonnementBulle({
         onClick={basculer}
         className="flex items-center gap-1.5 text-[13px] text-dj-texte-muet transition-colors hover:text-dj-texte"
       >
+        {enCours && <CubeAttente />}
         <span className="flex h-4 w-4 shrink-0 items-center justify-center">
           <IconeReflexion enCours={enCours} />
         </span>

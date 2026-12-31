@@ -26,4 +26,4 @@ Request of 16 December 2026. When there is content left to read below the visibl
 
 ## Waiting cube
 
-While an answer is being produced, a small single gold 2 × 2 cube (`components/chat/CubeAttente.tsx`) goes with it. It sits in front of the waiting texts, then stays on the line right after the last line written (text or tool), sliding down as the answer grows. It disappears when the answer is finished, and is hidden while the app waits for the person to authorize an action. Its rhythm keeps changing (very fast, very slow, both directions, pauses). With reduced motion, the cube stays still. Screen readers ignore it.
+A small single gold 2 × 2 cube (`components/chat/CubeAttente.tsx`) sits in front of the waiting texts, then in front of the visible tool or thinking line while it is working. It is not shown under the answer text. It also replaces the arrow of the "go to bottom" button while Classinus is working. Its rhythm keeps changing (very fast, very slow, both directions, pauses). With reduced motion it stays still. Screen readers ignore it.
