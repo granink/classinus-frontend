@@ -733,7 +733,7 @@ export function ProgrammeNotions() {
                     <button
                       onClick={appliquerStructureProposee}
                       disabled={genererEnCours}
-                      className="rounded-md px-3 py-1.5 text-xs font-bold disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
+                      className="w-fit rounded-md bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50"
                     >
                       {genererEnCours ? "Application…" : "Appliquer"}
                     </button>
@@ -875,7 +875,7 @@ export function ProgrammeNotions() {
               <button
                 onClick={enregistrerEdition}
                 disabled={enregistrementEnCours}
-                className="rounded-md px-3 py-1.5 text-xs font-bold disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
+                className="w-fit rounded-md bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50"
               >
                 {enregistrementEnCours ? "Enregistrement…" : "Enregistrer"}
               </button>
@@ -943,7 +943,7 @@ export function ProgrammeNotions() {
                   type="button"
                   disabled={!cibleFusion}
                   onClick={() => fusionner(notionEnEdition.id)}
-                  className="flex-shrink-0 rounded-md px-2 py-1 text-xs font-bold disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
+                  className="w-fit flex-shrink-0 rounded-md bg-dj-accent-1 px-2 py-1 text-xs font-bold text-white disabled:opacity-50"
                 >
                   Fusionner
                 </button>

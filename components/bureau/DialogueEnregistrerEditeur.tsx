@@ -176,7 +176,7 @@ export function DialogueEnregistrerEditeur({
         <button
           type="submit"
           disabled={enregistrement}
-          className="mt-1 flex items-center justify-center gap-2 rounded-lg px-2.5 dj-btn text-sm font-medium transition-opacity disabled:opacity-60 w-fit bg-dj-texte text-dj-fond hover:opacity-90"
+          className="w-fit mt-1 flex items-center justify-center gap-2 rounded-lg border border-dj-accent-1 bg-dj-accent-1-conteneur px-2.5 dj-btn text-sm font-medium text-dj-accent-1-texte transition-opacity hover:opacity-90 disabled:opacity-60"
         >
           {enregistrement ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
           Enregistrer

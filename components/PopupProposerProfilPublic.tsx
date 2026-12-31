@@ -80,7 +80,7 @@ export function PopupProposerProfilPublic({ onFermer }: { onFermer: () => void }
           <button
             onClick={activer}
             disabled={enregistrement}
-            className="flex-1 rounded-lg px-2.5 dj-btn text-sm font-medium transition-colors disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90"
+            className="flex-1 rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-sm font-medium text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
           >
             {enregistrement ? "…" : "Activer"}
           </button>

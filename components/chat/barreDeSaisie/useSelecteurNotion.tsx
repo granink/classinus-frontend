@@ -60,7 +60,7 @@ export function useSelecteurNotion({ baseNotionChoisie, choisirLigneBase, choisi
             type="button"
             onClick={soumettreCreationNotion}
             disabled={creationNotionEnCours || !titreCreationNotion.trim()}
-            className="w-fit self-center mx-auto px-4 rounded-lg bg-dj-texte px-2.5 dj-btn text-sm text-dj-fond transition-opacity disabled:opacity-50"
+            className="w-fit self-center mx-auto px-4 rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-sm text-white transition-opacity disabled:opacity-50"
           >
             {creationNotionEnCours ? "Création..." : "Créer la page"}
           </button>

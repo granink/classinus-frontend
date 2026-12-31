@@ -197,7 +197,7 @@ export function CanvasDessin({
         <button
           onClick={valider}
           disabled={!aDessine}
-          className="flex items-center gap-1.5 rounded-lg px-2.5 dj-btn text-sm font-medium disabled:opacity-40 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
+          className="w-fit flex items-center gap-1.5 rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-sm font-medium text-white disabled:opacity-40"
         >
           <Pencil size={14} /> Utiliser ce dessin
         </button>

@@ -107,7 +107,7 @@ export function ModaleAjoutPublic({ champCategorie, champClasse, champNiveau, ch
               <button
                 onClick={envoyerTexteOuLien}
                 disabled={!texteOuLien.trim() || envoi}
-                className="rounded-cgpt-bouton px-4 py-1.5 text-xs font-bold transition-colors disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
+                className="w-fit rounded-cgpt-bouton bg-dj-accent-1 px-4 py-1.5 text-xs font-bold text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50"
               >
                 {envoi ? "Envoi…" : "Ajouter"}
               </button>

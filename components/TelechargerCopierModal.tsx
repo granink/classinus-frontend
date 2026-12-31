@@ -131,7 +131,7 @@ export function TelechargerCopierModal({
         <button
           onClick={valider}
           disabled={enCours || (!perso && !reel)}
-          className="flex items-center justify-center gap-1.5 rounded-lg px-2.5 dj-btn text-sm font-medium transition-colors duration-200 ease-cgpt-doux disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
+          className="w-fit flex items-center justify-center gap-1.5 rounded-lg bg-dj-accent-1 px-2.5 dj-btn text-sm font-medium text-white transition-colors duration-200 ease-cgpt-doux hover:bg-dj-accent-2 disabled:opacity-50"
         >
           {enCours && <Loader2 size={14} className="animate-spin" />}
           {etatTelechargement?.statut === "encours"

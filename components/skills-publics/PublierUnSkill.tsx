@@ -89,7 +89,7 @@ export function PublierUnSkill({ onPublie, onFermer }: { onPublie: () => void; o
                       : <p className="text-xs text-dj-texte-muet">Ajoute une description pour pouvoir le publier.</p>}
                   </div>
                   {s.description.trim() ? (
-                    <button type="button" disabled={!!enCours} onClick={() => void publier(s.id)} className="flex-shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit">
+                    <button type="button" disabled={!!enCours} onClick={() => void publier(s.id)} className="w-fit flex-shrink-0 rounded-lg bg-dj-accent-1 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-dj-accent-2 disabled:opacity-50">
                       {enCours === s.id ? "Un instant…" : "Publier"}
                     </button>
                   ) : (
