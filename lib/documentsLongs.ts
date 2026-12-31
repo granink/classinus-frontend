@@ -78,6 +78,12 @@ export const choisirProposition = (id: string, numero: number): Promise<Document
 export const demanderAutresPropositions = (id: string): Promise<DocumentLong> =>
   appelerApi(`/api/documents-longs/${id}/autres-propositions`, { method: "POST" });
 
+/** Fichier Markdown lu dans le panneau : le plan, puis l'extrait nettement séparé. */
+export function markdownProposition(p: Proposition, unite: string, textes: ReturnType<typeof textesDocumentLong>): string {
+  const plan = p.chapitres.map((c, i) => `${i + 1}. **${c.titre}** (${c.pages} ${unite})${c.ligne ? `  \n   ${c.ligne}` : ""}`);
+  return [p.resume, `## ${textes.plan}`, plan.join("\n"), "---", `## ${textes.extrait}`, p.debut].join("\n\n");
+}
+
 type AppelOutil = { nomOutil?: string; resultat?: string; resultatComplet?: string; requete?: string };
 
 // reprise_id="…" dans le résultat de l'outil, ou "reprise_id": "…" dans sa requête.
@@ -100,10 +106,12 @@ const FR = {
   choix: "Choisis une proposition",
   preparation: "Préparation de plusieurs propositions",
   proposition: "Proposition",
-  choisir: "Choisir celle-ci",
-  voir: "Voir le plan et le début",
+  choisir: "Choisir",
+  lire: "Lire",
+  plan: "Plan",
+  extrait: "Extrait : début du chapitre 1",
+  choisirCette: "Choisir cette proposition",
   autres: "Autres propositions",
-  origine: "Garder le plan d'origine",
   pedagogique: "Pédagogique",
   analytique: "Analytique",
   synthetique: "Synthétique",
@@ -138,10 +146,12 @@ const EN: typeof FR = {
   choix: "Choose a proposal",
   preparation: "Preparing several proposals",
   proposition: "Proposal",
-  choisir: "Choose this one",
-  voir: "See the outline and the opening",
+  choisir: "Choose",
+  lire: "Read",
+  plan: "Outline",
+  extrait: "Excerpt: opening of chapter 1",
+  choisirCette: "Choose this proposal",
   autres: "Other proposals",
-  origine: "Keep the original outline",
   pedagogique: "Teaching",
   analytique: "Analytical",
   synthetique: "Concise",

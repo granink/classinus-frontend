@@ -117,6 +117,11 @@ const ContenuFichierApercu = dynamic(() => import("./ContenuFichierApercu").then
   loading: () => <SqueletteDocument />,
 });
 
+const ContenuPropositionLecteur = dynamic(
+  () => import("./ContenuPropositionLecteur").then((m) => m.ContenuPropositionLecteur),
+  { ssr: false, loading: () => <SqueletteDocument /> },
+);
+
 // Doit rester synchronisée avec la durée de la transition de largeur et de fondu.
 const DUREE_TRANSITION_MS = 280;
 // La zone qui sert à tirer la barre est superposée au bord du volet (aucune bande
@@ -145,6 +150,7 @@ function sousTitreDe(c: ContenuLecteur): string {
   if (c.genre === "media") return c.media === "video" ? "Vidéo" : "Audio";
   if (c.genre === "site") return textesLecteurSite().sousTitre;
   if (c.genre === "skill") return c.skill.source === "github" ? "GitHub" : "Classinus";
+  if (c.genre === "proposition") return "Markdown";
   return c.sousTitre ?? "";
 }
 
@@ -161,6 +167,7 @@ function IconeDe({ contenu }: { contenu: ContenuLecteur }) {
   if (contenu.genre === "media") return contenu.media === "video" ? <Film size={18} /> : <Music size={18} />;
   if (contenu.genre === "site") return <Globe size={18} />;
   if (contenu.genre === "skill") return <ScrollText size={18} />;
+  if (contenu.genre === "proposition") return <IconeFichier size={18} />;
   const Icone = LOGO_LECTEUR_PAR_ICONE_CARTE.get(contenu.icone) ?? contenu.icone ?? IconeFichier;
   return <Icone size={18} />;
 }
@@ -508,7 +515,7 @@ export function VoletLecteur({
       return image ? { url: image.src, nom: image.alt || "image", surCopie: image.surCopie } : null;
     }
     if (rendu.genre === "media") return { url: rendu.url, nom: rendu.titre, surCopie: undefined };
-    if (rendu.genre === "site" || rendu.genre === "skill") return null;
+    if (rendu.genre === "site" || rendu.genre === "skill" || rendu.genre === "proposition") return null;
     if (!rendu.telechargeable) return null;
     const surCopie =
       rendu.surCopie ??
@@ -837,6 +844,8 @@ export function VoletLecteur({
           <ContenuSiteLecteur partageId={rendu.partageId} actualisation={actualisationSite} />
         ) : rendu.genre === "skill" ? (
           <ContenuSkillLecteur skill={rendu.skill} />
+        ) : rendu.genre === "proposition" ? (
+          <ContenuPropositionLecteur proposition={rendu.proposition} unite={rendu.unite} surChoisir={rendu.surChoisir} />
         ) : (
           <div key={rendu.id} className="flex h-full items-center justify-center p-4">
             <div className="w-full max-w-xl">

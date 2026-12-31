@@ -88,6 +88,23 @@ export function CarteDocumentLong({ id }: { id: string }) {
     );
   }
 
+  // Document prêt et message de livraison dans la conversation : une seule annonce, celle du message.
+  if (doc.statut === "termine" && doc.message) return null;
+
+  if (doc.statut === "choix") {
+    return (
+      <PropositionsDocumentLong
+        doc={doc}
+        textes={textes}
+        occupe={occupe}
+        erreur={erreur}
+        classeBouton={bouton}
+        onChoisir={(numero) => { setArretDemande(false); agir((identifiant) => choisirProposition(identifiant, numero)); }}
+        onAutres={() => { setArretDemande(false); agir(demanderAutresPropositions); }}
+      />
+    );
+  }
+
   const part = doc.statut === "termine" ? 100 : Math.round((doc.chapitres_finis / Math.max(1, doc.chapitres)) * 100);
 
   return (
@@ -99,23 +116,11 @@ export function CarteDocumentLong({ id }: { id: string }) {
       <p className="mt-1" role="status">
         {enCours && doc.preparation_propositions
           ? textes.preparation
-          : doc.statut === "choix"
-            ? textes.choix
-            : `${textes[doc.statut]} · ${textes.chapitres.replace("{finis}", String(doc.chapitres_finis)).replace("{total}", String(doc.chapitres))}`}
+          : `${textes[doc.statut]} · ${textes.chapitres.replace("{finis}", String(doc.chapitres_finis)).replace("{total}", String(doc.chapitres))}`}
       </p>
-      {doc.statut === "choix" && (
-        <PropositionsDocumentLong
-          doc={doc}
-          textes={textes}
-          occupe={occupe}
-          classeBouton={bouton}
-          onChoisir={(numero) => { setArretDemande(false); agir((identifiant) => choisirProposition(identifiant, numero)); }}
-          onAutres={() => { setArretDemande(false); agir(demanderAutresPropositions); }}
-        />
-      )}
-      {doc.statut !== "choix" && <div className="mt-2 h-1.5 w-full overflow-hidden rounded bg-dj-surface-haute">
+      <div className="mt-2 h-1.5 w-full overflow-hidden rounded bg-dj-surface-haute">
         <div className="h-full rounded bg-dj-accent-1 transition-[width] duration-500" style={{ width: `${part}%` }} />
-      </div>}
+      </div>
       {enCours && <p className="mt-2 text-xs opacity-70">{arretDemande ? textes.arretDemande : textes.arriere}</p>}
       {erreur && <p className="mt-2 text-xs opacity-70">{textes.erreur}</p>}
       <div className="mt-2 flex flex-wrap gap-2">

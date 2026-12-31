@@ -6,6 +6,7 @@ import { adresseActuelle } from "@/lib/originesFiables";
 import { useSyncExternalStore, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import type { SkillAffiche } from "@/lib/affichageSkills";
+import type { Proposition } from "@/lib/documentsLongs";
 
 // Lecteur à côté du chat (27/11/2026, demande de Bourama : comme Claude,
 // ChatGPT et Gemini, le fichier ouvert pousse le chat et s'affiche à côté).
@@ -114,6 +115,15 @@ type ContenuLecteurBase =
       id: string;
       titre: string;
       skill: SkillAffiche;
+    }
+  | {
+      // 31/12/2026, demande de Bourama : une proposition de long document se lit en grand à côté du chat.
+      genre: "proposition";
+      id: string;
+      titre: string;
+      proposition: Proposition;
+      unite: string;
+      surChoisir: () => void;
     };
 
 export type ContenuLecteur = ContenuLecteurBase & OptionsLecteur;
