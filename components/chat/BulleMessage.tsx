@@ -32,6 +32,7 @@ import { formaterHeure } from "@/lib/formatageHeure";
 import { useRevelationContinue } from "@/lib/useRevelationContinue";
 import { MenuSignalementCorrection, type ChoixSignalement } from "./MenuSignalementCorrection";
 import { IndicateurReflexion } from "@/components/IndicateurReflexion";
+import { LigneCubeAttente } from "@/components/chat/CubeAttente";
 import { estOutilDeRecherche } from "@/lib/outils";
 import { compterBlocsQuestion, composerReponsesGroupees, type EntreeReponseGroupee } from "@/lib/questionsGroupees";
 import { TEXTES_QUESTION } from "@/lib/textesQuestionRiche";
@@ -537,9 +538,6 @@ function BulleMessageInterne({
           demande Bourama) -- avant, ce bloc s'affichait après le texte de
           la réponse, ce qui ne reflétait pas l'ordre réel "le modèle
           réfléchit D'ABORD, répond ENSUITE". */}
-      {!estUtilisateur && enAttente && (
-        <IndicateurReflexion />
-      )}
       {!estUtilisateur && !enTimeline && raisonnement && (
         <RaisonnementBulle nomAgent={nomAgent ?? "Classinus"} texte={raisonnement} enCours={!!raisonnementEnCours} />
       )}
@@ -923,6 +921,12 @@ function BulleMessageInterne({
       )}
 
       {!estUtilisateur && <RangeeSourcesRecherche sources={sourcesAplaties} visible={rangeeSourcesActive} />}
+
+      {/* Cube d'attente : présent tant que la réponse n'est pas finie, caché pendant qu'on attend
+          une autorisation de la personne. */}
+      {!estUtilisateur && !attenteAutorisation && (enAttente || travailEnCours || revelationEnCours) && (
+        <LigneCubeAttente>{enAttente ? <IndicateurReflexion /> : null}</LigneCubeAttente>
+      )}
 
       {/* Boutons d'action (31/07, demande Bourama) : pour l'assistant,
           n'apparaissent qu'une fois la génération VRAIMENT terminée --
