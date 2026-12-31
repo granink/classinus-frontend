@@ -17,6 +17,7 @@ Point d'entrée central de toute la documentation du frontend Classinus. L'angla
 - [Architecture du frontend](./ARCHITECTURE.fr.md)
 - [Cartographie technique](./CARTOGRAPHIE_TECHNIQUE.fr.md)
 - [Guide de développement](./DEVELOPPEMENT.fr.md)
+- [Déploiement automatique sur Vercel](./DEPLOIEMENT_AUTOMATIQUE.fr.md)
 - [Plateformes prises en charge](./PLATEFORMES.fr.md)
 - [En-têtes de sécurité et mises à jour signées](./SECURITE_ET_MISES_A_JOUR.fr.md)
 - [Mises à jour et publication de l'application Windows](./appli-pc-mise-a-jour-et-publication.fr.md)

@@ -1,0 +1,27 @@
+# Orders Vercel to deploy on every push to main and staging, through Deploy Hooks.
+# The hook addresses are repository secrets: the repository is public.
+name: Vercel deployment
+
+on:
+  push:
+    branches:
+      - main
+      - staging
+
+permissions: {}
+
+jobs:
+  deploy:
+    name: Trigger Vercel deployment
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call the Deploy Hook of this branch
+        env:
+          HOOK: ${{ secrets[github.ref_name == 'main' && 'VERCEL_HOOK_MAIN' || 'VERCEL_HOOK_STAGING'] }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::error::Missing Deploy Hook secret for branch $GITHUB_REF_NAME"
+            exit 1
+          fi
+          curl --fail --silent --show-error --retry 3 --request POST --output /dev/null "$HOOK"
