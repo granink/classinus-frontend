@@ -3,7 +3,7 @@
 import { CompteurVersions } from "@/components/chat/CompteurVersions";
 import { type RessourceUi } from "@/lib/mcpUi";
 import { IconeFournisseur } from "./IconeFournisseur";
-import { cleElementContexte } from "@/lib/contexteAjoute";
+import { cleElementContexte, modelesDeLaQuestion } from "@/lib/contexteAjoute";
 import { IconeElement } from "./contexte/IconeElement";
 import { elementContexteOuvrable, ouvrirElementContexte } from "@/lib/ouvertureContexte";
 import {
@@ -547,17 +547,19 @@ function BulleMessageInterne({
                 <span className="truncate">{textesContexteBulle.rechercheApprofondie}</span>
               </span>
             )}
-            {message.modeleQuestion && (
+            {/* Tous les modèles à qui la question est envoyée, pas seulement le premier. */}
+            {(message.modeleQuestion ? modelesDeLaQuestion(message.modeleQuestion) : []).map((modele) => (
               <span
-                title={message.modeleQuestion.label}
+                key={modele.modele_id}
+                title={modele.label}
                 className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-dj-surface-haute px-1.5 py-0.5 font-sans text-[13px] font-medium">
                 <span aria-hidden className="text-dj-texte-muet">
                   @
                 </span>
-                <IconeFournisseur distributeur={message.modeleQuestion.distributeur} taille={14} />
-                <span className="truncate">{message.modeleQuestion.label}</span>
+                <IconeFournisseur distributeur={modele.distributeur} taille={14} />
+                <span className="truncate">{modele.label}</span>
               </span>
-            )}
+            ))}
             {(message.contexteAjoute ?? []).map((element) => {
               const contenu = (
                 <>

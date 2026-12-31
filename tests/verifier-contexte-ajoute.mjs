@@ -160,6 +160,9 @@ assert.equal(lu2.texte, "Bonjour", "le texte affiché reste propre");
 assert.deepEqual(JSON.parse(JSON.stringify(lu2.elements)), [livreQ], "les éléments se relisent à côté du modèle");
 assert.deepEqual(JSON.parse(JSON.stringify(lu2.modele)), modeleQ);
 assert.equal(c.separerBlocContexte(c.avecBlocContexte("Salut", [livreQ])).modele, null, "sans modèle choisi, rien n'est relu");
+const plusieurs = { ...modeleQ, autres: [{ modele_id: "m2", label: "Second", distributeur: "x" }, { modele_id: "m3", label: "Troisième", distributeur: "y" }] };
+const relus = c.separerBlocContexte(c.avecBlocContexte("Salut", [], plusieurs)).modele;
+assert.deepEqual(JSON.parse(JSON.stringify(relus)), plusieurs, "tous les modèles choisis se relisent");
 assert.equal(c.avecBlocContexte("Salut", [], null), "Salut", "ni élément ni modèle : le message ne change pas");
 // Le modèle de la question vit à côté des éléments et repart à zéro en changeant de conversation.
 c.definirModeleQuestion(modeleQ);

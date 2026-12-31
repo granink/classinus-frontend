@@ -221,6 +221,11 @@ const MARQUEUR_MODELE = "\n\n[Modèle choisi pour cette question]\n";
 // reste dans l'historique, donc le modèle sait que la recherche approfondie a été demandée pour cette question.
 const MARQUEUR_APPROFONDIE = "\n\n[Recherche approfondie demandée]\n";
 
+function lireModele(lu: Partial<ModeleChoisi> | null): ModeleChoisi | null {
+  if (!lu || typeof lu.modele_id !== "string" || typeof lu.label !== "string") return null;
+  return { modele_id: lu.modele_id, label: lu.label, distributeur: typeof lu.distributeur === "string" ? lu.distributeur : "" };
+}
+
 export function separerBlocContexte(contenu: string): {
   texte: string;
   elements: ElementContexte[];
@@ -235,8 +240,11 @@ export function separerBlocContexte(contenu: string): {
     const ligne = reste.slice(debutModele + MARQUEUR_MODELE.length).trim();
     try {
       const lu = JSON.parse(ligne.startsWith("- ") ? ligne.slice(2) : ligne) as Partial<ModeleQuestion>;
-      if (lu && typeof lu.modele_id === "string" && typeof lu.label === "string") {
-        modele = { modele_id: lu.modele_id, label: lu.label, distributeur: typeof lu.distributeur === "string" ? lu.distributeur : "" };
+      const premier = lireModele(lu);
+      if (premier) {
+        // Les modèles ajoutés sont gardés aussi : la question les montre tous à la réouverture.
+        const autres = (Array.isArray(lu.autres) ? lu.autres : []).map(lireModele).filter((m) => m !== null);
+        modele = autres.length ? { ...premier, autres } : premier;
       }
     } catch (erreurIgnoree) {
       console.debug("contexteAjoute : erreur ignorée", erreurIgnoree); // Ligne illisible : ignorée.
