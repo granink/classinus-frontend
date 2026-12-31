@@ -98,7 +98,7 @@ export function BureauAccueil() {
             type="button"
             onClick={() => repondre(false)}
             disabled={enregistrement}
-            className="flex-1 rounded-lg px-2.5 dj-btn text-sm font-medium transition-colors disabled:opacity-60 bg-dj-texte text-dj-fond hover:opacity-90"
+            className="flex-1 rounded-lg border border-dj-bordure bg-dj-surface-haute px-2.5 dj-btn text-sm font-medium text-dj-texte-muet transition-colors hover:bg-dj-surface disabled:opacity-60"
           >
             Non
           </button>

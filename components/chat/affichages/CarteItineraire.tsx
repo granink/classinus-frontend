@@ -38,7 +38,7 @@ function ContenuItineraire({ donnees }: { donnees: ItineraireDonnees }) {
                 onClick={() => setActif(i)}
                 className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
                   selectionne
-                    ? "border-dj-bordure-forte bg-dj-texte text-dj-fond"
+                    ? "border-dj-bordure-forte bg-dj-surface-haute text-dj-texte"
                     : "border-dj-bordure text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
                 }`}
               >

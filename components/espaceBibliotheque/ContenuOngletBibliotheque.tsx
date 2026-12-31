@@ -166,7 +166,7 @@ export function ContenuOngletBibliotheque({ actionsPourFichier, badgeInfoId, bas
                 <div className="fixed inset-0 z-40" onClick={() => setFiltreOuvert(false)} />
                 <div className="absolute right-0 top-full z-40 mt-1 flex w-40 flex-col gap-0.5 rounded-cgpt-bouton border border-dj-bordure bg-dj-surface p-1 shadow-lg">
                   {SOUS_ONGLETS.map((s) => (
-                    <button key={s.id} onClick={() => { setSousOnglet(s.id); setFiltreOuvert(false); }} className={`rounded-cgpt-bouton px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${sousOnglet === s.id ? "bg-dj-texte text-dj-fond" : "text-dj-texte-muet hover:text-dj-texte"}`}>{s.label}</button>
+                    <button key={s.id} onClick={() => { setSousOnglet(s.id); setFiltreOuvert(false); }} className={`rounded-cgpt-bouton px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${sousOnglet === s.id ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet hover:text-dj-texte"}`}>{s.label}</button>
                   ))}
                 </div>
               </>

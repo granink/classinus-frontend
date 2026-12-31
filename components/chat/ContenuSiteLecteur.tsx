@@ -154,7 +154,7 @@ export function ContenuSiteLecteur({ partageId, actualisation }: { partageId: st
       <button
         type="button"
         onClick={() => charger()}
-        className="rounded-lg px-3 py-1.5 text-xs w-fit bg-dj-texte text-dj-fond hover:opacity-90"
+        className="rounded-lg border border-dj-bordure bg-dj-surface-haute px-3 py-1.5 text-xs text-dj-texte"
       >
         {t.reessayer}
       </button>

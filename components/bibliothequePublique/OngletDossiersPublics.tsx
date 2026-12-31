@@ -127,7 +127,7 @@ export function OngletDossiersPublics({ analytiqueCatalogue, attacheEnCours, bas
                 key={valeur}
                 onClick={() => setFiltreStatutDossier(valeur)}
                 className={`rounded-cgpt-bouton px-2 py-1 font-medium transition-colors ${
-                  filtreStatutDossier === valeur ? "bg-dj-texte text-dj-fond" : "text-dj-texte-muet hover:text-dj-texte"
+                  filtreStatutDossier === valeur ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet hover:text-dj-texte"
                 }`}
               >
                 {libelle}

@@ -268,7 +268,7 @@ export function SelectionElements({
         aria-busy={preparation}
         onClick={() => (actif ? terminer() : void activer())}
         className={`absolute right-3 top-3 z-10 inline-flex min-h-9 items-center gap-2 rounded-full border px-3.5 text-xs font-medium shadow-lg transition-colors ${
-          actif ? "border-dj-accent-1-fond bg-dj-accent-1 text-white" : "border-dj-bordure hover:opacity-90 bg-dj-texte text-dj-fond"
+          actif ? "border-dj-accent-1-fond bg-dj-accent-1 text-white" : "border-dj-bordure bg-dj-surface-haute text-dj-texte hover:opacity-90"
         }`}
       >
         {preparation ? <Loader2 size={14} className="animate-spin" aria-hidden /> : actif ? <X size={14} aria-hidden /> : <MousePointerClick size={14} aria-hidden />}

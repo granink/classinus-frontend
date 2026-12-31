@@ -62,7 +62,7 @@ export function BoutonEtoileProduit({
         aria-pressed={active}
         aria-label={active ? "Retirer mon étoile" : "Mettre une étoile"}
         className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 dj-btn text-xs font-medium transition-colors duration-200 disabled:cursor-not-allowed ${
-          active ? "border-dj-accent-1 bg-dj-texte text-dj-fond" : "border-dj-bordure text-dj-texte hover:bg-dj-surface-haute"
+          active ? "border-dj-accent-1 bg-dj-surface-haute text-dj-accent-1" : "border-dj-bordure text-dj-texte hover:bg-dj-surface-haute"
         }`}
       >
         <Star size={14} aria-hidden fill={active ? "currentColor" : "none"} className={`transition-transform duration-200 ${pop ? "scale-125" : "scale-100"}`} />

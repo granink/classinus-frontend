@@ -122,7 +122,7 @@ export function PuceSource({ sources }: { sources: SourcePuce[] }) {
       aria-label={autres > 0 ? `${titreOuvert} +${autres}` : titreOuvert}
       aria-haspopup="dialog"
       aria-expanded={panneau.ouvert}
-      className={`inline-flex items-center gap-1 rounded-full bg-dj-texte text-dj-fond ${
+      className={`inline-flex items-center gap-1 rounded-full bg-dj-surface-haute ${
         autres > 0 ? "max-w-[190px] pl-0.5 pr-2" : "max-w-[110px] px-2"
       } py-0.5 text-[11px] font-medium leading-none text-dj-texte-muet no-underline transition-colors hover:bg-dj-bordure hover:text-dj-texte`}
     >

@@ -15,7 +15,7 @@ const classesParVariante: Record<string, string> = {
   primaire:
     "bg-dj-texte text-dj-fond hover:opacity-90 active:scale-[.98]",
   secondaire:
-    "bg-dj-texte text-dj-fond hover:opacity-90",
+    "bg-dj-surface-haute text-dj-texte border border-dj-bordure hover:bg-dj-surface hover:border-dj-bordure-forte",
   fantome:
     "bg-transparent text-dj-texte-muet hover:text-dj-texte hover:bg-dj-surface",
 };

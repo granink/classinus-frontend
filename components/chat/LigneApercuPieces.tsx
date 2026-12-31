@@ -190,7 +190,7 @@ export function LigneApercuPieces({
               <button
                 onClick={(e) => onOuvrir(carre, e.currentTarget)}
                 aria-label={carre.genre === "video" ? `Lire ${carre.nom}` : `Agrandir ${carre.nom}`}
-                className="relative block h-[var(--taille-piece)] w-[var(--taille-piece)] overflow-hidden rounded-xl border border-dj-bordure bg-dj-texte text-dj-fond"
+                className="relative block h-[var(--taille-piece)] w-[var(--taille-piece)] overflow-hidden rounded-xl border border-dj-bordure bg-dj-surface-haute"
               >
                 {carre.genre === "image" ? (
                   // Source dynamique (aperçu local ou fichier envoyé), pas un asset optimisable.

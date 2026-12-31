@@ -163,7 +163,7 @@ function Barre({ id, url, nom, lot, encadree = false, depliee = false }: { id: s
         <button
           type="button"
           onClick={() => setOuverte(true)}
-          className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] transition-colors w-fit bg-dj-texte text-dj-fond hover:opacity-90"
+          className="flex items-center gap-1.5 rounded-lg bg-dj-surface-haute px-3 py-1.5 text-[13px] text-dj-texte transition-colors hover:bg-dj-bordure"
         >
           <Palette size={14} />
           {textes.voir}

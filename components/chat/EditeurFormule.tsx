@@ -281,7 +281,7 @@ export function EditeurFormule({
           <button
             onClick={() => changerOnglet("maths")}
             className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs ${
-              onglet === "maths" ? "bg-dj-texte text-dj-fond" : "text-dj-texte-muet"
+              onglet === "maths" ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet"
             }`}
           >
             <Sigma size={14} /> Maths
@@ -289,7 +289,7 @@ export function EditeurFormule({
           <button
             onClick={() => changerOnglet("chimie")}
             className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs ${
-              onglet === "chimie" ? "bg-dj-texte text-dj-fond" : "text-dj-texte-muet"
+              onglet === "chimie" ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet"
             }`}
           >
             <FlaskConical size={14} /> Chimie

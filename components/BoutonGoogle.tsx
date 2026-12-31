@@ -74,7 +74,7 @@ export function BoutonGoogle({ retour }: { retour: string }) {
       type="button"
       onClick={continuerAvecGoogle}
       disabled={enCours}
-      className="flex w-fit self-center mx-auto px-4 items-center justify-center gap-2.5 rounded-lg dj-btn text-sm font-medium transition-colors duration-200 disabled:pointer-events-none disabled:opacity-60 bg-dj-texte text-dj-fond hover:opacity-90"
+      className="flex w-fit self-center mx-auto px-4 items-center justify-center gap-2.5 rounded-lg border border-dj-bordure bg-dj-surface-haute dj-btn text-sm font-medium text-dj-texte transition-colors duration-200 hover:bg-dj-surface hover:border-dj-bordure-forte disabled:pointer-events-none disabled:opacity-60"
     >
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
         <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84c-.21 1.13-.85 2.09-1.8 2.73v2.27h2.92c1.71-1.57 2.68-3.88 2.68-6.64z"/>

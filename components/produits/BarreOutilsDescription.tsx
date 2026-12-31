@@ -38,7 +38,7 @@ export function BarreOutilsDescription({ onAction, estActif }: { onAction: (b: B
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => onAction(id)}
             className={`inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md transition-colors duration-200 sm:h-8 sm:w-8 ${
-              actif ? "bg-dj-texte text-dj-fond" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
+              actif ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
             }`}
           >
             <Icone size={16} strokeWidth={2.25} aria-hidden />

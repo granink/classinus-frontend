@@ -247,7 +247,7 @@ export function EntreeContexteMenuPlus({
           aria-haspopup="true"
           aria-expanded={ouvert}
           onClick={cliquerLigne}
-          className={classeLigne + (ouvert && survol ? " bg-dj-texte text-dj-fond" : "")}>
+          className={classeLigne + (ouvert && survol ? " bg-dj-surface-haute" : "")}>
           <Layers size={mobile ? 20 : 14} strokeWidth={mobile ? TRAIT_ICONE_SECTION : undefined} className={mobile ? "flex-shrink-0 text-dj-texte-muet" : undefined} aria-hidden />
           <span className="min-w-0 flex-1 truncate">{textes.ajouterContexte}</span>
           {survol && <ChevronRight size={14} className="flex-shrink-0 text-dj-texte-muet" aria-hidden />}
@@ -279,7 +279,7 @@ export function EntreeContexteMenuPlus({
                     setType(o);
                     setEpingle(true);
                   }}
-                  className={classeLigne + (type === o ? " bg-dj-texte text-dj-fond" : "")}>
+                  className={classeLigne + (type === o ? " bg-dj-surface-haute" : "")}>
                   <Icone size={14} aria-hidden />
                   <span className="min-w-0 flex-1 truncate">{nom}</span>
                   <ChevronRight size={14} className="flex-shrink-0 text-dj-texte-muet" aria-hidden />

@@ -248,7 +248,7 @@ export function EspaceControleSession({ sansEnTete = false }: { sansEnTete?: boo
             disabled={enCours || (!sessionActive && !dureeChoisieMin)}
             className={`flex items-center gap-2 rounded-lg px-2.5 dj-btn text-sm font-medium transition-colors disabled:opacity-50 ${
               sessionActive
-                ? "bg-dj-texte text-dj-fond"
+                ? "bg-dj-surface-haute text-dj-texte hover:bg-dj-bordure"
                 : "bg-dj-accent-1 text-white hover:bg-dj-accent-2"
             }`}
           >

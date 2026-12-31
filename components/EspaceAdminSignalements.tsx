@@ -121,7 +121,7 @@ export function EspaceAdminSignalements() {
                   <button
                     onClick={() => traiter(s.id, "traite")}
                     disabled={enTraitement === s.id}
-                    className="flex items-center gap-1 rounded-cgpt-bouton px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50 w-fit bg-dj-texte text-dj-fond hover:opacity-90"
+                    className="flex items-center gap-1 rounded-cgpt-bouton bg-dj-surface-haute px-3 py-1.5 text-xs font-medium text-dj-texte transition-colors hover:bg-dj-bordure disabled:opacity-50"
                   >
                     <Check size={13} /> Marquer comme traité
                   </button>

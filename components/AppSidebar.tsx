@@ -838,7 +838,7 @@ export function AppSidebar({
               <Link
                 href="/abonnements"
                 aria-current={pathname === "/abonnements" ? "page" : undefined}
-                className="flex flex-shrink-0 animate-dj-fade-in-rapide items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
+                className="flex flex-shrink-0 animate-dj-fade-in-rapide items-center gap-1 whitespace-nowrap rounded-md bg-dj-surface-haute px-2 py-1 text-xs font-medium text-dj-texte-muet transition-colors hover:text-dj-texte"
               >
                 <Crown size={12} strokeWidth={TRAIT_ICONE_RAIL} fill="currentColor" aria-hidden="true" />
                 S'abonner

@@ -30,7 +30,7 @@ export function LiensNavigationPublique({ liens }: { liens: { href: string; fr: 
             href={lien.href}
             aria-current={actif ? "page" : undefined}
             className={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm transition-colors ${
-              actif ? "font-medium bg-dj-texte text-dj-fond" : "text-dj-texte-muet hover:text-dj-texte"
+              actif ? "bg-dj-surface-haute font-medium text-dj-texte" : "text-dj-texte-muet hover:text-dj-texte"
             }`}
           >
             <TexteBilingue fr={lien.fr} en={lien.en} />

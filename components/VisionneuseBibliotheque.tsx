@@ -316,7 +316,7 @@ export function ContenuMarkdown({
             <button
               onClick={() => setVueBruteLocale(false)}
               className={`rounded-md px-2.5 py-1 text-xs transition-colors ${
-                !vueBruteLocale ? "bg-dj-texte text-dj-fond" : "text-dj-texte-muet hover:text-dj-texte"
+                !vueBruteLocale ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet hover:text-dj-texte"
               }`}
             >
               Formaté
@@ -324,7 +324,7 @@ export function ContenuMarkdown({
             <button
               onClick={() => setVueBruteLocale(true)}
               className={`rounded-md px-2.5 py-1 text-xs transition-colors ${
-                vueBruteLocale ? "bg-dj-texte text-dj-fond" : "text-dj-texte-muet hover:text-dj-texte"
+                vueBruteLocale ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet hover:text-dj-texte"
               }`}
             >
               Brut

@@ -133,7 +133,7 @@ export function PanneauMcpPersonnalise({
             <div className="flex items-center justify-between gap-3 rounded-xl border border-dj-bordure p-3">
               <span className="min-w-0 text-sm font-semibold text-dj-texte">Accessible depuis Claude</span>
               <button type="button" role="switch" aria-checked={serveur.acces_claude} aria-label="Accessible depuis Claude" onClick={onBasculerClaude} disabled={desactive}
-                className={"relative h-6 w-11 shrink-0 rounded-full border border-dj-bordure transition-colors disabled:opacity-50 " + (serveur.acces_claude ? "bg-dj-accent-1" : "bg-dj-texte text-dj-fond")}>
+                className={"relative h-6 w-11 shrink-0 rounded-full border border-dj-bordure transition-colors disabled:opacity-50 " + (serveur.acces_claude ? "bg-dj-accent-1" : "bg-dj-surface-haute")}>
                 <span className={"absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full bg-white shadow transition-transform motion-reduce:transition-none " + (serveur.acces_claude ? "translate-x-5" : "translate-x-0")} />
               </button>
             </div>

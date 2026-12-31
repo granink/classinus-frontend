@@ -99,7 +99,7 @@ const Miniature = memo(function Miniature({ index, source, largeur, hauteurDiapo
       aria-current={courante ? "true" : undefined}
       title={libelle}
       style={{ width: largeur, height: hauteur }}
-      className={`relative block shrink-0 overflow-hidden rounded-md border-2 outline-none transition-colors bg-dj-texte text-dj-fond ${
+      className={`relative block shrink-0 overflow-hidden rounded-md border-2 bg-dj-surface-haute outline-none transition-colors ${
         courante ? "border-dj-choisi-bordure" : "border-dj-bordure hover:border-dj-bordure-forte focus-visible:border-dj-bordure-forte"
       }`}
     >

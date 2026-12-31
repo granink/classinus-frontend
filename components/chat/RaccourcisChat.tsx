@@ -107,7 +107,7 @@ export function RaccourcisChat({ variante, onChoisir, visible = true }: Props) {
             key={r.id}
             type="button"
             onClick={() => onChoisir(en ? r.promptEn : r.prompt)}
-            className="inline-flex flex-none @[36rem]:flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
+            className="inline-flex flex-none @[36rem]:flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-dj-surface-haute px-2.5 py-1.5 text-xs text-dj-texte-muet transition-colors hover:text-dj-texte"
           >
             {r.logos ? (
               <LogosFixes logos={r.logos} taille={14} ecart="gap-0.5" />
@@ -123,7 +123,7 @@ export function RaccourcisChat({ variante, onChoisir, visible = true }: Props) {
         <span aria-hidden className="hidden h-0 basis-full @[36rem]:block" />
         <Link
           href={routeComparaison("claude")}
-          className="inline-flex flex-none items-center gap-1.5 @[36rem]:-mt-1.5 rounded-xl px-2.5 py-1.5 text-xs transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
+          className="inline-flex flex-none items-center gap-1.5 @[36rem]:-mt-1.5 rounded-xl bg-dj-surface-haute px-2.5 py-1.5 text-xs text-dj-texte-muet transition-colors hover:text-dj-texte"
         >
           <IconeFournisseur distributeur="claude" taille={14} />
           {en ? "Compare with Claude" : "Comparer à Claude"}
@@ -162,7 +162,7 @@ function RaccourcisMobile({ en, onChoisir, visible }: { en: boolean; onChoisir: 
                 type="button"
                 tabIndex={visible ? 0 : -1}
                 onClick={() => onChoisir(en ? r.promptEn : r.prompt)}
-                className="inline-flex dj-btn items-center gap-2 whitespace-nowrap rounded-lg px-2.5 text-sm transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
+                className="inline-flex dj-btn items-center gap-2 whitespace-nowrap rounded-lg bg-dj-surface-haute px-2.5 text-sm text-dj-texte-muet transition-colors hover:text-dj-texte"
               >
                 {r.logos ? (
                   <LogosFixes logos={r.logos} taille={TAILLE_LOGO_BOUTON} ecart="gap-0.5" />
@@ -179,7 +179,7 @@ function RaccourcisMobile({ en, onChoisir, visible }: { en: boolean; onChoisir: 
             <Link
               href={routeComparaison("claude")}
               tabIndex={visible ? 0 : -1}
-              className="inline-flex dj-btn items-center gap-2 whitespace-nowrap rounded-lg px-2.5 text-sm transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
+              className="inline-flex dj-btn items-center gap-2 whitespace-nowrap rounded-lg bg-dj-surface-haute px-2.5 text-sm text-dj-texte-muet transition-colors hover:text-dj-texte"
             >
               <IconeFournisseur distributeur="claude" taille={TAILLE_LOGO_BOUTON} />
               {en ? "Compare with Claude" : "Comparer à Claude"}

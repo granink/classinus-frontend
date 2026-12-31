@@ -875,7 +875,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
           <button
             onClick={() => setOngletBiblioPublique("dossiers")}
             className={`rounded-cgpt-bouton px-2 py-1 font-semibold transition-colors ${
-              ongletBiblioPublique === "dossiers" ? "bg-dj-texte text-dj-fond" : "text-dj-texte-muet hover:text-dj-texte"
+              ongletBiblioPublique === "dossiers" ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet hover:text-dj-texte"
             }`}
           >
             Dossiers
@@ -886,7 +886,7 @@ export function BibliothequePublique({ dossiersInitiaux }: { dossiersInitiaux?: 
               setPileDossiers([]);
             }}
             className={`rounded-cgpt-bouton px-2 py-1 font-semibold transition-colors ${
-              ongletBiblioPublique === "tous" ? "bg-dj-texte text-dj-fond" : "text-dj-texte-muet hover:text-dj-texte"
+              ongletBiblioPublique === "tous" ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet hover:text-dj-texte"
             }`}
           >
             Tous
