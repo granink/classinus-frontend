@@ -4,8 +4,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlert, Search } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { adresseFiche } from "@/lib/fichesConnecteurs";
 import { APPLIS_DISPONIBLES } from "@/lib/outils";
 import { statutConnexion, demarrerConnexion, deconnecterApplication } from "@/lib/api";
 import { JETONS, descriptionCourte, descriptionConnexion } from "@/lib/connexionsApplis";
@@ -45,7 +43,6 @@ const FILTRES = [
 ];
 
 function EspaceConnexionsContenu() {
-  const router = useRouter();
   const [filtre, setFiltre] = useState(TOUS);
   const [recherche, setRecherche] = useState("");
   const [emplacementAjout, setEmplacementAjout] = useState<HTMLDivElement | null>(null);
@@ -162,7 +159,7 @@ function EspaceConnexionsContenu() {
         etat={ligne.etat}
         occupee={enCours === app.nom}
         desactive={!!enCours}
-        onOuvrir={() => router.push(adresseFiche({ service: app.nom }))}
+        onOuvrir={() => setPanneau(app.nom)}
         onAction={() => app.modeConnexion === "jeton" ? setPanneau(app.nom) : ligne.etat === "erreur" ? void recharger() : void depuisCarte(app.nom, () => lancerConnexion(app.nom))}
       />
     );

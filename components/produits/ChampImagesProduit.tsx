@@ -3,7 +3,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ImagePlus, Loader2, Trash2, Wand2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, ImagePlus, Loader2, Trash2, MessageSquare } from "lucide-react";
 import { LIMITES_PRODUIT, capturerSiteProduit, envoyerImageProduit } from "@/lib/apiProduits";
 import { messageErreur } from "@/lib/erreurs";
 import { CLASSE_BOUTON_SECONDAIRE } from "@/components/produits/champsProduit";
@@ -91,7 +91,7 @@ export function ChampImagesProduit({
           <ImagePlus size={15} aria-hidden /> Envoyer des images
         </button>
         <button type="button" disabled={occupe || place <= 0 || !urlSite} onClick={capturer} className={CLASSE_BOUTON_SECONDAIRE}>
-          {capture ? <Loader2 size={15} aria-hidden className="animate-spin" /> : <Wand2 size={15} aria-hidden />}
+          {capture ? <Loader2 size={15} aria-hidden className="animate-spin" /> : <MessageSquare size={15} aria-hidden />}
           {capture ? "Capture en cours" : "Capturer mon site"}
         </button>
         <input ref={entree} type="file" accept="image/*" multiple hidden onChange={(e) => envoyer(e.target.files)} />

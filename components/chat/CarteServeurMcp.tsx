@@ -3,7 +3,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, CircleAlert, ExternalLink, LoaderCircle, PlugZap, Plus, ShieldCheck, Sparkles, TriangleAlert } from "lucide-react";
+import { Check, CircleAlert, ExternalLink, LoaderCircle, PlugZap, Plus, ShieldCheck, TriangleAlert } from "lucide-react";
 import {
   demarrerConnexionMcpPersonnalise,
   enregistrerMcpPersonnalise,
@@ -297,7 +297,7 @@ export function CarteServeurMcp({ code, onUtiliser }: { code: string; onUtiliser
                 )}
                 {serveur.actif && !aAutoriser && onUtiliser && (
                   <button type="button" onClick={() => utiliser(serveur.nom)} disabled={dejaUtilise} className={BOUTON_PRINCIPAL}>
-                    <Sparkles size={13} />{dejaUtilise ? t("Demande envoyée") : t("Utiliser pour ça")}
+                    {dejaUtilise ? t("Demande envoyée") : t("Utiliser pour ça")}
                   </button>
                 )}
               </div>

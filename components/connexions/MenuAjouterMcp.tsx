@@ -3,7 +3,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Plus, Server, Sparkles } from "lucide-react";
+import { Plus, Server } from "lucide-react";
 import { FlottantAncre } from "@/components/FlottantAncre";
 
 const CHOIX = "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-dj-texte transition-colors hover:bg-dj-surface-haute";
@@ -56,7 +56,7 @@ export function MenuAjouterMcp({ desactive, onAjouter, onAvecClassinus }: { desa
             <Server size={15} />Ajouter un connecteur
           </button>
           <button type="button" role="menuitem" onClick={() => choisir(onAvecClassinus)} className={CHOIX}>
-            <Sparkles size={15} />Le faire avec Classinus
+            Le faire avec Classinus
           </button>
         </FlottantAncre>
       )}

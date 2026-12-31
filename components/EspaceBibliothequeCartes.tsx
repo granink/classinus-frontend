@@ -10,7 +10,7 @@ import {
   ChevronDown,
   Pencil,
   Share2,
-  Sparkles,
+  MessageSquare,
 } from "lucide-react";
 import { type DossierBibliotheque } from "@/lib/api";
 import { CaseACocher } from "./CaseACocher";
@@ -109,7 +109,7 @@ export function CarteDossier({
             {
               cle: "discuter-ia",
               label: "Explorer avec l'IA",
-              icone: <Sparkles size={14} />,
+              icone: <MessageSquare size={14} />,
               onClick: () =>
                 ouvrirChatAvecTexte(
                   `Je veux explorer le dossier id ${d.id}. ` +

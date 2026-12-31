@@ -3,7 +3,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { ChevronDown, ChevronUp, Play, Sparkles, Volume2, VolumeX, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Play, Volume2, VolumeX, X, Clapperboard } from "lucide-react";
 import { descriptionEffet, type EffetHiggsfield } from "@/lib/effetsHiggsfield";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { estEffetViral, estGenerationDisponible, libelleModeEffet, modeEffet } from "@/lib/higgsfieldGeneration";
@@ -151,7 +151,7 @@ function DiapoEffet({
             onClick={() => onGenerer(effet)}
             className="mt-2 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-black shadow-lg transition-transform duration-200 hover:scale-[1.03] active:scale-95 sm:w-auto sm:justify-start"
           >
-            <Sparkles className="h-4 w-4" />
+            <Clapperboard className="h-4 w-4" />
             Générer
           </button>
           )}

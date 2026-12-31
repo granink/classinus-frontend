@@ -4,7 +4,7 @@
 
 import { RefObject, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Check, Loader2, MousePointerClick, Send, Sparkles, Trash2, X } from "lucide-react";
+import { Check, Loader2, MousePointerClick, Send, Trash2, X } from "lucide-react";
 import { ContexteChat } from "@/lib/contexteChat";
 import { messageErreur } from "@/lib/erreurs";
 import { useLocale } from "@/lib/i18n/useLocale";
@@ -318,7 +318,7 @@ export function SelectionElements({
                   <div className="flex flex-wrap items-center gap-0.5">
                     {chat && (
                       <button type="button" className={BOUTON_PILULE} onClick={() => setPhase({ nom: "demande", texte: "" })}>
-                        <Sparkles size={13} aria-hidden /> {t.elementDemander}
+                        {t.elementDemander}
                       </button>
                     )}
                     <button type="button" className={BOUTON_PILULE} onClick={supprimer}>

@@ -40,6 +40,13 @@ For R3, R5, R6 and R7, the cases that existed before 20 December 2026 are listed
 - Never raise a number in `tests/regles_base.json`. When a file improves, run `node tests/verifier-regles.mjs --ecrire-base` to lock the gain.
 - When a defect is found anywhere, add in the same delivery the rule or check that stops it from coming back.
 
+## Screens: copy what exists, never invent a layout (owner's rule, 2027-01-01)
+
+- Before building or changing a screen or page, open the closest existing Classinus screen and reuse its components, rows, spacing and buttons.
+- Never a page made of an invented header, tabs and stacked bordered boxes (the connector page of 2026-12-31, removed). The owner never wants to see such a page again.
+- If no existing screen fits, show the owner the layout first and wait for his answer.
+- No star or sparkle icon anywhere (Sparkles, Wand2, WandSparkles, the sparkle emoji). R15 in `tests/verifier-regles.mjs` refuses it.
+
 ## Never use double hyphens or long dashes in visible text
 
 The detail is in rule R5 at the top of this file. It targets text the user can see: labels, titles, placeholders, error messages, button texts, dynamically injected text. A double hyphen and a long dash are a recognizable sign of AI-written text. Comments are concerned too. The `--` is also forbidden everywhere in Kotlin (rule R8), because the compiler refuses it.

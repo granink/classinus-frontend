@@ -3,7 +3,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { Check, ChevronDown, Lock, Sparkles, AlignLeft, GraduationCap, BookOpen, KeyRound, Gauge } from "lucide-react";
+import { Check, ChevronDown, Lock, AlignLeft, GraduationCap, BookOpen, KeyRound, Gauge, Bot } from "lucide-react";
 import { FeuilleBas } from "@/components/FeuilleBas";
 import { LigneReglage, LARGEUR_VOLET_REM } from "./LigneReglage";
 import { GroupeFournisseur } from "./GroupeFournisseur";
@@ -269,7 +269,7 @@ export function BoutonReglages({
   const lignesReglages = (
     <>
       {afficherModele && (
-        <LigneReglage Icone={Sparkles} titre="Modèle" {...ligneProps("modele")}>
+        <LigneReglage Icone={Bot} titre="Modèle" {...ligneProps("modele")}>
           {ORDRE_DISTRIBUTEURS_AFFICHAGE.filter((d) => modelesDisponibles.some((m) => m.distributeur === d)).map(
             (distributeur) => (
               <GroupeFournisseur key={distributeur} libelle={nomDistributeur(distributeur, modelesDisponibles)}>

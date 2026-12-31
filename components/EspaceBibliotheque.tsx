@@ -15,7 +15,7 @@ import {
   Trash2,
   Share2,
   Download,
-  Sparkles,
+  MessageSquare,
 } from "lucide-react";
 import {
   appelerApi,
@@ -672,7 +672,7 @@ async function envoyerFichiersDirect(fichiersChoisis: FileList | File[]) {
       {
         cle: "discuter-ia",
         label: "Discuter avec l'IA",
-        icone: <Sparkles size={14} />,
+        icone: <MessageSquare size={14} />,
         onClick: () =>
           ouvrirChatAvecTexte(
             `Je veux discuter du fichier id ${f.id}. ` +

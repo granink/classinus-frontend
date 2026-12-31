@@ -116,7 +116,6 @@ export function PermissionsOutils({ groupe }: { groupe: string }) {
   const [erreur, setErreur] = useState<string | null>(null);
   const [ouvertes, setOuvertes] = useState<Record<string, boolean>>({});
   const [avertissement, setAvertissement] = useState(false);
-  const [recherche, setRecherche] = useState("");
   const envois = useRef<Map<string, Suivi>>(new Map());
 
   const charger = useCallback(async () => {
@@ -219,25 +218,11 @@ export function PermissionsOutils({ groupe }: { groupe: string }) {
         </div>
       )}
 
-      {(vue?.categories.reduce((total, c) => total + c.outils.length, 0) ?? 0) > 0 && (
-        <input
-          type="search"
-          value={recherche}
-          onChange={(e) => setRecherche(e.target.value)}
-          placeholder={t("Rechercher un outil")}
-          aria-label={t("Rechercher un outil")}
-          className="w-full rounded-lg border border-dj-bordure bg-dj-surface px-3 py-2 text-sm text-dj-texte outline-none transition-colors placeholder:text-dj-texte-muet focus:border-dj-bordure-forte"
-        />
-      )}
-
       {/* Sur grand écran, lecture et écriture côte à côte pour en voir plus sans défiler. */}
       <div className="grid gap-3 lg:grid-cols-2 lg:items-start">
       {vue?.categories.map((categorie) => {
         const textes = TEXTES_CATEGORIE[categorie.type];
-        const terme = recherche.trim().toLocaleLowerCase();
-        const outils = terme ? categorie.outils.filter((o) => o.nom_lisible.toLocaleLowerCase().includes(terme)) : categorie.outils;
-        // Une recherche ouvre la liste : sinon le résultat resterait caché.
-        const ouverte = !!terme || !!ouvertes[categorie.type];
+        const ouverte = !!ouvertes[categorie.type];
         const effectifCategorie = categorie.etat ?? categorie.par_defaut;
         return (
           <section key={categorie.type} className="flex flex-col gap-2 rounded-lg bg-dj-surface-haute p-2.5">
@@ -277,7 +262,6 @@ export function PermissionsOutils({ groupe }: { groupe: string }) {
               )}
             </p>
 
-            {terme && outils.length === 0 && categorie.outils.length > 0 && <p className="text-xs text-dj-texte-muet">{t("Aucun outil ne correspond.")}</p>}
             {categorie.outils.length > 0 && (
               <>
                 <button
@@ -291,7 +275,7 @@ export function PermissionsOutils({ groupe }: { groupe: string }) {
                 </button>
                 {ouverte && (
                   <ul className="animate-dj-fade-in-rapide motion-reduce:animate-none flex flex-col gap-2">
-                    {outils.map((outil) => (
+                    {categorie.outils.map((outil) => (
                       <li key={outil.cle} className="flex flex-wrap items-center justify-between gap-1.5 border-t border-dj-bordure pt-2">
                         <div className="min-w-0">
                           <p className="break-words text-sm text-dj-texte">{outil.nom_lisible}</p>

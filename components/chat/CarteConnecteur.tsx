@@ -3,7 +3,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Sparkles } from "lucide-react";
+
 import { APPLIS_DISPONIBLES } from "@/lib/outils";
 import { statutConnexion, demarrerConnexion } from "@/lib/api";
 import { JETONS, descriptionConnexion } from "@/lib/connexionsApplis";
@@ -118,7 +118,7 @@ export function CarteConnecteur({ code, onUtiliser }: { code: string; onUtiliser
               disabled={dejaUtilise}
               className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
             >
-              <Sparkles size={14} />{dejaUtilise ? "Demande envoyée" : "Utiliser pour ça"}
+              {dejaUtilise ? "Demande envoyée" : "Utiliser pour ça"}
             </button>
           )
         ) : (

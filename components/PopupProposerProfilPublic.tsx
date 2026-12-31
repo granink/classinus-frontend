@@ -3,7 +3,7 @@
 "use client";
 
 import { useState } from "react";
-import { X, Sparkles } from "lucide-react";
+import { X } from "lucide-react";
 import { enregistrerMonProfil } from "@/lib/api";
 import { messageErreur } from "@/lib/erreurs";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
@@ -53,7 +53,7 @@ export function PopupProposerProfilPublic({ onFermer }: { onFermer: () => void }
       >
         <div className="flex items-center justify-between gap-2">
           <h4 className="flex min-w-0 items-center gap-2 text-sm font-semibold text-dj-texte">
-            <Sparkles size={15} className="flex-shrink-0 text-dj-accent-1" />
+            
             <span className="truncate">Activer ton profil public ?</span>
           </h4>
           <button onClick={fermer} className="text-dj-texte-muet hover:text-dj-texte">

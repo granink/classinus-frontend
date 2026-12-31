@@ -3,7 +3,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, Pencil, Plus, RefreshCw, Sparkles, X } from "lucide-react";
+import { Check, Pencil, Plus, RefreshCw, X } from "lucide-react";
 import { FlottantAncre } from "@/components/FlottantAncre";
 import { messageErreur } from "@/lib/erreurs";
 import { useLocale } from "@/lib/i18n/useLocale";
@@ -179,7 +179,7 @@ export function BarreEditionCellules({
                   {t.reecrirePlusFormel}
                 </button>
                 <button type="button" className={BOUTON_PILULE} onClick={() => setPhase({ nom: "consigne", texte: "" })}>
-                  <Sparkles size={13} /> {t.reecrireDemander}
+                  {t.reecrireDemander}
                 </button>
               </>
             )}
@@ -226,7 +226,7 @@ export function BarreEditionCellules({
                 <X size={13} /> {t.reecrireAnnuler}
               </button>
               <button type="button" className={BOUTON_PRINCIPAL} disabled={!phase.texte.trim()} onClick={() => void demander("libre", phase.texte.trim())}>
-                <Sparkles size={13} /> {t.reecrireEnvoyer}
+                {t.reecrireEnvoyer}
               </button>
             </div>
           </div>

@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Download, Link2, Share2, Sparkles, Trash2, Upload, Users, X } from "lucide-react";
+import { Download, Link2, Share2, Trash2, Upload, Users, X, MessageSquare } from "lucide-react";
 import {
   definirPorteeComportement,
   lireSkillComportement,
@@ -164,7 +164,7 @@ export function MenuElementConfiguration({
     {
       cle: "ia",
       label: texteConfiguration("action.ia"),
-      icone: <Sparkles size={14} />,
+      icone: <MessageSquare size={14} />,
       onClick: () =>
         ouvrirChatAvecTexte(
           `Je veux utiliser cet élément id ${c.id}. ` +

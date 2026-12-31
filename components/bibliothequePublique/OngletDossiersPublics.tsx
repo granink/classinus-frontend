@@ -7,7 +7,6 @@ import {
   Globe,
   Lock,
   X,
-  Sparkles,
   Share2,
   Activity,
   Loader2,
@@ -16,6 +15,7 @@ import {
   Pencil,
   Tags,
   FolderX,
+  MessageSquare,
 } from "lucide-react";
 import { BoutonAvecIA } from "../BoutonAvecIA";
 import { StatistiquesContenuDossier } from "../StatistiquesContenuDossier";
@@ -299,7 +299,7 @@ export function OngletDossiersPublics({ analytiqueCatalogue, attacheEnCours, bas
                         {
                           cle: "discuter-ia",
                           label: "Explorer avec l'IA",
-                          icone: <Sparkles size={14} />,
+                          icone: <MessageSquare size={14} />,
                           onClick: () =>
                             ouvrirChatAvecTexte(
                               `Je veux explorer le dossier public id ${d.id}. ` +

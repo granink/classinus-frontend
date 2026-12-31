@@ -3,7 +3,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AlertCircle, CheckCircle2, ChevronDown, Clock, Download, ExternalLink, ImagePlus, Loader2, Sparkles, Trash2, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, ChevronDown, Clock, Download, ExternalLink, ImagePlus, Loader2, Trash2, X, Clapperboard } from "lucide-react";
 import { SelectPersonnalise } from "@/components/SelectPersonnalise";
 import { lancerMarketingStudioHiggsfield, uploaderFichierHiggsfield } from "@/lib/higgsfieldApi";
 import { TAILLE_MAX_FICHIER_OCTETS } from "@/lib/higgsfieldGeneration";
@@ -216,7 +216,7 @@ export function PanneauGenererMarketingStudio({ preset, onClose }: { preset: Mar
         <div className="flex items-center justify-between border-b border-dj-bordure px-4 py-3">
           <div className="flex min-w-0 items-center gap-2.5">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-dj-texte text-dj-fond">
-              <Sparkles className="h-4 w-4" />
+              <Clapperboard className="h-4 w-4" />
             </div>
             <div className="flex min-w-0 flex-col">
               <span className="truncate text-sm font-bold leading-none text-dj-texte">
@@ -409,7 +409,7 @@ export function PanneauGenererMarketingStudio({ preset, onClose }: { preset: Mar
                 !peutLancer ? "cursor-not-allowed bg-dj-texte/40 text-dj-fond" : "bg-dj-texte text-dj-fond hover:bg-dj-texte/90 active:scale-[0.98]"
               }`}
             >
-              {enCours ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+              {enCours ? <Loader2 className="h-4 w-4 animate-spin" /> : <Clapperboard className="h-4 w-4" />}
               {etat === "upload" ? "Envoi…" : etat === "lancement" ? "Lancement…" : etat === "en_cours" ? "En cours…" : "Générer"}
             </button>
           )}
