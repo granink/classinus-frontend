@@ -42,6 +42,7 @@ export function FlottantAncre({
   innerRef,
   onClick,
   memeLargeurQueAncre = false,
+  auMoinsLargeurAncre = false,
 }: {
   /** Élément à côté duquel le panneau s'ouvre (le bouton, ou son conteneur). */
   ancreRef: RefObject<HTMLElement | null>;
@@ -58,8 +59,10 @@ export function FlottantAncre({
   role?: string;
   innerRef?: MutableRefObject<HTMLDivElement | null>;
   onClick?: (e: MouseEvent<HTMLDivElement>) => void;
-  /** Liste déroulante : le panneau a exactement la largeur du bouton. */
+  /** Champ avec suggestions : le panneau a exactement la largeur du champ. */
   memeLargeurQueAncre?: boolean;
+  /** Liste déroulante : au moins la largeur du bouton, plus large si ses choix le demandent. */
+  auMoinsLargeurAncre?: boolean;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
 
@@ -81,6 +84,7 @@ export function FlottantAncre({
     el.style.maxWidth = "";
     const rectAncre = ancre.getBoundingClientRect();
     el.style.width = memeLargeurQueAncre ? `${rectAncre.width}px` : "";
+    el.style.minWidth = auMoinsLargeurAncre ? `${rectAncre.width}px` : "";
     el.style.left = "0px";
     el.style.top = "0px";
     // Plafonds de design posés par les classes du panneau (max-h-56, max-w-...) :
@@ -107,7 +111,7 @@ export function FlottantAncre({
     el.style.left = `${res.gauche}px`;
     el.style.top = `${res.haut}px`;
     el.style.visibility = "visible";
-  }, [ancreRef, cotes, alignement, ecart, marge, memeLargeurQueAncre]);
+  }, [ancreRef, cotes, alignement, ecart, marge, memeLargeurQueAncre, auMoinsLargeurAncre]);
 
   useLayoutEffect(() => {
     placer();

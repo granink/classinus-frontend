@@ -3,7 +3,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { useFermetureAnimee } from "@/lib/useFermetureAnimee";
 import type { CoteFlottant } from "@/lib/placementFlottant";
 import { FlottantAncre } from "./FlottantAncre";
@@ -101,7 +101,7 @@ export function SelectPersonnalise({
         className={`flex w-full items-center ${chevronProche ? "justify-start" : "justify-between"} gap-2 rounded-lg text-left outline-none ${
           sansCadre
             ? "text-dj-texte-muet transition-colors hover:text-dj-texte"
-            : "border border-dj-bordure bg-dj-surface text-dj-texte focus:border-dj-bordure-forte"
+            : "border border-dj-bordure bg-dj-surface text-dj-texte focus-visible:border-dj-choisi-bordure"
         } ${compact ? "h-8 px-2 text-xs" : "px-3 py-2 text-sm"}`}
       >
         <span className="min-w-0 truncate">{choisi ? tronquer(choisi.label) : placeholder}</span>
@@ -113,8 +113,8 @@ export function SelectPersonnalise({
           ancreRef={ref}
           innerRef={listeRef}
           cotes={COTES_LISTE}
-          memeLargeurQueAncre
-          className={`max-h-56 rounded-lg border border-dj-bordure bg-dj-surface-haute p-1 shadow-lg ${
+          auMoinsLargeurAncre
+          className={`max-h-72 max-w-80 rounded-xl border border-dj-bordure bg-dj-panneau p-1.5 shadow-lg ${
             enSortie ? "animate-cgpt-sortie-modal" : "animate-cgpt-entree-modal"
           }`}
         >
@@ -123,16 +123,17 @@ export function SelectPersonnalise({
             <button
               key={o.id}
               type="button"
+              aria-pressed={o.id === valeur}
               onClick={() => {
                 onChange(o.id);
                 fermer();
               }}
-              className={`flex w-full items-center gap-1.5 rounded-md px-2.5 py-1.5 text-left text-sm transition-colors hover:bg-dj-surface ${
-                o.id === valeur ? "bg-dj-choisi text-dj-texte" : "text-dj-texte"
-              }`}
+              className="flex w-full items-center gap-1.5 rounded-lg px-2.5 py-2 text-left text-sm text-dj-texte transition-colors hover:bg-dj-choisi"
             >
               <span className="min-w-0 truncate">{tronquer(o.label)}</span>
               {o.sousLabel && <span className="flex-shrink-0 text-[10px] text-dj-texte-muet">{o.sousLabel}</span>}
+              {/* Le choix se lit à la coche ; la place est gardée sur les autres lignes pour que rien ne bouge. */}
+              <Check size={15} className={`ml-auto flex-shrink-0 pl-px ${o.id === valeur ? "" : "invisible"}`} />
             </button>
           ))}
         </FlottantAncre>

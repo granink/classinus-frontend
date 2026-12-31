@@ -97,7 +97,7 @@ For every new anchored panel:
 
 the project owner's decision from 22 October 2026 must never be reversed. The browser draws native `<select>` and `<input type="checkbox">` controls itself, without using our theme.
 
-- Dropdown: use `SelectPersonnalise` (the `compact` option is available for tight rows).
+- Dropdown: use `SelectPersonnalise` (the `compact` option is available for tight rows). The list is white, the choice is shown by a check mark (never a greyed block), and a standalone choice on a page is sized to its text (`chevronProche` inside a `w-fit` parent), not a wide, mostly empty field.
 - Checkbox: use `CaseACocher`.
 - Never write `<select>` or `<input type="checkbox">` anywhere except inside those two components.
 

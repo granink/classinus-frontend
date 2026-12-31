@@ -90,8 +90,8 @@ export function ActionsSkill({
   return (
     <div className="mt-3 flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="w-60 max-w-full" aria-label="Utilisation du skill">
-          <SelectPersonnalise compact options={USAGES} valeur={usage} onChange={changerUsage} />
+        <div className="w-fit max-w-full" aria-label="Utilisation du skill">
+          <SelectPersonnalise compact chevronProche options={USAGES} valeur={usage} onChange={changerUsage} />
         </div>
         <button type="button" onClick={essayer} disabled={modifie} title={attente} className={BOUTON}>Essayer</button>
         <button type="button" onClick={() => void lancer("copie", async () => onOuvrir((await dupliquerSkill(id)).id))} disabled={modifie || !!enCours} title={attente} className={BOUTON}>{enCours === "copie" ? "Copie…" : "Dupliquer"}</button>
