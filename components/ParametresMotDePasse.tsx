@@ -100,7 +100,7 @@ export function ParametresMotDePasse({ compte }: { compte: CompteSecurite }) {
         <button
           type="submit"
           disabled={enregistrementMotDePasse || !motDePasse}
-          className="self-start rounded-lg px-2.5 dj-btn text-sm font-medium transition-colors disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
+          className="self-start rounded-lg px-2.5 dj-btn text-sm font-medium transition-colors bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
         >
           {enregistrementMotDePasse ? "Mise à jour…" : "Mettre à jour le mot de passe"}
         </button>

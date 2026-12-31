@@ -144,7 +144,7 @@ export function SignalerContenuModal({ cible, onFermer }: { cible: CibleSignalem
               type="button"
               disabled={envoiEnCours || !motif.trim() || !nom.trim() || !email.trim() || !declarationHonneur}
               onClick={envoyer}
-              className="mt-1 rounded-lg px-2.5 dj-btn text-sm font-medium transition-opacity disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
+              className="mt-1 rounded-lg px-2.5 dj-btn text-sm font-medium transition-opacity bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
             >
               {envoiEnCours ? "Envoi…" : "Envoyer le signalement"}
             </button>

@@ -571,7 +571,7 @@ export function ContenuOngletBibliotheque({ actionsPourFichier, badgeInfoId, bas
               type="button"
               onClick={envoyerTexteOuLien}
               disabled={!texteOuLien.trim() || envoi}
-              className="self-end rounded-lg px-2.5 dj-btn text-sm font-medium transition-colors disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
+              className="self-end rounded-lg px-2.5 dj-btn text-sm font-medium transition-colors bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
             >
               {envoi ? "Envoi…" : "Ajouter"}
             </button>
@@ -655,7 +655,7 @@ export function ContenuOngletBibliotheque({ actionsPourFichier, badgeInfoId, bas
                                   reessayerVectorisation(f);
                                 }}
                                 disabled={reessaiEnCoursId === f.id}
-                                className="mt-2 w-fit self-center mx-auto px-4 rounded-cgpt-bouton bg-dj-texte px-2 py-1 text-dj-fond hover:opacity-90 disabled:opacity-50"
+                                className="mt-2 w-fit self-center mx-auto px-4 rounded-cgpt-bouton bg-dj-texte px-2 py-1 text-dj-fond hover:opacity-90"
                               >
                                 {reessaiEnCoursId === f.id ? "Réessai en cours…" : "Réessayer maintenant"}
                               </button>

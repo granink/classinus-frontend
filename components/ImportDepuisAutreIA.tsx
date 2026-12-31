@@ -265,7 +265,7 @@ export function ImportDepuisAutreIA({ origine, ouvertParDefaut = false, sansBout
                   <p className="text-xs text-dj-texte-muet">{t("Classinus range tout ce que contient le zip au bon endroit : mémoire, skills, configuration. Les applications connectées sont gardées pour te rappeler de les connecter dans Classinus.")}</p>
                   <div>
                     <input ref={champZip} type="file" accept=".zip,application/zip,application/x-zip-compressed" className="hidden" onChange={(e) => void envoyerZip(e.target.files?.[0])} />
-                    <button type="button" disabled={envoiEnCours} onClick={() => champZip.current?.click()} className="rounded-lg px-2.5 dj-btn text-sm transition-colors disabled:cursor-wait disabled:opacity-50 w-fit bg-dj-texte text-dj-fond hover:opacity-90">
+                    <button type="button" disabled={envoiEnCours} onClick={() => champZip.current?.click()} className="rounded-lg px-2.5 dj-btn text-sm transition-colors disabled:cursor-wait w-fit bg-dj-texte text-dj-fond hover:opacity-90">
                       {envoiEnCours ? t("Envoi du zip…") : t("Déposer le zip")}
                     </button>
                   </div>

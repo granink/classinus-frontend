@@ -303,7 +303,7 @@ function ParametresProfilContenu() {
           <button
             onClick={enregistrerProfil}
             disabled={enregistrementProfil || !modifie}
-            className="rounded-lg px-2.5 dj-btn text-sm font-medium transition-colors disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
+            className="rounded-lg px-2.5 dj-btn text-sm font-medium transition-colors bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
           >
             {enregistrementProfil ? "Enregistrement…" : "Enregistrer"}
           </button>

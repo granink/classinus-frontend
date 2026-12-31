@@ -174,7 +174,7 @@ export function PopupFeedback({
           <button
             onClick={envoyer}
             disabled={envoiEnCours}
-            className="rounded-lg px-2.5 dj-btn text-sm font-medium disabled:opacity-60 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
+            className="rounded-lg px-2.5 dj-btn text-sm font-medium bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
           >
             {envoiEnCours ? "Envoi..." : "Envoyer"}
           </button>

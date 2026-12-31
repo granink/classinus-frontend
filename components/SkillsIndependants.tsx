@@ -190,7 +190,7 @@ export function SkillsIndependants() {
   const contenuActif = fichiers.find(f => f.chemin === fichierActif)?.contenu ?? "";
   const nonTexte = !!fichiers.find(f => f.chemin === fichierActif)?.binaire;
   const champ = "rounded border border-dj-bordure bg-transparent p-2 transition-colors focus:border-dj-bordure-forte focus:outline-none";
-  const bouton = "dj-btn rounded-lg px-2.5 text-sm transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-50";
+  const bouton = "dj-btn rounded-lg px-2.5 text-sm transition-opacity hover:opacity-90 disabled:cursor-wait";
   return <section className="flex min-w-0 flex-col gap-4">
     {erreur && <p role="alert" className="animate-dj-fade-in-rapide whitespace-pre-line rounded-lg border border-red-500/40 p-3 text-sm text-red-600">{erreur}</p>}
     {vue === "liste" ? <div key="liste" className="flex min-w-0 animate-dj-fade-in-rapide flex-col gap-4">

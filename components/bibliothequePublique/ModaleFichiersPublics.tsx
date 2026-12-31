@@ -114,7 +114,7 @@ export function ModaleFichiersPublics({ ajouterFichier, champCategorie, champCla
               <button
                 onClick={ajouterFichier}
                 disabled={envoi || fichiers.length === 0}
-                className="rounded-cgpt-bouton px-4 py-1.5 text-xs font-bold transition-colors disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
+                className="rounded-cgpt-bouton px-4 py-1.5 text-xs font-bold transition-colors bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
               >
                 {envoi ? "Envoi…" : "Ajouter"}
               </button>

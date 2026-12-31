@@ -466,7 +466,7 @@ export function ProgrammesCataloguePublic({ mesCodes }: { mesCodes: CodePartage[
             <button
               onClick={publier}
               disabled={!codePublicationId || !nomPublication.trim() || envoiPublication}
-              className="rounded-cgpt-bouton px-4 py-1.5 text-xs font-bold disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
+              className="rounded-cgpt-bouton px-4 py-1.5 text-xs font-bold bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
             >
               {envoiPublication ? "Publication…" : "Publier"}
             </button>
@@ -626,7 +626,7 @@ export function ProgrammesCataloguePublic({ mesCodes }: { mesCodes: CodePartage[
             <button
               onClick={copierVersPerso}
               disabled={envoiCopie}
-              className="rounded-cgpt-bouton px-4 py-1.5 text-xs font-bold disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
+              className="rounded-cgpt-bouton px-4 py-1.5 text-xs font-bold bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
             >
               {envoiCopie ? "Copie…" : "Récupérer"}
             </button>
@@ -652,7 +652,7 @@ export function ProgrammesCataloguePublic({ mesCodes }: { mesCodes: CodePartage[
             <button
               onClick={enregistrerEdition}
               disabled={enregistrementEnCours}
-              className="rounded-md px-3 py-1.5 text-xs font-bold disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
+              className="rounded-md px-3 py-1.5 text-xs font-bold bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
             >
               {enregistrementEnCours ? "Enregistrement…" : "Enregistrer"}
             </button>

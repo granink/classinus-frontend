@@ -138,7 +138,7 @@ export function LanceurMinuteur({
                   type="button"
                   disabled={secondesSaisies === null}
                   onClick={() => secondesSaisies !== null && lancer(secondesSaisies)}
-                  className="h-8 rounded-cgpt-bouton px-3 text-xs font-medium transition-opacity disabled:opacity-40 bg-dj-texte text-dj-fond hover:opacity-90"
+                  className="h-8 rounded-cgpt-bouton px-3 text-xs font-medium transition-opacity bg-dj-texte text-dj-fond hover:opacity-90"
                 >
                   {t.lancer}
                 </button>

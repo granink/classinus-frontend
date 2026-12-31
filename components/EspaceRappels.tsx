@@ -266,7 +266,7 @@ export function EspaceRappels() {
               <button
                 onClick={programmer}
                 disabled={action || !titreRappel.trim() || !corpsRappel.trim() || !dateRappel}
-                className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
+                className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
               >
                 <Bell size={13} />
                 Programmer
@@ -302,7 +302,7 @@ export function EspaceRappels() {
             <button
               onClick={creerEvenement}
               disabled={action || !titreEvenement.trim() || !debutEvenement || !finEvenement}
-              className="flex w-fit items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90"
+              className="flex w-fit items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
             >
               <CalendarPlus size={13} />
               Ajouter

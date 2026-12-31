@@ -537,7 +537,7 @@ export function EditeurVideoContextuel({
               type="button"
               onClick={envoyer}
               disabled={!peutEnvoyer}
-              className="inline-flex items-center justify-center gap-2 rounded-lg px-2.5 dj-btn text-sm font-medium shadow-sm transition-opacity disabled:cursor-not-allowed disabled:opacity-40 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
+              className="inline-flex items-center justify-center gap-2 rounded-lg px-2.5 dj-btn text-sm font-medium shadow-sm transition-opacity disabled:cursor-not-allowed bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
             >
               {t.demander}
             </button>

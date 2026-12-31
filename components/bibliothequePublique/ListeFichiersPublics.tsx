@@ -160,7 +160,7 @@ export function ListeFichiersPublics({ actionsPourEntree, badgeInfoId, chargemen
                                   reessayerVectorisation(entree);
                                 }}
                                 disabled={reessaiEnCoursId === entree.id}
-                                className="mt-2 w-fit self-center mx-auto px-4 rounded-cgpt-bouton bg-dj-texte px-2 py-1 text-dj-fond hover:opacity-90 disabled:opacity-50"
+                                className="mt-2 w-fit self-center mx-auto px-4 rounded-cgpt-bouton bg-dj-texte px-2 py-1 text-dj-fond hover:opacity-90"
                               >
                                 {reessaiEnCoursId === entree.id ? "Réessai en cours…" : "Réessayer maintenant"}
                               </button>

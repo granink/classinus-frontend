@@ -8,7 +8,7 @@ import { OngletsSegment } from "@/components/OngletsSegment";
 import { IndicateurEtatConnexion, type EtatConnexion } from "@/components/connexions/CarteConnexion";
 import { adresseFiche, ONGLETS_FICHE, type CibleFiche, type OngletFiche } from "@/lib/fichesConnecteurs";
 
-export const BOUTON_FICHE = "inline-flex w-fit items-center justify-center gap-1.5 rounded-lg bg-dj-texte px-2.5 dj-btn text-sm font-medium text-dj-fond transition-colors hover:opacity-90 disabled:opacity-50";
+export const BOUTON_FICHE = "inline-flex w-fit items-center justify-center gap-1.5 rounded-lg bg-dj-texte px-2.5 dj-btn text-sm font-medium text-dj-fond transition-colors hover:opacity-90";
 
 // En-tête et onglets communs aux connecteurs proposés et aux connecteurs de la personne. Chaque onglet
 // a sa propre adresse : le bouton retour du navigateur fonctionne et un lien se partage.

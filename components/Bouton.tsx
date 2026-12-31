@@ -15,9 +15,9 @@ const classesParVariante: Record<string, string> = {
   primaire:
     "bg-dj-texte text-dj-fond hover:opacity-90 active:scale-[.98]",
   secondaire:
-    "bg-dj-surface-haute text-dj-texte border border-dj-bordure hover:bg-dj-surface hover:border-dj-bordure-forte",
+    "bg-dj-surface-haute text-dj-texte border border-dj-bordure hover:bg-dj-surface hover:border-dj-bordure-forte disabled:opacity-50",
   fantome:
-    "bg-transparent text-dj-texte-muet hover:text-dj-texte hover:bg-dj-surface",
+    "bg-transparent text-dj-texte-muet hover:text-dj-texte hover:bg-dj-surface disabled:opacity-50",
 };
 
 export function Bouton({ variante = "primaire", className = "", disabled, ...props }: ButonProps) {
@@ -26,7 +26,7 @@ export function Bouton({ variante = "primaire", className = "", disabled, ...pro
     <button
       {...props}
       disabled={disabled}
-      className={`dj-btn rounded-lg px-2.5 text-sm font-medium font-sans transition-colors duration-200 ease-cgpt-doux disabled:pointer-events-none disabled:opacity-50 ${classesParVariante[variante]} ${largeur} ${className}`}
+      className={`dj-btn rounded-lg px-2.5 text-sm font-medium font-sans transition-colors duration-200 ease-cgpt-doux disabled:pointer-events-none ${classesParVariante[variante]} ${largeur} ${className}`}
     />
   );
 }

@@ -29,7 +29,7 @@ export function libelleStatutMcp(serveur: McpPersonnalise, teste: boolean): stri
 }
 
 // Mêmes boutons que le panneau des connecteurs de la plateforme (PanneauConnexion).
-const BOUTON_PRINCIPAL = "inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 dj-btn text-sm font-medium transition-colors disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit";
+const BOUTON_PRINCIPAL = "inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 dj-btn text-sm font-medium transition-colors bg-dj-texte text-dj-fond hover:opacity-90 w-fit";
 
 export function etatMcp(serveur: McpPersonnalise): EtatConnexion {
   if (!serveur.actif) return "deconnecte";

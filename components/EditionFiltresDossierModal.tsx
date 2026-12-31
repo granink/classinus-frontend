@@ -244,7 +244,7 @@ export function EditionFiltresDossierModal({
           <button
             onClick={onEnregistrer}
             disabled={enregistrementEnCours}
-            className="flex items-center gap-1.5 rounded-cgpt-bouton px-3 py-1.5 text-xs font-bold disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
+            className="flex items-center gap-1.5 rounded-cgpt-bouton px-3 py-1.5 text-xs font-bold bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
           >
             {enregistrementEnCours && <Loader2 size={12} className="animate-spin" />}
             Enregistrer

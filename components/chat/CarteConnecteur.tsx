@@ -116,7 +116,7 @@ export function CarteConnecteur({ code, onUtiliser }: { code: string; onUtiliser
               type="button"
               onClick={utiliser}
               disabled={dejaUtilise}
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
             >
               <Sparkles size={14} />{dejaUtilise ? "Demande envoyée" : "Utiliser pour ça"}
             </button>
@@ -126,7 +126,7 @@ export function CarteConnecteur({ code, onUtiliser }: { code: string; onUtiliser
             type="button"
             onClick={() => (etat === "erreur" ? void verifier() : modeJeton ? setPanneauOuvert(true) : void connecterDepuisCarte())}
             disabled={etat === "chargement"}
-            className="rounded-lg px-3 py-1.5 text-xs font-bold transition-colors disabled:opacity-50 bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
+            className="rounded-lg px-3 py-1.5 text-xs font-bold transition-colors bg-dj-texte text-dj-fond hover:opacity-90 w-fit"
           >
             {etat === "reconnecter" ? "Reconnecter" : etat === "erreur" ? "Réessayer le statut" : "Connecter"}
           </button>
