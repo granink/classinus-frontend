@@ -10,9 +10,10 @@ import type { Locale } from "@/lib/i18n/locale";
 import { messageErreur } from "@/lib/erreurs";
 import { TRAIT_ICONE_RAIL } from "@/lib/styleBarreLaterale";
 
-const LANGUES: { id: Locale; nom: string }[] = [
-  { id: "fr", nom: "Français" },
-  { id: "en", nom: "English" },
+// Libellés courts à l'écran, nom complet gardé pour les lecteurs d'écran et le survol.
+const LANGUES: { id: Locale; court: string; nom: string }[] = [
+  { id: "fr", court: "FR", nom: "Français" },
+  { id: "en", court: "EN", nom: "English" },
 ];
 
 // 26/12/2026, demande de Bourama : la langue se change aussi depuis le petit panneau du profil.
@@ -53,12 +54,14 @@ export function ChoixLangueMenu() {
               key={l.id}
               type="button"
               aria-pressed={active === l.id}
+              aria-label={l.nom}
+              title={l.nom}
               onClick={() => void choisir(l.id)}
               className={`relative z-10 rounded-md px-2 py-1 text-[11px] font-semibold transition-colors duration-200 motion-reduce:transition-none ${
                 active === l.id ? "text-dj-texte" : "text-dj-texte-muet hover:text-dj-texte"
               }`}
             >
-              {l.nom}
+              {l.court}
             </button>
           ))}
         </div>
