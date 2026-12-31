@@ -7,7 +7,6 @@ import { useEffect, useState } from "react";
 import { estFichierMarkdown } from "@/lib/typesFichiers";
 import dynamic from "next/dynamic";
 import { X, ExternalLink, Loader2, File as IconFichier, Copy, Check, FolderOpen, Maximize2, Minimize2 } from "lucide-react";
-import { CadreFeuille } from "./CadreFeuille";
 import { MenuActionsCarte } from "./MenuActionsCarte";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -239,7 +238,7 @@ export function ContenuTexte({ href }: { href: string }) {
 export function ContenuMarkdown({
   href,
   masquerEntete = false,
-  feuille = true,
+  pleinePage = true,
   vueBrute: vueBruteControlee,
   onTexteCharge,
 }: {
@@ -253,8 +252,8 @@ export function ContenuMarkdown({
   // (VisionneurPositionGlobal.tsx) n'étaient pas concernés par la demande
   // ni prop passée, comportement inchangé (bandeau interne, état local).
   masquerEntete?: boolean;
-  // Vue formatée posée sur une feuille, comme un document (31/12/2026). L'aperçu dans les messages la retire.
-  feuille?: boolean;
+  // Le lecteur entier sert de page (31/12/2026) : il prend la couleur d'une page. L'aperçu dans les messages garde la sienne.
+  pleinePage?: boolean;
   vueBrute?: boolean;
   onTexteCharge?: (texte: string) => void;
 }) {
@@ -313,7 +312,7 @@ export function ContenuMarkdown({
   }
 
   return (
-    <div className="flex w-full max-w-full min-w-0 flex-col">
+    <div className={`flex w-full max-w-full min-w-0 flex-col ${pleinePage ? "min-h-full bg-dj-surface" : ""}`}>
       {!masquerEntete && (
         <div className="sticky top-0 z-10 flex justify-between gap-1 border-b border-dj-bordure bg-dj-surface px-3 py-2">
           <div className="flex gap-1">
@@ -347,76 +346,74 @@ export function ContenuMarkdown({
         // bloc de texte se remplit de toute façon à la largeur disponible.
         <pre className="whitespace-pre-wrap break-words p-5 font-sans text-sm text-dj-texte [contain:inline-size]">{texte}</pre>
       ) : (
-        <CadreFeuille active={feuille}>
-          {/* Même principe : tous les enfants directs (titres, paragraphes,
-              listes, citations) ne comptent pas dans la largeur voulue, sauf
-              les tableaux (div) et les blocs de code (pre), qui la pilotent. */}
-          <div className="flex w-full max-w-full min-w-0 flex-col gap-3 p-5 text-sm leading-relaxed text-dj-texte [&>:not(div):not(pre)]:[contain:inline-size]">
-            <ReactMarkdown
-              remarkPlugins={[remarkGfm]}
-              components={{
-                h1: ({ children }) => <h1 className="text-lg font-semibold text-dj-texte">{children}</h1>,
-                h2: ({ children }) => <h2 className="mt-2 text-base font-semibold text-dj-texte">{children}</h2>,
-                h3: ({ children }) => <h3 className="mt-1 text-sm font-semibold text-dj-texte">{children}</h3>,
-                p: ({ children }) => <p>{children}</p>,
-                ul: ({ children }) => <ul className="list-disc pl-5">{children}</ul>,
-                ol: ({ children }) => <ol className="list-decimal pl-5">{children}</ol>,
-                li: ({ children }) => <li>{children}</li>,
-                a: ({ href: hrefLien, children }) => (
-                  <a
-                    href={hrefLien}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-dj-texte-muet hover:text-dj-texte hover:underline"
-                  >
-                    {children}
-                  </a>
-                ),
-                // 11/09/2026, correctif Bourama ("md mal formaté") : react-markdown
-                // 9 n'expose plus de prop `inline` sur `code` (retirée en v9),
-                // sans ça, le code de bloc (```...```) recevait le même style
-                // "badge" en ligne (fond+padding+rounded) que le code en ligne,
-                // et aucun style de conteneur (défilement horizontal, fond)
-                // n'existait pour <pre> : un bloc de code multi-lignes
-                // s'affichait donc collé, sans distinction visuelle. Le
-                // conteneur passe maintenant sur `pre` (seul élément fiable
-                // pour repérer un bloc), `code` se contente de reset son
-                // propre style quand il est du code de bloc (détecté via la
-                // classe `language-xxx` posée par remark sur un fence avec
-                // langage précisé, ou via un contenu multi-lignes en repli
-                // pour un fence sans langage).
-                pre: ({ children }) => (
-                  <pre className="overflow-x-auto rounded-lg bg-dj-surface-haute p-3 text-xs text-dj-texte">{children}</pre>
-                ),
-                code: ({ className: classeCode, children }) => {
-                  const estBloc = /language-/.test(classeCode || "") || String(children).includes("\n");
-                  return estBloc ? (
-                    <code className="font-mono">{children}</code>
-                  ) : (
-                    <code className="rounded bg-dj-surface-haute px-1 py-0.5 text-xs">{children}</code>
-                  );
-                },
-                // Tableaux GFM (remarkGfm), aucun style avant ce correctif,
-                // donc aucune bordure/espacement, illisible dès plus de deux
-                // colonnes.
-                table: ({ children }) => (
-                  <div className="overflow-x-auto">
-                    <table className="w-full border-collapse text-sm">{children}</table>
-                  </div>
-                ),
-                thead: ({ children }) => <thead className="border-b border-dj-bordure">{children}</thead>,
-                th: ({ children }) => <th className="px-2 py-1 text-left font-semibold text-dj-texte">{children}</th>,
-                td: ({ children }) => <td className="border-t border-dj-bordure px-2 py-1 align-top">{children}</td>,
-                blockquote: ({ children }) => (
-                  <blockquote className="border-l-2 border-dj-bordure pl-3 text-dj-texte-muet">{children}</blockquote>
-                ),
-                hr: () => <hr className="border-dj-bordure" />,
-              }}
-            >
-              {texte}
-            </ReactMarkdown>
-          </div>
-        </CadreFeuille>
+        // Même principe : tous les enfants directs (titres, paragraphes,
+        // listes, citations) ne comptent pas dans la largeur voulue, sauf
+        // les tableaux (div) et les blocs de code (pre), qui la pilotent.
+        <div className="flex w-full max-w-full min-w-0 flex-col gap-3 p-5 text-sm leading-relaxed text-dj-texte [&>:not(div):not(pre)]:[contain:inline-size]">
+          <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
+            components={{
+              h1: ({ children }) => <h1 className="text-lg font-semibold text-dj-texte">{children}</h1>,
+              h2: ({ children }) => <h2 className="mt-2 text-base font-semibold text-dj-texte">{children}</h2>,
+              h3: ({ children }) => <h3 className="mt-1 text-sm font-semibold text-dj-texte">{children}</h3>,
+              p: ({ children }) => <p>{children}</p>,
+              ul: ({ children }) => <ul className="list-disc pl-5">{children}</ul>,
+              ol: ({ children }) => <ol className="list-decimal pl-5">{children}</ol>,
+              li: ({ children }) => <li>{children}</li>,
+              a: ({ href: hrefLien, children }) => (
+                <a
+                  href={hrefLien}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-dj-texte-muet hover:text-dj-texte hover:underline"
+                >
+                  {children}
+                </a>
+              ),
+              // 11/09/2026, correctif Bourama ("md mal formaté") : react-markdown
+              // 9 n'expose plus de prop `inline` sur `code` (retirée en v9),
+              // sans ça, le code de bloc (```...```) recevait le même style
+              // "badge" en ligne (fond+padding+rounded) que le code en ligne,
+              // et aucun style de conteneur (défilement horizontal, fond)
+              // n'existait pour <pre> : un bloc de code multi-lignes
+              // s'affichait donc collé, sans distinction visuelle. Le
+              // conteneur passe maintenant sur `pre` (seul élément fiable
+              // pour repérer un bloc), `code` se contente de reset son
+              // propre style quand il est du code de bloc (détecté via la
+              // classe `language-xxx` posée par remark sur un fence avec
+              // langage précisé, ou via un contenu multi-lignes en repli
+              // pour un fence sans langage).
+              pre: ({ children }) => (
+                <pre className="overflow-x-auto rounded-lg bg-dj-surface-haute p-3 text-xs text-dj-texte">{children}</pre>
+              ),
+              code: ({ className: classeCode, children }) => {
+                const estBloc = /language-/.test(classeCode || "") || String(children).includes("\n");
+                return estBloc ? (
+                  <code className="font-mono">{children}</code>
+                ) : (
+                  <code className="rounded bg-dj-surface-haute px-1 py-0.5 text-xs">{children}</code>
+                );
+              },
+              // Tableaux GFM (remarkGfm), aucun style avant ce correctif,
+              // donc aucune bordure/espacement, illisible dès plus de deux
+              // colonnes.
+              table: ({ children }) => (
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-sm">{children}</table>
+                </div>
+              ),
+              thead: ({ children }) => <thead className="border-b border-dj-bordure">{children}</thead>,
+              th: ({ children }) => <th className="px-2 py-1 text-left font-semibold text-dj-texte">{children}</th>,
+              td: ({ children }) => <td className="border-t border-dj-bordure px-2 py-1 align-top">{children}</td>,
+              blockquote: ({ children }) => (
+                <blockquote className="border-l-2 border-dj-bordure pl-3 text-dj-texte-muet">{children}</blockquote>
+              ),
+              hr: () => <hr className="border-dj-bordure" />,
+            }}
+          >
+            {texte}
+          </ReactMarkdown>
+        </div>
       )}
     </div>
   );
