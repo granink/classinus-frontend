@@ -564,7 +564,7 @@ function CarteDuFichier({ href: hrefEnregistre, nom, extensionForcee }: { href: 
             </>
           )}
           enfant={
-            <ContenuMarkdown href={relais.href} masquerEntete vueBrute={vueBruteMarkdown} onTexteCharge={setTexteMarkdown} />
+            <ContenuMarkdown href={relais.href} masquerEntete feuille={false} vueBrute={vueBruteMarkdown} onTexteCharge={setTexteMarkdown} />
           }
         />
       );
