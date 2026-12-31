@@ -31,9 +31,14 @@ export function sansAncre(href: string): string {
   return href.split("#")[0];
 }
 
+/** Vrai pour un lien de présentation, même signé (?exp=...&sig=...) et marqué. */
+export function estPresentation(href: string): boolean {
+  return sansAncre(href).split("?")[0].toLowerCase().endsWith(".pptx");
+}
+
 /** Un .pptx sans marque : le modèle recopie souvent le lien sans son ancre. Le serveur dit ensuite s'il a des couleurs. */
 export function presentationSansMarque(href: string): string | null {
-  return !href.includes("#") && href.split("?")[0].toLowerCase().endsWith(".pptx") ? href : null;
+  return !href.includes("#") && estPresentation(href) ? href : null;
 }
 
 /** Le même lien sur un autre fichier : la marque de version reste, le bouton de choix aussi. */

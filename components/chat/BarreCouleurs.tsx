@@ -13,6 +13,7 @@ import { adresseActuelle } from "@/lib/originesFiables";
 import {
   avecAncreDe,
   couleursDeLien,
+  estPresentation,
   presentationSansMarque,
   retenirCouleur,
   sansAncre,
@@ -234,7 +235,7 @@ export function BarreCouleurs({ id, url, nom }: { id: string; url: string; nom: 
   const origine = presentationSansMarque(id.replace(/^fichier:/, ""));
   if (!version && origine) return <Barre key={origine} id={id} url={url} nom={nom} lot={origine} encadree />;
   if (!version || (!version.fini && choisie !== null && choisie !== version.numero)) return null;
-  const avecCouleurs = (version.fini || choisie === version.numero) && sansAncre(url).toLowerCase().endsWith(".pptx");
+  const avecCouleurs = (version.fini || choisie === version.numero) && estPresentation(url);
   // Document complet sans couleurs à proposer : aucune ligne sous l'en-tête.
   if (version.fini && !avecCouleurs) return null;
   return (
