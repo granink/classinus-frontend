@@ -201,8 +201,8 @@ export function SkillsIndependants() {
         </div>
         <div className="flex flex-wrap gap-2">
           <input ref={champZip} type="file" multiple accept=".zip,application/zip,application/x-zip-compressed" className="hidden" onChange={e => void envoyerZips(Array.from(e.target.files ?? []))} />
-          <button type="button" disabled={zipEnCours} onClick={() => champZip.current?.click()} className={`border border-dj-bordure hover:border-dj-bordure-forte ${bouton}`}>{zipEnCours ? "Envoi du zip…" : "Envoyer des zips"}{avancementZips && <span className="ml-1 tabular-nums">{avancementZips}</span>}</button>
-          <button type="button" onClick={nouveau} className={`border border-dj-bordure hover:border-dj-bordure-forte ${bouton}`}>Nouveau skill</button>
+          <button type="button" disabled={zipEnCours} onClick={() => champZip.current?.click()} className={`${bouton} bg-dj-texte text-dj-fond hover:opacity-90`}>{zipEnCours ? "Envoi du zip…" : "Envoyer des zips"}{avancementZips && <span className="ml-1 tabular-nums">{avancementZips}</span>}</button>
+          <button type="button" onClick={nouveau} className={`${bouton} bg-dj-texte text-dj-fond hover:opacity-90`}>Nouveau skill</button>
         </div>
       </header>
       <ImportDepuisAutreIA origine="skills" />

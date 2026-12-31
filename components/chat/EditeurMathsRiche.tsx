@@ -174,7 +174,7 @@ export function EditeurMathsRiche({
         ) : (
           <button
             onClick={arreterDicteeMaths}
-            className="flex animate-pulse items-center gap-1.5 rounded-lg border border-red-500 px-3 py-1.5 text-sm text-red-500"
+            className="flex animate-pulse items-center gap-1.5 rounded-lg border-red-500 px-3 py-1.5 text-sm text-red-500 bg-dj-texte text-dj-fond hover:opacity-90"
           >
             <Square size={14} /> Arrêter la dictée
           </button>

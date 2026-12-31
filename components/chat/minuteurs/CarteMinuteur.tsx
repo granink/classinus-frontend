@@ -13,7 +13,7 @@ import { AnneauMinuteur } from "./AnneauMinuteur";
 const PAS_AJUSTEMENT_SECONDES = 300;
 
 const classeBouton =
-  "inline-flex h-7 items-center gap-1 rounded-cgpt-bouton border border-dj-bordure px-2 text-xs text-dj-texte transition-colors hover:bg-dj-surface-haute disabled:opacity-40";
+  "inline-flex h-7 items-center gap-1 rounded-cgpt-bouton border px-2 text-xs transition-colors disabled:opacity-40";
 const classeIcone =
   "flex h-7 w-7 items-center justify-center rounded-full text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte";
 

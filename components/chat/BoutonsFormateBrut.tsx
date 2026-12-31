@@ -38,7 +38,7 @@ export function BoutonsFormateBrut({
         aria-label="Formaté"
         aria-pressed={vueFormatee}
         title="Formaté"
-        className={`${base} ${vueFormatee ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet"}`}
+        className={`${base} ${vueFormatee ? "bg-dj-texte text-dj-fond" : "text-dj-texte-muet"}`}
       >
         <Eye size={taille} />
         {avecTexte && "Formaté"}
@@ -49,7 +49,7 @@ export function BoutonsFormateBrut({
         aria-label="Brut"
         aria-pressed={!vueFormatee}
         title="Brut"
-        className={`${base} ${!vueFormatee ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet"}`}
+        className={`${base} ${!vueFormatee ? "bg-dj-texte text-dj-fond" : "text-dj-texte-muet"}`}
       >
         <Code2 size={taille} />
         {avecTexte && "Brut"}

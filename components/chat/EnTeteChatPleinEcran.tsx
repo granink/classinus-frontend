@@ -156,7 +156,7 @@ export function EnTeteChatPleinEcran({
             aria-expanded={menu !== null}
             title="Options"
             className={`shrink-0 rounded-md p-1 transition-colors hover:bg-dj-surface-haute hover:text-dj-texte ${
-              menu || confirmation ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet"
+              menu || confirmation ? "bg-dj-texte text-dj-fond" : "text-dj-texte-muet"
             }`}
           >
             <ChevronDown size={16} strokeWidth={2.25} />

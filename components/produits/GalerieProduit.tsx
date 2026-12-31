@@ -57,7 +57,7 @@ export function GalerieProduit({ images, nomProduit }: { images: ImageProduit[];
               onClick={() => setIndex(i)}
               aria-label={libelleImage(i)}
               aria-current={i === courante}
-              className={`h-16 w-24 flex-shrink-0 overflow-hidden rounded-xl bg-dj-surface-haute transition-opacity duration-200 ${i === courante ? "opacity-100" : "opacity-50 hover:opacity-80"}`}
+              className={`h-16 w-24 flex-shrink-0 overflow-hidden rounded-xl transition-opacity duration-200 bg-dj-texte text-dj-fond ${i === courante ? "opacity-100" : "opacity-50 hover:opacity-80"}`}
             >
               <ImageLibre src={image.url ?? undefined} alt="" width={96} height={64} loading="lazy" decoding="async" className="h-full w-full object-cover object-top" />
             </button>

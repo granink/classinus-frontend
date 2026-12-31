@@ -222,7 +222,7 @@ export function EspaceControleSession({ sansEnTete = false }: { sansEnTete?: boo
                     className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
                       dureeChoisieMin === minutes && dureeLibre === ""
                         ? "bg-dj-accent-1 text-white"
-                        : "border border-dj-bordure bg-dj-surface text-dj-texte hover:bg-dj-surface-haute"
+                        : "border border-dj-bordure bg-dj-texte text-dj-fond"
                     }`}
                   >
                     {minutes} min
@@ -248,7 +248,7 @@ export function EspaceControleSession({ sansEnTete = false }: { sansEnTete?: boo
             disabled={enCours || (!sessionActive && !dureeChoisieMin)}
             className={`flex items-center gap-2 rounded-lg px-2.5 dj-btn text-sm font-medium transition-colors disabled:opacity-50 ${
               sessionActive
-                ? "bg-dj-surface-haute text-dj-texte hover:bg-dj-bordure"
+                ? "bg-dj-texte text-dj-fond"
                 : "bg-dj-accent-1 text-white hover:bg-dj-accent-2"
             }`}
           >

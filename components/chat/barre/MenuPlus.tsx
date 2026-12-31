@@ -117,7 +117,7 @@ export function MenuPlus({
           "flex items-center justify-center rounded-cgpt-bouton transition-colors " +
           (mobile ? "h-11 w-11 " : "h-7 w-7 ") +
           (menuOuvert
-            ? "bg-dj-surface-haute text-dj-texte"
+            ? "bg-dj-texte text-dj-fond"
             : mobile
               ? "text-dj-texte-muet hover:bg-dj-surface hover:text-dj-texte"
               : "text-dj-texte-muet hover:text-dj-texte")

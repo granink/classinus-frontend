@@ -206,7 +206,7 @@ export function ListeCorrectionsProf() {
             key={o.id}
             onClick={() => setOngletActif(o.id)}
             className={`flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-              ongletActif === o.id ? "bg-dj-surface text-dj-texte shadow-sm" : "text-dj-texte-muet hover:text-dj-texte"
+              ongletActif === o.id ? "shadow-sm bg-dj-texte text-dj-fond" : "text-dj-texte-muet hover:text-dj-texte"
             }`}
           >
             {o.label}

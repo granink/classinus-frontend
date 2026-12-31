@@ -594,7 +594,7 @@ export function EditeurComportement({
               <button
                 onClick={() => setSkillVue("texte")}
                 className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                  skillVue === "texte" ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet hover:text-dj-texte"
+                  skillVue === "texte" ? "bg-dj-texte text-dj-fond" : "text-dj-texte-muet hover:text-dj-texte"
                 }`}
               >
                 <Code2 size={13} /> Texte
@@ -602,7 +602,7 @@ export function EditeurComportement({
               <button
                 onClick={() => setSkillVue("apercu")}
                 className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                  skillVue === "apercu" ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet hover:text-dj-texte"
+                  skillVue === "apercu" ? "bg-dj-texte text-dj-fond" : "text-dj-texte-muet hover:text-dj-texte"
                 }`}
               >
                 <Eye size={13} /> Aperçu

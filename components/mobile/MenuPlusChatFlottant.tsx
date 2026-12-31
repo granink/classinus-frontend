@@ -80,7 +80,7 @@ function MenuPlusChatFlottant({ onNaviguer }: { onNaviguer: (href: string) => vo
       <button
         onClick={() => setOuvert(true)}
         className={`group relative ${ECART_ELEMENTS_TIROIR} flex min-w-0 flex-initial items-center ${ECART_LIBELLE_TIROIR} rounded-xl px-2 transition-colors ${
-          ouvert ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
+          ouvert ? "bg-dj-texte text-dj-fond" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
         }`}
       >
         <span className={CELLULE_ICONE_TACTILE}>

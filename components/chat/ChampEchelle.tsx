@@ -44,7 +44,7 @@ export function ChampEchelle({
                 className={`flex dj-btn min-w-9 items-center justify-center rounded-lg border px-2 text-sm transition-colors ${
                   selectionne
                     ? "border-dj-choisi-bordure bg-dj-choisi text-dj-texte"
-                    : "border-dj-bordure bg-dj-surface-haute text-dj-texte hover:border-dj-bordure-forte"
+                    : "border-dj-bordure bg-dj-surface text-dj-texte hover:border-dj-bordure-forte"
                 } ${desactive ? "cursor-default opacity-60" : "cursor-pointer"}`}
               >
                 {n}

@@ -47,7 +47,7 @@ const DUREE_STATUT_MS = 5000;
 const BOUTON_PILULE =
   "flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium text-dj-texte transition-colors hover:bg-dj-surface-haute focus-visible:bg-dj-surface-haute outline-none disabled:opacity-40";
 const BOUTON_SECONDAIRE =
-  "flex items-center gap-1.5 rounded-lg border border-dj-bordure bg-dj-surface px-3 py-1.5 text-xs font-medium text-dj-texte transition-colors hover:bg-dj-surface-haute disabled:opacity-40 disabled:hover:bg-dj-surface outline-none focus-visible:bg-dj-surface-haute";
+  "flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-40 disabled:hover:bg-dj-surface outline-none focus-visible:bg-dj-surface-haute";
 const BOUTON_PRINCIPAL =
   "flex items-center gap-1.5 rounded-lg bg-dj-texte px-3 py-1.5 text-xs font-medium text-dj-surface transition-opacity hover:opacity-90 disabled:opacity-40 outline-none focus-visible:opacity-90";
 
@@ -268,7 +268,7 @@ export function SelectionElements({
         aria-busy={preparation}
         onClick={() => (actif ? terminer() : void activer())}
         className={`absolute right-3 top-3 z-10 inline-flex min-h-9 items-center gap-2 rounded-full border px-3.5 text-xs font-medium shadow-lg transition-colors ${
-          actif ? "border-dj-accent-1-fond bg-dj-accent-1 text-white" : "border-dj-bordure bg-dj-surface-haute text-dj-texte hover:opacity-90"
+          actif ? "border-dj-accent-1-fond bg-dj-accent-1 text-white" : "border-dj-bordure hover:opacity-90 bg-dj-texte text-dj-fond"
         }`}
       >
         {preparation ? <Loader2 size={14} className="animate-spin" aria-hidden /> : actif ? <X size={14} aria-hidden /> : <MousePointerClick size={14} aria-hidden />}

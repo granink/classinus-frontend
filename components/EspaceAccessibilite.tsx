@@ -263,7 +263,7 @@ export function EspaceAccessibilite() {
                 key={id}
                 onClick={() => setOnglet(id)}
                 className={`flex-1 rounded-md px-2 py-1.5 text-xs font-medium transition-colors ${
-                  onglet === id ? "bg-dj-surface text-dj-texte" : "text-dj-texte-muet hover:text-dj-texte"
+                  onglet === id ? "bg-dj-texte text-dj-fond" : "text-dj-texte-muet hover:text-dj-texte"
                 }`}
               >
                 {label}

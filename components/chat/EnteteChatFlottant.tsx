@@ -202,7 +202,7 @@ export function EnteteChatFlottant({
               aria-expanded={menuOuvert}
               className={`group flex h-8 w-8 items-center justify-center rounded-cgpt-bouton transition-colors ${
                 menuOuvert || historiqueOuvert
-                  ? "bg-dj-surface-haute text-dj-texte"
+                  ? "bg-dj-texte text-dj-fond"
                   : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
               }`}
             >
@@ -301,7 +301,7 @@ export function EnteteChatFlottant({
                   onPointerDown={arreterGlissement}
                   title="Historique"
                   className={`group flex h-8 w-8 items-center justify-center rounded-cgpt-bouton transition-colors ${
-                    historiqueOuvert ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
+                    historiqueOuvert ? "bg-dj-texte text-dj-fond" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
                   }`}
                 >
                   <History size={16} className="transition-transform duration-300 group-hover:rotate-45" />

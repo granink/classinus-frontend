@@ -74,7 +74,7 @@ export function MiseEnPageDecouvrirGroupe({
                 replace
                 className={`rounded-lg px-2.5 dj-btn text-sm transition-colors ${
                   actif
-                    ? "bg-dj-surface-haute font-medium text-dj-texte"
+                    ? "font-medium bg-dj-texte text-dj-fond"
                     : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
                 }`}
               >

@@ -30,7 +30,7 @@ export function ChampRecherche({
   const textes = TEXTES_PANNEAUX_CONTEXTE[useLocale()];
   return (
     <div className="px-1.5 pb-1 pt-1.5">
-      <label className={"flex items-center gap-2 rounded-lg bg-dj-surface-haute px-2.5 text-dj-texte-muet focus-within:text-dj-texte " + (grand ? "dj-btn" : "h-8")}>
+      <label className={"flex items-center gap-2 rounded-lg px-2.5 bg-dj-texte text-dj-fond " + (grand ? "dj-btn" : "h-8")}>
         <Search size={14} aria-hidden className="flex-shrink-0" />
         <input
           type="text"

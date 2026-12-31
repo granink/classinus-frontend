@@ -144,7 +144,7 @@ export function ListeProduits({ produitsInitiaux }: { produitsInitiaux: ProduitP
               aria-pressed={type === o.id}
               onClick={() => setType(o.id)}
               className={`rounded-cgpt-bouton px-2 py-1 font-semibold transition-colors ${
-                type === o.id ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet hover:text-dj-texte"
+                type === o.id ? "bg-dj-texte text-dj-fond" : "text-dj-texte-muet hover:text-dj-texte"
               }`}
             >
               {o.libelle}

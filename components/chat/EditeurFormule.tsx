@@ -281,7 +281,7 @@ export function EditeurFormule({
           <button
             onClick={() => changerOnglet("maths")}
             className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs ${
-              onglet === "maths" ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet"
+              onglet === "maths" ? "bg-dj-texte text-dj-fond" : "text-dj-texte-muet"
             }`}
           >
             <Sigma size={14} /> Maths
@@ -289,7 +289,7 @@ export function EditeurFormule({
           <button
             onClick={() => changerOnglet("chimie")}
             className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs ${
-              onglet === "chimie" ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet"
+              onglet === "chimie" ? "bg-dj-texte text-dj-fond" : "text-dj-texte-muet"
             }`}
           >
             <FlaskConical size={14} /> Chimie
@@ -310,7 +310,7 @@ export function EditeurFormule({
                   mathfieldRef.current?.insert(snippet, { selectionMode: "placeholder" });
                   notifierMaths();
                 }}
-                className="rounded-md border border-dj-bordure px-2 py-1 text-sm text-dj-texte hover:bg-dj-surface"
+                className="rounded-md px-2 py-1 text-sm bg-dj-texte text-dj-fond hover:opacity-90"
               >
                 {label}
               </button>
@@ -336,7 +336,7 @@ export function EditeurFormule({
               <button
                 key={label}
                 onClick={() => insererSymboleChimie(snippet)}
-                className="rounded-md border border-dj-bordure px-2 py-1 text-sm text-dj-texte hover:bg-dj-surface"
+                className="rounded-md px-2 py-1 text-sm bg-dj-texte text-dj-fond hover:opacity-90"
               >
                 {label}
               </button>

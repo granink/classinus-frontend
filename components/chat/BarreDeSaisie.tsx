@@ -1135,7 +1135,7 @@ export function BarreDeSaisie({
                   disabled={extractionFormuleEnCours}
                   aria-label="Extraire la formule de cette image"
                   title="Extraire la formule"
-                  className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full bg-dj-surface-haute text-dj-texte disabled:opacity-60"
+                  className="absolute bottom-1 left-1 flex h-5 w-5 items-center justify-center rounded-full disabled:opacity-60 bg-dj-texte text-dj-fond"
                 >
                   <Sigma size={11} className={extractionFormuleEnCours ? "animate-pulse" : ""} />
                 </button>

@@ -282,7 +282,7 @@ export function SortieExecutionCode({
                 <button
                   key={langue}
                   onClick={() => choisirLangue(langue)}
-                  className="rounded-md border border-dj-bordure px-1.5 py-0.5 text-[11px] text-dj-texte-muet transition-colors hover:text-dj-texte"
+                  className="rounded-md px-1.5 py-0.5 text-[11px] transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
                 >
                   {langue}
                 </button>

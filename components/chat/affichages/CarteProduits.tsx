@@ -55,7 +55,7 @@ function ContenuProduits({ donnees }: { donnees: ProduitsDonnees }) {
                     href={p.lien}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-dj-bordure px-2 py-0.5 text-[11px] font-medium transition-colors hover:bg-dj-surface-haute"
+                    className="mt-1.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
                   >
                     {t.produitsVoir}
                     <ExternalLink size={10} aria-hidden />

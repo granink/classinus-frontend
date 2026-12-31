@@ -31,7 +31,7 @@ export function PastilleMinuteur({
       onClick={onAgrandir}
       aria-label={`${minuteur.titre || t.titreParDefaut}, ${t.agrandir}`}
       title={t.agrandir}
-      className="inline-flex h-7 items-center gap-1.5 rounded-full border border-dj-bordure bg-dj-surface px-2.5 text-xs text-dj-texte shadow-sm transition-colors hover:bg-dj-surface-haute"
+      className="inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs shadow-sm transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
     >
       {termine ? (
         <Check size={13} style={{ color: "var(--dj-succes)" }} aria-hidden />

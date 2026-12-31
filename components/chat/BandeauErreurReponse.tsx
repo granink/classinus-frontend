@@ -43,7 +43,7 @@ const TEXTES = {
 } as const;
 
 const CLASSE_BOUTON =
-  "flex items-center gap-1.5 rounded-lg border border-dj-bordure px-3 py-1.5 text-xs font-semibold text-dj-texte transition-colors hover:bg-dj-surface disabled:opacity-50";
+  "flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50";
 
 // Bandeau sous une réponse coupée par une erreur. Le message dit ce qui s'est passé. « Continuer »
 // et « Réessayer » sont toujours proposés ensemble (01/11/2026, demande de Bourama : « Réessayer »

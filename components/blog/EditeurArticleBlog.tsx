@@ -308,7 +308,7 @@ export function EditeurArticleBlog({
                   aria-selected={langue === l}
                   onClick={() => setLangue(l)}
                   className={`rounded-cgpt-bouton px-3 py-1.5 text-xs transition-colors ${
-                    langue === l ? "bg-dj-surface-haute font-medium text-dj-texte" : "text-dj-texte-muet hover:text-dj-texte"
+                    langue === l ? "font-medium bg-dj-texte text-dj-fond" : "text-dj-texte-muet hover:text-dj-texte"
                   }`}
                 >
                   {l === "fr" ? "Français" : "English"}

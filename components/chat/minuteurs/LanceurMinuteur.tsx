@@ -106,7 +106,7 @@ export function LanceurMinuteur({
                     key={minutes}
                     type="button"
                     onClick={() => lancer(minutes * 60)}
-                    className="h-7 rounded-cgpt-bouton border border-dj-bordure px-2.5 text-xs text-dj-texte transition-colors hover:bg-dj-surface-haute"
+                    className="h-7 rounded-cgpt-bouton px-2.5 text-xs transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
                   >
                     {t.minutesCourt(minutes)}
                   </button>
@@ -173,7 +173,7 @@ export function LanceurMinuteur({
                             onAfficher(m.id);
                             setOuvert(false);
                           }}
-                          className="rounded-cgpt-bouton border border-dj-bordure px-2 py-0.5 transition-colors hover:bg-dj-surface-haute"
+                          className="rounded-cgpt-bouton px-2 py-0.5 transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
                         >
                           {t.afficher}
                         </button>

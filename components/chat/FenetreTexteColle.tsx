@@ -100,7 +100,7 @@ export function FenetreTexteColle({
               <button
                 onClick={() => setVueBrute(false)}
                 className={`rounded-md px-2.5 py-1 text-xs transition-colors ${
-                  !vueBrute ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet hover:text-dj-texte"
+                  !vueBrute ? "bg-dj-texte text-dj-fond" : "text-dj-texte-muet hover:text-dj-texte"
                 }`}
               >
                 Formaté
@@ -108,7 +108,7 @@ export function FenetreTexteColle({
               <button
                 onClick={() => setVueBrute(true)}
                 className={`rounded-md px-2.5 py-1 text-xs transition-colors ${
-                  vueBrute ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet hover:text-dj-texte"
+                  vueBrute ? "bg-dj-texte text-dj-fond" : "text-dj-texte-muet hover:text-dj-texte"
                 }`}
               >
                 Brut

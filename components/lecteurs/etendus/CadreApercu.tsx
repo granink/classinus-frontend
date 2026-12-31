@@ -79,7 +79,7 @@ export function ErreurFichier({ cause, href, titre, reessayer }: { cause: CauseE
     protegee: t.archiveProtegee,
   }[cause];
   const classe =
-    "flex items-center gap-1.5 rounded-lg border border-dj-bordure bg-dj-surface px-3 py-1.5 text-xs font-medium text-dj-texte transition-colors hover:bg-dj-surface-haute";
+    "flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors";
   return (
     <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 p-8 text-center animate-dj-fade-in-rapide">
       <FileWarning size={28} className="text-dj-texte-muet" />

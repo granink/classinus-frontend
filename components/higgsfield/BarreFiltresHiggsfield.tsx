@@ -83,7 +83,7 @@ export function BarreFiltresHiggsfield({
     <button
       type="button"
       onClick={onReinitialiser}
-      className={`${classe} min-h-8 shrink-0 items-center rounded-full border border-dj-bordure bg-transparent px-3 py-1.5 text-xs font-semibold text-dj-texte-muet transition-colors hover:bg-dj-surface-haute hover:text-dj-texte`}
+      className={`${classe} min-h-8 shrink-0 items-center rounded-full px-3 py-1.5 text-xs font-semibold transition-colors bg-dj-texte text-dj-fond hover:opacity-90`}
     >
       Réinitialiser les filtres
     </button>

@@ -24,7 +24,7 @@ export function SommaireDocumentation({
       href={adresseArticle(a.slug, "documentation")}
       aria-current={a.id === courant ? "page" : undefined}
       className={`block rounded-lg px-2 py-1.5 leading-snug transition-colors ${classe} ${
-        a.id === courant ? "bg-dj-surface-haute text-dj-texte" : "hover:text-dj-texte"
+        a.id === courant ? "bg-dj-texte text-dj-fond" : "hover:text-dj-texte"
       }`}
     >
       <TexteBilingue fr={a.titre_fr} en={a.titre_en} />

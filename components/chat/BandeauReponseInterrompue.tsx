@@ -40,7 +40,7 @@ export function BandeauReponseInterrompue({
 }) {
   const textes = TEXTES[useLocale()];
   const classeBouton =
-    "flex items-center gap-1.5 rounded-lg border border-dj-bordure px-3 py-1.5 text-xs font-semibold text-dj-texte transition-colors hover:bg-dj-surface disabled:opacity-50";
+    "flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50";
 
   return (
     <div className="my-1.5 flex w-fit animate-dj-fade-in flex-wrap items-center gap-2 rounded-lg border border-dj-accent-2/40 bg-dj-accent-2/10 px-3 py-2 text-[13px] text-dj-texte">

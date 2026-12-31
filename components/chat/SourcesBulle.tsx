@@ -97,7 +97,7 @@ function ExtraitPuce({ source }: { source: Source }) {
         type="button"
         onClick={() => (ouvert ? fermer() : setOuvert(true))}
         title="Voir le passage exact"
-        className="flex items-center gap-1 rounded-cgpt-bouton border border-dj-bordure px-2 py-1 text-[12px] text-dj-texte-muet transition-colors hover:text-dj-texte"
+        className="flex items-center gap-1 rounded-cgpt-bouton px-2 py-1 text-[12px] transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
       >
         <Quote size={12} className="shrink-0" />
       </button>
@@ -168,7 +168,7 @@ export function SourcesBulle({ sources }: { sources?: Source[] }) {
                   typeMime: source.type_mime,
                 })
               }
-              className="flex max-w-[220px] items-center gap-1 rounded-cgpt-bouton border border-dj-bordure px-2.5 py-1 text-[12px] text-dj-texte-muet transition-colors hover:text-dj-texte"
+              className="flex max-w-[220px] items-center gap-1 rounded-cgpt-bouton px-2.5 py-1 text-[12px] transition-colors bg-dj-texte text-dj-fond hover:opacity-90"
             >
               <Favicon url={source.url} />
               <BulleSurvol texte={source.titre} detail={detailSource(source)} className="block truncate" revelerAuClic={false} flottante>
