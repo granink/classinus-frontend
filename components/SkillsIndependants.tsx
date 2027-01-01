@@ -12,7 +12,7 @@ import { OngletsSegment } from "@/components/OngletsSegment";
 import { EditeurSkill, brouillonSkill, skillVersEdition, type SkillEdite } from "@/components/skills/EditeurSkill";
 import { MenuAjouterSkill } from "@/components/skills/MenuAjouterSkill";
 import { PageVideSkills } from "@/components/skills/PageVideSkills";
-import { LigneSkill } from "@/components/skills/LigneSkill";
+import { LigneSkill, ListeSkills } from "@/components/skills/LigneSkill";
 import { clesRequetes } from "@/lib/clesRequetes";
 import { lireViaCache } from "@/lib/lecturesPartagees";
 
@@ -123,11 +123,11 @@ export function SkillsIndependants() {
         {chargementListe && <SqueletteLignesSkills />}
         {pageVide && <PageVideSkills onChoisir={(e) => setEdite(brouillonSkill(e.nom, e.resume, e.corps))} />}
         {!chargementListe && mesSkills.length > 0 && (
-          <div className="flex flex-col">
+          <ListeSkills>
             {mesSkills.map((s) => (
               <LigneSkill key={s.id} nom={s.nom} description={s.description} inactif={!s.actif} occupe={ouverture === s.id} onClick={() => void ouvrir(s.id)} />
             ))}
-          </div>
+          </ListeSkills>
         )}
         {rienTrouve && <p className="text-sm text-dj-texte-muet">{terme ? "Aucun skill ne correspond à ta recherche." : "Aucun skill ici pour le moment."}</p>}
       </div>

@@ -25,6 +25,16 @@ export function LigneSkill({ nom, description, inactif = false, occupe = false, 
   );
 }
 
+// La liste des lignes : deux par rangée quand la page est assez large, une seule sur téléphone ou quand le
+// chat à côté la rétrécit. La largeur mesurée est celle de la liste, pas celle de l'écran.
+export function ListeSkills({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="@container">
+      <div className="grid grid-cols-1 gap-x-3 @xl:grid-cols-2">{children}</div>
+    </div>
+  );
+}
+
 export function SqueletteLigneSkill() {
   return (
     <div className={`flex items-start gap-3 px-4 py-3 ${LIGNE_TRAIT_ICONE_18}`}>
