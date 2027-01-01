@@ -36,6 +36,9 @@
 // R8  Aucun "--" dans le code Kotlin (android/), car le compilateur Kotlin le refuse. Zéro toléré.
 // R6  Aucun fichier de plus de 1500 lignes. Un fichier déjà plus long ne grossit jamais.
 // R15 Aucune icône étoile (Sparkles, Wand2, baguette ou l'emoji). Règle de Bourama. Zéro toléré.
+// R16 Aucune page n'ouvre le chat en fenêtre flottante sur grand écran : la fonction
+//     pageAccepteChatLateral (lib/chatLateral.ts) ne connaît que la page du chat, et ChatFlottant
+//     colle le chat dès que l'écran est grand. Toute exception demande l'accord écrit de Bourama.
 // R12 Aucun nouvel import, fonction ou variable inutilisé (le compilateur TypeScript le signale avec
 //     noUnusedLocals). Le code mort grossit les fichiers et cache les vrais problèmes : le nombre par
 //     fichier ne peut que baisser, et un fichier propre doit le rester.
@@ -300,6 +303,15 @@ for (const chemin of fichiersKotlin(join(racine, 'android'))) {
       violationsNulles.push(`R8 ${relative(racine, chemin).split('\\').join('/')}:${i + 1} "--" dans du Kotlin, que le compilateur refuse. Reformule avec une virgule, un point ou deux points.`);
     }
   });
+}
+
+const regleColle = readFileSync(join(racine, 'lib/chatLateral.ts'), 'utf8')
+  .match(/export function pageAccepteChatLateral\([\s\S]*?\n\}/)?.[0] ?? '';
+const corpsColle = regleColle.slice(regleColle.indexOf('{') + 1, -1).trim();
+const chatFlottant = readFileSync(join(racine, 'components/chat/ChatFlottant.tsx'), 'utf8');
+if (corpsColle !== 'return !!pathname && !estPageChat(pathname);'
+  || !chatFlottant.includes('const docke = etat === "mini" && grandEcran && pageAccepteChatLateral(pathname);')) {
+  violationsNulles.push("R16 Le chat ne doit jamais s'ouvrir en fenêtre flottante pour une page. N'ajoute aucune exception (lib/chatLateral.ts, components/chat/ChatFlottant.tsx) sans avoir demandé à Bourama et reçu son accord écrit.");
 }
 
 const verrou = join(racine, 'package-lock.json');

@@ -136,12 +136,11 @@ export function ChatFlottant({
   const pathname = usePathname();
   const router = useRouter();
 
-  // 28/11/2026, demande Bourama : sur les pages de l'app, sauf les paramètres,
-  // le chat ne flotte plus : il se colle à droite, pousse la page, et on
-  // l'élargit en tirant sa barre (voir lib/chatLateral.ts et
-  // components/chat/CadreChatLateral.tsx). Sur téléphone, dans une fenêtre
-  // étroite (moins de 768 px) et dans les paramètres, la fenêtre flottante
-  // d'avant reste telle quelle. Le chat n'est jamais démonté en passant de
+  // 28/11/2026, demande Bourama : sur les pages de l'app, le chat ne flotte
+  // plus : il se colle à droite, pousse la page, et on l'élargit en tirant sa
+  // barre (voir lib/chatLateral.ts et components/chat/CadreChatLateral.tsx).
+  // Depuis le 01/01/2027 c'est vrai de toutes les pages ; seuls le téléphone et
+  // une fenêtre étroite (moins de 768 px) gardent la fenêtre flottante. Le chat n'est jamais démonté en passant de
   // l'une à l'autre présentation : même enveloppe, seules les classes changent.
   const grandEcran = useGrandEcranChat();
   const docke = etat === "mini" && grandEcran && pageAccepteChatLateral(pathname);
@@ -356,8 +355,8 @@ export function ChatFlottant({
 
   const fermerAvecFondu = ctxChat?.fermerAvecFondu ?? (() => setEtat("fermee"));
 
-  // 03/12/2026, demande de Bourama : partout où le chat est flottant (paramètres,
-  // abonnements, et toutes les pages sur téléphone ou fenêtre étroite), ouvrir
+  // 03/12/2026, demande de Bourama : partout où le chat est flottant (toutes les
+  // pages sur téléphone ou fenêtre étroite), ouvrir
   // une page ferme le chat, et il reste fermé tant que la personne ne l'a pas
   // rouvert. Là où il est collé à droite, il reste ouvert. Seulement à
   // l'arrivée sur la page (changement d'adresse) : l'ouvrir ensuite à la main

@@ -42,6 +42,12 @@ Pour R2, R3, R5, R6 et R7, les cas déjà présents avant le 20/12/2026 sont lis
 - Ne jamais augmenter un chiffre de `tests/regles_base.json`. Quand un fichier s'améliore, lancer `node tests/verifier-regles.mjs --ecrire-base` pour verrouiller le gain.
 - Quand un défaut est trouvé quelque part, ajouter dans la même livraison la règle ou le contrôle qui l'empêche de revenir.
 
+## Aucune page n'ouvre jamais le chat en fenêtre flottante (règle du propriétaire, 01/01/2027)
+
+- Sur grand écran, le chat est collé à droite sur TOUTES les pages. Aucune page, présente ou future, ne peut l'ouvrir en petite fenêtre flottante.
+- Ne jamais ajouter d'exception sans avoir d'abord demandé au propriétaire et reçu sa réponse écrite. Cela vaut pour une nouvelle page, une nouvelle condition dans `pageAccepteChatLateral` (`lib/chatLateral.ts`) ou dans `ChatFlottant.tsx`, et tout autre composant qui montre le chat en fenêtre flottante.
+- La règle R16 de `tests/verifier-regles.mjs` le refuse. La fenêtre flottante ne reste que sur téléphone ou dans une fenêtre de moins de 768 px.
+
 ## Jamais de tirets doubles ni longs dans les textes visibles
 
 Le détail est dans la règle R5 en tête de ce fichier. Elle vise les textes que l'utilisateur peut voir : labels, titres, placeholders, messages d'erreur, textes de boutons, textes injectés dynamiquement. Le tiret double (« -- ») et le tiret long sont un signe reconnaissable d'un texte écrit par une IA. Les commentaires le sont aussi. Le `--` est en plus interdit partout dans le Kotlin (règle R8), car le compilateur le refuse.

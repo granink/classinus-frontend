@@ -17,7 +17,7 @@ import type { EtatChatLateral } from "@/lib/useChatLateral";
 //   la largeur choisie. Le chat à l'intérieur garde une largeur fixe : son
 //   contenu ne se recalcule pas pendant l'animation (sauf à l'étirement plein
 //   écran et à l'arrivée depuis le chat plein écran, où il suit la colonne) ;
-// - flottant (paramètres, fenêtre étroite) : l'enveloppe n'a aucune boîte
+// - flottant (téléphone, fenêtre étroite) : l'enveloppe n'a aucune boîte
 //   (display: contents), la fenêtre flottante se place comme avant.
 
 // La zone qui sert à tirer la barre est superposée au bord gauche de la colonne
