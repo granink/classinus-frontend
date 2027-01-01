@@ -58,7 +58,7 @@ export function ChapitresDocumentLong({ doc, textes }: Props) {
                 )}
               </div>
               {c.fini && (
-                <button type="button" onClick={() => lire(c)} className="min-h-[36px] shrink-0 rounded-cgpt-bouton border border-dj-bordure px-3 text-sm transition-colors hover:bg-dj-surface-haute">
+                <button type="button" onClick={() => lire(c)} className="min-h-[36px] shrink-0 rounded-cgpt-bouton pl-3 text-sm font-medium transition-opacity hover:opacity-70">
                   {textes.lire}
                 </button>
               )}

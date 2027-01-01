@@ -63,15 +63,15 @@ export function PropositionsDocumentLong({ doc, textes, occupe, erreur, classeBo
       <p className="text-dj-texte-muet" role="status">{textes.choix}</p>
       <div className="mt-3 flex gap-3 overflow-x-auto">
         {propositions.map((p) => (
-          <div key={idLecteur(doc.id, p)} className="flex min-w-[11rem] flex-1 basis-0 flex-col gap-2 rounded-lg border border-dj-bordure p-3">
+          <div key={idLecteur(doc.id, p)} className="flex min-w-[11rem] flex-1 basis-0 flex-col gap-2 rounded-xl bg-dj-surface p-3">
             <span className="shrink-0 text-dj-texte-muet" aria-hidden>
               <Icone size={24} />
             </span>
             <p className="break-words font-medium">{nomAngle(p.angle)}</p>
             <p className="flex-1 break-words text-xs text-dj-texte-muet">{p.resume}</p>
-            <div className="flex gap-2">
-              <button type="button" className={`${classeBouton} flex-1`} onClick={() => lire(p)}>{textes.lire}</button>
-              <button type="button" disabled={occupe} className={`${classeBouton} flex-1`} onClick={() => onChoisir(p.numero)}>
+            <div className="flex items-center justify-between gap-2">
+              <button type="button" className={classeBouton} onClick={() => lire(p)}>{textes.lire}</button>
+              <button type="button" disabled={occupe} className="min-h-[36px] rounded-cgpt-bouton bg-dj-surface-haute px-4 text-sm font-medium transition-opacity hover:opacity-70 disabled:opacity-60" onClick={() => onChoisir(p.numero)}>
                 {textes.choisir}
               </button>
             </div>
