@@ -3,11 +3,12 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { correspondARoute, estPageChat } from "@/lib/routesApp";
+import { estPageChat } from "@/lib/routesApp";
 
-// Chat collé à droite des pages (28/11/2026, demande de Bourama : sur les
-// pages de l'app, sauf les paramètres, le chat ne flotte plus, il se place à
-// droite, pousse la page, et on l'élargit en tirant sa barre).
+// Chat collé à droite des pages (28/11/2026, demande de Bourama : le chat se
+// place à droite, pousse la page, et on l'élargit en tirant sa barre). Depuis le
+// 01/01/2027, TOUTES les pages sont concernées : aucune page n'ouvre le chat en
+// petite fenêtre flottante sur grand écran (règle R16, tests/verifier-regles.mjs).
 //
 // Ce module est la seule source de vérité de ces règles : quand le chat est
 // collé, quelle largeur il a, quelles pages sont concernées. Le composant qui
@@ -38,15 +39,13 @@ export const ATTRIBUT_CHAT_TIRE = "data-chat-glisse";
 const REQUETE_GRAND_ECRAN = "(min-width: 768px)";
 
 /**
- * Vrai pour les pages où le chat peut se coller à droite : toutes celles de
- * l'app, sauf le chat lui-même (qui a sa propre interface), les paramètres et la
- * page des abonnements (où le chat reste flottant ; abonnements : demande de
- * Bourama du 28/11/2026).
+ * Vrai pour les pages où le chat se colle à droite : toutes, sauf le chat
+ * lui-même qui a sa propre interface. Ne JAMAIS ajouter d'exception ici sans
+ * l'accord écrit de Bourama (règle R16) : une page exclue ouvre le chat en
+ * fenêtre flottante.
  */
 export function pageAccepteChatLateral(pathname: string | null | undefined): boolean {
-  if (!pathname) return false;
-  if (estPageChat(pathname)) return false;
-  return !correspondARoute(pathname, "/parametres") && !correspondARoute(pathname, "/abonnements");
+  return !!pathname && !estPageChat(pathname);
 }
 
 // Arrivée du chat plein écran vers une page de l'app (28/11/2026, demande de

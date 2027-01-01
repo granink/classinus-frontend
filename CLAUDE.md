@@ -40,6 +40,12 @@ For R3, R5, R6 and R7, the cases that existed before 20 December 2026 are listed
 - Never raise a number in `tests/regles_base.json`. When a file improves, run `node tests/verifier-regles.mjs --ecrire-base` to lock the gain.
 - When a defect is found anywhere, add in the same delivery the rule or check that stops it from coming back.
 
+## No page ever opens the chat as a floating window (owner's rule, 2027-01-01)
+
+- On a large screen the chat is docked on the right on EVERY page. No page, present or future, may open it as a small floating window.
+- Never add an exception without asking the project owner first and receiving his written answer. This includes a new page, a new condition in `pageAccepteChatLateral` (`lib/chatLateral.ts`) or in `ChatFlottant.tsx`, and any other component that shows the chat in a floating window.
+- R16 in `tests/verifier-regles.mjs` refuses it. The floating window remains only on a phone or in a window narrower than 768 px.
+
 ## Never use double hyphens or long dashes in visible text
 
 The detail is in rule R5 at the top of this file. It targets text the user can see: labels, titles, placeholders, error messages, button texts, dynamically injected text. A double hyphen and a long dash are a recognizable sign of AI-written text. Comments are not concerned. The `--` is also forbidden everywhere in Kotlin (rule R8), because the compiler refuses it.

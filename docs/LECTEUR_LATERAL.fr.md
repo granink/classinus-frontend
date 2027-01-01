@@ -60,7 +60,7 @@ Demande du 28 novembre 2026. Sur les pages de l'app, le chat est collé à droit
 
 ## Ce qui n'a pas changé
 
-Là où le lecteur n'est pas disponible (téléphone, page de moins de 480 px de large, chat flottant des paramètres et des abonnements), l'ancien comportement reste : le bloc dépliable dans le fil, la fenêtre d'image, la fenêtre média, la fenêtre des sources. Les fichiers en cours de jointure dans la barre de saisie s'ouvrent toujours dans leur propre fenêtre.
+Là où le lecteur n'est pas disponible (téléphone, page de moins de 480 px de large, chat flottant d'une fenêtre étroite), l'ancien comportement reste : le bloc dépliable dans le fil, la fenêtre d'image, la fenêtre média, la fenêtre des sources. Les fichiers en cours de jointure dans la barre de saisie s'ouvrent toujours dans leur propre fenêtre.
 
 ## Couches
 

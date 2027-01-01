@@ -60,7 +60,7 @@ Request of 28 November 2026. On the app pages, the chat is docked to the right o
 
 ## What did not change
 
-Where the reader is not available (phone, page narrower than 480 px, the floating chat on settings and subscriptions), the previous behaviour stays: the unfolding block in the thread, the image window, the media window, the sources window. The files being attached in the input bar still open in their own window.
+Where the reader is not available (phone, page narrower than 480 px, the floating chat on a narrow window), the previous behaviour stays: the unfolding block in the thread, the image window, the media window, the sources window. The files being attached in the input bar still open in their own window.
 
 ## Layers
 

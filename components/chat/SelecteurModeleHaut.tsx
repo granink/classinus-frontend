@@ -120,7 +120,7 @@ export function SelecteurModeleHaut({
   // Chat collé à droite (28/11/2026, demande Bourama) : le bouton est dans l'en-tête, à côté du
   // titre de la conversation et des boutons, toujours au centre. Son nom se coupe par des points de
   // suspension quand la place manque (30/11/2026), sans jamais passer sous les boutons. La liste s'ouvre sous l'en-tête, centrée (la colonne du chat coupe ce qui
-  // dépasse, voir CadreChatLateral.tsx). Aussi dans la fenêtre flottante (paramètres).
+  // dépasse, voir CadreChatLateral.tsx). Aussi dans la fenêtre flottante (téléphone).
   dansEntete?: boolean;
   // Catalogue des filtres envoyé par le backend (spécialités, puissances, mots des onglets) ; absent ou vide : aucun filtre.
   filtresModeles?: FiltresModeles | null;
