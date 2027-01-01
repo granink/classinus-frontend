@@ -118,7 +118,7 @@ function ConsultationDossierBibliothequePersoContenu({ id }: { id: string }) {
       </section>
 
       {dossier.sous_dossiers.length > 0 && (
-        <section className="rounded-cgpt-carte border border-dj-bordure bg-dj-surface">
+        <section className="overflow-hidden rounded-cgpt-carte border border-dj-bordure bg-dj-surface">
           <ul className="divide-y divide-dj-bordure">
             {dossier.sous_dossiers.map((sousDossier) => (
               <li key={sousDossier.id}>
@@ -136,7 +136,7 @@ function ConsultationDossierBibliothequePersoContenu({ id }: { id: string }) {
       )}
 
       {(dossier.fichiers.length > 0 || dossier.sous_dossiers.length === 0) && (
-        <section className="rounded-cgpt-carte border border-dj-bordure bg-dj-surface">
+        <section className="overflow-hidden rounded-cgpt-carte border border-dj-bordure bg-dj-surface">
           {dossier.fichiers.length === 0 ? (
             <p className="px-5 py-4 text-center text-xs text-dj-texte-muet">Ce dossier est vide pour l'instant.</p>
           ) : (

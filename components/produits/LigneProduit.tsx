@@ -21,7 +21,7 @@ export function LigneProduit({ produit }: { produit: ProduitPublic }) {
   return (
     <Link
       href={adresseProduit(produit)}
-      className={`flex items-center gap-3 px-4 py-4 transition-colors hover:bg-dj-surface-haute ${LIGNE_TRAIT_LOGO_40}`}
+      className={`flex items-center gap-3 rounded-xl px-4 py-4 transition-colors hover:bg-dj-surface-haute ${LIGNE_TRAIT_LOGO_40}`}
     >
       <VignetteLogoProduit nom={produit.nom} logoUrl={produit.logo_url} taille={40} />
       <div className="min-w-0 flex-1">

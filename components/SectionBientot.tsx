@@ -61,7 +61,7 @@ export function LigneBientot({ label, description, icone }: { label: string; des
       <button
         type="button"
         onClick={montrer}
-        className="flex w-full items-center gap-3 px-4 py-4 text-left text-dj-texte-muet transition-colors hover:bg-dj-surface-haute"
+        className="flex w-full items-center gap-3 rounded-xl px-4 py-4 text-left text-dj-texte-muet transition-colors hover:bg-dj-surface-haute"
       >
         <span className="flex-shrink-0 opacity-60">{icone}</span>
         <div className="flex-1 overflow-hidden opacity-60">

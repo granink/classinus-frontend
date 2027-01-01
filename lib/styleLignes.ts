@@ -15,6 +15,10 @@ export const LIGNE_TRAIT_ICONE_18 =
 export const LIGNE_TRAIT_ICONE_18_PANNEAU =
   "relative after:absolute after:bottom-0 after:left-[38px] after:right-0 after:h-px after:bg-dj-bordure last:after:hidden";
 
+/** Ligne avec une icône de 14 px et un espace de 12 px avant le texte. */
+export const LIGNE_TRAIT_ICONE_14 =
+  "relative after:absolute after:bottom-0 after:left-[38px] after:right-0 after:h-px after:bg-dj-bordure last:after:hidden";
+
 /** Ligne avec une icône de 16 px et un espace de 12 px avant le texte. */
 export const LIGNE_TRAIT_ICONE_16 =
   "relative after:absolute after:bottom-0 after:left-[44px] after:right-0 after:h-px after:bg-dj-bordure last:after:hidden";

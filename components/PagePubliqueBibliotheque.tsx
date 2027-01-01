@@ -72,7 +72,7 @@ export function PagePubliqueDossier({
         {contenu ? `: ${contenu.nb_fichiers} file(s), ${contenu.nb_liens} link(s), ${contenu.nb_sous_dossiers} subfolder(s).` : "."}
       </p>
       {nbSous > 0 ? (
-        <section aria-label="Sous-dossiers / Subfolders" className={`${CLASSE_CARTE} divide-y divide-dj-bordure`}>
+        <section aria-label="Sous-dossiers / Subfolders" className={`${CLASSE_CARTE} divide-y divide-dj-bordure overflow-hidden`}>
           {dossier.sous_dossiers.map((s) => (
             <Link key={s.id} href={`/dossiers/${s.id}`} className="block break-words px-5 py-3 text-sm text-dj-texte hover:bg-dj-surface-haute">
               {s.nom}
@@ -81,7 +81,7 @@ export function PagePubliqueDossier({
         </section>
       ) : null}
       {fichiers.length > 0 ? (
-        <section aria-label="Fichiers / Files" className={`${CLASSE_CARTE} divide-y divide-dj-bordure`}>
+        <section aria-label="Fichiers / Files" className={`${CLASSE_CARTE} divide-y divide-dj-bordure overflow-hidden`}>
           {fichiers.map((f) => (
             <Link key={f.id} href={`/bibliotheque/${f.id}`} className="block px-5 py-3 hover:bg-dj-surface-haute">
               <span className="block break-words text-sm text-dj-texte">{f.nom}</span>

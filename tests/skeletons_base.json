@@ -9,15 +9,15 @@
    "gabarit": "716ddcb95e62feb6"
   },
   "components/SqueletteSkills.tsx": {
-   "ecrans": "386e47b05522d7ca",
-   "gabarit": "89cfd2244f025de4"
+   "ecrans": "12e9133de6877cfd",
+   "gabarit": "79170147aefa1231"
   },
   "components/creations/SkeletonCreations.tsx": {
    "ecrans": "da08b8caf4d18620",
    "gabarit": "ca353c2ea5cbc53f"
   },
   "components/produits/SkeletonProduits.tsx": {
-   "ecrans": "c68da1134035b4a3",
+   "ecrans": "103708e2860f6531",
    "gabarit": "0d7dc9d5460f5bd1"
   },
   "components/memoire/SqueletteMemoire.tsx": {

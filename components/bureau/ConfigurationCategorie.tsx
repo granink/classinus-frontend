@@ -133,7 +133,7 @@ export function ConfigurationCategorie({
         </div>
       )}
       {categorie === "regle" && liste.length > 0 && (
-        <div className="flex flex-col divide-y divide-dj-bordure">
+        <div className="flex flex-col">
           {liste.map((c) => (
             <LigneRegle key={c.id} c={c} {...props} menu={menuPour(c)} />
           ))}

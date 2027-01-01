@@ -13,7 +13,7 @@ export function PageVideSkills({ onChoisir }: { onChoisir: (exemple: ExempleSkil
   return (
     <div className="flex animate-dj-fade-in-rapide flex-col gap-3">
       <p className="text-sm text-dj-texte-muet">Aucun skill pour le moment. Commence par un exemple.</p>
-      <div className="flex flex-col divide-y divide-dj-bordure">
+      <div className="flex flex-col">
         {EXEMPLES_SKILLS[locale === "en" ? "en" : "fr"].map((e) => (
           <LigneSkill key={e.nom} nom={e.nom} description={e.resume} onClick={() => onChoisir(e)} />
         ))}

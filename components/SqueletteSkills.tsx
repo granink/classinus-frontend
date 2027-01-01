@@ -6,7 +6,7 @@ import { SqueletteLigneSkill } from "@/components/skills/LigneSkill";
 // Les lignes de la page Skills (SkillsIndependants.tsx).
 export function SqueletteLignesSkills() {
   return (
-    <div className="flex flex-col divide-y divide-dj-bordure">
+    <div className="flex flex-col">
       {[0, 1, 2, 3].map((i) => (
         <SqueletteLigneSkill key={i} />
       ))}
