@@ -10,16 +10,6 @@ import type { EtatChatLateral } from "@/lib/useChatLateral";
 // se colle à droite des pages au lieu de flotter, et on l'élargit en tirant sa
 // barre).
 //
-// Un seul élément enveloppe le chat dans les deux présentations, pour que le
-// chat ne soit JAMAIS démonté en passant de l'une à l'autre (la conversation
-// en cours, une réponse qui arrive, tout reste en place) :
-// - collé (docke) : colonne à droite de la page, dont la largeur glisse de 0 à
-//   la largeur choisie. Le chat à l'intérieur garde une largeur fixe : son
-//   contenu ne se recalcule pas pendant l'animation (sauf à l'étirement plein
-//   écran et à l'arrivée depuis le chat plein écran, où il suit la colonne) ;
-// - flottant (téléphone, fenêtre étroite) : l'enveloppe n'a aucune boîte
-//   (display: contents), la fenêtre flottante se place comme avant.
-
 // La zone qui sert à tirer la barre est superposée au bord gauche de la colonne
 // (aucune bande visible).
 const LARGEUR_ZONE_TIREE = 8;
@@ -32,11 +22,9 @@ const LARGEUR_ZONE_TIREE = 8;
 const COUCHE_COLONNE = "z-[47]";
 
 export function CadreChatLateral({
-  docke,
   lateral,
   children,
 }: {
-  docke: boolean;
   lateral: EtatChatLateral;
   children: ReactNode;
 }) {
@@ -45,39 +33,32 @@ export function CadreChatLateral({
   // sous-menus qui s'ouvrent vers la gauche, par-dessus la page, seraient rognés.
   const [enPlace, setEnPlace] = useState(false);
   useEffect(() => {
-    if (!docke || !lateral.deploye || lateral.etire || lateral.glisse) {
+    if (!lateral.deploye || lateral.etire || lateral.glisse) {
       setEnPlace(false);
       return;
     }
     const minuteur = setTimeout(() => setEnPlace(true), DUREE_OUVERTURE_CHAT_MS + 40);
     return () => clearTimeout(minuteur);
-  }, [docke, lateral.deploye, lateral.etire, lateral.glisse, lateral.largeurColonne]);
+  }, [lateral.deploye, lateral.etire, lateral.glisse, lateral.largeurColonne]);
 
   return (
     <div
       ref={lateral.racineRef}
-      data-contenant-flottant={docke ? "" : undefined}
-      className={
-        docke
-          ? `relative ${COUCHE_COLONNE} flex min-h-0 shrink-0 bg-dj-fond ${enPlace ? "" : "overflow-hidden"}`
-          : "contents"
-      }
+      data-contenant-flottant=""
+      className={`relative ${COUCHE_COLONNE} flex min-h-0 shrink-0 bg-dj-fond ${enPlace ? "" : "overflow-hidden"}`}
       style={
-        docke
-          ? {
+          {
               // 0 fermé, la largeur choisie ouvert, toute la fenêtre pendant
               // l'étirement plein écran ou à l'arrivée depuis le chat plein écran.
               width: lateral.largeurColonne,
               // Pendant le glissement de la barre, la largeur suit le doigt sans retard.
               transition: lateral.transitionLargeur,
-            }
-          : undefined
+          }
       }
     >
       {children}
       {/* Barre à tirer pour élargir ou rétrécir le chat. Un double clic remet la largeur d'origine. */}
-      {docke && (
-        <div
+      <div
           role="separator"
           aria-orientation="vertical"
           aria-label="Redimensionner Classinus"
@@ -91,10 +72,9 @@ export function CadreChatLateral({
             lateral.glisse ? "bg-dj-bordure" : ""
           }`}
           style={{ width: LARGEUR_ZONE_TIREE, touchAction: "none" }}
-        />
-      )}
+      />
       {/* Pendant le glissement, un voile capte la souris : sans lui, un aperçu en iframe (Word, Excel) l'avalerait. */}
-      {docke && lateral.glisse && <div className="fixed inset-0 z-[160] cursor-col-resize" />}
+      {lateral.glisse && <div className="fixed inset-0 z-[160] cursor-col-resize" />}
     </div>
   );
 }

@@ -5,7 +5,6 @@
 import Link from "next/link";
 import {
   Dispatch,
-  PointerEvent as EvenementPointeur,
   MouseEvent as EvenementSouris,
   ReactNode,
   SetStateAction,
@@ -14,15 +13,14 @@ import {
   useRef,
   useState,
 } from "react";
-import { ArrowLeftToLine, History, Maximize2, MoreHorizontal, SquarePen, X } from "lucide-react";
+import { ArrowLeftToLine, History, MoreHorizontal, SquarePen, X } from "lucide-react";
 import { FlottantAncre } from "@/components/FlottantAncre";
 import { useFermetureAuRetour } from "@/lib/contexteRetour";
-import { COLONNES_ENTETE_TELEPHONE, colonnesEntete } from "@/lib/enteteChat";
+import { colonnesEntete } from "@/lib/enteteChat";
 import { ROUTES_APP } from "@/lib/routesApp";
-import { useEnteteChatCompact, useEnteteChatCompactTelephone } from "@/lib/useEnteteChatCompact";
+import { useEnteteChatCompact } from "@/lib/useEnteteChatCompact";
 
-// En-tête du chat, le même collé à droite et en fenêtre flottante (30/11/2026,
-// demande de Bourama) : à gauche le titre de la conversation, au centre le bouton
+// En-tête du chat collé à droite (30/11/2026, demande de Bourama) : à gauche le titre de la conversation, au centre le bouton
 // du modèle (posé par ChatIA dans l'emplacement), à droite les boutons d'action.
 //
 // Quand l'en-tête devient trop étroit pour les boutons (voir lib/enteteChat.ts),
@@ -36,13 +34,7 @@ const CLASSE_LIGNE_MENU =
 const CLASSE_PANNEAU =
   "animate-dj-fade-in-rapide rounded-cgpt-carte border border-dj-bordure bg-dj-surface shadow-lg";
 
-const arreterGlissement = (e: EvenementPointeur) => e.stopPropagation();
-
 export function EnteteChatFlottant({
-  docke,
-  telephone,
-  glissable,
-  surGlissement,
   titre,
   nombreMessages,
   historiqueDisponible,
@@ -54,12 +46,6 @@ export function EnteteChatFlottant({
   surFermer,
   setEmplacementModele,
 }: {
-  docke: boolean;
-  /** Panneau du bas sur téléphone : pas de titre de conversation, le nom du modèle s'affiche en entier. */
-  telephone: boolean;
-  /** Fenêtre flottante sur ordinateur : l'en-tête sert de poignée de glissement. */
-  glissable: boolean;
-  surGlissement: (e: EvenementPointeur<HTMLDivElement>) => void;
   titre: string;
   nombreMessages: number;
   historiqueDisponible: boolean;
@@ -81,25 +67,17 @@ export function EnteteChatFlottant({
 
   // Plein écran et Fermer sont toujours là, les deux autres dépendent de la conversation.
   const nombreBoutons = 2 + (nombreMessages > 0 ? 1 : 0) + (historiqueDisponible ? 1 : 0);
-  const emplacementModeleRef = useRef<HTMLElement | null>(null);
   // Callback stable : le parent reçoit l'élément une seule fois, sans va-et-vient null puis élément.
   const poserEmplacementModele = useCallback(
     (el: HTMLElement | null) => {
-      emplacementModeleRef.current = el;
       setEmplacementModele(el);
     },
     [setEmplacementModele]
   );
-  const compactStandard = useEnteteChatCompact(enteteRef, nombreBoutons);
-  const compactTelephone = useEnteteChatCompactTelephone(enteteRef, emplacementModeleRef, nombreBoutons, telephone);
-  const compact = telephone ? compactTelephone : compactStandard;
+  const compact = useEnteteChatCompact(enteteRef, nombreBoutons);
 
-  const libellePleinEcran = docke ? "Étendre Classinus vers la gauche" : "Plein écran";
-  const iconePleinEcran = docke ? (
-    <ArrowLeftToLine size={16} className="transition-transform duration-200 group-hover:-translate-x-0.5" />
-  ) : (
-    <Maximize2 size={16} className="transition-transform duration-200 group-hover:scale-110" />
-  );
+  const libellePleinEcran = "Étendre Classinus vers la gauche";
+  const iconePleinEcran = <ArrowLeftToLine size={16} className="transition-transform duration-200 group-hover:-translate-x-0.5" />;
 
   // Le chat s'élargit : le bouton unique disparaît, son menu aussi.
   useEffect(() => {
@@ -109,7 +87,7 @@ export function EnteteChatFlottant({
   // Bouton retour (téléphone, navigateur) : ferme d'abord le menu.
   // Le lien plein écran du menu navigue vers /chat : fermer le menu par ce lien ne doit pas
   // consommer d'entrée d'historique, sinon le retour arrière annule la navigation et le
-  // bouton semble ne rien faire (même mécanisme que fermerMiniAvantNavigation, ChatFlottant.tsx).
+  // bouton semble ne rien faire.
   const { marquerFermetureSansHistorique: marquerMenuSansHistorique } = useFermetureAuRetour(menuOuvert, () =>
     setMenuOuvert(false)
   );
@@ -152,23 +130,13 @@ export function EnteteChatFlottant({
   return (
     <div
       ref={enteteRef}
-      onPointerDown={glissable ? surGlissement : undefined}
-      style={{
-        gridTemplateColumns: telephone ? COLONNES_ENTETE_TELEPHONE : colonnesEntete(compact, nombreBoutons),
-        ...(glissable ? { touchAction: "none" } : {}),
-      }}
-      className={
-        // Même hauteur et même trait du bas que l'en-tête des pages (EnTeteApp.tsx).
-        // Collé en haut de l'écran, la zone de sécurité du haut est reprise à l'identique.
-        "relative grid flex-shrink-0 items-center gap-2 border-b border-dj-bordure px-3 " +
-        (docke ? "h-[calc(2.5rem_+_var(--safe-top,0px))] pt-[var(--safe-top,0px)]" : "h-10") +
-        (glissable ? " cursor-grab select-none active:cursor-grabbing" : "")
-      }
+      style={{ gridTemplateColumns: colonnesEntete(compact, nombreBoutons) }}
+      // Même hauteur et même trait du bas que l'en-tête des pages (EnTeteApp.tsx).
+      // Collé en haut de l'écran, la zone de sécurité du haut est reprise à l'identique.
+      className="relative grid flex-shrink-0 items-center gap-2 border-b border-dj-bordure px-3 h-[calc(2.5rem_+_var(--safe-top,0px))] pt-[var(--safe-top,0px)]"
     >
       {/* Titre de la conversation : une seule ligne, coupé par des points de
-          suspension s'il est long. Vide tant que la conversation n'en a pas.
-          Absent du panneau du bas sur téléphone (10/12/2026) : la place va au nom du modèle. */}
-      {!telephone && (
+          suspension s'il est long. Vide tant que la conversation n'en a pas. */}
         <span
           key={titre}
           title={titre || undefined}
@@ -176,14 +144,13 @@ export function EnteteChatFlottant({
         >
           {titre}
         </span>
-      )}
 
       {/* Emplacement du bouton du modèle : colonne du milieu, donc centré quels
           que soient le titre et le nombre de boutons, et rétréci (points de
           suspension) quand la place manque, sans jamais passer sous les boutons. */}
       <div
         ref={poserEmplacementModele}
-        className={"flex min-w-0 items-center " + (telephone ? "justify-start" : "justify-center")}
+        className="flex min-w-0 items-center justify-center"
       />
 
       <div className="flex shrink-0 items-center justify-end gap-1 justify-self-end">
@@ -195,7 +162,6 @@ export function EnteteChatFlottant({
                 setHistoriqueOuvert(false);
                 setMenuOuvert((v) => !v);
               }}
-              onPointerDown={arreterGlissement}
               title="Actions"
               aria-label="Actions"
               aria-haspopup="menu"
@@ -217,7 +183,7 @@ export function EnteteChatFlottant({
                 role="menu"
                 className={"w-60 p-1 " + CLASSE_PANNEAU}
               >
-                <div onPointerDown={arreterGlissement}>
+                <div>
                   {nombreMessages > 0 && (
                     <button
                       type="button"
@@ -277,7 +243,7 @@ export function EnteteChatFlottant({
 
             {historiqueOuvert && (
               <FlottantAncre ancreRef={boutonMenuRef} alignement="fin" innerRef={historiqueRef} className={"w-64 " + CLASSE_PANNEAU}>
-                <div onPointerDown={arreterGlissement}>{panneauHistorique}</div>
+                <div>{panneauHistorique}</div>
               </FlottantAncre>
             )}
           </div>
@@ -286,7 +252,6 @@ export function EnteteChatFlottant({
             {nombreMessages > 0 && (
               <button
                 onClick={surNouvelleConversation}
-                onPointerDown={arreterGlissement}
                 title="Créer"
                 aria-label="Créer"
                 className={CLASSE_BOUTON}
@@ -298,7 +263,6 @@ export function EnteteChatFlottant({
               <div ref={boutonHistoriqueRef} className="relative">
                 <button
                   onClick={() => setHistoriqueOuvert((v) => !v)}
-                  onPointerDown={arreterGlissement}
                   title="Historique"
                   className={`group flex h-8 w-8 items-center justify-center rounded-cgpt-bouton transition-colors ${
                     historiqueOuvert ? "bg-dj-surface-haute text-dj-texte" : "text-dj-texte-muet hover:bg-dj-surface-haute hover:text-dj-texte"
@@ -308,7 +272,7 @@ export function EnteteChatFlottant({
                 </button>
                 {historiqueOuvert && (
                   <FlottantAncre ancreRef={boutonHistoriqueRef} alignement="fin" innerRef={historiqueRef} className={"w-64 " + CLASSE_PANNEAU}>
-                    <div onPointerDown={arreterGlissement}>{panneauHistorique}</div>
+                    <div>{panneauHistorique}</div>
                   </FlottantAncre>
                 )}
               </div>
@@ -316,14 +280,13 @@ export function EnteteChatFlottant({
             <Link
               href={ROUTES_APP.chat}
               onClick={surPleinEcran}
-              onPointerDown={arreterGlissement}
               title={libellePleinEcran}
               aria-label={libellePleinEcran}
               className={CLASSE_BOUTON}
             >
               {iconePleinEcran}
             </Link>
-            <button onClick={surFermer} onPointerDown={arreterGlissement} title="Fermer" className={CLASSE_BOUTON}>
+            <button onClick={surFermer} title="Fermer" className={CLASSE_BOUTON}>
               <X size={16} className="transition-transform duration-200 group-hover:rotate-90" />
             </button>
           </div>
