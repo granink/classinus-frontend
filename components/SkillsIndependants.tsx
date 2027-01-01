@@ -3,18 +3,17 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
-import { importerSkillZip, listerSkillsIndependants, listerSkillsOfficiels, obtenirSkillIndependant, obtenirSkillOfficiel, reglerSkill, type SkillIndependant, type SkillOfficiel } from "@/lib/api";
+import { importerSkillZip, listerSkillsIndependants, obtenirSkillIndependant, reglerSkill, type SkillIndependant } from "@/lib/api";
 import { ecouterDonneesModifiees } from "@/lib/evenementsDonnees";
 import { messageErreur } from "@/lib/erreurs";
-import { SqueletteTuilesSkills } from "@/components/SqueletteSkills";
+import { SqueletteLignesSkills } from "@/components/SqueletteSkills";
 import { ImportDepuisAutreIA } from "@/components/ImportDepuisAutreIA";
 import { OngletsSegment } from "@/components/OngletsSegment";
 import { EditeurSkill, brouillonSkill, skillVersEdition, type SkillEdite } from "@/components/skills/EditeurSkill";
-import { LectureSkillOfficiel } from "@/components/skills/LectureSkillOfficiel";
 import { MenuAjouterSkill } from "@/components/skills/MenuAjouterSkill";
 import { PageVideSkills } from "@/components/skills/PageVideSkills";
-import { TuileSkill } from "@/components/skills/TuileSkill";
-import { useLocale } from "@/lib/i18n/useLocale";
+import { Interrupteur } from "@/components/Interrupteur";
+import { CLASSE_BOUTON_REGLAGE, LigneReglage } from "@/components/LigneReglage";
 import { clesRequetes } from "@/lib/clesRequetes";
 import { lireViaCache, oublierLecture } from "@/lib/lecturesPartagees";
 
@@ -22,19 +21,13 @@ const ONGLETS = [
   { valeur: "tous", libelle: "Tous" },
   { valeur: "perso", libelle: "Mes skills" },
   { valeur: "ajoutes", libelle: "Ajoutés" },
-  { valeur: "officiels", libelle: "Officiels" },
 ];
-const ORIGINES = { github: "GitHub", catalogue: "Catalogue", perso: "Personnel" };
-const GRILLE = "grid grid-cols-[repeat(auto-fill,minmax(min(17rem,100%),1fr))] gap-3";
 
 export function SkillsIndependants() {
-  const locale = useLocale();
   const [liste, setListe] = useState<SkillIndependant[]>([]);
-  const [officiels, setOfficiels] = useState<SkillOfficiel[]>([]);
   const [chargementListe, setChargementListe] = useState(true);
   const [ouverture, setOuverture] = useState<string | null>(null);
   const [edite, setEdite] = useState<SkillEdite | null>(null);
-  const [officiel, setOfficiel] = useState<SkillOfficiel | null>(null);
   const [recherche, setRecherche] = useState("");
   const [onglet, setOnglet] = useState("tous");
   const [erreur, setErreur] = useState("");
@@ -51,13 +44,6 @@ export function SkillsIndependants() {
     finally { setChargementListe(false); }
   }
   useEffect(() => { void charger(); }, []);
-  useEffect(() => {
-    let annule = false;
-    lireViaCache(clesRequetes.skillsOfficiels(locale), () => listerSkillsOfficiels(locale))
-      .then((v) => { if (!annule) setOfficiels(v); })
-      .catch((e) => { if (!annule) setErreur(messageErreur(e)); });
-    return () => { annule = true; };
-  }, [locale]);
   // Lien "Modifier dans Mes skills" du catalogue public : ?skill=ID ouvre directement ce skill.
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("skill");
@@ -75,14 +61,6 @@ export function SkillsIndependants() {
       const skill = await obtenirSkillIndependant(id);
       setEdite(skillVersEdition(skill)); setLecture((n) => n + 1);
     }
-    catch (e) { setErreur(messageErreur(e)); }
-    finally { setOuverture(null); }
-  }
-
-  async function ouvrirOfficiel(id: string) {
-    if (ouverture) return;
-    setOuverture(id); setErreur("");
-    try { setOfficiel(await obtenirSkillOfficiel(id)); }
     catch (e) { setErreur(messageErreur(e)); }
     finally { setOuverture(null); }
   }
@@ -117,19 +95,17 @@ export function SkillsIndependants() {
   }
 
   function retourListe() {
-    setEdite(null); setOfficiel(null); setDemandeImport(0);
+    setEdite(null); setDemandeImport(0);
     void charger();
   }
 
   if (edite) return <EditeurSkill key={`${edite.id ?? "nouveau"}-${lecture}`} initial={edite} onRetour={retourListe} onOuvrir={(id) => void ouvrir(id)} erreurOuverture={erreur} />;
-  if (officiel) return <LectureSkillOfficiel skill={officiel} onRetour={() => setOfficiel(null)} />;
 
   const terme = recherche.trim().toLocaleLowerCase();
   const correspond = (s: { nom: string; description: string }) => !terme || `${s.nom} ${s.description}`.toLocaleLowerCase().includes(terme);
   const mesSkills = liste.filter((s) => correspond(s) && (onglet === "tous" || (onglet === "perso" && !s.origine) || (onglet === "ajoutes" && !!s.origine)));
-  const lesOfficiels = onglet === "tous" || onglet === "officiels" ? officiels.filter(correspond) : [];
   const pageVide = !chargementListe && !terme && liste.length === 0 && (onglet === "tous" || onglet === "perso");
-  const rienTrouve = !chargementListe && !pageVide && mesSkills.length === 0 && lesOfficiels.length === 0;
+  const rienTrouve = !chargementListe && !pageVide && mesSkills.length === 0;
 
   return (
     <section className="flex min-w-0 flex-col gap-4">
@@ -155,19 +131,23 @@ export function SkillsIndependants() {
       </div>
       <OngletsSegment onglets={ONGLETS} valeur={onglet} onChange={setOnglet} ariaLabel="Catégories de skills" />
       <div key={onglet} className="flex min-w-0 animate-dj-fade-in-rapide flex-col gap-4" aria-busy={chargementListe}>
-        {chargementListe && <SqueletteTuilesSkills />}
+        {chargementListe && <SqueletteLignesSkills />}
         {pageVide && <PageVideSkills onChoisir={(e) => setEdite(brouillonSkill(e.nom, e.resume, e.corps))} />}
         {!chargementListe && mesSkills.length > 0 && (
-          <div className={GRILLE}>
-            {mesSkills.map((s) => <TuileSkill key={s.id} nom={s.nom} description={s.description} origine={ORIGINES[s.origine ?? "perso"]} publie={s.visibilite === "public"} surDemande={s.actif && !!s.sur_demande} actif={s.actif} occupee={ouverture === s.id} onOuvrir={() => void ouvrir(s.id)} onBasculer={(v) => void basculer(s, v)} />)}
-          </div>
-        )}
-        {!chargementListe && lesOfficiels.length > 0 && (
-          <div className="flex flex-col gap-2">
-            {onglet === "tous" && <h2 className="text-sm font-semibold text-dj-texte">Officiels de Classinus</h2>}
-            <div className={GRILLE}>
-              {lesOfficiels.map((s) => <TuileSkill key={s.id} nom={s.nom} description={s.description} origine="Officiel" occupee={ouverture === s.id} onOuvrir={() => void ouvrirOfficiel(s.id)} />)}
-            </div>
+          <div className="flex flex-col divide-y divide-dj-bordure">
+            {mesSkills.map((s) => (
+              <LigneReglage
+                key={s.id}
+                titre={<span data-no-translate className={`break-words ${s.actif ? "" : "text-dj-texte-muet"} ${ouverture === s.id ? "animate-pulse" : ""}`}>{s.nom}</span>}
+                description={s.description ? <span data-no-translate className="line-clamp-2">{s.description}</span> : undefined}
+                controle={
+                  <>
+                    <button type="button" aria-busy={ouverture === s.id} onClick={() => void ouvrir(s.id)} className={CLASSE_BOUTON_REGLAGE}>Ouvrir</button>
+                    <Interrupteur actif={s.actif} onChange={() => void basculer(s, !s.actif)} titre={s.actif ? "Skill actif" : "Skill désactivé"} />
+                  </>
+                }
+              />
+            ))}
           </div>
         )}
         {rienTrouve && <p className="text-sm text-dj-texte-muet">{terme ? "Aucun skill ne correspond à ta recherche." : "Aucun skill ici pour le moment."}</p>}

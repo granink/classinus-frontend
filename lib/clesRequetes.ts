@@ -44,7 +44,6 @@ export const clesRequetes = {
   rattachementsCodes: ["compte", "rattachements-codes"] as const,
   // Listes propres à la personne, lues par deux écrans chacune : toute écriture les marque périmées (racine compte).
   skillsIndependants: ["compte", "skills-independants"] as const,
-  skillsOfficiels: (langue: string) => ["skills-officiels", langue] as const,
   mcpPersonnalises: ["compte", "mcp-personnalises"] as const,
   mesSites: ["compte", "mes-sites"] as const,
   // Résultats de la recherche d'historique, gardés par personne et par mots cherchés.
