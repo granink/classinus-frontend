@@ -54,6 +54,8 @@ export type DocumentLivre = {
   pages: number | null;
   pages_visees: number | null;
   bibliotheque: boolean;
+  chapitres?: string[];
+  pages_estimees?: number | null;
   created_at?: string;
 };
 
@@ -69,11 +71,23 @@ export const EVENEMENT_DOCUMENT_LIVRE = "classinus:document-long-livre";
 export function texteLivraison(donnees: DocumentLivre, locale: Locale): string {
   const t = textesDocumentLong(locale);
   const lignes = [`${t.livre} [${donnees.nom.replace(/\[/g, "(").replace(/\]/g, ")")}](${donnees.url})`];
-  if (donnees.pages) {
-    const unite = donnees.format === "powerpoint" ? t.diapositives : t.pages;
-    lignes.push(`${donnees.pages} ${unite}, ${t.vise} : ${donnees.pages_visees}.`);
+  const chapitres = donnees.chapitres ?? [];
+  const pages = donnees.pages || donnees.pages_estimees;
+  const faits: string[] = [];
+  if (pages) {
+    const unite = donnees.format === "powerpoint" ? t.diapositive : t.page;
+    const environ = donnees.pages ? "" : `${t.environ} `;
+    faits.push(`${t.fait} ${environ}**${pages} ${unite}${pages > 1 ? "s" : ""}**`);
   }
-  if (donnees.bibliotheque) lignes.push(t.range);
+  if (chapitres.length) {
+    faits.push(`${t.contient} ${chapitres.length} ${t.chapitre}${chapitres.length > 1 ? "s" : ""}`);
+  }
+  if (faits.length) {
+    const phrase = `**${donnees.titre.replace(/\*/g, "")}** ${faits.join(` ${t.et} `)}`;
+    const liste = chapitres.map((titre, n) => `${n + 1}. ${titre}`).join("\n");
+    lignes.push(liste ? `${phrase}${t.deuxPoints}\n\n${liste}` : `${phrase}.`);
+  }
+  lignes.push([donnees.bibliotheque ? t.range : "", t.suggestion].filter(Boolean).join(" "));
   return lignes.join("\n\n");
 }
 
@@ -152,7 +166,15 @@ const FR = {
   livre: "Ton document est prêt :",
   pages: "page(s)",
   diapositives: "diapositive(s)",
-  vise: "visé",
+  diapositive: "diapositive",
+  page: "page",
+  environ: "environ",
+  fait: "fait",
+  contient: "contient",
+  chapitre: "chapitre",
+  et: "et",
+  deuxPoints: " :",
+  suggestion: "Tu peux me demander de résumer un chapitre ou de préparer des exercices dessus.",
   range: "Il est aussi rangé dans ta bibliothèque.",
   onglet: "Documents",
   vide: "Aucun long document pour l'instant. Demande à Classinus d'en écrire un dans le chat, il apparaîtra ici une fois prêt.",
@@ -195,7 +217,15 @@ const EN: typeof FR = {
   livre: "Your document is ready:",
   pages: "page(s)",
   diapositives: "slide(s)",
-  vise: "target",
+  diapositive: "slide",
+  page: "page",
+  environ: "about",
+  fait: "is",
+  contient: "has",
+  chapitre: "chapter",
+  et: "and",
+  deuxPoints: ":",
+  suggestion: "You can ask me to summarize a chapter or prepare exercises about it.",
   range: "It is also saved in your library.",
   onglet: "Documents",
   vide: "No long document yet. Ask Classinus to write one in the chat, and it will show up here once ready.",
