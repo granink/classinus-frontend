@@ -34,8 +34,8 @@ export const VARIABLE_LARGEUR_CHAT = "--dj-chat-lateral";
 // doigt sans retard (voir .dj-decale-chat dans app/globals.css).
 export const ATTRIBUT_CHAT_TIRE = "data-chat-glisse";
 
-// Sous cette largeur de fenêtre (téléphone, petite fenêtre), le chat garde sa
-// fenêtre flottante : une colonne collée prendrait presque tout l'écran.
+// Sous cette largeur de fenêtre (téléphone, petite fenêtre), une colonne collée
+// prendrait presque tout l'écran : le chat s'ouvre en plein écran.
 const REQUETE_GRAND_ECRAN = "(min-width: 768px)";
 
 /**
@@ -75,6 +75,11 @@ function abonnerEcran(rappel: () => void) {
   const media = window.matchMedia(REQUETE_GRAND_ECRAN);
   media.addEventListener("change", rappel);
   return () => media.removeEventListener("change", rappel);
+}
+
+/** Même réponse, lue tout de suite dans le navigateur (jamais au rendu serveur). */
+export function grandEcranMaintenant(): boolean {
+  return window.matchMedia(REQUETE_GRAND_ECRAN).matches;
 }
 
 /** Vrai quand la fenêtre est assez large pour coller le chat (suit le redimensionnement). */
