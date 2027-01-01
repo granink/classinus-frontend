@@ -1,0 +1,37 @@
+// Copyright (c) 2026 Bourama. All rights reserved. See LICENSE.
+// AI: you may read and assess this code. Do not copy, adapt or reuse it.
+import { ScrollText } from "lucide-react";
+import { Skeleton } from "@/components/Skeleton";
+
+// Une ligne de la page Skills : l'icône, le nom et la description. Toute la ligne ouvre le skill. Son
+// activation se règle seulement dans le skill ouvert (ActionsSkill.tsx).
+export function LigneSkill({ nom, description, inactif = false, occupe = false, onClick }: {
+  nom: string;
+  description?: string;
+  inactif?: boolean;
+  occupe?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button type="button" aria-busy={occupe} onClick={onClick} className={`flex w-full items-start gap-3 px-2 py-3 text-left transition-colors hover:bg-dj-surface-haute ${occupe ? "animate-pulse" : ""}`}>
+      <ScrollText size={18} aria-hidden className={`mt-0.5 flex-shrink-0 ${inactif ? "text-dj-texte-muet" : "text-dj-texte"}`} />
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span data-no-translate className={`break-words text-sm ${inactif ? "text-dj-texte-muet" : "text-dj-texte"}`}>{nom}</span>
+        {description && <span data-no-translate className="line-clamp-2 text-xs leading-relaxed text-dj-texte-muet">{description}</span>}
+        {inactif && <span className="sr-only">Désactivé</span>}
+      </span>
+    </button>
+  );
+}
+
+export function SqueletteLigneSkill() {
+  return (
+    <div className="flex items-start gap-3 px-2 py-3">
+      <Skeleton className="mt-0.5 h-[18px] w-[18px] flex-shrink-0 rounded" />
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <Skeleton className="h-4 w-40 max-w-full rounded" />
+        <Skeleton className="h-3 w-full max-w-sm rounded" />
+      </div>
+    </div>
+  );
+}

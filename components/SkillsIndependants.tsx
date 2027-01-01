@@ -3,7 +3,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
-import { importerSkillZip, listerSkillsIndependants, obtenirSkillIndependant, reglerSkill, type SkillIndependant } from "@/lib/api";
+import { importerSkillZip, listerSkillsIndependants, obtenirSkillIndependant, type SkillIndependant } from "@/lib/api";
 import { ecouterDonneesModifiees } from "@/lib/evenementsDonnees";
 import { messageErreur } from "@/lib/erreurs";
 import { SqueletteLignesSkills } from "@/components/SqueletteSkills";
@@ -12,10 +12,9 @@ import { OngletsSegment } from "@/components/OngletsSegment";
 import { EditeurSkill, brouillonSkill, skillVersEdition, type SkillEdite } from "@/components/skills/EditeurSkill";
 import { MenuAjouterSkill } from "@/components/skills/MenuAjouterSkill";
 import { PageVideSkills } from "@/components/skills/PageVideSkills";
-import { Interrupteur } from "@/components/Interrupteur";
-import { CLASSE_BOUTON_REGLAGE, LigneReglage } from "@/components/LigneReglage";
+import { LigneSkill } from "@/components/skills/LigneSkill";
 import { clesRequetes } from "@/lib/clesRequetes";
-import { lireViaCache, oublierLecture } from "@/lib/lecturesPartagees";
+import { lireViaCache } from "@/lib/lecturesPartagees";
 
 const ONGLETS = [
   { valeur: "tous", libelle: "Tous" },
@@ -63,16 +62,6 @@ export function SkillsIndependants() {
     }
     catch (e) { setErreur(messageErreur(e)); }
     finally { setOuverture(null); }
-  }
-
-  // L'interrupteur change tout de suite à l'écran, et revient en arrière si l'enregistrement échoue.
-  async function basculer(skill: SkillIndependant, actif: boolean) {
-    const poser = (valeur: boolean, demande: boolean) => setListe((l) => l.map((s) => s.id === skill.id ? { ...s, actif: valeur, sur_demande: demande } : s));
-    poser(actif, false); setErreur("");
-    try {
-      await reglerSkill(skill.id, { actif, sur_demande: false });
-      oublierLecture(clesRequetes.skillsIndependants);
-    } catch (e) { poser(skill.actif, !!skill.sur_demande); setErreur(messageErreur(e)); }
   }
 
   // Un ou plusieurs zips (27/12/2026, demande de Bourama), envoyés l'un après l'autre. Un zip refusé n'arrête
@@ -136,17 +125,7 @@ export function SkillsIndependants() {
         {!chargementListe && mesSkills.length > 0 && (
           <div className="flex flex-col divide-y divide-dj-bordure">
             {mesSkills.map((s) => (
-              <LigneReglage
-                key={s.id}
-                titre={<span data-no-translate className={`break-words ${s.actif ? "" : "text-dj-texte-muet"} ${ouverture === s.id ? "animate-pulse" : ""}`}>{s.nom}</span>}
-                description={s.description ? <span data-no-translate className="line-clamp-2">{s.description}</span> : undefined}
-                controle={
-                  <>
-                    <button type="button" aria-busy={ouverture === s.id} onClick={() => void ouvrir(s.id)} className={CLASSE_BOUTON_REGLAGE}>Ouvrir</button>
-                    <Interrupteur actif={s.actif} onChange={() => void basculer(s, !s.actif)} titre={s.actif ? "Skill actif" : "Skill désactivé"} />
-                  </>
-                }
-              />
+              <LigneSkill key={s.id} nom={s.nom} description={s.description} inactif={!s.actif} occupe={ouverture === s.id} onClick={() => void ouvrir(s.id)} />
             ))}
           </div>
         )}

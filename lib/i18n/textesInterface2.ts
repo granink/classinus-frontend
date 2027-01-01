@@ -999,8 +999,6 @@ export const EN_INTERFACE_2: Record<string, string> = {
   "Formaté": "Formatted",
   "Brut": "Raw",
   "Affichage": "Display",
-  "Skill actif": "Skill enabled",
-  "Skill désactivé": "Skill disabled",
   "Sans nom": "No name",
   "Aucune description": "No description",
 };
