@@ -114,8 +114,11 @@ export function CarteDocumentLong({ id }: { id: string }) {
       ? textes[doc.etape]
       : `${textes[doc.statut]} · ${chapitresFinis}${pagesEcrites}`;
 
+  // Seule l'écriture en cours est en carte : le document terminé garde son affichage simple.
+  const termine = doc.statut === "termine";
+
   return (
-    <div className={cadre}>
+    <div className={termine ? "my-2 w-full max-w-md animate-dj-fade-in-rapide text-sm text-dj-texte" : cadre}>
       <p className="break-words font-medium">{doc.titre}</p>
       <p className="text-dj-texte-muet" role="status">{etat}</p>
       {doc.statut !== "termine" && <ChapitresDocumentLong doc={doc} textes={textes} />}
@@ -133,7 +136,7 @@ export function CarteDocumentLong({ id }: { id: string }) {
           </button>
         )}
         {doc.statut === "termine" && doc.url && (
-          <a href={doc.url} target="_blank" rel="noopener noreferrer" className={`${bouton} inline-flex items-center`}>
+          <a href={doc.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[36px] items-center rounded-cgpt-bouton border border-dj-bordure px-3 text-sm transition-colors hover:bg-dj-surface-haute">
             {textes.ouvrir}
           </a>
         )}
