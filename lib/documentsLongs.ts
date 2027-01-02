@@ -56,6 +56,8 @@ export type DocumentLivre = {
   bibliotheque: boolean;
   chapitres?: string[];
   pages_estimees?: number | null;
+  url_pdf?: string;
+  pages_a_verifier?: number[];
   created_at?: string;
 };
 
@@ -86,6 +88,10 @@ export function texteLivraison(donnees: DocumentLivre, locale: Locale): string {
     const phrase = `**${donnees.titre.replace(/\*/g, "")}** ${faits.join(` ${t.et} `)}`;
     const liste = chapitres.map((titre, n) => `${n + 1}. ${titre}`).join("\n");
     lignes.push(liste ? `${phrase}${t.deuxPoints}\n\n${liste}` : `${phrase}.`);
+  }
+  if (donnees.url_pdf) lignes.push(`[${t.versionPdf}](${donnees.url_pdf})`);
+  if (donnees.pages_a_verifier?.length) {
+    lignes.push(`${donnees.format === "powerpoint" ? t.diaposAVerifier : t.pagesAVerifier}${t.deuxPoints} ${donnees.pages_a_verifier.join(", ")}.`);
   }
   lignes.push([donnees.bibliotheque ? t.range : "", t.suggestion].filter(Boolean).join(" "));
   return lignes.join("\n\n");
@@ -174,6 +180,9 @@ const FR = {
   chapitre: "chapitre",
   et: "et",
   deuxPoints: " :",
+  versionPdf: "Version PDF",
+  pagesAVerifier: "Pages à vérifier",
+  diaposAVerifier: "Diapositives à vérifier",
   suggestion: "Tu peux me demander de résumer un chapitre ou de préparer des exercices dessus.",
   range: "Il est aussi rangé dans ta bibliothèque.",
   onglet: "Documents",
@@ -225,6 +234,9 @@ const EN: typeof FR = {
   chapitre: "chapter",
   et: "and",
   deuxPoints: ":",
+  versionPdf: "PDF version",
+  pagesAVerifier: "Pages to check",
+  diaposAVerifier: "Slides to check",
   suggestion: "You can ask me to summarize a chapter or prepare exercises about it.",
   range: "It is also saved in your library.",
   onglet: "Documents",
