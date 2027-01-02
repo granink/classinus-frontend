@@ -12,12 +12,11 @@ import { AppSidebar } from "@/components/AppSidebar";
 import { construireMessagesDepuisHistorique, LigneHistorique } from "./BulleMessage";
 import { CompteRequisModal } from "@/components/CompteRequisModal";
 import { Logo } from "@/components/Logo";
-import { CubeAttente } from "@/components/chat/CubeAttente";
-import { ContexteChat, type FilConversation } from "@/lib/contexteChat";
+import { Skeleton } from "@/components/Skeleton";
+import { AGENT_INVITE_ID, ContexteChat, type FilConversation } from "@/lib/contexteChat";
 import { useFenetres } from "@/lib/contexteFenetres";
 import { useOuvrirCatalogue } from "@/lib/contexteCatalogue";
 import { useTitreAccueil } from "@/lib/useTitreAccueil";
-import { Skeleton } from "@/components/Skeleton";
 import { VoletLecteur } from "./VoletLecteur";
 import { fermerLecteur } from "@/lib/lecteurLateral";
 import { useEstDesktop } from "@/lib/useEstDesktop";
@@ -119,22 +118,18 @@ export function ChatSection() {
   // même mécanisme et même esprit que l'effet équivalent de
   // ChatFlottant.tsx pour la popup mini (Activité récente),
   // demandeOuvrirConversation n'était consommée que là jusqu'ici, jamais
-  // par la vraie page /chat. selectionnerConversation a besoin d'agent
-  // (agent.id) : si la demande arrive avant que l'agent soit chargé,
-  // l'effet se redéclenche dès qu'il arrive (dépendance ci-dessous).
-  // Consommée une seule fois (setDemandeOuvrirConversation(null)).
+  // par la vraie page /chat. Consommée une seule fois (setDemandeOuvrirConversation(null)).
   const demandeOuvrirConversation = ctxChat?.demandeOuvrirConversation ?? null;
   useEffect(() => {
-    if (demandeOuvrirConversation === null || !agent) return;
+    if (demandeOuvrirConversation === null) return;
     selectionnerConversation({
       conversation_id: demandeOuvrirConversation.conversationId,
       titre: "",
       derniere_activite: "",
     });
     ctxChat?.setDemandeOuvrirConversation(null);
-    // SelectionnerConversation recréée à chaque rendu (pas dans useCallback) ; seuls demandeOuvrirConversation et agent doivent déclencher ce passage.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [demandeOuvrirConversation, agent]);
+    // selectionnerConversation est recréée à chaque rendu : seul demandeOuvrirConversation doit déclencher ce passage.
+  }, [demandeOuvrirConversation]);
 
   // 27/11/2026 : le fichier ouvert à côté du chat appartient à la conversation
   // qui l'a montré. Une autre conversation, ou une nouvelle, referme le lecteur.
@@ -153,7 +148,6 @@ export function ChatSection() {
   useEffect(() => {
     return () => ctxChat?.setTexteInitialConversation(null);
     // Exécuté une seule fois au montage : l'effet ne doit pas se relancer quand les valeurs qu'il lit changent.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function nouvelleConversation() {
@@ -178,7 +172,6 @@ export function ChatSection() {
   }
 
   async function selectionnerConversation(fil: FilConversation) {
-    if (!agent) return;
     setChargementFilConversation(true);
     try {
       const cheminId = fil.conversation_id ?? "legacy";
@@ -190,7 +183,7 @@ export function ChatSection() {
       // meta.segments, voir LigneHistorique/ligneVersMessage dans
       // BulleMessage.tsx.
       const lignes: LigneHistorique[] = await appelerApi(
-        `/api/historique/${agent.id}/conversations/${cheminId}`
+        `/api/historique/${AGENT_INVITE_ID}/conversations/${cheminId}`
       );
       setCle(fil.conversation_id ?? crypto.randomUUID());
       setMessagesInitiaux(construireMessagesDepuisHistorique(lignes));
@@ -286,12 +279,6 @@ export function ChatSection() {
                 </div>
               )}
 
-              {chargement === "chargement" && (
-                <div className="flex h-full items-center justify-center pt-[calc(var(--safe-top)+var(--dj-hamburger-espace))] md:pt-0">
-                  <CubeAttente />
-                </div>
-              )}
-
               {chargement === "erreur" && (
                 <div className="flex h-full flex-col items-center justify-center gap-3 px-4 pt-[calc(var(--safe-top)+var(--dj-hamburger-espace))] text-center md:pt-0">
                   <p className="text-sm text-dj-texte">{erreur ?? "Une erreur est survenue."}</p>
@@ -304,10 +291,10 @@ export function ChatSection() {
                 </div>
               )}
 
-              {chargement === "pret" && agent && (
+              {chargement !== "erreur" && (
                 <ChatIA
                   key={cle}
-                  agentId={agent.id}
+                  agentId={AGENT_INVITE_ID}
                   nomAgent="Classinus"
                   titreAccueil={titreAccueil}
                   sousTitreAccueil={SOUS_TITRE_ACCUEIL_CLOVIS}
@@ -316,9 +303,10 @@ export function ChatSection() {
                   messagesInitiaux={messagesInitiaux}
                   texteInitial={texteInitialConversation ?? undefined}
                   onMessagesChange={setNbMessages}
-                  modelesDisponibles={agent.modeles_disponibles}
-                  modelesReserveAbonnement={agent.modeles_reserve_abonnement ?? agent.modeles_bientot}
-                  filtresModeles={agent.filtres_modeles}
+                  modelesDisponibles={agent?.modeles_disponibles}
+                  modelesEnAttente={!agent}
+                  modelesReserveAbonnement={agent?.modeles_reserve_abonnement ?? agent?.modeles_bientot}
+                  filtresModeles={agent?.filtres_modeles}
                   outilsActifsAgent={outilsActifsAgent}
                   boutonSansEnseignant={false}
                   avantEnvoi={verifierLimiteInvite}
