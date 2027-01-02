@@ -48,6 +48,7 @@ import { texteMessageAutomatique } from "@/lib/minuteurs";
 import { IconeGenerique } from "@/components/icones/IconeGenerique";
 import { EVENEMENT_FIN_REVELATION, EVENEMENT_REPRISE_SUIVI, revelationActive } from "@/lib/revelationContinue";
 import { BoutonAllerEnBas } from "./BoutonAllerEnBas";
+import { Skeleton } from "@/components/Skeleton";
 import { useQuestionEnHaut } from "./useQuestionEnHaut";
 import { useContenuSousLEcran } from "./useContenuSousLEcran";
 import { type ModeleDisponible } from "./barre/reglagesReponse";
@@ -68,6 +69,7 @@ export function ChatIA({
   onMessagesSync,
   onNouvelleConversationDemarree,
   modelesDisponibles = [],
+  modelesEnAttente = false,
   modelesReserveAbonnement = [],
   filtresModeles = null,
   boutonSansEnseignant = false,
@@ -119,6 +121,8 @@ export function ChatIA({
   // n'affiche alors AUCUN selecteur (comportement identique a avant
   // cette feature). Le modele actif est resolu par lib/modeleActif.ts.
   modelesDisponibles?: ModeleDisponible[];
+  // La liste des modèles n'est pas encore arrivée : un squelette tient la place du bouton.
+  modelesEnAttente?: boolean;
   // Modèles affichés grisés avec la mention Bientôt dans le bouton du modèle (14/10/2026).
   modelesReserveAbonnement?: { modele_id: string; label: string; distributeur: string; libelles_reserve_abonnement?: Record<string, string>; libelles_bientot?: Record<string, string>; groupe?: number | null; libelles_badge?: Record<string, string>; specialites?: string[] }[];
   // Catalogue des filtres du panneau des modèles (07/12/2026, voir lib/filtresModeles.ts) : absent ou vide, aucun filtre n'est affiché.
@@ -788,7 +792,9 @@ export function ChatIA({
           />,
           emplacementModele
         )
-      : null;
+      : emplacementModele && modelesEnAttente
+        ? createPortal(<Skeleton className="h-6 w-28 rounded-full" />, emplacementModele)
+        : null;
 
   if (messages.length === 0) {
     return (
@@ -943,19 +949,23 @@ export function ChatIA({
           voile du haut (voir plus bas). Elle laisse passer les clics et la molette, seul le
           bouton du modèle les reçoit. */}
       {modeleDansLigneExterne && modeleDansEntete}
-      {!modeleDansLigneExterne && modelesDisponibles.length > 0 && (
+      {!modeleDansLigneExterne && (modelesDisponibles.length > 0 || modelesEnAttente) && (
         <div
           className={
             pleinEcran
               ? "pointer-events-none flex items-center justify-center md:absolute md:inset-x-0 md:top-[var(--safe-top)] md:z-20 md:h-11 max-md:fixed max-md:inset-x-0 max-md:top-[calc(0.75rem+var(--safe-top))] max-md:z-[25] max-md:h-8"
               : "relative z-20 flex h-11 flex-shrink-0 items-center justify-center"
           }>
-          <SelecteurModeleHautMemorise
-            modelesDisponibles={modelesDisponibles}
-            modelesReserveAbonnement={modelesReserveAbonnement} filtresModeles={filtresModeles}
-            modeleSelectionne={modeleSelectionne}
-            onModeleChange={setModeleSelectionne}
-          />
+          {modelesEnAttente ? (
+            <Skeleton className="h-6 w-28 rounded-full" />
+          ) : (
+            <SelecteurModeleHautMemorise
+              modelesDisponibles={modelesDisponibles}
+              modelesReserveAbonnement={modelesReserveAbonnement} filtresModeles={filtresModeles}
+              modeleSelectionne={modeleSelectionne}
+              onModeleChange={setModeleSelectionne}
+            />
+          )}
         </div>
       )}
       <div
