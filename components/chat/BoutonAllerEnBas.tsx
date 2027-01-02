@@ -5,11 +5,11 @@
 import { ArrowDown } from "lucide-react";
 import { traduireTexteInterface } from "@/lib/i18n/interface";
 import { useLocale } from "@/lib/i18n/useLocale";
-import { IconeReflexion } from "./IconeReflexion";
+import { CubeAttente } from "./CubeAttente";
 
 // Bouton « aller en bas » du chat (16/12/2026, demande de Bourama) : il ramène à la suite de la
-// conversation. Pendant que Classinus travaille, la flèche laisse la place à l'animation
-// de réflexion (la même que celle de la réflexion, voir IconeReflexion.tsx) : on sait que ce n'est pas
+// conversation. Pendant que Classinus travaille, la flèche laisse la place au cube
+// d'attente (voir CubeAttente.tsx) : on sait que ce n'est pas
 // fini sans avoir à redescendre. Une fois terminé, la flèche revient. Au survol (ou au focus clavier),
 // la flèche remplace toujours l'animation : on voit ce que fait le bouton avant de cliquer.
 //
@@ -44,9 +44,9 @@ export function BoutonAllerEnBas({
         }
       >
         <span className="relative flex h-4 w-4 items-center justify-center">
-          {enCours && (
+          {visible && enCours && (
             <span className="absolute inset-0 flex items-center justify-center transition-opacity duration-150 group-hover:opacity-0 group-focus-visible:opacity-0">
-              <IconeReflexion enCours taille={16} />
+              <CubeAttente />
             </span>
           )}
           <span
