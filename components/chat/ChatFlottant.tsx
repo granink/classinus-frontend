@@ -13,14 +13,13 @@ import { construireMessagesDepuisHistorique, LigneHistorique } from "./BulleMess
 import { EnteteChatFlottant } from "@/components/chat/EnteteChatFlottant";
 import { CompteRequisModal } from "@/components/CompteRequisModal";
 import { Logo } from "@/components/Logo";
-import { CubeAttente } from "@/components/chat/CubeAttente";
+import { Skeleton } from "@/components/Skeleton";
 import { useHauteurVisuelle } from "@/lib/useHauteurVisuelle";
-import { ContexteChat, type EtatChat, type FilConversation } from "@/lib/contexteChat";
+import { AGENT_INVITE_ID, ContexteChat, type EtatChat, type FilConversation } from "@/lib/contexteChat";
 import { ListeHistorique } from "@/components/chat/ListeHistorique";
 import { useFermetureAuRetour } from "@/lib/contexteRetour";
 import { useTitreAccueil } from "@/lib/useTitreAccueil";
 import { reinitialiserRevelationTitreAccueil } from "@/lib/revelationTitreAccueil";
-import { Skeleton } from "@/components/Skeleton";
 import { ROUTES_APP, estPageChat } from "@/lib/routesApp";
 import { CadreChatLateral } from "@/components/chat/CadreChatLateral";
 import { grandEcranMaintenant, pageAccepteChatLateral, useGrandEcranChat } from "@/lib/chatLateral";
@@ -185,7 +184,6 @@ export function ChatFlottant({
     nouvelleConversation();
     ctxChat?.setDemandePrefill(null);
     // NouvelleConversation recréée à chaque rendu (pas dans useCallback), la comparer romprait l'effet ; seul demandePrefill doit déclencher ce passage.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demandePrefill]);
 
   // Guide de decouverte, etape 4 (16/09/2026, demande Bourama), meme
@@ -204,30 +202,25 @@ export function ChatFlottant({
     setTexteInitialConversation(demandeGuide.texte);
     ctxChat?.setDemandeGuide(null);
     // Seul demandeGuide doit déclencher ce passage, même logique que l'effet demandePrefill ci-dessus.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demandeGuide]);
 
   // 07/09/2026, bug signalé Bourama : cliquer sur une conversation
   // récente de EcranAccueil.tsx ("Activité récente") ouvrait le chat
   // sans jamais charger cette conversation précise (voir
-  // useOuvrirConversation, lib/contexteChat.tsx). L'agent doit être
-  // chargé avant d'appeler selectionnerConversation (elle a besoin
-  // d'agent.id), si la demande arrive avant, l'effet se redéclenche
-  // dès qu'`agent` arrive (dépendance ci-dessous) plutôt que de perdre
-  // la demande. Consommée une seule fois (setDemandeOuvrirConversation(null)),
+  // useOuvrirConversation, lib/contexteChat.tsx).
+  // Consommée une seule fois (setDemandeOuvrirConversation(null)),
   // jamais réappliquée à une conversation suivante.
   const demandeOuvrirConversation = ctxChat?.demandeOuvrirConversation ?? null;
   useEffect(() => {
-    if (demandeOuvrirConversation === null || !agent) return;
+    if (demandeOuvrirConversation === null) return;
     selectionnerConversation({
       conversation_id: demandeOuvrirConversation.conversationId,
       titre: "",
       derniere_activite: "",
     });
     ctxChat?.setDemandeOuvrirConversation(null);
-    // SelectionnerConversation recréée à chaque rendu (pas dans useCallback) ; seuls demandeOuvrirConversation et agent doivent déclencher ce passage.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [demandeOuvrirConversation, agent]);
+    // selectionnerConversation est recréée à chaque rendu : seul demandeOuvrirConversation doit déclencher ce passage.
+  }, [demandeOuvrirConversation]);
 
   const fermerAvecFondu = ctxChat?.fermerAvecFondu ?? (() => setEtat("fermee"));
 
@@ -292,7 +285,6 @@ export function ChatFlottant({
   useFermetureAuRetour(compteRequis, () => setCompteRequis(false));
 
   async function selectionnerConversation(fil: FilConversation) {
-    if (!agent) return;
     setChargementFilConversation(true);
     try {
       const cheminId = fil.conversation_id ?? "legacy";
@@ -303,7 +295,7 @@ export function ChatFlottant({
       // versions alternatives. Gère aussi meta.automatique (minuteurs),
       // voir LigneHistorique/ligneVersMessage dans BulleMessage.tsx.
       const lignes: LigneHistorique[] = await appelerApi(
-        `/api/historique/${agent.id}/conversations/${cheminId}`
+        `/api/historique/${AGENT_INVITE_ID}/conversations/${cheminId}`
       );
       setCle(fil.conversation_id ?? crypto.randomUUID());
       setMessagesInitiaux(construireMessagesDepuisHistorique(lignes));
@@ -427,12 +419,6 @@ export function ChatFlottant({
             </div>
           )}
 
-          {chargement === "chargement" && (
-            <div className="flex h-full items-center justify-center">
-              <CubeAttente />
-            </div>
-          )}
-
           {chargement === "erreur" && (
             <div className="flex h-full flex-col items-center justify-center gap-3 px-4 text-center">
               <p className="text-sm text-dj-texte">{erreur ?? "Une erreur est survenue."}</p>
@@ -445,10 +431,10 @@ export function ChatFlottant({
             </div>
           )}
 
-          {chargement === "pret" && agent && (
+          {chargement !== "erreur" && (
             <ChatIA
               key={cle}
-              agentId={agent.id}
+              agentId={AGENT_INVITE_ID}
               nomAgent="Classinus"
               titreAccueil={titreAccueil}
               sousTitreAccueil={SOUS_TITRE_ACCUEIL_CLOVIS}
@@ -457,9 +443,10 @@ export function ChatFlottant({
               messagesInitiaux={messagesInitiaux}
               texteInitial={texteInitialConversation ?? undefined}
               onMessagesChange={setNbMessages}
-              modelesDisponibles={agent.modeles_disponibles}
-              modelesReserveAbonnement={agent.modeles_reserve_abonnement ?? agent.modeles_bientot}
-              filtresModeles={agent.filtres_modeles}
+              modelesDisponibles={agent?.modeles_disponibles}
+              modelesEnAttente={!agent}
+              modelesReserveAbonnement={agent?.modeles_reserve_abonnement ?? agent?.modeles_bientot}
+              filtresModeles={agent?.filtres_modeles}
               outilsActifsAgent={outilsActifsAgent}
               boutonSansEnseignant={false}
               avantEnvoi={verifierLimiteInvite}
