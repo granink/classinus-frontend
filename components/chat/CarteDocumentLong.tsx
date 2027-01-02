@@ -5,6 +5,7 @@
 // Suivi d'un long document écrit en arrière-plan, posé dans une carte : chapitres au fur et à
 // mesure, arrêt, reprise, lien final.
 import { useCallback, useEffect, useState } from "react";
+import { Loader2 } from "lucide-react";
 import {
   arreterDocumentLong,
   choisirProposition,
@@ -108,11 +109,15 @@ export function CarteDocumentLong({ id }: { id: string }) {
 
   const chapitresFinis = textes.chapitres.replace("{finis}", String(doc.chapitres_finis)).replace("{total}", String(doc.chapitres));
   const pagesEcrites = doc.pages_ecrites && doc.format !== "powerpoint" ? ` · ${textes.ecrites.replace("{pages}", String(doc.pages_ecrites))}` : "";
+  // Après le dernier chapitre, le serveur travaille encore : tout est coché, il faut montrer l'étape.
+  const finition = doc.statut === "ecriture"
+    && (doc.etape === "assemblage" || doc.etape === "relecture" || doc.etape === "controle")
+    ? textes[doc.etape]
+    : null;
+  const avancement = `${chapitresFinis}${pagesEcrites}`;
   const etat = enCours && doc.preparation_propositions
     ? textes.preparation
-    : enCours && (doc.etape === "assemblage" || doc.etape === "relecture")
-      ? textes[doc.etape]
-      : `${textes[doc.statut]} · ${chapitresFinis}${pagesEcrites}`;
+    : finition ? avancement : `${textes[doc.statut]} · ${avancement}`;
 
   // Seule l'écriture en cours est en carte : le document terminé garde son affichage simple.
   const termine = doc.statut === "termine";
@@ -122,6 +127,12 @@ export function CarteDocumentLong({ id }: { id: string }) {
       <p className="break-words font-medium">{doc.titre}</p>
       <p className="text-dj-texte-muet" role="status">{etat}</p>
       {doc.statut !== "termine" && <ChapitresDocumentLong doc={doc} textes={textes} />}
+      {finition && (
+        <div key={doc.etape} className="mt-3 flex animate-dj-fade-in-rapide items-center gap-2.5 font-medium" role="status">
+          <Loader2 size={16} className="shrink-0 animate-spin" aria-hidden />
+          <span>{finition}</span>
+        </div>
+      )}
       {enCours && <p className="mt-2 text-xs opacity-70">{arretDemande ? textes.arretDemande : textes.arriere}</p>}
       {erreur && <p className="mt-2 text-xs opacity-70">{textes.erreur}</p>}
       <div className="mt-2 flex flex-wrap gap-2">
