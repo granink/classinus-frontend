@@ -155,7 +155,7 @@ export function identifiantsDocumentsLongs(appels: AppelOutil[]): string[] {
 }
 
 const FR = {
-  attente: "En attente d'une place",
+  attente: "Démarrage",
   choix: "Choisis une proposition",
   preparation: "Préparation de tes propositions",
   pretes: "{pretes} prête(s) sur {total}",
@@ -215,7 +215,7 @@ const FR = {
 };
 
 const EN: typeof FR = {
-  attente: "Waiting for a slot",
+  attente: "Starting",
   choix: "Choose a proposal",
   preparation: "Preparing your proposals",
   pretes: "{pretes} of {total} ready",

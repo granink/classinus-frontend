@@ -33,12 +33,12 @@ function Vignette({ id, image, textes }: { id: string; image: ImageDocument; tex
     <li className="flex min-w-0 flex-col gap-1">
       <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-dj-surface-haute">
         {image.options.map((option, n) => (
-          // eslint-disable-next-line @next/next/no-img-element
           <img
             key={option.miniature}
             src={option.miniature}
             alt={option.legende}
             referrerPolicy="no-referrer"
+            loading="eager"
             className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${n === choix ? "opacity-100" : "opacity-0"}`}
           />
         ))}
