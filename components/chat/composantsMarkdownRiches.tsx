@@ -336,7 +336,7 @@ function ParagrapheMarkdown({ children, className }: { children?: ReactNode; cla
         {enfants.map((enfant, i) => (
           <div
             key={i}
-            className={`flex w-60 min-w-0 shrink-0 snap-start [&>*]:my-0 ${enfants.length > 1 ? "sm:w-auto [&>*]:w-full" : ""}`}
+            className={`flex w-60 min-w-0 shrink-0 snap-start [&>*]:my-0 [&>.dj-fichier-titre]:flex [&>.dj-fichier-titre]:flex-col [&>.dj-fichier-titre]:gap-1 ${enfants.length > 1 ? "sm:w-auto [&>*]:w-full" : ""}`}
           >
             {enfant}
           </div>

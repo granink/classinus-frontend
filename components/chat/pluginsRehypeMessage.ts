@@ -9,7 +9,7 @@ import { useMemo } from "react";
 import type { PluggableList } from "unified";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import { rehypeMotsEncre } from "@/lib/motsEncre";
-import { CLASSE_RANGEE_FICHIERS } from "@/lib/remarkRangeesFichiers";
+import { CLASSE_FICHIER_TITRE, CLASSE_RANGEE_FICHIERS } from "@/lib/remarkRangeesFichiers";
 import { rehypeKatexDiffere, rehypeRawDiffere } from "@/lib/bibliothequesDifferees";
 
 // rehype-sanitize retire par défaut tout href dont le "protocole" n'est
@@ -21,10 +21,11 @@ import { rehypeKatexDiffere, rehypeRawDiffere } from "@/lib/bibliothequesDiffere
 const SCHEMA_SANITIZE = {
   ...defaultSchema,
   tagNames: [...(defaultSchema.tagNames ?? []), "mark"],
-  // Repère d'une rangée de documents (lib/remarkRangeesFichiers.ts), seule classe gardée sur un paragraphe.
+  // Repère d'une rangée de documents (lib/remarkRangeesFichiers.ts), et d'un document titré.
   attributes: {
     ...defaultSchema.attributes,
     p: [...(defaultSchema.attributes?.p ?? []), ["className", CLASSE_RANGEE_FICHIERS] as [string, string]],
+    span: [...(defaultSchema.attributes?.span ?? []), ["className", CLASSE_FICHIER_TITRE] as [string, string]],
   },
   protocols: {
     ...defaultSchema.protocols,

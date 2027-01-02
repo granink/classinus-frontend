@@ -66,3 +66,8 @@ The content comes from a language model, so it is never trusted. Texts are cut t
 - **Default font.** Widgets and animations shown in the chat use the chat font (Literata, family `Classinus Chat`) so they blend into the messages. It is only a default: the code written by Classinus can pick another font on its own elements when that suits the request better. Widgets on published sites keep their own font. The downloaded video of an animation uses the same font, because the font travels inside the document sent to the server.
 - **How it works.** An animation or widget lives in an isolated iframe that cannot load files from the app, so `lib/policeIframe.ts` reads the three font files once and injects them as `data:` URLs (allowed by the desktop app's `font-src 'self' data:`). The display waits for the font before it starts; if the files cannot be read, the text falls back to Georgia.
 - **Chart labels.** Bar titles on charts wrap onto up to three lines (`components/chat/graphique/TickNom.tsx`) instead of being cut at the chart edge. The label column and the row height follow the number of lines.
+
+## Question width and document rows (2 January 2027)
+
+- A ```question or ```qcm card takes the width of its content (at least 18rem, never wider than the message) instead of filling the whole width.
+- Neighbouring documents sit side by side even when each has a short title ending with a colon (80 characters at most): the title stays above its card. A real sentence still separates them. See `lib/remarkRangeesFichiers.ts`.

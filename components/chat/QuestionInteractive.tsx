@@ -187,7 +187,7 @@ export function QuestionInteractive({
   const aRepondu = reponseEnvoyee !== null || !!dejaRepondu;
 
   return (
-    <div className="my-3 flex animate-dj-fade-in flex-col rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4">
+    <div className="my-3 flex w-fit min-w-[min(100%,18rem)] max-w-full animate-dj-fade-in flex-col rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4">
       <p className="text-sm font-semibold text-dj-texte"><TexteFormules texte={donnee.question} /></p>
 
       {donnee.type === "multi_champs" ? (

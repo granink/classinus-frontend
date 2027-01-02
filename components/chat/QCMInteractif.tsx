@@ -139,7 +139,7 @@ export function QCMInteractif({ code, conversationId }: { code: string; conversa
   }
 
   return (
-    <div className="my-3 animate-dj-fade-in rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4">
+    <div className="my-3 w-fit min-w-[min(100%,18rem)] max-w-full animate-dj-fade-in rounded-cgpt-carte border border-dj-bordure bg-dj-surface p-4">
       <p className="text-sm font-semibold text-dj-texte"><TexteMath texte={qcm.question} /></p>
 
       <div className="mt-3 flex flex-col gap-2">
@@ -182,7 +182,7 @@ export function QCMInteractif({ code, conversationId }: { code: string; conversa
       </div>
 
       {aRepondu && qcm.explication && (
-        <div className="mt-3 animate-dj-fade-in-rapide rounded-cgpt-carte bg-dj-surface-haute p-3 text-xs text-dj-texte-muet">
+        <div className="mt-3 w-0 min-w-full animate-dj-fade-in-rapide rounded-cgpt-carte bg-dj-surface-haute p-3 text-xs text-dj-texte-muet">
           <TexteMath texte={qcm.explication} />
         </div>
       )}
