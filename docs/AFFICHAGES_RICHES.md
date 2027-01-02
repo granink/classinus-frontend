@@ -70,4 +70,4 @@ The content comes from a language model, so it is never trusted. Texts are cut t
 ## Question width and document rows (2 January 2027)
 
 - A ```question or ```qcm card takes the width of its content (at least 18rem, never wider than the message) instead of filling the whole width.
-- Neighbouring documents sit side by side even when each has a short title ending with a colon (80 characters at most): the title stays above its card. A real sentence still separates them. See `lib/remarkRangeesFichiers.ts`.
+- Neighbouring documents sit side by side even when each has a short title ending with a colon (80 characters at most): the title stays above its card. A real sentence still separates them. See `lib/remarkRangeesFichiers.ts`. All cards of a row have the same size, and they wrap when the chat is narrow (reader open).

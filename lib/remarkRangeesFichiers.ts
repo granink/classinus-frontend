@@ -73,7 +73,7 @@ function documentTitre(blocs: Noeud[]): Noeud | null {
   if (!document || !estDocument(document) || !titre.length || titre.some(contientLien)) return null;
   const texte = titre.map(texteDe).join("").trim();
   if (!texte.endsWith(":") || texte.length > LONGUEUR_MAX_TITRE || texte.includes("\n")) return null;
-  return { type: "emphasis", data: { hName: "span", hProperties: { className: [CLASSE_FICHIER_TITRE] } }, children: [...titre, document] };
+  return { type: "emphasis", data: { hName: "span", hProperties: { className: [CLASSE_FICHIER_TITRE] } }, children: [{ type: "emphasis", data: { hName: "span" }, children: titre }, document] };
 }
 
 const rangeeDe = (children: Noeud[]): Noeud => ({

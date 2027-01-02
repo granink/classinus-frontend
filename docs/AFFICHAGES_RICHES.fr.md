@@ -70,4 +70,4 @@ Le contenu vient d'un modèle de langage, donc il n'est jamais cru sur parole. L
 ## Largeur des questions et rangées de documents (2 janvier 2027)
 
 - Une carte ```question ou ```qcm prend la largeur de son contenu (au moins 18rem, jamais plus que le message), au lieu de remplir toute la largeur.
-- Des documents voisins vont côte à côte même si chacun a un petit titre fini par deux points (80 caractères au plus) : le titre reste au dessus de sa carte. Une vraie phrase les sépare toujours. Voir `lib/remarkRangeesFichiers.ts`.
+- Des documents voisins vont côte à côte même si chacun a un petit titre fini par deux points (80 caractères au plus) : le titre reste au dessus de sa carte. Une vraie phrase les sépare toujours. Voir `lib/remarkRangeesFichiers.ts`. Toutes les cartes d'une rangée ont la même taille, et elles passent à la ligne quand le chat est étroit (lecteur ouvert).

@@ -330,13 +330,17 @@ function ParagrapheMarkdown({ children, className }: { children?: ReactNode; cla
     return (
       <div
         className={`my-2 flex w-full snap-x gap-3 overflow-x-auto pb-1 sm:grid sm:overflow-visible sm:pb-0 ${
-          enfants.length === 1 ? "sm:grid-cols-1" : enfants.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3"
+          // Les colonnes suivent la place qui reste au chat, pas la largeur de l'écran : lecteur ouvert, les cartes
+          // passent à la ligne au lieu de s'écraser. Toutes les cartes gardent la même taille.
+          enfants.length === 1
+            ? "sm:grid-cols-1"
+            : "sm:auto-rows-fr sm:grid-cols-[repeat(auto-fill,minmax(min(100%,max(13rem,calc((100%_-_1.5rem)/3))),1fr))]"
         }`}
       >
         {enfants.map((enfant, i) => (
           <div
             key={i}
-            className={`flex w-60 min-w-0 shrink-0 snap-start [&>*]:my-0 [&>.dj-fichier-titre]:flex [&>.dj-fichier-titre]:flex-col [&>.dj-fichier-titre]:gap-1 ${enfants.length > 1 ? "sm:w-auto [&>*]:w-full" : ""}`}
+            className={`flex w-60 min-w-0 shrink-0 snap-start [&>*]:my-0 [&>.dj-fichier-titre]:flex [&>.dj-fichier-titre]:flex-col [&>.dj-fichier-titre]:gap-1 [&>.dj-fichier-titre>span]:line-clamp-2 [&>.dj-fichier-titre>span]:h-[2.75em] [&>.dj-fichier-titre>span]:leading-snug ${enfants.length > 1 ? "sm:w-auto [&>*]:w-full" : ""}`}
           >
             {enfant}
           </div>
