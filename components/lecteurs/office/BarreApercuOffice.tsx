@@ -6,6 +6,7 @@ import { ReactNode, useContext } from "react";
 import { createPortal } from "react-dom";
 import { Maximize, Minus, Plus } from "lucide-react";
 import { BoutonOuvrirAvec } from "@/components/lecteurs/BoutonOuvrirAvec";
+import { CLASSE_LIGNE_PANNEAU } from "@/components/lecteurs/classesLecteur";
 import { ContexteEnteteLecteur } from "@/components/lecteurs/ContexteEnteteLecteur";
 import { useLocale } from "@/lib/i18n/useLocale";
 import { textesLecteurs } from "@/lib/lecteurs/textesLecteurs";
@@ -41,7 +42,7 @@ export function BarreApercuOffice(props: Props) {
     // Dans le lecteur : rien tant que l'en-tête n'est pas monté, puis les outils dans l'en-tête.
     return entete.emplacement ? (
       <>
-        {createPortal(<OutilsEntete {...props} avecOuvrirAvec={!entete.menu} />, entete.emplacement)}
+        {createPortal(<OutilsEntete {...props} avecOuvrirAvec={!entete.menu} menuEtroit={entete.etroit ? entete.menu : null} />, entete.emplacement)}
         {entete.menu && createPortal(<BoutonOuvrirAvec enMenu nomFichier={props.nomFichier} typeMime={props.typeMime} adresse={props.adresse} />, entete.menu)}
       </>
     ) : null;
@@ -71,22 +72,37 @@ function BarreSeule({ info, zoom, onZoomAvant, onZoomArriere, onAjuster, zoomMin
   );
 }
 
-function OutilsEntete({ info, zoom, onZoomAvant, onZoomArriere, onAjuster, zoomMin = ZOOM_MIN, nomFichier, typeMime, adresse, avecOuvrirAvec }: Props & { avecOuvrirAvec: boolean }) {
+function OutilsEntete({ info, zoom, onZoomAvant, onZoomArriere, onAjuster, zoomMin = ZOOM_MIN, nomFichier, typeMime, adresse, avecOuvrirAvec, menuEtroit }: Props & { avecOuvrirAvec: boolean; menuEtroit?: HTMLElement | null }) {
   const t = textesLecteurs(useLocale());
   const pourcentage = `${Math.round(zoom * 100)} %`;
   return (
     <>
-      {info && <span className="mr-1 hidden whitespace-nowrap text-[11px] text-dj-texte-muet sm:inline">{info}</span>}
+      {info && !menuEtroit && <span className="mr-1 hidden whitespace-nowrap text-[11px] text-dj-texte-muet sm:inline">{info}</span>}
       <button type="button" onClick={onZoomArriere} disabled={zoom <= zoomMin} aria-label={t.zoomArriere} title={`${t.zoomArriere} (${pourcentage})`} className={CLASSE_BOUTON_ENTETE}>
         <Minus size={16} />
       </button>
-      <span className="hidden min-w-[2.75rem] shrink-0 whitespace-nowrap text-center text-xs tabular-nums text-dj-texte-muet sm:inline">{pourcentage}</span>
+      {!menuEtroit && (
+        <span className="hidden min-w-[2.75rem] shrink-0 whitespace-nowrap text-center text-xs tabular-nums text-dj-texte-muet sm:inline">{pourcentage}</span>
+      )}
       <button type="button" onClick={onZoomAvant} disabled={zoom >= ZOOM_MAX} aria-label={t.zoomAvant} title={`${t.zoomAvant} (${pourcentage})`} className={CLASSE_BOUTON_ENTETE}>
         <Plus size={16} />
       </button>
-      <button type="button" onClick={onAjuster} aria-label={t.ajusterLargeur} title={t.ajusterLargeur} className={CLASSE_BOUTON_ENTETE}>
-        <Maximize size={15} />
-      </button>
+      {menuEtroit ? (
+        createPortal(
+          <>
+            {info && <span className="px-1 text-[11px] text-dj-texte-muet">{info}</span>}
+            <button type="button" onClick={onAjuster} className={CLASSE_LIGNE_PANNEAU}>
+              <Maximize size={15} />
+              {t.ajusterLargeur}
+            </button>
+          </>,
+          menuEtroit,
+        )
+      ) : (
+        <button type="button" onClick={onAjuster} aria-label={t.ajusterLargeur} title={t.ajusterLargeur} className={CLASSE_BOUTON_ENTETE}>
+          <Maximize size={15} />
+        </button>
+      )}
       {avecOuvrirAvec && <BoutonOuvrirAvec enEntete nomFichier={nomFichier} typeMime={typeMime} adresse={adresse} />}
     </>
   );

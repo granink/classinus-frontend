@@ -24,6 +24,7 @@ import {
   Image as IconeImage,
   MoreHorizontal,
   Music,
+  RotateCw,
   ScrollText,
   Share2,
   X,
@@ -132,6 +133,9 @@ const LARGEUR_CHAT_MIN = 340;
 const PAS_CLAVIER = 24;
 // Lecteur en colonne à droite de la page (chat fermé) : la page garde au moins cette largeur.
 const LARGEUR_PAGE_DROITE_MIN = 320;
+// En dessous de cette largeur d'en-tête, les boutons en trop passent dans le panneau à chevron : sinon ils
+// débordent du lecteur (02/01/2027, demande de Bourama).
+const LARGEUR_ENTETE_COMPLET = 544;
 
 // Même courbe que le chat collé (lib/useChatLateral.ts).
 const COURBE_LARGEUR = "cubic-bezier(.25,.8,.35,1)";
@@ -211,6 +215,14 @@ export function VoletLecteur({
   const [emplacementCapture, setEmplacementCapture] = useState<HTMLDivElement | null>(null);
   const [emplacementMenu, setEmplacementMenu] = useState<HTMLElement | null>(null);
   const textes = textesLecteurs(useLocale());
+  const [enteteDom, setEnteteDom] = useState<HTMLDivElement | null>(null);
+  const [etroit, setEtroit] = useState(false);
+  useEffect(() => {
+    if (!enteteDom) return;
+    const observateur = new ResizeObserver(() => setEtroit(enteteDom.offsetWidth < LARGEUR_ENTETE_COMPLET));
+    observateur.observe(enteteDom);
+    return () => observateur.disconnect();
+  }, [enteteDom]);
   // Panneau à chevron (ordinateur) ou feuille des outils au dessus de la barre du bas (téléphone).
   const [menuOutils, setMenuOutils] = useState(false);
   const [groupeSecondaire, setGroupeSecondaire] = useState<HTMLDivElement | null>(null);
@@ -328,8 +340,8 @@ export function VoletLecteur({
   // (voir `styleEcranComplet`), donc le fichier ne se recharge pas et son défilement et son zoom restent.
   const surcouche = !deuxColonnes;
   const enteteLecteur = useMemo(
-    () => ({ emplacement: emplacementOutils, menu: emplacementMenu, unique: !surcouche }),
-    [emplacementOutils, emplacementMenu, surcouche],
+    () => ({ emplacement: emplacementOutils, menu: emplacementMenu, unique: !surcouche, etroit: !surcouche && etroit }),
+    [emplacementOutils, emplacementMenu, surcouche, etroit],
   );
   const enEcranComplet = ecranComplet && deuxColonnes;
   const styleEcranComplet: React.CSSProperties = {
@@ -738,6 +750,48 @@ export function VoletLecteur({
     </>
   );
 
+  // Lecteur étroit (ordinateur) : ces boutons de la barre deviennent des lignes du panneau à chevron.
+  const lignesEtroit = [
+    ...(estMarkdown(rendu)
+      ? [
+          { cle: "formate", label: textes.vueFormatee, Icone: Eye, faire: () => setVueBruteMarkdown(false) },
+          { cle: "brut", label: textes.vueBrute, Icone: Code2, faire: () => setVueBruteMarkdown(true) },
+        ]
+      : []),
+    ...(peutEtirer && !ecranComplet
+      ? [
+          {
+            cle: "etirer",
+            label: pleinEcran ? textes.ramener : textes.etendre,
+            Icone: pleinEcran ? ArrowRightToLine : ArrowLeftToLine,
+            faire: basculerEtirement,
+          },
+        ]
+      : []),
+    {
+      cle: "ecran",
+      label: ecranComplet ? textes.quitterPleinEcran : textes.pleinEcran,
+      Icone: ecranComplet ? ArrowDownToLine : ArrowUpToLine,
+      faire: basculerEcranComplet,
+    },
+    ...(actionActualiser
+      ? [{ cle: "actualiser", label: actionActualiser.label, Icone: RotateCw, faire: actionActualiser.onClick }]
+      : []),
+  ].map(({ cle, label, Icone, faire }) => (
+    <button
+      key={cle}
+      type="button"
+      onClick={() => {
+        setMenuOutils(false);
+        faire();
+      }}
+      className={CLASSE_LIGNE_PANNEAU}
+    >
+      <Icone size={15} />
+      {label}
+    </button>
+  ));
+
   // Téléphone : la feuille des outils et la barre du bas, inchangées.
   const secondaires = (
     <>
@@ -797,6 +851,7 @@ export function VoletLecteur({
   const entete = (
     <>
     <div
+      ref={setEnteteDom}
       className={
         enteteAligne
           ? "@container relative flex h-[calc(2.5rem_+_var(--safe-top,0px))] shrink-0 items-center gap-2 border-b border-dj-bordure px-3 pt-[var(--safe-top,0px)]"
@@ -831,16 +886,16 @@ export function VoletLecteur({
           <>
             {/* Outils de l'aperçu (zoom, pages) : posés ici par l'aperçu lui même. */}
             <div ref={setEmplacementOutils} className="flex items-center gap-1 empty:hidden" />
-            {basculeMarkdown}
-            {actionActualiser && (
+            {!etroit && basculeMarkdown}
+            {!etroit && actionActualiser && (
               <button type="button" onClick={actionActualiser.onClick} aria-label={actionActualiser.label} title={actionActualiser.label} className={classeBouton}>
                 {actionActualiser.icone}
               </button>
             )}
             {/* Sélection d'une zone (CaptureZones). */}
             <div ref={setEmplacementCapture} className="flex shrink-0 empty:hidden" />
-            {boutonEtirement("")}
-            {boutonEcranComplet}
+            {!etroit && boutonEtirement("")}
+            {!etroit && boutonEcranComplet}
             {enMenu && (
               <button
                 type="button"
@@ -887,6 +942,7 @@ export function VoletLecteur({
                 </button>
               )}
               <div ref={setEmplacementMenu} className="contents" />
+              {etroit && lignesEtroit}
               {texteMarkdown && (
                 <button type="button" onClick={copierTexte} className={CLASSE_LIGNE_PANNEAU}>
                   {copie ? <Check size={15} /> : <Copy size={15} />}

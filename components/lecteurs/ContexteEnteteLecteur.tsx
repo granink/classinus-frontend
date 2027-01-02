@@ -17,6 +17,8 @@ export type EnteteLecteur = {
   unique?: boolean;
   /** Menu à chevron de l'en-tête, pour les outils secondaires. */
   menu?: HTMLElement | null;
+  /** Ordinateur, lecteur étroit : les outils en trop vont dans le menu à chevron. */
+  etroit?: boolean;
 };
 
 export const ContexteEnteteLecteur = createContext<EnteteLecteur | null>(null);
