@@ -41,6 +41,7 @@ export type DocumentLong = {
   suivi?: ChapitreSuivi[];
   pages_ecrites?: number;
   propositions?: Proposition[];
+  propositions_avancement?: { pretes: number; total: number } | null;
   relances_restantes?: number;
   message?: (LigneHistorique & { conversation_id?: string | null }) | null;
 };
@@ -140,7 +141,8 @@ export function identifiantsDocumentsLongs(appels: AppelOutil[]): string[] {
 const FR = {
   attente: "En attente d'une place",
   choix: "Choisis une proposition",
-  preparation: "Préparation de plusieurs propositions",
+  preparation: "Préparation de tes propositions",
+  pretes: "{pretes} prête(s) sur {total}",
   proposition: "Proposition",
   choisir: "Choisir",
   lire: "Lire",
@@ -195,7 +197,8 @@ const FR = {
 const EN: typeof FR = {
   attente: "Waiting for a slot",
   choix: "Choose a proposal",
-  preparation: "Preparing several proposals",
+  preparation: "Preparing your proposals",
+  pretes: "{pretes} of {total} ready",
   proposition: "Proposal",
   choisir: "Choose",
   lire: "Read",

@@ -18,9 +18,12 @@ import {
 } from "@/lib/documentsLongs";
 import { PropositionsDocumentLong } from "./PropositionsDocumentLong";
 import { ChapitresDocumentLong } from "./ChapitresDocumentLong";
+import { PreparationPropositions } from "./PreparationPropositions";
 import { useLocale } from "@/lib/i18n/useLocale";
 
 const INTERVALLE_MS = 5000;
+// La personne attend ses propositions devant la carte : on lit plus souvent.
+const INTERVALLE_PREPARATION_MS = 2000;
 
 export function CarteDocumentLong({ id }: { id: string }) {
   const textes = textesDocumentLong(useLocale());
@@ -49,6 +52,7 @@ export function CarteDocumentLong({ id }: { id: string }) {
   // En attente du choix, on lit aussi : la personne peut répondre au chat plutôt que sur la carte.
   const suivre = enCours || doc?.statut === "choix" || doc?.livraison_en_attente === true;
   const ligneLivree = doc?.message;
+  const preparation = enCours && doc?.preparation_propositions === true;
 
   useEffect(() => {
     if (ligneLivree) window.dispatchEvent(new CustomEvent(EVENEMENT_DOCUMENT_LIVRE, { detail: ligneLivree }));
@@ -58,9 +62,9 @@ export function CarteDocumentLong({ id }: { id: string }) {
     if (!suivre) return undefined;
     const minuterie = window.setInterval(() => {
       if (!document.hidden) executer(lireDocumentLong);
-    }, INTERVALLE_MS);
+    }, preparation ? INTERVALLE_PREPARATION_MS : INTERVALLE_MS);
     return () => window.clearInterval(minuterie);
-  }, [suivre, executer]);
+  }, [suivre, preparation, executer]);
 
   const agir = async (appel: (identifiant: string) => Promise<DocumentLong>) => {
     setOccupe(true);
@@ -115,9 +119,18 @@ export function CarteDocumentLong({ id }: { id: string }) {
     ? textes[doc.etape]
     : null;
   const avancement = `${chapitresFinis}${pagesEcrites}`;
-  const etat = enCours && doc.preparation_propositions
-    ? textes.preparation
-    : finition ? avancement : `${textes[doc.statut]} · ${avancement}`;
+  const etat = finition ? avancement : `${textes[doc.statut]} · ${avancement}`;
+
+  const boutonArreter = enCours && !arretDemande && (
+    <button type="button" disabled={occupe} className={bouton} onClick={() => { setArretDemande(true); agir(arreterDocumentLong); }}>
+      {textes.arreter}
+    </button>
+  );
+
+  // Avant le choix, rien ne s'écrit : une attente visible, sans chapitres ni invitation à partir.
+  if (preparation) {
+    return <PreparationPropositions doc={doc} textes={textes} classeCadre={cadre} arretDemande={arretDemande} erreur={erreur}>{boutonArreter}</PreparationPropositions>;
+  }
 
   // Seule l'écriture en cours est en carte : le document terminé garde son affichage simple.
   const termine = doc.statut === "termine";
@@ -136,11 +149,7 @@ export function CarteDocumentLong({ id }: { id: string }) {
       {enCours && <p className="mt-2 text-xs opacity-70">{arretDemande ? textes.arretDemande : textes.arriere}</p>}
       {erreur && <p className="mt-2 text-xs opacity-70">{textes.erreur}</p>}
       <div className="mt-2 flex flex-wrap gap-2">
-        {enCours && !arretDemande && (
-          <button type="button" disabled={occupe} className={bouton} onClick={() => { setArretDemande(true); agir(arreterDocumentLong); }}>
-            {textes.arreter}
-          </button>
-        )}
+        {boutonArreter}
         {(doc.statut === "arrete" || doc.statut === "echec" || doc.statut === "interrompu") && (
           <button type="button" disabled={occupe} className={bouton} onClick={() => { setArretDemande(false); agir(reprendreDocumentLong); }}>
             {textes.reprendre}
