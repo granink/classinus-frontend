@@ -13,6 +13,7 @@ import { construireMessagesDepuisHistorique, LigneHistorique } from "./BulleMess
 import { EnteteChatFlottant } from "@/components/chat/EnteteChatFlottant";
 import { CompteRequisModal } from "@/components/CompteRequisModal";
 import { Logo } from "@/components/Logo";
+import { CubeAttente } from "@/components/chat/CubeAttente";
 import { useHauteurVisuelle } from "@/lib/useHauteurVisuelle";
 import { ContexteChat, type EtatChat, type FilConversation } from "@/lib/contexteChat";
 import { ListeHistorique } from "@/components/chat/ListeHistorique";
@@ -428,7 +429,7 @@ export function ChatFlottant({
 
           {chargement === "chargement" && (
             <div className="flex h-full items-center justify-center">
-              <div className="h-6 w-6 animate-spin rounded-full border-2 border-dj-bordure border-t-dj-texte-muet" />
+              <CubeAttente />
             </div>
           )}
 

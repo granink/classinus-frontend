@@ -12,6 +12,7 @@ import { AppSidebar } from "@/components/AppSidebar";
 import { construireMessagesDepuisHistorique, LigneHistorique } from "./BulleMessage";
 import { CompteRequisModal } from "@/components/CompteRequisModal";
 import { Logo } from "@/components/Logo";
+import { CubeAttente } from "@/components/chat/CubeAttente";
 import { ContexteChat, type FilConversation } from "@/lib/contexteChat";
 import { useFenetres } from "@/lib/contexteFenetres";
 import { useOuvrirCatalogue } from "@/lib/contexteCatalogue";
@@ -287,7 +288,7 @@ export function ChatSection() {
 
               {chargement === "chargement" && (
                 <div className="flex h-full items-center justify-center pt-[calc(var(--safe-top)+var(--dj-hamburger-espace))] md:pt-0">
-                  <div className="h-6 w-6 animate-spin rounded-full border-2 border-dj-bordure border-t-dj-texte-muet" />
+                  <CubeAttente />
                 </div>
               )}
 
