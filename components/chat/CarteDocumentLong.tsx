@@ -18,6 +18,7 @@ import {
 } from "@/lib/documentsLongs";
 import { PropositionsDocumentLong } from "./PropositionsDocumentLong";
 import { ChapitresDocumentLong } from "./ChapitresDocumentLong";
+import { ImagesDocumentLong } from "./ImagesDocumentLong";
 import { PreparationPropositions } from "./PreparationPropositions";
 import { useLocale } from "@/lib/i18n/useLocale";
 
@@ -140,6 +141,7 @@ export function CarteDocumentLong({ id }: { id: string }) {
       <p className="break-words font-medium">{doc.titre}</p>
       <p className="text-dj-texte-muet" role="status">{etat}</p>
       {doc.statut !== "termine" && <ChapitresDocumentLong doc={doc} textes={textes} />}
+      {doc.statut !== "termine" && <ImagesDocumentLong doc={doc} textes={textes} />}
       {finition && (
         <div key={doc.etape} className="mt-3 flex animate-dj-fade-in-rapide items-center gap-2.5 font-medium" role="status">
           <Loader2 size={16} className="shrink-0 animate-spin" aria-hidden />

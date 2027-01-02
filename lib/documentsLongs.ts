@@ -25,7 +25,16 @@ export type ChapitreSuivi = {
   pages_ecrites: number;
 };
 
+export type ImageDocument = {
+  numero: number;
+  chapitre: number;
+  choix: number;
+  modifiable: boolean;
+  options: { miniature: string; legende: string; domaine: string }[];
+};
+
 export type DocumentLong = {
+  images?: ImageDocument[];
   id: string;
   titre: string;
   format: "word" | "pdf" | "markdown" | "powerpoint";
@@ -106,6 +115,13 @@ export const arreterDocumentLong = (id: string): Promise<DocumentLong> =>
 export const reprendreDocumentLong = (id: string): Promise<DocumentLong> =>
   appelerApi(`/api/documents-longs/${id}/reprendre`, { method: "POST" });
 
+export const choisirImage = (id: string, numero: number, option: number): Promise<DocumentLong> =>
+  appelerApi(`/api/documents-longs/${id}/images/${numero}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ option }),
+  });
+
 export const choisirProposition = (id: string, numero: number): Promise<DocumentLong> =>
   appelerApi(`/api/documents-longs/${id}/choisir`, {
     method: "POST",
@@ -170,6 +186,10 @@ const FR = {
   arretDemande: "Arrêt après l'étape en cours…",
   reprendre: "Reprendre",
   ouvrir: "Ouvrir le document",
+  images: "Images du document",
+  remplacer: "Remplacer",
+  revenir: "Revenir à la première",
+  erreurImage: "L'image n'a pas pu être changée.",
   erreur: "Impossible de lire l'avancement.",
   reessayer: "Réessayer",
   livre: "Ton document est prêt :",
@@ -226,6 +246,10 @@ const EN: typeof FR = {
   arretDemande: "Stopping after the current step…",
   reprendre: "Resume",
   ouvrir: "Open the document",
+  images: "Document images",
+  remplacer: "Replace",
+  revenir: "Back to the first one",
+  erreurImage: "The image could not be changed.",
   erreur: "Could not read the progress.",
   reessayer: "Try again",
   livre: "Your document is ready:",
